@@ -11,8 +11,8 @@ test('main-components.css wird nicht-blockierend geladen, main-layout.css blocki
   assert.match(index, /<link rel="stylesheet" href="main-components\.css" media="print" onload="this\.media='all'" \/>/);
 });
 
-test('Basis-Regeln von Zahnrad, Zoom-Reset und .language-switcher stehen NUR in main-layout.css', () => {
-  for (const sel of ['.language-switcher {', '.settings-gear-button-solo {', '.settings-gear-button-solo:hover {', '.settings-gear-button-solo i {', '.desktop-rezoom-btn {', '.desktop-rezoom-btn.visible {', '.desktop-rezoom-btn:hover {']) {
+test('Basis-Regeln von Zahnrad, Zoom-Reset und .settings-switcher stehen NUR in main-layout.css', () => {
+  for (const sel of ['.settings-switcher {', '.settings-gear-button-solo {', '.settings-gear-button-solo:hover {', '.settings-gear-button-solo i {', '.desktop-rezoom-btn {', '.desktop-rezoom-btn.visible {', '.desktop-rezoom-btn:hover {']) {
     assert.equal(layout.split('\n').filter(l => l === sel).length, 1, `${sel} genau einmal in main-layout.css`);
     assert.ok(!components.split('\n').includes(sel), `${sel} nicht mehr in main-components.css`);
   }

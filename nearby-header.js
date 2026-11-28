@@ -213,7 +213,7 @@ const CONFIG = AppConfig;
                         !e.target.closest('.leaflet-control-container') &&
                         !e.target.closest('.leaflet-popup');
 
-      const settingsOpen = document.querySelector('.language-switcher .settings-popover:not(.is-hidden)');
+      const settingsOpen = document.querySelector('.settings-switcher .settings-popover:not(.is-hidden)');
       if (this.popoverElement || !isOverMap || settingsOpen || document.body.classList.contains('consent-active')) {
         this.hintElement.style.opacity = '0';
         return;

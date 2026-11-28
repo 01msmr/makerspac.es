@@ -67,7 +67,7 @@ class DataStore {
 
   createSettingsButton() {
     this.container = document.createElement('div');
-    this.container.className = 'language-switcher';
+    this.container.className = 'settings-switcher';
 
     const settingsButton = document.createElement('button');
     settingsButton.className = 'settings-gear-button-solo';

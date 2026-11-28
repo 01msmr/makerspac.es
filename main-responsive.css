@@ -214,7 +214,7 @@
   }
 
   /* Language Switcher & Settings */
-  .language-switcher {
+  .settings-switcher {
     right: calc(1.5em + 300px + 8px);
   }
 
@@ -319,7 +319,7 @@
   }
 
   /* Language-Switcher unabhängig von search-container */
-  .language-switcher {
+  .settings-switcher {
     right: calc(1.5em + 7px) !important;
   }
 
@@ -338,7 +338,7 @@
     display: none;
   }
 
-  .language-switcher {
+  .settings-switcher {
     top: calc(1em + 16px);
   }
 
@@ -409,7 +409,7 @@
   }
 
   /* Settings wie Desktop, aber 12px mehr Abstand zu den Rändern */
-  .language-switcher {
+  .settings-switcher {
     top: calc(1.2em + 12px) !important;
     right: calc(1.5em + 300px + 24px) !important;
   }

@@ -358,7 +358,7 @@ class ZoomManager {
         ? { left: Math.min(ru.left, dd.left), right: Math.max(ru.right, dd.right), bottom: Math.max(ru.bottom, dd.bottom) }
         : dd;
     }
-    const switcher = rel(document.querySelector('.language-switcher'));
+    const switcher = rel(document.querySelector('.settings-switcher'));
     if (switcher) ru = ru
       ? { left: Math.min(ru.left, switcher.left), right: Math.max(ru.right, switcher.right), bottom: Math.max(ru.bottom, switcher.bottom) }
       : switcher;
