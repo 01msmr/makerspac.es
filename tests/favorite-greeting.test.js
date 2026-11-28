@@ -74,3 +74,23 @@ test('Farbschema: Umschalten ohne wirksame Änderung (auto ↔ hell/dunkel) baut
   assert.match(read('data-store.js'), /if \(window\.__appliedMapDark === isDarkMode\) return;/);
   assert.match(read('map.js'), /window\.__appliedMapDark = isDarkMode;/);
 });
+
+test('Radien/Ränder: Pin-Popup, Einstellungen, Dropdown 20 px + 1 px Rand (--outline-color: schwarz, im Dark Mode #777); Overlay 30 px; Phone ohne Rand', () => {
+  const comp = read('main-components.css'), search = read('search.css'), resp = read('main-responsive.css');
+  assert.match(comp, /--popover-radius: 20px;/);
+  assert.match(comp, /\.settings-popover \{[^}]*border: 1px solid var\(--outline-color\);/s);
+  assert.match(comp, /\.leaflet-popup-content-wrapper \{[^}]*border-radius: 20px;[^}]*border: 1px solid var\(--outline-color\);/s);
+  assert.match(comp, /\.leaflet-popup-tip \{\s*border: 1px solid var\(--outline-color\);/);
+  assert.match(comp, /--modal-radius: 30px;/);
+  assert.match(search, /#suggestions-dropdown \{[^}]*border-radius: 20px;[^}]*border: 1px solid var\(--outline-color\);/s);
+  assert.match(search, /#suggestions-dropdown\.is-active \{\s*border: none;/, 'Mobile-UI: kein Rand');
+  assert.match(resp, /\.leaflet-popup-content-wrapper \{[^}]*border: none;/s, 'Phone: Popup ohne Rand');
+  assert.ok(!/\.nearby[^{]*\{[^}]*1px solid var\(--outline-color\)/.test(read('nearby.css')), 'Nearby bleibt unverändert');
+});
+
+test('--outline-color: hell schwarz, dunkel gedämpft (#777) — auch bei manuellem Schema', () => {
+  const resp = read('main-responsive.css');
+  assert.match(read('main-layout.css'), /--outline-color: black;/);
+  assert.equal((resp.match(/--outline-color: #777;/g) || []).length, 2, 'prefers-color-scheme + data-color-scheme=dark');
+  assert.match(resp, /\[data-color-scheme="light"\] \{[^}]*--outline-color: black;/s);
+});

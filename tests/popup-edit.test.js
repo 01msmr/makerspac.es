@@ -81,7 +81,7 @@ test('3f: Schließen-Knopf der Einstellungen hat die Optik des Overlay-Knopfs (n
   const css = read('main-components.css');
   const settings = css.slice(css.indexOf('.settings-close-btn {'), css.indexOf('.settings-close-btn:hover {') + 120);
   assert.match(settings, /background: none;\s*border: none;\s*box-shadow: none;/);
-  assert.match(settings, /--close-d: calc\(2 \* \(var\(--popover-radius\) - var\(--close-gap\)\)\)/, 'Größe: konzentrisch zur Außenrundung (R − 3 px)');
+  assert.match(settings, /--close-d: calc\(2 \* \(var\(--popover-radius\) - 1px - var\(--close-gap\)\)\)/, 'Größe: konzentrisch zur Innenrundung (R − 1 px Rand − 3 px)');
   assert.match(settings, /right: var\(--close-gap\);\s*top: var\(--close-gap\);/);
   assert.match(css, /\.settings-close-btn:hover \{\s*background: var\(--close-hover-bg\);\s*color: #fff;/);
   assert.match(css, /\.embed-close-btn:hover \{\s*background: var\(--close-hover-bg\);/);
@@ -95,5 +95,5 @@ test('3g: Titel „Einstellungen“ sitzt höher: Versalienmitte auf der Mitte d
 
 test('3h: Zahnrad im Titel konzentrisch zur Außenrundung (Mitte R vom linken Rand), Titeltext bleibt an seiner Stelle', () => {
   const css = read('main-components.css');
-  assert.match(css, /\.settings-title-header \.settings-header-content i \{[^}]*margin-left: calc\(var\(--popover-radius\) - 22px\);\s*margin-right: calc\(22px - var\(--popover-radius\)\);/);
+  assert.match(css, /\.settings-title-header \.settings-header-content i \{[^}]*margin-left: calc\(var\(--popover-radius\) - 23px\);[^\n]*\n\s*margin-right: calc\(23px - var\(--popover-radius\)\);/);
 });

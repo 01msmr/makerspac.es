@@ -95,7 +95,7 @@
    =================================== */
 
 .settings-popover {
-  --popover-radius: 17px;   /* Außenradius: Kopf-/Fußzeilen und der Schließen-Knopf (konzentrisch, 3 px Abstand) richten sich daran aus */
+  --popover-radius: 20px;   /* Außenradius (wie Dropdown/Pin-Popup): Kopf-/Fußzeilen und der Schließen-Knopf (konzentrisch, 3 px Abstand zum INNENrand) richten sich daran aus */
   --close-gap: 3px;
   font-family: var(--font-family);
   position: absolute;
@@ -103,6 +103,7 @@
   top: 0;
   background: var(--dropdown-bg);
   border-radius: var(--popover-radius);
+  border: 1px solid var(--outline-color);   /* dünner Rand: schwarz, im Dark Mode gedämpft grau (--outline-color); wie Dropdown und Pin-Popup */
   box-shadow: 0 4px 12px 2px var(--shadow-color);
   min-width: 280px;
   overflow: visible;
@@ -154,8 +155,8 @@
   color: var(--heading-muted);
   /* Zahnrad konzentrisch zur Außenrundung (wie das × rechts): Mitte = Eckenmittelpunkt, R vom linken Rand. Das Icon ist 16 px breit und
      sitzt bei 14 px Zeilenpolster (Mitte 22 px) → um R − 22 px nach links; der Titeltext bleibt an seiner Stelle (rechter Außenabstand gleicht aus). */
-  margin-left: calc(var(--popover-radius) - 22px);
-  margin-right: calc(22px - var(--popover-radius));
+  margin-left: calc(var(--popover-radius) - 23px);   /* 22 px Zeilenmitte + 1 px Rand */
+  margin-right: calc(23px - var(--popover-radius));
 }
 
 /* Close-Button (X) in der Titelzeile – gleiche Größe/Form wie Zahnrad */
@@ -163,7 +164,7 @@
   /* Optik wie der Schließen-Knopf im Overlay (.embed-close-btn): nur das ×, beim Überfahren roter Kreis.
      Größe: KONZENTRISCH zur Außenrundung des Popovers — Kreismitte = Mittelpunkt der Ecke (Radius R vom Rand), Kreisradius R − Abstand
      (--close-gap, 3 px) → überall 3 px Luft zur Kante/Rundung; bei R = 17 px ein Kreis mit 28 px Durchmesser. */
-  --close-d: calc(2 * (var(--popover-radius) - var(--close-gap)));
+  --close-d: calc(2 * (var(--popover-radius) - 1px - var(--close-gap)));   /* Innenradius = R − 1 px Rand */
   width: var(--close-d);
   height: var(--close-d);
   border-radius: 50%;
@@ -208,12 +209,12 @@
 }
 
 .settings-header:first-child {
-  border-radius: var(--popover-radius) var(--popover-radius) 0 0;
+  border-radius: calc(var(--popover-radius) - 1px) calc(var(--popover-radius) - 1px) 0 0;
 }
 
 .settings-header:last-child {
   border-bottom: none;
-  border-radius: 0 0 var(--popover-radius) var(--popover-radius);
+  border-radius: 0 0 calc(var(--popover-radius) - 1px) calc(var(--popover-radius) - 1px);
 }
 
 .settings-header-content {
@@ -391,10 +392,18 @@
   background-color: rgba(188, 255, 222, .83);
 }
 
+/* Spitze mit demselben Rand wie das Popup (Leaflet: Raute 17 px + 1 px Polster → Rand ersetzt das Polster, Größe bleibt) */
+.leaflet-popup-tip {
+  border: 1px solid var(--outline-color);
+  padding: 0;
+}
+
 .leaflet-popup-content-wrapper {
   overflow: visible;
   z-index: 800;
   width: auto !important;
+  border-radius: 20px;   /* wie Dropdown und Einstellungen */
+  border: 1px solid var(--outline-color);   /* dünner Rand: schwarz, im Dark Mode gedämpft; auf dem Phone ohne (s. u.) */
 }
 
 .leaflet-popup-content {
@@ -981,7 +990,7 @@ a#titleurl:hover h3.space-unknown .fas {
 
 /* Modal shell — holds background + border-radius, never scrolls */
 .embed-modal {
-  --modal-radius: 40px;   /* Außenradius: Kopfzeile (−2 px Rand) und Fußzeile (= Radius) richten sich daran aus */
+  --modal-radius: 30px;   /* Außenradius: Kopfzeile (−2 px Rand) und Fußzeile (= Radius) richten sich daran aus */
   background: var(--bg-color);
   border: 2px solid black;
   border-radius: var(--modal-radius);
@@ -2421,7 +2430,7 @@ body.consent-active #map { pointer-events: none; }
 .settings-more-heading[role="button"] { cursor: pointer; }
 .settings-more-heading .settings-more-chevron { font-size: 0.9em; transition: transform 0.15s; }
 .settings-more-heading[aria-expanded="true"] .settings-more-chevron { transform: rotate(180deg); }
-.settings-more-heading.is-collapsed { border-bottom: none; border-radius: 0 0 var(--popover-radius) var(--popover-radius); }
+.settings-more-heading.is-collapsed { border-bottom: none; border-radius: 0 0 calc(var(--popover-radius) - 1px) calc(var(--popover-radius) - 1px); }
 /* Zeilen etwas flacher als die Einstellungs-Zeilen (10 px → 7 px oben/unten); auf Touch 10 px für die Tipp-Fläche */
 .settings-more-link { padding-top: 7px; padding-bottom: 7px; }
 @media (pointer: coarse) { .settings-more-link { padding-top: 10px; padding-bottom: 10px; } }

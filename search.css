@@ -211,6 +211,7 @@
   background-color: var(--dropdown-bg);
   color: var(--text-color);
   border-radius: 20px;
+  border: 1px solid var(--outline-color);   /* dünner Rand: schwarz, im Dark Mode gedämpft; im Mobile-UI-Block unten wieder aus (Phone/Tablet: Sheet unten) */
   margin-top: -40px;
   padding-top: 48px;
   position: relative;
@@ -229,6 +230,7 @@
   margin-top: 0;
   padding-top: 0;
   border-radius: 0 0 20px 20px;
+  border-top: 0;   /* oben trägt die Filter-Leiste den Rand */
   scroll-padding-top: 31.5px;
 }
 
@@ -259,6 +261,7 @@
   gap: 4px;
   background-color: var(--dropdown-bg);
   min-height: 24px;
+  border: 1px solid var(--outline-color);
   border-bottom: 1px solid var(--dropdown-border);
   border-radius: 20px 20px 0 0;
   box-shadow: 0px 4px 8px 1px var(--shadow-color);
@@ -1025,6 +1028,7 @@
   }
 
   #suggestions-dropdown.is-active {
+    border: none;   /* kein Rand im Mobile-UI */
     display: grid !important;
     flex: 1;
     min-width: 0;

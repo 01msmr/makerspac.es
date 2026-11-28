@@ -13,6 +13,7 @@
     --bg-color: #1a1a1a;
     --map-placeholder: #201e1d; /* #f8f4f0 durch den Karten-Dark-Filter (invert/hue/brightness/contrast/saturate) */
     --text-color: #e0e0e0;
+    --outline-color: #777;
     --border-color: #444;
     --shadow-color: rgba(0, 0, 0, 0.7);
     --dropdown-bg: #2a2a2a;
@@ -45,6 +46,7 @@
   --bg-color: #1a1a1a;
   --map-placeholder: #201e1d;
   --text-color: #e0e0e0;
+  --outline-color: #777;
   --border-color: #444;
   --shadow-color: rgba(0, 0, 0, 0.7);
   --dropdown-bg: #2a2a2a;
@@ -68,6 +70,7 @@
   --bg-color: white;
   --map-placeholder: #f8f4f0;
   --text-color: black;
+  --outline-color: black;
   --border-color: #ccc;
   --shadow-color: rgba(0, 0, 0, 0.35);
   --dropdown-bg: white;
@@ -370,6 +373,12 @@
   /* Popup: Breite begrenzen; kein overflow-y (würde microtips clippen) */
   .leaflet-popup-content-wrapper {
     max-width: calc(100vw - 24px) !important;
+    border: none;   /* Phone: kein Rand */
+  }
+
+  .leaflet-popup-tip {
+    border: none;
+    padding: 1px;   /* Leaflet-Standard */
   }
 
   /* Langer Makerspace-Name: mit "…" abschneiden statt Popup aufblasen */
