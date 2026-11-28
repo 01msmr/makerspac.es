@@ -206,20 +206,21 @@
 
 /* Close-Button (X) in der Titelzeile – gleiche Größe/Form wie Zahnrad */
 .settings-close-btn {
+  /* Optik wie der Schließen-Knopf im Overlay (.embed-close-btn): nur das ×, beim Überfahren roter Kreis; Größe bleibt die der Einstellungen */
   width: calc(1.2em + 2 * .6em + 2px);
   height: calc(1.2em + 2 * .6em + 2px);
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.9);
-  border: 1px solid var(--border-color);
-  box-shadow: 0px 2px 8px 1px var(--shadow-color);
+  background: none;
+  border: none;
+  box-shadow: none;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 0;
   font-size: inherit;
   color: var(--text-color);
-  opacity: 0.5;
-  transition: all 0.2s ease;
+  transition: background-color 0.08s ease-in-out, color 0.08s ease-in-out;
   position: absolute;
   right: 0;
   top: 0;
@@ -231,8 +232,8 @@
 }
 
 .settings-close-btn:hover {
-  opacity: 0.9;
-  background: var(--dropdown-bg);
+  background: var(--close-hover-bg);
+  color: #fff;
 }
 
 /* Zweizeilige Sprach-Sektion */
@@ -1184,7 +1185,7 @@ a#titleurl:hover h3.space-unknown .fas {
 }
 
 .embed-tab-intro {
-  padding: 4px 0 8px;   /* war 16px 0: Infozeile direkt unter den Reitern rückt näher heran */
+  padding: 4px 0 2px;   /* war 16px 0: Infozeile direkt unter den Reitern rückt näher heran; unten nur noch ein Hauch, Abstand macht der nächste Block */
   font-size: 1.1em;
   font-family: Georgia, 'Times New Roman', serif;
   font-style: italic;
@@ -1212,7 +1213,7 @@ a#titleurl:hover h3.space-unknown .fas {
 }
 
 .embed-close-btn:hover {
-  background: #e53935;
+  background: var(--close-hover-bg);
   color: #fff;
 }
 
@@ -1604,7 +1605,26 @@ a#titleurl:hover h3.space-unknown .fas {
   font-size: 1.25em;
   line-height: 1.4;
   border-radius: 12px;
+  padding-right: 44px;   /* Platz für das × (lange Einträge laufen nie darunter) */
 }
+
+/* × am hinteren Ende der Suchzeile (innen), nur mit Text im Feld */
+.addspace-lookup-clear {
+  position: absolute;
+  top: 0;
+  right: 0;
+  height: 100%;   /* Trefferfläche = Höhe der Zeile (≥ 44 px auf Touch ab 1.25em Schrift) */
+  width: 44px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--text-muted, #888);
+  font-size: 1.1em;
+  cursor: pointer;
+  z-index: 1;
+}
+.addspace-lookup-clear:hover { color: var(--text-color); }
+.addspace-lookup-clear[hidden] { display: none; }
 
 .addspace-lookup-input::placeholder {
   color: var(--text-muted, #aaa);
@@ -2449,6 +2469,9 @@ body.consent-active #map { pointer-events: none; }
 /* Nur das Tagesdatum bleibt beim Scrollen unter der Reiterleiste stehen (sticky im Scroll-Bereich des Overlays);
    die Monatsüberschrift scrollt normal. Nicht beide gleichzeitig. */
 .changes-month-title { margin-top: 1.6em; }
+/* direkt unter der Infozeile (embed, über, news): kein großer Abstand mehr */
+.embed-tab-intro + .embed-h3,
+.embed-tab-intro + .changes-list > .changes-month-title:first-child { margin-top: .6em; }
 .changes-day {
   position: sticky;
   top: -20px;   /* = padding-top von .embed-modal-scroll: bündig unter der Reiterleiste statt 20 px tiefer */

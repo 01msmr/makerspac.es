@@ -24,5 +24,22 @@ test('neue Eingabe nach einer Auswahl verwirft sie und schließt das Formular wi
 });
 
 test('Infozeile unter den Reitern: kleiner vertikaler Abstand', () => {
-  assert.match(read('main-components.css'), /\.embed-tab-intro \{\s*padding: 4px 0 8px;/);
+  assert.match(read("main-components.css"), /\.embed-tab-intro \{\s*padding: 4px 0 2px;/);
+});
+
+test('Infozeile: direkt darunter kein großer Abstand mehr (embed/über/news: erster Block .6em statt 3em/1.6em)', () => {
+  const css = read('main-components.css');
+  assert.match(css, /\.embed-tab-intro \+ \.embed-h3,\s*\.embed-tab-intro \+ \.changes-list > \.changes-month-title:first-child \{ margin-top: \.6em; \}/);
+});
+
+test('Suchzeile (edit): × am hinteren Ende innen, nur mit Text; leert wie Tippen (Auswahl verwerfen, Formular zu, Liste neu), Fokus bleibt', () => {
+  assert.match(o, /class="addspace-lookup-clear" hidden tabindex="-1"/);
+  assert.match(o, /function updateClear\(\) \{ lookupClear\.hidden = lookupInput\.value === ''; \}/);
+  assert.match(o, /lookupClear\.addEventListener\('mousedown', \(e\) => \{\s*e\.preventDefault\(\);\s*lookupInput\.value = '';\s*lookupInput\.dispatchEvent\(new Event\('input'\)\);[^\n]*\n\s*lookupInput\.focus\(\);/);
+  assert.ok((o.match(/updateClear\(\)/g) || []).length >= 4, 'Zustand wird bei Tippen, Auswahl und Zurücksetzen nachgeführt');
+  const css = read('main-components.css');
+  assert.match(css, /\.addspace-lookup-input \{[^}]*padding-right: 44px;/);
+  assert.match(css, /\.addspace-lookup-clear\[hidden\] \{ display: none; \}/);
+  const l = JSON.parse(read('lang.json')).addMakerspace.clearBtn;
+  for (const k of ['de', 'en', 'fr', 'it', 'nl', 'da', 'uk']) assert.ok(l[k], k);
 });
