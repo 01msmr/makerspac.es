@@ -94,3 +94,12 @@ test('--outline-color: hell schwarz, dunkel gedämpft (#777) — auch bei manuel
   assert.equal((resp.match(/--outline-color: #777;/g) || []).length, 2, 'prefers-color-scheme + data-color-scheme=dark');
   assert.match(resp, /\[data-color-scheme="light"\] \{[^}]*--outline-color: black;/s);
 });
+
+test('Such-Pille: Dark Mode nutzt --outline-color, Hellmodus und Mobile-UI behalten ihre Ränder', () => {
+  const search = read('search.css'), resp = read('main-responsive.css');
+  assert.match(search, /#search-bar \{[^}]*border: 1px solid var\(--search-outline\);/s);
+  assert.match(search, /#search-bar\.has-suggestions \{[^}]*border: 1px solid var\(--search-outline-active\);/s);
+  assert.equal((resp.match(/--search-outline: var\(--outline-color\);/g) || []).length, 2, 'prefers-color-scheme + data-color-scheme=dark');
+  assert.match(resp, /\[data-color-scheme="light"\] \{[^}]*--search-outline: var\(--border-color\);/s);
+  assert.match(search, /:root, \[data-color-scheme\] \{\s*--search-outline: var\(--border-color\);/, 'Mobile-UI: wie bisher');
+});

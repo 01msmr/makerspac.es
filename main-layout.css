@@ -19,6 +19,8 @@
   /* Kartenfarbe vor dem Laden der Kacheln = Hintergrund des OpenFreeMap-Stils „liberty“ (#f8f4f0); Dark: gleicher Filter wie die Karte */
   --map-placeholder: #f8f4f0;
   --text-color: black;
+  --search-outline: var(--border-color);         /* Rand um die Such-Pille (Ruhe / aktives Dropdown); Dark Mode: wie --outline-color */
+  --search-outline-active: var(--text-color);
   --outline-color: black;   /* dünner Rand um Popup, Einstellungen, Dropdown (Dark Mode: gedämpft, s. main-responsive.css) */
   --border-color: #ccc;
   --shadow-color: rgba(0, 0, 0, 0.5);

@@ -14,6 +14,8 @@
     --map-placeholder: #201e1d; /* #f8f4f0 durch den Karten-Dark-Filter (invert/hue/brightness/contrast/saturate) */
     --text-color: #e0e0e0;
     --outline-color: #777;
+    --search-outline: var(--outline-color);
+    --search-outline-active: var(--outline-color);
     --border-color: #444;
     --shadow-color: rgba(0, 0, 0, 0.7);
     --dropdown-bg: #2a2a2a;
@@ -47,6 +49,8 @@
   --map-placeholder: #201e1d;
   --text-color: #e0e0e0;
   --outline-color: #777;
+  --search-outline: var(--outline-color);
+  --search-outline-active: var(--outline-color);
   --border-color: #444;
   --shadow-color: rgba(0, 0, 0, 0.7);
   --dropdown-bg: #2a2a2a;
@@ -71,6 +75,8 @@
   --map-placeholder: #f8f4f0;
   --text-color: black;
   --outline-color: black;
+  --search-outline: var(--border-color);
+  --search-outline-active: var(--text-color);
   --border-color: #ccc;
   --shadow-color: rgba(0, 0, 0, 0.35);
   --dropdown-bg: white;
