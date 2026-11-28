@@ -77,11 +77,12 @@ test('3e: Abstände des Stifts (links 3 px, rechts zum Lesezeichen 13 px, Leseze
   assert.match(css, /\.popup-title-row \{[^}]*position: relative;\s*z-index: 3;/);
 });
 
-test('3f: Schließen-Knopf der Einstellungen hat die Optik des Overlay-Knopfs (nur ×, roter Kreis beim Überfahren, eine gemeinsame Farbe), eigene Größe', () => {
+test('3f: Schließen-Knopf der Einstellungen hat die Optik des Overlay-Knopfs (nur ×, roter Kreis beim Überfahren, eine gemeinsame Farbe), eigene Größe (konzentrisch, 3 px Abstand)', () => {
   const css = read('main-components.css');
   const settings = css.slice(css.indexOf('.settings-close-btn {'), css.indexOf('.settings-close-btn:hover {') + 120);
   assert.match(settings, /background: none;\s*border: none;\s*box-shadow: none;/);
-  assert.match(settings, /width: calc\(1\.2em \+ 2 \* \.6em \+ 2px\)/, 'Größe bleibt');
+  assert.match(settings, /--close-d: calc\(2 \* \(var\(--popover-radius\) - var\(--close-gap\)\)\)/, 'Größe: konzentrisch zur Außenrundung (R − 3 px)');
+  assert.match(settings, /right: var\(--close-gap\);\s*top: var\(--close-gap\);/);
   assert.match(css, /\.settings-close-btn:hover \{\s*background: var\(--close-hover-bg\);\s*color: #fff;/);
   assert.match(css, /\.embed-close-btn:hover \{\s*background: var\(--close-hover-bg\);/);
   assert.match(read('main-layout.css'), /--close-hover-bg: #e53935/);

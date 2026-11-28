@@ -156,12 +156,14 @@
    =================================== */
 
 .settings-popover {
+  --popover-radius: 17px;   /* Außenradius: Kopf-/Fußzeilen und der Schließen-Knopf (konzentrisch, 3 px Abstand) richten sich daran aus */
+  --close-gap: 3px;
   font-family: var(--font-family);
   position: absolute;
   right: 0;
   top: 0;
   background: var(--dropdown-bg);
-  border-radius: 17px;
+  border-radius: var(--popover-radius);
   box-shadow: 0 4px 12px 2px var(--shadow-color);
   min-width: 280px;
   overflow: visible;
@@ -206,9 +208,12 @@
 
 /* Close-Button (X) in der Titelzeile – gleiche Größe/Form wie Zahnrad */
 .settings-close-btn {
-  /* Optik wie der Schließen-Knopf im Overlay (.embed-close-btn): nur das ×, beim Überfahren roter Kreis; Größe bleibt die der Einstellungen */
-  width: calc(1.2em + 2 * .6em + 2px);
-  height: calc(1.2em + 2 * .6em + 2px);
+  /* Optik wie der Schließen-Knopf im Overlay (.embed-close-btn): nur das ×, beim Überfahren roter Kreis.
+     Größe: KONZENTRISCH zur Außenrundung des Popovers — Kreismitte = Mittelpunkt der Ecke (Radius R vom Rand), Kreisradius R − Abstand
+     (--close-gap, 3 px) → überall 3 px Luft zur Kante/Rundung; bei R = 17 px ein Kreis mit 28 px Durchmesser. */
+  --close-d: calc(2 * (var(--popover-radius) - var(--close-gap)));
+  width: var(--close-d);
+  height: var(--close-d);
   border-radius: 50%;
   background: none;
   border: none;
@@ -222,13 +227,13 @@
   color: var(--text-color);
   transition: background-color 0.08s ease-in-out, color 0.08s ease-in-out;
   position: absolute;
-  right: 0;
-  top: 0;
+  right: var(--close-gap);
+  top: var(--close-gap);
   z-index: 10;
 }
 
 .settings-close-btn i {
-  font-size: 20px;
+  font-size: 14px;
 }
 
 .settings-close-btn:hover {
@@ -251,12 +256,12 @@
 }
 
 .settings-header:first-child {
-  border-radius: 17px 17px 0 0;
+  border-radius: var(--popover-radius) var(--popover-radius) 0 0;
 }
 
 .settings-header:last-child {
   border-bottom: none;
-  border-radius: 0 0 17px 17px;
+  border-radius: 0 0 var(--popover-radius) var(--popover-radius);
 }
 
 .settings-header-content {
@@ -2458,7 +2463,7 @@ body.consent-active #map { pointer-events: none; }
 .settings-more-heading[role="button"] { cursor: pointer; }
 .settings-more-heading .settings-more-chevron { font-size: 0.9em; transition: transform 0.15s; }
 .settings-more-heading[aria-expanded="true"] .settings-more-chevron { transform: rotate(180deg); }
-.settings-more-heading.is-collapsed { border-bottom: none; border-radius: 0 0 17px 17px; }
+.settings-more-heading.is-collapsed { border-bottom: none; border-radius: 0 0 var(--popover-radius) var(--popover-radius); }
 @media (pointer: coarse) { .settings-more-link { padding-top: 12px; padding-bottom: 12px; } }   /* größere Tipp-Fläche */
 
 
