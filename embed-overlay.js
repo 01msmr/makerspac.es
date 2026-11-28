@@ -194,10 +194,12 @@ function showOverlay(initialTab = 'addspace', { editId = null } = {}) {
         <div class="embed-modal-header-text">
           <h2>📍 makerspac.es</h2>
           <div class="embed-tabs">
-            <button class="embed-tab active" data-tab="addspace"><i class="fas fa-square-plus"></i> <span class="tab-label-full">${t('title', 'add your makerspace')}</span><span class="tab-label-short">add</span></button>
-            <button class="embed-tab" data-tab="embed"><i class="fas fa-code"></i> <span class="tab-label-full">${t('embed', 'embed into your site')}</span><span class="tab-label-short">embed</span></button>
-            <button class="embed-tab" data-tab="about"><i class="fas fa-circle-info"></i> <span class="tab-label-full">${ti('about.tabTitle', 'about makerspac.es')}</span><span class="tab-label-short">about</span></button>
-            <button class="embed-tab" data-tab="changes" aria-label="${changesText(window.i18n?.currentLang).tab}"><i class="fas fa-wand-magic-sparkles"></i> <span class="tab-label-full">${changesText(window.i18n?.currentLang).tab}</span><span class="tab-label-short">${changesText(window.i18n?.currentLang).tab}</span></button>
+            <!-- Fünf feste Reiter; auf dem Handy nur Icons, nur der aktive zeigt sein Wort (CSS). aria-label/title für die reinen Icons. -->
+            <button class="embed-tab active" data-tab="addspace" aria-label="${t('title', 'add your makerspace')}" title="${t('title', 'add your makerspace')}"><i class="fas fa-square-plus"></i> <span class="tab-label-full">${t('title', 'add your makerspace')}</span><span class="tab-label-short">add</span></button>
+            <button class="embed-tab" data-tab="editspace" aria-label="${t('editTitle', 'edit makerspace')}" title="${t('editTitle', 'edit makerspace')}"><i class="fas fa-pen-to-square"></i> <span class="tab-label-full">${t('editTitle', 'edit makerspace')}</span><span class="tab-label-short">edit</span></button>
+            <button class="embed-tab" data-tab="embed" aria-label="${t('embed', 'embed into your site')}" title="${t('embed', 'embed into your site')}"><i class="fas fa-code"></i> <span class="tab-label-full">${t('embed', 'embed into your site')}</span><span class="tab-label-short">embed</span></button>
+            <button class="embed-tab" data-tab="about" aria-label="${ti('about.tabTitle', 'about makerspac.es')}" title="${ti('about.tabTitle', 'about makerspac.es')}"><i class="fas fa-circle-info"></i> <span class="tab-label-full">${ti('about.tabTitle', 'about makerspac.es')}</span><span class="tab-label-short">about</span></button>
+            <button class="embed-tab" data-tab="changes" aria-label="${changesText(window.i18n?.currentLang).tab}" title="${changesText(window.i18n?.currentLang).tab}"><i class="fas fa-newspaper"></i> <span class="tab-label-full">${changesText(window.i18n?.currentLang).tab}</span><span class="tab-label-short">${changesText(window.i18n?.currentLang).tab}</span></button>
           </div>
         </div>
         <button class="embed-close-btn" aria-label="Close"><i class="fas fa-times"></i></button>
@@ -206,21 +208,9 @@ function showOverlay(initialTab = 'addspace', { editId = null } = {}) {
       <div class="embed-modal-scroll">
         <!-- ── Tab: Add Space ── -->
         <div class="embed-tab-panel" data-tab="addspace">
-          <p class="embed-tab-intro">${t('tabIntro', 'Submit your makerspace to the map. A maintainer will review and publish it.')}</p>
+          <p class="embed-tab-intro addspace-intro">${t('tabIntro', 'Submit your makerspace to the map. A maintainer will review and publish it.')}</p>
           <!-- Top area: silver background -->
           <div class="addspace-top-area">
-            <!-- Mode toggle -->
-            <div class="addspace-mode-toggle">
-              <label class="addspace-mode-option">
-                <input type="radio" name="addspace_mode" value="add" checked>
-                ${t('addToggle', 'add makerspace')}
-              </label>
-              <label class="addspace-mode-option">
-                <input type="radio" name="addspace_mode" value="edit">
-                ${t('editToggle', 'edit makerspace')}
-              </label>
-            </div>
-
             <!-- Search (edit mode only) -->
             <div class="addspace-lookup" hidden>
               <div class="addspace-lookup-field">
@@ -495,15 +485,19 @@ function showOverlay(initialTab = 'addspace', { editId = null } = {}) {
     });
   }
 
-  function switchTab(tab) {
+  // „add“ und „edit“ sind zwei Reiter, aber EIN Panel (Formular + Suche): der Reiter bestimmt den Modus.
+  const PANEL_OF = { editspace: 'addspace' };
+  function switchTab(tab, { focus = true } = {}) {
     overlay.querySelectorAll('.embed-tab').forEach(
       t => t.classList.toggle('active', t.dataset.tab === tab)
     );
+    const panel = PANEL_OF[tab] || tab;
     overlay.querySelectorAll('.embed-tab-panel').forEach(
-      p => { p.hidden = p.dataset.tab !== tab; }
+      p => { p.hidden = p.dataset.tab !== panel; }
     );
     scrollEl.scrollTop = 0;
     header.classList.remove('scrolled');
+    if (panel === 'addspace') setEditMode(tab === 'editspace', { focus });
     if (tab === 'changes') loadChanges();
   }
 
@@ -511,7 +505,6 @@ function showOverlay(initialTab = 'addspace', { editId = null } = {}) {
     btn.addEventListener('click', () => switchTab(btn.dataset.tab));
   });
 
-  if (initialTab !== 'addspace') switchTab(initialTab);
 
   // ── Copy buttons (embed tab) ──
   const snippets = [snippet440, snippet640, snippetDiv];
@@ -529,7 +522,6 @@ function showOverlay(initialTab = 'addspace', { editId = null } = {}) {
   let workshopsAvailable = true;
   let originalSnapshot   = null;
 
-  const modeRadios    = overlay.querySelectorAll('input[name="addspace_mode"]');
   const lookupDiv     = overlay.querySelector('.addspace-lookup');
   const lookupInput   = overlay.querySelector('.addspace-lookup-input');
   const lookupResults = overlay.querySelector('.addspace-lookup-results');
@@ -538,26 +530,18 @@ function showOverlay(initialTab = 'addspace', { editId = null } = {}) {
   const enrichWarn    = overlay.querySelector('.addspace-enrich-warning');
   const form          = overlay.querySelector('.addspace-form');
 
-  const addTabLabel = overlay.querySelector('.embed-tab[data-tab="addspace"] .tab-label-full');
-  const addTabIcon  = overlay.querySelector('.embed-tab[data-tab="addspace"] i');
-
+  // Modus kommt vom Reiter (add / edit), nicht mehr von einem Umschalter im Panel; die Reiter behalten ihren Namen.
+  const introEl = overlay.querySelector('.addspace-intro');
   function setEditMode(on, { focus = true } = {}) {
+    if (introEl) introEl.textContent = on
+      ? t('editIntro', 'Pick an existing makerspace and change its details. A maintainer will review and publish the change.')
+      : t('tabIntro', 'Submit your makerspace to the map. A maintainer will review and publish it.');
     lookupDiv.hidden = !on;
     form.hidden      =  on;
-    if (addTabLabel) {
-      addTabLabel.textContent = on
-        ? t('editTitle', 'edit makerspace')
-        : t('title', 'add your makerspace');
-    }
-    if (addTabIcon) {
-      addTabIcon.classList.toggle('fa-square-plus', !on);
-      addTabIcon.classList.toggle('fa-pen-to-square', on);
-    }
     if (!on) resetLookup();
     if (on && focus) requestAnimationFrame(() => lookupInput.focus());
   }
 
-  modeRadios.forEach(r => r.addEventListener('change', () => setEditMode(r.value === 'edit')));
 
   let highlightedIndex = -1;
 
@@ -722,10 +706,10 @@ function showOverlay(initialTab = 'addspace', { editId = null } = {}) {
   // ── Direkt-Einstieg aus dem Popup-Stift: Bearbeiten-Modus, Space gewählt, Formular vorbelegt ──
   const editLoc = editId != null ? window.locationById?.get(editId) : null;
   if (editLoc) {
-    overlay.querySelector('input[name="addspace_mode"][value="edit"]').checked = true;
-    setEditMode(true, { focus: false });   // kein Fokus → keine Bildschirmtastatur auf Touch
+    switchTab('editspace', { focus: false });   // kein Fokus → keine Bildschirmtastatur auf Touch
     selectSpace(editLoc);
     prefillAndEdit();
+  } else if (initialTab !== 'addspace') {
+    switchTab(initialTab);
   }
 }
-

@@ -570,7 +570,7 @@ function _applyPopupOpenHandler(marker, location) {
         popupElement.addEventListener('click', (event) => {
           if (!event.target.closest('.popup-edit')) return;
           event.preventDefault();
-          openOverlayTab('addspace', { editId: location.ID });
+          openOverlayTab('editspace', { editId: location.ID });
         });
         popupElement.addEventListener('mouseenter', handlePopupEnter);
         popupElement.dataset.msHandlersBound = '1';

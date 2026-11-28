@@ -28,7 +28,7 @@ export async function openEditFromUrl() {
   if (!Number.isInteger(id) || id <= 0) return;
   // Die Karte lädt Link/Straße usw. erst im Hintergrund nach (spaces-all.json, in-place) — das Formular liest sie beim Öffnen
   for (let i = 0; i < 40 && !window.locationById?.get(id)?.link; i++) await new Promise(r => setTimeout(r, 250));
-  openOverlayTab('addspace', { editId: id });
+  openOverlayTab('editspace', { editId: id });
 }
 
 /** "+" im Logo: Overlay öffnen; Modul bei erster Absicht (pointerdown/hover) vorladen */

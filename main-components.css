@@ -1128,11 +1128,16 @@ a#titleurl:hover h3.space-unknown .fas {
 
 
 .tab-label-short { display: none; }
-@media (max-width: 767px) {
+/* Fünf feste Reiter (add · edit · embed · about · new): bis 899 px (Phone + Tablet hochkant; volle Beschriftungen brauchen ≈ 790 px Modalbreite)
+   nur Icons, nur der aktive Reiter zeigt sein Wort — passt auch bei 360 px. Eigene Schwelle, weil die vollen Wörter schon auf Tablets überlaufen. */
+@media (max-width: 899px) {
   .tab-label-full { display: none; }
-  .tab-label-short { display: inline; }
-  /* vier Reiter (add · embed · about · new) müssen in die Breite passen, auch bei 360 px */
-  .embed-tab { padding-left: 6px; padding-right: 6px; gap: 4px; min-width: 0; }
+  .embed-tab { min-width: 0; }
+  .embed-tab.active { flex: 2.4; }
+  .embed-tab.active .tab-label-short { display: inline; }
+}
+@media (max-width: 767px) {
+  .embed-tab { padding-left: 6px; padding-right: 6px; gap: 4px; }
 }
 
 
@@ -1580,34 +1585,6 @@ a#titleurl:hover h3.space-unknown .fas {
 }
 
 .addspace-status a { color: #0000ff; }
-
-/* ── Mode toggle ── */
-.addspace-mode-toggle {
-  display: flex;
-  flex-direction: row;
-  gap: 20px;
-  margin-bottom: 7px;
-}
-
-.addspace-mode-option {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  font-size: 1.25em;
-  font-weight: 600;
-  line-height: 1.4;
-  color: var(--text-color);
-  cursor: pointer;
-  user-select: none;
-}
-
-.addspace-mode-option input[type="radio"] {
-  width: 1.32em;
-  height: 1.32em;
-  cursor: pointer;
-  accent-color: #0000ff;
-  flex-shrink: 0;
-}
 
 /* ── Lookup widget (edit mode) ── */
 .addspace-lookup {

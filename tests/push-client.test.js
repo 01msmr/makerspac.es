@@ -82,3 +82,23 @@ test('sw.js: nur GET wird abgefangen — ein POST (push/subscribe.php) wird nie 
   assert.equal(run('GET', 'https://x/main-layout.css'), true, 'GET (statische Assets) bleibt im Cache-Pfad');
   assert.equal(puts.length, 0);
 });
+
+test('Overlay: fünf feste Reiter in fester Reihenfolge, add/edit teilen ein Panel (Reiter bestimmt den Modus), kein Umschalter mehr', () => {
+  const o = read('embed-overlay.js');
+  const order = [...o.matchAll(/<button class="embed-tab[^"]*" data-tab="(\w+)"/g)].map(m => m[1]);
+  assert.deepEqual(order, ['addspace', 'editspace', 'embed', 'about', 'changes']);
+  assert.match(o, /const PANEL_OF = \{ editspace: 'addspace' \}/);
+  assert.match(o, /setEditMode\(tab === 'editspace'/);
+  assert.ok(!/addspace_mode|modeRadios|addspace-mode-toggle/.test(o + read('main-components.css')), 'Umschalter ist entfernt');
+  assert.match(read('overlay-loader.js'), /openOverlayTab\('editspace', \{ editId: id \}\)/);
+  for (const m of o.matchAll(/<button class="embed-tab[^>]*>/g)) assert.match(m[0], /aria-label="/, 'jeder Reiter hat ein aria-label (Icon-only auf dem Handy)');
+});
+
+test('Overlay-Reiter: bis 899 px nur Icons (aktiver zeigt sein Wort); Icon „new“ = Zeitung, im Subset; Intro-Text für edit in 7 Sprachen', () => {
+  const css = read('main-components.css');
+  assert.match(css, /@media \(max-width: 899px\) \{\s*\.tab-label-full \{ display: none; \}[\s\S]*?\.embed-tab\.active \.tab-label-short \{ display: inline; \}/);
+  assert.match(read('embed-overlay.js'), /data-tab="changes"[^>]*><i class="fas fa-newspaper">/);
+  assert.match(read('libs/fontawesome/css/subset.min.css'), /\.fa-newspaper\{--fa:"\\f1ea"\}/);
+  const intro = JSON.parse(read('lang.json')).addMakerspace.editIntro;
+  for (const l of ['de', 'en', 'fr', 'it', 'nl', 'da', 'uk']) assert.ok(intro[l], l);
+});
