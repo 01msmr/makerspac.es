@@ -44,3 +44,10 @@ test('Reiterleiste: so breit wie der Inhalt (rechts −52 px über das Kopf-Pols
   assert.ok(!/\.embed-tab\.active \{ flex: 2\.4; \}/.test(css), 'kein fester Wachstumsfaktor für den aktiven Reiter mehr');
   assert.match(css, /\.embed-modal-header \{[^}]*padding: 20px 72px 0 20px;/, 'Annahme der Rechnung: Kopfzeile 20 px links / 72 px rechts Polster');
 });
+
+test('Reiter: Hover-Markierung sofort — keine Überblendung (transition: none), sonst „flackert“ der inaktive Reiter', () => {
+  const css = read('main-components.css');
+  const block = css.slice(css.indexOf('.embed-tab {'), css.indexOf('.embed-tab:hover {'));
+  assert.match(block, /transition: none;/);
+  assert.ok(!/transition:\s*background/.test(block));
+});

@@ -1132,7 +1132,9 @@ a#titleurl:hover h3.space-unknown .fas {
   justify-content: center;
   gap: 6px;
   white-space: nowrap;
-  transition: background 0.15s, color 0.15s;
+  /* KEINE Überblendung: Hover-Markierung (und Aktivwechsel) sofort — die 0,15-s-Überblendung von opakem Silber auf das fast durchsichtige
+     Hover-Weiß ließ den Reiter sichtbar „flackern“ */
+  transition: none;
   /* Breite nach Textlänge: Basis = Inhalt, der freie Platz wird gleichmäßig verteilt → alle Reiter bekommen dasselbe horizontale Polster, die Leiste füllt die Inhaltsbreite */
   flex: 1 1 auto;
   border-top: 1px solid var(--overlay-tab-border);
