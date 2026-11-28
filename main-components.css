@@ -196,6 +196,9 @@
 .settings-title-header {
   font-weight: 600;
   border-bottom: none;
+  /* Titel etwas höher: Versalienmitte (≈ 4,8 px höher) auf die Mitte des Schließen-Knopfs (17 px vom Rand) — Grundlinie des Titels
+     liegt dann auf der Unterkante des ×. Der Titel rückt damit nach oben, die Einstellungen darunter folgen 5 px früher. */
+  padding-top: 5px;
 }
 
 .settings-title-header .settings-header-content span {

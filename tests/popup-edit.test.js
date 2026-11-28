@@ -87,3 +87,8 @@ test('3f: Schließen-Knopf der Einstellungen hat die Optik des Overlay-Knopfs (n
   assert.match(css, /\.embed-close-btn:hover \{\s*background: var\(--close-hover-bg\);/);
   assert.match(read('main-layout.css'), /--close-hover-bg: #e53935/);
 });
+
+test('3g: Titel „Einstellungen“ sitzt höher: Versalienmitte auf der Mitte des Schließen-Knopfs (padding-top 5 px)', () => {
+  const css = read('main-components.css');
+  assert.match(css, /\.settings-title-header \{\s*font-weight: 600;\s*border-bottom: none;[^}]*padding-top: 5px;/);
+});
