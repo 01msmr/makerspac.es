@@ -574,6 +574,7 @@ async function loadAndMergeFullData() {
 
     appContext.spaceAPI?.enrichLocationData(appContext.locations);
     appContext.searchFilter?.refreshStyleStats();
+    window.dispatchEvent(new Event('spacesEnriched'));   // favorite-greeting.js: weekly (Termine) liegt erst jetzt vor
 
     console.log(`✅ Stage 2: ${allData.length} Spaces angereichert, ${newLocs.length} neue hinzugefügt`);
   } catch { /* Hintergrund-Fehler sind nicht kritisch */ }
@@ -1016,6 +1017,13 @@ const init = async () => {
       const todayDemo = new TodayDemoMode(appContext);
       todayDemo._handoffTo = demoMode;   // after today's cycle: hand off to city tour
     });
+
+    // Begrüßung: Favoriten mit Termin in ≤ 3 Std. als Karten + Glocke (Modul lazy, Leerlaufzeit; Desktop und Touch)
+    appContext.waitFor('app').then(async () => {
+      await new Promise(resolve => (window.requestIdleCallback ? window.requestIdleCallback(resolve, { timeout: 3000 }) : setTimeout(resolve, 1500)));
+      const { initGreeting } = await import('./favorite-greeting.js');
+      initGreeting(appContext);
+    }).catch(() => {});
 
     // ✅ Nearby Spaces wird von AppMain.init() initialisiert
   } catch (error) {

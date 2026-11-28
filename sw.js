@@ -79,6 +79,8 @@ const STATIC_ASSETS = [
   '/routing.js',
   '/demo-mode.js',
   '/push-notify.js',   // lazy (Einstellungen → Benachrichtigungen)
+  '/favorite-greeting.js',   // lazy (Begrüßungskarten + Glocke, map.js)
+  '/push-due.js',           // Regel „fällige Favoriten“ (Browser + Server)
   // Fonts
   '/fonts/Roboto-SemiBold.woff2',
   // FA Fonts

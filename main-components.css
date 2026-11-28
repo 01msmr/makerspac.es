@@ -2484,3 +2484,98 @@ body.consent-active #map { pointer-events: none; }
 .changes-what .nowrap { white-space: nowrap; }   /* „8 Werkstätten“ nicht trennen (statt des veralteten <nobr>) */
 .changes-what { grid-column: 2; color: var(--hover-text-color); font-size: .92em; }
 .changes-empty { color: var(--hover-text-color); font-style: italic; }
+
+/* ═══ Begrüßung: Favoriten mit Termin in ≤ 3 Std. (favorite-greeting.js) ═══ */
+/* Glocke in der Leiste (.settings-switcher) zwischen Zoom-Reset und Zahnrad: nur das Symbol, Farbe = echter Türstatus des nächsten Favoriten */
+.settings-bell {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--hover-text-color);        /* ohne Türstatus neutral — nie „grün“ aus dem Termin */
+  -webkit-tap-highlight-color: transparent;
+}
+.settings-bell[data-door="open"]   { color: var(--space-open); }
+.settings-bell[data-door="closed"] { color: var(--space-closed); }
+.settings-bell i {
+  font-size: 24px;
+  -webkit-text-stroke: .8px var(--text-color);   /* dünner Rand: lesbar auf heller und dunkler Karte */
+  transition: transform .15s ease;
+}
+.settings-bell:hover i { transform: scale(1.15); }
+@media (max-width: 1024px), (min-width: 768px) and (pointer: coarse) {
+  .settings-bell { width: 44px; height: 44px; }
+}
+
+/* Karten-Stapel: Optik wie der Toast (gelb/schwarz); Position setzt das Skript (links der Leiste bzw. auf Touch darunter) */
+.greeting-stack {
+  position: fixed;
+  z-index: 1002;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(22rem, calc(100vw - 24px));
+  pointer-events: none;
+}
+.greeting-card,
+.greeting-more { pointer-events: auto; }
+.greeting-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 8px 8px 12px;
+  border-radius: 12px;
+  background: var(--microtip-background-color);
+  color: var(--microtip-color);
+  border: 3px solid var(--microtip-border-color);
+  box-shadow: 0 4px 12px 2px var(--shadow-color);
+  font-family: var(--font-family);
+  cursor: pointer;
+}
+.greeting-card:hover { filter: brightness(1.06); }
+.greeting-pin {
+  flex: none;
+  width: 22px;
+  text-align: center;
+  font-size: 18px;
+  color: var(--hover-text-color);
+  -webkit-text-stroke: .6px var(--microtip-color);
+}
+.greeting-card[data-door="open"]   .greeting-pin { color: var(--space-open); }
+.greeting-card[data-door="closed"] .greeting-pin { color: var(--space-closed); }
+.greeting-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.greeting-text strong { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.greeting-text span { font-size: 12px; font-weight: 600; opacity: .85; }
+.greeting-close {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--microtip-color);
+  font-size: 14px;
+  cursor: pointer;
+  border-radius: 50%;
+}
+.greeting-close:hover { background: var(--microtip-color); color: var(--microtip-background-color); }
+@media (max-width: 1024px), (min-width: 768px) and (pointer: coarse) {
+  .greeting-close { width: 44px; height: 44px; margin: -8px -8px -8px 0; }
+}
+.greeting-more {
+  align-self: flex-end;
+  padding: 3px 10px;
+  border-radius: 12px;
+  background: var(--microtip-background-color);
+  color: var(--microtip-color);
+  border: 3px solid var(--microtip-border-color);
+  font: var(--microtip-font-weight, 600) 12px var(--font-family);
+  cursor: pointer;
+}
+.greeting-more:hover { background: var(--microtip-color); color: var(--microtip-background-color); }

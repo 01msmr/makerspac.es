@@ -210,7 +210,8 @@ body {
 }
 
 
-.title.popup-active {
+.title.popup-active,
+.title.greeting-dim {   /* auch: Begrüßungskarten überlappen das Logo (favorite-greeting.js) */
   opacity: 0.12;
   transition: opacity 0.25s ease-in-out;
 }
@@ -269,8 +270,12 @@ body {
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.5s ease;
+  position: absolute;   /* unsichtbar: kein Platz in der Leiste (sonst Lücke neben Glocke/Zahnrad); steht dort, wo er eingefügt würde: */
+  top: 0;
+  right: calc(100% + 6px);
 }
 .desktop-rezoom-btn.visible {
+  position: static;
   opacity: 0.5;
   pointer-events: auto;
 }

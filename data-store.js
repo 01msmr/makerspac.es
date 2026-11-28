@@ -444,6 +444,7 @@ class DataStore {
     } else {
       // Öffnen
       this.settingsPopover.classList.remove('is-hidden');
+      window.dispatchEvent(new Event('settingsPopoverOpened'));   // favorite-greeting.js: Begrüßungskarten schließen
       // Zahnrad verstecken
       const gearBtn = this.container.querySelector('.settings-gear-button-solo:not(.desktop-rezoom-btn)');
       if (gearBtn) gearBtn.style.visibility = 'hidden';

@@ -1,0 +1,71 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { formatIn, formatClock, doorStatus, readTimeMs, splitCards } from '../favorite-greeting.js';
+import { dueSpaces } from '../push-due.js';
+
+const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
+
+test('formatIn: Dauer bis zum Termin je Sprache', () => {
+  assert.equal(formatIn(135, 'de'), 'in 2 h 15 min');
+  assert.equal(formatIn(120, 'de'), 'in 2 h');
+  assert.equal(formatIn(45, 'en'), 'in 45 min');
+  assert.equal(formatIn(0, 'de'), 'jetzt');
+  assert.equal(formatIn(30, 'fr'), 'dans 30 min');
+  assert.equal(formatIn(30, 'xx'), 'in 30 min', 'Fallback en');
+});
+
+test('formatClock / readTimeMs / splitCards', () => {
+  assert.equal(formatClock(19 * 60), '19:00');
+  assert.equal(formatClock(7 * 60 + 5), '07:05');
+  assert.equal(readTimeMs(0), 8000, 'mindestens 8 s');
+  assert.equal(readTimeMs(10000), 20000, 'höchstens 20 s');
+  assert.equal(readTimeMs(100), 12000);
+  assert.deepEqual(splitCards([1, 2, 3, 4, 5], 3), { shown: [1, 2, 3], more: 2 });
+  assert.deepEqual(splitCards([1, 2], 3), { shown: [1, 2], more: 0 });
+});
+
+test('doorStatus: nur der ECHTE Türstatus, nie aus dem Termin', () => {
+  assert.equal(doorStatus({ isOpen: true }), 'open');
+  assert.equal(doorStatus({ isOpen: false }), 'closed');
+  assert.equal(doorStatus({ weekly: { weekday: 3, time: 1900 } }), 'unknown');
+  assert.equal(doorStatus({ isOpen: null }), 'unknown');
+  assert.equal(doorStatus(undefined), 'unknown');
+});
+
+test('dueSpaces: ignoreQuiet zeigt auch nachts, Standard (Push) bleibt stumm', () => {
+  // Mittwoch 06:30 Berlin (= 05:30 UTC im Winter); Termin 08:00
+  const spaces = new Map([[1, { ID: 1, name: 'A', loc: { country: 'Germany' }, weekly: { weekday: 3, time: 800 } }]]);
+  const now = new Date('2026-12-02T05:30:00Z');
+  assert.equal(dueSpaces([1], spaces, {}, now).length, 0);
+  assert.equal(dueSpaces([1], spaces, {}, now, { ignoreQuiet: true }).length, 1);
+});
+
+test('Wiring: lazy aus map.js, im SW-Precache, NICHT in modulepreload; Server importiert dieselbe Regel', () => {
+  assert.match(read('map.js'), /import\('\.\/favorite-greeting\.js'\)/);
+  assert.match(read('map.js'), /dispatchEvent\(new Event\('spacesEnriched'\)\)/);
+  const sw = read('sw.js');
+  assert.match(sw, /'\/favorite-greeting\.js'/);
+  assert.match(sw, /'\/push-due\.js'/);
+  assert.ok(!/favorite-greeting\.js/.test(read('index.html')), 'lazy: nicht in modulepreload');
+  assert.match(read('tools/lib/push-due.js'), /export \* from '\.\.\/\.\.\/push-due\.js'/);
+  assert.match(read('data-store.js'), /dispatchEvent\(new Event\('settingsPopoverOpened'\)\)/);
+});
+
+test('Glocke/Karten: Stil-Regeln (Türstatus-Farben, Logo-Abdimmen, Zoom-Reset aus dem Layout)', () => {
+  const css = read('main-components.css');
+  assert.match(css, /\.settings-bell\[data-door="open"\]\s*\{ color: var\(--space-open\); \}/);
+  assert.match(css, /\.settings-bell\[data-door="closed"\]\s*\{ color: var\(--space-closed\); \}/);
+  assert.match(css, /\.greeting-card\[data-door="open"\]/);
+  assert.match(read('main-layout.css'), /\.title\.greeting-dim/);
+  assert.match(read('main-layout.css'), /\.desktop-rezoom-btn \{[^}]*position: absolute;[^}]*\}\s*\.desktop-rezoom-btn\.visible \{\s*position: static;/s);
+});
+
+test('Genie: nur transform/opacity (WAAPI), Reduced Motion nur Fade; Namen nie als HTML', () => {
+  const js = read('favorite-greeting.js');
+  assert.match(js, /translate: `\$\{dx\}px \$\{dy\}px`/);
+  assert.match(js, /scale: '0\.06 0\.03'/);
+  assert.match(js, /prefers-reduced-motion: reduce/);
+  assert.match(js, /name\.textContent = d\.name/);
+  assert.ok(!/innerHTML\s*=\s*`[^`]*\$\{d\.name/.test(js));
+});
