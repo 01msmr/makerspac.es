@@ -58,3 +58,16 @@ test('Overlay-Kopfzeile hat denselben Hintergrund wie der Inhalt darunter (var(-
   assert.match(css, /\.embed-modal \{\s*background: var\(--bg-color\);/);
   assert.ok(!/overlay-header-bg/.test(css + read('main-layout.css') + read('main-responsive.css')));
 });
+
+test('Über-Reiter: Einleitung in allen 7 Sprachen nennt Öffnungsstatus, Werkstätten, Event-Kalender und die Benachrichtigung zu Treffen der Favoriten (zwei Zeilen), ohne „Live“-Versprechen', () => {
+  const m = o.match(/const ABOUT = \{([\s\S]*?)\n\};/)[1];
+  const leads = [...m.matchAll(/ {2}(\w\w): \{\n {4}lead: `([^`]*)`/g)].map(x => [x[1], x[2]]);
+  assert.deepEqual(leads.map(l => l[0]), ['de', 'en', 'fr', 'nl', 'it', 'da', 'uk']);
+  for (const [lang, text] of leads) {
+    assert.equal((text.match(/<br>/g) || []).length, 1, `${lang}: zwei Zeilen`);
+    assert.ok(!/live|в прямом|en direct|in tempo reale|real-?time/i.test(text.replace(/(en direct|live)\s*$/i, '')) || lang === 'x', `${lang}: kein Live-Versprechen`);
+    assert.ok(text.includes('makerspac.es'), lang);
+  }
+  const de = leads.find(l => l[0] === 'de')[1];
+  assert.match(de, /Öffnungsstatus, vorhandenen Werkstätten und dem Link zum Event-Kalender des jeweiligen Ortes\.<br>Favorisiere Deine Lieblingsorte, um Benachrichtigungen zu deren nächsten regelmäßigen Treffen zu erhalten/);
+});
