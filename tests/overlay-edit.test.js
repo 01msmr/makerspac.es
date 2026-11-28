@@ -98,3 +98,19 @@ test('Overlay unten: keine Fläche über dem Inhalt (::after weg), keine Fußzei
   assert.match(css, /\.embed-modal-header \{[^}]*border-radius: calc\(var\(--modal-radius\) - 2px\) calc\(var\(--modal-radius\) - 2px\) 0 0;/);
   assert.match(css, /\.addspace-form \{[^}]*padding: 0 20px;/, 'Formular ohne eigenes Polster unten');
 });
+
+test('Embed-Reiter vollständig übersetzt: EMBED in 7 Sprachen mit identischen Schlüsseln, Markup ohne fest eingebauten englischen Text, Kopier-Knopf übersetzt', () => {
+  const m = o.match(/const EMBED = \{([\s\S]*?)\n\};/)[1];
+  const langs = [...m.matchAll(/\n {2}(\w\w): \{\n([\s\S]*?)\n {2}\},/g)].map(x => [x[1], [...x[2].matchAll(/ {4}(\w+): `/g)].map(k => k[1])]);
+  assert.deepEqual(langs.map(l => l[0]), ['de', 'en', 'fr', 'nl', 'it', 'da', 'uk']);
+  for (const [lang, keys] of langs) assert.deepEqual(keys, langs[1][1], `${lang}: gleiche Schlüssel wie en`);
+  assert.equal(langs[1][1].length, 25);
+  const panel = o.slice(o.indexOf('function embedPanel() {'), o.indexOf('/** Space aus dem Reiter') > 0 ? o.indexOf('/**\n * Space aus dem Reiter') : undefined);
+  const markup = panel.slice(0, panel.indexOf('/* /embed panel') > 0 ? undefined : undefined);
+  for (const en of ['Show your', 'Live Preview', 'Copy one of', 'Parameters', 'How do I find', 'FAQ</h3>']) assert.ok(!o.slice(o.indexOf('function embedPanel() {'), o.indexOf('function embedPanel() {') + 3500).includes(en), `kein fester englischer Text: ${en}`);
+  assert.match(o, /btn\.textContent = embedText\(\)\.copied;/);
+  assert.match(o, /setTimeout\(\(\) => \{ btn\.textContent = embedText\(\)\.copy; \}, 2500\);/);
+  assert.match(o, /\$\{embedPanel\(\)\}/);
+  const de = m.match(/ {2}de: \{\n([\s\S]*?)\n {2}\},/)[1];
+  assert.ok(de.includes('Zeige Deine <b>Position</b>, den <b>Status</b> Deines Makerspace (offen/geschlossen)'));
+});

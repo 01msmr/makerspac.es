@@ -117,6 +117,201 @@ const ABOUT = {
   },
 };
 
+// ─── Embed-Reiter: Texte (7 Sprachen; Snippets/Code bleiben unübersetzt) ─────────────────────────────────────────
+const EMBED = {
+  de: {
+    lead: `Zeige Deine <b>Position</b>, den <b>Status</b> Deines Makerspace (offen/geschlossen) und verbinde Dich mit <b>befreundeten Spaces</b>.`,
+    previewH: `1. Live-Vorschau`,
+    m440: `a) 440 px — ohne Minikarte`,
+    m640: `b) 640 px — mit Minikarte`,
+    iframeH: `2. Einbinden per iframe <em>(empfohlen)</em>`,
+    iframeP: `Kopiere eines der folgenden Snippets und füge es auf Deiner Website dort ein, wo die Karte erscheinen soll.`,
+    paramH: `c) Parameter`,
+    thParam: `Parameter`,
+    thDesc: `Beschreibung`,
+    thEx: `Beispiel`,
+    required: `Pflicht`,
+    optional: `optional`,
+    idDesc: `Die ID Deines Makerspace (fahre im Pin-Popup mit der Maus über den Link).`,
+    friendsDesc: `IDs befreundeter Makerspaces, durch Komma getrennt.`,
+    divH: `3. Einbinden per div &amp; JavaScript`,
+    divP: `Lade die Karte direkt in ein div, um das Aussehen selbst zu bestimmen.`,
+    faqH: `4. FAQ`,
+    q1: `Wie finde ich meine ID?`,
+    a1: `Suche Deinen Makerspace und klicke auf den Pin. Fahre im Popup mit der Maus über den farbigen Link.`,
+    q2: `Was sind die Freunde?`,
+    a2: `IDs befreundeter Makerspaces. Beispiel: <code>&amp;friends=x,y,z</code>`,
+    q3: `Was passiert, wenn mein Space geschlossen ist?`,
+    a3: `Wenn Du die SpaceAPI nutzt, wird der Pin rot und die Seitenleiste zeigt „geschlossen“.`,
+    copy: `kopieren`,
+    copied: `kopiert!`,
+  },
+  en: {
+    lead: `Show your <b>position</b>, your makerspace-<b>status</b> (open/closed) and connect with <b>friendly spaces of yours</b>.`,
+    previewH: `1. Live Preview`,
+    m440: `a) 440 px — without minimap`,
+    m640: `b) 640 px — with minimap`,
+    iframeH: `2. Embed by iframe <em>(recommended)</em>`,
+    iframeP: `Copy one of the following snippets and insert it on your website where you want the map to appear.`,
+    paramH: `c) Parameters`,
+    thParam: `parameter`,
+    thDesc: `description`,
+    thEx: `example`,
+    required: `required`,
+    optional: `optional`,
+    idDesc: `The ID of your makerspace (hover the link in the marker popup).`,
+    friendsDesc: `IDs of friendly makerspaces, comma-separated.`,
+    divH: `3. Embed by div &amp; JavaScript`,
+    divP: `Load the map directly into a div to control the styling yourself.`,
+    faqH: `4. FAQ`,
+    q1: `How do I find my ID?`,
+    a1: `Search for your makerspace and click on the pin. Hover the coloured link in the popup.`,
+    q2: `What are those friends?`,
+    a2: `IDs of friendly makerspaces. Example: <code>&amp;friends=x,y,z</code>`,
+    q3: `What happens when my space is closed?`,
+    a3: `When you use the SpaceAPI, the marker turns red and the sidebar displays "closed."`,
+    copy: `copy`,
+    copied: `copied!`,
+  },
+  fr: {
+    lead: `Montre ta <b>position</b>, le <b>statut</b> de ton makerspace (ouvert/fermé) et connecte-toi avec des <b>espaces amis</b>.`,
+    previewH: `1. Aperçu en direct`,
+    m440: `a) 440 px — sans minicarte`,
+    m640: `b) 640 px — avec minicarte`,
+    iframeH: `2. Intégrer par iframe <em>(recommandé)</em>`,
+    iframeP: `Copie l'un des extraits suivants et colle-le sur ton site à l'endroit où la carte doit apparaître.`,
+    paramH: `c) Paramètres`,
+    thParam: `paramètre`,
+    thDesc: `description`,
+    thEx: `exemple`,
+    required: `obligatoire`,
+    optional: `facultatif`,
+    idDesc: `L'ID de ton makerspace (survole le lien dans la fenêtre du pin).`,
+    friendsDesc: `IDs des makerspaces amis, séparés par des virgules.`,
+    divH: `3. Intégrer par div &amp; JavaScript`,
+    divP: `Charge la carte directement dans un div pour gérer toi-même la mise en forme.`,
+    faqH: `4. FAQ`,
+    q1: `Comment trouver mon ID ?`,
+    a1: `Cherche ton makerspace et clique sur le pin. Survole le lien coloré dans la fenêtre.`,
+    q2: `Que sont ces amis ?`,
+    a2: `IDs des makerspaces amis. Exemple : <code>&amp;friends=x,y,z</code>`,
+    q3: `Que se passe-t-il quand mon space est fermé ?`,
+    a3: `Avec la SpaceAPI, le pin devient rouge et la barre latérale affiche « fermé ».`,
+    copy: `copier`,
+    copied: `copié !`,
+  },
+  nl: {
+    lead: `Toon je <b>positie</b>, de <b>status</b> van je makerspace (open/gesloten) en verbind met <b>bevriende spaces</b>.`,
+    previewH: `1. Live voorbeeld`,
+    m440: `a) 440 px — zonder minikaart`,
+    m640: `b) 640 px — met minikaart`,
+    iframeH: `2. Insluiten via iframe <em>(aanbevolen)</em>`,
+    iframeP: `Kopieer een van de volgende snippets en plak die op je website op de plek waar de kaart moet verschijnen.`,
+    paramH: `c) Parameters`,
+    thParam: `parameter`,
+    thDesc: `beschrijving`,
+    thEx: `voorbeeld`,
+    required: `verplicht`,
+    optional: `optioneel`,
+    idDesc: `De ID van je makerspace (beweeg in de pin-popup over de link).`,
+    friendsDesc: `ID's van bevriende makerspaces, gescheiden door komma's.`,
+    divH: `3. Insluiten via div &amp; JavaScript`,
+    divP: `Laad de kaart rechtstreeks in een div om de opmaak zelf te bepalen.`,
+    faqH: `4. FAQ`,
+    q1: `Hoe vind ik mijn ID?`,
+    a1: `Zoek je makerspace en klik op de pin. Beweeg in de popup over de gekleurde link.`,
+    q2: `Wat zijn die vrienden?`,
+    a2: `ID's van bevriende makerspaces. Voorbeeld: <code>&amp;friends=x,y,z</code>`,
+    q3: `Wat gebeurt er als mijn space gesloten is?`,
+    a3: `Met de SpaceAPI wordt de pin rood en toont de zijbalk „gesloten”.`,
+    copy: `kopiëren`,
+    copied: `gekopieerd!`,
+  },
+  it: {
+    lead: `Mostra la tua <b>posizione</b>, lo <b>stato</b> del tuo makerspace (aperto/chiuso) e collegati con <b>spazi amici</b>.`,
+    previewH: `1. Anteprima dal vivo`,
+    m440: `a) 440 px — senza minimappa`,
+    m640: `b) 640 px — con minimappa`,
+    iframeH: `2. Incorporare con iframe <em>(consigliato)</em>`,
+    iframeP: `Copia uno dei seguenti snippet e incollalo sul tuo sito dove vuoi che appaia la mappa.`,
+    paramH: `c) Parametri`,
+    thParam: `parametro`,
+    thDesc: `descrizione`,
+    thEx: `esempio`,
+    required: `obbligatorio`,
+    optional: `facoltativo`,
+    idDesc: `L'ID del tuo makerspace (passa il mouse sul link nel popup del pin).`,
+    friendsDesc: `ID dei makerspace amici, separati da virgola.`,
+    divH: `3. Incorporare con div &amp; JavaScript`,
+    divP: `Carica la mappa direttamente in un div per gestire tu lo stile.`,
+    faqH: `4. FAQ`,
+    q1: `Come trovo il mio ID?`,
+    a1: `Cerca il tuo makerspace e clicca sul pin. Passa il mouse sul link colorato nel popup.`,
+    q2: `Cosa sono questi amici?`,
+    a2: `ID dei makerspace amici. Esempio: <code>&amp;friends=x,y,z</code>`,
+    q3: `Cosa succede quando il mio space è chiuso?`,
+    a3: `Con la SpaceAPI il pin diventa rosso e la barra laterale mostra «chiuso».`,
+    copy: `copia`,
+    copied: `copiato!`,
+  },
+  da: {
+    lead: `Vis din <b>position</b>, dit makerspaces <b>status</b> (åben/lukket) og forbind dig med <b>venlige spaces</b>.`,
+    previewH: `1. Live-forhåndsvisning`,
+    m440: `a) 440 px — uden minikort`,
+    m640: `b) 640 px — med minikort`,
+    iframeH: `2. Indlejr med iframe <em>(anbefalet)</em>`,
+    iframeP: `Kopiér et af følgende uddrag og indsæt det på din hjemmeside, hvor kortet skal vises.`,
+    paramH: `c) Parametre`,
+    thParam: `parameter`,
+    thDesc: `beskrivelse`,
+    thEx: `eksempel`,
+    required: `påkrævet`,
+    optional: `valgfri`,
+    idDesc: `ID'et på dit makerspace (hold musen over linket i pin-popup'en).`,
+    friendsDesc: `ID'er på venlige makerspaces, adskilt med komma.`,
+    divH: `3. Indlejr med div &amp; JavaScript`,
+    divP: `Indlæs kortet direkte i en div for selv at styre udseendet.`,
+    faqH: `4. FAQ`,
+    q1: `Hvordan finder jeg mit ID?`,
+    a1: `Søg efter dit makerspace og klik på pinnen. Hold musen over det farvede link i popup'en.`,
+    q2: `Hvad er de venner?`,
+    a2: `ID'er på venlige makerspaces. Eksempel: <code>&amp;friends=x,y,z</code>`,
+    q3: `Hvad sker der, når mit space er lukket?`,
+    a3: `Bruger du SpaceAPI, bliver pinnen rød, og sidebjælken viser „lukket“.`,
+    copy: `kopiér`,
+    copied: `kopieret!`,
+  },
+  uk: {
+    lead: `Покажіть свою <b>позицію</b>, <b>статус</b> свого makerspace (відкрито/закрито) і з'єднайтеся з <b>дружніми spaces</b>.`,
+    previewH: `1. Попередній перегляд`,
+    m440: `a) 440 px — без мінікарти`,
+    m640: `b) 640 px — з мінікартою`,
+    iframeH: `2. Вбудувати через iframe <em>(рекомендовано)</em>`,
+    iframeP: `Скопіюйте один із фрагментів нижче й вставте його на свій сайт там, де має з'явитися карта.`,
+    paramH: `c) Параметри`,
+    thParam: `параметр`,
+    thDesc: `опис`,
+    thEx: `приклад`,
+    required: `обов'язково`,
+    optional: `необов'язково`,
+    idDesc: `ID вашого makerspace (наведіть курсор на посилання у спливному вікні піна).`,
+    friendsDesc: `ID дружніх makerspace через кому.`,
+    divH: `3. Вбудувати через div &amp; JavaScript`,
+    divP: `Завантажте карту прямо в div, щоб самостійно керувати виглядом.`,
+    faqH: `4. FAQ`,
+    q1: `Як знайти мій ID?`,
+    a1: `Знайдіть свій makerspace і натисніть на пін. Наведіть курсор на кольорове посилання у спливному вікні.`,
+    q2: `Що таке «друзі»?`,
+    a2: `ID дружніх makerspace. Приклад: <code>&amp;friends=x,y,z</code>`,
+    q3: `Що буде, коли мій space закритий?`,
+    a3: `З SpaceAPI пін стає червоним, а бічна панель показує «закрито».`,
+    copy: `копіювати`,
+    copied: `скопійовано!`,
+  },
+};
+
+const embedText = () => EMBED[window.i18n?.currentLang] || EMBED.en;
+
 function aboutPanel() {
   const lang = window.i18n?.currentLang || 'en';
   const a = ABOUT[lang] || ABOUT.en;
@@ -131,6 +326,72 @@ function aboutPanel() {
       <h3 class="embed-h3">${a.diffH}</h3><p>${a.diffP}</p>
       <p style="margin-top:24px;"><a href="/" class="embed-cta-link">${a.cta}</a></p>
     </div>`;
+}
+
+function embedPanel() {
+  const e = embedText();
+  return `
+        <div class="embed-tab-panel" data-tab="embed" hidden>
+          <p class="embed-tab-intro">${e.lead}</p>
+          <h3 class="embed-h3">${e.previewH}</h3>
+
+          <h4 class="embed-h4">${e.m440}</h4>
+          <div class="embed-preview embed-preview-440">
+            <iframe src="embed.html?id=1&friends=73,187,45,67&noscroll=1" width="100%" height="100%" frameborder="0" loading="lazy"></iframe>
+          </div>
+
+          <h4 class="embed-h4">${e.m640}</h4>
+          <div class="embed-preview embed-preview-640">
+            <iframe src="embed.html?id=1&friends=2,45,67&noscroll=1" width="100%" height="100%" frameborder="0" loading="lazy"></iframe>
+          </div>
+
+          <h3 class="embed-h3">${e.iframeH}</h3>
+          <p>${e.iframeP}</p>
+
+          <h4 class="embed-h4">${e.m440}</h4>
+          <div class="embed-code-block">
+            <pre class="embed-snippet">${AppConfig.escapeHtml(snippet440)}</pre>
+            <button class="embed-copy-btn">${e.copy}</button>
+          </div>
+
+          <h4 class="embed-h4">${e.m640}</h4>
+          <div class="embed-code-block">
+            <pre class="embed-snippet">${AppConfig.escapeHtml(snippet640)}</pre>
+            <button class="embed-copy-btn">${e.copy}</button>
+          </div>
+
+          <h4 class="embed-h4">${e.paramH}</h4>
+          <table class="embed-param-table">
+            <thead><tr><th>${e.thParam}</th><th>${e.thDesc}</th><th>${e.thEx}</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><code>id</code> <span class="embed-pill embed-pill-required">${e.required}</span></td>
+                <td>${e.idDesc}</td>
+                <td><code>id=1</code></td>
+              </tr>
+              <tr>
+                <td><code>friends</code> <span class="embed-pill">${e.optional}</span></td>
+                <td>${e.friendsDesc}</td>
+                <td><code>friends=12,34,56</code></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h3 class="embed-h3">${e.divH}</h3>
+          <p>${e.divP}</p>
+          <div class="embed-code-block">
+            <pre class="embed-snippet">${AppConfig.escapeHtml(snippetDiv)}</pre>
+            <button class="embed-copy-btn">${e.copy}</button>
+          </div>
+
+          <h3 class="embed-h3">${e.faqH}</h3>
+          <p><strong>${e.q1}</strong><br>
+            ${e.a1}</p>
+          <p><strong>${e.q2}</strong><br>
+            ${e.a2}</p>
+          <p><strong>${e.q3}</strong><br>
+            ${e.a3}</p>
+        </div><!-- /embed panel -->`;
 }
 
 /**
@@ -394,67 +655,7 @@ function showOverlay(initialTab = 'addspace', { editId = null } = {}) {
         </div><!-- /addspace panel -->
 
         <!-- ── Tab: Embed guide ── -->
-        <div class="embed-tab-panel" data-tab="embed" hidden>
-          <p class="embed-tab-intro">Show your <b>position</b>, your makerspace-<b>status</b> (open/closed) and connect with <b>friendly spaces of yours</b>.</p>
-          <h3 class="embed-h3">1. Live Preview</h3>
-
-          <h4 class="embed-h4">a) 440 px — without minimap</h4>
-          <div class="embed-preview embed-preview-440">
-            <iframe src="embed.html?id=1&friends=73,187,45,67&noscroll=1" width="100%" height="100%" frameborder="0" loading="lazy"></iframe>
-          </div>
-
-          <h4 class="embed-h4">b) 640 px — with minimap</h4>
-          <div class="embed-preview embed-preview-640">
-            <iframe src="embed.html?id=1&friends=2,45,67&noscroll=1" width="100%" height="100%" frameborder="0" loading="lazy"></iframe>
-          </div>
-
-          <h3 class="embed-h3">2. Embed by iframe <em>(recommended)</em></h3>
-          <p>Copy one of the following snippets and insert it on your website where you want the map to appear.</p>
-
-          <h4 class="embed-h4">a) 440 px — without minimap</h4>
-          <div class="embed-code-block">
-            <pre class="embed-snippet">${AppConfig.escapeHtml(snippet440)}</pre>
-            <button class="embed-copy-btn">copy</button>
-          </div>
-
-          <h4 class="embed-h4">b) 640 px — with minimap</h4>
-          <div class="embed-code-block">
-            <pre class="embed-snippet">${AppConfig.escapeHtml(snippet640)}</pre>
-            <button class="embed-copy-btn">copy</button>
-          </div>
-
-          <h4 class="embed-h4">c) Parameters</h4>
-          <table class="embed-param-table">
-            <thead><tr><th>parameter</th><th>description</th><th>example</th></tr></thead>
-            <tbody>
-              <tr>
-                <td><code>id</code> <span class="embed-pill embed-pill-required">required</span></td>
-                <td>The ID of your makerspace (hover the link in the marker popup).</td>
-                <td><code>id=1</code></td>
-              </tr>
-              <tr>
-                <td><code>friends</code> <span class="embed-pill">optional</span></td>
-                <td>IDs of friendly makerspaces, comma-separated.</td>
-                <td><code>friends=12,34,56</code></td>
-              </tr>
-            </tbody>
-          </table>
-
-          <h3 class="embed-h3">3. Embed by div &amp; JavaScript</h3>
-          <p>Load the map directly into a div to control the styling yourself.</p>
-          <div class="embed-code-block">
-            <pre class="embed-snippet">${AppConfig.escapeHtml(snippetDiv)}</pre>
-            <button class="embed-copy-btn">copy</button>
-          </div>
-
-          <h3 class="embed-h3">4. FAQ</h3>
-          <p><strong>How do I find my ID?</strong><br>
-            Search for your makerspace and click on the pin. Hover the coloured link in the popup.</p>
-          <p><strong>What are those friends?</strong><br>
-            IDs of friendly makerspaces. Example: <code>&amp;friends=x,y,z</code></p>
-          <p><strong>What happens when my space is closed?</strong><br>
-            When you use the SpaceAPI, the marker turns red and the sidebar displays "closed."</p>
-        </div><!-- /embed panel -->
+        ${embedPanel()}
 
         ${aboutPanel()}
 
@@ -553,8 +754,8 @@ function showOverlay(initialTab = 'addspace', { editId = null } = {}) {
   overlay.querySelectorAll('.embed-copy-btn').forEach((btn, i) => {
     btn.addEventListener('click', () => {
       navigator.clipboard.writeText(snippets[i]);
-      btn.textContent = 'copied!';
-      setTimeout(() => { btn.textContent = 'copy'; }, 2500);
+      btn.textContent = embedText().copied;
+      setTimeout(() => { btn.textContent = embedText().copy; }, 2500);
     });
   });
 
