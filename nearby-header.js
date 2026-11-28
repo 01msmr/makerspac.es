@@ -618,10 +618,20 @@ const CONFIG = AppConfig;
               this.listingCore.keyboardIndex = foundIndex;
               this.listingCore.updateKeyboardSelection(items);
             } else {
+              // Der markierte Space liegt nach der Verkleinerung außerhalb des Umkreises: Markierung und Effekte weg — es wird KEIN anderer
+              // Eintrag markiert (nichts Willkürliches). Stattdessen die Liste einrichten: passt alles hinein → von oben alles zeigen;
+              // sonst zum letzten verbliebenen Eintrag scrollen (die Liste ist nach Entfernung sortiert: er ist der nächste Nachbar des entfernten).
+              const gone = appContext.locationById.get(reactivationId);
+              if (gone) this.listingCore.removeHoverEffects(gone);
               this.listingCore.keyboardIndex = -1;
               this.listingCore.currentHoverItem = null;
               this.listingCore.removeConnectionLine();
               this.listingCore.cleanupHoverSVG();
+              const list = this.popoverElement?.querySelector('.nearby-popover-list');
+              if (list && items.length) {
+                if (list.scrollHeight <= list.clientHeight + 1) list.scrollTop = 0;
+                else this.listingCore.scrollItemIntoContainer(items[items.length - 1]);
+              }
             }
 
             if (this.map) this.map.dragging.enable();

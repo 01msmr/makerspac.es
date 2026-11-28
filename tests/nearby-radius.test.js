@@ -60,3 +60,15 @@ test('Pfeile: Handler stoppen das Ziehen der Pille, Tastatur nutzt dieselbe Schr
   const n = JSON.parse(read('lang.json')).nearbySpaces;
   for (const k of ['radiusPrev', 'radiusNext']) for (const l of ['de', 'en', 'fr', 'it', 'nl', 'da', 'uk']) assert.ok(n[k]?.[l], `${k}.${l}`);
 });
+
+test('Verkleinern des Umkreises: fällt der markierte Space heraus, wird NICHTS anderes markiert; Liste zeigt alles (passt sie) oder scrollt zum letzten verbliebenen Eintrag', () => {
+  const js = read('nearby-header.js');
+  const a = js.indexOf('if (foundIndex !== -1) {');
+  const branch = js.slice(a, js.indexOf('if (this.map) this.map.dragging.enable();', a));
+  const [found, notFound] = branch.split('} else {');
+  assert.match(found, /updateKeyboardSelection\(items\)/, 'gefundener Eintrag bleibt markiert');
+  assert.ok(!/updateKeyboardSelection|keyboardIndex = items\.length/.test(notFound), 'im Verlustfall wird kein Ersatz markiert');
+  assert.match(notFound, /keyboardIndex = -1;\s*this\.listingCore\.currentHoverItem = null;/);
+  assert.match(notFound, /removeHoverEffects\(gone\)/);
+  assert.match(notFound, /list\.scrollHeight <= list\.clientHeight \+ 1\) list\.scrollTop = 0;\s*else this\.listingCore\.scrollItemIntoContainer\(items\[items\.length - 1\]\)/);
+});
