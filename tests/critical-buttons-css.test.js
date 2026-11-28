@@ -1,0 +1,36 @@
+// tests/critical-buttons-css.test.js — Zahnrad/Zoom-Reset/Umschalter-Container: eine Definition in main-layout.css (blockierend), nicht in main-components.css (nicht-blockierend)
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
+const layout = read('main-layout.css'), components = read('main-components.css'), index = read('index.html');
+
+test('main-components.css wird nicht-blockierend geladen, main-layout.css blockierend (Grund der Verschiebung)', () => {
+  assert.match(index, /<link rel="stylesheet" href="main-layout\.css" \/>/);
+  assert.match(index, /<link rel="stylesheet" href="main-components\.css" media="print" onload="this\.media='all'" \/>/);
+});
+
+test('Basis-Regeln von Zahnrad, Zoom-Reset und .language-switcher stehen NUR in main-layout.css', () => {
+  for (const sel of ['.language-switcher {', '.settings-gear-button-solo {', '.settings-gear-button-solo:hover {', '.settings-gear-button-solo i {', '.desktop-rezoom-btn {', '.desktop-rezoom-btn.visible {', '.desktop-rezoom-btn:hover {']) {
+    assert.equal(layout.split('\n').filter(l => l === sel).length, 1, `${sel} genau einmal in main-layout.css`);
+    assert.ok(!components.split('\n').includes(sel), `${sel} nicht mehr in main-components.css`);
+  }
+  assert.match(layout, /\.settings-gear-button-solo \{[^}]*border-radius: 50%;[^}]*\}/);
+  // Varianten, die erst später entstehen (Demo-Anzeige), bleiben in main-components.css
+  assert.match(components, /\.settings-gear-button-solo\.demo-indicator \{/);
+});
+
+test('Zoom-Reset gewinnt per Reihenfolge (nach den Zahnrad-Regeln), ohne !important', () => {
+  const gear = layout.indexOf('.settings-gear-button-solo {');
+  const rez = layout.indexOf('.desktop-rezoom-btn {');
+  assert.ok(gear > -1 && rez > gear, 'Zoom-Reset-Regeln stehen nach den Zahnrad-Regeln');
+  const block = layout.slice(rez, layout.indexOf('.settings-gear-button-solo.desktop-rezoom-btn:hover i'));
+  assert.ok(!/!important/.test(block), 'kein !important mehr');
+});
+
+test('Dunkelmodus: Zahnrad-Hintergrund nur einmal definiert (main-responsive.css)', () => {
+  const resp = read('main-responsive.css');
+  assert.equal((resp.match(/\.settings-gear-button-solo \{\s*background: var\(--dropdown-bg\);/g) || []).length, 1);
+  assert.ok(!/\.settings-gear-button-solo \{\s*background: var\(--dropdown-bg\);/.test(components));
+});

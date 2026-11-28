@@ -223,6 +223,64 @@ body {
 
 /* ═══ Kritisch für den ersten Paint (Loading-Skeleton in index.html) ═══
    Liegt bewusst in main-layout.css: main-components.css wird nicht-blockierend nachgeladen. */
+/* Einstellungs-Zahnrad, Zoom-Reset-Knopf und der Container „.language-switcher“: werden per JS (data-store.js) angelegt, solange
+   main-components.css noch lädt — ohne diese Regeln erschienen sie kurz als eckige Standard-Knöpfe oben links. EINE Definition hier
+   (vorher in main-components.css). Die Zoom-Reset-Regeln stehen NACH den Zahnrad-Regeln und gewinnen per Reihenfolge (kein !important). */
+.language-switcher {
+  position: absolute;
+  top: 1em;
+  right: calc(1em + 300px + 12px);
+  z-index: 1000;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.settings-gear-button-solo {
+  font-size: inherit;
+  width: calc(1.2em + 2 * .6em + 2px);
+  height: calc(1.2em + 2 * .6em + 2px);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid var(--border-color);
+  box-shadow: 0px 2px 8px 1px var(--shadow-color);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  opacity: 0.5;
+}
+.settings-gear-button-solo:hover {
+  opacity: 0.9;
+  background: var(--dropdown-bg);
+}
+.settings-gear-button-solo i {
+  font-size: 20px;
+  color: var(--text-color);
+  transition: transform 0.3s ease;
+}
+.settings-gear-button-solo:hover i {
+  transform: rotate(90deg);
+}
+
+/* Zoom-Reset (Desktop): unsichtbar, bis map.js die Klasse .visible setzt */
+.desktop-rezoom-btn {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease;
+}
+.desktop-rezoom-btn.visible {
+  opacity: 0.5;
+  pointer-events: auto;
+}
+.desktop-rezoom-btn:hover {
+  opacity: 0.9;
+}
+.settings-gear-button-solo.desktop-rezoom-btn:hover i {
+  transform: none;
+}
+
 /* Shared map backdrop — animated show/hide (loading overlay + embed overlay) */
 .map-backdrop {
   position: fixed;
