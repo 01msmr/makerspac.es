@@ -71,3 +71,17 @@ test('Über-Reiter: Einleitung in allen 7 Sprachen nennt Öffnungsstatus, Werkst
   const de = leads.find(l => l[0] === 'de')[1];
   assert.match(de, /Öffnungsstatus, vorhandenen Werkstätten und dem Link zum Event-Kalender des jeweiligen Ortes\.<br>Favorisiere Deine Lieblingsorte, um Benachrichtigungen zu deren nächsten regelmäßigen Treffen zu erhalten/);
 });
+
+test('Über-Reiter: Abschnitt „Was kann die Karte?“ in allen 7 Sprachen mit 4 Punkten (Umkreissuche, Filter, Heute, Mitmachen) direkt unter der Einleitung', () => {
+  const m = o.match(/const ABOUT = \{([\s\S]*?)\n\};/)[1];
+  const blocks = [...m.matchAll(/ {2}(\w\w): \{\n {4}lead: `[^`]*`,\n {4}featH: `([^`]*)`, feat: \[\n([\s\S]*?)\n {4}\],/g)];
+  assert.deepEqual(blocks.map(b => b[1]), ['de', 'en', 'fr', 'nl', 'it', 'da', 'uk']);
+  for (const b of blocks) {
+    const items = [...b[3].matchAll(/`([^`]*)`/g)].map(x => x[1]);
+    assert.equal(items.length, 4, `${b[1]}: vier Punkte`);
+    assert.ok(items.every(t => t.startsWith('<b>') && t.includes('</b>')), `${b[1]}: Stichwort fett`);
+    assert.ok(items[0].includes('10') && items[0].includes('65'), `${b[1]}: Umkreis 10–65 km`);
+  }
+  assert.ok(o.indexOf('<p class="embed-tab-intro">${a.lead}</p>') < o.indexOf('${a.featH}') && o.indexOf('${a.featH}') < o.indexOf('${a.makerH}'));
+  assert.match(read('main-components.css'), /\.about-features \{ margin: 8px 0 0; padding-left: 1\.3em; \}/);
+});

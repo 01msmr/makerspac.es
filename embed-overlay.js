@@ -19,6 +19,12 @@ const ts = (key, fb) => window.i18n?.t(`settings.${key}`) ?? fb;         // sett
 const ABOUT = {
   de: {
     lead: `makerspac.es ist die interaktive Karte aller Makerspaces, FabLabs und Hackerspaces in Europa – mit Öffnungsstatus, vorhandenen Werkstätten und dem Link zum Event-Kalender des jeweiligen Ortes.<br>Favorisiere Deine Lieblingsorte, um Benachrichtigungen zu deren nächsten regelmäßigen Treffen zu erhalten – aktivierbar in den Einstellungen.`,
+    featH: `Was kann die Karte?`, feat: [
+      `<b>In der Nähe suchen:</b> Rechtsklick (am Handy: langes Tippen) auf die Karte zeigt alle Spaces im Umkreis von 10 bis 65 km – auch mit den Pfeiltasten einstellbar.`,
+      `<b>Filtern:</b> nach Werkstatt-Typ, Land, Status und Wochentag.`,
+      `<b>Heute:</b> Du siehst sofort, welche Spaces heute ein Treffen haben – mit Uhrzeit.`,
+      `<b>Mitmachen:</b> Fehlt ein Ort oder stimmt etwas nicht? Trag ihn ein („space hinzufügen“) oder korrigiere ihn („space bearbeiten“).`,
+    ],
     makerH: `Was ist ein Makerspace?`, makerP: `Ein Makerspace ist eine offene Werkstatt, in der Menschen gemeinsam an Projekten arbeiten, Ideen verwirklichen und voneinander lernen. Typische Ausstattung: 3D-Drucker, Lasercutter, CNC-Fräsen, Elektronikwerkzeug, Nähmaschinen. Oft als Verein organisiert und der Öffentlichkeit zugänglich.`,
     fablabH: `Was ist ein FabLab?`, fablabP: `FabLab (Fabrication Laboratory) ist ein Konzept von MIT-Professor Neil Gershenfeld für offene Labore mit standardisierter Ausstattung. Offizielle FabLabs sind Mitglieder im weltweiten FabLab-Netzwerk und verpflichten sich zur Offenheit und zum Wissensaustausch.`,
     hackH: `Was ist ein Hackerspace?`, hackP: `Hackerspaces sind community-betriebene Räume für Technikbegeisterte, Programmierer und Kreative. „Hacker" meint konstruktiven Umgang mit Technik – nicht Kriminalität. Typische Themen: Elektronik, Open Source, 3D-Druck, digitale Kunst.`,
@@ -27,6 +33,12 @@ const ABOUT = {
   },
   en: {
     lead: `makerspac.es is the interactive map of all makerspaces, FabLabs and hackerspaces in Europe – with opening status, available workshops and a link to each place's event calendar.<br>Favourite your places to get notified about their next regular meetings – switch it on in Settings.`,
+    featH: `What can the map do?`, feat: [
+      `<b>Search nearby:</b> right-click (on a phone: long press) on the map to see all spaces within 10 to 65 km – adjustable with the arrow keys, too.`,
+      `<b>Filter:</b> by workshop type, country, status and weekday.`,
+      `<b>Today:</b> see at a glance which spaces have a meeting today – with the time.`,
+      `<b>Contribute:</b> a place missing or something wrong? Add it (“add space”) or correct it (“edit space”).`,
+    ],
     makerH: `What is a Makerspace?`, makerP: `A makerspace is an open workshop where people collaborate on projects, bring ideas to life and learn from each other. Typical equipment: 3D printers, laser cutters, CNC routers, electronics tools, sewing machines. Often run as non-profits and open to the public.`,
     fablabH: `What is a FabLab?`, fablabP: `FabLab (Fabrication Laboratory) is a concept by MIT professor Neil Gershenfeld for open labs with standardised equipment. Official FabLabs are members of the global FabLab network and commit to openness and knowledge sharing.`,
     hackH: `What is a Hackerspace?`, hackP: `Hackerspaces are community-run spaces for technology enthusiasts, programmers and creatives. "Hacker" means constructive engagement with technology – not crime. Typical topics: electronics, open source, 3D printing, digital art.`,
@@ -35,6 +47,12 @@ const ABOUT = {
   },
   fr: {
     lead: `makerspac.es est la carte interactive de tous les makerspaces, FabLabs et hackerspaces en Europe – avec le statut d'ouverture, les ateliers disponibles et le lien vers l'agenda des événements de chaque lieu.<br>Mets tes lieux préférés en favoris pour être notifié de leurs prochaines réunions régulières – à activer dans les réglages.`,
+    featH: `Que peut faire la carte ?`, feat: [
+      `<b>Chercher à proximité :</b> clic droit (sur mobile : appui long) sur la carte pour voir tous les espaces dans un rayon de 10 à 65 km – réglable aussi avec les flèches du clavier.`,
+      `<b>Filtrer :</b> par type d'atelier, pays, statut et jour de la semaine.`,
+      `<b>Aujourd'hui :</b> voyez d'un coup d'œil quels espaces ont une réunion aujourd'hui – avec l'heure.`,
+      `<b>Participer :</b> un lieu manque ou une info est fausse ? Ajoutez-le (« ajouter un space ») ou corrigez-le (« modifier un space »).`,
+    ],
     makerH: `Qu'est-ce qu'un Makerspace ?`, makerP: `Un makerspace est un atelier ouvert où les gens travaillent ensemble sur des projets et apprennent les uns des autres. Équipement typique : imprimantes 3D, découpeuses laser, fraiseuses CNC, outils électroniques, machines à coudre.`,
     fablabH: `Qu'est-ce qu'un FabLab ?`, fablabP: `FabLab (Fabrication Laboratory) est un concept du professeur Neil Gershenfeld du MIT. Les FabLabs officiels sont membres du réseau mondial et s'engagent à l'ouverture et au partage des connaissances.`,
     hackH: `Qu'est-ce qu'un Hackerspace ?`, hackP: `Les hackerspaces sont des espaces communautaires pour passionnés de technologie, programmeurs et créatifs. « Hacker » désigne un rapport constructif avec la technologie. Sujets typiques : électronique, logiciel libre, impression 3D.`,
@@ -43,6 +61,12 @@ const ABOUT = {
   },
   nl: {
     lead: `makerspac.es is de interactieve kaart van alle makerspaces, FabLabs en hackerspaces in Europa – met openingsstatus, beschikbare werkplaatsen en een link naar de evenementenkalender van de betreffende plek.<br>Zet je favoriete plekken in je favorieten om meldingen te krijgen over hun volgende reguliere bijeenkomsten – in te schakelen bij Instellingen.`,
+    featH: `Wat kan de kaart?`, feat: [
+      `<b>In de buurt zoeken:</b> rechtsklik (op de telefoon: lang indrukken) op de kaart toont alle spaces binnen 10 tot 65 km – ook instelbaar met de pijltoetsen.`,
+      `<b>Filteren:</b> op type werkplaats, land, status en weekdag.`,
+      `<b>Vandaag:</b> zie direct welke spaces vandaag een bijeenkomst hebben – met tijd.`,
+      `<b>Meedoen:</b> ontbreekt een plek of klopt er iets niet? Voeg hem toe (“space toevoegen”) of corrigeer hem (“space bewerken”).`,
+    ],
     makerH: `Wat is een Makerspace?`, makerP: `Een makerspace is een open werkplaats waar mensen samenwerken aan projecten en van elkaar leren. Typisch uitrusting: 3D-printers, lasersnijders, CNC-freesmachines, elektronicatools, naaimachines.`,
     fablabH: `Wat is een FabLab?`, fablabP: `FabLab (Fabrication Laboratory) is een concept van MIT-professor Neil Gershenfeld. Officiële FabLabs zijn lid van het wereldwijde FabLab-netwerk en zetten zich in voor openheid.`,
     hackH: `Wat is een Hackerspace?`, hackP: `Hackerspaces zijn gemeenschapsgeleide ruimtes voor techneuten, programmeurs en creatieven. "Hacker" betekent constructief omgaan met technologie. Typisch: elektronica, open source, 3D-printen.`,
@@ -51,6 +75,12 @@ const ABOUT = {
   },
   it: {
     lead: `makerspac.es è la mappa interattiva di tutti i makerspace, FabLab e hackerspace in Europa – con stato di apertura, laboratori disponibili e link al calendario eventi di ogni luogo.<br>Salva i tuoi luoghi del cuore tra i preferiti per ricevere notifiche sui loro prossimi incontri regolari – da attivare nelle impostazioni.`,
+    featH: `Cosa può fare la mappa?`, feat: [
+      `<b>Cercare nei dintorni:</b> clic destro (su telefono: pressione prolungata) sulla mappa mostra tutti gli spazi entro 10–65 km – regolabile anche con i tasti freccia.`,
+      `<b>Filtrare:</b> per tipo di laboratorio, paese, stato e giorno della settimana.`,
+      `<b>Oggi:</b> vedi subito quali spazi hanno un incontro oggi – con l'orario.`,
+      `<b>Partecipare:</b> manca un luogo o qualcosa non torna? Aggiungilo («aggiungi space») o correggilo («modifica space»).`,
+    ],
     makerH: `Cos'è un Makerspace?`, makerP: `Un makerspace è un'officina aperta dove le persone lavorano insieme su progetti e imparano le une dalle altre. Attrezzatura tipica: stampanti 3D, tagliatrici laser, fresatrici CNC, strumenti elettronici, macchine da cucire.`,
     fablabH: `Cos'è un FabLab?`, fablabP: `FabLab (Fabrication Laboratory) è un concetto del professor Neil Gershenfeld del MIT. I FabLab ufficiali sono membri della rete mondiale FabLab e si impegnano all'apertura e alla condivisione della conoscenza.`,
     hackH: `Cos'è un Hackerspace?`, hackP: `Gli hackerspace sono spazi comunitari per appassionati di tecnologia, programmatori e creativi. "Hacker" indica un approccio costruttivo alla tecnologia. Temi tipici: elettronica, open source, stampa 3D.`,
@@ -59,6 +89,12 @@ const ABOUT = {
   },
   da: {
     lead: `makerspac.es er det interaktive kort over alle makerspaces, FabLabs og hackerspaces i Europa – med åbningsstatus, tilgængelige værksteder og link til stedets begivenhedskalender.<br>Gem dine yndlingssteder som favoritter for at få besked om deres næste faste møder – slås til i indstillingerne.`,
+    featH: `Hvad kan kortet?`, feat: [
+      `<b>Søg i nærheden:</b> højreklik (på mobil: langt tryk) på kortet viser alle spaces inden for 10 til 65 km – kan også justeres med piletasterne.`,
+      `<b>Filtrér:</b> efter værkstedstype, land, status og ugedag.`,
+      `<b>I dag:</b> se med det samme, hvilke spaces har møde i dag – med klokkeslæt.`,
+      `<b>Vær med:</b> mangler et sted, eller er noget forkert? Tilføj det (“tilføj space”) eller ret det (“rediger space”).`,
+    ],
     makerH: `Hvad er et Makerspace?`, makerP: `Et makerspace er et åbent værksted, hvor mennesker samarbejder om projekter og lærer af hinanden. Typisk udstyr: 3D-printere, lasersnittere, CNC-fræsere, elektronikværktøj, symaskiner.`,
     fablabH: `Hvad er et FabLab?`, fablabP: `FabLab (Fabrication Laboratory) er et koncept af MIT-professor Neil Gershenfeld. Officielle FabLabs er medlemmer af det globale FabLab-netværk og forpligter sig til åbenhed.`,
     hackH: `Hvad er et Hackerspace?`, hackP: `Hackerspaces er fællesskabsdrevne rum for teknologiinteresserede, programmører og kreative. "Hacker" betyder konstruktiv omgang med teknologi. Typiske emner: elektronik, open source, 3D-print.`,
@@ -67,6 +103,12 @@ const ABOUT = {
   },
   uk: {
     lead: `makerspac.es — інтерактивна карта всіх makerspace, FabLab та hackerspace в Європі — зі статусом відкрито/закрито, наявними майстернями та посиланням на календар подій кожного місця.<br>Додавайте улюблені місця в закладки, щоб отримувати сповіщення про їхні найближчі регулярні зустрічі — вмикається в налаштуваннях.`,
+    featH: `Що вміє карта?`, feat: [
+      `<b>Пошук поруч:</b> клік правою кнопкою (на телефоні — довге натискання) на карті показує всі spaces у радіусі від 10 до 65 км — налаштовується й стрілками на клавіатурі.`,
+      `<b>Фільтри:</b> за типом майстерні, країною, статусом і днем тижня.`,
+      `<b>Сьогодні:</b> одразу видно, у яких spaces сьогодні зустріч — із часом.`,
+      `<b>Долучайтеся:</b> бракує місця чи щось не так? Додайте його («додати space») або виправте («редагувати space»).`,
+    ],
     makerH: `Що таке Makerspace?`, makerP: `Makerspace — відкрита майстерня, де люди спільно працюють над проектами та навчаються одне від одного. Типове обладнання: 3D-принтери, лазерні різаки, фрезери з ЧПУ, інструменти для електроніки, швейні машини.`,
     fablabH: `Що таке FabLab?`, fablabP: `FabLab (Fabrication Laboratory) — концепція MIT-профессора Ніла Ґершенфелда. Офіційні FabLab є членами глобальної мережі та зобов'язуються до відкритості та обміну знаннями.`,
     hackH: `Що таке Hackerspace?`, hackP: `Hackerspaceи — простори, якими керує спільнота, для ентузіастів технологій, програмістів та творчих людей. «Хакер» означає конструктивний підхід до технологій. Теми: електроніка, відкрите ПЗ, 3D-друк.`,
@@ -81,6 +123,8 @@ function aboutPanel() {
   return `
     <div class="embed-tab-panel" data-tab="about" hidden>
       <p class="embed-tab-intro">${a.lead}</p>
+      <h3 class="embed-h3">${a.featH}</h3>
+      <ul class="about-features">${a.feat.map(f => `<li>${f}</li>`).join('')}</ul>
       <h3 class="embed-h3">${a.makerH}</h3><p>${a.makerP}</p>
       <h3 class="embed-h3">${a.fablabH}</h3><p>${a.fablabP}</p>
       <h3 class="embed-h3">${a.hackH}</h3><p>${a.hackP}</p>
