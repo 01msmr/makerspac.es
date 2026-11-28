@@ -1033,9 +1033,10 @@ a#titleurl:hover h3.space-unknown .fas {
 
 /* Modal shell — holds background + border-radius, never scrolls */
 .embed-modal {
+  --modal-radius: 40px;   /* Außenradius: Kopfzeile (−2 px Rand) und Fußzeile (= Radius) richten sich daran aus */
   background: var(--bg-color);
   border: 2px solid black;
-  border-radius: 40px;
+  border-radius: var(--modal-radius);
   max-width: 860px;
   width: 100%;
   max-height: calc(100vh - 80px);
@@ -1048,19 +1049,13 @@ a#titleurl:hover h3.space-unknown .fas {
   color: var(--text-color);
 }
 
-.embed-modal::after {
-  content: '';
-  position: absolute;
-  bottom: 0; left: 0; right: 20px;
-  height: 90px;
-  background: linear-gradient(to bottom, transparent, var(--bg-color) 45%);
-  pointer-events: none;
-  border-radius: 0 0 40px 40px;
-}
-
 /* Inner scroll wrapper — scrolls content without exposing backdrop */
 .embed-modal-scroll {
-  padding: 20px 20px 20px;
+  /* Unten 28 px Luft = Höhe des Ausblendens: am Ende des Scrollens steht der Inhalt vollständig und scharf im Bild */
+  padding: 20px 20px 28px;
+  /* Weiches Ausblenden NUR an der Unterkante des Scroll-Bereichs (statt einer Fläche, die über dem Inhalt lag und ihn abschnitt) */
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
   overflow-y: auto;
   position: relative;
   z-index: 1;
@@ -1085,7 +1080,7 @@ a#titleurl:hover h3.space-unknown .fas {
 
 .embed-modal-header {
   background: var(--bg-color);   /* gleiche Farbe wie der Inhalt darunter (.embed-modal) */
-  border-radius: 38px 38px 0 0;
+  border-radius: calc(var(--modal-radius) - 2px) calc(var(--modal-radius) - 2px) 0 0;
   display: flex;
   align-items: flex-end;
   flex-shrink: 0;
@@ -1103,7 +1098,7 @@ a#titleurl:hover h3.space-unknown .fas {
 
 .embed-modal-footer {
   flex-shrink: 0;
-  height: 36px;
+  height: var(--modal-radius);   /* Der Scroll-Bereich endet über den unteren Rundungen: Inhalt bleibt zwischen den Ecken */
 }
 
 .embed-tabs {

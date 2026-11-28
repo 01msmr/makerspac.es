@@ -55,7 +55,7 @@ test('Reiter: Hover-Markierung sofort — keine Überblendung (transition: none)
 test('Overlay-Kopfzeile hat denselben Hintergrund wie der Inhalt darunter (var(--bg-color), kein eigener Kopf-Grauton mehr)', () => {
   const css = read('main-components.css');
   assert.match(css, /\.embed-modal-header \{\s*background: var\(--bg-color\);/);
-  assert.match(css, /\.embed-modal \{\s*background: var\(--bg-color\);/);
+  assert.match(css, /\.embed-modal \{[^}]*background: var\(--bg-color\);/);
   assert.ok(!/overlay-header-bg/.test(css + read('main-layout.css') + read('main-responsive.css')));
 });
 
@@ -84,4 +84,15 @@ test('Über-Reiter: Abschnitt „Was kann die Karte?“ in allen 7 Sprachen mit 
   }
   assert.ok(o.indexOf('<p class="embed-tab-intro">${a.lead}</p>') < o.indexOf('${a.featH}') && o.indexOf('${a.featH}') < o.indexOf('${a.makerH}'));
   assert.match(read('main-components.css'), /\.about-features \{ margin: 8px 0 0; padding-left: 1\.3em; \}/);
+});
+
+test('Overlay unten: keine Fläche mehr über dem Inhalt (::after entfernt); weiches Ausblenden nur an der Unterkante des Scroll-Bereichs (Maske), 28 px Luft unten; Fußzeile = Außenradius → Inhalt bleibt zwischen den unteren Rundungen', () => {
+  const css = read('main-components.css');
+  assert.ok(!/\.embed-modal::after/.test(css), 'kein Überlagerungs-Verlauf mehr');
+  const scroll = css.slice(css.indexOf('.embed-modal-scroll {'), css.indexOf('.embed-modal-scroll::-webkit-scrollbar {'));
+  assert.match(scroll, /padding: 20px 20px 28px;/);
+  assert.match(scroll, /mask-image: linear-gradient\(to bottom, #000 calc\(100% - 28px\), transparent\);/);
+  assert.match(css, /\.embed-modal \{\s*--modal-radius: 40px;[^}]*border-radius: var\(--modal-radius\);/);
+  assert.match(css, /\.embed-modal-footer \{\s*flex-shrink: 0;\s*height: var\(--modal-radius\);/);
+  assert.match(css, /\.embed-modal-header \{[^}]*border-radius: calc\(var\(--modal-radius\) - 2px\) calc\(var\(--modal-radius\) - 2px\) 0 0;/);
 });
