@@ -12,9 +12,9 @@ test('kein „bearbeite“-Knopf mehr (Markup, Skript, CSS, Übersetzung)', () =
 });
 
 test('Auswahl per Klick, per Enter und über den Stift im Popup laufen über chooseSpace = selectSpace + prefillAndEdit', () => {
-  assert.match(o, /function chooseSpace\(loc\) \{\s*selectSpace\(loc\);\s*prefillAndEdit\(\);\s*\}/);
-  assert.match(o, /addEventListener\('mousedown', \(e\) => \{ e\.preventDefault\(\); chooseSpace\(loc\); \}\)/);
-  assert.match(o, /chooseSpace\(items\[highlightedIndex\]\._loc\)/);
+  assert.match(o, /function chooseSpace\(loc, \{ refocus = false \} = \{\}\) \{\s*selectSpace\(loc\);\s*prefillAndEdit\(\);[\s\S]*?if \(refocus\) \{ lookupInput\.focus\(\{ preventScroll: true \}\); lookupInput\.select\(\); \}/);
+  assert.match(o, /addEventListener\('mousedown', \(e\) => \{ e\.preventDefault\(\); chooseSpace\(loc, \{ refocus: true \}\); \}\)/);
+  assert.match(o, /chooseSpace\(items\[highlightedIndex\]\._loc, \{ refocus: true \}\)/);
   assert.match(o, /chooseSpace\(editLoc\)/);
   assert.ok(!/\bselectSpace\((?!loc\))/.test(o.replace(/function selectSpace\(loc\)/, '')), 'selectSpace wird nur noch von chooseSpace gerufen');
 });

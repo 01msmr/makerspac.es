@@ -561,7 +561,7 @@ function showOverlay(initialTab = 'addspace', { editId = null } = {}) {
       item.className = 'addspace-lookup-item';
       item.textContent = `ID ${loc.ID} - ${loc.name} - ${loc.loc?.plz ? loc.loc.plz + ' ' : ''}${loc.loc?.city || ''}`;
       item._loc = loc;
-      item.addEventListener('mousedown', (e) => { e.preventDefault(); chooseSpace(loc); });
+      item.addEventListener('mousedown', (e) => { e.preventDefault(); chooseSpace(loc, { refocus: true }); });
       lookupResults.appendChild(item);
     });
     lookupResults.hidden = false;
@@ -574,9 +574,12 @@ function showOverlay(initialTab = 'addspace', { editId = null } = {}) {
   }
 
   /** Auswahl in der Trefferliste: Space merken UND sofort bearbeiten (Formular öffnet, vorbelegt) — kein extra Knopf */
-  function chooseSpace(loc) {
+  function chooseSpace(loc, { refocus = false } = {}) {
     selectSpace(loc);
     prefillAndEdit();
+    // Aus der Trefferliste gewählt: Fokus bleibt im Feld UND der Text ist markiert → direkt weitertippen ersetzt ihn (neue Suche),
+    // ↓/↑ öffnen die Liste wieder — kein „erst woanders klicken, damit das Feld neu fokussiert“. Nicht beim Einstieg über den Popup-Stift (Touch: keine Tastatur).
+    if (refocus) { lookupInput.focus({ preventScroll: true }); lookupInput.select(); }
   }
 
   async function prefillAndEdit() {
@@ -687,7 +690,7 @@ function showOverlay(initialTab = 'addspace', { editId = null } = {}) {
     } else if (e.key === 'Enter' && highlightedIndex >= 0) {
       e.preventDefault();
       const items = [...lookupResults.querySelectorAll('.addspace-lookup-item')];
-      if (items[highlightedIndex]?._loc) chooseSpace(items[highlightedIndex]._loc);
+      if (items[highlightedIndex]?._loc) chooseSpace(items[highlightedIndex]._loc, { refocus: true });
     } else if (e.key === 'Escape') {
       lookupResults.hidden = true;
       highlightedIndex = -1;
