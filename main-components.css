@@ -424,15 +424,16 @@
   border-radius: 20px;
   pointer-events: none;
   /* Ausschnitt in der Randlinie an der Spitze (27 px = Breite der Raute am Popup-Rand, 2 px hoch): unten, beim gespiegelten Popup oben */
-  -webkit-mask: linear-gradient(#000 0 0), linear-gradient(#000 0 0) bottom center / 27px 2px no-repeat;
+  /* x: Wrapper-Mitte + --tip-dx (marker-manager.js adjustPopupPosition: der Pfeil bleibt am Marker, wenn das Popup am Rand seitlich verschoben wird) */
+  -webkit-mask: linear-gradient(#000 0 0), linear-gradient(#000 0 0) calc(50% + var(--tip-dx, 0px)) 100% / 27px 2px no-repeat;
   -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0), linear-gradient(#000 0 0) bottom center / 27px 2px no-repeat;
+  mask: linear-gradient(#000 0 0), linear-gradient(#000 0 0) calc(50% + var(--tip-dx, 0px)) 100% / 27px 2px no-repeat;
   mask-composite: exclude;
 }
 .leaflet-popup.popup-flipped .leaflet-popup-content-wrapper::after {
-  -webkit-mask: linear-gradient(#000 0 0), linear-gradient(#000 0 0) top center / 27px 2px no-repeat;
+  -webkit-mask: linear-gradient(#000 0 0), linear-gradient(#000 0 0) calc(50% + var(--tip-dx, 0px)) 0 / 27px 2px no-repeat;
   -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0), linear-gradient(#000 0 0) top center / 27px 2px no-repeat;
+  mask: linear-gradient(#000 0 0), linear-gradient(#000 0 0) calc(50% + var(--tip-dx, 0px)) 0 / 27px 2px no-repeat;
   mask-composite: exclude;
 }
 

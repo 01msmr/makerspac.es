@@ -310,6 +310,7 @@ function adjustPopupPosition(popup, map) {
 
   // Reset
   wrapper.style.transform = '';
+  wrapper.style.removeProperty('--tip-dx');
   el.classList.remove('popup-flipped');
   el.style.removeProperty('--flip-dy');
 
@@ -321,8 +322,9 @@ function adjustPopupPosition(popup, map) {
   const popupRect = el.getBoundingClientRect();
   const wrapperRect = wrapper.getBoundingClientRect();
   const br = parseFloat(getComputedStyle(wrapper).borderRadius) || 12;
-  // maxShift: Pfeil muss auf der flachen Kante bleiben → wrapperBreite/2 − borderRadius
-  const maxShift = wrapperRect.width / 2 - br;
+  // maxShift: Pfeil muss mit seiner GANZEN Basis (27 px, halbe Basis 14) auf der flachen Kante bleiben → wrapperBreite/2 − borderRadius − 14
+  const TIP_HALF = 14;
+  const maxShift = Math.max(0, wrapperRect.width / 2 - br - TIP_HALF);
   const pad = 10;
 
   // UI-Elemente die den nutzbaren Kartenbereich einschränken
@@ -392,7 +394,11 @@ function adjustPopupPosition(popup, map) {
     if (extra > 0) map.panBy([extra, 0], { animate: true, duration: 0.3 });
   }
 
-  if (shift !== 0) wrapper.style.transform = `translateX(${shift}px)`;
+  if (shift !== 0) {
+    wrapper.style.transform = `translateX(${shift}px)`;
+    // Der Pfeil bleibt am Marker, das Popup wandert: die Pfeilmitte liegt jetzt −shift neben der Wrapper-Mitte → der Ausschnitt in der Randlinie folgt (main-components.css, ::after-Maske)
+    wrapper.style.setProperty('--tip-dx', `${-shift}px`);
+  }
 }
 
 // ============================================================================
