@@ -92,3 +92,8 @@ test('3g: Titel „Einstellungen“ sitzt höher: Versalienmitte auf der Mitte d
   const css = read('main-components.css');
   assert.match(css, /\.settings-title-header \{\s*font-weight: 600;\s*border-bottom: none;[^}]*padding-top: 5px;/);
 });
+
+test('3h: Zahnrad im Titel konzentrisch zur Außenrundung (Mitte R vom linken Rand), Titeltext bleibt an seiner Stelle', () => {
+  const css = read('main-components.css');
+  assert.match(css, /\.settings-title-header \.settings-header-content i \{[^}]*margin-left: calc\(var\(--popover-radius\) - 22px\);\s*margin-right: calc\(22px - var\(--popover-radius\)\);/);
+});

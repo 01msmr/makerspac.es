@@ -213,6 +213,10 @@
 
 .settings-title-header .settings-header-content i {
   color: var(--heading-muted);
+  /* Zahnrad konzentrisch zur Außenrundung (wie das × rechts): Mitte = Eckenmittelpunkt, R vom linken Rand. Das Icon ist 16 px breit und
+     sitzt bei 14 px Zeilenpolster (Mitte 22 px) → um R − 22 px nach links; der Titeltext bleibt an seiner Stelle (rechter Außenabstand gleicht aus). */
+  margin-left: calc(var(--popover-radius) - 22px);
+  margin-right: calc(22px - var(--popover-radius));
 }
 
 /* Close-Button (X) in der Titelzeile – gleiche Größe/Form wie Zahnrad */
