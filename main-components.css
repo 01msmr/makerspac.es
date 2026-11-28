@@ -331,10 +331,17 @@
    =================================== */
 
 /* Connector SVG (Schweif zwischen Liste und Karte) */
+/* Zwei Teile (config.js createConnectorSVG): rechts über dem Dropdown (z 1001, 40 px ab 10 px links der Item-Kante = Schattenbreite),
+   links in der Karten-Ebene connectorPane (z 690: über den Pins, unter den Pin-Popups) */
 #current-connector {
   position: fixed;
-  width: 80px;
+  width: 40px;
   z-index: 1001;
+  pointer-events: none;
+}
+#current-connector-left {
+  position: absolute;
+  width: 41px;   /* 40 px + 1 px Überlappung an der Naht */
   pointer-events: none;
 }
 

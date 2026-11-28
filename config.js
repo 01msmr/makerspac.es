@@ -314,35 +314,111 @@ const SCHWEIF_TRANSFORM = 'matrix(4.16667,0,0,-4.16667,0,9163.45)';
 const CONNECTOR_OFFSET_LEFT = -50;
 const CONNECTOR_OFFSET_TOP  = -0.5;
 
-function updateConnectorPosition(svg, itemRect, topOffset = 0) {
-  svg.style.left   = `${itemRect.left + CONNECTOR_OFFSET_LEFT}px`;
-  svg.style.top    = `${itemRect.top + topOffset + CONNECTOR_OFFSET_TOP}px`;
-  svg.style.height = `${itemRect.height - 0.0}px`;
+// Der Schweif besteht aus ZWEI Teilen mit demselben Pfad und Maßstab (nur der viewBox-Ausschnitt unterscheidet sich, kein clip-path):
+//   rechts  (#current-connector, position:fixed, z 1001): ab SEAM_PX links der Item-Kante bis in den Eintrag — liegt über dem Dropdown und
+//           überdeckt dessen Box-Shadow-Streifen (≈ 8 px Blur + 1 px Spread = 10 px)
+//   links   (#current-connector-left, in der Karten-Ebene 'connectorPane', z 690): der Rest bis zur Connection Line — über den Pins (600),
+//           UNTER den Pin-Popups (700); folgt dem Kartenversatz (map 'move'), im Zoom ausgeblendet (wie die Connection Line)
+const CONNECTOR_WIDTH = 80;      // Gesamtbreite in px (wie bisher)
+const SEAM_PX = 10;              // Breite des rechten Teils links der Item-Kante (Schattenbreite)
+const SEAM_X = -CONNECTOR_OFFSET_LEFT - SEAM_PX;   // 40: Naht in px ab dem linken Rand (Item-Kante − 10)
+const OVERLAP_PX = 1;            // Überlappung der Teile an der Naht (keine Haarlinie durch Antialiasing)
+const VIEWBOX = { x: 2350, y: 1725, w: 5280, h: 5710 };
+const CONNECTOR_PANE = 'connectorPane';
+const CONNECTOR_PANE_Z = 690;
+
+function connectorViewBox(fromPx, toPx) {
+  const k = VIEWBOX.w / CONNECTOR_WIDTH;   // viewBox-Einheiten je px
+  return `${VIEWBOX.x + fromPx * k} ${VIEWBOX.y} ${(toPx - fromPx) * k} ${VIEWBOX.h}`;
 }
 
-function createConnectorSVG(itemRect, color, topOffset = 0) {
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.id = 'current-connector';
-  updateConnectorPosition(svg, itemRect, topOffset);
-  svg.setAttribute('viewBox', '2350 1725 5280 5710');
-  svg.setAttribute('preserveAspectRatio', 'none');
+/** Linken Teil in Ebenen-Koordinaten setzen (Kartenversatz eingerechnet) */
+function placeLeftConnector(svg) {
+  const st = svg._schweif;
+  if (!st?.left || !st.map) return;
+  const c = st.map.getContainer().getBoundingClientRect();
+  const lp = st.map.containerPointToLayerPoint([st.rect.left + CONNECTOR_OFFSET_LEFT - c.left, st.rect.top + st.topOffset + CONNECTOR_OFFSET_TOP - c.top]);
+  st.left.style.left = `${lp.x}px`;
+  st.left.style.top = `${lp.y}px`;
+  st.left.style.height = `${st.rect.height}px`;
+}
 
+function updateConnectorPosition(svg, itemRect, topOffset = 0) {
+  svg.style.left   = `${itemRect.left + CONNECTOR_OFFSET_LEFT + SEAM_X}px`;
+  svg.style.top    = `${itemRect.top + topOffset + CONNECTOR_OFFSET_TOP}px`;
+  svg.style.height = `${itemRect.height - 0.0}px`;
+  if (svg._schweif) {
+    svg._schweif.rect = { left: itemRect.left, top: itemRect.top, height: itemRect.height };
+    svg._schweif.topOffset = topOffset;
+    placeLeftConnector(svg);
+  }
+}
+
+function makeConnectorPart(id, viewBox, color) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.id = id;
+  svg.setAttribute('viewBox', viewBox);
+  svg.setAttribute('preserveAspectRatio', 'none');
   const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
   g.setAttribute('transform', SCHWEIF_TRANSFORM);
-
   const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
   path.setAttribute('d', SCHWEIF_PATH);
   path.setAttribute('fill', color);
   g.appendChild(path);
   svg.appendChild(g);
-  document.body.appendChild(svg);
   return svg;
 }
 
+/**
+ * Schweif anlegen. Rückgabe = rechter Teil (Handle für update/cleanup); der linke Teil hängt in der Karten-Ebene 'connectorPane'
+ * (ohne Karte, z. B. in Tests: fester linker Teil im Body, gleiche Optik ohne Popup-Stapelung).
+ */
+function createConnectorSVG(itemRect, color, topOffset = 0, map = window.map) {
+  const right = makeConnectorPart('current-connector', connectorViewBox(SEAM_X, CONNECTOR_WIDTH), color);
+  updateConnectorPosition(right, itemRect, topOffset);
+  document.body.appendChild(right);
+
+  if (map?.createPane) {
+    const pane = map.getPane(CONNECTOR_PANE) || map.createPane(CONNECTOR_PANE);
+    pane.style.zIndex = String(CONNECTOR_PANE_Z);
+    pane.style.pointerEvents = 'none';
+    const left = makeConnectorPart('current-connector-left', connectorViewBox(0, SEAM_X + OVERLAP_PX), color);
+    pane.appendChild(left);
+    const st = { left, map, rect: { left: itemRect.left, top: itemRect.top, height: itemRect.height }, topOffset,
+      onMove: () => placeLeftConnector(right),
+      onZoomStart: () => { left.style.visibility = 'hidden'; },     // Zoom-Animation skaliert die Ebenen: Teil kurz ausblenden (wie die Connection Line)
+      onZoomEnd: () => { left.style.visibility = ''; placeLeftConnector(right); } };
+    right._schweif = st;
+    map.on('move', st.onMove);
+    map.on('zoomstart', st.onZoomStart);
+    map.on('zoomend', st.onZoomEnd);
+    placeLeftConnector(right);
+  } else {
+    // Ohne Karte: den linken Teil als festes Element unterhalb des rechten halten (gleiche Optik, nur ohne Popup-Stapelung)
+    const left = makeConnectorPart('current-connector-left', connectorViewBox(0, SEAM_X + OVERLAP_PX), color);
+    left.style.position = 'fixed';
+    left.style.zIndex = '1001';
+    document.body.appendChild(left);
+    right._schweif = { left, map: null, rect: itemRect, topOffset };
+    left.style.left = `${itemRect.left + CONNECTOR_OFFSET_LEFT}px`;
+    left.style.top = `${itemRect.top + topOffset + CONNECTOR_OFFSET_TOP}px`;
+    left.style.height = `${itemRect.height}px`;
+  }
+  return right;
+}
+
 function cleanupConnectorSVG(svgRef) {
+  const st = svgRef?._schweif;
+  if (st?.map) {
+    st.map.off('move', st.onMove);
+    st.map.off('zoomstart', st.onZoomStart);
+    st.map.off('zoomend', st.onZoomEnd);
+  }
+  st?.left?.remove();
   if (svgRef) svgRef.remove();
-  const svg = document.getElementById('current-connector');
-  if (svg) svg.remove();
+  // Reste (z. B. nach Fehlern) entfernen
+  document.getElementById('current-connector')?.remove();
+  document.getElementById('current-connector-left')?.remove();
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
