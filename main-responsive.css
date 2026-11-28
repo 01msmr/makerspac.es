@@ -24,6 +24,7 @@
     --search-focus-opacity: 1;
     --hover-text-color: #aaa;
     --hover-text-color-active: #ddd;
+    --heading-muted: #a0a0a0;   /* 4,8 : 1 auf #333 */
     --overlay-header-bg: #2a2a2a;
     --overlay-tab-bg: #3a3a3a;
     --overlay-tab-text: #aaa;
@@ -56,6 +57,7 @@
   --search-focus-opacity: 1;
   --hover-text-color: #aaa;
   --hover-text-color-active: #ddd;
+  --heading-muted: #a0a0a0;
   --overlay-header-bg: #2a2a2a;
   --overlay-tab-bg: #3a3a3a;
   --overlay-tab-text: #aaa;
@@ -79,6 +81,7 @@
   --search-focus-opacity: 0.9;
   --hover-text-color: #666;
   --hover-text-color-active: #ccc;
+  --heading-muted: #707070;
   --overlay-header-bg: #eeeeee;
   --overlay-tab-bg: silver;
   --overlay-tab-text: gray;

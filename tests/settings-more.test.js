@@ -69,3 +69,17 @@ test('Links im Bereich „Mehr“: Optik wie die Namen in der Liste (600, --spac
   // Vorbild in der Liste
   assert.match(css, /\.space-name-default \{\s*color: var\(--space-hover\);/);
 });
+
+test('Überschriften ohne Funktion (Titel, Zahnrad, „Mehr zu …“) leiser: --heading-muted (hell #707070 ≥ 4,5 : 1 auf #f6f6f6, dunkel #a0a0a0 ≥ 4,5 : 1 auf #333); × der Schließen-Knöpfe dauerhaft rot', () => {
+  const lum = h => { const [r, g, b] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(c => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+  const layout = read('main-layout.css'), resp = read('main-responsive.css'), css = read('main-components.css');
+  assert.match(layout, /--heading-muted: #707070;/);
+  assert.ok(ratio('#707070', '#f6f6f6') >= 4.5);
+  assert.ok((resp.match(/--heading-muted: #a0a0a0;/g) || []).length === 2, 'beide Dunkel-Blöcke (Media + data-color-scheme)');
+  assert.ok(ratio('#a0a0a0', '#333333') >= 4.5);
+  assert.match(css, /\.settings-title-header \.settings-header-content,\s*\.settings-more-heading \.settings-header-content \{\s*color: var\(--heading-muted\);/);
+  assert.match(css, /\.settings-title-header \.settings-header-content i \{\s*color: var\(--heading-muted\);/);
+  assert.match(css, /\.settings-close-btn \{[^}]*color: var\(--close-hover-bg\);/);
+  assert.match(css, /\.embed-close-btn \{[^}]*color: var\(--close-hover-bg\);/);
+});
