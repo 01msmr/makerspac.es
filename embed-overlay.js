@@ -13,6 +13,7 @@ const WEEKDAYS     = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'S
 // i18n shorthands
 const t  = (key, fb) => window.i18n?.t(`addMakerspace.${key}`) ?? fb;  // addMakerspace namespace
 const ti = (key, fb) => window.i18n?.t(key) ?? fb;                      // full key path
+const ts = (key, fb) => window.i18n?.t(`settings.${key}`) ?? fb;         // settings namespace: Reiter-Namen = Einträge in „Mehr zu makerspac.es“ (data-store.js), alle klein
 
 // ─── About content (7 languages) ──────────────────────────────────────────────
 const ABOUT = {
@@ -195,10 +196,10 @@ function showOverlay(initialTab = 'addspace', { editId = null } = {}) {
           <h2>📍 makerspac.es</h2>
           <div class="embed-tabs">
             <!-- Fünf feste Reiter; auf dem Handy nur Icons, nur der aktive zeigt sein Wort (CSS). aria-label/title für die reinen Icons. -->
-            <button class="embed-tab active" data-tab="addspace" aria-label="${t('title', 'add your makerspace')}" title="${t('title', 'add your makerspace')}"><i class="fas fa-square-plus"></i> <span class="tab-label-full">${t('title', 'add your makerspace')}</span><span class="tab-label-short">add</span></button>
-            <button class="embed-tab" data-tab="editspace" aria-label="${t('editTitle', 'edit makerspace')}" title="${t('editTitle', 'edit makerspace')}"><i class="fas fa-pen-to-square"></i> <span class="tab-label-full">${t('editTitle', 'edit makerspace')}</span><span class="tab-label-short">edit</span></button>
-            <button class="embed-tab" data-tab="embed" aria-label="${t('embed', 'embed into your site')}" title="${t('embed', 'embed into your site')}"><i class="fas fa-code"></i> <span class="tab-label-full">${t('embed', 'embed into your site')}</span><span class="tab-label-short">embed</span></button>
-            <button class="embed-tab" data-tab="about" aria-label="${ti('about.tabTitle', 'about makerspac.es')}" title="${ti('about.tabTitle', 'about makerspac.es')}"><i class="fas fa-circle-info"></i> <span class="tab-label-full">${ti('about.tabTitle', 'about makerspac.es')}</span><span class="tab-label-short">about</span></button>
+            <button class="embed-tab active" data-tab="addspace" aria-label="${ts('moreAdd', 'add space')}" title="${ts('moreAdd', 'add space')}"><i class="fas fa-square-plus"></i> <span class="tab-label-full">${ts('moreAdd', 'add space')}</span><span class="tab-label-short">add</span></button>
+            <button class="embed-tab" data-tab="editspace" aria-label="${ts('moreEdit', 'edit space')}" title="${ts('moreEdit', 'edit space')}"><i class="fas fa-pen-to-square"></i> <span class="tab-label-full">${ts('moreEdit', 'edit space')}</span><span class="tab-label-short">edit</span></button>
+            <button class="embed-tab" data-tab="embed" aria-label="${ts('moreEmbed', 'embed')}" title="${ts('moreEmbed', 'embed')}"><i class="fas fa-code"></i> <span class="tab-label-full">${ts('moreEmbed', 'embed')}</span><span class="tab-label-short">embed</span></button>
+            <button class="embed-tab" data-tab="about" aria-label="${ts('moreAbout', 'about')}" title="${ts('moreAbout', 'about')}"><i class="fas fa-circle-info"></i> <span class="tab-label-full">${ts('moreAbout', 'about')}</span><span class="tab-label-short">about</span></button>
             <button class="embed-tab" data-tab="changes" aria-label="${changesText(window.i18n?.currentLang).tab}" title="${changesText(window.i18n?.currentLang).tab}"><i class="fas fa-newspaper"></i> <span class="tab-label-full">${changesText(window.i18n?.currentLang).tab}</span><span class="tab-label-short">${changesText(window.i18n?.currentLang).tab}</span></button>
           </div>
         </div>

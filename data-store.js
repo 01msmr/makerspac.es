@@ -330,45 +330,59 @@ class DataStore {
   }
 
   /**
-   * Bereich „Mehr zu makerspac.es“ am Ende der Einstellungen: die fünf Overlay-Bereiche untereinander (Icon + Text, gleiche Icons und
-   * Namen wie die Reiter im Overlay, embed-overlay.js). Ein Tipp schließt das Popup und öffnet den Reiter. Desktop: offen;
-   * Touch (Phone/Tablet): eingeklappt hinter der Überschrift, damit das Popup niedrig bleibt.
+   * Bereich „Mehr zu makerspac.es“ am Ende der Einstellungen: Zwischenüberschrift (gleiche Bauart wie der Titel „Einstellungen“, nur
+   * kleiner) und darunter die fünf Overlay-Bereiche als Zeilen (gleiche Zeilen wie die Einstellungen: Icon + Text; gleiche Icons und
+   * Namen wie die Reiter im Overlay, embed-overlay.js). Ein Tipp schließt das Popup und öffnet den Reiter.
+   * Desktop: immer offen, nicht einklappbar. Nur Touch (Phone/Tablet): eingeklappt, die Überschrift klappt auf (Popup bleibt niedrig).
+   * Alles aus vorhandenen Klassen (.settings-header …) — keine eigene Zeilen-Optik; die Zeilen sind direkte Kinder des Popovers
+   * (damit :last-child die untere Rundung setzt).
    */
   createMoreSection() {
     // Beschriftungen aus settings.more* (Schreibweise wie die übrigen Einstellungen: außer Deutsch klein)
     const entries = [
-      { tab: 'addspace',  icon: 'fa-square-plus',    text: this.t('moreAdd') },
-      { tab: 'editspace', icon: 'fa-pen-to-square',  text: this.t('moreEdit') },
-      { tab: 'embed',     icon: 'fa-code',           text: this.t('moreEmbed') },
-      { tab: 'about',     icon: 'fa-circle-info',    text: this.t('moreAbout') },
-      { tab: 'changes',   icon: 'fa-newspaper',      text: this.t('moreNews') },
+      { tab: 'addspace',  icon: 'fa-square-plus',    key: 'moreAdd' },
+      { tab: 'editspace', icon: 'fa-pen-to-square',  key: 'moreEdit' },
+      { tab: 'embed',     icon: 'fa-code',           key: 'moreEmbed' },
+      { tab: 'about',     icon: 'fa-circle-info',    key: 'moreAbout' },
+      { tab: 'changes',   icon: 'fa-newspaper',      key: 'moreNews' },
     ];
-    const open = !isTouch();
-    const box = document.createElement('div');
-    box.className = `settings-more${open ? '' : ' is-collapsible'}`;   // gleiche Quelle (isTouch) für Voreinstellung und Pfeil-Anzeige
-    box.innerHTML = `
-      <button type="button" class="settings-more-title" aria-expanded="${open}">
-        <span>${this.t('moreTitle')}</span><i class="fas fa-angle-down settings-more-chevron" aria-hidden="true"></i>
-      </button>
-      <div class="settings-more-list" ${open ? '' : 'hidden'}>
-        ${entries.map(e => `<button type="button" class="settings-more-item" data-tab="${e.tab}"><i class="fas ${e.icon}" aria-hidden="true"></i><span>${e.text}</span></button>`).join('')}
-      </div>`;
-    const title = box.querySelector('.settings-more-title');
-    const list = box.querySelector('.settings-more-list');
-    title.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const show = list.hidden;
-      list.hidden = !show;
-      title.setAttribute('aria-expanded', String(show));
-    });
-    box.querySelectorAll('.settings-more-item').forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
+    const collapsible = isTouch();
+
+    const head = document.createElement('div');
+    head.className = 'settings-header settings-title-header settings-more-heading';
+    head.innerHTML = `<div class="settings-header-content"><span>${this.t('moreTitle')}</span></div>`;
+    this.settingsPopover.appendChild(head);
+
+    const links = entries.map(e => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'settings-header settings-more-link';
+      btn.dataset.tab = e.tab;
+      btn.dataset.key = e.key;
+      btn.innerHTML = `<div class="settings-header-content"><i class="fas ${e.icon}" aria-hidden="true"></i><span>${this.t(e.key)}</span></div>`;
+      btn.addEventListener('click', (ev) => {
+        ev.stopPropagation();
         this.closeSettingsPopover?.();
-        openOverlayTab(btn.dataset.tab);
+        openOverlayTab(e.tab);
       });
+      this.settingsPopover.appendChild(btn);
+      return btn;
     });
-    this.settingsPopover.appendChild(box);
+
+    if (!collapsible) return;
+    // Nur Touch: Überschrift = Klapp-Knopf (Pfeil rechts), Zeilen anfangs versteckt
+    head.insertAdjacentHTML('beforeend', '<i class="fas fa-angle-down settings-more-chevron" aria-hidden="true"></i>');
+    head.setAttribute('role', 'button');
+    head.tabIndex = 0;
+    const set = (open) => {
+      links.forEach(l => { l.hidden = !open; });
+      head.setAttribute('aria-expanded', String(open));
+      head.classList.toggle('is-collapsed', !open);   // zugeklappt ist die Überschrift die letzte Zeile (untere Rundung)
+    };
+    set(false);
+    const toggle = (ev) => { ev.stopPropagation(); set(links[0].hidden); };
+    head.addEventListener('click', toggle);
+    head.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); toggle(ev); } });
   }
 
   /** Einstellungs-Zeile „Meldungen: Favoriten“ (Glocke ein / durchgestrichen aus); Zustand kommt asynchron aus push-notify.js */
@@ -673,12 +687,8 @@ class DataStore {
     this.settingsPopover.querySelector('[data-push="on"]')?.setAttribute('aria-label', this.t('notificationsOn'));
     this.settingsPopover.querySelector('[data-push="off"]')?.setAttribute('aria-label', this.t('notificationsOff'));
     this._refreshNotifications?.();   // Hinweistext in der neuen Sprache
-    const more = this.settingsPopover.querySelector('.settings-more');
-    if (more) {   // „Mehr zu makerspac.es“ in der neuen Sprache
-      more.querySelector('.settings-more-title span').textContent = this.t('moreTitle');
-      const KEY = { addspace: 'moreAdd', editspace: 'moreEdit', embed: 'moreEmbed', about: 'moreAbout', changes: 'moreNews' };
-      more.querySelectorAll('.settings-more-item').forEach(b => { b.querySelector('span').textContent = this.t(KEY[b.dataset.tab]); });
-    }
+    this.settingsPopover.querySelector('.settings-more-heading span').textContent = this.t('moreTitle');   // „Mehr zu makerspac.es“ in der neuen Sprache
+    this.settingsPopover.querySelectorAll('.settings-more-link').forEach(b => { b.querySelector('span').textContent = this.t(b.dataset.key); });
 
     const currentService = consent.get('mapService') || 'osm';
     this.settingsPopover.querySelectorAll('[data-nav]').forEach(b => {

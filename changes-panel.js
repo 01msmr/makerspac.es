@@ -14,7 +14,7 @@ export const CHANGES_TEXT = {
     more: { other: '{n} more {w}' },
     kinds: { added: 'New space', name: 'Name', address: 'Address', link: 'Website', style: 'Audience', weekly: 'Weekly meeting', workshops: 'Workshops', events: 'Event calendar', spaceapi: 'Live status' },
     ops: { add: 'added', change: 'updated', remove: 'removed' } },
-  de: { tab: 'News', intro: 'Neueste Änderungen', empty: 'Noch keine Änderungen verzeichnet.',
+  de: { tab: 'news', intro: 'Neueste Änderungen', empty: 'Noch keine Änderungen verzeichnet.',
     workshopForms: { one: 'Werkstatt', other: 'Werkstätten' },
     more: { other: '{n} weitere {w}' },
     kinds: { added: 'Neuer Space', name: 'Name', address: 'Adresse', link: 'Website', style: 'Zielgruppe', weekly: 'Wöchentliches Treffen', workshops: 'Werkstätten', events: 'Kalender', spaceapi: 'Live-Status' },

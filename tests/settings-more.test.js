@@ -23,26 +23,37 @@ test('Liste: fünf Einträge in Reiter-Reihenfolge mit den Reiter-Icons; öffnet
   const body = s.slice(s.indexOf('createMoreSection() {'), s.indexOf('/** Einstellungs-Zeile „Meldungen'));
   const tabs = [...body.matchAll(/\{ tab: '(\w+)',\s+icon: '(fa-[\w-]+)'/g)].map(m => `${m[1]}:${m[2]}`);
   assert.deepEqual(tabs, ['addspace:fa-square-plus', 'editspace:fa-pen-to-square', 'embed:fa-code', 'about:fa-circle-info', 'changes:fa-newspaper']);
-  assert.match(body, /openOverlayTab\(btn\.dataset\.tab\)/);
+  assert.match(body, /openOverlayTab\(e\.tab\)/);
   assert.match(body, /this\.closeSettingsPopover\?\.\(\)/);
   // Overlay-Reiter und Liste nutzen dieselben Icons
   const overlay = read('embed-overlay.js');
   for (const t of tabs) { const [tab, icon] = t.split(':'); assert.match(overlay, new RegExp(`data-tab="${tab}"[^>]*><i class="fas ${icon}"`), tab); }
 });
 
-test('Touch: Bereich eingeklappt (Klasse is-collapsible aus isTouch), Desktop offen; hidden wird nicht von display:flex überstimmt', () => {
-  const s = read('data-store.js'), css = read('main-components.css');
-  assert.match(s, /const open = !isTouch\(\)/);
-  assert.match(s, /is-collapsible/);
-  assert.match(css, /\.settings-more-list\[hidden\] \{ display: none; \}/);
-  assert.ok(!/settings-links-row|settings-add-link|settings-about-link/.test(s + css), 'alte Link-Leiste ist entfernt');
+test('Reiter-Namen im Overlay = Einträge der Liste (eine Quelle: settings.more*)', () => {
+  const o = read('embed-overlay.js');
+  const bar = o.slice(o.indexOf('<!-- Fünf feste Reiter'), o.indexOf('class="embed-close-btn"'));
+  for (const k of ['moreAdd', 'moreEdit', 'moreEmbed', 'moreAbout']) assert.ok(bar.includes(`ts('${k}'`), k);
 });
 
-test('Schreibweise wie die übrigen Einstellungen: außer Deutsch (Substantive) alle Beschriftungen des Bereichs klein', () => {
-  for (const k of ['moreTitle', 'moreAdd', 'moreEdit', 'moreEmbed', 'moreAbout', 'moreNews']) {
-    for (const l of LANGS.filter(x => x !== 'de')) assert.equal(settings[k][l], settings[k][l].toLowerCase(), `${k}.${l}`);
+test('Desktop: Überschrift ohne Klapp-Verhalten (nur bei isTouch: role=button, Pfeil, zugeklappt); Zeilen aus vorhandenen Klassen', () => {
+  const s = read('data-store.js'), css = read('main-components.css');
+  const body = s.slice(s.indexOf('createMoreSection() {'), s.indexOf('/** Einstellungs-Zeile „Meldungen'));
+  assert.match(body, /const collapsible = isTouch\(\)/);
+  assert.match(body, /if \(!collapsible\) return;[\s\S]*role', 'button'/, 'Klapp-Logik erst NACH dem frühen Return für Desktop');
+  assert.match(body, /settings-header settings-title-header settings-more-heading/, 'Überschrift = Bauart des Titels „Einstellungen“');
+  assert.match(body, /settings-header settings-more-link/, 'Zeilen = .settings-header');
+  assert.match(css, /\.settings-more-link\[hidden\] \{ display: none; \}/);
+  assert.ok(!/settings-links-row|settings-add-link|settings-about-link|settings-more-list|settings-more-title/.test(s + css), 'alte Link-Leiste und eigene Listen-Optik sind entfernt');
+});
+
+test('Schreibweise: alle Beschriftungen der fünf Bereiche klein (alle Sprachen, auch Deutsch); nur die Überschrift „Mehr zu …“ folgt „Einstellungen“ (de groß)', () => {
+  for (const k of ['moreAdd', 'moreEdit', 'moreEmbed', 'moreAbout', 'moreNews']) {
+    for (const l of LANGS) assert.equal(settings[k][l], settings[k][l].toLowerCase(), `${k}.${l}`);
   }
-  assert.equal(settings.moreAdd.en, 'add makerspace');
-  assert.equal(settings.moreEdit.en, 'edit makerspace');
-  assert.equal(settings.moreEmbed.en, 'embed in website');
+  for (const l of LANGS.filter(x => x !== 'de')) assert.equal(settings.moreTitle[l], settings.moreTitle[l].toLowerCase(), `moreTitle.${l}`);
+  assert.deepEqual(['moreAdd', 'moreEdit', 'moreEmbed', 'moreAbout', 'moreNews'].map(k => settings[k].de),
+    ['space hinzufügen', 'space bearbeiten', 'einbetten', 'über', 'news']);
+  assert.deepEqual(['moreAdd', 'moreEdit', 'moreEmbed', 'moreAbout', 'moreNews'].map(k => settings[k].en),
+    ['add space', 'edit space', 'embed', 'about', 'news']);
 });

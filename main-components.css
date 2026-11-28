@@ -2438,27 +2438,20 @@ body.consent-active #map { pointer-events: none; }
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
 }
 
-/* „Mehr zu makerspac.es“ am Ende des Settings-Popovers: Überschrift (auf Touch Klapp-Knopf) + Liste Icon + Text */
-.settings-more { border-top: 1px solid var(--dropdown-border, #ddd); }
-.settings-more-title {
-  display: flex; align-items: center; justify-content: space-between; width: 100%;
-  padding: 10px 14px 6px; background: none; border: none; cursor: pointer; font-family: inherit;
-  font-size: 0.78rem; font-weight: 600; letter-spacing: 0.02em; color: var(--text-color-muted, #888); text-align: left;
+/* „Mehr zu makerspac.es“ am Ende des Settings-Popovers: nur Ergänzungen zu den vorhandenen Zeilen (.settings-header / -content) */
+.settings-more-heading .settings-header-content span { font-size: 1.1em; }   /* wie der Titel „Einstellungen“ (1.4em), nur kleiner */
+.settings-more-link {
+  width: 100%; border-top: none; border-left: none; border-right: none;   /* Button-Rahmen weg; border-bottom kommt von .settings-header */
+  font: inherit; text-align: left; cursor: pointer; color: var(--text-color);
 }
-.settings-more-chevron { display: none; font-size: 0.8em; transition: transform 0.15s; }
-.settings-more-list { display: flex; flex-direction: column; padding-bottom: 6px; }
-.settings-more-list[hidden] { display: none; }   /* display:flex würde das hidden-Attribut sonst aushebeln */
-.settings-more-item {
-  display: flex; align-items: center; gap: 12px; width: 100%;
-  padding: 8px 14px; background: none; border: none; cursor: pointer; font-family: inherit;
-  font-size: 0.95em; color: var(--text-color); text-align: left;
-}
-.settings-more-item i { width: 1.2em; text-align: center; color: var(--focus-color, #0000ff); }
-.settings-more-item:hover { background: var(--dropdown-alt-bg, rgba(0, 0, 0, 0.05)); }
-/* Touch (JS: .is-collapsible = isTouch): Überschrift ist der Klapp-Knopf (Pfeil nach unten, aufgeklappt nach oben) */
-.settings-more.is-collapsible .settings-more-chevron { display: inline; }
-.settings-more.is-collapsible .settings-more-title[aria-expanded="true"] .settings-more-chevron { transform: rotate(180deg); }
-@media (pointer: coarse) { .settings-more-item { padding: 11px 14px; } }   /* größere Tipp-Fläche */
+.settings-more-link:hover { background: var(--dropdown-bg); }
+.settings-more-link[hidden] { display: none; }   /* display:flex von .settings-header würde hidden sonst aushebeln */
+/* Nur Touch (JS setzt role=button an die Überschrift): Klapp-Pfeil, zugeklappt ist die Überschrift die letzte Zeile */
+.settings-more-heading[role="button"] { cursor: pointer; }
+.settings-more-heading .settings-more-chevron { font-size: 0.9em; transition: transform 0.15s; }
+.settings-more-heading[aria-expanded="true"] .settings-more-chevron { transform: rotate(180deg); }
+.settings-more-heading.is-collapsed { border-bottom: none; border-radius: 0 0 17px 17px; }
+@media (pointer: coarse) { .settings-more-link { padding-top: 12px; padding-bottom: 12px; } }   /* größere Tipp-Fläche */
 
 
 /* ===================================
