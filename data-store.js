@@ -319,38 +319,57 @@ class DataStore {
     // ===================================================================
     // === STORAGE/CONSENT SECTION — ENDE ===============================
     // ===================================================================
-    // Footer: Link zur About-Seite
-    const linksRow = document.createElement('div');
-    linksRow.className = 'settings-links-row';
-
-    const addLink = document.createElement('button');
-    addLink.type = 'button';
-    addLink.className = 'settings-add-link';
-    addLink.textContent = 'Add';
-    addLink.addEventListener('click', () => { this.closeSettingsPopover?.(); openOverlayTab('addspace'); });
-    linksRow.appendChild(addLink);
-
-    const embedLink = document.createElement('button');
-    embedLink.type = 'button';
-    embedLink.className = 'settings-embed-link';
-    embedLink.textContent = 'Embed';
-    embedLink.addEventListener('click', () => { this.closeSettingsPopover?.(); openOverlayTab('embed'); });
-    linksRow.appendChild(embedLink);
-
-    const aboutLink = document.createElement('button');
-    aboutLink.type = 'button';
-    aboutLink.className = 'settings-about-link';
-    aboutLink.textContent = 'About';
-    aboutLink.addEventListener('click', () => { this.closeSettingsPopover?.(); openOverlayTab('about'); });
-    linksRow.appendChild(aboutLink);
-
-    this.settingsPopover.appendChild(linksRow);
+    // Footer: „Mehr zu makerspac.es“ — alle Overlay-Bereiche als Liste (Icon + Text); Desktop offen, Touch eingeklappt
+    this.createMoreSection();
 
     this.container.appendChild(this.settingsPopover);
 
     // Führe die Übersetzung und Zustands-Aktualisierung beim Erstellen aus
     this.updateSettingsLabels();
     this.updateClusteringToggleUI();
+  }
+
+  /**
+   * Bereich „Mehr zu makerspac.es“ am Ende der Einstellungen: die fünf Overlay-Bereiche untereinander (Icon + Text, gleiche Icons und
+   * Namen wie die Reiter im Overlay, embed-overlay.js). Ein Tipp schließt das Popup und öffnet den Reiter. Desktop: offen;
+   * Touch (Phone/Tablet): eingeklappt hinter der Überschrift, damit das Popup niedrig bleibt.
+   */
+  createMoreSection() {
+    const ti = (key, fb) => window.i18n?.t(key) ?? fb;
+    const add = key => ti(`addMakerspace.${key}`, key);
+    const entries = [
+      { tab: 'addspace',  icon: 'fa-square-plus',    text: add('title') },
+      { tab: 'editspace', icon: 'fa-pen-to-square',  text: add('editTitle') },
+      { tab: 'embed',     icon: 'fa-code',           text: add('embed') },
+      { tab: 'about',     icon: 'fa-circle-info',    text: this.t('moreAbout') },
+      { tab: 'changes',   icon: 'fa-newspaper',      text: this.t('moreNews') },
+    ];
+    const open = !isTouch();
+    const box = document.createElement('div');
+    box.className = `settings-more${open ? '' : ' is-collapsible'}`;   // gleiche Quelle (isTouch) für Voreinstellung und Pfeil-Anzeige
+    box.innerHTML = `
+      <button type="button" class="settings-more-title" aria-expanded="${open}">
+        <span>${this.t('moreTitle')}</span><i class="fas fa-angle-down settings-more-chevron" aria-hidden="true"></i>
+      </button>
+      <div class="settings-more-list" ${open ? '' : 'hidden'}>
+        ${entries.map(e => `<button type="button" class="settings-more-item" data-tab="${e.tab}"><i class="fas ${e.icon}" aria-hidden="true"></i><span>${e.text}</span></button>`).join('')}
+      </div>`;
+    const title = box.querySelector('.settings-more-title');
+    const list = box.querySelector('.settings-more-list');
+    title.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const show = list.hidden;
+      list.hidden = !show;
+      title.setAttribute('aria-expanded', String(show));
+    });
+    box.querySelectorAll('.settings-more-item').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.closeSettingsPopover?.();
+        openOverlayTab(btn.dataset.tab);
+      });
+    });
+    this.settingsPopover.appendChild(box);
   }
 
   /** Einstellungs-Zeile „Meldungen: Favoriten“ (Glocke ein / durchgestrichen aus); Zustand kommt asynchron aus push-notify.js */
@@ -655,6 +674,15 @@ class DataStore {
     this.settingsPopover.querySelector('[data-push="on"]')?.setAttribute('aria-label', this.t('notificationsOn'));
     this.settingsPopover.querySelector('[data-push="off"]')?.setAttribute('aria-label', this.t('notificationsOff'));
     this._refreshNotifications?.();   // Hinweistext in der neuen Sprache
+    const more = this.settingsPopover.querySelector('.settings-more');
+    if (more) {   // „Mehr zu makerspac.es“ in der neuen Sprache
+      more.querySelector('.settings-more-title span').textContent = this.t('moreTitle');
+      const L = { addspace: 'addMakerspace.title', editspace: 'addMakerspace.editTitle', embed: 'addMakerspace.embed' };
+      more.querySelectorAll('.settings-more-item').forEach(b => {
+        const k = b.dataset.tab;
+        b.querySelector('span').textContent = L[k] ? (window.i18n?.t(L[k]) ?? k) : this.t(k === 'about' ? 'moreAbout' : 'moreNews');
+      });
+    }
 
     const currentService = consent.get('mapService') || 'osm';
     this.settingsPopover.querySelectorAll('[data-nav]').forEach(b => {

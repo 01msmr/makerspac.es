@@ -90,7 +90,7 @@
 | `autocomplete-manager.js` | Autocomplete-Dropdown, Städte/PLZ-Vorschläge | `AutocompleteManager` (export) |
 | `listing-core.js` | Item-Rendering, Hover-Effekte, Connection Line, SVG-Schweif | `ListingCore` class |
 | `routing.js` | URL-Hash → Filter, Auto-Geolocation | `RoutingManager`, `window.routingManager` |
-| `data-store.js` | Einstellungen (Sprache, Theme, Clustering) persistieren | `DataStore`, `window.languageSwitcher` |
+| `data-store.js` | Einstellungen (Sprache, Theme, Clustering, Navigation, **Meldungen**) persistieren; am Ende der Bereich **„Mehr zu makerspac.es“** (`createMoreSection`): alle fünf Overlay-Bereiche als Liste (Icon + Text, gleiche Icons/Namen wie die Reiter), Desktop offen, Touch eingeklappt (Klapp-Überschrift) | `DataStore`, `window.languageSwitcher` |
 | `bookmark-manager.js` | Favoriten (Add/Remove/Export) | `BookmarkManager`, `window.bookmarkManager` |
 | `datasync.js` | ConsentManager, localStorage-Wrapper | `ConsentManager`, `window.consent` |
 | `nearby-header.js` | Nearby: Desktop-Popover (Rechtsklick) · Phone-Layout ≤767px: Panel im .search-container + Treffer im Dropdown (`searchHeader._nearbyMode` unterdrückt Filter-Rendering), Radius-Slider | `NearbyHeader`, `window.nearbySpacesManager` |

@@ -2438,35 +2438,27 @@ body.consent-active #map { pointer-events: none; }
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
 }
 
-/* About- und Embed-Link im Settings-Popover-Footer — nebeneinander */
-.settings-links-row {
-  display: flex;
-  border-top: 1px solid var(--dropdown-border, #ddd);
+/* „Mehr zu makerspac.es“ am Ende des Settings-Popovers: Überschrift (auf Touch Klapp-Knopf) + Liste Icon + Text */
+.settings-more { border-top: 1px solid var(--dropdown-border, #ddd); }
+.settings-more-title {
+  display: flex; align-items: center; justify-content: space-between; width: 100%;
+  padding: 10px 14px 6px; background: none; border: none; cursor: pointer; font-family: inherit;
+  font-size: 0.78rem; font-weight: 600; letter-spacing: 0.02em; color: var(--text-color-muted, #888); text-align: left;
 }
-.settings-add-link,
-.settings-embed-link,
-.settings-about-link {
-  flex: 1;
-  display: block;
-  padding: 8px 10px;
-  color: var(--text-color-muted, #888);
-  font-size: 0.78rem;
-  text-decoration: none;
-  text-align: center;
-  background: none;
-  border: none;
-  cursor: pointer;
-  font-family: inherit;
+.settings-more-chevron { display: none; font-size: 0.8em; transition: transform 0.15s; }
+.settings-more-list { display: flex; flex-direction: column; padding-bottom: 6px; }
+.settings-more-list[hidden] { display: none; }   /* display:flex würde das hidden-Attribut sonst aushebeln */
+.settings-more-item {
+  display: flex; align-items: center; gap: 12px; width: 100%;
+  padding: 8px 14px; background: none; border: none; cursor: pointer; font-family: inherit;
+  font-size: 0.95em; color: var(--text-color); text-align: left;
 }
-.settings-add-link,
-.settings-embed-link {
-  border-right: 1px solid var(--dropdown-border, #ddd);
-}
-.settings-add-link:hover,
-.settings-embed-link:hover,
-.settings-about-link:hover {
-  text-decoration: underline;
-}
+.settings-more-item i { width: 1.2em; text-align: center; color: var(--focus-color, #0000ff); }
+.settings-more-item:hover { background: var(--dropdown-alt-bg, rgba(0, 0, 0, 0.05)); }
+/* Touch (JS: .is-collapsible = isTouch): Überschrift ist der Klapp-Knopf (Pfeil nach unten, aufgeklappt nach oben) */
+.settings-more.is-collapsible .settings-more-chevron { display: inline; }
+.settings-more.is-collapsible .settings-more-title[aria-expanded="true"] .settings-more-chevron { transform: rotate(180deg); }
+@media (pointer: coarse) { .settings-more-item { padding: 11px 14px; } }   /* größere Tipp-Fläche */
 
 
 /* ===================================
