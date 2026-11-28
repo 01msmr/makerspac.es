@@ -2,9 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CHANGES_TEXT, KIND_ORDER, changesText, changeLabel, changeSegments, statusOf, groupChanges, rowLabel, monthLabel, dayLabel } from '../changes-panel.js';
 
-test('alle Sprachen: Arten wie Englisch, Verb-Formen vollständig, Reiter „new“ = en', () => {
+test('alle Sprachen: Arten wie Englisch, Verb-Formen vollständig, Reiter „news“ = en', () => {
   const ref = CHANGES_TEXT.en;
-  assert.equal(ref.tab, 'new');
+  assert.equal(ref.tab, 'news');
   assert.deepEqual(Object.keys(ref.kinds).sort(), [...KIND_ORDER].sort(), 'KIND_ORDER = alle Arten');
   for (const [lang, tx] of Object.entries(CHANGES_TEXT)) {
     assert.deepEqual(Object.keys(tx.kinds).sort(), Object.keys(ref.kinds).sort(), `${lang}.kinds`);

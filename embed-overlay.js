@@ -89,7 +89,7 @@ function aboutPanel() {
 }
 
 /**
- * Space aus dem Reiter „new“ auf der Karte öffnen: Overlay zu, Space wie bei einem Listen-Klick wählen und das Popup öffnen.
+ * Space aus dem Reiter „news“ auf der Karte öffnen: Overlay zu, Space wie bei einem Listen-Klick wählen und das Popup öffnen.
  * Auf Touch öffnet handleItemClick das Popup selbst; am Desktop (Hover-Popups) nicht → hier ergänzt und „sticky“ gesetzt.
  */
 function openSpaceOnMap(location) {
@@ -467,7 +467,7 @@ function showOverlay(initialTab = 'addspace', { editId = null } = {}) {
   overlay.querySelector('.embed-modal-footer').addEventListener('wheel', forwardWheel, { passive: false });
 
   // ── Tab switching ──
-  // Reiter „new“: Daten beim ersten Anzeigen laden (data/changes.json, Netz zuerst über den Service Worker)
+  // Reiter „news“: Daten beim ersten Anzeigen laden (data/changes.json, Netz zuerst über den Service Worker)
   let changesLoaded = false;
   async function loadChanges() {
     if (changesLoaded) return;

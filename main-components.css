@@ -1128,7 +1128,7 @@ a#titleurl:hover h3.space-unknown .fas {
 
 
 .tab-label-short { display: none; }
-/* Fünf feste Reiter (add · edit · embed · about · new): bis 899 px (Phone + Tablet hochkant; volle Beschriftungen brauchen ≈ 790 px Modalbreite)
+/* Fünf feste Reiter (add · edit · embed · about · news): bis 899 px (Phone + Tablet hochkant; volle Beschriftungen brauchen ≈ 790 px Modalbreite)
    nur Icons, nur der aktive Reiter zeigt sein Wort — passt auch bei 360 px. Eigene Schwelle, weil die vollen Wörter schon auf Tablets überlaufen. */
 @media (max-width: 899px) {
   .tab-label-full { display: none; }
@@ -2470,7 +2470,7 @@ body.consent-active #map { pointer-events: none; }
 
 
 /* ===================================
-   OVERLAY – Reiter „new“ (letzte Änderungen, nach Monaten wie ein Blog)
+   OVERLAY – Reiter „news“ (letzte Änderungen, nach Monaten wie ein Blog)
    =================================== */
 
 /* Nur das Tagesdatum bleibt beim Scrollen unter der Reiterleiste stehen (sticky im Scroll-Bereich des Overlays);

@@ -1,4 +1,4 @@
-// changes-panel.js — Reiter „new“ im Overlay: letzte Änderungen/Ergänzungen, nach Monaten gebündelt (wie ein Blog).
+// changes-panel.js — Reiter „news“ im Overlay: letzte Änderungen/Ergänzungen, nach Monaten gebündelt (wie ein Blog).
 // Je Tag steht das Datum einmal, darunter eine fortlaufend nummerierte Liste (Nummern je Tag); mehrere Änderungen am selben Tag
 // an einem Space stehen unter EINER Nummer, durch Komma getrennt („Wöchentliches Treffen ergänzt, Werkstätten ergänzt“).
 // Daten: data/changes.json (tools/build-changelog.js, bei jedem Deploy aus der Git-Historie). Leaf-Modul ohne Abhängigkeiten.
@@ -9,23 +9,23 @@
  * `ops` = Verb-Formen; bei Sprachen mit Genus/Numerus (fr, it) nach Form `m | f | mp` getrennt, `gender` ordnet die Art zu.
  */
 export const CHANGES_TEXT = {
-  en: { tab: 'new', intro: 'Latest changes', empty: 'No changes recorded yet.',
+  en: { tab: 'news', intro: 'Latest changes', empty: 'No changes recorded yet.',
     workshopForms: { one: 'workshop', other: 'workshops' },
     more: { other: '{n} more {w}' },
     kinds: { added: 'New space', name: 'Name', address: 'Address', link: 'Website', style: 'Audience', weekly: 'Weekly meeting', workshops: 'Workshops', events: 'Event calendar', spaceapi: 'Live status' },
     ops: { add: 'added', change: 'updated', remove: 'removed' } },
-  de: { tab: 'neu', intro: 'Neueste Änderungen', empty: 'Noch keine Änderungen verzeichnet.',
+  de: { tab: 'News', intro: 'Neueste Änderungen', empty: 'Noch keine Änderungen verzeichnet.',
     workshopForms: { one: 'Werkstatt', other: 'Werkstätten' },
     more: { other: '{n} weitere {w}' },
     kinds: { added: 'Neuer Space', name: 'Name', address: 'Adresse', link: 'Website', style: 'Zielgruppe', weekly: 'Wöchentliches Treffen', workshops: 'Werkstätten', events: 'Kalender', spaceapi: 'Live-Status' },
     ops: { add: 'ergänzt', change: 'geändert', remove: 'entfernt' } },
-  fr: { tab: 'nouveau', intro: 'Dernières modifications', empty: 'Aucune modification enregistrée.',
+  fr: { tab: 'actus', intro: 'Dernières modifications', empty: 'Aucune modification enregistrée.',
     workshopForms: { one: 'atelier', other: 'ateliers' },
     more: { one: '{n} {w} supplémentaire', other: '{n} {w} supplémentaires' },
     kinds: { added: 'Nouvel espace', name: 'Nom', address: 'Adresse', link: 'Site web', style: 'Public', weekly: 'Réunion hebdomadaire', workshops: 'Ateliers', events: 'Calendrier', spaceapi: 'Statut en direct' },
     gender: { address: 'f', weekly: 'f', workshops: 'mp' },
     ops: { m: { add: 'ajouté', change: 'modifié', remove: 'supprimé' }, f: { add: 'ajoutée', change: 'modifiée', remove: 'supprimée' }, mp: { add: 'ajoutés', change: 'modifiés', remove: 'supprimés' } } },
-  nl: { tab: 'nieuw', intro: 'Laatste wijzigingen', empty: 'Nog geen wijzigingen vastgelegd.',
+  nl: { tab: 'nieuws', intro: 'Laatste wijzigingen', empty: 'Nog geen wijzigingen vastgelegd.',
     workshopForms: { one: 'werkplaats', other: 'werkplaatsen' },
     more: { other: '{n} extra {w}' },
     kinds: { added: 'Nieuwe space', name: 'Naam', address: 'Adres', link: 'Website', style: 'Doelgroep', weekly: 'Wekelijkse bijeenkomst', workshops: 'Werkplaatsen', events: 'Agenda', spaceapi: 'Live status' },
@@ -36,12 +36,12 @@ export const CHANGES_TEXT = {
     kinds: { added: 'Nuovo spazio', name: 'Nome', address: 'Indirizzo', link: 'Sito web', style: 'Pubblico', weekly: 'Incontro settimanale', workshops: 'Laboratori', events: 'Calendario', spaceapi: 'Stato live' },
     gender: { workshops: 'mp' },
     ops: { m: { add: 'aggiunto', change: 'modificato', remove: 'rimosso' }, f: { add: 'aggiunta', change: 'modificata', remove: 'rimossa' }, mp: { add: 'aggiunti', change: 'modificati', remove: 'rimossi' } } },
-  da: { tab: 'nyt', intro: 'Seneste ændringer', empty: 'Ingen ændringer registreret endnu.',
+  da: { tab: 'nyheder', intro: 'Seneste ændringer', empty: 'Ingen ændringer registreret endnu.',
     workshopForms: { one: 'værksted', other: 'værksteder' },
     more: { other: '{n} ekstra {w}' },
     kinds: { added: 'Nyt space', name: 'Navn', address: 'Adresse', link: 'Hjemmeside', style: 'Målgruppe', weekly: 'Ugentligt møde', workshops: 'Værksteder', events: 'Kalender', spaceapi: 'Live-status' },
     ops: { add: 'tilføjet', change: 'ændret', remove: 'fjernet' } },
-  uk: { tab: 'нове', intro: 'Останні зміни', empty: 'Змін ще не зафіксовано.',
+  uk: { tab: 'новини', intro: 'Останні зміни', empty: 'Змін ще не зафіксовано.',
     workshopForms: { one: 'майстерня', few: 'майстерні', many: 'майстерень', other: 'майстерні' },
     more: { one: 'ще {n} {w}', other: 'ще {n} {w}', forms: { one: 'майстерню' } },
     kinds: { added: 'Новий простір', name: 'Назва', address: 'Адреса', link: 'Вебсайт', style: 'Аудиторія', weekly: 'Щотижнева зустріч', workshops: 'Майстерні', events: 'Календар', spaceapi: 'Статус наживо' },
