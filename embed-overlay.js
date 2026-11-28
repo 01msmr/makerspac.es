@@ -120,7 +120,7 @@ const ABOUT = {
 // ─── Embed-Reiter: Texte (7 Sprachen; Snippets/Code bleiben unübersetzt) ─────────────────────────────────────────
 const EMBED = {
   de: {
-    lead: `Zeige Deine <b>Position</b>, den <b>Status</b> Deines Makerspace (offen/geschlossen) und verbinde Dich mit <b>befreundeten Spaces</b>.`,
+    lead: `Zeige auf Deiner Webseite Deine <b>Position</b>, den <b>Status</b> Deines Makerspace (offen/geschlossen) und verbinde Dich mit <b>befreundeten Spaces</b>.`,
     previewH: `1. Live-Vorschau`,
     m440: `a) 440 px — ohne Minikarte`,
     m640: `b) 640 px — mit Minikarte`,
@@ -147,7 +147,7 @@ const EMBED = {
     copied: `kopiert!`,
   },
   en: {
-    lead: `Show your <b>position</b>, your makerspace-<b>status</b> (open/closed) and connect with <b>friendly spaces of yours</b>.`,
+    lead: `Show your <b>position</b>, your makerspace-<b>status</b> (open/closed) and connect with <b>friendly spaces of yours</b> – on your website.`,
     previewH: `1. Live Preview`,
     m440: `a) 440 px — without minimap`,
     m640: `b) 640 px — with minimap`,
@@ -174,7 +174,7 @@ const EMBED = {
     copied: `copied!`,
   },
   fr: {
-    lead: `Montre ta <b>position</b>, le <b>statut</b> de ton makerspace (ouvert/fermé) et connecte-toi avec des <b>espaces amis</b>.`,
+    lead: `Montre sur ton site ta <b>position</b>, le <b>statut</b> de ton makerspace (ouvert/fermé) et connecte-toi avec des <b>espaces amis</b>.`,
     previewH: `1. Aperçu en direct`,
     m440: `a) 440 px — sans minicarte`,
     m640: `b) 640 px — avec minicarte`,
@@ -201,7 +201,7 @@ const EMBED = {
     copied: `copié !`,
   },
   nl: {
-    lead: `Toon je <b>positie</b>, de <b>status</b> van je makerspace (open/gesloten) en verbind met <b>bevriende spaces</b>.`,
+    lead: `Toon op je website je <b>positie</b>, de <b>status</b> van je makerspace (open/gesloten) en verbind met <b>bevriende spaces</b>.`,
     previewH: `1. Live voorbeeld`,
     m440: `a) 440 px — zonder minikaart`,
     m640: `b) 640 px — met minikaart`,
@@ -228,7 +228,7 @@ const EMBED = {
     copied: `gekopieerd!`,
   },
   it: {
-    lead: `Mostra la tua <b>posizione</b>, lo <b>stato</b> del tuo makerspace (aperto/chiuso) e collegati con <b>spazi amici</b>.`,
+    lead: `Mostra sul tuo sito la tua <b>posizione</b>, lo <b>stato</b> del tuo makerspace (aperto/chiuso) e collegati con <b>spazi amici</b>.`,
     previewH: `1. Anteprima dal vivo`,
     m440: `a) 440 px — senza minimappa`,
     m640: `b) 640 px — con minimappa`,
@@ -255,7 +255,7 @@ const EMBED = {
     copied: `copiato!`,
   },
   da: {
-    lead: `Vis din <b>position</b>, dit makerspaces <b>status</b> (åben/lukket) og forbind dig med <b>venlige spaces</b>.`,
+    lead: `Vis på din hjemmeside din <b>position</b>, dit makerspaces <b>status</b> (åben/lukket) og forbind dig med <b>venlige spaces</b>.`,
     previewH: `1. Live-forhåndsvisning`,
     m440: `a) 440 px — uden minikort`,
     m640: `b) 640 px — med minikort`,
@@ -282,7 +282,7 @@ const EMBED = {
     copied: `kopieret!`,
   },
   uk: {
-    lead: `Покажіть свою <b>позицію</b>, <b>статус</b> свого makerspace (відкрито/закрито) і з'єднайтеся з <b>дружніми spaces</b>.`,
+    lead: `Покажіть на своєму сайті свою <b>позицію</b>, <b>статус</b> свого makerspace (відкрито/закрито) і з'єднайтеся з <b>дружніми spaces</b>.`,
     previewH: `1. Попередній перегляд`,
     m440: `a) 440 px — без мінікарти`,
     m640: `b) 640 px — з мінікартою`,

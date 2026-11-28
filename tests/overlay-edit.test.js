@@ -112,5 +112,5 @@ test('Embed-Reiter vollständig übersetzt: EMBED in 7 Sprachen mit identischen 
   assert.match(o, /setTimeout\(\(\) => \{ btn\.textContent = embedText\(\)\.copy; \}, 2500\);/);
   assert.match(o, /\$\{embedPanel\(\)\}/);
   const de = m.match(/ {2}de: \{\n([\s\S]*?)\n {2}\},/)[1];
-  assert.ok(de.includes('Zeige Deine <b>Position</b>, den <b>Status</b> Deines Makerspace (offen/geschlossen)'));
+  assert.ok(de.includes('Zeige auf Deiner Webseite Deine <b>Position</b>, den <b>Status</b> Deines Makerspace (offen/geschlossen)'));
 });
