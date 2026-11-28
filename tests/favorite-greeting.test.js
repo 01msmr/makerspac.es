@@ -117,3 +117,11 @@ test('Schweif: zwei Teile (rechts fixed über dem Dropdown, links in connectorPa
   assert.match(css, /#current-connector \{[^}]*position: fixed;[^}]*width: 40px;[^}]*z-index: 1001;/s);
   assert.match(css, /#current-connector-left \{[^}]*position: absolute;[^}]*width: 41px;/s);
 });
+
+test('Nearby-Popover: Desktop nie unter/über der Suchspalte (rechte Grenze = .search-container − 8 px, echte Breite), auch beim Ziehen', () => {
+  const js = read('nearby-header.js');
+  assert.match(js, /_rightLimit\(\) \{[\s\S]*?\.search-container'\)\?\.getBoundingClientRect\(\)[\s\S]*?r\.left - 8/);
+  assert.match(js, /Math\.min\(mouseX \+ 15, this\._rightLimit\(\) - popWidth\)/);
+  assert.match(js, /const popWidth = this\.popoverElement\.offsetWidth \|\| 320;/);
+  assert.match(js, /Math\.min\(e\.clientX - startPos\.x, this\._rightLimit\(\) - this\.popoverElement\.offsetWidth\)/);
+});
