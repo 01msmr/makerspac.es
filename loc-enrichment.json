@@ -145,7 +145,23 @@
     "weekly": {
       "weekday": 2,
       "time": 1900
-    }
+    },
+    "workshops": [
+      "3d",
+      "laser",
+      "cnc",
+      "electronics",
+      "coding",
+      "vr",
+      "music",
+      "photo",
+      "wood",
+      "metal",
+      "bike",
+      "textile",
+      "screenprint",
+      "ceramics"
+    ]
   },
   "13": {
     "events": "https://gutziegenberg.de/werkstattangebote",
@@ -166,6 +182,21 @@
     "spaceapi": {
       "endpoint": "https://status.kraut.space/api"
     }
+  },
+  "15": {
+    "workshops": [
+      "3d",
+      "laser",
+      "cnc",
+      "electronics",
+      "coding",
+      "vr",
+      "music",
+      "wood",
+      "metal",
+      "bike",
+      "textile"
+    ]
   },
   "16": {
     "spaceapi": {
