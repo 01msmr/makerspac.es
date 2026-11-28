@@ -11,6 +11,8 @@
 
 declare(strict_types=1);
 
+// PHP-Mindestversion 7.1 (Webspace): keine Typen mixed/never, keine Union-Typen, kein match/str_contains/?->/Attribute — Wächter: tests/push-subscribe-php.test.js
+
 const DATA_DIR   = __DIR__ . '/data';
 const MAX_SUBS   = 20000;
 const MAX_FAVS   = 300;
@@ -24,7 +26,7 @@ const PUSH_HOST_PATTERNS = [
     '/^[a-z0-9.-]*\.push\.services\.mozilla\.com$/',
 ];
 
-function reply(int $status, array $body): never {
+function reply(int $status, array $body) {   // beendet das Skript (exit); kein Rückgabetyp: `never` gibt es erst ab PHP 8.1
     http_response_code($status);
     header('Content-Type: application/json; charset=utf-8');
     header('Cache-Control: no-store');
@@ -40,7 +42,7 @@ function validEndpoint(string $endpoint): bool {
     return false;
 }
 
-function validKey(mixed $k, int $min, int $max): bool {
+function validKey($k, int $min, int $max): bool {   // kein `mixed`: erst ab PHP 8.0 (auf dem Webspace läuft älteres PHP)
     return is_string($k) && strlen($k) >= $min && strlen($k) <= $max && preg_match('/^[A-Za-z0-9_-]+$/', $k) === 1;
 }
 

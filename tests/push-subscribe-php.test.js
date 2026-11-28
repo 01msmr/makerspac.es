@@ -90,3 +90,10 @@ test('PHP: Laufzeitfehler (z. B. Ziel nicht schreibbar) → JSON {error:"interna
   rmSync(join(dir, 'data', `${idOf(ep)}.json`), { recursive: true });
   for (const f of readdirSync(join(dir, 'data'))) if (f.includes('.tmp')) rmSync(join(dir, 'data', f));
 });
+
+test('PHP-Kompatibilität: nur Sprachmittel bis PHP 7.1 (der Webspace lief mit „mixed“ in einen TypeError → 500, Schalter blieb aus)', () => {
+  const code = readFileSync(join(SRC, 'subscribe.php'), 'utf8').replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');
+  const php8 = [/:\s*(mixed|never|static)\b/, /\bmixed\s+\$/, /\bmatch\s*\(/, /\bstr_(contains|starts_with|ends_with)\s*\(/, /\?->/, /#\[/, /\b(enum|readonly)\s+\w/, /\b(int|string|array|bool|float)\s*\|\s*\w+\s+\$/, /fn\s*\(/];
+  for (const re of php8) assert.ok(!re.test(code), `PHP-8-Syntax gefunden: ${re}`);
+  assert.match(code, /declare\(strict_types=1\)/);
+});
