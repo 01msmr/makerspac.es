@@ -2466,12 +2466,10 @@ body.consent-active #map { pointer-events: none; }
   width: 100%; border-top: none; border-left: none; border-right: none;   /* Button-Rahmen weg; border-bottom kommt von .settings-header */
   font: inherit; text-align: left; cursor: pointer;
 }
-/* Link-Optik wie die Namen in der Liste (.space-name-default: Schriftstärke 600, Farbe --space-hover); Überfahren/Fokus wie ein markierter
-   Listeneintrag (.listing-item.active: Fläche in --space-hover, Text und Icon weiß). Nur Optik — Maße der Zeilen bleiben. */
-.settings-more-link .settings-header-content,
-.settings-more-link .settings-header-content i {
-  color: var(--space-hover);
-}
+/* Link-Optik: schwarzer Text (--text-color), blaues Icon (--space-hover), Schriftstärke 600 wie die Namen in der Liste; Überfahren/Fokus wie ein
+   markierter Listeneintrag (.listing-item.active: Fläche in --space-hover, Text und Icon weiß). Nur Optik — Maße der Zeilen bleiben. */
+.settings-more-link .settings-header-content { color: var(--text-color); }
+.settings-more-link .settings-header-content i { color: var(--space-hover); }
 .settings-more-link .settings-header-content { font-weight: 600; }
 .settings-more-link:hover,
 .settings-more-link:focus-visible { background: var(--space-hover); outline: none; }

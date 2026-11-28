@@ -58,10 +58,11 @@ test('Schreibweise: alle Beschriftungen der fünf Bereiche klein (alle Sprachen,
     ['add space', 'edit space', 'embed', 'about', 'news']);
 });
 
-test('Links im Bereich „Mehr“: Optik wie die Namen in der Liste (600, --space-hover; Überfahren = markierter Eintrag: Fläche --space-hover, Text/Icon weiß), Maße unverändert', () => {
+test('Links im Bereich „Mehr“: schwarzer Text, blaues Icon (--space-hover), 600; Überfahren = markierter Listeneintrag (Fläche --space-hover, Text/Icon weiß), Maße unverändert', () => {
   const css = read('main-components.css');
   const block = css.slice(css.indexOf('.settings-more-link {'), css.indexOf('.settings-more-link[hidden]'));
-  assert.match(block, /\.settings-more-link \.settings-header-content i \{\s*color: var\(--space-hover\);/);
+  assert.match(block, /\.settings-more-link \.settings-header-content \{ color: var\(--text-color\); \}/);
+  assert.match(block, /\.settings-more-link \.settings-header-content i \{ color: var\(--space-hover\); \}/);
   assert.match(block, /\.settings-more-link \.settings-header-content \{ font-weight: 600; \}/);
   assert.match(block, /\.settings-more-link:hover,\s*\.settings-more-link:focus-visible \{ background: var\(--space-hover\);/);
   assert.match(block, /:hover \.settings-header-content i,[\s\S]*\{ color: white; \}/);
