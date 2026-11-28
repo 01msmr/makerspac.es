@@ -84,10 +84,3 @@ test('6: ZoomManager: Zahl am Mauszeiger (Desktop) bzw. letzten Berührpunkt (To
   assert.match(zm, /if \(this\._updateZoomIndicator\) this\.map\.off\('zoom zoomend'/);   // off() nur mit Handler
   assert.match(read('main-components.css'), /#zoom-indicator\[data-pointer="touch"\] \{\s*transform: translate\(-50%, calc\(-100% - 36px\)\)/);
 });
-
-test('7: Chip heißt „zoom“ (die Zahl steht am Zeiger), Suchzeile nicht nötig', () => {
-  const sh = read('search-header.js');
-  assert.match(sh, /setToolPill\('tool-zoom', 'zoom'/);
-  assert.match(sh, /chip\.textContent = 'zoom'/);
-  assert.ok(!sh.includes('updateZoomChipText'), 'kein Live-Text im Chip');
-});

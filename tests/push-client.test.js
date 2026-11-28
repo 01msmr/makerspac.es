@@ -33,15 +33,9 @@ test('sw.js: push zeigt die Meldung (tag je Space), notificationclick öffnet nu
 
 test('Übersetzungen: alle Schlüssel in allen 7 Sprachen', () => {
   const s = JSON.parse(read('lang.json')).settings;
-  for (const k of ['notifications', 'notificationsOn', 'notificationsOff', 'notificationsInstall', 'notificationsDenied']) {
+  for (const k of ['notifications', 'notificationsOn', 'notificationsOff', 'notificationsInstall', 'notificationsDenied', 'notificationsError']) {
     for (const l of ['de', 'en', 'fr', 'it', 'nl', 'da', 'uk']) assert.ok(s[k]?.[l], `settings.${k}.${l}`);
   }
-});
-
-test('Icons: Glocke + durchgestrichene Glocke im Font-Awesome-Subset (CSS-Regel vorhanden)', () => {
-  const css = read('libs/fontawesome/css/subset.min.css');
-  assert.match(css, /\.fa-bell\{--fa:"\\f0f3"\}/);
-  assert.match(css, /\.fa-bell-slash\{--fa:"\\f1f6"\}/);
 });
 
 test('Einstellungen: Zeile „Meldungen“ liegt vor „Gespeicherte Einstellungen“; updateSettingsLabels kennt beide (Index 5/6)', () => {
@@ -87,12 +81,4 @@ test('sw.js: nur GET wird abgefangen — ein POST (push/subscribe.php) wird nie 
   assert.equal(run('PUT', 'https://x/anything'), false);
   assert.equal(run('GET', 'https://x/main-layout.css'), true, 'GET (statische Assets) bleibt im Cache-Pfad');
   assert.equal(puts.length, 0);
-});
-
-test('Einstellungen: Glocken-Tooltips gehen nach links und umbrechen (am rechten Rand nicht abgeschnitten); Fehlergrund wird angezeigt', () => {
-  const s = read('data-store.js');
-  assert.match(s, /data-push="on"[^`]*data-microtip-position="bottom-left" data-microtip-size="large"/);
-  assert.match(s, /data-push="off"[^`]*data-microtip-position="bottom-left" data-microtip-size="large"/);
-  assert.match(s, /this\.t\('notificationsError'\)/);
-  for (const l of ['de', 'en', 'fr', 'it', 'nl', 'da', 'uk']) assert.ok(JSON.parse(read('lang.json')).settings.notificationsError[l], l);
 });

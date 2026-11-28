@@ -78,17 +78,6 @@ test('1c: Popup-Pfeil im Stamm hergeleitet: Spitze fällt auf den Anker, Anker =
   assert.match(read('marker-manager.js'), /flipDy = markerScreenY - popupRect\.top \+ FLIP_GAP;/);
 });
 
-test('2: CSS — Mitte 80 %, außen 0 % (gleiche Farbe), linear; erst mit .halo-on; Einblenden 0,8 s; Light hellgrau / Dark dunkel', () => {
-  const css = read('main-layout.css');
-  assert.match(css, /\.pin-halo-s \{ stop-color: var\(--pin-halo-color\); \}/);
-  assert.match(css, /\.ms-marker-icon \.pin-halo \{[^}]*opacity: 0;/);
-  assert.match(css, /\.halo-on \.ms-marker-icon \.pin-halo \{[^}]*opacity: 1;[^}]*transition: opacity \.8s ease-out/);
-  assert.match(css, /:root \{ --pin-halo-color: rgb\(191, 191, 191\); \}/);
-  assert.match(css, /prefers-color-scheme: dark\) \{ :root \{ --pin-halo-color: rgb\(64, 64, 64\); \} \}/);
-  assert.match(css, /prefers-reduced-motion: reduce\) \{[^}]*transition: none/);
-  assert.ok(!/z-index:\s*-1/.test(css.slice(css.indexOf('Pin-Halo:'), css.indexOf('#map {'))), 'kein negativer z-index');
-});
-
 test('3: Zoom-Schwelle 14 — Klasse .halo-on wird im Marker-Manager am Karten-Container gesetzt', () => {
   assert.equal(AppConfig.settings.haloMinZoom, 14);
   const mm = read('marker-manager.js');

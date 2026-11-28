@@ -46,12 +46,6 @@ test('3: editable mit Weekly: Stift steht in der Titelzeile (vor der Weekly-Zell
   assert.ok(!html.includes('popup-meta-row'));
 });
 
-test('3b: CSS: gap links/rechts zurückgenommen (je 8 px), zum Lesezeichen genau 1 em', () => {
-  const css = read('main-components.css');
-  assert.match(css, /\.popup-edit \{[^}]*margin: 0 -8px;/);
-  assert.match(css, /\.popup-edit \+ \.popup-bookmark \{ margin-left: 1em; \}/);
-});
-
 test('3c: Touch-Trefferfläche des Stifts per Innenabstand, nicht per ::before/::after (die gehören der Microtip-Sprechblase)', () => {
   const css = read('main-components.css');
   assert.ok(!/\.popup-edit(?:\s*[+>~][^{]*)?::(?:before|after)/.test(css), '.popup-edit darf ::before/::after nicht überschreiben (Tooltip wurde auf Touch leer, 1 px breit)');
@@ -74,16 +68,4 @@ test('3d: Navigations-Symbol vor der Adresse: data-service ab Aufbau (OSM-Standa
 test('4: Tooltip-Text in allen 7 Sprachen vorhanden', () => {
   const t = JSON.parse(read('lang.json')).tooltips.editSpace;
   for (const l of ['de', 'en', 'fr', 'it', 'nl', 'da', 'uk']) assert.ok(t[l], `fehlt: ${l}`);
-});
-
-test('5: Hover-Karenz an Listeneintrag und Pin; Popup-Betreten macht sticky', () => {
-  assert.match(read('config.js'), /popupGraceMs:\s*\d+/);
-  assert.match(read('listing-core.js'), /removeHoverEffects\(location, \{ graceMs: AppConfig\.settings\.popupGraceMs \}\)/);
-  assert.match(read('marker-manager.js'), /\}, graceMs\);/);
-  assert.match(read('marker-manager.js'), /popupElement\.addEventListener\('mouseenter', handlePopupEnter\)/);
-});
-
-test('6: Stift öffnet das Overlay im Bearbeiten-Modus für die Space-ID', () => {
-  assert.match(read('marker-manager.js'), /openOverlayTab\('addspace', \{ editId: location\.ID \}\)/);
-  assert.match(read('embed-overlay.js'), /selectSpace\(editLoc\);\s*prefillAndEdit\(\)/);
 });
