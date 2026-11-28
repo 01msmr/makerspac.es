@@ -93,7 +93,7 @@ test('Overlay unten: keine Fläche über dem Inhalt (::after weg), keine Fußzei
   const scroll = css.slice(css.indexOf('.embed-modal-scroll {'), css.indexOf('.embed-modal-scroll::-webkit-scrollbar {'));
   assert.match(scroll, /padding: 20px 20px 28px;/);
   assert.match(scroll, /border-radius: 0 0 calc\(var\(--modal-radius\) - 2px\) calc\(var\(--modal-radius\) - 2px\);/);
-  assert.match(scroll, /mask-image: linear-gradient\(to bottom, #000 calc\(100% - 28px\), transparent\);/);
+  assert.ok(!/mask-image/.test(scroll), 'kein Ausblenden am unteren Rand');
   assert.match(css, /\.embed-modal \{\s*--modal-radius: 40px;[^}]*border-radius: var\(--modal-radius\);/);
   assert.match(css, /\.embed-modal-header \{[^}]*border-radius: calc\(var\(--modal-radius\) - 2px\) calc\(var\(--modal-radius\) - 2px\) 0 0;/);
   assert.match(css, /\.addspace-form \{[^}]*padding: 0 20px;/, 'Formular ohne eigenes Polster unten');

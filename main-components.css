@@ -999,13 +999,10 @@ a#titleurl:hover h3.space-unknown .fas {
 
 /* Inner scroll wrapper — scrolls content without exposing backdrop */
 .embed-modal-scroll {
-  /* Unten 28 px Luft = Höhe des Ausblendens: am Ende des Scrollens steht der Inhalt vollständig und scharf im Bild */
+  /* Unten 28 px Luft: am Ende des Scrollens steht der Inhalt mit Abstand zur Rundung (kein Ausblenden mehr) */
   padding: 20px 20px 28px;
-  /* Weiches Ausblenden NUR an der Unterkante des Scroll-Bereichs (statt einer Fläche, die über dem Inhalt lag und ihn abschnitt) */
   /* Der Scroll-Bereich reicht bis zum unteren Rand und folgt der Außenrundung (Inhalt wird an den Rundungen abgeschnitten, keine Fußzeile nötig) */
   border-radius: 0 0 calc(var(--modal-radius) - 2px) calc(var(--modal-radius) - 2px);
-  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
-  mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
   overflow-y: auto;
   position: relative;
   z-index: 1;
