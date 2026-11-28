@@ -2458,9 +2458,21 @@ body.consent-active #map { pointer-events: none; }
 .settings-more-heading .settings-header-content span { font-size: 1.1em; }   /* wie der Titel „Einstellungen“ (1.4em), nur kleiner */
 .settings-more-link {
   width: 100%; border-top: none; border-left: none; border-right: none;   /* Button-Rahmen weg; border-bottom kommt von .settings-header */
-  font: inherit; text-align: left; cursor: pointer; color: var(--text-color);
+  font: inherit; text-align: left; cursor: pointer;
 }
-.settings-more-link:hover { background: var(--dropdown-bg); }
+/* Link-Optik wie die Namen in der Liste (.space-name-default: Schriftstärke 600, Farbe --space-hover); Überfahren/Fokus wie ein markierter
+   Listeneintrag (.listing-item.active: Fläche in --space-hover, Text und Icon weiß). Nur Optik — Maße der Zeilen bleiben. */
+.settings-more-link .settings-header-content,
+.settings-more-link .settings-header-content i {
+  color: var(--space-hover);
+}
+.settings-more-link .settings-header-content { font-weight: 600; }
+.settings-more-link:hover,
+.settings-more-link:focus-visible { background: var(--space-hover); outline: none; }
+.settings-more-link:hover .settings-header-content,
+.settings-more-link:hover .settings-header-content i,
+.settings-more-link:focus-visible .settings-header-content,
+.settings-more-link:focus-visible .settings-header-content i { color: white; }
 .settings-more-link[hidden] { display: none; }   /* display:flex von .settings-header würde hidden sonst aushebeln */
 /* Nur Touch (JS setzt role=button an die Überschrift): Klapp-Pfeil, zugeklappt ist die Überschrift die letzte Zeile */
 .settings-more-heading[role="button"] { cursor: pointer; }

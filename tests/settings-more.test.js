@@ -57,3 +57,15 @@ test('Schreibweise: alle Beschriftungen der fünf Bereiche klein (alle Sprachen,
   assert.deepEqual(['moreAdd', 'moreEdit', 'moreEmbed', 'moreAbout', 'moreNews'].map(k => settings[k].en),
     ['add space', 'edit space', 'embed', 'about', 'news']);
 });
+
+test('Links im Bereich „Mehr“: Optik wie die Namen in der Liste (600, --space-hover; Überfahren = markierter Eintrag: Fläche --space-hover, Text/Icon weiß), Maße unverändert', () => {
+  const css = read('main-components.css');
+  const block = css.slice(css.indexOf('.settings-more-link {'), css.indexOf('.settings-more-link[hidden]'));
+  assert.match(block, /\.settings-more-link \.settings-header-content i \{\s*color: var\(--space-hover\);/);
+  assert.match(block, /\.settings-more-link \.settings-header-content \{ font-weight: 600; \}/);
+  assert.match(block, /\.settings-more-link:hover,\s*\.settings-more-link:focus-visible \{ background: var\(--space-hover\);/);
+  assert.match(block, /:hover \.settings-header-content i,[\s\S]*\{ color: white; \}/);
+  assert.ok(!/padding|height|font-size|margin/.test(block), 'nur Optik: keine Maße in der Link-Regel');
+  // Vorbild in der Liste
+  assert.match(css, /\.space-name-default \{\s*color: var\(--space-hover\);/);
+});
