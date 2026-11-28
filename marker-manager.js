@@ -322,8 +322,8 @@ function adjustPopupPosition(popup, map) {
   const popupRect = el.getBoundingClientRect();
   const wrapperRect = wrapper.getBoundingClientRect();
   const br = parseFloat(getComputedStyle(wrapper).borderRadius) || 12;
-  // maxShift: Pfeil muss mit seiner GANZEN Basis (27 px, halbe Basis 14) auf der flachen Kante bleiben → wrapperBreite/2 − borderRadius − 14
-  const TIP_HALF = 14;
+  // maxShift: Pfeil muss mit seiner GANZEN Basis (25 px, halbe Basis 13) auf der flachen Kante bleiben → wrapperBreite/2 − borderRadius − 14
+  const TIP_HALF = 13;
   const maxShift = Math.max(0, wrapperRect.width / 2 - br - TIP_HALF);
   const pad = 10;
 

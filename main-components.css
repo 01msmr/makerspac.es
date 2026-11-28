@@ -403,6 +403,7 @@
 .leaflet-popup-tip {
   border: 1px solid var(--outline-color);
   padding: 0;
+  box-shadow: none;   /* Leaflets Spitzen-Schatten wird vom 40-px-Container eckig abgeschnitten (sichtbares Rechteck unter dem Popup); der Wrapper hat seinen eigenen */
 }
 
 .leaflet-popup-content-wrapper {
@@ -416,6 +417,31 @@
   background-clip: padding-box;
   position: relative;
 }
+/* Schatten als eigenes Element (::before) statt box-shadow am Wrapper: der Wrapper (z-index 800) lag mit seinem Schatten ÜBER der Spitze und
+   dunkelte sie zu einem Verlauf ab. Hier ist der Schatten an der Spitze ausgeschnitten (Dreieck + Schlitz darunter, folgt --tip-dx) —
+   Wrapper und Spitze zeigen so dieselbe Fläche: gleiche Farbe, gleiche Deckkraft. Maße = Leaflet-Standard (0 3px 14px .4). */
+.leaflet-popup-content-wrapper { box-shadow: none; }
+.leaflet-popup-content-wrapper::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 20px;
+  pointer-events: none;
+  box-shadow: 0 3px 14px rgba(0, 0, 0, 0.4);
+  --tc: calc(50% + var(--tip-dx, 0px));
+  clip-path: polygon(
+    -60px -60px, calc(100% + 60px) -60px, calc(100% + 60px) calc(100% + 60px),
+    calc(var(--tc) + 0.5px) calc(100% + 60px), calc(var(--tc) + 0.5px) calc(100% + 12px), calc(var(--tc) + 12px) 100%,
+    calc(var(--tc) - 12px) 100%, calc(var(--tc) - 0.5px) calc(100% + 12px), calc(var(--tc) - 0.5px) calc(100% + 60px),
+    -60px calc(100% + 60px));
+}
+.leaflet-popup.popup-flipped .leaflet-popup-content-wrapper::before {
+  clip-path: polygon(
+    -60px calc(0% - 60px), calc(var(--tc) - 0.5px) -60px, calc(var(--tc) - 0.5px) -12px, calc(var(--tc) - 12px) 0%,
+    calc(var(--tc) + 12px) 0%, calc(var(--tc) + 0.5px) -12px, calc(var(--tc) + 0.5px) -60px, calc(100% + 60px) -60px,
+    calc(100% + 60px) calc(100% + 60px), -60px calc(100% + 60px));
+}
 .leaflet-popup-content-wrapper::after {
   content: '';
   position: absolute;
@@ -423,17 +449,17 @@
   border: 1px solid var(--outline-color);   /* dünner Rand: schwarz, im Dark Mode gedämpft; auf dem Phone ohne (s. main-responsive.css) */
   border-radius: 20px;
   pointer-events: none;
-  /* Ausschnitt in der Randlinie an der Spitze (27 px = Breite der Raute am Popup-Rand, 2 px hoch): unten, beim gespiegelten Popup oben */
+  /* Ausschnitt in der Randlinie an der Spitze (24 px ≈ Außenbreite der Raute an der Popup-Kante, 3 px hoch: reicht auch bei Bruchteil-Pixel-Positionen): unten, beim gespiegelten Popup oben */
   /* x: Wrapper-Mitte + --tip-dx (marker-manager.js adjustPopupPosition: der Pfeil bleibt am Marker, wenn das Popup am Rand seitlich verschoben wird) */
-  -webkit-mask: linear-gradient(#000 0 0), linear-gradient(#000 0 0) calc(50% + var(--tip-dx, 0px)) 100% / 27px 2px no-repeat;
+  -webkit-mask: linear-gradient(#000 0 0), linear-gradient(#000 0 0) calc(50% + var(--tip-dx, 0px)) 100% / 24px 3px no-repeat;
   -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0), linear-gradient(#000 0 0) calc(50% + var(--tip-dx, 0px)) 100% / 27px 2px no-repeat;
+  mask: linear-gradient(#000 0 0), linear-gradient(#000 0 0) calc(50% + var(--tip-dx, 0px)) 100% / 24px 3px no-repeat;
   mask-composite: exclude;
 }
 .leaflet-popup.popup-flipped .leaflet-popup-content-wrapper::after {
-  -webkit-mask: linear-gradient(#000 0 0), linear-gradient(#000 0 0) calc(50% + var(--tip-dx, 0px)) 0 / 27px 2px no-repeat;
+  -webkit-mask: linear-gradient(#000 0 0), linear-gradient(#000 0 0) calc(50% + var(--tip-dx, 0px)) 0 / 24px 3px no-repeat;
   -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0), linear-gradient(#000 0 0) calc(50% + var(--tip-dx, 0px)) 0 / 27px 2px no-repeat;
+  mask: linear-gradient(#000 0 0), linear-gradient(#000 0 0) calc(50% + var(--tip-dx, 0px)) 0 / 24px 3px no-repeat;
   mask-composite: exclude;
 }
 
@@ -465,7 +491,7 @@
   position: absolute;
   top: 0;
   bottom: auto;
-  height: 22px;   /* 20 + 2 px: reicht wie unten (Leaflet: margin-top −1 px) über die Randzeile des Wrappers — kein Streifen im Ausschnitt der Randlinie */
+  height: 22.5px;   /* 20 + 2,5 px: reicht wie unten (Leaflet: margin-top −1 px) über die Randzeile des Wrappers — kein Streifen im Ausschnitt der Randlinie */
   transform: rotate(180deg);
 }
 
