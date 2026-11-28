@@ -49,7 +49,7 @@ test('3: editable mit Weekly: Stift steht in der Titelzeile (vor der Weekly-Zell
 test('3c: Touch-Trefferfläche des Stifts per Innenabstand, nicht per ::before/::after (die gehören der Microtip-Sprechblase)', () => {
   const css = read('main-components.css');
   assert.ok(!/\.popup-edit(?:\s*[+>~][^{]*)?::(?:before|after)/.test(css), '.popup-edit darf ::before/::after nicht überschreiben (Tooltip wurde auf Touch leer, 1 px breit)');
-  assert.match(css, /@media \(pointer: coarse\) \{[^}]*\.popup-edit \{[^}]*padding: 15px 16px 15px 0;[^}]*margin: -15px -24px -15px -8px;/);
+  assert.match(css, /@media \(pointer: coarse\) \{[^}]*\.popup-edit \{[^}]*padding: 15px 16px 15px 0;[^}]*margin: -15px -24px -15px -5px;/);
 });
 
 test('3d: Navigations-Symbol vor der Adresse: data-service ab Aufbau (OSM-Standard, gewählte Karten-App), Standard-Glyph ist das Karten-Symbol', () => {
@@ -68,4 +68,11 @@ test('3d: Navigations-Symbol vor der Adresse: data-service ab Aufbau (OSM-Standa
 test('4: Tooltip-Text in allen 7 Sprachen vorhanden', () => {
   const t = JSON.parse(read('lang.json')).tooltips.editSpace;
   for (const l of ['de', 'en', 'fr', 'it', 'nl', 'da', 'uk']) assert.ok(t[l], `fehlt: ${l}`);
+});
+
+test('3e: Abstände des Stifts (links 3 px, rechts zum Lesezeichen 13 px, Lesezeichen bleibt an seiner Stelle) und eigene Stapelebene der Titelzeile (Tooltip nicht unter dem nächsten Block)', () => {
+  const css = read('main-components.css');
+  assert.match(css, /\.popup-edit \{\s*flex: none;\s*margin: 0 -8px 0 -5px;/);
+  assert.match(css, /\.popup-edit \+ \.popup-bookmark \{ margin-left: calc\(1em - 3px\); \}/);
+  assert.match(css, /\.popup-title-row \{[^}]*position: relative;\s*z-index: 3;/);
 });
