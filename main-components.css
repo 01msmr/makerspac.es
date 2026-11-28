@@ -1111,7 +1111,9 @@ a#titleurl:hover h3.space-unknown .fas {
   gap: 1px;
   flex: 1;
   min-width: 0;
-  margin: 14px -72px 0 -20px;
+  /* Reiter so breit wie der Inhalt darunter (links/rechts je 20 px Abstand zum Rand): Kopfzeile hat 20 px links und 72 px rechts Polster
+     (Platz für das × bis zum Titel) → rechts um 52 px über das Polster hinaus, links nicht mehr */
+  margin: 14px -52px 0 0;
   border-bottom: none;
   align-items: flex-end;
 }
@@ -1131,7 +1133,8 @@ a#titleurl:hover h3.space-unknown .fas {
   gap: 6px;
   white-space: nowrap;
   transition: background 0.15s, color 0.15s;
-  flex: 1;
+  /* Breite nach Textlänge: Basis = Inhalt, der freie Platz wird gleichmäßig verteilt → alle Reiter bekommen dasselbe horizontale Polster, die Leiste füllt die Inhaltsbreite */
+  flex: 1 1 auto;
   border-top: 1px solid var(--overlay-tab-border);
   border-left: 1px solid var(--overlay-tab-border);
   border-right: 1px solid var(--overlay-tab-border);
@@ -1157,7 +1160,6 @@ a#titleurl:hover h3.space-unknown .fas {
 @media (max-width: 899px) {
   .tab-label-full { display: none; }
   .embed-tab { min-width: 0; }
-  .embed-tab.active { flex: 2.4; }
   .embed-tab.active .tab-label-short { display: inline; }
 }
 @media (max-width: 767px) {

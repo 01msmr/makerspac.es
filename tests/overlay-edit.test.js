@@ -36,3 +36,11 @@ test('Suchzeile (edit): erneuter Klick ins Feld zeigt sofort die Trefferliste (b
   assert.match(o, /lookupInput\.addEventListener\('click', \(\) => \{\s*if \(selectedSpace\) lookupInput\.select\(\);[^\n]*\n\s*renderResults\(searchSpaces\(selectedSpace \? '' : lookupInput\.value\)\);/);
   assert.ok(!/addspace-lookup-clear|updateClear|clearBtn/.test(o + read('main-components.css') + read('lang.json')), '× ist entfernt');
 });
+
+test('Reiterleiste: so breit wie der Inhalt (rechts −52 px über das Kopf-Polster, links bündig) und Reiter nach Textlänge (flex: 1 1 auto → gleiches horizontales Polster)', () => {
+  const css = read('main-components.css');
+  assert.match(css, /\.embed-tabs \{[^}]*margin: 14px -52px 0 0;/);
+  assert.match(css, /\.embed-tab \{[^}]*flex: 1 1 auto;/);
+  assert.ok(!/\.embed-tab\.active \{ flex: 2\.4; \}/.test(css), 'kein fester Wachstumsfaktor für den aktiven Reiter mehr');
+  assert.match(css, /\.embed-modal-header \{[^}]*padding: 20px 72px 0 20px;/, 'Annahme der Rechnung: Kopfzeile 20 px links / 72 px rechts Polster');
+});
