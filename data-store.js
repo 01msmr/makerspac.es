@@ -335,12 +335,11 @@ class DataStore {
    * Touch (Phone/Tablet): eingeklappt hinter der Überschrift, damit das Popup niedrig bleibt.
    */
   createMoreSection() {
-    const ti = (key, fb) => window.i18n?.t(key) ?? fb;
-    const add = key => ti(`addMakerspace.${key}`, key);
+    // Beschriftungen aus settings.more* (Schreibweise wie die übrigen Einstellungen: außer Deutsch klein)
     const entries = [
-      { tab: 'addspace',  icon: 'fa-square-plus',    text: add('title') },
-      { tab: 'editspace', icon: 'fa-pen-to-square',  text: add('editTitle') },
-      { tab: 'embed',     icon: 'fa-code',           text: add('embed') },
+      { tab: 'addspace',  icon: 'fa-square-plus',    text: this.t('moreAdd') },
+      { tab: 'editspace', icon: 'fa-pen-to-square',  text: this.t('moreEdit') },
+      { tab: 'embed',     icon: 'fa-code',           text: this.t('moreEmbed') },
       { tab: 'about',     icon: 'fa-circle-info',    text: this.t('moreAbout') },
       { tab: 'changes',   icon: 'fa-newspaper',      text: this.t('moreNews') },
     ];
@@ -677,11 +676,8 @@ class DataStore {
     const more = this.settingsPopover.querySelector('.settings-more');
     if (more) {   // „Mehr zu makerspac.es“ in der neuen Sprache
       more.querySelector('.settings-more-title span').textContent = this.t('moreTitle');
-      const L = { addspace: 'addMakerspace.title', editspace: 'addMakerspace.editTitle', embed: 'addMakerspace.embed' };
-      more.querySelectorAll('.settings-more-item').forEach(b => {
-        const k = b.dataset.tab;
-        b.querySelector('span').textContent = L[k] ? (window.i18n?.t(L[k]) ?? k) : this.t(k === 'about' ? 'moreAbout' : 'moreNews');
-      });
+      const KEY = { addspace: 'moreAdd', editspace: 'moreEdit', embed: 'moreEmbed', about: 'moreAbout', changes: 'moreNews' };
+      more.querySelectorAll('.settings-more-item').forEach(b => { b.querySelector('span').textContent = this.t(KEY[b.dataset.tab]); });
     }
 
     const currentService = consent.get('mapService') || 'osm';

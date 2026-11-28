@@ -9,7 +9,7 @@ const LANGS = ['de', 'en', 'fr', 'it', 'nl', 'da', 'uk'];
 const settings = JSON.parse(read('lang.json')).settings;
 
 test('Übersetzungen: moreTitle / moreAbout / moreNews in allen 7 Sprachen; Titel nennt makerspac.es', () => {
-  for (const k of ['moreTitle', 'moreAbout', 'moreNews']) for (const l of LANGS) assert.ok(settings[k]?.[l], `${k}.${l}`);
+  for (const k of ['moreTitle', 'moreAdd', 'moreEdit', 'moreEmbed', 'moreAbout', 'moreNews']) for (const l of LANGS) assert.ok(settings[k]?.[l], `${k}.${l}`);
   assert.equal(settings.moreTitle.de, 'Mehr zu makerspac.es');
   for (const l of LANGS) assert.ok(settings.moreTitle[l].includes('makerspac.es'), l);
 });
@@ -36,4 +36,13 @@ test('Touch: Bereich eingeklappt (Klasse is-collapsible aus isTouch), Desktop of
   assert.match(s, /is-collapsible/);
   assert.match(css, /\.settings-more-list\[hidden\] \{ display: none; \}/);
   assert.ok(!/settings-links-row|settings-add-link|settings-about-link/.test(s + css), 'alte Link-Leiste ist entfernt');
+});
+
+test('Schreibweise wie die übrigen Einstellungen: außer Deutsch (Substantive) alle Beschriftungen des Bereichs klein', () => {
+  for (const k of ['moreTitle', 'moreAdd', 'moreEdit', 'moreEmbed', 'moreAbout', 'moreNews']) {
+    for (const l of LANGS.filter(x => x !== 'de')) assert.equal(settings[k][l], settings[k][l].toLowerCase(), `${k}.${l}`);
+  }
+  assert.equal(settings.moreAdd.en, 'add makerspace');
+  assert.equal(settings.moreEdit.en, 'edit makerspace');
+  assert.equal(settings.moreEmbed.en, 'embed in website');
 });
