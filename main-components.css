@@ -1084,7 +1084,7 @@ a#titleurl:hover h3.space-unknown .fas {
 }
 
 .embed-modal-header {
-  background: var(--overlay-header-bg);
+  background: var(--bg-color);   /* gleiche Farbe wie der Inhalt darunter (.embed-modal) */
   border-radius: 38px 38px 0 0;
   display: flex;
   align-items: flex-end;

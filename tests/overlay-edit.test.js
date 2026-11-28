@@ -51,3 +51,10 @@ test('Reiter: Hover-Markierung sofort — keine Überblendung (transition: none)
   assert.match(block, /transition: none;/);
   assert.ok(!/transition:\s*background/.test(block));
 });
+
+test('Overlay-Kopfzeile hat denselben Hintergrund wie der Inhalt darunter (var(--bg-color), kein eigener Kopf-Grauton mehr)', () => {
+  const css = read('main-components.css');
+  assert.match(css, /\.embed-modal-header \{\s*background: var\(--bg-color\);/);
+  assert.match(css, /\.embed-modal \{\s*background: var\(--bg-color\);/);
+  assert.ok(!/overlay-header-bg/.test(css + read('main-layout.css') + read('main-responsive.css')));
+});
