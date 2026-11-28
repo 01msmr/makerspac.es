@@ -69,3 +69,8 @@ test('Genie: nur transform/opacity (WAAPI), Reduced Motion nur Fade; Namen nie a
   assert.match(js, /name\.textContent = d\.name/);
   assert.ok(!/innerHTML\s*=\s*`[^`]*\$\{d\.name/.test(js));
 });
+
+test('Farbschema: Umschalten ohne wirksame Änderung (auto ↔ hell/dunkel) baut den Kartenstil nicht neu auf', () => {
+  assert.match(read('data-store.js'), /if \(window\.__appliedMapDark === isDarkMode\) return;/);
+  assert.match(read('map.js'), /window\.__appliedMapDark = isDarkMode;/);
+});

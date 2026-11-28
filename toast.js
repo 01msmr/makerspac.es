@@ -6,6 +6,7 @@
 const TOAST_CLASS = 'settings-hash-toast';
 const HIDE_AFTER_MS = 3000;
 const FADE_MS = 300;
+const INSTANT_CLASS = 'settings-hash-toast--instant';   // Folge-Toast: Übergänge aus
 
 /** Mittiger, bleibender Toast (z. B. „Veraltet“) — eigene Instanz, damit ein kurzer Toast ihn nicht überschreibt */
 let centerToast = null;
@@ -18,11 +19,20 @@ let centerToast = null;
  */
 export function showToast(html, opts = {}) {
   const { center = false, sticky = false, action = null } = opts;
-  /** @type {(HTMLElement & { _hideTimer?: ReturnType<typeof setTimeout> })|null} */
+  /** @type {(HTMLElement & { _hideTimer?: ReturnType<typeof setTimeout>, _removeTimer?: ReturnType<typeof setTimeout> })|null} */
   let toast = center ? (centerToast?.isConnected ? centerToast : null) : document.querySelector(`.${TOAST_CLASS}:not(.${TOAST_CLASS}--center)`);
   if (toast) {
-    toast.classList.remove('show', 'zoom-out');
     clearTimeout(toast._hideTimer);
+    clearTimeout(toast._removeTimer);   // läuft gerade das Ausblenden: das Entfernen darf den wiederverwendeten Toast nicht treffen
+    if (toast.classList.contains('show') || toast.classList.contains('zoom-out')) {
+      // Folge-Toast gleicher Art während der vorige noch zu sehen ist (oder ausblendet): sofort ohne Animation austauschen
+      toast.classList.add(INSTANT_CLASS);
+      toast.classList.remove('zoom-out');
+      toast.classList.add('show');
+      requestAnimationFrame(() => toast.classList.remove(INSTANT_CLASS));
+    } else {
+      toast.classList.remove('show', 'zoom-out');
+    }
   } else {
     toast = document.createElement('div');
     toast.className = TOAST_CLASS + (center ? ` ${TOAST_CLASS}--center` : '');
@@ -54,6 +64,6 @@ export function showToast(html, opts = {}) {
   toast._hideTimer = setTimeout(() => {
     toast.classList.remove('show');
     toast.classList.add('zoom-out');
-    setTimeout(() => toast.remove(), FADE_MS);
+    toast._removeTimer = setTimeout(() => toast.remove(), FADE_MS);
   }, HIDE_AFTER_MS);
 }

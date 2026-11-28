@@ -1851,9 +1851,11 @@ a#titleurl:hover h3.space-unknown .fas {
 /* Info-Toast unter dem Logo (Microtip-Optik: gelb-schwarz) — top/left werden von toast.js gesetzt */
 .settings-hash-toast {
   position: fixed;
-  transform: scale(1);
+  transform: scale(.92);
   transform-origin: left top;
-  pointer-events: none;
+  pointer-events: none;   /* Hinweise sind nie klickbar (kein versehentliches Anklicken von Karte/Liste darunter); nur --active (Knopf) ist klickbar */
+  -webkit-user-select: none;
+  user-select: none;
   padding: 6px 11px;
   border-radius: 8px;
   background: var(--microtip-background-color);
@@ -1864,7 +1866,7 @@ a#titleurl:hover h3.space-unknown .fas {
   font-weight: var(--microtip-font-weight, 600);
   white-space: nowrap;
   opacity: 0;
-  transition: opacity 0.2s, transform 0.3s ease-in;
+  transition: opacity 0.09s ease-out, transform 0.11s ease-out;   /* Einblenden: fast sofort, kurz und knapp */
   z-index: 10000;
 }
 
@@ -1876,7 +1878,11 @@ a#titleurl:hover h3.space-unknown .fas {
 .settings-hash-toast.zoom-out {
   opacity: 0;
   transform: scale(2);
+  transition: opacity 0.2s, transform 0.3s ease-in;   /* Ausblenden wie bisher */
 }
+
+/* Folge-Toast (vorheriger noch sichtbar): ohne Übergang austauschen */
+.settings-hash-toast--instant { transition: none !important; }
 
 /* Mittiger, bleibender Toast (showToast(html, { center, sticky, action }) — z. B. „Veraltet“) */
 .settings-hash-toast--center {
@@ -1991,8 +1997,11 @@ a#titleurl:hover h3.space-unknown .fas {
   font-weight: 600;
   z-index: 100001;
   opacity: 0;
-  transform: translateY(20px);
-  transition: all 0.3s ease;
+  transform: translateY(8px);
+  transition: opacity 0.09s ease-out, transform 0.11s ease-out;
+  pointer-events: none;   /* nie klickbar */
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .sync-notification.show {

@@ -96,3 +96,28 @@ test('5: ein kurzer Toast überschreibt den mittigen nicht (eigene Instanz)', ()
   assert.equal(body.children[1].innerHTML, '✓ URL kopiert');
   mock.timers.reset();
 });
+
+test('5: Folge-Toast während der vorige sichtbar ist: sofort (show bleibt, Übergänge aus), Entfernen des alten wird abgebrochen', () => {
+  mock.timers.enable({ apis: ['setTimeout'] });
+  showToast('A');
+  const t = body.children[0];
+  assert.ok(t.classList.contains('show'));
+  mock.timers.tick(3000);                       // blendet aus (zoom-out), Entfernen in 300 ms geplant
+  assert.ok(t.classList.contains('zoom-out'));
+  showToast('B');                               // Folge-Toast mitten im Ausblenden
+  assert.ok(t.classList.contains('show') && !t.classList.contains('zoom-out'));
+  mock.timers.tick(300);
+  assert.equal(t.removed, false, 'das geplante Entfernen darf den neuen Toast nicht treffen');
+  assert.equal(t.innerHTML, 'B');
+  mock.timers.reset();
+});
+
+test('6: Hinweise sind nicht klickbar, Einblenden ist kurz', async () => {
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(new URL('../main-components.css', import.meta.url), 'utf8');
+  const toast = css.slice(css.indexOf('.settings-hash-toast {'), css.indexOf('.settings-hash-toast.show {'));
+  assert.match(toast, /pointer-events: none;/);
+  assert.match(toast, /transition: opacity 0\.09s ease-out, transform 0\.11s ease-out;/);
+  assert.match(css, /\.settings-hash-toast--instant \{ transition: none !important; \}/);
+  assert.match(css, /\.sync-notification \{[^}]*pointer-events: none;/s);
+});

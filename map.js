@@ -325,6 +325,7 @@ function setupMap() {
   }
 
   function attachVectorLayer(style, isDarkMode) {
+    window.__appliedMapDark = isDarkMode;   // data-store.js: Schema-Wechsel mit gleichem Ergebnis (auto ↔ hell/dunkel) baut den Stil nicht neu auf
     if (currentMapLibreLayer) {
       map.removeLayer(currentMapLibreLayer);
     }

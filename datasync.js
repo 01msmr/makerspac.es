@@ -291,15 +291,15 @@ export class BookmarkSync {
    * Zeigt Benachrichtigung
    */
   showNotification(message, type = 'info') {
+    // Folge-Hinweis: den vorigen sofort entfernen, der neue erscheint ohne Verzögerung (kein Stapeln)
+    document.querySelectorAll('.sync-notification').forEach(n => n.remove());
     const notification = document.createElement('div');
     notification.className = `sync-notification sync-notification-${type}`;
     notification.textContent = message;
 
     document.body.appendChild(notification);
 
-    setTimeout(() => {
-      notification.classList.add('show');
-    }, 10);
+    requestAnimationFrame(() => notification.classList.add('show'));
 
     setTimeout(() => {
       notification.classList.remove('show');
