@@ -1054,6 +1054,8 @@ a#titleurl:hover h3.space-unknown .fas {
   /* Unten 28 px Luft = Höhe des Ausblendens: am Ende des Scrollens steht der Inhalt vollständig und scharf im Bild */
   padding: 20px 20px 28px;
   /* Weiches Ausblenden NUR an der Unterkante des Scroll-Bereichs (statt einer Fläche, die über dem Inhalt lag und ihn abschnitt) */
+  /* Der Scroll-Bereich reicht bis zum unteren Rand und folgt der Außenrundung (Inhalt wird an den Rundungen abgeschnitten, keine Fußzeile nötig) */
+  border-radius: 0 0 calc(var(--modal-radius) - 2px) calc(var(--modal-radius) - 2px);
   -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
   mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
   overflow-y: auto;
@@ -1095,12 +1097,6 @@ a#titleurl:hover h3.space-unknown .fas {
 .embed-modal-header.scrolled {
   box-shadow: 0 1px 0 var(--overlay-sep);
 }
-
-.embed-modal-footer {
-  flex-shrink: 0;
-  height: var(--modal-radius);   /* Der Scroll-Bereich endet über den unteren Rundungen: Inhalt bleibt zwischen den Ecken */
-}
-
 .embed-tabs {
   display: flex;
   gap: 1px;
@@ -1404,7 +1400,7 @@ a#titleurl:hover h3.space-unknown .fas {
   flex-direction: column;
   background: white;
   margin: 0 -20px;
-  padding: 0 20px 20px;
+  padding: 0 20px;   /* unten kein eigenes Polster mehr: den Abstand unter dem Senden-Knopf macht allein der Scroll-Bereich (28 px) */
 }
 .addspace-form .embed-h3:first-of-type { margin-top: 1em; scroll-margin-top: 1em; }
 

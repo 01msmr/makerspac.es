@@ -465,7 +465,6 @@ function showOverlay(initialTab = 'addspace', { editId = null } = {}) {
         </div>
 
       </div><!-- /.embed-modal-scroll -->
-      <div class="embed-modal-footer"></div>
     </div>`;
 
   document.body.appendChild(overlay);
@@ -505,10 +504,9 @@ function showOverlay(initialTab = 'addspace', { editId = null } = {}) {
     header.classList.toggle('scrolled', scrollEl.scrollTop >= 100);
   }, { passive: true });
 
-  // ── Wheel forwarding over header / footer ──
+  // ── Wheel forwarding over the header ──
   const forwardWheel = (e) => { scrollEl.scrollTop += e.deltaY; e.preventDefault(); };
   header.addEventListener('wheel', forwardWheel, { passive: false });
-  overlay.querySelector('.embed-modal-footer').addEventListener('wheel', forwardWheel, { passive: false });
 
   // ── Tab switching ──
   // Reiter „news“: Daten beim ersten Anzeigen laden (data/changes.json, Netz zuerst über den Service Worker)
