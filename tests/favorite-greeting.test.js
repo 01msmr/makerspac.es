@@ -119,12 +119,14 @@ test('Schweif: zwei Teile (rechts fixed über dem Dropdown, links in connectorPa
   assert.match(css, /#current-connector-left \{[^}]*position: absolute;[^}]*width: 41px;/s);
 });
 
-test('Nearby-Popover: Desktop nie unter/über der Suchspalte (rechte Grenze = .search-container − 8 px, echte Breite), auch beim Ziehen', () => {
+test('Nearby-Popover: nie z-weise unter/über der Suchspalte — links daneben oder komplett darunter (y), auch beim Ziehen', () => {
   const js = read('nearby-header.js');
-  assert.match(js, /_rightLimit\(\) \{[\s\S]*?\.search-container'\)\?\.getBoundingClientRect\(\)[\s\S]*?r\.left - 8/);
-  assert.match(js, /Math\.min\(mouseX \+ 15, this\._rightLimit\(\) - popWidth\)/);
+  assert.match(js, /_placeClear\(left, top, w, h\) \{[\s\S]*?\.search-container'\)\?\.getBoundingClientRect\(\)/);
+  assert.match(js, /const below = r\.bottom \+ 8;/, 'darunter (y) ist erlaubt');
+  assert.match(js, /if \(leftFit >= 8\) l = leftFit;/, 'sonst links daneben');
+  assert.match(js, /this\._placeClear\(mouseX \+ 15, mouseY \+ 15, popWidth, popHeight\)/);
+  assert.match(js, /this\._placeClear\(e\.clientX - startPos\.x, e\.clientY - startPos\.y,/, 'auch beim Ziehen');
   assert.match(js, /const popWidth = this\.popoverElement\.offsetWidth \|\| 320;/);
-  assert.match(js, /Math\.min\(e\.clientX - startPos\.x, this\._rightLimit\(\) - this\.popoverElement\.offsetWidth\)/);
 });
 
 test('Nearby: Header-Ecken oben rund wie das Popover; Pille konzentrisch in der Schiene (2 px rundum)', () => {

@@ -889,16 +889,28 @@ const CONFIG = AppConfig;
     }
 
     /**
-     * Rechte Grenze für das Popover: Desktop = linke Kante der Suchspalte (.search-container: Eingabe, Filter, Dropdown) minus 8 px —
-     * das Popover liegt nie unter/über dem Dropdown. Touch (Dropdown unten fixiert): Fensterrand.
+     * Setzt das Popover so, dass es NIE (z-weise) unter/über der Suchspalte (.search-container: Eingabe, Filter, Dropdown) liegt:
+     * links daneben (x) oder komplett darunter (y) ist erlaubt, eine Überlappung nie. Wünscht die Position einen Bereich über der
+     * Suchspalte (x-Bereich überlappt, Oberkante oberhalb ihrer Unterkante), rückt das Popover nach links neben sie; passt es dort nicht
+     * hin (schmales Fenster), nach unten unter sie. Touch: Dropdown unten fixiert → nur Fensterrand/sichtbarer Bereich.
+     * @returns {{left: number, top: number}}
      */
-    _rightLimit() {
-      let limit = window.innerWidth - 8;
+    _placeClear(left, top, w, h) {
+      const visBottom = this._visibleBottom();
+      let l = Math.max(8, Math.min(left, window.innerWidth - w - 8));
+      let t = Math.max(8, Math.min(top, visBottom - h - 8));
       if (!(isTouch())) {
         const r = document.querySelector('.search-container')?.getBoundingClientRect();
-        if (r && r.width > 0) limit = Math.min(limit, r.left - 8);
+        if (r && r.width > 0 && l + w > r.left - 8 && l < r.right + 8) {      // x-Bereich überlappt die Suchspalte
+          const below = r.bottom + 8;
+          if (t < below) {                                                    // …und liegt nicht komplett darunter
+            const leftFit = r.left - 8 - w;
+            if (leftFit >= 8) l = leftFit;                                    // links daneben
+            else t = Math.min(below, Math.max(8, visBottom - h - 8));         // sonst darunter
+          }
+        }
       }
-      return limit;
+      return { left: l, top: t };
     }
 
     positionPopover(mouseX, mouseY) {
@@ -906,10 +918,7 @@ const CONFIG = AppConfig;
 
       const popWidth = this.popoverElement.offsetWidth || 320;   // tatsächliche Breite (Resize/Layout), nicht die Annahme 320
       const popHeight = this.popoverElement.offsetHeight;
-      const visBottom = this._visibleBottom();
-
-      const left = Math.max(8, Math.min(mouseX + 15, this._rightLimit() - popWidth));
-      const top = Math.max(8, Math.min(mouseY + 15, visBottom - popHeight - 8));
+      const { left, top } = this._placeClear(mouseX + 15, mouseY + 15, popWidth, popHeight);
 
       this.popoverElement.style.left = left + 'px';
       this.popoverElement.style.top = top + 'px';
@@ -1018,8 +1027,7 @@ const CONFIG = AppConfig;
       this.popoverElement.addEventListener('pointermove', (e) => {
         if (!isDragging) return;
 
-        const newLeft = Math.max(8, Math.min(e.clientX - startPos.x, this._rightLimit() - this.popoverElement.offsetWidth));
-        const newTop = Math.max(8, Math.min(e.clientY - startPos.y, this._visibleBottom() - this.popoverElement.offsetHeight - 8));
+        const { left: newLeft, top: newTop } = this._placeClear(e.clientX - startPos.x, e.clientY - startPos.y, this.popoverElement.offsetWidth, this.popoverElement.offsetHeight);
 
         this.popoverElement.style.left = newLeft + 'px';
         this.popoverElement.style.top = newTop + 'px';
