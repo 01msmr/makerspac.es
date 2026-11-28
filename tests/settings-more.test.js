@@ -84,3 +84,11 @@ test('Überschriften ohne Funktion (Titel, Zahnrad, „Mehr zu …“) leiser: -
   assert.match(css, /\.settings-close-btn \{[^}]*color: var\(--close-hover-bg\);/);
   assert.match(css, /\.embed-close-btn \{[^}]*color: var\(--close-hover-bg\);/);
 });
+
+test('Bereich „Mehr“: Trenner unter der Überschrift (zugeklappt aus), Link-Zeilen etwas flacher (7 px, Touch 10 px)', () => {
+  const css = read('main-components.css');
+  assert.match(css, /\.settings-more-heading \{ border-bottom: 1px solid var\(--dropdown-border\); \}/);
+  assert.match(css, /\.settings-more-heading\.is-collapsed \{ border-bottom: none;/);
+  assert.match(css, /\.settings-more-link \{ padding-top: 7px; padding-bottom: 7px; \}/);
+  assert.match(css, /@media \(pointer: coarse\) \{ \.settings-more-link \{ padding-top: 10px; padding-bottom: 10px; \} \}/);
+});

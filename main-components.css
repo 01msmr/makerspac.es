@@ -2461,6 +2461,7 @@ body.consent-active #map { pointer-events: none; }
 }
 
 /* „Mehr zu makerspac.es“ am Ende des Settings-Popovers: nur Ergänzungen zu den vorhandenen Zeilen (.settings-header / -content) */
+.settings-more-heading { border-bottom: 1px solid var(--dropdown-border); }   /* Trenner zwischen Überschrift und erstem Link (zugeklappt auf Touch: aus, s. .is-collapsed) */
 .settings-more-heading .settings-header-content span { font-size: 1.1em; }   /* wie der Titel „Einstellungen“ (1.4em), nur kleiner */
 .settings-more-link {
   width: 100%; border-top: none; border-left: none; border-right: none;   /* Button-Rahmen weg; border-bottom kommt von .settings-header */
@@ -2483,7 +2484,9 @@ body.consent-active #map { pointer-events: none; }
 .settings-more-heading .settings-more-chevron { font-size: 0.9em; transition: transform 0.15s; }
 .settings-more-heading[aria-expanded="true"] .settings-more-chevron { transform: rotate(180deg); }
 .settings-more-heading.is-collapsed { border-bottom: none; border-radius: 0 0 var(--popover-radius) var(--popover-radius); }
-@media (pointer: coarse) { .settings-more-link { padding-top: 12px; padding-bottom: 12px; } }   /* größere Tipp-Fläche */
+/* Zeilen etwas flacher als die Einstellungs-Zeilen (10 px → 7 px oben/unten); auf Touch 10 px für die Tipp-Fläche */
+.settings-more-link { padding-top: 7px; padding-bottom: 7px; }
+@media (pointer: coarse) { .settings-more-link { padding-top: 10px; padding-bottom: 10px; } }
 
 
 /* ===================================
