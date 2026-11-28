@@ -506,12 +506,56 @@ class EmbedMapExtended {
     }
   }
 
+  /**
+   * Maus/Tastatur-Mutex (wie in der Hauptkarte, listing-core.js): in der Liste ist immer nur EIN Eintrag markiert, das zuletzt benutzte Gerät
+   * gewinnt. Tastatur: Einträge bekommen pointer-events: none (kein CSS-:hover, keine mouseover-Ereignisse unter der ruhenden Maus) und die
+   * Markierung liegt auf dem gewählten Space. Maus: pointer-events zurück; der überfahrene Eintrag trägt die Markierung, beim Verlassen kehrt sie
+   * zum gewählten Space zurück.
+   */
+  setupInputMutex() {
+    this.lastInputMethod = 'mouse';
+    const side = document.getElementById('embed-sidebar');
+    if (!side) return;
+    let last = null;
+    side.addEventListener('mousemove', (e) => {
+      if (last && last.x === e.clientX && last.y === e.clientY) return;   // synthetische Bewegung (Scrollen) ignorieren
+      last = { x: e.clientX, y: e.clientY };
+      if (this.lastInputMethod !== 'mouse') this.setInputMethod('mouse');
+      const item = e.target.closest?.('.space-item');
+      if (item) this.markHovered(item); else this.syncActiveItem();
+    });
+    side.addEventListener('mouseover', (e) => {
+      if (this.lastInputMethod !== 'mouse') return;
+      const item = e.target.closest?.('.space-item');
+      if (item) this.markHovered(item); else this.syncActiveItem();
+    });
+    side.addEventListener('mouseleave', () => { if (this.lastInputMethod === 'mouse') this.syncActiveItem(); });
+  }
+
+  setInputMethod(method) {
+    this.lastInputMethod = method;
+    document.querySelectorAll('#embed-sidebar .space-item').forEach(i => { i.style.pointerEvents = method === 'keyboard' ? 'none' : ''; });
+    if (method === 'keyboard') this.syncActiveItem();
+  }
+
+  /** Markierung auf genau den überfahrenen Eintrag */
+  markHovered(item) {
+    document.querySelectorAll('#embed-sidebar .space-item').forEach(i => i.classList.toggle('active', i === item));
+  }
+
+  /** Markierung zurück auf den gewählten Space (activeSpaceId) */
+  syncActiveItem() {
+    document.querySelectorAll('#embed-sidebar .space-item').forEach(i => i.classList.toggle('active', String(i.dataset.spaceId) === String(this.activeSpaceId)));
+  }
+
   setupKeyboardNavigation() {
     this.activeSpaceId = this.targetId;
+    this.setupInputMutex();
 
     document.addEventListener('keydown', (e) => {
       if (!['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp'].includes(e.key)) return;
       e.preventDefault();
+      this.setInputMethod('keyboard');   // Tastatur übernimmt: Maus-Hover aus, Markierung folgt dem gewählten Space
 
       const idx = this.allIds.indexOf(this.activeSpaceId);
       let next;
