@@ -218,7 +218,6 @@ function showOverlay(initialTab = 'addspace', { editId = null } = {}) {
                 <input type="text" class="addspace-input addspace-lookup-input"
                        placeholder="${t('lookupPlaceholder', 'Name or ID')}"
                        autocomplete="off" spellcheck="false">
-                <button type="button" class="addspace-lookup-clear" hidden tabindex="-1" aria-label="${t('clearBtn', 'clear')}" title="${t('clearBtn', 'clear')}"><i class="fas fa-xmark" aria-hidden="true"></i></button>
                 <div class="addspace-lookup-results" hidden></div>
               </div>
             </div>
@@ -526,16 +525,6 @@ function showOverlay(initialTab = 'addspace', { editId = null } = {}) {
   const lookupDiv     = overlay.querySelector('.addspace-lookup');
   const lookupInput   = overlay.querySelector('.addspace-lookup-input');
   const lookupResults = overlay.querySelector('.addspace-lookup-results');
-  const lookupClear   = overlay.querySelector('.addspace-lookup-clear');
-  /** × am Ende der Suchzeile nur zeigen, wenn Text drin steht */
-  function updateClear() { lookupClear.hidden = lookupInput.value === ''; }
-  // mousedown (nicht click) + preventDefault: das Feld behält den Fokus (sonst schließt blur die Trefferliste nach 150 ms wieder)
-  lookupClear.addEventListener('mousedown', (e) => {
-    e.preventDefault();
-    lookupInput.value = '';
-    lookupInput.dispatchEvent(new Event('input'));   // gleicher Weg wie Tippen: Auswahl verwerfen, Formular zu, Trefferliste neu
-    lookupInput.focus();
-  });
   const submitBtn     = overlay.querySelector('.addspace-submit-btn');
   const enrichWarn    = overlay.querySelector('.addspace-enrich-warning');
   const form          = overlay.querySelector('.addspace-form');
@@ -582,7 +571,6 @@ function showOverlay(initialTab = 'addspace', { editId = null } = {}) {
     selectedSpace = loc;
     lookupInput.value    = `ID ${loc.ID} - ${loc.name} - ${loc.loc?.plz ? loc.loc.plz + ' ' : ''}${loc.loc?.city || ''}`;
     lookupResults.hidden = true;
-    updateClear();
   }
 
   /** Auswahl in der Trefferliste: Space merken UND sofort bearbeiten (Formular öffnet, vorbelegt) — kein extra Knopf */
@@ -664,7 +652,6 @@ function showOverlay(initialTab = 'addspace', { editId = null } = {}) {
     originalSnapshot     = null;
     lookupInput.value    = '';
     lookupResults.hidden = true;
-    updateClear();
     enrichWarn.hidden    = true;
     submitBtn.textContent = t('submitBtn', 'Submit to maintainers');
     form.hidden = false;
@@ -673,9 +660,14 @@ function showOverlay(initialTab = 'addspace', { editId = null } = {}) {
   }
 
   lookupInput.addEventListener('input', () => {
-    updateClear();
     if (selectedSpace) { selectedSpace = null; form.hidden = true; }   // andere Eingabe = Auswahl verworfen → Formular wieder zu
     renderResults(searchSpaces(lookupInput.value));
+  });
+
+  // Erneuter Klick ins (schon fokussierte) Feld: Trefferliste sofort zeigen — bei gewähltem Space alle Spaces (Auswahl wechseln), sonst gefiltert
+  lookupInput.addEventListener('click', () => {
+    if (selectedSpace) lookupInput.select();   // Text markiert → Tippen ersetzt ihn
+    renderResults(searchSpaces(selectedSpace ? '' : lookupInput.value));
   });
 
   lookupInput.addEventListener('focus', () => {

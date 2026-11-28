@@ -32,14 +32,7 @@ test('Infozeile: direkt darunter kein großer Abstand mehr (embed/über/news: er
   assert.match(css, /\.embed-tab-intro \+ \.embed-h3,\s*\.embed-tab-intro \+ \.changes-list > \.changes-month-title:first-child \{ margin-top: \.6em; \}/);
 });
 
-test('Suchzeile (edit): × am hinteren Ende innen, nur mit Text; leert wie Tippen (Auswahl verwerfen, Formular zu, Liste neu), Fokus bleibt', () => {
-  assert.match(o, /class="addspace-lookup-clear" hidden tabindex="-1"/);
-  assert.match(o, /function updateClear\(\) \{ lookupClear\.hidden = lookupInput\.value === ''; \}/);
-  assert.match(o, /lookupClear\.addEventListener\('mousedown', \(e\) => \{\s*e\.preventDefault\(\);\s*lookupInput\.value = '';\s*lookupInput\.dispatchEvent\(new Event\('input'\)\);[^\n]*\n\s*lookupInput\.focus\(\);/);
-  assert.ok((o.match(/updateClear\(\)/g) || []).length >= 4, 'Zustand wird bei Tippen, Auswahl und Zurücksetzen nachgeführt');
-  const css = read('main-components.css');
-  assert.match(css, /\.addspace-lookup-input \{[^}]*padding-right: 44px;/);
-  assert.match(css, /\.addspace-lookup-clear\[hidden\] \{ display: none; \}/);
-  const l = JSON.parse(read('lang.json')).addMakerspace.clearBtn;
-  for (const k of ['de', 'en', 'fr', 'it', 'nl', 'da', 'uk']) assert.ok(l[k], k);
+test('Suchzeile (edit): erneuter Klick ins Feld zeigt sofort die Trefferliste (bei gewähltem Space alle, Text markiert); kein ×-Knopf mehr', () => {
+  assert.match(o, /lookupInput\.addEventListener\('click', \(\) => \{\s*if \(selectedSpace\) lookupInput\.select\(\);[^\n]*\n\s*renderResults\(searchSpaces\(selectedSpace \? '' : lookupInput\.value\)\);/);
+  assert.ok(!/addspace-lookup-clear|updateClear|clearBtn/.test(o + read('main-components.css') + read('lang.json')), '× ist entfernt');
 });

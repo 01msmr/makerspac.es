@@ -1623,26 +1623,8 @@ a#titleurl:hover h3.space-unknown .fas {
   font-size: 1.25em;
   line-height: 1.4;
   border-radius: 12px;
-  padding-right: 44px;   /* Platz für das × (lange Einträge laufen nie darunter) */
 }
 
-/* × am hinteren Ende der Suchzeile (innen), nur mit Text im Feld */
-.addspace-lookup-clear {
-  position: absolute;
-  top: 0;
-  right: 0;
-  height: 100%;   /* Trefferfläche = Höhe der Zeile (≥ 44 px auf Touch ab 1.25em Schrift) */
-  width: 44px;
-  padding: 0;
-  border: none;
-  background: none;
-  color: var(--text-muted, #888);
-  font-size: 1.1em;
-  cursor: pointer;
-  z-index: 1;
-}
-.addspace-lookup-clear:hover { color: var(--text-color); }
-.addspace-lookup-clear[hidden] { display: none; }
 
 .addspace-lookup-input::placeholder {
   color: var(--text-muted, #aaa);
