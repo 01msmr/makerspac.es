@@ -410,7 +410,30 @@
   z-index: 800;
   width: auto !important;
   border-radius: 20px;   /* wie Dropdown und Einstellungen */
-  border: 1px solid var(--outline-color);   /* dünner Rand: schwarz, im Dark Mode gedämpft; auf dem Phone ohne (s. u.) */
+  /* Rand als Ring (::after), damit er an der Spitze AUSGESCHNITTEN werden kann (s. u.); der transparente 1-px-Rand hält die Größe,
+     der Hintergrund endet an der Padding-Box — so malt die (halbtransparente) Spitze dort nichts doppelt */
+  border: 1px solid transparent;
+  background-clip: padding-box;
+  position: relative;
+}
+.leaflet-popup-content-wrapper::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border: 1px solid var(--outline-color);   /* dünner Rand: schwarz, im Dark Mode gedämpft; auf dem Phone ohne (s. main-responsive.css) */
+  border-radius: 20px;
+  pointer-events: none;
+  /* Ausschnitt in der Randlinie an der Spitze (27 px = Breite der Raute am Popup-Rand, 2 px hoch): unten, beim gespiegelten Popup oben */
+  -webkit-mask: linear-gradient(#000 0 0), linear-gradient(#000 0 0) bottom center / 27px 2px no-repeat;
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0), linear-gradient(#000 0 0) bottom center / 27px 2px no-repeat;
+  mask-composite: exclude;
+}
+.leaflet-popup.popup-flipped .leaflet-popup-content-wrapper::after {
+  -webkit-mask: linear-gradient(#000 0 0), linear-gradient(#000 0 0) top center / 27px 2px no-repeat;
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0), linear-gradient(#000 0 0) top center / 27px 2px no-repeat;
+  mask-composite: exclude;
 }
 
 .leaflet-popup-content {
@@ -441,6 +464,7 @@
   position: absolute;
   top: 0;
   bottom: auto;
+  height: 22px;   /* 20 + 2 px: reicht wie unten (Leaflet: margin-top −1 px) über die Randzeile des Wrappers — kein Streifen im Ausschnitt der Randlinie */
   transform: rotate(180deg);
 }
 

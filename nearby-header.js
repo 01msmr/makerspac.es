@@ -15,9 +15,9 @@ import AppConfig from './config.js';
 import { appContext } from './app-context.js';
 import { isPhone, isTouch } from './layout-mode.js';
 
-/** Abstand der Pillenmitte vom Innenrand der Schiene in px = halbe Pillenbreite (19) + Abstand 3 px — derselbe Abstand wie oben/unten (Innenhöhe 26 − Pille 20 = 2 × 3 px),
- *  damit die Pille an den Enden konzentrisch in der Schiene sitzt. Die äußeren Beschriftungen (.nearby-radius-labels left/right: 7 px) haben denselben Abstand → die Pille sitzt auf allen fünf Werten mittig. */
-const PILL_EDGE = 22;
+/** Abstand der Pillenmitte vom Innenrand der Schiene in px = halbe Pillenbreite (19) + Abstand 2 px — derselbe Abstand wie oben/unten (Innenhöhe 26 − Pille 22 = 2 × 2 px),
+ *  damit die Pille an den Enden konzentrisch in der Schiene sitzt. Die äußeren Beschriftungen (.nearby-radius-labels left/right: 6 px) haben denselben Abstand → die Pille sitzt auf allen fünf Werten mittig. */
+const PILL_EDGE = 21;
 
 const CONFIG = AppConfig;
 

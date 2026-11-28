@@ -380,6 +380,11 @@
   .leaflet-popup-content-wrapper {
     max-width: calc(100vw - 24px) !important;
     border: none;   /* Phone: kein Rand */
+    background-clip: border-box;
+  }
+
+  .leaflet-popup-content-wrapper::after {
+    display: none;
   }
 
   .leaflet-popup-tip {

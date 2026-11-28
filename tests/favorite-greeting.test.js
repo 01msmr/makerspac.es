@@ -79,7 +79,8 @@ test('Radien/Ränder: Pin-Popup, Einstellungen, Dropdown 20 px + 1 px Rand (--ou
   const comp = read('main-components.css'), search = read('search.css'), resp = read('main-responsive.css');
   assert.match(comp, /--popover-radius: 20px;/);
   assert.match(comp, /\.settings-popover \{[^}]*border: 1px solid var\(--outline-color\);/s);
-  assert.match(comp, /\.leaflet-popup-content-wrapper \{[^}]*border-radius: 20px;[^}]*border: 1px solid var\(--outline-color\);/s);
+  assert.match(comp, /\.leaflet-popup-content-wrapper \{[^}]*border-radius: 20px;/s);
+  assert.match(comp, /\.leaflet-popup-content-wrapper::after \{[^}]*border: 1px solid var\(--outline-color\);[^}]*border-radius: 20px;/s);
   assert.match(comp, /\.leaflet-popup-tip \{\s*border: 1px solid var\(--outline-color\);/);
   assert.match(comp, /--modal-radius: 30px;/);
   assert.match(search, /#suggestions-dropdown \{[^}]*border-radius: 20px;[^}]*border: 1px solid var\(--outline-color\);/s);
@@ -126,11 +127,21 @@ test('Nearby-Popover: Desktop nie unter/über der Suchspalte (rechte Grenze = .s
   assert.match(js, /Math\.min\(e\.clientX - startPos\.x, this\._rightLimit\(\) - this\.popoverElement\.offsetWidth\)/);
 });
 
-test('Nearby: Header-Ecken oben rund wie das Popover; Pille konzentrisch in der Schiene (Abstand wie oben/unten, 3 px)', () => {
+test('Nearby: Header-Ecken oben rund wie das Popover; Pille konzentrisch in der Schiene (2 px rundum)', () => {
   const css = read('nearby.css'), js = read('nearby-header.js');
   assert.match(css, /\.nearby-popover-header \{[^}]*border-radius: 16px 16px 0 0;/s);
-  assert.match(js, /const PILL_EDGE = 22;/, 'halbe Pille 19 + 3 px Abstand');
-  assert.match(css, /\.nearby-radius-labels \{[^}]*left: 7px;[^}]*right: 7px;/s, 'Beschriftungen mit demselben Abstand wie die Pille');
+  assert.match(js, /const PILL_EDGE = 21;/, 'halbe Pille 19 + 2 px Abstand');
+  assert.match(css, /\.nearby-radius-labels \{[^}]*left: 6px;[^}]*right: 6px;/s, 'Beschriftungen mit demselben Abstand wie die Pille');
   assert.match(js, /track\.clientWidth - PILL_EDGE/, 'Bezug = Padding-Box der Schiene');
   assert.match(js, /e\.clientX - trackRect\.left - track\.clientLeft/);
+});
+
+test('Pin-Popup: Rand als Ring mit Ausschnitt an der Spitze (unten; gespiegelt oben), Spitze deckt die Randzeile ab, Phone ohne Ring', () => {
+  const css = read('main-components.css'), resp = read('main-responsive.css');
+  assert.match(css, /\.leaflet-popup-content-wrapper \{[^}]*border: 1px solid transparent;[^}]*background-clip: padding-box;[^}]*position: relative;/s);
+  assert.match(css, /\.leaflet-popup-content-wrapper::after \{[^}]*inset: -1px;[^}]*border: 1px solid var\(--outline-color\);/s);
+  assert.match(css, /bottom center \/ 27px 2px no-repeat/);
+  assert.match(css, /\.leaflet-popup\.popup-flipped \.leaflet-popup-content-wrapper::after \{[^}]*top center \/ 27px 2px no-repeat/s);
+  assert.match(css, /\.popup-flipped \.leaflet-popup-tip-container \{[^}]*height: 22px;/s);
+  assert.match(resp, /\.leaflet-popup-content-wrapper::after \{\s*display: none;/);
 });

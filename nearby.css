@@ -281,7 +281,7 @@
   z-index: 15;
   min-width: 38px;
   width: 38px;   /* nur noch die Zahl; JS: PILL_EDGE in nearby-header.js hängt an dieser Breite */
-  height: 20px;
+  height: 22px;   /* Innenhöhe der Schiene 26 px − 2 × 2 px Abstand (rundum 2 px, auch seitlich an den Enden) */
   display: flex;
   align-items: center;
   justify-content: center;
@@ -349,8 +349,8 @@
 .nearby-radius-labels {
   position: absolute;
   top: 50%;
-  left: 7px;    /* Außenabstand der äußeren Werte = PILL_EDGE (22) − halbe Beschriftung; s. nearby-header.js */
-  right: 7px;
+  left: 6px;    /* Außenabstand der äußeren Werte = PILL_EDGE (21) − halbe Beschriftung; s. nearby-header.js */
+  right: 6px;
   transform: translateY(-50%);
   display: flex;
   justify-content: space-between;
