@@ -20,6 +20,12 @@ body {
   display: none !important;
 }
 
+:root { --embed-pad: 32px; }   /* Schatten-Polster rund um das Logo/die Dropdowns in #embed-sidebar (embed.js showLogo) */
+
+/* Das transparente Polster darf die Karte nicht blockieren: nur die eigentlichen Elemente fangen Klicks */
+#embed-sidebar { pointer-events: none; }
+#embed-sidebar > * { pointer-events: auto; }
+
 .title {
   z-index: 400;
   position: inherit;
@@ -390,7 +396,7 @@ a {
 @media (max-width: 800px) {
   #embed-sidebar {
     transform: scale(0.8);
-    transform-origin: top left;
+    transform-origin: var(--embed-pad) var(--embed-pad);   /* Ecke des Inhalts (hinter dem Schatten-Polster), nicht des Containers */
   }
 }
 
