@@ -104,7 +104,7 @@ export function buildPopupHTML(location, opts = {}) {
         ${workshopsHtml}
         <div class="popup-style-cell">${styleIconHtml}</div>
         <div class="popup-title-row">
-          <a id="titleurl" href="${linkUrl}" target="_blank">
+          <a id="titleurl" href="${linkUrl}" target="_blank" title="${AppConfig.escapeHtml(location.name || '')}">
             <h3 class="${nameClass}" data-id="${location.ID}">
               ${statusIconHtml}${location.name || 'Unnamed Space'}
             </h3>

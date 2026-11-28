@@ -626,7 +626,9 @@ class MobileFilterUI {
         const chip = document.createElement('span');
         chip.className = `mf-chip${statusClass}`;
         chip.dataset.key = key;
-        chip.innerHTML = `${iconHtml} <span class="mf-chip-label">${this.translateValue(key, val)}</span><span class="mf-chip-remove" aria-label="Filter entfernen"><i class="fas fa-xmark"></i></span>`;
+        // Land: Kürzel (DE, AT, CH …) statt Name — die Chip-Leiste ist schmal; die Flagge steht davor
+        const chipLabel = countryCode ? countryCode.toUpperCase() : this.translateValue(key, val);
+        chip.innerHTML = `${iconHtml} <span class="mf-chip-label">${chipLabel}</span><span class="mf-chip-remove" aria-label="Filter entfernen"><i class="fas fa-xmark"></i></span>`;
 
         chip.querySelector('.mf-chip-remove').addEventListener('click', e => {
           e.stopPropagation();

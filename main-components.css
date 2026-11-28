@@ -600,11 +600,20 @@ hr {
 
 /* Allgemeines h3-Style: Name und Bookmark-Icon inline halten */
 a#titleurl h3 {
-  /* display: inline-block; */
-  /* max-width: 100%; */
-  max-width: none;
+  max-width: 100%;
   white-space: nowrap;
+  /* inline-block, damit overflow/ellipsis wirken; „…“ übernimmt so die h3-Farbe (weiß, beim Hover Statusfarbe) */
+  display: inline-block;
+  box-sizing: border-box;
+  margin: -1.5px 0;   /* inline-block-Box statt Inline: Höhe wie zuvor (Zeilenhöhe 25 px) */
+  vertical-align: top;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
+/* Lange Namen werden mit „…“ gekürzt (wie in der Liste), damit Stift und Lesezeichen in der Titelzeile immer sichtbar bleiben.
+   Das Flex-Element (Link) darf schrumpfen, der h3 kürzt. */
+/* max-width: Leaflet misst die Popup-Breite am Inhalt (bis maxWidth 440) — ohne Deckel wüchse die Grid-Spalte über das Popup hinaus */
+.popup-title-row > a#titleurl { display: flex; padding-block: 0; min-width: 0; flex: 0 1 auto; max-width: 360px; }
 
 /* Styling für den Makerspace-Namen nach SpaceAPI-Status */
 a#titleurl h3.space-unknown { border-color: var(--space-unknown); }

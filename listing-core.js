@@ -958,7 +958,7 @@ class ListingCore {
 
         // Standard (Dropdown): Alles entfernen
         item.classList.remove('active');
-        this.removeHoverEffects(location, { graceMs: AppConfig.settings.popupGraceMs });
+        this.removeHoverEffects(location, { graceMs: AppConfig.settings.popupGraceFromListMs });   // Dropdown → Pin: 1,5 s Zeit, das Popup zu erreichen
       });
 
       // Click (Desktop); Touch-Geräte (Phone + Tablet) werden über touchend abgehandelt.
