@@ -255,7 +255,7 @@
   margin: 0;
   padding: 0 3px;
   box-shadow: 1px 3px 9px rgba(0, 0, 0, 0.4) inset;
-  width: 260px;
+  width: 248px;   /* Einheit steht in „Umkreis (km)“, die Werte sind kurz (war 260 px) */
 }
 
 @media (prefers-color-scheme: dark) {
@@ -278,14 +278,41 @@
   user-select: none;
   transition: left 0.3s ease-out, transform 0.3s ease-out, box-shadow 0.3s ease-out;
   z-index: 15;
-  min-width: 50px;
-  width: 50px;
+  min-width: 38px;
+  width: 38px;   /* nur noch die Zahl; JS: PILL_EDGE in nearby-header.js hängt an dieser Breite */
   height: 20px;
   display: flex;
   align-items: center;
   justify-content: center;
   touch-action: none;
 }
+
+.nearby-radius-pill-value { pointer-events: none; }
+
+/* Pfeile ‹ › links/rechts NEBEN dem aktiven Wert (nur das Zeichen, ohne Kreis); Pfeile = ← → auf der Tastatur.
+   An den Enden weg (absolut positioniert, die Pille springt nicht); beim Ziehen ausgeblendet. */
+.nearby-radius-step {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-52%);
+  width: 24px;
+  height: 28px;   /* Trefferfläche größer als das Zeichen */
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--space-hover);
+  font-family: inherit;
+  font-size: 22px;
+  font-weight: 900;
+  line-height: 1;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+.nearby-radius-step-prev { right: 100%; margin-right: -4px; }
+.nearby-radius-step-next { left: 100%; margin-left: -4px; }
+.nearby-radius-pill.at-min .nearby-radius-step-prev,
+.nearby-radius-pill.at-max .nearby-radius-step-next { display: none; }
+.nearby-radius-pill.dragging .nearby-radius-step { opacity: 0; }
 
 .nearby-radius-pill.dragging {
   cursor: grabbing;
@@ -306,7 +333,7 @@
   position: absolute;
   top: 50%;
   transform: translate(-50%, -50%);
-  width: 50px;
+  width: 42px;
   height: 26px;
   background: transparent;
   border: none;

@@ -15,6 +15,9 @@ import AppConfig from './config.js';
 import { appContext } from './app-context.js';
 import { isPhone, isTouch } from './layout-mode.js';
 
+/** Abstand der Pillenmitte vom Innenrand der Schiene in px: gemessen = Abstand der äußeren Beschriftungen (≈ 17,8) — so sitzt die Pille auf allen fünf Werten mittig */
+const PILL_EDGE = 18;
+
 const CONFIG = AppConfig;
 
   class NearbyHeader {
@@ -631,10 +634,11 @@ const CONFIG = AppConfig;
 
     /** Radius-Slider-HTML — gemeinsam für Desktop-Popover und Mobile-Panel */
     createSliderHTML() {
-      const radiusText = window.i18n?.t('nearbySpaces.radius') || 'Umkreis';
+      const t = k => window.i18n?.t(`nearbySpaces.${k}`);
+      const radiusText = `${t('radius') || 'Umkreis'} (km)`;   // Einheit steht in der Beschriftung, die Werte kommen ohne „km“
       const currentIndex = this.radii.indexOf(this.currentRadius);
       const fraction = currentIndex / (this.radii.length - 1);
-      const pillPosition = `calc(28px + (100% - 56px) * ${fraction})`;
+      const pillPosition = `calc(${PILL_EDGE}px + (100% - ${2 * PILL_EDGE}px) * ${fraction})`;
 
       return `
         <div class="nearby-radius-slider-container">
@@ -643,15 +647,17 @@ const CONFIG = AppConfig;
             <div class="nearby-radius-track">
               <div class="nearby-radius-labels">
                 ${this.radii.map((r, idx) =>
-                  `<span class="nearby-radius-label ${this.currentRadius === r ? 'active' : ''}" data-index="${idx}">${r}&thinsp;km</span>`
+                  `<span class="nearby-radius-label ${this.currentRadius === r ? 'active' : ''}" data-index="${idx}">${r}</span>`
                 ).join('')}
               </div>
-              <div class="nearby-radius-pill" data-current-index="${currentIndex}" style="left: ${pillPosition}">
-                ${this.currentRadius}&thinsp;km
+              <div class="nearby-radius-pill${currentIndex <= 0 ? ' at-min' : ''}${currentIndex >= this.radii.length - 1 ? ' at-max' : ''}" data-current-index="${currentIndex}" style="left: ${pillPosition}">
+                <button type="button" class="nearby-radius-step nearby-radius-step-prev" tabindex="-1" aria-label="${t('radiusPrev') || 'smaller radius'}">&lsaquo;</button>
+                <span class="nearby-radius-pill-value">${this.currentRadius}</span>
+                <button type="button" class="nearby-radius-step nearby-radius-step-next" tabindex="-1" aria-label="${t('radiusNext') || 'larger radius'}">&rsaquo;</button>
               </div>
               ${this.radii.map((r, idx) => {
                 const f = idx / (this.radii.length - 1);
-                const pos = `calc(28px + (100% - 56px) * ${f})`;
+                const pos = `calc(${PILL_EDGE}px + (100% - ${2 * PILL_EDGE}px) * ${f})`;
                 return `<button class="nearby-radius-clickarea" data-index="${idx}" style="left: ${pos}"></button>`;
               }).join('')}
             </div>
@@ -1150,12 +1156,8 @@ const CONFIG = AppConfig;
         e.stopPropagation();
 
         const trackRect = track.getBoundingClientRect();
-        const pillWidth = 50;
-        const pillHalfWidth = pillWidth / 2;
-        const trackPadding = 3;
-
-        const leftLimit = trackPadding + pillHalfWidth;
-        const rightLimit = trackRect.width - trackPadding - pillHalfWidth;
+        const leftLimit = PILL_EDGE;   // Pillenmitte darf nicht näher als PILL_EDGE an den Rand
+        const rightLimit = trackRect.width - PILL_EDGE;
         const innerWidth = rightLimit - leftLimit;
 
         const mouseX = e.clientX - trackRect.left;
@@ -1167,10 +1169,7 @@ const CONFIG = AppConfig;
         const snapIdx = Math.round(currentPct / (100 / (this.radii.length - 1)));
         const startIdx = this.radii.indexOf(this.currentRadius);
 
-        if (snapIdx !== startIdx) {
-          pill.textContent = snapIdx > startIdx ? '>' : '<';
-        }
-
+        this._setPillValue(pill, this.radii[snapIdx], snapIdx);   // zeigt beim Ziehen sofort den Wert, auf den sie einrastet
         pill.dataset.currentIndex = snapIdx;
       });
 
@@ -1201,13 +1200,22 @@ const CONFIG = AppConfig;
         if (e.target === pill || pill.contains(e.target)) return;
 
         const trackRect = track.getBoundingClientRect();
-        const relativeX = e.clientX - trackRect.left - 28;
-        const innerWidth = trackRect.width - 56;
+        const relativeX = e.clientX - trackRect.left - PILL_EDGE;
+        const innerWidth = trackRect.width - 2 * PILL_EDGE;
         const percentage = (relativeX / innerWidth) * 100;
         const snapIndex = Math.round(percentage / (100 / (this.radii.length - 1)));
         const safeIndex = Math.max(0, Math.min(snapIndex, this.radii.length - 1));
 
         this.changeRadius(this.radii[safeIndex]);
+      });
+
+      // Pfeile neben dem aktiven Wert: ein Schritt kleiner / größer (gleiche Logik wie ← → auf der Tastatur)
+      pill.querySelectorAll('.nearby-radius-step').forEach(btn => {
+        btn.addEventListener('pointerdown', (e) => e.stopPropagation());   // startet kein Ziehen der Pille
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          this._stepRadius(btn.classList.contains('nearby-radius-step-next') ? 1 : -1);
+        });
       });
 
       // Click Areas
@@ -1218,6 +1226,21 @@ const CONFIG = AppConfig;
           this.changeRadius(this.radii[index]);
         });
       });
+    }
+
+    /** Wert in der Pille setzen und die Pfeile an den Enden ausblenden (Platz bleibt, die Pille springt nicht) */
+    _setPillValue(pill, radius, index) {
+      const value = pill.querySelector('.nearby-radius-pill-value');
+      if (value) value.textContent = String(radius);
+      pill.classList.toggle('at-min', index <= 0);
+      pill.classList.toggle('at-max', index >= this.radii.length - 1);
+    }
+
+    /** Einen Schritt im Radius (−1 kleiner / +1 größer), an den Enden ohne Wirkung — Pfeile im UI und ← → */
+    _stepRadius(delta) {
+      const idx = this.radii.indexOf(this.currentRadius);
+      const next = Math.max(0, Math.min(idx + delta, this.radii.length - 1));
+      this.changeRadius(this.radii[next]);
     }
 
     changeRadius(newRadius) {
@@ -1232,24 +1255,19 @@ const CONFIG = AppConfig;
 
       const root = this.popoverElement || this.mobilePanel;
       const pill = root?.querySelector('.nearby-radius-pill');
-      const oldIndex = this.radii.indexOf(this.currentRadius);
       const newIndex = this.radii.indexOf(newRadius);
 
       if (pill) {
         const fraction = newIndex / (this.radii.length - 1);
-        const newPosition = `calc(28px + (100% - 56px) * ${fraction})`;
+        const newPosition = `calc(${PILL_EDGE}px + (100% - ${2 * PILL_EDGE}px) * ${fraction})`;
 
-        pill.textContent = newIndex > oldIndex ? '>' : '<';
         pill.style.left = newPosition;
         pill.dataset.currentIndex = newIndex;
+        this._setPillValue(pill, newRadius, newIndex);
 
         root.querySelectorAll('.nearby-radius-label').forEach((label, idx) => {
           label.classList.toggle('active', idx === newIndex);
         });
-
-        setTimeout(() => {
-          if (pill) pill.textContent = newRadius + '\u2009km';
-        }, 300);
       }
 
       this.currentRadius = newRadius;
@@ -1294,11 +1312,7 @@ const CONFIG = AppConfig;
 
       // ArrowLeft/Right: Radius ändern (Nearby-spezifisch)
       if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-        let idx = this.radii.indexOf(this.currentRadius);
-        const newIdx = e.key === 'ArrowRight'
-          ? Math.min(idx + 1, this.radii.length - 1)
-          : Math.max(idx - 1, 0);
-        this.changeRadius(this.radii[newIdx]);
+        this._stepRadius(e.key === 'ArrowRight' ? 1 : -1);
         return;
       }
 

@@ -220,7 +220,6 @@ function showOverlay(initialTab = 'addspace', { editId = null } = {}) {
                        autocomplete="off" spellcheck="false">
                 <div class="addspace-lookup-results" hidden></div>
               </div>
-              <button class="addspace-edit-btn" type="button" hidden>${t('editBtn', 'edit')}</button>
             </div>
 
           </div><!-- /addspace-top-area -->
@@ -526,7 +525,6 @@ function showOverlay(initialTab = 'addspace', { editId = null } = {}) {
   const lookupDiv     = overlay.querySelector('.addspace-lookup');
   const lookupInput   = overlay.querySelector('.addspace-lookup-input');
   const lookupResults = overlay.querySelector('.addspace-lookup-results');
-  const editBtn       = overlay.querySelector('.addspace-edit-btn');
   const submitBtn     = overlay.querySelector('.addspace-submit-btn');
   const enrichWarn    = overlay.querySelector('.addspace-enrich-warning');
   const form          = overlay.querySelector('.addspace-form');
@@ -563,7 +561,7 @@ function showOverlay(initialTab = 'addspace', { editId = null } = {}) {
       item.className = 'addspace-lookup-item';
       item.textContent = `ID ${loc.ID} - ${loc.name} - ${loc.loc?.plz ? loc.loc.plz + ' ' : ''}${loc.loc?.city || ''}`;
       item._loc = loc;
-      item.addEventListener('mousedown', (e) => { e.preventDefault(); selectSpace(loc); });
+      item.addEventListener('mousedown', (e) => { e.preventDefault(); chooseSpace(loc); });
       lookupResults.appendChild(item);
     });
     lookupResults.hidden = false;
@@ -573,8 +571,12 @@ function showOverlay(initialTab = 'addspace', { editId = null } = {}) {
     selectedSpace = loc;
     lookupInput.value    = `ID ${loc.ID} - ${loc.name} - ${loc.loc?.plz ? loc.loc.plz + ' ' : ''}${loc.loc?.city || ''}`;
     lookupResults.hidden = true;
-    editBtn.textContent  = `${t('editBtn', 'edit')}\u00a0\u00a0ID ${loc.ID} — ${loc.name}`;
-    editBtn.hidden       = false;
+  }
+
+  /** Auswahl in der Trefferliste: Space merken UND sofort bearbeiten (Formular öffnet, vorbelegt) — kein extra Knopf */
+  function chooseSpace(loc) {
+    selectSpace(loc);
+    prefillAndEdit();
   }
 
   async function prefillAndEdit() {
@@ -650,8 +652,6 @@ function showOverlay(initialTab = 'addspace', { editId = null } = {}) {
     originalSnapshot     = null;
     lookupInput.value    = '';
     lookupResults.hidden = true;
-    editBtn.textContent  = t('editBtn', 'edit');
-    editBtn.hidden       = true;
     enrichWarn.hidden    = true;
     submitBtn.textContent = t('submitBtn', 'Submit to maintainers');
     form.hidden = false;
@@ -659,10 +659,8 @@ function showOverlay(initialTab = 'addspace', { editId = null } = {}) {
     form.reset();
   }
 
-  editBtn.addEventListener('click', prefillAndEdit);
-
   lookupInput.addEventListener('input', () => {
-    if (selectedSpace) { selectedSpace = null; editBtn.hidden = true; }
+    if (selectedSpace) { selectedSpace = null; form.hidden = true; }   // andere Eingabe = Auswahl verworfen → Formular wieder zu
     renderResults(searchSpaces(lookupInput.value));
   });
 
@@ -683,7 +681,7 @@ function showOverlay(initialTab = 'addspace', { editId = null } = {}) {
     } else if (e.key === 'Enter' && highlightedIndex >= 0) {
       e.preventDefault();
       const items = [...lookupResults.querySelectorAll('.addspace-lookup-item')];
-      if (items[highlightedIndex]?._loc) selectSpace(items[highlightedIndex]._loc);
+      if (items[highlightedIndex]?._loc) chooseSpace(items[highlightedIndex]._loc);
     } else if (e.key === 'Escape') {
       lookupResults.hidden = true;
       highlightedIndex = -1;
@@ -708,8 +706,7 @@ function showOverlay(initialTab = 'addspace', { editId = null } = {}) {
   const editLoc = editId != null ? window.locationById?.get(editId) : null;
   if (editLoc) {
     switchTab('editspace', { focus: false });   // kein Fokus → keine Bildschirmtastatur auf Touch
-    selectSpace(editLoc);
-    prefillAndEdit();
+    chooseSpace(editLoc);
   } else if (initialTab !== 'addspace') {
     switchTab(initialTab);
   }
