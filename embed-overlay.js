@@ -193,7 +193,7 @@ function showOverlay(initialTab = 'addspace', { editId = null } = {}) {
     <div class="embed-modal">
       <div class="embed-modal-header">
         <div class="embed-modal-header-text">
-          <h2>📍 makerspac.es</h2>
+          <h2>${ts('moreTitle', 'more on makerspac.es')}</h2>
           <div class="embed-tabs">
             <!-- Fünf feste Reiter; auf dem Handy nur Icons, nur der aktive zeigt sein Wort (CSS). aria-label/title für die reinen Icons. -->
             <button class="embed-tab active" data-tab="addspace" aria-label="${ts('moreAdd', 'add space')}" title="${ts('moreAdd', 'add space')}"><i class="fas fa-square-plus"></i> <span class="tab-label-full">${ts('moreAdd', 'add space')}</span><span class="tab-label-short">add</span></button>

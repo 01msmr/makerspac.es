@@ -92,3 +92,9 @@ test('Bereich „Mehr“: Trenner unter der Überschrift (zugeklappt aus), Link-
   assert.match(css, /\.settings-more-link \{ padding-top: 7px; padding-bottom: 7px; \}/);
   assert.match(css, /@media \(pointer: coarse\) \{ \.settings-more-link \{ padding-top: 10px; padding-bottom: 10px; \} \}/);
 });
+
+test('Overlay-Titel = Überschrift des Bereichs in den Einstellungen („Mehr zu makerspac.es“, settings.moreTitle, 7 Sprachen)', () => {
+  const o = read('embed-overlay.js');
+  assert.match(o, /<h2>\$\{ts\('moreTitle', 'more on makerspac\.es'\)\}<\/h2>/);
+  assert.ok(!o.includes('<h2>📍 makerspac.es</h2>'));
+});
