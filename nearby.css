@@ -95,6 +95,7 @@
   gap: 8px;
   height: auto;
   background: var(--nearby-title);
+  border-radius: 16px 16px 0 0;   /* obere Ecken wie das Popover (sonst ragt die Header-Fläche eckig heraus) */
 }
 
 .nearby-header-row-top {
@@ -348,8 +349,8 @@
 .nearby-radius-labels {
   position: absolute;
   top: 50%;
-  left: 3px;
-  right: 3px;
+  left: 7px;    /* Außenabstand der äußeren Werte = PILL_EDGE (22) − halbe Beschriftung; s. nearby-header.js */
+  right: 7px;
   transform: translateY(-50%);
   display: flex;
   justify-content: space-between;

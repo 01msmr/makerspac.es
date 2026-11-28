@@ -125,3 +125,12 @@ test('Nearby-Popover: Desktop nie unter/über der Suchspalte (rechte Grenze = .s
   assert.match(js, /const popWidth = this\.popoverElement\.offsetWidth \|\| 320;/);
   assert.match(js, /Math\.min\(e\.clientX - startPos\.x, this\._rightLimit\(\) - this\.popoverElement\.offsetWidth\)/);
 });
+
+test('Nearby: Header-Ecken oben rund wie das Popover; Pille konzentrisch in der Schiene (Abstand wie oben/unten, 3 px)', () => {
+  const css = read('nearby.css'), js = read('nearby-header.js');
+  assert.match(css, /\.nearby-popover-header \{[^}]*border-radius: 16px 16px 0 0;/s);
+  assert.match(js, /const PILL_EDGE = 22;/, 'halbe Pille 19 + 3 px Abstand');
+  assert.match(css, /\.nearby-radius-labels \{[^}]*left: 7px;[^}]*right: 7px;/s, 'Beschriftungen mit demselben Abstand wie die Pille');
+  assert.match(js, /track\.clientWidth - PILL_EDGE/, 'Bezug = Padding-Box der Schiene');
+  assert.match(js, /e\.clientX - trackRect\.left - track\.clientLeft/);
+});

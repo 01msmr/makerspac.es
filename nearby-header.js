@@ -15,8 +15,9 @@ import AppConfig from './config.js';
 import { appContext } from './app-context.js';
 import { isPhone, isTouch } from './layout-mode.js';
 
-/** Abstand der Pillenmitte vom Innenrand der Schiene in px: gemessen = Abstand der äußeren Beschriftungen (≈ 17,8) — so sitzt die Pille auf allen fünf Werten mittig */
-const PILL_EDGE = 18;
+/** Abstand der Pillenmitte vom Innenrand der Schiene in px = halbe Pillenbreite (19) + Abstand 3 px — derselbe Abstand wie oben/unten (Innenhöhe 26 − Pille 20 = 2 × 3 px),
+ *  damit die Pille an den Enden konzentrisch in der Schiene sitzt. Die äußeren Beschriftungen (.nearby-radius-labels left/right: 7 px) haben denselben Abstand → die Pille sitzt auf allen fünf Werten mittig. */
+const PILL_EDGE = 22;
 
 const CONFIG = AppConfig;
 
@@ -1179,11 +1180,12 @@ const CONFIG = AppConfig;
         e.stopPropagation();
 
         const trackRect = track.getBoundingClientRect();
+        // Bezug von left:… ist die Padding-Box der Schiene (ohne 1 px Rand)
         const leftLimit = PILL_EDGE;   // Pillenmitte darf nicht näher als PILL_EDGE an den Rand
-        const rightLimit = trackRect.width - PILL_EDGE;
+        const rightLimit = track.clientWidth - PILL_EDGE;
         const innerWidth = rightLimit - leftLimit;
 
-        const mouseX = e.clientX - trackRect.left;
+        const mouseX = e.clientX - trackRect.left - track.clientLeft;
         const clampedX = Math.max(leftLimit, Math.min(mouseX, rightLimit));
 
         pill.style.left = `${clampedX}px`;
@@ -1223,8 +1225,8 @@ const CONFIG = AppConfig;
         if (e.target === pill || pill.contains(e.target)) return;
 
         const trackRect = track.getBoundingClientRect();
-        const relativeX = e.clientX - trackRect.left - PILL_EDGE;
-        const innerWidth = trackRect.width - 2 * PILL_EDGE;
+        const relativeX = e.clientX - trackRect.left - track.clientLeft - PILL_EDGE;
+        const innerWidth = track.clientWidth - 2 * PILL_EDGE;
         const percentage = (relativeX / innerWidth) * 100;
         const snapIndex = Math.round(percentage / (100 / (this.radii.length - 1)));
         const safeIndex = Math.max(0, Math.min(snapIndex, this.radii.length - 1));
