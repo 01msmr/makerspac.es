@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 
 const BASELINE = {
-  'embed.css': { important: 12, hex: 4 },
+  'embed.css': { important: 3, hex: 4 },
   'listing-core.css': { important: 12, hex: 4 },
   'main-components.css': { important: 15, hex: 6 },
   'main-layout.css': { important: 3, hex: 2 },

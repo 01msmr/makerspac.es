@@ -188,51 +188,17 @@ a {
   margin-bottom: 6px;
 }
 
-/* Normal: SpaceAPI-Farbe HG, weißer Text */
-.embed-dropdown .space-item.space-open .our-space-pill {
-  background: var(--space-open) !important;
-  color: white !important;
-}
-
-.embed-dropdown .space-item.space-closed .our-space-pill {
-  background: var(--space-closed) !important;
-  color: white !important;
-}
-
-.embed-dropdown .space-item.space-unknown .our-space-pill {
-  background: var(--space-unknown);
+/* Zustandsfarbe steckt in --status-color (listing-core.js setzt sie je Eintrag: offen/geschlossen/unbekannt/Standard) → EINE Regel statt je Zustand.
+   Normal: Statusfarbe als Hintergrund, weißer Text; Active/Hover: invertiert. */
+.embed-dropdown .space-item .our-space-pill {
+  background: var(--status-color, var(--space-hover));
   color: white;
 }
 
-.embed-dropdown .space-item.space-default .our-space-pill {
-  background: var(--space-hover) !important;
-  color: white !important;
-}
-
-/* Active/Hover: Weißer HG, SpaceAPI-Farbe Text */
 .embed-dropdown .space-item.active .our-space-pill,
 .embed-dropdown .space-item:hover:not(.active) .our-space-pill {
   background: white;
-}
-
-.embed-dropdown .space-item.space-open.active .our-space-pill,
-.embed-dropdown .space-item.space-open:hover:not(.active) .our-space-pill {
-  color: var(--space-open) !important;
-}
-
-.embed-dropdown .space-item.space-closed.active .our-space-pill,
-.embed-dropdown .space-item.space-closed:hover:not(.active) .our-space-pill {
-  color: var(--space-closed) !important;
-}
-
-.embed-dropdown .space-item.space-unknown.active .our-space-pill,
-.embed-dropdown .space-item.space-unknown:hover:not(.active) .our-space-pill {
-  color: var(--space-unknown);
-}
-
-.embed-dropdown .space-item.space-default.active .our-space-pill,
-.embed-dropdown .space-item.space-default:hover:not(.active) .our-space-pill {
-  color: var(--space-hover) !important;
+  color: var(--status-color, var(--space-hover));
 }
 
 /* ========================================
