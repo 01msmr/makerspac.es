@@ -34,7 +34,7 @@ test('Popup: Workshop-Icon-Zeile ganz oben trägt nicht zur Breite bei, endet mi
   assert.match(row, /white-space: nowrap;/);
   assert.match(row, /font-weight: bold;/);                                  // das „…“ fett
   const pb = read('popup-builder.js');
-  assert.match(pb, /class="popup-workshops" style="--ws-min:\$\{Math\.ceil\(kw\.length \/ 2\)\};--ws-cols:\$\{wsCols\}\$\{wsHeight\}" aria-label="\$\{AppConfig\.getWorkshopsTooltip\(kw, wsCols\)\}"/);   // aufgerundet n/2; Spalten
+  assert.match(pb, /class="popup-workshops" style="--ws-min:\$\{Math\.ceil\(kw\.length \/ 2\)\};--ws-cols:\$\{wsCols\};--ws-colw:\$\{wsColW\}px\$\{wsHeight\}" aria-label="\$\{AppConfig\.getWorkshopsTooltip\(kw, wsCols\)\}"/);   // aufgerundet n/2; Spalten
   assert.match(pb, /const WORKSHOP_TIP_TWO_COLS_FROM = 10;/);
   assert.match(pb, /role="tooltip"[^>]*><span class="popup-workshops-row">/);                         // Tooltip außen, Icons innen
 });
@@ -102,16 +102,16 @@ test('Workshop-Tooltip: ab 10 Einträgen zweispaltig auf Desktop und iPad (auch 
   assert.match(tip, /column-count: var\(--ws-cols, 1\);/);
   assert.match(tip, /column-fill: auto;/);
   assert.match(tip, /height: var\(--ws-h, auto\);/);
-  assert.match(tip, /width: calc\(var\(--ws-cols, 1\) \* 105px \+ \(var\(--ws-cols, 1\) - 1\) \* 20px\) !important;/);
+  assert.match(tip, /width: calc\(var\(--ws-cols, 1\) \* var\(--ws-colw, 105px\) \+ \(var\(--ws-cols, 1\) - 1\) \* 20px\) !important;/);
 });
 
 test('getWorkshopsTooltip: Überschrift + Leerzeile (die Linie zeichnet das CSS, EINE durchgehende); zweispaltig: Spalte 2 beginnt mit zwei Leerzeilen, Werkstätten nur unterhalb der Linie', async () => {
   globalThis.window = Object.assign(globalThis.window || {}, { i18n: { t: (k) => (k === 'filter.workshops' ? 'Werkstätten' : k.replace('workshops.', '')) } });
   const { getWorkshopsTooltip } = await import('../workshop-types.js');
   const ws = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];
-  assert.equal(getWorkshopsTooltip(ws), ['7 Werkstätten', '', ...ws].join('&#10;'));
+  assert.equal(getWorkshopsTooltip(ws), ['7\u00A0Werkstätten', '', ...ws].join('&#10;'));
   const two = getWorkshopsTooltip(ws, 2).split('&#10;');
-  assert.deepEqual(two, ['7 Werkstätten', '', 'a', 'b', 'c', 'd', '', '', 'e', 'f', 'g']);
+  assert.deepEqual(two, ['7\u00A0Werkstätten', '', 'a', 'b', 'c', 'd', '', '', 'e', 'f', 'g']);
   const col1 = 2 + Math.ceil(ws.length / 2), col2 = two.length - col1;
   assert.ok(col1 - col2 <= 1 && col1 >= col2, `Spaltenhöhen ${col1}/${col2}`);
   const even = getWorkshopsTooltip(['a', 'b', 'c', 'd'], 2).split('&#10;');
@@ -142,4 +142,27 @@ test('isRoomyDevice: kürzeste Bildschirmkante ≥ 768 px oder Viewport ≥ 768 
   set({ width: 430, height: 932 }, 430); assert.equal(isRoomyDevice(), false);     // iPhone Max
   set({ width: 1920, height: 1080 }, 600); assert.equal(isRoomyDevice(), true);    // Desktop, schmales Fenster
   set(undefined, 500); assert.equal(isRoomyDevice(), true);                         // ohne screen-Angabe: nicht blockieren
+});
+
+test('Werkstatt-Namen kurz in allen 7 Sprachen („Fahrrad“, „Holz“ …) — überall (Tooltip, Filter, Formular); Spaltenbreite nach der längsten Beschriftung', async () => {
+  const lang = JSON.parse(read('lang.json'));
+  assert.equal(lang.workshopsShort, undefined, 'keine getrennten Kurzfassungen mehr');
+  const want = { bike: ['Fahrrad', 'bike', 'vélo', 'bici', 'fiets', 'cykel', 'велосипед'], wood: ['Holz', 'wood', 'bois', 'legno', 'hout', 'træ', 'дерево'] };
+  const L7 = ['de', 'en', 'fr', 'it', 'nl', 'da', 'uk'];
+  for (const [key, vals] of Object.entries(want)) L7.forEach((l, i) => assert.equal(lang.workshops[key][l], vals[i], `${key}/${l}`));
+  // bike/wood gehören nirgends mehr zu den längsten Beschriftungen einer Sprache (sie bestimmten vorher die Spaltenbreite)
+  for (const l of L7) {
+    const longest = Math.max(...Object.entries(lang.workshops).filter(([k]) => k !== 'bike' && k !== 'wood').map(([, v]) => v[l].length));
+    assert.ok(lang.workshops.bike[l].length <= longest && lang.workshops.wood[l].length <= longest, l);
+  }
+  globalThis.window = Object.assign(globalThis.window || {}, { i18n: {
+    t: (k) => k === 'filter.workshops' ? 'Werkstätten' : k.split('.').reduce((o, p) => o?.[p], lang)?.de,
+  } });
+  const { getWorkshopsTooltipParts, tooltipColumnWidth } = await import('../workshop-types.js');
+  const parts = getWorkshopsTooltipParts(['bike', 'wood', 'laser']);
+  assert.deepEqual(parts.names, ['Fahrrad', 'Holz', 'Laser']);
+  assert.equal(parts.heading, '3\u00A0Werkstätten');
+  // ohne Canvas (Node): Rückfall 105 px
+  assert.equal(tooltipColumnWidth(['Fahrrad'], parts.heading, true), 105);
+  assert.match(read('popup-builder.js'), /tooltipColumnWidth\(names, heading, wsCols === 2\)/);
 });

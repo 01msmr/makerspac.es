@@ -54,16 +54,39 @@ export function getSortedWorkshops(workshops) {
  * @param {WorkshopType[]} workshops - Array von Workshop-IDs
  * @returns {string} HTML-Tooltip-String
  */
-export function getWorkshopsTooltip(workshops, cols = 1) {
-  const count  = workshops.length;
+/**
+ * Beschriftungen des Workshop-Tooltips: Überschrift („14 Werkstätten“, als EIN unteilbares Wort — NBSP — damit sie nicht umbricht, sondern bei zwei Spalten in die
+ * leere erste Zeile der zweiten Spalte hineinragen darf) und die Namen (`workshops.<typ>`; lange Namen sind in lang.json bewusst kurz gehalten: „Fahrrad“, „Holz“ …).
+ * @param {string[]} workshops
+ * @returns {{heading: string, names: string[]}}
+ */
+export function getWorkshopsTooltipParts(workshops) {
   const header = window.i18n?.t('filter.workshops') || 'Werkstätten';
   const names  = workshops.map(w => window.i18n?.t('workshops.' + w) || w);
+  return { heading: `${workshops.length} ${header}`.replace(/ /g, '\u00A0'), names };
+}
+
+export function getWorkshopsTooltip(workshops, cols = 1) {
+  const { heading, names } = getWorkshopsTooltipParts(workshops);
   // Zeile 2 ist eine Leerzeile: die Unterstreichung zeichnet das CSS (main-components.css, .popup-workshops::after) als EINE durchgehende Linie über die ganze Tooltip-Breite.
   if (cols === 2) {
     // Zweispaltig: der Text fließt von Spalte 1 nach Spalte 2 — Spalte 2 beginnt mit zwei Leerzeilen (Überschrift-Zeile + Linien-Zeile), so stehen die Werkstätten in BEIDEN Spalten
     // unterhalb der Linie. Zeilen je Spalte: 2 + ⌈n/2⌉ bzw. 2 + ⌊n/2⌋ → die Spalten brechen von selbst an der Stelle.
     const k = Math.ceil(names.length / 2);
-    return [`${count} ${header}`, '', ...names.slice(0, k), '', '', ...names.slice(k)].join('&#10;');
+    return [heading, '', ...names.slice(0, k), '', '', ...names.slice(k)].join('&#10;');
   }
-  return [`${count} ${header}`, '', ...names].join('&#10;');
+  return [heading, '', ...names].join('&#10;');
+}
+
+/**
+ * Spaltenbreite (px) des Tooltips: die längste Zeile in der echten Schrift (13 px, fett wie Microtip) + 6 px Luft; zweispaltig zählt die Überschrift nicht mit
+ * (sie ragt in die leere erste Zeile der zweiten Spalte), einspaltig schon. Ohne Canvas (Tests): `fallback`.
+ * @param {string[]} names @param {string} heading @param {boolean} twoCols @param {number} [fallback]
+ */
+export function tooltipColumnWidth(names, heading, twoCols, fallback = 105) {
+  const ctx = typeof document !== 'undefined' ? document.createElement('canvas').getContext?.('2d') : null;
+  if (!ctx) return fallback;
+  ctx.font = '600 13px Roboto, sans-serif';
+  const lines = twoCols ? names : [heading, ...names];
+  return Math.ceil(Math.max(...lines.map(l => ctx.measureText(l).width))) + 6;
 }

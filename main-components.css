@@ -556,7 +556,7 @@ a#titleurl:hover h3.space-unknown .fas {
 .popup-workshops-row > i { margin-right: 8px; position: relative; top: -0.14em; }
 .leaflet-container .popup-workshops::after {
   white-space: pre-line !important;
-  width: calc(var(--ws-cols, 1) * 105px + (var(--ws-cols, 1) - 1) * 20px) !important;   /* Spalte 105 px, Lücke 20 px */
+  width: calc(var(--ws-cols, 1) * var(--ws-colw, 105px) + (var(--ws-cols, 1) - 1) * 20px) !important;   /* Spaltenbreite = längste Beschriftung (--ws-colw, popup-builder.js), sonst 105 px; Lücke 20 px */
   column-count: var(--ws-cols, 1);
   column-gap: 20px;
   column-fill: auto;                           /* Spalte 1 bis zur festen Höhe füllen (WebKit gleicht die Spalten sonst nicht aus) */
