@@ -24,3 +24,10 @@ PWA-Nutzer sollen eine Meldung bekommen, wenn ein Favorit (Space mit Wochentermi
 - Keine Zustellgarantie (Browser-/OS-Drosselung); GitHub-Cron kann Läufe verzögern; die Meldung kann bis zu ~15 Min. nach dem Fenster-Beginn kommen.
 - PHP-Skript und Abo-Dateien liegen außerhalb von Git; ein Deploy überschreibt `push/data/` nicht (nur `.htaccess` und `subscribe.php`).
 - Nur Wochentermine (`weekly`); Live-Status „offen“ löst keine Meldung aus.
+
+## Nachtrag 2026-11-29: Format und manueller Test
+
+- **Format:** Titel = Name des Spaces (iOS hängt „from <App-Name>“ selbst an, nicht beeinflussbar). Text zweizeilig: „🕖 19:00 Meeting“ / „Kommst Du auch?“ (7 Sprachen). Das Uhr-Emoji (`clockEmoji()`) zeigt die Startzeit auf die halbe Stunde gerundet. Die erste Zeile bleibt ≤ 16 Zeichen, damit sie auf iPhone, iPad und Apple Watch ohne Umbruch erscheint (auf der Watch getestet).
+- **Manueller Test:** `send-push.yml` per `workflow_dispatch` mit `force_space` (Space-ID) und `dry_run` (Standard `true`). Erst Probelauf (zählt Abos, sendet nichts), echter Versand nur nach ausdrücklicher Freigabe, weil er an echte Abonnenten geht. Der Test-Tag ist eindeutig, damit iOS Wiederholungen nicht verschluckt.
+- **Gerätehinweise:** Die Apple Watch zeigt eine Meldung nur, wenn das iPhone gesperrt ist. Favoriten liegen je Gerät (localStorage): eine neue Homescreen-Installation startet ohne Favoriten und braucht neues Aktivieren.
+- **Deploy/FTPS:** Das Netcup-Zertifikat gilt für `*.netcup.net`, nicht für den Webspace-Host. Deshalb setzt `FTP_TLS_FLAGS` bei gesetzter Variable `FTP_CERT_NAME` ein `--connect-to`; der echte Host bleibt Secret `NETCUP_FTP_HOST`.

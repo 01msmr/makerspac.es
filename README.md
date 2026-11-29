@@ -11,6 +11,7 @@ Programmed and curated by Ulrich Maasmeier & AI.
 - **Karte + Liste** mit Suche, Filtern (Stil, Status, Wochentag, Workshops), Nearby-Popover, Lesezeichen, 7 Sprachen
 - **Live-Status** offen/geschlossen: SpaceAPI-Endpoints (Cron → `status.json`), dazu Adapter für Spaces ohne SpaceAPI; ein „offen“ gilt nur, wenn sein Zeitstempel jünger als 24 h ist (sonst „unbekannt“), „geschlossen“ bleibt — siehe [adr/010](adr/010-status-adapter-ohne-spaceapi.md)
 - **Bearbeiten** direkt im Popover (Stift → Edit-Overlay, vorbefüllt); mit Admin-Token wird das Korrektur-Issue direkt angelegt
+- **Favoriten-Meldungen** (PWA, optional): Web Push „🕖 19:00 Meeting – Kommst Du auch?“ für Favoriten mit Wochentermin in den nächsten 3 Stunden (iPhone, iPad, Apple Watch, Android); Abos auf dem Netcup-Webspace, Versand per GitHub-Actions-Cron — [adr/011](adr/011-push-meldungen-favoriten.md)
 - **Reiter „news“**: letzte Änderungen nach Monaten (aus der Git-Historie, `data/changes.json`)
 - **Admin-Review** (`/admin/`, statisch, nur Fine-grained PAT): **Spaces** (ein Space = eine Karte mit allen Eigenschaften, je Eigenschaft eigene Zeile samt Fundstellen, Freitext-Erkennung, „zurück“ mit Formularzustand; die früheren Reiter je Art sind ausgeblendet); mehrere Prüfer mit Rollen, Prüfpfad und „in Bearbeitung“ — [adr/006](adr/006-admin-review-ohne-backend.md), [adr/009](adr/009-admin-space-als-review-einheit.md)
 - **Daten-Pipeline** mit Crawlern (Workshops, Kalender, Weekly/Gründung, SpaceAPI-Directory) → Issues → Admin-Review → `apply-all-issues.yml` (1 Validierung, 1 Commit, 1 Deploy) — [adr/007](adr/007-bot-aenderungen-validieren-und-deployen.md)
@@ -73,7 +74,8 @@ Programmed and curated by Ulrich Maasmeier & AI.
 | `.github/workflows/` | Deploy, Status, Crawler, Apply (`apply-all-issues.yml`), Validierung |
 | `architektur.md` · `adr/` | Vollständige Referenz und Designentscheidungen (ADR-001 …) |
 | `lang.json` | Übersetzungen (de, en, fr, it, nl, da, uk) |
-| `sw.js` | Service Worker (Cache-First Assets, SWR Data) |
+| `sw.js` | Service Worker (Cache-First Assets, SWR Data, Push-Anzeige) |
+| `push/` · `push-notify.js` · `push-due.js` | Web-Push: Abo-Verwaltung (PHP), Client, Fälligkeitsregel — ADR-011 |
 
 ### Data Flow
 
@@ -90,7 +92,7 @@ lang.json      ──► I18n.load() ──► i18n.t('key') überall nutzbar
 ### Design-Prinzipien
 
 - **Zero dependencies**: kein Build-Tool, kein Framework, reine ES Module
-- **Mobile-First**: CSS `@media (max-width: 767px)`; Touch-Erkennung über `layout-mode.js` (`'ontouchstart' in window`), nie über `window.innerWidth`
+- **Mobile-First**: Phone `(max-width: 599px)` bzw. schmales Desktop-Fenster bis 767 px, Tablet `(min-width: 600px) and (pointer: coarse)`; Touch-Erkennung über `layout-mode.js` (`'ontouchstart' in window`), nie über `window.innerWidth`
 - **Offline-First**: Service Worker mit Cache-First-Strategie für Assets
 - **Progressive**: PWA-fähig (Manifest, Icons, Offline-Fallback)
 
@@ -112,7 +114,7 @@ npm run test:all
 npm run validate
 npm run validate:ci
 
-# Karten-Splits erzeugen (data/*.json, nicht in git)
+# Karten-Splits und Sprachdateien erzeugen (data/*.json, nicht in git)
 npm run generate
 
 # Lokaler Dev-Server (beliebig, z.B.)
