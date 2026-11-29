@@ -89,3 +89,12 @@ test('alle Workflows nutzen dieselbe aktuelle Node-Version (22, wie lokal getest
   const files = [...readdirSync(new URL('../.github/workflows/', import.meta.url)).map(f => `.github/workflows/${f}`), '.github/actions/validate-data/action.yml'];
   for (const f of files) for (const m of read(f).matchAll(/node-version: '(\d+)'/g)) assert.equal(m[1], '22', `${f}: node-version ${m[1]}`);
 });
+
+test('send-push.yml: Einzelversand nur manuell (force_space), Probelauf ist Standard, Eingabe nur über env und auf Ziffern geprüft', () => {
+  const y = read('.github/workflows/send-push.yml');
+  assert.match(y, /workflow_dispatch:\s*\n\s*inputs:\s*\n\s*force_space:/);
+  assert.match(y, /dry_run:[\s\S]*?type: boolean\s*\n\s*default: true/);
+  assert.match(y, /FORCE_SPACE: \$\{\{ inputs\.force_space \}\}/);
+  assert.doesNotMatch(y, /run:[^\n]*\$\{\{ inputs\./);            // keine Eingabe direkt in Skripttext
+  assert.match(y, /\*\[!0-9\]\*\) echo "force_space muss eine Zahl sein"/);
+});

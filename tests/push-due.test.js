@@ -121,3 +121,27 @@ test('send-push run(): sendet fällige Meldungen, schreibt .sent.json + changed.
   const r2 = await run({ dir, spacesFile, webpush: { sendNotification: async () => { throw new Error('darf nicht gesendet werden'); } }, now: at('17:15') });
   assert.equal(r2.sent, 0, 'zweiter Lauf: aaa ist schon gemeldet; Fehler anderer Abos (bbb) zählen nicht als gesendet');
 });
+
+test('send-push run() Einzelversand (forceSpace): Standard-Meldung an alle Abos mit diesem Favoriten, unabhängig von Tag/Uhrzeit; Probelauf sendet nichts; keine Merkliste', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'push-force-'));
+  const spacesFile = join(dir, 'spaces.json');
+  writeFileSync(spacesFile, JSON.stringify([...spaces.values()]));
+  const sub = (endpoint, favorites, lang = 'de') => JSON.stringify({ endpoint, keys: { p256dh: 'p', auth: 'a' }, favorites, lang });
+  writeFileSync(join(dir, 'aaa.json'), sub('https://fcm.googleapis.com/ok', [1, 2]));
+  writeFileSync(join(dir, 'bbb.json'), sub('https://fcm.googleapis.com/anderer', [2]));          // hat Space 1 nicht
+  writeFileSync(join(dir, 'ccc.json'), sub('https://fcm.googleapis.com/en', [1], 'en'));
+  const calls = [];
+  const webpush = { sendNotification: async (s, body) => { calls.push([s.endpoint, JSON.parse(body)]); } };
+  const mitten = at('03:00', '2026-07-04');   // Samstag, 03:00 (Ruhezeit!) — normaler Lauf würde nichts senden
+  const dry = await run({ dir, spacesFile, webpush, now: mitten, forceSpace: 1, dryRun: true });
+  assert.deepEqual(dry, { sent: 2, changed: 0, gone: 0 });
+  assert.equal(calls.length, 0, 'Probelauf sendet nichts');
+  const r = await run({ dir, spacesFile, webpush, now: mitten, forceSpace: 1 });
+  assert.deepEqual(r, { sent: 2, changed: 0, gone: 0 });
+  assert.deepEqual(calls.map(c => c[0]).sort(), ['https://fcm.googleapis.com/en', 'https://fcm.googleapis.com/ok']);
+  const de = calls.find(c => c[0].endsWith('/ok'))[1];
+  assert.equal(de.title, 'Mittwochs 19:00 Uhr, also heute, hat Abendlab sein Wochenmeeting.');   // Wochentag/Zeit des Termins, nicht des Sendetags
+  assert.equal(de.body, 'Kommst Du auch?');
+  assert.equal(de.url, '/#/1');
+  assert.ok(!existsSync(join(dir, 'aaa.sent.json')), 'keine Merkliste: die automatische Regel bleibt unberührt');
+});

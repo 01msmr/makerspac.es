@@ -5,13 +5,17 @@
 // als abgelaufen meldet: 404/410 → per FTPS löschen). Umgebung: VAPID_PRIVATE_KEY (Secret); öffentlicher Schlüssel aus push-notify.js.
 import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { dueSpaces, markSent, buildPayload } from './lib/push-due.js';
+import { dueSpaces, markSent, buildPayload, weeklyStartMinutes, localParts, tzForCountry } from './lib/push-due.js';
 import { PUSH_PUBLIC_KEY } from '../push-notify.js';   // öffentlicher VAPID-Schlüssel: eine Quelle für Browser und Versand
 
 const arg = (name, fallback) => { const i = process.argv.indexOf(`--${name}`); return i > 0 ? process.argv[i + 1] : fallback; };
 
-/** @param {{sendNotification: Function, setVapidDetails: Function}} webpush */
-export async function run({ dir, spacesFile, webpush, now = new Date() }) {
+/**
+ * @param {{sendNotification: Function, setVapidDetails: Function}} webpush
+ * Einzelversand (manuell, Workflow-Eingabe force_space): `forceSpace` = Space-ID → die Standard-Meldung („… also heute, hat <Space> sein Wochenmeeting“) geht an alle Abos,
+ * die diesen Space als Favorit haben, UNABHÄNGIG von Tag/Uhrzeit; es wird nichts als „gemeldet“ vermerkt (die automatische Regel bleibt unberührt). `dryRun`: nur zählen.
+ */
+export async function run({ dir, spacesFile, webpush, now = new Date(), forceSpace = null, dryRun = false }) {
   const spaces = new Map(JSON.parse(readFileSync(spacesFile, 'utf8')).map(s => [s.ID, s]));
   const changed = [], gone = [];
   let sentCount = 0;
@@ -20,6 +24,20 @@ export async function run({ dir, spacesFile, webpush, now = new Date() }) {
     let sub;
     try { sub = JSON.parse(readFileSync(join(dir, f), 'utf8')); } catch { continue; }
     if (!sub?.endpoint || !sub?.keys || !Array.isArray(sub.favorites)) continue;
+    if (forceSpace !== null) {
+      const sp = spaces.get(forceSpace), start = weeklyStartMinutes(sp?.weekly?.time);
+      if (!sp || typeof sp.weekly?.weekday !== 'number' || start === null || !sub.favorites.includes(forceSpace)) continue;
+      const due = { id: sp.ID, name: sp.name, weekday: sp.weekly.weekday, startMinutes: start, inMinutes: 0, date: localParts(now, tzForCountry(sp.loc?.country)).date };
+      if (dryRun) { sentCount++; continue; }
+      try {
+        await webpush.sendNotification({ endpoint: sub.endpoint, keys: sub.keys }, JSON.stringify(buildPayload(due, sub.lang)), { TTL: 3600, urgency: 'normal' });
+        sentCount++;
+      } catch (e) {
+        if (e?.statusCode === 404 || e?.statusCode === 410) gone.push(id);
+        else console.warn(`Push an ${id.slice(0, 8)} fehlgeschlagen: ${e?.statusCode || e?.message}`);
+      }
+      continue;
+    }
     const sentFile = join(dir, `${id}.sent.json`);
     const sent = existsSync(sentFile) ? JSON.parse(readFileSync(sentFile, 'utf8')) : {};
     const due = dueSpaces(sub.favorites, spaces, sent, now);
@@ -47,6 +65,10 @@ export async function run({ dir, spacesFile, webpush, now = new Date() }) {
 if (import.meta.url === `file://${process.argv[1]}`) {
   const { default: webpush } = await import('web-push');
   webpush.setVapidDetails('https://makerspac.es', PUSH_PUBLIC_KEY, process.env.VAPID_PRIVATE_KEY);
-  const r = await run({ dir: arg('dir', 'push-work'), spacesFile: arg('spaces', 'data/spaces-all.json'), webpush });
-  console.log(`Push: ${r.sent} gesendet, ${r.changed} Merklisten aktualisiert, ${r.gone} Abos abgelaufen`);
+  const force = arg('force-space', null);
+  const forceSpace = force === null ? null : Number(force);
+  if (forceSpace !== null && !Number.isInteger(forceSpace)) { console.error('--force-space braucht eine Space-ID (Zahl)'); process.exit(2); }
+  const dryRun = process.argv.includes('--dry-run');
+  const r = await run({ dir: arg('dir', 'push-work'), spacesFile: arg('spaces', 'data/spaces-all.json'), webpush, forceSpace, dryRun });
+  console.log(`Push${forceSpace !== null ? ` (Einzelversand Space ${forceSpace}${dryRun ? ', Probelauf' : ''})` : ''}: ${r.sent} ${dryRun ? 'würden gesendet' : 'gesendet'}, ${r.changed} Merklisten aktualisiert, ${r.gone} Abos abgelaufen`);
 }

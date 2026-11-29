@@ -16,6 +16,15 @@ on:
   schedule:
     - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
+    inputs:
+      force_space:
+        description: "Einzelversand: Space-ID (z. B. 1 = Toolbox Bodensee) — sendet die Standard-Meldung („… also heute, hat <Space> sein Wochenmeeting“) sofort an alle Abos mit diesem Favoriten, unabhängig von Tag/Uhrzeit. Leer = normaler Lauf."
+        required: false
+        default: ""
+      dry_run:
+        description: "Nur zählen, nichts senden (gilt für den Einzelversand)"
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -60,10 +69,19 @@ jobs:
 
       - name: Meldungen senden
         if: steps.cfg.outputs.on == 'true' && steps.fetch.outputs.subs != '0'
+        env:
+          FORCE_SPACE: ${{ inputs.force_space }}   # nur als Umgebungsvariable (keine Skript-Einschleusung), unten auf Ziffern geprüft
+          DRY_RUN: ${{ inputs.dry_run }}
         run: |
           node generate-map-splits.js > /dev/null
           npm install --no-save --no-package-lock --no-audit --no-fund web-push@3.6.7
-          node tools/send-push.js --dir push-work --spaces data/spaces-all.json
+          ARGS=""
+          if [ -n "$FORCE_SPACE" ]; then
+            case "$FORCE_SPACE" in *[!0-9]*) echo "force_space muss eine Zahl sein"; exit 2;; esac
+            ARGS="--force-space $FORCE_SPACE"
+            [ "$DRY_RUN" = "true" ] && ARGS="$ARGS --dry-run"
+          fi
+          node tools/send-push.js --dir push-work --spaces data/spaces-all.json $ARGS
 
       - name: Merklisten zurückschreiben, abgelaufene Abos löschen
         if: steps.cfg.outputs.on == 'true' && steps.fetch.outputs.subs != '0'
