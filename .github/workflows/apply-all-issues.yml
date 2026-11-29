@@ -42,7 +42,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
 
       - name: Vorgemerkte Issues (Schließen erst nach Push)
         run: echo "DEFERRED_CLOSE_FILE=$RUNNER_TEMP/deferred-close.jsonl" >> "$GITHUB_ENV"

@@ -45,7 +45,7 @@ jobs:
       - uses: actions/setup-node@v4
         if: steps.cfg.outputs.on == 'true'
         with:
-          node-version: '20'
+          node-version: '22'
 
       - name: Abos holen
         if: steps.cfg.outputs.on == 'true'

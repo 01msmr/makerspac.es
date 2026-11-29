@@ -18,3 +18,7 @@ jobs:
 
       - name: Daten + Tests prüfen (npm run validate:ci)
         uses: ./.github/actions/validate-data
+
+      # ALLE Unit-Tests (validate:ci oben ist die kuratierte Teilmenge für Daten-Workflows): erzeugt vorher Karten-Splits + Sprachdateien (gitignored)
+      - name: Alle Unit-Tests (npm run test:ci)
+        run: npm run test:ci

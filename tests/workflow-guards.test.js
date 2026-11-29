@@ -77,3 +77,15 @@ test('Workflows der Concurrency-Gruppe data-apply holen main zum Ausführungszei
     assert.match(text, /actions\/checkout@v4\s*\n\s*with:\s*\n\s*ref:\s*main/, `${name}: actions/checkout braucht "with: ref: main"`);
   }
 });
+
+test('CI (validate.yml) führt zusätzlich ALLE Unit-Tests aus (npm run test:ci), damit neue Tests nicht an der kuratierten validate:ci-Liste vorbeilaufen', () => {
+  assert.match(read('.github/workflows/validate.yml'), /npm run test:ci/);
+  const ci = JSON.parse(read('package.json')).scripts['test:ci'];
+  assert.ok(ci.includes('npm run generate') && ci.includes("tests/*.test.js"), 'test:ci muss generieren und alle Tests laufen lassen');
+});
+
+test('alle Workflows nutzen dieselbe aktuelle Node-Version (22, wie lokal getestet; 18/20 sind End-of-Life, Node < 21 kennt kein --test mit Glob)', async () => {
+  const { readdirSync, readFileSync: rf } = await import('node:fs');
+  const files = [...readdirSync(new URL('../.github/workflows/', import.meta.url)).map(f => `.github/workflows/${f}`), '.github/actions/validate-data/action.yml'];
+  for (const f of files) for (const m of read(f).matchAll(/node-version: '(\d+)'/g)) assert.equal(m[1], '22', `${f}: node-version ${m[1]}`);
+});
