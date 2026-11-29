@@ -34,3 +34,11 @@ test('Dunkelmodus: Zahnrad-Hintergrund nur einmal definiert (main-responsive.css
   assert.equal((resp.match(/\.settings-gear-button-solo \{\s*background: var\(--dropdown-bg\);/g) || []).length, 1);
   assert.ok(!/\.settings-gear-button-solo \{\s*background: var\(--dropdown-bg\);/.test(components));
 });
+
+test('Mobil: Rezoom-Knopf (#map-zoom-out-btn) steht immer links unten IN der Karte — an der Unterkante von #map (= --mobile-ui-height), nicht am Dropdown/Chip-Rand', () => {
+  const css = readFileSync(new URL('../search.css', import.meta.url), 'utf8');
+  const rule = css.match(/\.map-zoom-out-btn \{([^}]*)\}/s)[1];
+  assert.match(rule, /position: fixed;/);
+  assert.match(rule, /bottom: var\(--mobile-ui-height, 0px\);/);
+  assert.match(rule, /left: 0;/);
+});

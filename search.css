@@ -1231,7 +1231,7 @@
     width: 46px;
     border-radius: 0;
     overflow: visible;
-    position: relative; /* Anker für .map-zoom-out-btn */
+    position: relative;
   }
 
   .map-zoom-out-btn {
@@ -1248,8 +1248,8 @@
     padding-bottom: 3px;
     cursor: pointer;
     font-size: 2em;
-    position: absolute;
-    bottom: 100%;
+    position: fixed;                     /* unten links IN der Karte: Oberkante der unteren UI (= Unterkante von #map) */
+    bottom: var(--mobile-ui-height, 0px);
     left: 0;
     opacity: 0;
     pointer-events: none;
