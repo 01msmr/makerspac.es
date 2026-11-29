@@ -8,6 +8,9 @@ import { join } from 'node:path';
 import { dueSpaces, markSent, buildPayload, weeklyStartMinutes, localParts, tzForCountry } from './lib/push-due.js';
 import { PUSH_PUBLIC_KEY } from '../push-notify.js';   // öffentlicher VAPID-Schlüssel: eine Quelle für Browser und Versand
 
+/** Push-Dienst des Abos (nur der Host, z. B. web.push.apple.com = iPhone/iPad/Mac-Safari, fcm.googleapis.com = Chrome/Android) für die Fehlersuche im Log */
+const pushHost = sub => { try { return new URL(sub.endpoint).host; } catch { return '?'; } };
+
 const arg = (name, fallback) => { const i = process.argv.indexOf(`--${name}`); return i > 0 ? process.argv[i + 1] : fallback; };
 
 /**
@@ -28,16 +31,17 @@ export async function run({ dir, spacesFile, webpush, now = new Date(), forceSpa
       const sp = spaces.get(forceSpace), start = weeklyStartMinutes(sp?.weekly?.time);
       if (!sp || typeof sp.weekly?.weekday !== 'number' || start === null || !sub.favorites.includes(forceSpace)) continue;
       const due = { id: sp.ID, name: sp.name, weekday: sp.weekly.weekday, startMinutes: start, inMinutes: 0, date: localParts(now, tzForCountry(sp.loc?.country)).date };
-      if (dryRun) { sentCount++; continue; }
+      if (dryRun) { console.log(`  Abo ${id.slice(0, 8)} ${pushHost(sub)} (${sub.lang || '?'})`); sentCount++; continue; }
       try {
         // Einzelversand: EINDEUTIGES Tag je Sendung — mit dem Tag der automatischen Meldung (`space-<ID>`) ersetzt iOS eine noch sichtbare Meldung still
         // (kein Banner, kein Ton) und die neue wirkt, als sei „nix angekommen“
         const payload = { ...buildPayload(due, sub.lang) }; payload.tag = `${payload.tag}-manuell-${now.getTime()}`;
-        await webpush.sendNotification({ endpoint: sub.endpoint, keys: sub.keys }, JSON.stringify(payload), { TTL: 3600, urgency: 'normal' });
+        const res = await webpush.sendNotification({ endpoint: sub.endpoint, keys: sub.keys }, JSON.stringify(payload), { TTL: 3600, urgency: 'normal' });
+        console.log(`  → ${id.slice(0, 8)} ${pushHost(sub)} HTTP ${res?.statusCode ?? '?'}`);
         sentCount++;
       } catch (e) {
-        if (e?.statusCode === 404 || e?.statusCode === 410) gone.push(id);
-        else console.warn(`Push an ${id.slice(0, 8)} fehlgeschlagen: ${e?.statusCode || e?.message}`);
+        if (e?.statusCode === 404 || e?.statusCode === 410) { gone.push(id); console.log(`  → ${id.slice(0, 8)} ${pushHost(sub)} HTTP ${e.statusCode} (Abo abgelaufen, wird entfernt)`); }
+        else console.warn(`Push an ${id.slice(0, 8)} ${pushHost(sub)} fehlgeschlagen: ${e?.statusCode || e?.message}`);
       }
       continue;
     }
