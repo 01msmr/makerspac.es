@@ -76,10 +76,21 @@ export function markSent(sent, due, keepDates) {
 }
 
 /**
- * Meldung — Inhalt nach Wichtigkeit, damit man ihn auf iOS/Android SOFORT sieht (Banner zeigt den Titel nur einzeilig, nach ~25 Zeichen „…“):
+ * Uhr-Emoji zur Terminzeit (Push-Meldungen sind reiner Text — Font Awesome geht nicht, Emoji zeichnet jedes Gerät selbst): auf die nächste halbe Stunde gerundet,
+ * 12-Stunden-Zeiger (19:00 → 🕖, 19:30 → 🕢). U+1F550…1F55B = volle Stunden 1–12, U+1F55C…1F567 = halbe Stunden 1:30–12:30.
+ * @param {number} startMinutes Minuten seit 00:00
+ */
+export function clockEmoji(startMinutes) {
+  const half = Math.round(startMinutes / 30) % 48;                 // Halbstunden seit 00:00 (0–47)
+  const hour12 = Math.floor(half / 2) % 12 || 12;                   // 1–12
+  return String.fromCodePoint((half % 2 ? 0x1F55C : 0x1F550) + hour12 - 1);
+}
+
+/**
+ * Meldung — Inhalt nach Wichtigkeit, damit man ihn auf iOS/Android/Watch SOFORT sieht (Banner zeigt den Titel nur einzeilig, nach ~25 Zeichen „…“):
  *   Titel  = Name des Spaces (eine Zeile; bei 96 % der Spaces mit Wochentermin ≤ 25 Zeichen)
- *   Text   = „Heute <Uhrzeit> · Wochenmeeting⏎Kommst Du auch?“ (lang.json → push.<Sprache>.body mit {time}; Sprache des Abos, Fallback en)
- * Den Absender („makerspac.es“ / „from <App-Name>“) zeigt das Gerät selbst. Tag je Space (ersetzt statt zu stapeln), Link auf den Space.
+ *   Text   = „🕖 19:00 Wochenmeeting⏎Kommst Du auch?“ (lang.json → push.<Sprache>.body mit {clock} {time}; Sprache des Abos, Fallback en)
+ * Den Absender („from <App-Name>“) zeigt das Gerät selbst. Tag je Space (ersetzt statt zu stapeln), Link auf den Space.
  * `push` = die Texte (der Server liest sie aus lang.json: tools/lib/push-due.js).
  * @param {DueSpace} due
  * @param {string} lang
@@ -89,5 +100,6 @@ export function buildPayload(due, lang, push) {
   const t = push[lang] || push.en;
   const hh = String(Math.floor(due.startMinutes / 60)).padStart(2, '0');
   const mm = String(due.startMinutes % 60).padStart(2, '0');
-  return { title: due.name, body: t.body.replace('{time}', () => `${hh}:${mm}`), tag: `space-${due.id}`, url: `/#/${due.id}` };
+  const body = t.body.replace('{clock}', () => clockEmoji(due.startMinutes)).replace('{time}', () => `${hh}:${mm}`);
+  return { title: due.name, body, tag: `space-${due.id}`, url: `/#/${due.id}` };
 }

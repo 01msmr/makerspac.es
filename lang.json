@@ -2589,25 +2589,25 @@
   },
   "push": {
     "de": {
-      "body": "Heute {time} Uhr · Wochenmeeting\nKommst Du auch?"
+      "body": "{clock} {time} Wochenmeeting\nKommst Du auch?"
     },
     "en": {
-      "body": "Today {time} · weekly meeting\nAre you coming too?"
+      "body": "{clock} {time} weekly meeting\nAre you coming too?"
     },
     "fr": {
-      "body": "Aujourd'hui {time} · réunion hebdo\nTu viens aussi ?"
+      "body": "{clock} {time} réunion hebdo\nTu viens aussi ?"
     },
     "it": {
-      "body": "Oggi alle {time} · incontro settimanale\nVieni anche tu?"
+      "body": "{clock} {time} incontro settimanale\nVieni anche tu?"
     },
     "nl": {
-      "body": "Vandaag {time} uur · wekelijkse bijeenkomst\nKom je ook?"
+      "body": "{clock} {time} wekelijkse bijeenkomst\nKom je ook?"
     },
     "da": {
-      "body": "I dag kl. {time} · ugentligt møde\nKommer du også?"
+      "body": "{clock} {time} ugentligt møde\nKommer du også?"
     },
     "uk": {
-      "body": "Сьогодні о {time} · щотижнева зустріч\nПрийдеш теж?"
+      "body": "{clock} {time} щотижнева зустріч\nПрийдеш теж?"
     }
   }
 }

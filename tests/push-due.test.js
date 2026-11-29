@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { dueSpaces, markSent, buildPayload, localParts, weeklyStartMinutes, tzForCountry, LEAD_MINUTES } from '../tools/lib/push-due.js';
+import { dueSpaces, markSent, buildPayload, clockEmoji, localParts, weeklyStartMinutes, tzForCountry, LEAD_MINUTES } from '../tools/lib/push-due.js';
 import { run } from '../tools/send-push.js';
 
 // 2026-07-01 ist ein Mittwoch (weekday 3); Sommerzeit: Berlin = UTC+2
@@ -75,12 +75,12 @@ test('markSent: schreibt heutige Meldungen, entfernt alte Tage', () => {
   assert.deepEqual(next, { 8: '2026-07-01', 1: '2026-07-01' });
 });
 
-test('buildPayload: Titel = Name des Spaces (eine Zeile, sofort sichtbar), Text = „Heute <Uhrzeit> · Wochenmeeting⏎Kommst Du auch?“ — je Sprache, Fallback en', () => {
+test('buildPayload: Titel = Name des Spaces (eine Zeile, sofort sichtbar), Text = „<Uhr-Emoji> <Uhrzeit> Wochenmeeting⏎Kommst Du auch?“ — je Sprache, Fallback en', () => {
   const due = { id: 1, name: 'Abendlab', weekday: 3, startMinutes: 1140, inMinutes: 120, date: 'x' };
-  assert.deepEqual(buildPayload(due, 'de'), { title: 'Abendlab', body: 'Heute 19:00 Uhr · Wochenmeeting\nKommst Du auch?', tag: 'space-1', url: '/#/1' });
-  assert.equal(buildPayload(due, 'en').body, 'Today 19:00 · weekly meeting\nAre you coming too?');
+  assert.deepEqual(buildPayload(due, 'de'), { title: 'Abendlab', body: '🕖 19:00 Wochenmeeting\nKommst Du auch?', tag: 'space-1', url: '/#/1' });
+  assert.equal(buildPayload(due, 'en').body, '🕖 19:00 weekly meeting\nAre you coming too?');
   assert.deepEqual(buildPayload(due, 'xx'), buildPayload(due, 'en'));
-  assert.equal(buildPayload({ ...due, startMinutes: 485 }, 'de').body, 'Heute 08:05 Uhr · Wochenmeeting\nKommst Du auch?');
+  assert.equal(buildPayload({ ...due, startMinutes: 485 }, 'de').body, '🕗 08:05 Wochenmeeting\nKommst Du auch?');
   for (const l of ['fr', 'it', 'nl', 'da', 'uk']) {
     const p = buildPayload(due, l);
     assert.equal(p.title, 'Abendlab', `${l}: Titel = Name`);
@@ -140,7 +140,19 @@ test('send-push run() Einzelversand (forceSpace): Standard-Meldung an alle Abos 
   const de = calls.find(c => c[0].endsWith('/ok'))[1];
   assert.match(de.tag, /^space-1-manuell-\d+$/, 'eindeutiges Tag je Einzelversand (sonst ersetzt iOS eine sichtbare Meldung still)');
   assert.equal(de.title, 'Abendlab');
-  assert.equal(de.body, 'Heute 19:00 Uhr · Wochenmeeting\nKommst Du auch?');   // Uhrzeit des Termins (nicht des Sendetags)
+  assert.equal(de.body, '🕖 19:00 Wochenmeeting\nKommst Du auch?');   // Uhrzeit des Termins (nicht des Sendetags)
   assert.equal(de.url, '/#/1');
   assert.ok(!existsSync(join(dir, 'aaa.sent.json')), 'keine Merkliste: die automatische Regel bleibt unberührt');
+});
+
+test('clockEmoji: Uhr zur Terminzeit (auf die nächste halbe Stunde, 12-Stunden-Zeiger)', () => {
+  assert.equal(clockEmoji(19 * 60), '🕖');           // 19:00
+  assert.equal(clockEmoji(19 * 60 + 30), '🕢');      // 19:30
+  assert.equal(clockEmoji(7 * 60), '🕖');            // 07:00 sieht gleich aus
+  assert.equal(clockEmoji(0), '🕛');                 // 00:00 → 12 Uhr
+  assert.equal(clockEmoji(12 * 60), '🕛');           // 12:00
+  assert.equal(clockEmoji(12 * 60 + 30), '🕧');      // 12:30
+  assert.equal(clockEmoji(23 * 60 + 50), '🕛');      // 23:50 → rundet auf 00:00 → 12 Uhr
+  assert.equal(clockEmoji(19 * 60 + 14), '🕖');      // 19:14 → 19:00
+  assert.equal(clockEmoji(19 * 60 + 16), '🕢');      // 19:16 → 19:30
 });
