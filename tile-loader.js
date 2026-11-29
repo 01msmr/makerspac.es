@@ -3,11 +3,30 @@
 // Shared zwischen map.js (index.html) und embed.js (embed.html)
 
 /**
+ * Langsame Verbindung laut Browser (Network Information API: Chromium/Android; Safari/iOS liefert sie nicht → false):
+ * Datensparmodus oder Mobilfunk-Klasse 3g und schlechter. Das Vektor-Paket (MapLibre ≈ 200 KB gzip + Worker ≈ 350 KB + Stil + Glyphen) ist dort der
+ * größte Posten bis zur sichtbaren Karte; Raster-Kacheln sind deutlich leichter.
+ * @param {any} [conn] navigator.connection (Parameter für Tests)
+ * @returns {boolean}
+ */
+export function isSlowConnection(conn = /** @type {any} */ (navigator).connection) {
+  if (!conn) return false;
+  if (conn.saveData === true) return true;
+  return conn.effectiveType === 'slow-2g' || conn.effectiveType === '2g' || conn.effectiveType === '3g';
+}
+
+/**
  * Detects whether this device should use raster tiles (OSM PNG) instead of
  * vector tiles (MapLibre GL / WebGL). First match wins.
+ * `?tiles=raster|vector` in der URL erzwingt einen Modus (Test/Fehlersuche).
  * @returns {'vector'|'raster'}
  */
 export function detectTileMode() {
+  const forced = new URLSearchParams(globalThis.location?.search || '').get('tiles');
+  if (forced === 'raster' || forced === 'vector') return forced;
+  // Langsames Netz / Datensparmodus: Raster (spart das Vektor-Paket und die WebGL-Prüfung)
+  if (isSlowConnection()) return 'raster';
+
   const ua = navigator.userAgent;
 
   // ── Non-iOS path ──────────────────────────────────────────────────────────

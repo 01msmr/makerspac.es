@@ -88,3 +88,9 @@ erster gezeichneter Pin ≈ 3,2 → 2,9 s (4G langsam) bzw. 5,9 → 5,1 s (schwa
 5. **Sprachdateien:** `data/lang.<L>.json` statt `lang.json` mit allen 7 Sprachen (≈ 3 KB statt 15 KB gzip), erzeugt von `tools/split-lang.js`, nicht eingecheckt.
 Übrig bleibt als größter Posten die Bandbreite (≈ 300 KB komprimiert vor dem Pin: Leaflet, ~40 Module): nächster Schritt wäre, UI-Module (Nearby, Suche, Mobile-Filter)
 nach dem ersten Pin nachzuladen.
+
+## Nachtrag 2026-11: Kachel-Modus bei langsamer Verbindung
+`detectTileMode()` (`tile-loader.js`) liefert zusätzlich **Raster**, wenn der Browser Datensparmodus (`saveData`) oder eine Mobilfunk-Klasse ≤ 3g meldet
+(`isSlowConnection`, Network Information API — nur Chromium/Android; Safari/iOS liefert sie nicht, dort ändert sich nichts). Das Vektor-Paket (MapLibre ≈ 200 KB gzip,
+Worker ≈ 350 KB, Stil, Glyphen) entfällt dann; die Raster-Ebene steht im Test (CPU 4×, 1,6 Mbit/s) ≈ 1,8 s nach dem Start im DOM, die GL-Ebene erst ≈ 3,6 s. `?tiles=raster|vector`
+erzwingt einen Modus (Test/Fehlersuche). Gemessen werden konnte nur das Erscheinen der Ebenen, nicht die Kachelbilder (Kachelserver sind im Testnetz gesperrt).
