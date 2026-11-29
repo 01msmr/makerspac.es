@@ -1094,8 +1094,7 @@ a#titleurl:hover h3.space-unknown .fas {
   border-radius: var(--radius-card);
   background: var(--status-color, var(--microtip-background-color));   /* Farbe des Space-Status (--status-color setzt favorite-greeting.js), Rückfall gelb */
   color: white;
-  border: 3px solid var(--microtip-border-color);
-  box-shadow: 0 4px 12px 2px var(--shadow-color);
+  box-shadow: 0 4px 12px 2px var(--shadow-color);   /* kein Rand: die Statusfarbe trägt die Karte */
   font-family: var(--font-family);
   cursor: pointer;
 }
