@@ -9,15 +9,16 @@ const BASELINE = {
   'embed.css': { important: 39, hex: 4 },
   'listing-core.css': { important: 12, hex: 4 },
   'main-components.css': { important: 44, hex: 6 },
-  'main-layout.css': { important: 3, hex: 26 },
-  'main-responsive.css': { important: 10, hex: 63 },
+  'main-layout.css': { important: 3, hex: 2 },
+  'main-responsive.css': { important: 10, hex: 14 },
   'nearby.css': { important: 17, hex: 5 },
   'overlay.css': { important: 1, hex: 0 },
   'search.css': { important: 80, hex: 16 },
   'settings.css': { important: 16, hex: 7 },
   'styles-autocomplete.css': { important: 47, hex: 29 },
 };
-const strip = s => s.replace(/\/\*[\s\S]*?\*\//g, '');
+// Variablen-Definitionen (`--x: #hex`) sind die Single Source und zählen nicht als Schuld
+const strip = s => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/--[\w-]+\s*:[^;{}]*;?/g, '');
 const files = readdirSync(new URL('../', import.meta.url)).filter(f => f.endsWith('.css') && f !== 'tokens.css').sort();
 
 test('1: jede App-CSS-Datei steht in der Ratsche (neue Datei → Eintrag ergänzen)', () => {
