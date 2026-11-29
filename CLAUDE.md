@@ -147,7 +147,7 @@ map.js              → Einstieg, Bootstrap, AppContext-Lifecycle, Marker-Setup
 main.js             → Orchestrierung, Module verknüpfen
 app-context.js      → Shared State, Phase-Barrieren
 tile-loader.js      → Tile-Mode-Erkennung, lazy MapLibre-Loader (map.js + embed.js)
-data-preload.js     → Länder-Erkennung aus Hash, früher Preload der Startdaten (Leaf, aus index.html)
+data-preload.js     → Länder-Erkennung aus Hash, fetchEarly(): übernimmt die vom Inline-Skript in index.html beim Parsen gestarteten Fetches (Daten + Sprachdatei; Leaf)
 push-notify.js      → Web-Push-Abo (Einstellungen → „Meldungen: Favoriten“; Leaf, lazy; Server: push/subscribe.php (PHP), Versand: tools/send-push.js + send-push.yml; ADR-011)
 favorite-greeting.js → Begrüßungskarten + Glocke (.settings-bell) für Favoriten mit Termin in ≤ 3 Std. (Leaf, lazy aus map.js; Regel: push-due.js, gleiche wie Push)
 push-due.js         → Regel „fällige Favoriten“ (pure; Browser + Server, tools/lib/push-due.js re-exportiert)
@@ -182,7 +182,7 @@ bookmark-manager.js → Bookmark-State, debounced saveBookmarks()
 spaceapi-static.js  → SpaceAPI-Status-Verarbeitung
 fetch-spaceapi-status.js → Liest SpaceAPI-Endpunkte aus enrichment.json, aktualisiert status.json
 popup-builder.js    → Leaflet-Popup HTML
-i18n.js             → Internationalisierung
+i18n.js             → Internationalisierung (lädt nur data/lang.<L>.json der gewählten Sprache; weitere beim Wechsel)
 embed.js            → Embed-Modus (iframe)
 embed-loader.js     → Lädt Embed-Modus (tile-loader.js-Pendant für embed.js)
 embed-overlay.js    → Embed-Overlay UI
@@ -212,7 +212,7 @@ Vollständige Referenz: **`architektur.md`** · Designentscheidungen: **`adr/`**
 ```bash
 node --test 'tests/*.test.js'   # Unit-Tests (vor jedem Push)
 node tests/validate-locations.js # Locations-Validierung
-npm run generate                 # Karten-Splits neu erzeugen
+npm run generate                 # Karten-Splits UND Sprachdateien (data/lang.<L>.json aus lang.json) neu erzeugen — nach Änderungen an lang.json nötig, nicht eingecheckt
 npm run sync:forms               # nach neuem/umbenanntem Workshop-Typ: workshop-labels.json + Issue-Vorlage erzeugen
 npm run validate                 # locations.json + loc-enrichment.json prüfen
 ```

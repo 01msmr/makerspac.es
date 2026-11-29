@@ -2,6 +2,9 @@ name: "🔄 push status.json 2 srv"
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  # FTPS: Zertifikat wird geprüft (--ssl-reqd). Notausgang, falls das Zertifikat des Webspace nicht passt (curl-Fehler 60): Repository-Variable FTP_INSECURE=true
+  # setzen (Settings → Variables) — stellt das alte Verhalten (--insecure) wieder her; danach Hostname/Zertifikat klären.
+  FTP_TLS_FLAGS: ${{ vars.FTP_INSECURE == 'true' && '--ssl --insecure' || '--ssl-reqd' }}
 
 on:
   workflow_dispatch:          # von cron-job.org und manuell auslösbar
@@ -45,5 +48,5 @@ jobs:
           curl --ipv4 -T status.json \
             -u "$FTP_USER:$FTP_PASS" \
             "ftp://$FTP_HOST/status.json" \
-            --ssl --insecure --ftp-pasv \
+            $FTP_TLS_FLAGS --ftp-pasv \
             --silent --show-error --retry 3 --retry-delay 10

@@ -73,3 +73,18 @@ Erste Vektor-Kachel sichtbar nach ≈ 12,8 s statt ≈ 26 s. Maßnahmen (alle in
 Bewusst verworfen (kein messbarer Gewinn bzw. Fehlerquelle): Service-Worker-Registrierung erst nach den Kacheln (`maptilesready`) und
 ein Einblenden der GL-Ebene (`.tiles-ready` — blieb die Karte unsichtbar, wenn das Ereignis nie kam).
 Die Vektor-Kacheln selbst (Drittanbieter, bereits komprimiert) lassen sich clientseitig nicht verkleinern.
+
+## Nachtrag 2026-11: Startpfad auf dem langsamen Phone (Messung → Maßnahmen)
+Gemessen (Chromium, CPU 4×/6×, 1,6 bzw. 0,8 Mbit/s, 150/300 ms, HTTP/2, gzip, kalter Cache, Median aus 3, A/B gegen den Stand davor):
+erster gezeichneter Pin ≈ 3,2 → 2,9 s (4G langsam) bzw. 5,9 → 5,1 s (schwach), Desktop 0,55 → 0,49 s. Ursachen und Maßnahmen:
+1. **Liste nach dem Paint der Pins:** `SearchHeader.handleFilterResults` baut beim START die Dropdown-Liste erst nach dem nächsten Paint (rAF → Timeout 0; Folgeaufrufe
+   ersetzen nur die wartende Funktion, Auto-Zoom läuft danach, weil der ZoomManager die Dropdown-Fläche braucht). Vorher lief sie im selben Task wie das Setzen der Marker.
+2. **Startdaten bei t≈0:** ein synchrones Inline-Skript ganz oben im `<head>` startet `fetch(…, {priority: 'high'})` für Daten und Sprachdatei (vorher dynamische
+   `<link rel=preload>`, ≈ 1,3 s später und niedrig priorisiert). Übernahme per `fetchEarly()` (`data-preload.js`).
+3. **Weniger Bytes vor dem ersten Pin:** `Roboto-SemiBold.woff2` (55 KB) ohne Preload (`font-display: swap`), `qrcode.min.js` erst bei Bedarf (`loadQrCode`),
+   Leaflet + MarkerCluster mit `fetchpriority="high"` (defer-Skripte laden sonst mit niedriger Priorität hinter ~40 Modulen).
+4. **Service Worker später:** Registrierung nach `load` UND nach dem ersten `filterResultsChanged` (im Leerlauf, Rückfall 12 s) statt bei `load`. Der Einzeleffekt ist
+   nicht messbar abgegrenzt; die Verwerfung des früheren Versuchs („nach den Kacheln“, siehe oben) betraf einen späteren Zeitpunkt.
+5. **Sprachdateien:** `data/lang.<L>.json` statt `lang.json` mit allen 7 Sprachen (≈ 3 KB statt 15 KB gzip), erzeugt von `tools/split-lang.js`, nicht eingecheckt.
+Übrig bleibt als größter Posten die Bandbreite (≈ 300 KB komprimiert vor dem Pin: Leaflet, ~40 Module): nächster Schritt wäre, UI-Module (Nearby, Suche, Mobile-Filter)
+nach dem ersten Pin nachzuladen.

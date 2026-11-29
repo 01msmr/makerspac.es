@@ -6,6 +6,19 @@
 let overlayModule = null;
 const loadOverlay = () => (overlayModule ??= import('./embed-overlay.js'));
 
+let qrPromise = null;
+/** QR-Code-Bibliothek (libs/qrcode.min.js, 7 KB komprimiert) erst bei Bedarf laden — nur die QR-Dialoge (Einstellungen, Favoriten-Sync) brauchen sie; vorher lud sie bei jedem Start mit */
+export function loadQrCode() {
+  if (typeof globalThis.QRCode !== 'undefined') return Promise.resolve(globalThis.QRCode);
+  return (qrPromise ??= new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = 'libs/qrcode.min.js';
+    s.onload = () => resolve(globalThis.QRCode);
+    s.onerror = () => { qrPromise = null; reject(new Error('libs/qrcode.min.js konnte nicht geladen werden')); };
+    document.head.appendChild(s);
+  }));
+}
+
 /** Öffnet das Overlay auf dem gewünschten Tab ('addspace' | 'embed' | 'about' | 'changes'); `editId`: Space direkt zum Bearbeiten wählen */
 export async function openOverlayTab(tab, opts) {
   (await loadOverlay()).openOverlayTab(tab, opts);

@@ -414,29 +414,49 @@ class SearchHeader {
     // kein Auto-Zoom (SpaceAPI-Updates etc. laufen sonst dazwischen)
     if (this._nearbyMode) return;
 
-    this.createActiveFiltersSection();
-    this.createSuggestionItems(filteredLocations, idMatch);
     this.updateSearchCounter(filteredLocations.length);
-    // Autocomplete ausblenden wenn nur noch 1 Suchergebnis übrig
-    if (filteredLocations.length === 1 && this.autocompleteManager?.isActive()) {
-      this.autocompleteManager.hide();
-    }
-    // Mobile Chip-Bar synchron halten (auch bei Routing-getriggerten Filter-Änderungen)
-    window.app?.mobileFilterUI?.updateChipBar?.();
-    // Mobile: Dropdown nach Filteränderung zum ersten Item scrollen
-    if (isPhone()) this.suggestionsDropdown.scrollTop = 0;
 
-    const query = this.searchBar.value.trim();
-    const hasPills = this.pillsManager?.count() > 0;
-    const hasCountry = window.routingManager?._activeCountryFilter;
-    const hasStyleFilters = this.searchFilter?.hasActiveFilters();
+    // Die Liste (Einträge bauen, Layout, Pager, Tooltips: auf dem langsamen Phone ≈ 0,4 s) kommt beim START erst NACH dem Paint der Pins —
+    // vorher lief sie im selben Task wie das Setzen der Marker und hielt deren erste Darstellung zurück. Folgeaufrufe vor dem ersten
+    // Listenaufbau ersetzen nur die wartende Funktion (der letzte Stand gewinnt); danach läuft alles sofort wie bisher.
+    const renderList = () => {
+      this.createActiveFiltersSection();
+      this.createSuggestionItems(filteredLocations, idMatch);
+      // Autocomplete ausblenden wenn nur noch 1 Suchergebnis übrig
+      if (filteredLocations.length === 1 && this.autocompleteManager?.isActive()) {
+        this.autocompleteManager.hide();
+      }
+      // Mobile Chip-Bar synchron halten (auch bei Routing-getriggerten Filter-Änderungen)
+      window.app?.mobileFilterUI?.updateChipBar?.();
+      // Mobile: Dropdown nach Filteränderung zum ersten Item scrollen
+      if (isPhone()) this.suggestionsDropdown.scrollTop = 0;
 
-    const shouldShow = filteredLocations.length > 0 || query.length > 0 || hasPills || hasCountry || hasStyleFilters;
-    this.updateDropdownUI(shouldShow);
+      const query = this.searchBar.value.trim();
+      const hasPills = this.pillsManager?.count() > 0;
+      const hasCountry = window.routingManager?._activeCountryFilter;
+      const hasStyleFilters = this.searchFilter?.hasActiveFilters();
 
-    if (!this._manualSpaceClick && !this._skipAutoZoom) {
-      this.triggerAutoZoom(locationsForZoom);
-    }
+      const shouldShow = filteredLocations.length > 0 || query.length > 0 || hasPills || hasCountry || hasStyleFilters;
+      this.updateDropdownUI(shouldShow);
+
+      // Auto-Zoom NACH dem Dropdown: ZoomManager rechnet dessen Fläche aus dem nutzbaren Kartenbereich heraus. Ob gezoomt wird, steht beim Aufruf fest.
+      if (doZoom) this.triggerAutoZoom(locationsForZoom);
+    };
+    const doZoom = !this._manualSpaceClick && !this._skipAutoZoom;
+    if (this._listRendered) renderList();
+    else { this._pendingListRender = renderList; this._scheduleFirstListRender(); }
+  }
+
+  /** Erster Listenaufbau nach dem nächsten Paint (rAF → Timeout 0), genau einmal geplant */
+  _scheduleFirstListRender() {
+    if (this._firstListScheduled) return;
+    this._firstListScheduled = true;
+    requestAnimationFrame(() => setTimeout(() => {
+      this._listRendered = true;
+      const render = this._pendingListRender;
+      this._pendingListRender = null;
+      render?.();
+    }, 0));
   }
 
   // ═══════════════════════════════════════════════════════════════════════════

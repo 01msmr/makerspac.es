@@ -20,7 +20,7 @@ import { buildPopupHTML } from './popup-builder.js';
 import { appContext } from './app-context.js';
 import { errorMonitor } from './error-monitor.js';
 import { getTileMode, loadMaplibreIfNeeded, loadMaplibreAfterPins, loadTrimmedStyle, splitSymbolLayers, MAPLIBRE_STYLE_URL } from './tile-loader.js';
-import { detectCountryCodeFromURL } from './data-preload.js';
+import { detectCountryCodeFromURL, fetchEarly } from './data-preload.js';
 import { isPhone, isTouch } from './layout-mode.js';
 import {
   initMarkerManager,
@@ -483,7 +483,7 @@ const NEIGHBOR_SPLITS = {
 
 // (Manuelles Prefetch-Block entfernt, da nun über index.html preload optimiert gesteuert)
 
-// Startdaten-Preload (markers.json / spaces-{cc}.json / lang.json) startet früh aus index.html — siehe data-preload.js
+// Startdaten (markers.json / spaces-{cc}.json) und Sprachdatei startet das Inline-Skript ganz oben in index.html — siehe data-preload.js (fetchEarly)
 
 /**
  * Indexiert + erstellt Marker für eine Batch neuer Locations (Non-blocking).
@@ -604,7 +604,7 @@ async function loadData() {
 
       // Immer frische Version holen + Cache aktualisieren
       try {
-        const r = await fetch(`./data/spaces-${countryCode}.json`);
+        const r = await fetchEarly(`./data/spaces-${countryCode}.json`);
         if (r.ok) {
           rawData = await r.json();
           needsEnrichment = true;
@@ -639,7 +639,7 @@ async function loadData() {
 
       // 1b-ii: Fetch network version (always update — SW SWR ensures freshness)
       try {
-        const r = await fetch('./data/markers.json', { mode: 'cors' });
+        const r = await fetchEarly('./data/markers.json', { mode: 'cors' });
         if (r.ok) {
           rawData = await r.json();
           try { localStorage.setItem('ms-markers-cache', JSON.stringify(rawData)); } catch { /* quota */ }
@@ -992,7 +992,7 @@ const init = async () => {
     // i18n und Map/Data parallel laden — map nicht auf lang.json warten lassen
     // MapLibre wird nur im vector-Modus geladen (spart ~750KB auf Low-Memory-Geräten) und blockiert
     // den Start nicht: updateMapTiles() zieht den Vector-Layer nach, sobald das Plugin geladen ist.
-    const i18nPromise = window.i18n.load('./lang.json');
+    const i18nPromise = window.i18n.load();   // nur die Sprachdatei der gewählten Sprache (data/lang.<L>.json)
     setupMap();
     initMarkerManager({ map, icons });
     initializeClustering();

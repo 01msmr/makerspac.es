@@ -2,6 +2,9 @@ name: "🚀 Deploy to Netcup"
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  # FTPS: Zertifikat wird geprüft (--ssl-reqd). Notausgang, falls das Zertifikat des Webspace nicht passt (curl-Fehler 60): Repository-Variable FTP_INSECURE=true
+  # setzen (Settings → Variables) — stellt das alte Verhalten (--insecure) wieder her; danach Hostname/Zertifikat klären.
+  FTP_TLS_FLAGS: ${{ vars.FTP_INSECURE == 'true' && '--ssl --insecure' || '--ssl-reqd' }}
 
 on:
   push:
@@ -44,6 +47,9 @@ jobs:
       - name: JSON-Splits generieren
         run: node generate-map-splits.js
 
+      - name: Sprachdateien erzeugen (data/lang.<L>.json aus lang.json)
+        run: node tools/split-lang.js
+
       - name: Änderungsprotokoll erzeugen (Reiter „new“)
         run: node tools/build-changelog.js
 
@@ -58,18 +64,18 @@ jobs:
             -u "$FTP_USER:$FTP_PASS" \
             "ftp://$FTP_HOST/data/" \
             --ftp-create-dirs \
-            --ssl --insecure --ftp-pasv \
+            $FTP_TLS_FLAGS --ftp-pasv \
             --silent --show-error \
             -Q "CWD /data" 2>/dev/null || true
 
-          for file in data/markers.json data/spaces-*.json data/splits-manifest.json data/changes.json; do
+          for file in data/markers.json data/spaces-*.json data/lang.*.json data/splits-manifest.json data/changes.json; do
             [ -f "$file" ] || continue
             echo "Uploading: $file"
             curl --ipv4 -T "$file" \
               -u "$FTP_USER:$FTP_PASS" \
               "ftp://$FTP_HOST/$file" \
               --ftp-create-dirs \
-              --ssl --insecure --ftp-pasv \
+              $FTP_TLS_FLAGS --ftp-pasv \
               --silent --show-error
           done
 
@@ -78,7 +84,7 @@ jobs:
           # Jedes neue sw.js (Byte-Unterschied) löst auf den Geräten Install + Precache + „Veraltet“-Hinweis aus (Standard-SW-Update).
           # Nur wenn sich Dateien änderten, die der Service Worker ausliefert — reine Daten-/Doku-/Tool-/Admin-Änderungen brauchen keinen neuen SW.
           APP=$(git diff --name-only ${{ steps.base.outputs.sha }} HEAD -- . \
-            | grep -vE '^(\.github/|_OLD/|data/|tools/|tests/|docs/|admin/|adr/|AI logs/)' \
+            | grep -vE '^(\.github/|_OLD/|data/|tools/|tests/|docs/|admin/|adr/|AI logs/|images/origin/|\.claude/|\.vscode/|_design/)' \
             | grep -vE '\.(md|py|afdesign)$|^(sw\.js|sitemap\.xml|locations\.json|loc-enrichment\.json|enrichment\.json|status\.json|package(-lock)?\.json)$' || true)
           if [ -n "$APP" ]; then
             CURRENT=$(sed -n "s/const VERSION = 'v\([0-9]*\)'.*/\1/p" sw.js)
@@ -97,9 +103,13 @@ jobs:
       - name: Geänderte Dateien ermitteln
         id: changed
         run: |
+          # Nicht hochladen: Dev-/Repo-Inhalte, die der Webspace nicht braucht (Design-Quellen images/origin ≈ 7 MB, Tests, Tools, ADRs,
+          # Editor-/KI-Verzeichnisse, Paket-/Typ-Konfiguration). admin/ und push/ gehören zum Betrieb und bleiben.
           git diff --name-only ${{ steps.base.outputs.sha }} HEAD -- . \
             | grep -v '^\.github/' \
             | grep -v '^_OLD/' \
+            | grep -vE '^(tests|tools|adr|docs|images/origin|AI logs|\.claude|\.vscode|_design)/' \
+            | grep -vE '^(package(-lock)?\.json|jsconfig\.json|globals\.d\.ts|\.gitignore)$' \
             | grep -vE '\.(md|py|afdesign)$' \
             | grep -v '^sitemap\.xml$' \
             | grep -v '^locations\.json$' \
@@ -125,7 +135,7 @@ jobs:
                 -u "$FTP_USER:$FTP_PASS" \
                 "ftp://$FTP_HOST/$dir/" \
                 --ftp-create-dirs \
-                --ssl --insecure --ftp-pasv \
+                $FTP_TLS_FLAGS --ftp-pasv \
                 --silent --show-error \
                 -Q "CWD /$dir" 2>/dev/null || true
             fi
@@ -135,7 +145,7 @@ jobs:
               -u "$FTP_USER:$FTP_PASS" \
               "ftp://$FTP_HOST/$file" \
               --ftp-create-dirs \
-              --ssl --insecure --ftp-pasv \
+              $FTP_TLS_FLAGS --ftp-pasv \
               --silent --show-error
           done < changed_files.txt
 

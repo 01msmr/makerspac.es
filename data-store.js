@@ -1,7 +1,7 @@
 // data-store.js - Settings: Sprache, Farbschema, Clustering, Bookmarks, Consent
 
 import { consent } from './datasync.js';
-import { openOverlayTab } from './overlay-loader.js';
+import { openOverlayTab, loadQrCode } from './overlay-loader.js';
 import { showToast } from './toast.js';
 import { isTouch } from './layout-mode.js';
 import { isDarkMode as prefersDark } from './colours.js';
@@ -498,8 +498,6 @@ class DataStore {
 
   // Bookmark Actions
   showSettingsQRCode() {
-    if (typeof QRCode === 'undefined') return;
-
     const url = window.location.href;
     const currentLang = window.currentLanguage || 'de';
     const t = window.translations || {};
@@ -525,14 +523,15 @@ class DataStore {
 
     document.body.appendChild(dialog);
 
-    new QRCode(document.getElementById('qr-settings-code'), {
+    // Bibliothek erst jetzt laden (Dialog steht schon; der Code erscheint, sobald sie da ist)
+    loadQrCode().then(QR => new QR(document.getElementById('qr-settings-code'), {
       text: url,
       width: 200,
       height: 200,
       colorDark: '#000000',
       colorLight: '#ffffff',
-      correctLevel: QRCode.CorrectLevel.M
-    });
+      correctLevel: QR.CorrectLevel.M
+    })).catch(() => { /* offline: Dialog bleibt ohne QR, die URL lässt sich kopieren */ });
 
     dialog.querySelector('#qr-settings-close').addEventListener('click', () => dialog.remove());
     dialog.addEventListener('click', (e) => {
@@ -636,13 +635,13 @@ class DataStore {
   }
 
   // Language
-  changeLanguage(langCode) {
+  async changeLanguage(langCode) {
     this.currentLanguage = langCode;
     window.currentLanguage = langCode;
     consent.set('preferred_language', langCode);
 
     if (window.i18n) {
-      window.i18n.setLanguage(langCode);
+      await window.i18n.setLanguage(langCode);   // lädt die Sprachdatei bei Bedarf nach; danach erst UI aktualisieren
     }
 
     if (window.bookmarkSync && typeof window.bookmarkSync.syncSettings === 'function') {

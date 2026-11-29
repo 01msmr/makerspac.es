@@ -7,6 +7,9 @@ name: "🔔 Push-Meldungen (Favoriten öffnen bald)"
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  # FTPS: Zertifikat wird geprüft (--ssl-reqd). Notausgang, falls das Zertifikat des Webspace nicht passt (curl-Fehler 60): Repository-Variable FTP_INSECURE=true
+  # setzen (Settings → Variables) — stellt das alte Verhalten (--insecure) wieder her; danach Hostname/Zertifikat klären.
+  FTP_TLS_FLAGS: ${{ vars.FTP_INSECURE == 'true' && '--ssl --insecure' || '--ssl-reqd' }}
 
 on:
   schedule:
@@ -48,7 +51,7 @@ jobs:
         id: fetch
         run: |
           mkdir -p push-work
-          FTP="curl --ipv4 -u $FTP_USER:$FTP_PASS --ssl --insecure --ftp-pasv --silent --show-error"
+          FTP="curl --ipv4 -u $FTP_USER:$FTP_PASS $FTP_TLS_FLAGS --ftp-pasv --silent --show-error"
           $FTP --list-only "ftp://$FTP_HOST/push/data/" 2>/dev/null | tr -d '\r' | grep -E '^[0-9a-f]{64}(\.sent)?\.json$' > push-work/names.txt || true
           echo "Dateien: $(wc -l < push-work/names.txt)"
           while IFS= read -r n; do $FTP -o "push-work/$n" "ftp://$FTP_HOST/push/data/$n"; done < push-work/names.txt
@@ -64,7 +67,7 @@ jobs:
       - name: Merklisten zurückschreiben, abgelaufene Abos löschen
         if: steps.cfg.outputs.on == 'true' && steps.fetch.outputs.subs != '0'
         run: |
-          FTP="curl --ipv4 -u $FTP_USER:$FTP_PASS --ssl --insecure --ftp-pasv --silent --show-error"
+          FTP="curl --ipv4 -u $FTP_USER:$FTP_PASS $FTP_TLS_FLAGS --ftp-pasv --silent --show-error"
           while IFS= read -r n; do [ -z "$n" ] && continue; $FTP -T "push-work/$n" "ftp://$FTP_HOST/push/data/$n"; done < push-work/changed.txt
           while IFS= read -r id; do [ -z "$id" ] && continue
             for n in "$id.json" "$id.sent.json"; do $FTP -o /dev/null "ftp://$FTP_HOST/push/data/" -Q "-DELE /push/data/$n" || true; done

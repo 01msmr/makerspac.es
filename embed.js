@@ -40,7 +40,7 @@ class EmbedMapExtended {
     try {
       // i18n laden
       window.i18n = new I18n();
-      await window.i18n.load();
+      await window.i18n.load('./lang.json');   // Embed: alle Sprachen auf einmal (Startsprache = Land des Spaces, Umschalter ohne Nachladen)
       await this.loadData();
       await this.createMap();
       this.createMarkers();

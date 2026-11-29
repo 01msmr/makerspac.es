@@ -6,6 +6,31 @@
   <title>makerspac.es – Makerspaces, FabLabs &amp; Hackerspaces</title>
   <meta name="description" content="Karte aller Makerspaces, FabLabs und Hackerspaces in Deutschland, Österreich und der Schweiz – mit Live-Status." />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <script>
+    // Startdaten + Sprachdatei SOFORT beim Parsen holen, hohe Priorität (vorher: dynamisch erzeugte <link rel=preload>, die erst nach ~1,3 s
+    // losliefen, weil sie hinter ~40 Modul-Anfragen warteten). Die Promises liegen in window.__early[<url>]; map.js/i18n.js übernehmen sie
+    // über fetchEarly() (data-preload.js). Spiegelt SLUG_TO_CODE (data-preload.js) und resolveLanguage (i18n.js) — tests/data-preload.test.js hält beides gleich.
+    (function () {
+      try {
+        var early = window.__early = {};
+        var slugs = { germany: 'de', austria: 'at', switzerland: 'ch', france: 'fr', netherlands: 'nl', belgium: 'be', italy: 'it', spain: 'es', ukraine: 'ua', denmark: 'dk', luxembourg: 'lu' };
+        var h = location.hash, slug = h.indexOf('#/') === 0 ? h.slice(2).split('/')[0].split('+')[0] : '';
+        var cc = Object.prototype.hasOwnProperty.call(slugs, slug) ? slugs[slug] : null;
+        var langs = ['de', 'en', 'fr', 'it', 'nl', 'da', 'uk'], lang = 'en', saved = null, i, b;
+        try { saved = localStorage.getItem('preferred_language'); } catch (e) { /* kein localStorage */ }
+        var cand = [saved].concat(navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || '']);
+        for (i = 0; i < cand.length; i++) {
+          b = String(cand[i] || '').substring(0, 2).toLowerCase();
+          if (i === 0 ? langs.indexOf(cand[i]) > -1 : langs.indexOf(b) > -1) { lang = i === 0 ? cand[i] : b; break; }
+        }
+        [cc ? 'data/spaces-' + cc + '.json' : 'data/markers.json', 'data/lang.' + lang + '.json'].forEach(function (u) {
+          var p = fetch(u, { priority: 'high' });
+          p.catch(function () { /* fetchEarly fällt auf einen normalen fetch zurück */ });
+          early[u] = p;
+        });
+      } catch (e) { /* ohne frühen Fetch läuft alles wie bisher */ }
+    })();
+  </script>
   <!-- status-bar-style wird von iOS NUR ausgewertet, wenn capable="yes" gesetzt ist —
        ohne capable fällt iOS auf eine System-eigene, opake Statusbar zurück
        (unabhängig von Light/Dark Mode der Seite, wirkt wie ein dunkler Balken über der Karte). -->
@@ -23,8 +48,8 @@
   <link rel="icon" type="image/png" sizes="512x512" href="icons/android-chrome-512x512.png" />
   <link rel="manifest" href="icons/site.webmanifest" />
 
-  <!-- Preload kritische Ressourcen (parallel zum HTML-Parsen) -->
-  <link rel="preload" href="fonts/Roboto-SemiBold.woff2" as="font" type="font/woff2" crossorigin />
+  <!-- Preload kritische Ressourcen (parallel zum HTML-Parsen). Roboto-SemiBold (55 KB) bewusst OHNE Preload: font-display: swap (main-layout.css) zeigt
+       sofort die Ersatzschrift, die Schrift konkurriert so nicht mit Leaflet und den Daten um die Bandbreite vor dem ersten Pin. -->
   <link rel="preload" href="libs/fontawesome/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin />
   <!-- Data split preload: map.js erkennt Country aus URL-Hash und fügt <link rel=preload> ein -->
   <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin />
@@ -71,10 +96,12 @@
   </noscript>
 
   <!-- Bibliotheks-JS: defer → paralleler Download, Ausführung nach DOM-Parsing -->
-  <script defer src="libs/leaflet/leaflet.js"></script>
-  <script defer src="libs/leaflet-markercluster/leaflet.markercluster.js"></script>
+  <!-- fetchpriority="high": defer-Skripte laden sonst mit niedriger Priorität und warten auf langsamen Verbindungen hinter ~40 Modulen/Schriften —
+       Leaflet + MarkerCluster sind aber der Engpass bis zum ersten Pin (gemessen: Leaflet fertig erst nach ~2,1 s bei 1,6 Mbit/s). -->
+  <script defer fetchpriority="high" src="libs/leaflet/leaflet.js"></script>
+  <script defer fetchpriority="high" src="libs/leaflet-markercluster/leaflet.markercluster.js"></script>
   <!-- maplibre-gl.js + leaflet-maplibre-gl.js: lazy-loaded in map.js only when WebGL/vector mode is active -->
-  <script defer src="libs/qrcode.min.js"></script>
+  <!-- libs/qrcode.min.js: lazy (overlay-loader.js loadQrCode), nur für die QR-Dialoge in Einstellungen/Favoriten-Sync -->
 
   <!-- modulepreload: flacht den ES-Modul-Wasserfall (map.js → 3 Import-Ebenen) ab; Liste = Import-Graph von map.js,
        bei neuen/entfernten Imports mitpflegen (siehe architektur.md) -->
@@ -110,12 +137,11 @@
   <link rel="modulepreload" href="search-pills.js" />
   <link rel="modulepreload" href="autocomplete-manager.js" />
 
-  <!-- Früher Start: Daten-Preload + MapLibre-Laden. Klassisches Inline-Script mit dynamic import() läuft SOFORT beim
+  <!-- Früher Start: MapLibre-Laden (die Startdaten holt das Inline-Skript ganz oben im <head>). Klassisches Inline-Script mit dynamic import() läuft SOFORT beim
        Parsen — ein <script type="module"> wäre deferred und liefe erst nach CSS + defer-Libs (gemessen: ~5,7 s statt
        ~0,2 s bei Slow-4G). tile-loader.js wartet vor dem Plugin selbst auf Leaflet. map.js init() erhält später
        dasselbe Promise (idempotent). -->
   <script>
-    import('./data-preload.js').then(m => m.preloadInitialData()).catch(() => {});
     import('./tile-loader.js').then(m => m.loadMaplibreAfterPins()).catch(() => {}); // erst nach den Pins; Fehler behandelt map.js erneut
   </script>
 
@@ -141,19 +167,32 @@
   <!-- Service Worker registrieren -->
   <script>
     if ('serviceWorker' in navigator) {
-      // Nach 'load' registrieren: der SW-Install precacht ~55 Dateien und soll nicht mit dem ersten Laden konkurrieren
-      window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').then(reg => {
-        // iOS PWA: periodisch auf Updates prüfen (alle 5 Min)
-        // Kein window.location.reload() bei updatefound — würde bei jedem Deployment
-        // einen Reload-Loop auf aktiven Clients auslösen. skipWaiting() im SW selbst
-        // sorgt dafür dass der neue SW beim nächsten Seitenaufruf aktiv wird.
-        setInterval(() => reg.update(), 5 * 60_000);
-        // Auch sofort beim Laden prüfen: Browser fragen von sich aus nur alle 24 h nach einer neuen sw.js — ohne das sah man nach einem
-        // Deploy bis zu einem Tag (oder 5 Minuten offene Seite) den alten Stand. Ein bedingter Request, bei Gleichheit 304.
-        reg.update().catch(() => {});
-        // „Veraltet“-Hinweis mittig, wenn eine neue Version bereitsteht (Modul erst jetzt laden, nicht im Ladepfad der Karte)
-        import('/update-notice.js').then(m => m.initUpdateNotice(reg)).catch(() => {});
-      }));
+      // Registrierung erst NACH 'load' UND nach dem ersten Pin-Paint (filterResultsChanged), dann im Leerlauf: der SW-Install precacht ~63 Dateien
+      // (≈ 1,1 MB roh) und soll weder mit Leaflet/Daten noch mit MapLibre und den ersten Kacheln um die Bandbreite konkurrieren
+      // (gemessen auf dem langsamen Phone: 'load' kam VOR dem ersten Pin). Rückfall nach 12 s, falls kein Pin kommt.
+      var swLoaded = document.readyState === 'complete', swPinned = false, swStarted = false;
+      var swRegister = function () {
+        navigator.serviceWorker.register('/sw.js').then(function (reg) {
+          // iOS PWA: periodisch auf Updates prüfen (alle 5 Min)
+          // Kein window.location.reload() bei updatefound — würde bei jedem Deployment
+          // einen Reload-Loop auf aktiven Clients auslösen. skipWaiting() im SW selbst
+          // sorgt dafür dass der neue SW beim nächsten Seitenaufruf aktiv wird.
+          setInterval(function () { reg.update(); }, 5 * 60000);
+          // Auch sofort beim Laden prüfen: Browser fragen von sich aus nur alle 24 h nach einer neuen sw.js — ohne das sah man nach einem
+          // Deploy bis zu einem Tag (oder 5 Minuten offene Seite) den alten Stand. Ein bedingter Request, bei Gleichheit 304.
+          reg.update().catch(function () {});
+          // „Veraltet“-Hinweis mittig, wenn eine neue Version bereitsteht (Modul erst jetzt laden, nicht im Ladepfad der Karte)
+          import('/update-notice.js').then(function (m) { m.initUpdateNotice(reg); }).catch(function () {});
+        });
+      };
+      var swCheck = function () {
+        if (swStarted || !swLoaded || !swPinned) return;
+        swStarted = true;
+        if (window.requestIdleCallback) requestIdleCallback(swRegister, { timeout: 4000 }); else setTimeout(swRegister, 1500);
+      };
+      window.addEventListener('load', function () { swLoaded = true; swCheck(); });
+      document.addEventListener('filterResultsChanged', function () { swPinned = true; swCheck(); }, { once: true });
+      setTimeout(function () { swLoaded = swPinned = true; swCheck(); }, 12000);
     }
   </script>
 

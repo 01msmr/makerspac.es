@@ -90,21 +90,21 @@ test('t(): gibt Schlüssel als Fallback zurück wenn keine Übersetzungen gelade
 test('t(): gibt korrekte Übersetzung zurück nach load()', async () => {
   const i18n = new I18n();
   await i18n.load();
-  i18n.setLanguage('de');
+  await i18n.setLanguage('de');
   assert.equal(i18n.t('filter.style'), 'Stil');
 });
 
 test('t(): Sprachfallback Englisch', async () => {
   const i18n = new I18n();
   await i18n.load();
-  i18n.setLanguage('en');
+  await i18n.setLanguage('en');
   assert.equal(i18n.t('filter.country'), 'Country');
 });
 
 test('t(): nested path (searchPlaceholder)', async () => {
   const i18n = new I18n();
   await i18n.load();
-  i18n.setLanguage('de');
+  await i18n.setLanguage('de');
   assert.equal(i18n.t('searchPlaceholder'), 'Suchen...');
 });
 
@@ -170,4 +170,59 @@ test('resolveLanguage: nichts unterstützt → en', async () => {
   const { resolveLanguage } = await import('../i18n.js');
   assert.equal(resolveLanguage(null, ['pt-BR', 'ja']), 'en');
   assert.equal(resolveLanguage(null, []), 'en');
+});
+
+
+// ─── Sprachdateien (data/lang.<L>.json): nur die gewählte Sprache laden, andere beim Wechsel nachladen ──────────
+test('load(): lädt nur die Sprachdatei der gewählten Sprache; setLanguage lädt andere nach und mischt in dasselbe Objekt', async () => {
+  const urls = [];
+  const files = {
+    './data/lang.de.json': { filter: { style: { de: 'Stil' } } },
+    './data/lang.fr.json': { filter: { style: { fr: 'Style' } } },
+  };
+  const realFetch = global.fetch;
+  global.fetch = async (u) => { urls.push(u); return { ok: true, json: async () => files[u] }; };
+  Object.defineProperty(global, 'navigator', { value: { language: 'de-DE', languages: ['de-DE'] }, writable: true });
+  global.localStorage = { getItem: () => null, setItem: noop, removeItem: noop };
+  const i18n = new I18n();
+  await i18n.load();
+  assert.deepEqual(urls, ['./data/lang.de.json'], 'beim Start nur die eigene Sprache');
+  const ref = window.translations;
+  assert.equal(i18n.t('filter.style'), 'Stil');
+  await i18n.setLanguage('fr');
+  assert.deepEqual(urls, ['./data/lang.de.json', './data/lang.fr.json']);
+  assert.equal(i18n.t('filter.style'), 'Style');
+  assert.equal(window.translations, ref, 'window.translations bleibt dieselbe Referenz');
+  assert.equal(ref.filter.style.de, 'Stil', 'bereits geladene Sprache bleibt erhalten');
+  await i18n.setLanguage('de');
+  assert.equal(urls.length, 2, 'geladene Sprache wird nicht erneut geholt');
+  global.fetch = realFetch;
+});
+
+test('load(): fehlt die Sprachdatei (404), Rückfall auf die vollständige lang.json', async () => {
+  const urls = [];
+  const realFetch = global.fetch;
+  global.fetch = async (u) => { urls.push(u); return u === './lang.json' ? { ok: true, json: async () => MOCK_TRANSLATIONS } : { ok: false, status: 404 }; };
+  global.localStorage = { getItem: () => null, setItem: noop, removeItem: noop };
+  Object.defineProperty(global, 'navigator', { value: { language: 'de-DE', languages: ['de-DE'] }, writable: true });
+  const i18n = new I18n();
+  await i18n.load();
+  assert.deepEqual(urls, ['./data/lang.de.json', './lang.json']);
+  assert.equal(i18n.t('filter.style'), 'Stil');
+  await i18n.setLanguage('en');
+  assert.equal(urls.length, 2, 'nach dem Rückfall sind alle Sprachen da');
+  assert.equal(i18n.t('filter.style'), 'Style');
+  global.fetch = realFetch;
+});
+
+test('load(fullUrl): vollständige Datei wie früher (Embed)', async () => {
+  const urls = [];
+  const realFetch = global.fetch;
+  global.fetch = async (u) => { urls.push(u); return { ok: true, json: async () => MOCK_TRANSLATIONS }; };
+  const i18n = new I18n();
+  await i18n.load('./lang.json');
+  assert.deepEqual(urls, ['./lang.json']);
+  i18n.setLanguage('en');
+  assert.equal(i18n.getLanguage(), 'en', 'Umschalten ohne Nachladen, synchron');
+  global.fetch = realFetch;
 });

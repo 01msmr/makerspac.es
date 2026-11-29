@@ -1,8 +1,7 @@
 // @ts-check
 // data-preload.js — Länder-Erkennung aus dem URL-Hash + frühes Preload der Startdaten
-// Leaf-Modul ohne Abhängigkeiten: wird von index.html (Inline-Module, parallel zum restlichen
-// Modul-Graph) und von map.js genutzt, damit die Datenfetches beim Parsen starten statt erst
-// nach Auswertung von map.js.
+// Leaf-Modul ohne Abhängigkeiten: Länder-Erkennung (map.js, Tests) und Übernahme der früh gestarteten Fetches (fetchEarly).
+// Die Fetches selbst startet ein Inline-Skript im <head> von index.html, damit sie beim Parsen laufen statt erst nach Auswertung von map.js.
 
 // URL-Slug → ISO-Code (stimmt mit routing.js normalizeSlug + config.js COUNTRY_CODES überein)
 export const SLUG_TO_CODE = /** @type {Record<string, string>} */ ({
@@ -24,20 +23,34 @@ export function detectCountryCodeFromURL(hash = window.location.hash) {
   return SLUG_TO_CODE[firstSegment] ?? null;
 }
 
-/** @param {string} href */
-function preloadFetch(href) {
-  if (document.querySelector(`link[rel="preload"][href="${href}"]`)) return;
-  const l = document.createElement('link');
-  l.rel = 'preload'; l.as = 'fetch'; l.crossOrigin = 'anonymous'; l.href = href;
-  document.head.appendChild(l);
+/**
+ * Früh gestarteter Fetch: Das Inline-Skript ganz oben im <head> von index.html startet die Startdaten (markers.json bzw. spaces-{cc}.json)
+ * und die Sprachdatei SOFORT beim Parsen mit hoher Priorität (vorher: dynamisch erzeugte <link rel=preload>, die erst nach ~1,3 s
+ * losliefen, weil sie hinter ~40 Modul-Anfragen warteten) und legt die Promises in `window.__early[<url ohne './'>]` ab.
+ * Hier wird so ein Fetch EINMAL übernommen — sonst (kein Inline-Skript, andere URL) normaler fetch().
+ * @param {string} url z. B. './data/markers.json'
+ * @param {RequestInit} [init]
+ * @returns {Promise<Response>}
+ */
+export function fetchEarly(url, init) {
+  const key = url.replace(/^\.\//, '');
+  const early = /** @type {any} */ (globalThis).__early;
+  const pending = early && early[key];
+  if (pending) {
+    delete early[key];
+    return pending.catch(() => fetch(url, init));
+  }
+  return fetch(url, init);
 }
 
 /**
- * Stößt die Startdaten an (Länder-Split bzw. markers.json + lang.json), bevor map.js läuft.
+ * Die URLs, die das Inline-Skript in index.html früh startet — hier als Referenz für den Wächtertest (das Inline-Skript spiegelt SLUG_TO_CODE
+ * und die Sprachwahl von i18n.js resolveLanguage; tests/data-preload.test.js hält beides gleich).
  * @param {string} [hash]
+ * @param {string} [lang] bereits aufgelöste UI-Sprache
+ * @returns {string[]}
  */
-export function preloadInitialData(hash = window.location.hash) {
+export function earlyUrls(hash = window.location.hash, lang = 'en') {
   const code = detectCountryCodeFromURL(hash);
-  preloadFetch(code ? `data/spaces-${code}.json` : 'data/markers.json');
-  preloadFetch('lang.json');
+  return [code ? `data/spaces-${code}.json` : 'data/markers.json', `data/lang.${lang}.json`];
 }

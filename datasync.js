@@ -1,4 +1,5 @@
 import { showToast } from './toast.js';
+import { loadQrCode } from './overlay-loader.js';
 
 // ConsentManager - Alle Daten sind funktional notwendig (Sprache, Theme, Favoriten,
 // Kartendienst) — kein Tracking. Daher immer direkt in localStorage speichern.
@@ -142,16 +143,15 @@ export class BookmarkSync {
 
     document.body.appendChild(dialog);
 
-    if (typeof QRCode !== 'undefined') {
-      new QRCode(document.getElementById('qr-code'), {
-        text: url,
-        width: 200,
-        height: 200,
-        colorDark: '#000000',
-        colorLight: '#ffffff',
-        correctLevel: QRCode.CorrectLevel.M
-      });
-    }
+    // QR-Bibliothek erst bei Bedarf laden (overlay-loader.js)
+    loadQrCode().then(QR => new QR(document.getElementById('qr-code'), {
+      text: url,
+      width: 200,
+      height: 200,
+      colorDark: '#000000',
+      colorLight: '#ffffff',
+      correctLevel: QR.CorrectLevel.M
+    })).catch(() => { /* offline: Dialog bleibt ohne QR */ });
 
     dialog.addEventListener('click', (e) => {
       if (e.target === dialog) {
