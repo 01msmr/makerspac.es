@@ -95,6 +95,19 @@
 
 </IfModule>
 
+# ─── Sicherheits-Header ──────────────────────────────────────────────────────
+# Bewusst KEIN X-Frame-Options / frame-ancestors: embed.html (und die Seite selbst, .in-iframe) wird auf fremden Seiten eingebettet.
+# Bewusst keine CSP: die Seiten haben Inline-Skripte (Frühstart, Service-Worker-Registrierung) — eine CSP ohne 'unsafe-inline' bräuchte Hashes/Nonces (Build-Schritt),
+# und ohne Meldeadresse brächte auch Report-Only nichts (tests/security-headers.test.js hält diese Entscheidung fest).
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    # Standortabfrage (Karte „Mein Standort“) nur für die Seite selbst; Kamera/Mikrofon/Zahlung/USB nie
+    Header always set Permissions-Policy "geolocation=(self), camera=(), microphone=(), payment=(), usb=()"
+    # HSTS nur für diese Domain (ohne includeSubDomains/preload), 180 Tage — HTTPS läuft überall
+    Header always set Strict-Transport-Security "max-age=15552000"
+</IfModule>
+
 # ─── ETags aktivieren (für präzise 304-Antworten) ────────────────────────────
 FileETag MTime Size
 
