@@ -30,7 +30,10 @@ export async function run({ dir, spacesFile, webpush, now = new Date(), forceSpa
       const due = { id: sp.ID, name: sp.name, weekday: sp.weekly.weekday, startMinutes: start, inMinutes: 0, date: localParts(now, tzForCountry(sp.loc?.country)).date };
       if (dryRun) { sentCount++; continue; }
       try {
-        await webpush.sendNotification({ endpoint: sub.endpoint, keys: sub.keys }, JSON.stringify(buildPayload(due, sub.lang)), { TTL: 3600, urgency: 'normal' });
+        // Einzelversand: EINDEUTIGES Tag je Sendung — mit dem Tag der automatischen Meldung (`space-<ID>`) ersetzt iOS eine noch sichtbare Meldung still
+        // (kein Banner, kein Ton) und die neue wirkt, als sei „nix angekommen“
+        const payload = { ...buildPayload(due, sub.lang) }; payload.tag = `${payload.tag}-manuell-${now.getTime()}`;
+        await webpush.sendNotification({ endpoint: sub.endpoint, keys: sub.keys }, JSON.stringify(payload), { TTL: 3600, urgency: 'normal' });
         sentCount++;
       } catch (e) {
         if (e?.statusCode === 404 || e?.statusCode === 410) gone.push(id);

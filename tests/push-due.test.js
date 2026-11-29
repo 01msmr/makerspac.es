@@ -138,6 +138,7 @@ test('send-push run() Einzelversand (forceSpace): Standard-Meldung an alle Abos 
   assert.deepEqual(r, { sent: 2, changed: 0, gone: 0 });
   assert.deepEqual(calls.map(c => c[0]).sort(), ['https://fcm.googleapis.com/en', 'https://fcm.googleapis.com/ok']);
   const de = calls.find(c => c[0].endsWith('/ok'))[1];
+  assert.match(de.tag, /^space-1-manuell-\d+$/, 'eindeutiges Tag je Einzelversand (sonst ersetzt iOS eine sichtbare Meldung still)');
   assert.equal(de.title, 'Abendlab');
   assert.equal(de.body, 'Heute 19:00 Uhr · Wochenmeeting\nKommst Du auch?');   // Uhrzeit des Termins (nicht des Sendetags)
   assert.equal(de.url, '/#/1');
