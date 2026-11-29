@@ -41,3 +41,36 @@ export function currentGridSpec() {
   const tablet = isTablet();
   return gridSpec({ tablet, landscape: tablet && matches('(orientation: landscape)') });
 }
+
+/**
+ * Seitliche Verschiebung (px) des Workshop-Tooltips (microtip ::after, steckt in der Karten-Ebene und liegt daher UNTER Logo/Einstellungen/Suchspalte):
+ * so klein wie möglich, damit der Tooltip nichts davon abdeckt. 0, wenn er nichts berührt. Passt er nirgends frei hin (zu wenig Platz zwischen den Hindernissen),
+ * gilt die Verschiebung mit der kleinsten verdeckten Fläche (bei Gleichstand die kleinere Verschiebung).
+ * Rechtecke im Viewport: { left, top, right, bottom }.
+ * @param {{left:number, top:number, right:number, bottom:number}} bubble Tooltip in Ruhelage (mittig über der Zeile)
+ * @param {Array<{left:number, top:number, right:number, bottom:number}>} obstacles Elemente, die über der Karte liegen
+ * @param {number} viewportW
+ * @param {number} [gap] gewünschter Abstand zu Hindernissen/Rand (schrumpft bis 0, wenn der Platz knapp ist)
+ * @returns {number}
+ */
+export function workshopTooltipShift(bubble, obstacles, viewportW, gap = 8) {
+  const overlap = (dx, o) => {
+    const w = Math.min(bubble.right + dx, o.right) - Math.max(bubble.left + dx, o.left), h = Math.min(bubble.bottom, o.bottom) - Math.max(bubble.top, o.top);
+    return w > 0 && h > 0 ? w * h : 0;
+  };
+  const area = (dx) => obstacles.reduce((a, o) => a + overlap(dx, o), 0);
+  if (area(0) === 0) return 0;
+  const inView = (dx, g) => bubble.left + dx >= g && bubble.right + dx <= viewportW - g;
+  const cands = (g) => {
+    const c = [];
+    for (const o of obstacles) { c.push(o.right + g - bubble.left, -(bubble.right - o.left + g)); }
+    return c;
+  };
+  const byDistance = (a, b) => Math.abs(a) - Math.abs(b);
+  for (const g of [gap, Math.floor(gap / 2), 0]) {
+    const ok = cands(g).filter((dx) => inView(dx, g) && obstacles.every((o) => overlap(dx, o) === 0 && !(bubble.top < o.bottom && bubble.bottom > o.top && bubble.left + dx < o.right + g && bubble.right + dx > o.left - g))).sort(byDistance);
+    if (ok.length) return Math.round(ok[0]);
+  }
+  const best = [0, ...cands(0)].filter((dx) => inView(dx, 0)).sort((a, b) => area(a) - area(b) || byDistance(a, b))[0] ?? 0;
+  return area(best) < area(0) * 0.9 ? Math.round(best) : 0;   // nur verschieben, wenn es spürbar weniger verdeckt (sonst bleibt er mittig über der Zeile)
+}

@@ -557,6 +557,7 @@ a#titleurl:hover h3.space-unknown .fas {
 .leaflet-container .popup-workshops::after {
   white-space: pre-line !important;
   width: 105px !important;
+  translate: var(--tip-dx, 0px) 0;   /* seitlich nur so weit verschoben, dass Logo/Einstellungen/Suchspalte nicht abgedeckt werden (marker-manager.js placeWorkshopTooltip) */
 }
 
 .country .fi {

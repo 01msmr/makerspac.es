@@ -19,7 +19,7 @@ import { appContext } from './app-context.js';
 import { bookmarkManager } from './bookmark-manager.js';
 import { consent } from './datasync.js';
 import { buildPopupHTML } from './popup-builder.js';
-import { isPhone, isTouch } from './layout-mode.js';
+import { isPhone, isTouch, workshopTooltipShift } from './layout-mode.js';
 import { openOverlayTab } from './overlay-loader.js';
 
 // ─── Injizierte Abhängigkeiten (in initMarkerManager gesetzt) ───────────────
@@ -783,7 +783,25 @@ function setStickyPopup(marker) {
  * nach setupMap(), vor loadData()).
  * @param {{ map: import('leaflet').Map, icons: any }} deps
  */
+/** Workshop-Tooltip (microtip) seitlich verschieben, wo er sonst unter Logo/Einstellungen/Suchspalte verschwände — nur so weit wie nötig (CSS: --tip-dx) */
+const TIP_OBSTACLES = '.title-bar, .settings-switcher, .search-container';
+function placeWorkshopTooltip(e) {
+  const row = e.target instanceof Element ? e.target.closest('.popup-workshops') : null;
+  if (!row) return;
+  const cs = getComputedStyle(row, '::after');
+  const w = parseFloat(cs.width) + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+  const h = parseFloat(cs.height) + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+  if (!(w > 0 && h > 0)) return;
+  const r = row.getBoundingClientRect();
+  const cx = r.left + r.width / 2, bottom = r.top - 16;                    // microtip: 11 px Abstand + 5 px Hover-Versatz
+  const bubble = { left: cx - w / 2, right: cx + w / 2, top: bottom - h, bottom };
+  const obstacles = [...document.querySelectorAll(TIP_OBSTACLES)].map((el) => el.getBoundingClientRect()).filter((o) => o.width > 0 && o.height > 0);
+  row.style.setProperty('--tip-dx', workshopTooltipShift(bubble, obstacles, document.documentElement.clientWidth) + 'px');
+}
+
 export function initMarkerManager({ map: mapInstance, icons: iconsRef }) {
+  document.addEventListener('pointerover', placeWorkshopTooltip, true);   // Hover (Desktop)
+  document.addEventListener('pointerdown', placeWorkshopTooltip, true);   // Tippen (Touch)
   map = mapInstance;
   icons = iconsRef;
 
