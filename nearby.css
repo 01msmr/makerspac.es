@@ -120,7 +120,7 @@
 
 .nearby-grip-wrapper i {
   font-size: 10px;
-  color: var(--text-muted, #888);
+  color: var(--text-muted);
   transform: scaleX(20);
   pointer-events: none;
   opacity: 0.5;
@@ -186,7 +186,7 @@
   align-items: center;
   height: 16px;
   cursor: ns-resize;
-  color: var(--text-muted, #888);
+  color: var(--text-muted);
   background: var(--nearby-title);
   border-top: 1px solid var(--dropdown-border);
   border-radius: 0 0 var(--radius-card) var(--radius-card);
@@ -196,7 +196,7 @@
 
 .nearby-resize-handle:hover {
   background: var(--dropdown-hover-bg, #f0f0f0);
-  color: var(--text-color, #333);
+  color: var(--text-color);
 }
 
 .nearby-resize-handle i {

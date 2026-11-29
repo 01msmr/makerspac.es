@@ -9,6 +9,7 @@
    =================================== */
 
 @media (prefers-color-scheme: dark) {
+  :root { --warn-text: #f0b060; --warn-bg: #2a1a00; --warn-border: #6a4000; }   /* Hinweis „Anreicherung“ im „+“-Overlay */
   :root {
     --bg-color: #1a1a1a;
     --map-placeholder: #201e1d; /* #f8f4f0 durch den Karten-Dark-Filter (invert/hue/brightness/contrast/saturate) */

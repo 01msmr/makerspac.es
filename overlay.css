@@ -75,7 +75,7 @@
   flex: 1;
   /* Scrollbar visually inset from rounded corners */
   scrollbar-width: thin;
-  scrollbar-color: var(--text-muted, #aaa) transparent;
+  scrollbar-color: var(--text-faint) transparent;
 }
 
 .embed-modal-scroll::-webkit-scrollbar {
@@ -88,7 +88,7 @@
 }
 
 .embed-modal-scroll::-webkit-scrollbar-thumb {
-  background: var(--text-muted, #aaa);
+  background: var(--text-faint);
   border-radius: 3px;
 }
 
@@ -242,7 +242,7 @@
 
 .embed-close-btn:hover {
   background: var(--close-hover-bg);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 /* Section headings */
@@ -283,11 +283,11 @@
 /* Previews */
 
 .embed-preview {
-  border: 2px dashed var(--border-color, #ccc);
+  border: 2px dashed var(--border-color);
   border-radius: var(--radius-card);
   overflow: hidden;
   margin-bottom: 16px;
-  background: var(--dropdown-alt-bg, #f5f5f5);
+  background: var(--dropdown-alt-bg);
 }
 
 .embed-preview-440 { height: 440px; }
@@ -315,8 +315,8 @@
 }
 
 .embed-snippet {
-  background: #282c34;
-  color: #abb2bf;
+  background: var(--code-bg);
+  color: var(--code-text);
   padding: 14px 60px 14px 14px;
   border-radius: var(--radius-small);
   font-size: 0.8em;
@@ -330,7 +330,7 @@
   position: absolute;
   top: 8px;
   right: 8px;
-  background: #0000ff;
+  background: var(--btn-primary);
   color: white;
   border: none;
   padding: 4px 10px;
@@ -340,7 +340,7 @@
 }
 
 .embed-copy-btn:hover {
-  background: #0000cc;
+  background: var(--btn-primary-hover);
 }
 
 /* Parameter table */
@@ -356,16 +356,16 @@
 .embed-param-table td {
   text-align: left;
   padding: 10px 12px;
-  border-bottom: 1px solid var(--border-color, #ddd);
+  border-bottom: 1px solid var(--border-color);
 }
 
 .embed-param-table th {
-  background: var(--dropdown-alt-bg, #f8f8f8);
+  background: var(--dropdown-alt-bg);
   font-weight: 600;
 }
 
 .embed-param-table code {
-  background: var(--dropdown-alt-bg, #f0f0f0);
+  background: var(--dropdown-alt-bg);
   padding: 1px 5px;
   border-radius: 3px;
   font-size: 0.9em;
@@ -377,7 +377,7 @@
   display: inline-block;
   padding: 1px 7px;
   color: white;
-  background: #888;
+  background: var(--neutral-btn);
   border-radius: var(--radius-card);
   font-size: 0.7em;
   font-weight: bold;
@@ -385,7 +385,7 @@
 }
 
 .embed-pill-required {
-  background: #cc0000;
+  background: var(--danger-strong);
 }
 
 .embed-tab-panel[data-tab="addspace"] .embed-pill:not(.embed-pill-required) {
@@ -401,7 +401,7 @@
 }
 
 .embed-modal > p code {
-  background: var(--dropdown-alt-bg, #f0f0f0);
+  background: var(--dropdown-alt-bg);
   padding: 1px 5px;
   border-radius: 3px;
   font-size: 0.9em;
@@ -442,7 +442,7 @@
 }
 
 .addspace-input:focus {
-  outline: 2px solid #0000ff;
+  outline: 2px solid var(--btn-primary);
   outline-offset: -1px;
 }
 
@@ -523,7 +523,7 @@
 }
 
 .addspace-map-addr-btn:hover {
-  background: #0000cc;
+  background: var(--btn-primary-hover);
 }
 
 .addspace-map-addr.is-used {
@@ -606,7 +606,7 @@
 }
 
 .addspace-submit-btn {
-  background: #0000ff;
+  background: var(--btn-primary);
   color: white;
   border: none;
   padding: 10px 24px;
@@ -618,16 +618,16 @@
   transition: background 0.12s;
 }
 
-.addspace-submit-btn:hover  { background: #0000cc; }
+.addspace-submit-btn:hover  { background: var(--btn-primary-hover); }
 
 .addspace-submit-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
 .addspace-status {
   font-size: 0.88em;
-  color: var(--text-muted, #888);
+  color: var(--text-muted);
 }
 
-.addspace-status a { color: #0000ff; }
+.addspace-status a { color: var(--btn-primary); }
 
 /* ── Lookup widget (edit mode) ── */
 
@@ -646,7 +646,7 @@
 }
 
 .addspace-lookup-input::placeholder {
-  color: var(--text-muted, #aaa);
+  color: var(--text-faint);
   font-style: italic;
 }
 
@@ -704,21 +704,14 @@
 
 .addspace-enrich-warning {
   font-size: 0.83em;
-  color: #a05000;
+  color: var(--warn-text);
   margin: 4px 0 8px;
   padding: 6px 10px;
-  background: #fff8e6;
+  background: var(--warn-bg);
   border-radius: 6px;
-  border: 1px solid #f0c060;
+  border: 1px solid var(--warn-border);
 }
 
-@media (prefers-color-scheme: dark) {
-  .addspace-enrich-warning {
-      background: #2a1a00;
-      border-color: #6a4000;
-      color: #f0b060;
-    }
-}
 
 /* ===================================
    OVERLAY – Reiter „news“ (letzte Änderungen, nach Monaten wie ein Blog)

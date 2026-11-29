@@ -41,6 +41,16 @@
   --hover-text-color-active: #ccc;
   --heading-muted: #707070;   /* Überschriften ohne Funktion (Einstellungen, „Mehr zu …“): leiser als die Zeilen; 4,6 : 1 auf #f6f6f6 */
 
+  --text-muted: #888;         /* gedämpfter Text (Nearby, Overlay-Hinweise) */
+  --text-faint: #aaa;         /* Scrollbar, Platzhalter */
+  --btn-primary: #0000ff;     /* „+“-Overlay: Primärknopf, Links, Fokusring */
+  --btn-primary-hover: #0000cc;
+  --danger-strong: #cc0000;
+  --neutral-btn: #888;
+  --code-bg: #282c34;         /* Code-Block (Embed-Snippet) */
+  --code-text: #abb2bf;
+  --on-accent: #fff;
+  --warn-text: #a05000; --warn-bg: #fff8e6; --warn-border: #f0c060;   /* Dark Mode: main-responsive.css */
   --focus-color: #0066ff; /* focus outlines, active pills, autocomplete highlights */
 
   --microtip-transition-duration: 0.1s;
