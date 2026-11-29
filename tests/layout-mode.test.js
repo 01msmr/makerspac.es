@@ -20,8 +20,8 @@ test('2: Phone = 2 Spalten × 3 Zeilen à 40px (Seite 120px)', () => {
 });
 
 test('3: Tablet Portrait = 4×4 à 58px, Landscape = 5×3 à 58px', () => {
-  assert.deepEqual(gridSpec({ tablet: true, landscape: false }), { cols: 4, rowsPerPage: 4, rowH: 58, pageHeight: 232 });
-  assert.deepEqual(gridSpec({ tablet: true, landscape: true }), { cols: 6, rowsPerPage: 2, rowH: 58, pageHeight: 116 });
+  assert.deepEqual(gridSpec({ tablet: true, landscape: false }), { cols: 4, rowsPerPage: 4, rowH: 44, pageHeight: 176 });
+  assert.deepEqual(gridSpec({ tablet: true, landscape: true }), { cols: 6, rowsPerPage: 2, rowH: 44, pageHeight: 88 });
 });
 
 test('4: Landscape ohne Tablet zählt nicht (Phone bleibt Phone)', () => {

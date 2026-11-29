@@ -1042,9 +1042,9 @@
     min-width: 0;
     background: black;
     grid-template-columns: 1fr 1fr;
-    grid-auto-rows: 58px; /* Touch-Höhe je Space-Badge */
-    min-height: 116px; /* immer 2 Zeilen hoch: 2×58px */
-    max-height: 116px;
+    grid-auto-rows: 44px; /* Touch-Höhe je Space-Badge (Tablet; Phone: 40px, s. Phone-Block) */
+    min-height: 88px; /* immer 2 Zeilen hoch: 2×44px */
+    max-height: 88px;
     overflow-y: auto;
     scroll-snap-type: y mandatory;
     scroll-padding-top: 0; /* Desktop-Wert (80px) zurücksetzen */
@@ -1077,7 +1077,7 @@
   /* Space-Badges: status-color als Hintergrund, weißer Text, keine Ränder */
   #suggestions-dropdown .listing-item {
     min-height: auto;
-    height: 58px;
+    height: 44px;   /* Name + Stadtzeile, keine leere dritte Zeile (die laufende Nummer sitzt in der Stadtzeile) */
     flex-direction: column;
     gap: 0;
     padding: 6px 8px;
@@ -1405,17 +1405,19 @@
   /* 4 Spalten × 4 Zeilen Dropdown-Grid (Portrait) */
   #suggestions-dropdown.is-active {
     grid-template-columns: repeat(4, 1fr);
-    min-height: 232px;
-    /* 4 × 58px */
-    max-height: 232px;
+    min-height: 176px;
+    /* 4 × 44px */
+    max-height: 176px;
     /* (früher: bottom: 100% + margin-bottom: 10px — „wächst nach oben“; seit die Liste im Bottom-UI sitzt, hob das sie auf die Karte
        und ließ im schwarzen Bereich eine leere Fläche: iPad Air M3, Portrait) */
   }
 
   /* Tasten-Spalte links: nur neben den Listenzeilen (nicht neben der Chip-Leiste darüber — sonst rutschte der Trenner in die Mitte der Gesamthöhe) und mit
-     Trennern GENAU auf den Zeilentrennern der Liste. Hoch/Runter je doppelte Zeilenhöhe (2 × 58 px): Portrait 4 Zeilen = Hoch 2 + Runter 2. */
+     Trennern GENAU auf den Zeilentrennern der Liste. Hoch/Runter je doppelte Zeilenhöhe (2 × 44 px): Portrait 4 Zeilen = Hoch 2 + Runter 2. */
   .dropdown-nav { align-self: flex-end; }
-  .dropdown-nav .dropdown-nav-btn { flex: 0 0 116px; }
+  .dropdown-nav .dropdown-nav-btn { flex: 0 0 88px; }
+  /* Laufende Nummer in der Stadtzeile, am Zeilenende (statt in einer fast leeren dritten Zeile — die Einträge sind dafür 44 statt 58 px hoch) */
+  #suggestions-dropdown .listing-item .item-number { bottom: 9px; }
 
   /* Searchbar: immer volle Höhe, kein Höhen-Transition */
   #search-bar {
@@ -1585,12 +1587,12 @@
 @media (min-width: 600px) and (pointer: coarse) and (orientation: landscape) {
   #suggestions-dropdown.is-active {
     grid-template-columns: repeat(6, 1fr);
-    min-height: 116px;
-    /* 2 × 58px */
-    max-height: 116px;
+    min-height: 88px;
+    /* 2 × 44px */
+    max-height: 88px;
   }
-  /* 2 Zeilen: Hoch und Runter je 1 Zeile (58 px) — der Trenner liegt auf dem Zeilentrenner der Liste */
+  /* 2 Zeilen: Hoch und Runter je 1 Zeile (44 px) — der Trenner liegt auf dem Zeilentrenner der Liste */
   .dropdown-nav #dropdown-nav-up,
-  .dropdown-nav #dropdown-nav-down { flex: 0 0 58px; }
+  .dropdown-nav #dropdown-nav-down { flex: 0 0 44px; }
 }
 }

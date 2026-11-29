@@ -47,7 +47,7 @@ test('Tablet (Touch ≥ 600 px): das 4×4-Dropdown-Grid sitzt IM Bottom-UI — k
   const css = readFileSync(new URL('../search.css', import.meta.url), 'utf8');
   const rule = css.match(/#suggestions-dropdown\.is-active \{\s*grid-template-columns: repeat\(4, 1fr\);([^}]*)\}/s)[1];
   assert.doesNotMatch(rule.replace(/\/\*[\s\S]*?\*\//g, ''), /bottom:/);
-  assert.match(rule, /max-height: 232px;/);
+  assert.match(rule, /max-height: 176px;/);
 });
 
 test('Tablet (Touch ≥ 600 px): Zahnrad/Glocke-Leiste oben RECHTS in der Ecke (keine 300-px-Suchspalte reservieren — die gibt es dort nicht), Begrüßungskarten darunter rechtsbündig', () => {
@@ -63,8 +63,8 @@ test('Tablet: Tasten-Spalte links — Trenner auf den Zeilentrennern der Liste, 
   const css = readFileSync(new URL('../search.css', import.meta.url), 'utf8');
   const tablet = css.match(/@media \(min-width: 600px\) and \(pointer: coarse\) \{([\s\S]*?)\n\}\n/)[1];
   assert.match(tablet, /\.dropdown-nav \{ align-self: flex-end; \}/);
-  assert.match(tablet, /\.dropdown-nav \.dropdown-nav-btn \{ flex: 0 0 116px; \}/);                    // 2 × 58 px
+  assert.match(tablet, /\.dropdown-nav \.dropdown-nav-btn \{ flex: 0 0 88px; \}/);                     // 2 × 44 px
   const land = css.match(/@media \(min-width: 600px\) and \(pointer: coarse\) and \(orientation: landscape\) \{([\s\S]*?)\n\}\n/)[1];
-  assert.match(land, /#dropdown-nav-up,\s*\.dropdown-nav #dropdown-nav-down \{ flex: 0 0 58px; \}/);   // 2 Zeilen: je 1 Zeile
-  assert.match(land, /grid-template-columns: repeat\(6, 1fr\);[\s\S]*?max-height: 116px;/);          // 6 × 2 = 12 Einträge
+  assert.match(land, /#dropdown-nav-up,\s*\.dropdown-nav #dropdown-nav-down \{ flex: 0 0 44px; \}/);   // 2 Zeilen: je 1 Zeile
+  assert.match(land, /grid-template-columns: repeat\(6, 1fr\);[\s\S]*?max-height: 88px;/);          // 6 × 2 = 12 Einträge
 });

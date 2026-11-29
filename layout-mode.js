@@ -28,9 +28,9 @@ export const isRoomyDevice = () => {
   return !s || Math.min(s.width, s.height) >= 768 || window.innerWidth >= 768;
 };
 
-// Zeilenhöhen der Dropdown-Items (search.css) — Phone 40px, Tablet 58px
+// Zeilenhöhen der Dropdown-Items (search.css) — Phone 40px, Tablet 44px
 const PHONE_ROW_H = 40;
-const TABLET_ROW_H = 58;
+const TABLET_ROW_H = 44;
 
 /**
  * Grid-Maße einer Dropdown-Seite (= ein Snap-Schritt).
