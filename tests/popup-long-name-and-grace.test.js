@@ -117,9 +117,9 @@ test('getWorkshopsTooltip: Überschrift + Leerzeile (die Linie zeichnet das CSS,
   assert.doesNotMatch(getWorkshopsTooltip(ws, 2), /–/);                          // keine Strich-Zeichen mehr: die Linie kommt aus dem CSS
 });
 
-test('Workshop-Tooltip: Unterstreichung als durchgehende CSS-Linie über die ganze Breite (background-size 100 % − Innenabstand), 2 px', () => {
+test('Workshop-Tooltip: Unterstreichung als EINE gestrichelte CSS-Linie über die ganze Breite (background-size 100 % − Innenabstand), 2 px', () => {
   const tip = read('main-components.css').match(/\.leaflet-container \.popup-workshops::after \{([^}]*)\}/s)[1];
-  assert.match(tip, /background-image: linear-gradient\(var\(--microtip-border-color\), var\(--microtip-border-color\)\);/);
+  assert.match(tip, /background-image: repeating-linear-gradient\(to right, var\(--microtip-border-color\) 0 7px, transparent 7px 9px\);/);
   assert.match(tip, /background-size: calc\(100% - 16px\) 2px;/);
   assert.match(tip, /background-position: 8px 25px;/);
 });

@@ -559,9 +559,9 @@ a#titleurl:hover h3.space-unknown .fas {
   width: calc(var(--ws-cols, 1) * 105px + (var(--ws-cols, 1) - 1) * 20px) !important;   /* Spalte 105 px, Lücke 20 px */
   columns: var(--ws-cols, 1);
   column-gap: 20px;
-  /* Unterstreichung der Überschrift: EINE durchgehende Linie über die ganze Tooltip-Breite (auch über beide Spalten), in der Leerzeile unter der Überschrift
+  /* Unterstreichung der Überschrift: EINE gestrichelte Linie über die ganze Tooltip-Breite (auch über beide Spalten), in der Leerzeile unter der Überschrift
      (Zeilenhöhe 16 px, Innenabstand oben 3 px → Zeile 2 liegt bei y = 19…35 px) */
-  background-image: linear-gradient(var(--microtip-border-color), var(--microtip-border-color));
+  background-image: repeating-linear-gradient(to right, var(--microtip-border-color) 0 7px, transparent 7px 9px);   /* gestrichelt wie vorher (––––), aber EINE Linie über beide Spalten */
   background-repeat: no-repeat;
   background-size: calc(100% - 16px) 2px;
   background-position: 8px 25px;
