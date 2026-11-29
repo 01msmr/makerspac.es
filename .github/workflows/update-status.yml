@@ -2,9 +2,10 @@ name: "🔄 push status.json 2 srv"
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-  # FTPS: Zertifikat wird geprüft (--ssl-reqd). Notausgang, falls das Zertifikat des Webspace nicht passt (curl-Fehler 60): Repository-Variable FTP_INSECURE=true
+  # FTPS: Zertifikat wird geprüft (--ssl-reqd). Das Netcup-Zertifikat ist `*.netcup.net` (deckt `hostingNNN.aXXXX.netcup.net` NICHT ab, Wildcard = ein Label): Repository-Variable FTP_CERT_NAME=<Name unter netcup.net, z. B. ftp.netcup.net>
+  # setzen → curl verbindet sich zum Secret-Host (--connect-to), prüft das Zertifikat aber gegen diesen Namen. Notausgang, falls das Zertifikat des Webspace nicht passt (curl-Fehler 60): Repository-Variable FTP_INSECURE=true
   # setzen (Settings → Variables) — stellt das alte Verhalten (--insecure) wieder her; danach Hostname/Zertifikat klären.
-  FTP_TLS_FLAGS: ${{ vars.FTP_INSECURE == 'true' && '--ssl --insecure' || '--ssl-reqd' }}
+  FTP_TLS_FLAGS: ${{ vars.FTP_INSECURE == 'true' && '--ssl --insecure' || '--ssl-reqd' }}${{ vars.FTP_CERT_NAME && format(' --connect-to {0}::{1}:', vars.FTP_CERT_NAME, secrets.NETCUP_FTP_HOST) || '' }}
 
 on:
   workflow_dispatch:          # von cron-job.org und manuell auslösbar
@@ -41,7 +42,7 @@ jobs:
 
       - name: status.json zu Netcup hochladen (FTP via curl)
         env:
-          FTP_HOST: ${{ secrets.NETCUP_FTP_HOST }}
+          FTP_HOST: ${{ vars.FTP_CERT_NAME || secrets.NETCUP_FTP_HOST }}
           FTP_USER: ${{ secrets.NETCUP_FTP_USER }}
           FTP_PASS: ${{ secrets.NETCUP_FTP_PASSWORD }}
         run: |
