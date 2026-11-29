@@ -75,23 +75,26 @@ test('markSent: schreibt heutige Meldungen, entfernt alte Tage', () => {
   assert.deepEqual(next, { 8: '2026-07-01', 1: '2026-07-01' });
 });
 
+const full = p => `${p.title}\n${p.body}`;   // Titel (erste Zeile) + Text
+
 test('buildPayload: „Mittwochs 19:00 Uhr, also heute, hat <Space> sein Wochenmeeting.⏎Kommst Du auch?“ — je Sprache, Fallback en', () => {
   const due = { id: 1, name: 'Abendlab', weekday: 3, startMinutes: 1140, inMinutes: 120, date: 'x' };
-  assert.deepEqual(buildPayload(due, 'de'), { title: 'makerspac.es', body: 'Mittwochs 19:00 Uhr, also heute, hat Abendlab sein Wochenmeeting.\nKommst Du auch?', tag: 'space-1', url: '/#/1' });
-  assert.equal(buildPayload(due, 'en').body, 'Wednesdays at 19:00, so today, Abendlab has its weekly meeting.\nAre you coming too?');
-  assert.equal(buildPayload(due, 'xx').body, buildPayload(due, 'en').body);
-  assert.equal(buildPayload({ ...due, weekday: 0, startMinutes: 485 }, 'de').body, 'Sonntags 08:05 Uhr, also heute, hat Abendlab sein Wochenmeeting.\nKommst Du auch?');
+  assert.deepEqual(buildPayload(due, 'de'), { title: 'Mittwochs 19:00 Uhr, also heute, hat Abendlab sein Wochenmeeting.', body: 'Kommst Du auch?', tag: 'space-1', url: '/#/1' });
+  assert.equal(full(buildPayload(due, 'en')), 'Wednesdays at 19:00, so today, Abendlab has its weekly meeting.\nAre you coming too?');
+  assert.equal(full(buildPayload(due, 'xx')), full(buildPayload(due, 'en')));
+  assert.equal(full(buildPayload({ ...due, weekday: 0, startMinutes: 485 }, 'de')), 'Sonntags 08:05 Uhr, also heute, hat Abendlab sein Wochenmeeting.\nKommst Du auch?');
   for (const l of ['fr', 'it', 'nl', 'da', 'uk']) {
-    const b = buildPayload(due, l).body;
+    const b = full(buildPayload(due, l));
     assert.ok(b.includes('19:00') && b.includes('Abendlab') && b.includes('\n'), `${l}: Uhrzeit, Name, Zeilenumbruch vor der Frage`);
   }
-  assert.ok(buildPayload(due, 'uk').body.startsWith('Щосереди'));
-  assert.ok(buildPayload(due, 'fr').body.startsWith('Le mercredi'));
+  assert.ok(buildPayload(due, 'uk').title.startsWith('Щосереди'));
+  assert.ok(!buildPayload(due, 'de').title.includes('makerspac.es'), 'kein eigener Titel „makerspac.es“ (Absender zeigt das Gerät)');
+  assert.ok(buildPayload(due, 'fr').title.startsWith('Le mercredi'));
 });
 
 test('buildPayload: jeder der 7 Wochentage hat in jeder Sprache einen eigenen Text', () => {
   for (const l of ['de', 'en', 'fr', 'it', 'nl', 'da', 'uk']) {
-    const bodies = new Set([0, 1, 2, 3, 4, 5, 6].map(weekday => buildPayload({ id: 1, name: 'X', weekday, startMinutes: 60, inMinutes: 5, date: 'd' }, l).body));
+    const bodies = new Set([0, 1, 2, 3, 4, 5, 6].map(weekday => buildPayload({ id: 1, name: 'X', weekday, startMinutes: 60, inMinutes: 5, date: 'd' }, l).title));
     assert.equal(bodies.size, 7, l);
   }
 });
@@ -110,7 +113,7 @@ test('send-push run(): sendet fällige Meldungen, schreibt .sent.json + changed.
   const r = await run({ dir, spacesFile, webpush, now });
   assert.deepEqual(r, { sent: 1, changed: 1, gone: 1 });
   assert.equal(calls.length, 2);
-  assert.match(calls[0][1].body, /Abendlab/);
+  assert.match(calls[0][1].title, /Abendlab/);
   assert.equal(readFileSync(join(dir, 'changed.txt'), 'utf8'), 'aaa.sent.json\n');
   assert.equal(readFileSync(join(dir, 'gone.txt'), 'utf8'), 'bbb\n');
   assert.deepEqual(JSON.parse(readFileSync(join(dir, 'aaa.sent.json'), 'utf8')), { 1: '2026-07-01' });
