@@ -536,8 +536,10 @@ a#titleurl:hover h3.space-unknown .fas {
   width: 0;
   min-width: max(100%, calc(var(--ws-min, 0) * (1.4em + 8px) + 1.2em));   /* mindestens die HÄLFTE der Icons (--ws-min = aufgerundet n/2, popup-builder.js) + „…“: sonst wächst das Popup */
   justify-self: stretch;
-  margin: 4px 0;
-  padding-top: 2px;
+  /* Das „…“ steht auf der Schrift-Grundlinie, die Icon-Glyphen ragen aber ~0,14 em darunter: Zeile um 0,14 em nach unten (padding-top), Icons per top zurück
+     (Icons bleiben an Ort und Stelle, das „…“ rutscht auf die Unterkante der Icons); Zeilenhöhe unverändert (margin-bottom gleicht aus). */
+  margin: 4px 0 calc(4px - 0.14em);
+  padding-top: calc(2px + 0.14em);
   padding-left: 6px;
   font-size: 1em;
   font-weight: bold;   /* das „…“ (text-overflow) fett; die Icons bleiben unberührt (.fas setzt eigenes font-weight) */
@@ -545,7 +547,7 @@ a#titleurl:hover h3.space-unknown .fas {
   color: color-mix(in srgb, var(--text-color) 70%, transparent);
 }
 
-.popup-workshops > i { margin-right: 8px; }
+.popup-workshops > i { margin-right: 8px; position: relative; top: -0.14em; }
 
 .leaflet-container .popup-workshops::after {
   white-space: pre-line !important;
