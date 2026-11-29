@@ -89,7 +89,7 @@ export function clockEmoji(startMinutes) {
 /**
  * Meldung — Inhalt nach Wichtigkeit, damit man ihn auf iOS/Android/Watch SOFORT sieht (Banner zeigt den Titel nur einzeilig, nach ~25 Zeichen „…“):
  *   Titel  = Name des Spaces (eine Zeile; bei 96 % der Spaces mit Wochentermin ≤ 25 Zeichen)
- *   Text   = „🕖 19:00 Wochenmeeting⏎Kommst Du auch?“ (lang.json → push.<Sprache>.body mit {clock} {time}; Sprache des Abos, Fallback en)
+ *   Text   = „🕖 19:00 Meeting⏎Kommst Du auch?“ (erste Zeile ≤ 18 Zeichen: passt auch auf der Watch in eine Zeile) (lang.json → push.<Sprache>.body mit {clock} {time}; Sprache des Abos, Fallback en)
  * Den Absender („from <App-Name>“) zeigt das Gerät selbst. Tag je Space (ersetzt statt zu stapeln), Link auf den Space.
  * `push` = die Texte (der Server liest sie aus lang.json: tools/lib/push-due.js).
  * @param {DueSpace} due

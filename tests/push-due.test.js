@@ -75,12 +75,12 @@ test('markSent: schreibt heutige Meldungen, entfernt alte Tage', () => {
   assert.deepEqual(next, { 8: '2026-07-01', 1: '2026-07-01' });
 });
 
-test('buildPayload: Titel = Name des Spaces (eine Zeile, sofort sichtbar), Text = „<Uhr-Emoji> <Uhrzeit> Wochenmeeting⏎Kommst Du auch?“ — je Sprache, Fallback en', () => {
+test('buildPayload: Titel = Name des Spaces (eine Zeile, sofort sichtbar), Text = „<Uhr-Emoji> <Uhrzeit> Meeting⏎Kommst Du auch?“ — je Sprache, Fallback en', () => {
   const due = { id: 1, name: 'Abendlab', weekday: 3, startMinutes: 1140, inMinutes: 120, date: 'x' };
-  assert.deepEqual(buildPayload(due, 'de'), { title: 'Abendlab', body: '🕖 19:00 Wochenmeeting\nKommst Du auch?', tag: 'space-1', url: '/#/1' });
-  assert.equal(buildPayload(due, 'en').body, '🕖 19:00 weekly meeting\nAre you coming too?');
+  assert.deepEqual(buildPayload(due, 'de'), { title: 'Abendlab', body: '🕖 19:00 Meeting\nKommst Du auch?', tag: 'space-1', url: '/#/1' });
+  assert.equal(buildPayload(due, 'en').body, '🕖 19:00 meeting\nAre you coming too?');
   assert.deepEqual(buildPayload(due, 'xx'), buildPayload(due, 'en'));
-  assert.equal(buildPayload({ ...due, startMinutes: 485 }, 'de').body, '🕗 08:05 Wochenmeeting\nKommst Du auch?');
+  assert.equal(buildPayload({ ...due, startMinutes: 485 }, 'de').body, '🕗 08:05 Meeting\nKommst Du auch?');
   for (const l of ['fr', 'it', 'nl', 'da', 'uk']) {
     const p = buildPayload(due, l);
     assert.equal(p.title, 'Abendlab', `${l}: Titel = Name`);
@@ -89,11 +89,11 @@ test('buildPayload: Titel = Name des Spaces (eine Zeile, sofort sichtbar), Text 
   assert.ok(!buildPayload(due, 'de').title.includes('makerspac.es'), 'kein eigener Titel „makerspac.es“ (Absender zeigt das Gerät)');
 });
 
-test('buildPayload: die erste Textzeile ist in jeder Sprache kurz (sichtbar im geschlossenen Banner, ≤ 45 Zeichen)', () => {
+test('buildPayload: die erste Textzeile ist in jeder Sprache so kurz, dass sie auch auf der Watch in eine Zeile passt (≤ 18 Zeichen, Emoji = 1)', () => {
   const due = { id: 1, name: 'X', weekday: 3, startMinutes: 1140, inMinutes: 5, date: 'd' };
   for (const l of ['de', 'en', 'fr', 'it', 'nl', 'da', 'uk']) {
     const first = buildPayload(due, l).body.split('\n')[0];
-    assert.ok(first.length <= 45, `${l}: „${first}“ (${first.length})`);
+    assert.ok([...first].length <= 18, `${l}: „${first}“ (${[...first].length})`);
   }
 });
 
@@ -140,7 +140,7 @@ test('send-push run() Einzelversand (forceSpace): Standard-Meldung an alle Abos 
   const de = calls.find(c => c[0].endsWith('/ok'))[1];
   assert.match(de.tag, /^space-1-manuell-\d+$/, 'eindeutiges Tag je Einzelversand (sonst ersetzt iOS eine sichtbare Meldung still)');
   assert.equal(de.title, 'Abendlab');
-  assert.equal(de.body, '🕖 19:00 Wochenmeeting\nKommst Du auch?');   // Uhrzeit des Termins (nicht des Sendetags)
+  assert.equal(de.body, '🕖 19:00 Meeting\nKommst Du auch?');   // Uhrzeit des Termins (nicht des Sendetags)
   assert.equal(de.url, '/#/1');
   assert.ok(!existsSync(join(dir, 'aaa.sent.json')), 'keine Merkliste: die automatische Regel bleibt unberührt');
 });
