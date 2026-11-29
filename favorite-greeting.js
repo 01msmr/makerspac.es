@@ -40,6 +40,12 @@ export const formatClock = startMinutes =>
 /** Echter Türstatus eines Spaces: 'open' | 'closed' | 'unknown' (nie aus dem Termin abgeleitet) */
 export const doorStatus = location => (location?.isOpen === true ? 'open' : location?.isOpen === false ? 'closed' : 'unknown');
 
+/** Statusfarbe als CSS-Variable (wie listing-core getStatusColor): offen / geschlossen / unbekannt (mit SpaceAPI) / sonst Standard */
+export const statusColorVar = location => {
+  const d = doorStatus(location);
+  return d === 'open' ? 'var(--space-open)' : d === 'closed' ? 'var(--space-closed)' : location?.spaceapi?.endpoint ? 'var(--space-unknown)' : 'var(--space-hover)';
+};
+
 /** Lesezeit des Stapels: 6 s + 60 ms je Zeichen, 8–20 s */
 export const readTimeMs = chars => Math.min(READ_MAX_MS, Math.max(READ_MIN_MS, READ_BASE_MS + READ_PER_CHAR_MS * chars));
 
@@ -113,6 +119,7 @@ function buildCard(d) {
   card.className = 'greeting-card';
   card.dataset.id = String(d.id);
   card.dataset.door = doorStatus(loc);
+  card.style.setProperty('--status-color', statusColorVar(loc));   // Karte in der Farbe des Space-Status (statt gelb)
   const icon = document.createElement('i');
   icon.className = `greeting-pin fas ${doorStatus(loc) === 'open' ? 'fa-door-open' : doorStatus(loc) === 'closed' ? 'fa-lock' : 'fa-calendar-day'}`;
   icon.setAttribute('aria-hidden', 'true');

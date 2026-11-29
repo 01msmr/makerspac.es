@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { formatIn, formatClock, doorStatus, readTimeMs, splitCards } from '../favorite-greeting.js';
+import { formatIn, formatClock, doorStatus, statusColorVar, readTimeMs, splitCards } from '../favorite-greeting.js';
 import { dueSpaces } from '../push-due.js';
 import { installI18n } from './_i18n.js';
 
@@ -59,7 +59,10 @@ test('Glocke/Karten: Stil-Regeln (Türstatus-Farben, Logo-Abdimmen, Zoom-Reset a
   const css = (read('main-components.css') + read('settings.css') + read('overlay.css'));
   assert.match(css, /\.settings-bell\[data-door="open"\]\s*\{ color: var\(--space-open\); \}/);
   assert.match(css, /\.settings-bell\[data-door="closed"\]\s*\{ color: var\(--space-closed\); \}/);
-  assert.match(css, /\.greeting-card\[data-door="open"\]/);
+  // Karten: Hintergrund = Statusfarbe (--status-color, vom Skript je Space gesetzt), Text/Symbole weiß; Rückfall gelb
+  assert.match(css, /\.greeting-card \{[^}]*background: var\(--status-color, var\(--microtip-background-color\)\);[^}]*color: white;/s);
+  assert.match(css, /\.greeting-pin \{[^}]*color: white;/s);
+  assert.match(read('favorite-greeting.js'), /card\.style\.setProperty\('--status-color', statusColorVar\(loc\)\)/);
   assert.match(read('main-layout.css'), /\.title\.greeting-dim/);
   assert.match(read('main-layout.css'), /\.desktop-rezoom-btn \{[^}]*position: absolute;[^}]*\}\s*\.desktop-rezoom-btn\.visible \{\s*position: static;/s);
 });
@@ -175,4 +178,12 @@ test('Embed-Snippet b) „mit Minikarte“ enthält &minimap; Pin-Deckkraft 0,8 
   assert.match(read('config.js'), /pinOpacity:\s+0\.8,/);
   assert.match(read('main.js'), /const PO = CONFIG\.settings\.pinOpacity;/);
   assert.ok(!/isTouch\(\) \? 1/.test(read('main.js')), 'keine Sonderregel für Touch mehr');
+});
+
+test('Karten: Statusfarbe wie in der Liste (offen / geschlossen / unbekannt mit SpaceAPI / sonst Standard)', () => {
+  assert.equal(statusColorVar({ isOpen: true }), 'var(--space-open)');
+  assert.equal(statusColorVar({ isOpen: false }), 'var(--space-closed)');
+  assert.equal(statusColorVar({ isOpen: null, spaceapi: { endpoint: 'https://x' } }), 'var(--space-unknown)');
+  assert.equal(statusColorVar({}), 'var(--space-hover)');
+  assert.equal(statusColorVar(undefined), 'var(--space-hover)');
 });
