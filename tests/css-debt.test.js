@@ -1,0 +1,34 @@
+// tests/css-debt.test.js — Ratsche gegen wachsende CSS-Schulden: `!important` und Hex-Farben je Datei dürfen NICHT mehr werden.
+// Sinkt ein Wert, den Eintrag hier senken (Ratsche nach unten). Neue Farben → CSS-Variable (main-layout.css :root / colours.js), neue Regeln → Spezifität
+// statt !important. Stand 2026-11-29 (nach der CSS-Aufteilung).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+
+const BASELINE = {
+  'embed.css': { important: 39, hex: 4 },
+  'listing-core.css': { important: 12, hex: 4 },
+  'main-components.css': { important: 44, hex: 6 },
+  'main-layout.css': { important: 3, hex: 14 },
+  'main-responsive.css': { important: 10, hex: 60 },
+  'nearby.css': { important: 17, hex: 8 },
+  'overlay.css': { important: 1, hex: 28 },
+  'search.css': { important: 80, hex: 16 },
+  'settings.css': { important: 16, hex: 7 },
+  'styles-autocomplete.css': { important: 47, hex: 29 },
+};
+const strip = s => s.replace(/\/\*[\s\S]*?\*\//g, '');
+const files = readdirSync(new URL('../', import.meta.url)).filter(f => f.endsWith('.css') && f !== 'tokens.css').sort();
+
+test('1: jede App-CSS-Datei steht in der Ratsche (neue Datei → Eintrag ergänzen)', () => {
+  assert.deepEqual(files, Object.keys(BASELINE).sort());
+});
+
+test('2: !important und Hex-Farben je Datei überschreiten den Stand nicht', () => {
+  for (const f of files) {
+    const css = strip(readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'));
+    const important = (css.match(/!important/g) || []).length, hex = (css.match(/#[0-9a-fA-F]{3,8}\b/g) || []).length;
+    assert.ok(important <= BASELINE[f].important, `${f}: !important ${important} > ${BASELINE[f].important}`);
+    assert.ok(hex <= BASELINE[f].hex, `${f}: Hex-Farben ${hex} > ${BASELINE[f].hex} — CSS-Variable verwenden`);
+  }
+});

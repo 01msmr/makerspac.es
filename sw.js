@@ -175,8 +175,8 @@ self.addEventListener('fetch', event => {
   }
 
   // JSON-Daten → Netz zuerst (Stale-While-Revalidate zeigte nach einem Deploy erst beim 2. Laden die neuen Daten);
-  // Cache nur als Rückfall (offline / Netz zu langsam). DATA_URLS: exakte Pfad-Matches; zusätzlich /data/spaces-*.json und die Sprachdateien /data/lang.<L>.json per Regex
-  if (DATA_URLS.some(u => path.endsWith(u)) || /^\/data\/(?:spaces-[a-z]+|lang\.[a-z]+)\.json$/.test(path)) {
+  // Cache nur als Rückfall (offline / Netz zu langsam). DATA_URLS: exakte Pfad-Matches; zusätzlich /data/spaces-*.json und die Sprachdateien /data/lang.<L>[.<bundle>].json per Regex
+  if (DATA_URLS.some(u => path.endsWith(u)) || /^\/data\/(?:spaces-[a-z]+|lang(?:\.[a-z]+){1,2})\.json$/.test(path)) {
     event.respondWith(networkFirstFresh(request, CACHE_DATA));
     return;
   }

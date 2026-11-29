@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { formatIn, formatClock, doorStatus, readTimeMs, splitCards } from '../favorite-greeting.js';
 import { dueSpaces } from '../push-due.js';
+import { installI18n } from './_i18n.js';
+
+installI18n();   // Texte kommen aus lang.json → greeting (window.i18n.get)
 
 const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 

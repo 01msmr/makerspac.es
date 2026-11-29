@@ -5,19 +5,11 @@
 
 import { showToast } from './toast.js';
 
-/** Texte je Sprache; Fallback en */
-export const UPDATE_TEXT = {
-  en: { outdated: 'Outdated', hint: 'new version available', opened: 'opened', reload: 'Reload' },
-  de: { outdated: 'Veraltet', hint: 'neue Version verfügbar', opened: 'geöffnet', reload: 'Neu laden' },
-  fr: { outdated: 'Obsolète', hint: 'nouvelle version disponible', opened: 'ouvert', reload: 'Recharger' },
-  nl: { outdated: 'Verouderd', hint: 'nieuwe versie beschikbaar', opened: 'geopend', reload: 'Herladen' },
-  it: { outdated: 'Obsoleta', hint: 'nuova versione disponibile', opened: 'aperta', reload: 'Ricarica' },
-  da: { outdated: 'Forældet', hint: 'ny version tilgængelig', opened: 'åbnet', reload: 'Genindlæs' },
-  uk: { outdated: 'Застаріло', hint: 'доступна нова версія', opened: 'відкрито', reload: 'Оновити' },
-};
+/** Englischer Rückfall, falls die Sprachdatei fehlt (Texte je Sprache: lang.json → updateNotice) */
+const FALLBACK = { outdated: 'Outdated', hint: 'new version available', opened: 'opened', reload: 'Reload' };
 
 /** @param {string} [lang] */
-export const updateText = lang => UPDATE_TEXT[/** @type {keyof typeof UPDATE_TEXT} */ (lang)] || UPDATE_TEXT.en;
+export const updateText = lang => /** @type {typeof FALLBACK} */ (window.i18n?.get('updateNotice', lang) || FALLBACK);
 
 /**
  * Alter des Tabs als Text („vor 3 Std.“); unter einer Minute leer.

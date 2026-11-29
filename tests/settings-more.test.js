@@ -2,7 +2,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { CHANGES_TEXT } from '../changes-panel.js';
+import { LANG } from './_i18n.js';
+const CHANGES_TEXT = LANG.changes;
 
 const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const LANGS = ['de', 'en', 'fr', 'it', 'nl', 'da', 'uk'];

@@ -25,7 +25,8 @@ export const preloadStyles = () => Promise.all([ensureCss('settings.css'), ensur
 
 let overlayModule = null;
 const loadOverlay = async () => {
-  const [mod] = await Promise.all([(overlayModule ??= import('./embed-overlay.js')), ensureCss('overlay.css')]);
+  // Modul + Stylesheet + Texte des Overlays (Bundle „overlay“: about, embedGuide, changes) parallel
+  const [mod] = await Promise.all([(overlayModule ??= import('./embed-overlay.js')), ensureCss('overlay.css'), window.i18n?.loadBundle?.('overlay')]);
   return mod;
 };
 

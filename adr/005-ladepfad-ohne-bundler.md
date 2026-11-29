@@ -101,3 +101,9 @@ erzwingt einen Modus (Test/Fehlersuche). Gemessen werden konnte nur das Erschein
 ersten Pin im Leerlauf (und wartet vor dem Gebrauch darauf — kein ungestylter Aufblitzer: im Test mit künstlich 1,2 s langsamem `settings.css` erscheint das Menü erst gestylt);
 das `<link>` steht vor `main-responsive.css`, die Kaskadenposition bleibt also wie vorher. Ungenutzte Consent-Regeln (≈ 8 KB, kein JS erzeugt `.consent-*`) entfernt.
 Pixelvergleich vor/nachher (26 Zustände Desktop/Phone, hell/dunkel, Dialoge, Overlay-Reiter, Nearby, Popups + Embed): identisch.
+
+## Nachtrag 2026-11: ein i18n-Mechanismus
+Vorher gab es fünf Textquellen: `lang.json` und Tabellen im Code (`embed-overlay.js` ABOUT/EMBED ≈ 23 KB Text, `changes-panel.js`, `update-notice.js`, `favorite-greeting.js`,
+`push-due.js`). Jetzt steht alles in `lang.json` (Blatt = `{ lang: Wert }`, Wert darf Liste/Objekt sein), `i18n.js` liefert `t()` und `get()`, `tools/split-lang.js`
+erzeugt Kern-Dateien je Sprache und das Bundle `overlay` (lazy beim Öffnen des „+“-Overlays). Folge: `embed-overlay.js` 56 → 33 KB; das Overlay lädt nur den Text seiner Sprache
+(≈ 3,5 KB) statt aller sieben. Der Push-Versand liest `lang.json` (Node) und nutzt dieselben Texte.

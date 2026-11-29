@@ -3,48 +3,60 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { buildLangFiles, pickLanguage } from '../tools/split-lang.js';
+import { buildLangFiles, pickLanguage, BUNDLES, SERVER_ONLY } from '../tools/split-lang.js';
 import { SUPPORTED_LANGS } from '../i18n.js';
 
 const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const source = JSON.parse(read('lang.json'));
 const files = buildLangFiles(source);
 
-test('1: pro unterstützter Sprache eine Datei data/lang.<L>.json', () => {
-  assert.deepEqual(Object.keys(files).sort(), SUPPORTED_LANGS.map(l => `data/lang.${l}.json`).sort());
+test('1: pro unterstützter Sprache eine Kern-Datei data/lang.<L>.json und je Bundle eine data/lang.<L>.<bundle>.json', () => {
+  const expected = SUPPORTED_LANGS.flatMap(l => [`data/lang.${l}.json`, ...Object.keys(BUNDLES).map(b => `data/lang.${l}.${b}.json`)]);
+  assert.deepEqual(Object.keys(files).sort(), expected.sort());
 });
 
-test('2: jede Sprachdatei enthält jedes Blatt von lang.json, aber NUR den Text ihrer Sprache', () => {
+test('2: Kern + Bundles enthalten zusammen jedes Blatt von lang.json (außer SERVER_ONLY), aber NUR den Wert ihrer Sprache', () => {
+  const bundled = Object.entries(BUNDLES);
   for (const lang of SUPPORTED_LANGS) {
-    const part = JSON.parse(files[`data/lang.${lang}.json`]);
+    const merged = {};
+    for (const f of [`data/lang.${lang}.json`, ...bundled.map(([b]) => `data/lang.${lang}.${b}.json`)]) Object.assign(merged, JSON.parse(files[f]));
+    assert.deepEqual(Object.keys(merged).sort(), Object.keys(source).filter(k => !SERVER_ONLY.includes(k)).sort(), `${lang}: Schlüssel`);
     let leaves = 0;
     (function walk(src, got) {
       for (const [k, v] of Object.entries(src)) {
         if (Object.keys(v).every(x => SUPPORTED_LANGS.includes(x))) {
           leaves++;
           assert.deepEqual(Object.keys(got[k]), [lang], `${lang}: ${k}`);
-          assert.equal(got[k][lang], v[lang]);
+          assert.deepEqual(got[k][lang], v[lang]);
         } else walk(v, got[k]);
       }
-    })(source, part);
-    assert.ok(leaves > 150, 'es gibt gut 200 Blätter');
+    })(Object.fromEntries(Object.entries(source).filter(([k]) => !SERVER_ONLY.includes(k))), merged);
+    assert.ok(leaves > 200, 'es gibt gut 200 Blätter');
   }
 });
 
-test('3: Sprachdatei ist deutlich kleiner als lang.json (Ladepfad): höchstens ein Viertel', () => {
-  for (const [f, c] of Object.entries(files)) assert.ok(c.length < read('lang.json').length / 4, f);
+test('3: Kern-Datei ist deutlich kleiner als lang.json (Ladepfad): höchstens ein Sechstel; das Overlay-Bundle trennt about/embedGuide/changes ab', () => {
+  for (const lang of SUPPORTED_LANGS) {
+    assert.ok(files[`data/lang.${lang}.json`].length < read('lang.json').length / 6, lang);
+    const core = JSON.parse(files[`data/lang.${lang}.json`]);
+    for (const k of BUNDLES.overlay) assert.ok(!(k in core), `${k} gehört ins Bundle`);
+    assert.ok(!('push' in core), 'push (Serverseitig) nie im Browser');
+    assert.deepEqual(Object.keys(JSON.parse(files[`data/lang.${lang}.overlay.json`])).sort(), [...BUNDLES.overlay].sort());
+  }
 });
 
 test('4: fehlt ein Text in einer Sprache, bricht der Generator ab', () => {
   assert.throws(() => pickLanguage({ a: { de: 'x', en: 'y' } }, 'fr'), /keinen Text für "fr"/);
 });
 
-test('5: Deploy erzeugt und lädt die Sprachdateien hoch; sie sind nicht eingecheckt; Service Worker/.htaccess: Netz zuerst bzw. no-cache', () => {
+test('5: Deploy erzeugt und lädt die Sprachdateien hoch; sie sind nicht eingecheckt; Service Worker/.htaccess: Netz zuerst bzw. no-cache (auch für Bundles)', () => {
   const deploy = read('.github/workflows/deploy.yml');
   assert.match(deploy, /run: node tools\/split-lang\.js/);
   assert.match(deploy, /for file in data\/markers\.json data\/spaces-\*\.json data\/lang\.\*\.json /);
   assert.match(read('.gitignore'), /^data\/lang\.\*\.json$/m);
   assert.match(read('package.json'), /"generate": "node generate-map-splits\.js && node tools\/split-lang\.js"/);
-  assert.match(read('sw.js'), /\/\^\\\/data\\\/\(\?:spaces-\[a-z\]\+\|lang\\\.\[a-z\]\+\)\\\.json\$\/\.test\(path\)/);
-  assert.match(read('.htaccess'), /\^\(markers\|spaces-\[a-z\]\+\|lang\\\.\[a-z\]\+\|splits-manifest\|changes\)\\\.json\$/);
+  const re = /^\/data\/(?:spaces-[a-z]+|lang(?:\.[a-z]+){1,2})\.json$/;
+  assert.ok(read('sw.js').includes(re.source.replace(/\\\//g, '\\/')) || /lang\(\?:\\\.\[a-z\]\+\)\{1,2\}/.test(read('sw.js')));
+  for (const p of ['/data/lang.de.json', '/data/lang.de.overlay.json', '/data/spaces-de.json']) assert.ok(re.test(p), p);
+  assert.match(read('.htaccess'), /lang\(\\\.\[a-z\]\+\)\+/);
 });

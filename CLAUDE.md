@@ -182,7 +182,7 @@ bookmark-manager.js → Bookmark-State, debounced saveBookmarks()
 spaceapi-static.js  → SpaceAPI-Status-Verarbeitung
 fetch-spaceapi-status.js → Liest SpaceAPI-Endpunkte aus enrichment.json, aktualisiert status.json
 popup-builder.js    → Leaflet-Popup HTML
-i18n.js             → Internationalisierung (lädt nur data/lang.<L>.json der gewählten Sprache; weitere beim Wechsel)
+i18n.js             → Internationalisierung: EIN Mechanismus (lang.json → data/lang.<L>.json + Bundle overlay; t()/get()/loadBundle()); Texte NIE als Tabellen im Code
 embed.js            → Embed-Modus (iframe)
 embed-loader.js     → Lädt Embed-Modus (tile-loader.js-Pendant für embed.js)
 embed-overlay.js    → Embed-Overlay UI

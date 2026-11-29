@@ -1895,14 +1895,782 @@
     }
   },
   "about": {
-    "tabTitle": {
-      "de": "Über",
-      "en": "About",
-      "fr": "À propos",
-      "nl": "Over",
-      "it": "Su",
-      "da": "Om",
-      "uk": "Про"
+    "de": {
+      "lead": "makerspac.es ist die interaktive Karte aller Makerspaces, FabLabs und Hackerspaces in Europa – mit Öffnungsstatus, vorhandenen Werkstätten und dem Link zum Event-Kalender des jeweiligen Ortes.<br>Favorisiere Deine Lieblingsorte, um Benachrichtigungen zu deren nächsten regelmäßigen Treffen zu erhalten – aktivierbar in den Einstellungen.",
+      "featH": "Was kann die Karte?",
+      "feat": [
+        "<b>In der Nähe suchen:</b> Rechtsklick (am Handy: langes Tippen) auf die Karte zeigt alle Spaces im Umkreis von 10 bis 65 km – auch mit den Pfeiltasten einstellbar.",
+        "<b>Filtern:</b> nach Werkstatt-Typ, Land, Status und Wochentag.",
+        "<b>Heute:</b> Du siehst sofort, welche Spaces heute ein Treffen haben – mit Uhrzeit.",
+        "<b>Mitmachen:</b> Fehlt ein Ort oder stimmt etwas nicht? Trag ihn ein („space hinzufügen“) oder korrigiere ihn („space bearbeiten“)."
+      ],
+      "makerH": "Was ist ein Makerspace?",
+      "makerP": "Ein Makerspace ist eine offene Werkstatt, in der Menschen gemeinsam an Projekten arbeiten, Ideen verwirklichen und voneinander lernen. Typische Ausstattung: 3D-Drucker, Lasercutter, CNC-Fräsen, Elektronikwerkzeug, Nähmaschinen. Oft als Verein organisiert und der Öffentlichkeit zugänglich.",
+      "fablabH": "Was ist ein FabLab?",
+      "fablabP": "FabLab (Fabrication Laboratory) ist ein Konzept von MIT-Professor Neil Gershenfeld für offene Labore mit standardisierter Ausstattung. Offizielle FabLabs sind Mitglieder im weltweiten FabLab-Netzwerk und verpflichten sich zur Offenheit und zum Wissensaustausch.",
+      "hackH": "Was ist ein Hackerspace?",
+      "hackP": "Hackerspaces sind community-betriebene Räume für Technikbegeisterte, Programmierer und Kreative. „Hacker\" meint konstruktiven Umgang mit Technik – nicht Kriminalität. Typische Themen: Elektronik, Open Source, 3D-Druck, digitale Kunst.",
+      "diffH": "Was ist der Unterschied?",
+      "diffP": "Die Begriffe überschneiden sich erheblich. In der Praxis sind alle drei Varianten desselben Gedankens: offener Raum, gemeinschaftliches Wissen, selbst machen.",
+      "cta": "Alle Spaces auf der Karte →"
+    },
+    "en": {
+      "lead": "makerspac.es is the interactive map of all makerspaces, FabLabs and hackerspaces in Europe – with opening status, available workshops and a link to each place's event calendar.<br>Favourite your places to get notified about their next regular meetings – switch it on in Settings.",
+      "featH": "What can the map do?",
+      "feat": [
+        "<b>Search nearby:</b> right-click (on a phone: long press) on the map to see all spaces within 10 to 65 km – adjustable with the arrow keys, too.",
+        "<b>Filter:</b> by workshop type, country, status and weekday.",
+        "<b>Today:</b> see at a glance which spaces have a meeting today – with the time.",
+        "<b>Contribute:</b> a place missing or something wrong? Add it (“add space”) or correct it (“edit space”)."
+      ],
+      "makerH": "What is a Makerspace?",
+      "makerP": "A makerspace is an open workshop where people collaborate on projects, bring ideas to life and learn from each other. Typical equipment: 3D printers, laser cutters, CNC routers, electronics tools, sewing machines. Often run as non-profits and open to the public.",
+      "fablabH": "What is a FabLab?",
+      "fablabP": "FabLab (Fabrication Laboratory) is a concept by MIT professor Neil Gershenfeld for open labs with standardised equipment. Official FabLabs are members of the global FabLab network and commit to openness and knowledge sharing.",
+      "hackH": "What is a Hackerspace?",
+      "hackP": "Hackerspaces are community-run spaces for technology enthusiasts, programmers and creatives. \"Hacker\" means constructive engagement with technology – not crime. Typical topics: electronics, open source, 3D printing, digital art.",
+      "diffH": "What is the difference?",
+      "diffP": "The terms overlap considerably. In practice all three are variations of the same idea: open space, shared knowledge, do-it-yourself.",
+      "cta": "Find all spaces on the map →"
+    },
+    "fr": {
+      "lead": "makerspac.es est la carte interactive de tous les makerspaces, FabLabs et hackerspaces en Europe – avec le statut d'ouverture, les ateliers disponibles et le lien vers l'agenda des événements de chaque lieu.<br>Mets tes lieux préférés en favoris pour être notifié de leurs prochaines réunions régulières – à activer dans les réglages.",
+      "featH": "Que peut faire la carte ?",
+      "feat": [
+        "<b>Chercher à proximité :</b> clic droit (sur mobile : appui long) sur la carte pour voir tous les espaces dans un rayon de 10 à 65 km – réglable aussi avec les flèches du clavier.",
+        "<b>Filtrer :</b> par type d'atelier, pays, statut et jour de la semaine.",
+        "<b>Aujourd'hui :</b> voyez d'un coup d'œil quels espaces ont une réunion aujourd'hui – avec l'heure.",
+        "<b>Participer :</b> un lieu manque ou une info est fausse ? Ajoutez-le (« ajouter un space ») ou corrigez-le (« modifier un space »)."
+      ],
+      "makerH": "Qu'est-ce qu'un Makerspace ?",
+      "makerP": "Un makerspace est un atelier ouvert où les gens travaillent ensemble sur des projets et apprennent les uns des autres. Équipement typique : imprimantes 3D, découpeuses laser, fraiseuses CNC, outils électroniques, machines à coudre.",
+      "fablabH": "Qu'est-ce qu'un FabLab ?",
+      "fablabP": "FabLab (Fabrication Laboratory) est un concept du professeur Neil Gershenfeld du MIT. Les FabLabs officiels sont membres du réseau mondial et s'engagent à l'ouverture et au partage des connaissances.",
+      "hackH": "Qu'est-ce qu'un Hackerspace ?",
+      "hackP": "Les hackerspaces sont des espaces communautaires pour passionnés de technologie, programmeurs et créatifs. « Hacker » désigne un rapport constructif avec la technologie. Sujets typiques : électronique, logiciel libre, impression 3D.",
+      "diffH": "Quelle est la différence ?",
+      "diffP": "Les termes se recoupent considérablement. En pratique, les trois concepts sont des variations de la même idée : espace ouvert, savoir partagé, faire soi-même.",
+      "cta": "Trouver tous les espaces sur la carte →"
+    },
+    "it": {
+      "lead": "makerspac.es è la mappa interattiva di tutti i makerspace, FabLab e hackerspace in Europa – con stato di apertura, laboratori disponibili e link al calendario eventi di ogni luogo.<br>Salva i tuoi luoghi del cuore tra i preferiti per ricevere notifiche sui loro prossimi incontri regolari – da attivare nelle impostazioni.",
+      "featH": "Cosa può fare la mappa?",
+      "feat": [
+        "<b>Cercare nei dintorni:</b> clic destro (su telefono: pressione prolungata) sulla mappa mostra tutti gli spazi entro 10–65 km – regolabile anche con i tasti freccia.",
+        "<b>Filtrare:</b> per tipo di laboratorio, paese, stato e giorno della settimana.",
+        "<b>Oggi:</b> vedi subito quali spazi hanno un incontro oggi – con l'orario.",
+        "<b>Partecipare:</b> manca un luogo o qualcosa non torna? Aggiungilo («aggiungi space») o correggilo («modifica space»)."
+      ],
+      "makerH": "Cos'è un Makerspace?",
+      "makerP": "Un makerspace è un'officina aperta dove le persone lavorano insieme su progetti e imparano le une dalle altre. Attrezzatura tipica: stampanti 3D, tagliatrici laser, fresatrici CNC, strumenti elettronici, macchine da cucire.",
+      "fablabH": "Cos'è un FabLab?",
+      "fablabP": "FabLab (Fabrication Laboratory) è un concetto del professor Neil Gershenfeld del MIT. I FabLab ufficiali sono membri della rete mondiale FabLab e si impegnano all'apertura e alla condivisione della conoscenza.",
+      "hackH": "Cos'è un Hackerspace?",
+      "hackP": "Gli hackerspace sono spazi comunitari per appassionati di tecnologia, programmatori e creativi. \"Hacker\" indica un approccio costruttivo alla tecnologia. Temi tipici: elettronica, open source, stampa 3D.",
+      "diffH": "Qual è la differenza?",
+      "diffP": "I termini si sovrappongono notevolmente. In pratica tutti e tre sono variazioni della stessa idea: spazio aperto, conoscenza condivisa, fare da sé.",
+      "cta": "Trova tutti gli spazi sulla mappa →"
+    },
+    "nl": {
+      "lead": "makerspac.es is de interactieve kaart van alle makerspaces, FabLabs en hackerspaces in Europa – met openingsstatus, beschikbare werkplaatsen en een link naar de evenementenkalender van de betreffende plek.<br>Zet je favoriete plekken in je favorieten om meldingen te krijgen over hun volgende reguliere bijeenkomsten – in te schakelen bij Instellingen.",
+      "featH": "Wat kan de kaart?",
+      "feat": [
+        "<b>In de buurt zoeken:</b> rechtsklik (op de telefoon: lang indrukken) op de kaart toont alle spaces binnen 10 tot 65 km – ook instelbaar met de pijltoetsen.",
+        "<b>Filteren:</b> op type werkplaats, land, status en weekdag.",
+        "<b>Vandaag:</b> zie direct welke spaces vandaag een bijeenkomst hebben – met tijd.",
+        "<b>Meedoen:</b> ontbreekt een plek of klopt er iets niet? Voeg hem toe (“space toevoegen”) of corrigeer hem (“space bewerken”)."
+      ],
+      "makerH": "Wat is een Makerspace?",
+      "makerP": "Een makerspace is een open werkplaats waar mensen samenwerken aan projecten en van elkaar leren. Typisch uitrusting: 3D-printers, lasersnijders, CNC-freesmachines, elektronicatools, naaimachines.",
+      "fablabH": "Wat is een FabLab?",
+      "fablabP": "FabLab (Fabrication Laboratory) is een concept van MIT-professor Neil Gershenfeld. Officiële FabLabs zijn lid van het wereldwijde FabLab-netwerk en zetten zich in voor openheid.",
+      "hackH": "Wat is een Hackerspace?",
+      "hackP": "Hackerspaces zijn gemeenschapsgeleide ruimtes voor techneuten, programmeurs en creatieven. \"Hacker\" betekent constructief omgaan met technologie. Typisch: elektronica, open source, 3D-printen.",
+      "diffH": "Wat is het verschil?",
+      "diffP": "De termen overlappen aanzienlijk. In de praktijk zijn alle drie concepten variaties van hetzelfde idee: open ruimte, gedeelde kennis, zelf doen.",
+      "cta": "Alle spaces op de kaart vinden →"
+    },
+    "da": {
+      "lead": "makerspac.es er det interaktive kort over alle makerspaces, FabLabs og hackerspaces i Europa – med åbningsstatus, tilgængelige værksteder og link til stedets begivenhedskalender.<br>Gem dine yndlingssteder som favoritter for at få besked om deres næste faste møder – slås til i indstillingerne.",
+      "featH": "Hvad kan kortet?",
+      "feat": [
+        "<b>Søg i nærheden:</b> højreklik (på mobil: langt tryk) på kortet viser alle spaces inden for 10 til 65 km – kan også justeres med piletasterne.",
+        "<b>Filtrér:</b> efter værkstedstype, land, status og ugedag.",
+        "<b>I dag:</b> se med det samme, hvilke spaces har møde i dag – med klokkeslæt.",
+        "<b>Vær med:</b> mangler et sted, eller er noget forkert? Tilføj det (“tilføj space”) eller ret det (“rediger space”)."
+      ],
+      "makerH": "Hvad er et Makerspace?",
+      "makerP": "Et makerspace er et åbent værksted, hvor mennesker samarbejder om projekter og lærer af hinanden. Typisk udstyr: 3D-printere, lasersnittere, CNC-fræsere, elektronikværktøj, symaskiner.",
+      "fablabH": "Hvad er et FabLab?",
+      "fablabP": "FabLab (Fabrication Laboratory) er et koncept af MIT-professor Neil Gershenfeld. Officielle FabLabs er medlemmer af det globale FabLab-netværk og forpligter sig til åbenhed.",
+      "hackH": "Hvad er et Hackerspace?",
+      "hackP": "Hackerspaces er fællesskabsdrevne rum for teknologiinteresserede, programmører og kreative. \"Hacker\" betyder konstruktiv omgang med teknologi. Typiske emner: elektronik, open source, 3D-print.",
+      "diffH": "Hvad er forskellen?",
+      "diffP": "Begreberne overlapper i høj grad. I praksis er alle tre variationer af den samme idé: åbent rum, delt viden, gør-det-selv.",
+      "cta": "Find alle spaces på kortet →"
+    },
+    "uk": {
+      "lead": "makerspac.es — інтерактивна карта всіх makerspace, FabLab та hackerspace в Європі — зі статусом відкрито/закрито, наявними майстернями та посиланням на календар подій кожного місця.<br>Додавайте улюблені місця в закладки, щоб отримувати сповіщення про їхні найближчі регулярні зустрічі — вмикається в налаштуваннях.",
+      "featH": "Що вміє карта?",
+      "feat": [
+        "<b>Пошук поруч:</b> клік правою кнопкою (на телефоні — довге натискання) на карті показує всі spaces у радіусі від 10 до 65 км — налаштовується й стрілками на клавіатурі.",
+        "<b>Фільтри:</b> за типом майстерні, країною, статусом і днем тижня.",
+        "<b>Сьогодні:</b> одразу видно, у яких spaces сьогодні зустріч — із часом.",
+        "<b>Долучайтеся:</b> бракує місця чи щось не так? Додайте його («додати space») або виправте («редагувати space»)."
+      ],
+      "makerH": "Що таке Makerspace?",
+      "makerP": "Makerspace — відкрита майстерня, де люди спільно працюють над проектами та навчаються одне від одного. Типове обладнання: 3D-принтери, лазерні різаки, фрезери з ЧПУ, інструменти для електроніки, швейні машини.",
+      "fablabH": "Що таке FabLab?",
+      "fablabP": "FabLab (Fabrication Laboratory) — концепція MIT-профессора Ніла Ґершенфелда. Офіційні FabLab є членами глобальної мережі та зобов'язуються до відкритості та обміну знаннями.",
+      "hackH": "Що таке Hackerspace?",
+      "hackP": "Hackerspaceи — простори, якими керує спільнота, для ентузіастів технологій, програмістів та творчих людей. «Хакер» означає конструктивний підхід до технологій. Теми: електроніка, відкрите ПЗ, 3D-друк.",
+      "diffH": "У чому різниця?",
+      "diffP": "Поняття значно перетинаються. На практиці всі три концепції — варіації однієї ідеї: відкритий простір, спільні знання, зроби сам.",
+      "cta": "Знайти всі простори на карті →"
+    }
+  },
+  "updateNotice": {
+    "de": {
+      "outdated": "Veraltet",
+      "hint": "neue Version verfügbar",
+      "opened": "geöffnet",
+      "reload": "Neu laden"
+    },
+    "en": {
+      "outdated": "Outdated",
+      "hint": "new version available",
+      "opened": "opened",
+      "reload": "Reload"
+    },
+    "fr": {
+      "outdated": "Obsolète",
+      "hint": "nouvelle version disponible",
+      "opened": "ouvert",
+      "reload": "Recharger"
+    },
+    "it": {
+      "outdated": "Obsoleta",
+      "hint": "nuova versione disponibile",
+      "opened": "aperta",
+      "reload": "Ricarica"
+    },
+    "nl": {
+      "outdated": "Verouderd",
+      "hint": "nieuwe versie beschikbaar",
+      "opened": "geopend",
+      "reload": "Herladen"
+    },
+    "da": {
+      "outdated": "Forældet",
+      "hint": "ny version tilgængelig",
+      "opened": "åbnet",
+      "reload": "Genindlæs"
+    },
+    "uk": {
+      "outdated": "Застаріло",
+      "hint": "доступна нова версія",
+      "opened": "відкрито",
+      "reload": "Оновити"
+    }
+  },
+  "greeting": {
+    "de": {
+      "in": "in",
+      "now": "jetzt",
+      "more": "weitere",
+      "close": "Schließen",
+      "h": "h",
+      "min": "min",
+      "bell": {
+        "one": "Heute 1 Meldung",
+        "other": "Heute {n} Meldungen"
+      }
+    },
+    "en": {
+      "in": "in",
+      "now": "now",
+      "more": "more",
+      "close": "Close",
+      "h": "h",
+      "min": "min",
+      "bell": {
+        "one": "Today: 1 reminder",
+        "other": "Today: {n} reminders"
+      }
+    },
+    "fr": {
+      "in": "dans",
+      "now": "maintenant",
+      "more": "autres",
+      "close": "Fermer",
+      "h": "h",
+      "min": "min",
+      "bell": {
+        "one": "Aujourd'hui : 1 rappel",
+        "other": "Aujourd'hui : {n} rappels"
+      }
+    },
+    "it": {
+      "in": "tra",
+      "now": "ora",
+      "more": "altri",
+      "close": "Chiudi",
+      "h": "h",
+      "min": "min",
+      "bell": {
+        "one": "Oggi: 1 promemoria",
+        "other": "Oggi: {n} promemoria"
+      }
+    },
+    "nl": {
+      "in": "over",
+      "now": "nu",
+      "more": "meer",
+      "close": "Sluiten",
+      "h": "u",
+      "min": "min",
+      "bell": {
+        "one": "Vandaag: 1 melding",
+        "other": "Vandaag: {n} meldingen"
+      }
+    },
+    "da": {
+      "in": "om",
+      "now": "nu",
+      "more": "flere",
+      "close": "Luk",
+      "h": "t",
+      "min": "min",
+      "bell": {
+        "one": "I dag: 1 påmindelse",
+        "other": "I dag: {n} påmindelser"
+      }
+    },
+    "uk": {
+      "in": "через",
+      "now": "зараз",
+      "more": "ще",
+      "close": "Закрити",
+      "h": "год",
+      "min": "хв",
+      "bell": {
+        "one": "Сьогодні: 1",
+        "other": "Сьогодні: {n}"
+      }
+    }
+  },
+  "changes": {
+    "de": {
+      "tab": "news",
+      "intro": "Neueste Änderungen",
+      "empty": "Noch keine Änderungen verzeichnet.",
+      "workshopForms": {
+        "one": "Werkstatt",
+        "other": "Werkstätten"
+      },
+      "more": {
+        "other": "{n} weitere {w}"
+      },
+      "kinds": {
+        "added": "Neuer Space",
+        "name": "Name",
+        "address": "Adresse",
+        "link": "Website",
+        "style": "Zielgruppe",
+        "weekly": "Wöchentliches Treffen",
+        "workshops": "Werkstätten",
+        "events": "Kalender",
+        "spaceapi": "Live-Status"
+      },
+      "ops": {
+        "add": "ergänzt",
+        "change": "geändert",
+        "remove": "entfernt"
+      }
+    },
+    "en": {
+      "tab": "news",
+      "intro": "Latest changes",
+      "empty": "No changes recorded yet.",
+      "workshopForms": {
+        "one": "workshop",
+        "other": "workshops"
+      },
+      "more": {
+        "other": "{n} more {w}"
+      },
+      "kinds": {
+        "added": "New space",
+        "name": "Name",
+        "address": "Address",
+        "link": "Website",
+        "style": "Audience",
+        "weekly": "Weekly meeting",
+        "workshops": "Workshops",
+        "events": "Event calendar",
+        "spaceapi": "Live status"
+      },
+      "ops": {
+        "add": "added",
+        "change": "updated",
+        "remove": "removed"
+      }
+    },
+    "fr": {
+      "tab": "actus",
+      "intro": "Dernières modifications",
+      "empty": "Aucune modification enregistrée.",
+      "workshopForms": {
+        "one": "atelier",
+        "other": "ateliers"
+      },
+      "more": {
+        "one": "{n} {w} supplémentaire",
+        "other": "{n} {w} supplémentaires"
+      },
+      "kinds": {
+        "added": "Nouvel espace",
+        "name": "Nom",
+        "address": "Adresse",
+        "link": "Site web",
+        "style": "Public",
+        "weekly": "Réunion hebdomadaire",
+        "workshops": "Ateliers",
+        "events": "Calendrier",
+        "spaceapi": "Statut en direct"
+      },
+      "gender": {
+        "address": "f",
+        "weekly": "f",
+        "workshops": "mp"
+      },
+      "ops": {
+        "m": {
+          "add": "ajouté",
+          "change": "modifié",
+          "remove": "supprimé"
+        },
+        "f": {
+          "add": "ajoutée",
+          "change": "modifiée",
+          "remove": "supprimée"
+        },
+        "mp": {
+          "add": "ajoutés",
+          "change": "modifiés",
+          "remove": "supprimés"
+        }
+      }
+    },
+    "it": {
+      "tab": "novità",
+      "intro": "Ultime modifiche",
+      "empty": "Nessuna modifica registrata.",
+      "workshopForms": {
+        "one": "laboratorio",
+        "other": "laboratori"
+      },
+      "more": {
+        "other": "{n} {w} in più"
+      },
+      "kinds": {
+        "added": "Nuovo spazio",
+        "name": "Nome",
+        "address": "Indirizzo",
+        "link": "Sito web",
+        "style": "Pubblico",
+        "weekly": "Incontro settimanale",
+        "workshops": "Laboratori",
+        "events": "Calendario",
+        "spaceapi": "Stato live"
+      },
+      "gender": {
+        "workshops": "mp"
+      },
+      "ops": {
+        "m": {
+          "add": "aggiunto",
+          "change": "modificato",
+          "remove": "rimosso"
+        },
+        "f": {
+          "add": "aggiunta",
+          "change": "modificata",
+          "remove": "rimossa"
+        },
+        "mp": {
+          "add": "aggiunti",
+          "change": "modificati",
+          "remove": "rimossi"
+        }
+      }
+    },
+    "nl": {
+      "tab": "nieuws",
+      "intro": "Laatste wijzigingen",
+      "empty": "Nog geen wijzigingen vastgelegd.",
+      "workshopForms": {
+        "one": "werkplaats",
+        "other": "werkplaatsen"
+      },
+      "more": {
+        "other": "{n} extra {w}"
+      },
+      "kinds": {
+        "added": "Nieuwe space",
+        "name": "Naam",
+        "address": "Adres",
+        "link": "Website",
+        "style": "Doelgroep",
+        "weekly": "Wekelijkse bijeenkomst",
+        "workshops": "Werkplaatsen",
+        "events": "Agenda",
+        "spaceapi": "Live status"
+      },
+      "ops": {
+        "add": "toegevoegd",
+        "change": "gewijzigd",
+        "remove": "verwijderd"
+      }
+    },
+    "da": {
+      "tab": "nyheder",
+      "intro": "Seneste ændringer",
+      "empty": "Ingen ændringer registreret endnu.",
+      "workshopForms": {
+        "one": "værksted",
+        "other": "værksteder"
+      },
+      "more": {
+        "other": "{n} ekstra {w}"
+      },
+      "kinds": {
+        "added": "Nyt space",
+        "name": "Navn",
+        "address": "Adresse",
+        "link": "Hjemmeside",
+        "style": "Målgruppe",
+        "weekly": "Ugentligt møde",
+        "workshops": "Værksteder",
+        "events": "Kalender",
+        "spaceapi": "Live-status"
+      },
+      "ops": {
+        "add": "tilføjet",
+        "change": "ændret",
+        "remove": "fjernet"
+      }
+    },
+    "uk": {
+      "tab": "новини",
+      "intro": "Останні зміни",
+      "empty": "Змін ще не зафіксовано.",
+      "workshopForms": {
+        "one": "майстерня",
+        "few": "майстерні",
+        "many": "майстерень",
+        "other": "майстерні"
+      },
+      "more": {
+        "one": "ще {n} {w}",
+        "other": "ще {n} {w}",
+        "forms": {
+          "one": "майстерню"
+        }
+      },
+      "kinds": {
+        "added": "Новий простір",
+        "name": "Назва",
+        "address": "Адреса",
+        "link": "Вебсайт",
+        "style": "Аудиторія",
+        "weekly": "Щотижнева зустріч",
+        "workshops": "Майстерні",
+        "events": "Календар",
+        "spaceapi": "Статус наживо"
+      },
+      "ops": {
+        "add": "додано",
+        "change": "змінено",
+        "remove": "видалено"
+      }
+    }
+  },
+  "embedGuide": {
+    "de": {
+      "lead": "Zeige auf Deiner Webseite Deine <b>Position</b>, den <b>Status</b> Deines Makerspace (offen/geschlossen) und verbinde Dich mit <b>befreundeten Spaces</b>.",
+      "previewH": "1. Live-Vorschau",
+      "m440": "a) 440 px — ohne Minikarte",
+      "m640": "b) 640 px — mit Minikarte",
+      "iframeH": "2. Einbinden per iframe <em>(empfohlen)</em>",
+      "iframeP": "Kopiere eines der folgenden Snippets und füge es auf Deiner Website dort ein, wo die Karte erscheinen soll.",
+      "paramH": "c) Parameter",
+      "thParam": "Parameter",
+      "thDesc": "Beschreibung",
+      "thEx": "Beispiel",
+      "required": "Pflicht",
+      "optional": "optional",
+      "idDesc": "Die ID Deines Makerspace (fahre im Pin-Popup mit der Maus über den Link).",
+      "friendsDesc": "IDs befreundeter Makerspaces, durch Komma getrennt.",
+      "divH": "3. Einbinden per div &amp; JavaScript",
+      "divP": "Lade die Karte direkt in ein div, um das Aussehen selbst zu bestimmen.",
+      "faqH": "4. FAQ",
+      "q1": "Wie finde ich meine ID?",
+      "a1": "Suche Deinen Makerspace und klicke auf den Pin. Fahre im Popup mit der Maus über den farbigen Link.",
+      "q2": "Was sind die Freunde?",
+      "a2": "IDs befreundeter Makerspaces. Beispiel: <code>&amp;friends=x,y,z</code>",
+      "q3": "Was passiert, wenn mein Space geschlossen ist?",
+      "a3": "Wenn Du die SpaceAPI nutzt, wird der Pin rot und die Seitenleiste zeigt „geschlossen“.",
+      "copy": "kopieren",
+      "copied": "kopiert!"
+    },
+    "en": {
+      "lead": "Show your <b>position</b>, your makerspace-<b>status</b> (open/closed) and connect with <b>friendly spaces of yours</b> – on your website.",
+      "previewH": "1. Live Preview",
+      "m440": "a) 440 px — without minimap",
+      "m640": "b) 640 px — with minimap",
+      "iframeH": "2. Embed by iframe <em>(recommended)</em>",
+      "iframeP": "Copy one of the following snippets and insert it on your website where you want the map to appear.",
+      "paramH": "c) Parameters",
+      "thParam": "parameter",
+      "thDesc": "description",
+      "thEx": "example",
+      "required": "required",
+      "optional": "optional",
+      "idDesc": "The ID of your makerspace (hover the link in the marker popup).",
+      "friendsDesc": "IDs of friendly makerspaces, comma-separated.",
+      "divH": "3. Embed by div &amp; JavaScript",
+      "divP": "Load the map directly into a div to control the styling yourself.",
+      "faqH": "4. FAQ",
+      "q1": "How do I find my ID?",
+      "a1": "Search for your makerspace and click on the pin. Hover the coloured link in the popup.",
+      "q2": "What are those friends?",
+      "a2": "IDs of friendly makerspaces. Example: <code>&amp;friends=x,y,z</code>",
+      "q3": "What happens when my space is closed?",
+      "a3": "When you use the SpaceAPI, the marker turns red and the sidebar displays \"closed.\"",
+      "copy": "copy",
+      "copied": "copied!"
+    },
+    "fr": {
+      "lead": "Montre sur ton site ta <b>position</b>, le <b>statut</b> de ton makerspace (ouvert/fermé) et connecte-toi avec des <b>espaces amis</b>.",
+      "previewH": "1. Aperçu en direct",
+      "m440": "a) 440 px — sans minicarte",
+      "m640": "b) 640 px — avec minicarte",
+      "iframeH": "2. Intégrer par iframe <em>(recommandé)</em>",
+      "iframeP": "Copie l'un des extraits suivants et colle-le sur ton site à l'endroit où la carte doit apparaître.",
+      "paramH": "c) Paramètres",
+      "thParam": "paramètre",
+      "thDesc": "description",
+      "thEx": "exemple",
+      "required": "obligatoire",
+      "optional": "facultatif",
+      "idDesc": "L'ID de ton makerspace (survole le lien dans la fenêtre du pin).",
+      "friendsDesc": "IDs des makerspaces amis, séparés par des virgules.",
+      "divH": "3. Intégrer par div &amp; JavaScript",
+      "divP": "Charge la carte directement dans un div pour gérer toi-même la mise en forme.",
+      "faqH": "4. FAQ",
+      "q1": "Comment trouver mon ID ?",
+      "a1": "Cherche ton makerspace et clique sur le pin. Survole le lien coloré dans la fenêtre.",
+      "q2": "Que sont ces amis ?",
+      "a2": "IDs des makerspaces amis. Exemple : <code>&amp;friends=x,y,z</code>",
+      "q3": "Que se passe-t-il quand mon space est fermé ?",
+      "a3": "Avec la SpaceAPI, le pin devient rouge et la barre latérale affiche « fermé ».",
+      "copy": "copier",
+      "copied": "copié !"
+    },
+    "it": {
+      "lead": "Mostra sul tuo sito la tua <b>posizione</b>, lo <b>stato</b> del tuo makerspace (aperto/chiuso) e collegati con <b>spazi amici</b>.",
+      "previewH": "1. Anteprima dal vivo",
+      "m440": "a) 440 px — senza minimappa",
+      "m640": "b) 640 px — con minimappa",
+      "iframeH": "2. Incorporare con iframe <em>(consigliato)</em>",
+      "iframeP": "Copia uno dei seguenti snippet e incollalo sul tuo sito dove vuoi che appaia la mappa.",
+      "paramH": "c) Parametri",
+      "thParam": "parametro",
+      "thDesc": "descrizione",
+      "thEx": "esempio",
+      "required": "obbligatorio",
+      "optional": "facoltativo",
+      "idDesc": "L'ID del tuo makerspace (passa il mouse sul link nel popup del pin).",
+      "friendsDesc": "ID dei makerspace amici, separati da virgola.",
+      "divH": "3. Incorporare con div &amp; JavaScript",
+      "divP": "Carica la mappa direttamente in un div per gestire tu lo stile.",
+      "faqH": "4. FAQ",
+      "q1": "Come trovo il mio ID?",
+      "a1": "Cerca il tuo makerspace e clicca sul pin. Passa il mouse sul link colorato nel popup.",
+      "q2": "Cosa sono questi amici?",
+      "a2": "ID dei makerspace amici. Esempio: <code>&amp;friends=x,y,z</code>",
+      "q3": "Cosa succede quando il mio space è chiuso?",
+      "a3": "Con la SpaceAPI il pin diventa rosso e la barra laterale mostra «chiuso».",
+      "copy": "copia",
+      "copied": "copiato!"
+    },
+    "nl": {
+      "lead": "Toon op je website je <b>positie</b>, de <b>status</b> van je makerspace (open/gesloten) en verbind met <b>bevriende spaces</b>.",
+      "previewH": "1. Live voorbeeld",
+      "m440": "a) 440 px — zonder minikaart",
+      "m640": "b) 640 px — met minikaart",
+      "iframeH": "2. Insluiten via iframe <em>(aanbevolen)</em>",
+      "iframeP": "Kopieer een van de volgende snippets en plak die op je website op de plek waar de kaart moet verschijnen.",
+      "paramH": "c) Parameters",
+      "thParam": "parameter",
+      "thDesc": "beschrijving",
+      "thEx": "voorbeeld",
+      "required": "verplicht",
+      "optional": "optioneel",
+      "idDesc": "De ID van je makerspace (beweeg in de pin-popup over de link).",
+      "friendsDesc": "ID's van bevriende makerspaces, gescheiden door komma's.",
+      "divH": "3. Insluiten via div &amp; JavaScript",
+      "divP": "Laad de kaart rechtstreeks in een div om de opmaak zelf te bepalen.",
+      "faqH": "4. FAQ",
+      "q1": "Hoe vind ik mijn ID?",
+      "a1": "Zoek je makerspace en klik op de pin. Beweeg in de popup over de gekleurde link.",
+      "q2": "Wat zijn die vrienden?",
+      "a2": "ID's van bevriende makerspaces. Voorbeeld: <code>&amp;friends=x,y,z</code>",
+      "q3": "Wat gebeurt er als mijn space gesloten is?",
+      "a3": "Met de SpaceAPI wordt de pin rood en toont de zijbalk „gesloten”.",
+      "copy": "kopiëren",
+      "copied": "gekopieerd!"
+    },
+    "da": {
+      "lead": "Vis på din hjemmeside din <b>position</b>, dit makerspaces <b>status</b> (åben/lukket) og forbind dig med <b>venlige spaces</b>.",
+      "previewH": "1. Live-forhåndsvisning",
+      "m440": "a) 440 px — uden minikort",
+      "m640": "b) 640 px — med minikort",
+      "iframeH": "2. Indlejr med iframe <em>(anbefalet)</em>",
+      "iframeP": "Kopiér et af følgende uddrag og indsæt det på din hjemmeside, hvor kortet skal vises.",
+      "paramH": "c) Parametre",
+      "thParam": "parameter",
+      "thDesc": "beskrivelse",
+      "thEx": "eksempel",
+      "required": "påkrævet",
+      "optional": "valgfri",
+      "idDesc": "ID'et på dit makerspace (hold musen over linket i pin-popup'en).",
+      "friendsDesc": "ID'er på venlige makerspaces, adskilt med komma.",
+      "divH": "3. Indlejr med div &amp; JavaScript",
+      "divP": "Indlæs kortet direkte i en div for selv at styre udseendet.",
+      "faqH": "4. FAQ",
+      "q1": "Hvordan finder jeg mit ID?",
+      "a1": "Søg efter dit makerspace og klik på pinnen. Hold musen over det farvede link i popup'en.",
+      "q2": "Hvad er de venner?",
+      "a2": "ID'er på venlige makerspaces. Eksempel: <code>&amp;friends=x,y,z</code>",
+      "q3": "Hvad sker der, når mit space er lukket?",
+      "a3": "Bruger du SpaceAPI, bliver pinnen rød, og sidebjælken viser „lukket“.",
+      "copy": "kopiér",
+      "copied": "kopieret!"
+    },
+    "uk": {
+      "lead": "Покажіть на своєму сайті свою <b>позицію</b>, <b>статус</b> свого makerspace (відкрито/закрито) і з'єднайтеся з <b>дружніми spaces</b>.",
+      "previewH": "1. Попередній перегляд",
+      "m440": "a) 440 px — без мінікарти",
+      "m640": "b) 640 px — з мінікартою",
+      "iframeH": "2. Вбудувати через iframe <em>(рекомендовано)</em>",
+      "iframeP": "Скопіюйте один із фрагментів нижче й вставте його на свій сайт там, де має з'явитися карта.",
+      "paramH": "c) Параметри",
+      "thParam": "параметр",
+      "thDesc": "опис",
+      "thEx": "приклад",
+      "required": "обов'язково",
+      "optional": "необов'язково",
+      "idDesc": "ID вашого makerspace (наведіть курсор на посилання у спливному вікні піна).",
+      "friendsDesc": "ID дружніх makerspace через кому.",
+      "divH": "3. Вбудувати через div &amp; JavaScript",
+      "divP": "Завантажте карту прямо в div, щоб самостійно керувати виглядом.",
+      "faqH": "4. FAQ",
+      "q1": "Як знайти мій ID?",
+      "a1": "Знайдіть свій makerspace і натисніть на пін. Наведіть курсор на кольорове посилання у спливному вікні.",
+      "q2": "Що таке «друзі»?",
+      "a2": "ID дружніх makerspace. Приклад: <code>&amp;friends=x,y,z</code>",
+      "q3": "Що буде, коли мій space закритий?",
+      "a3": "З SpaceAPI пін стає червоним, а бічна панель показує «закрито».",
+      "copy": "копіювати",
+      "copied": "скопійовано!"
+    }
+  },
+  "push": {
+    "de": {
+      "days": [
+        "Sonntags",
+        "Montags",
+        "Dienstags",
+        "Mittwochs",
+        "Donnerstags",
+        "Freitags",
+        "Samstags"
+      ],
+      "body": "{day} {time} Uhr, also heute, hat {name} sein Wochenmeeting.\nKommst Du auch?"
+    },
+    "en": {
+      "days": [
+        "Sundays",
+        "Mondays",
+        "Tuesdays",
+        "Wednesdays",
+        "Thursdays",
+        "Fridays",
+        "Saturdays"
+      ],
+      "body": "{day} at {time}, so today, {name} has its weekly meeting.\nAre you coming too?"
+    },
+    "fr": {
+      "days": [
+        "Le dimanche",
+        "Le lundi",
+        "Le mardi",
+        "Le mercredi",
+        "Le jeudi",
+        "Le vendredi",
+        "Le samedi"
+      ],
+      "body": "{day} à {time}, donc aujourd'hui, {name} tient sa réunion hebdomadaire.\nTu viens aussi ?"
+    },
+    "it": {
+      "days": [
+        "La domenica",
+        "Il lunedì",
+        "Il martedì",
+        "Il mercoledì",
+        "Il giovedì",
+        "Il venerdì",
+        "Il sabato"
+      ],
+      "body": "{day} alle {time}, quindi oggi, {name} ha il suo incontro settimanale.\nVieni anche tu?"
+    },
+    "nl": {
+      "days": [
+        "Zondags",
+        "Maandags",
+        "Dinsdags",
+        "Woensdags",
+        "Donderdags",
+        "Vrijdags",
+        "Zaterdags"
+      ],
+      "body": "{day} om {time} uur, dus vandaag, heeft {name} zijn wekelijkse bijeenkomst.\nKom je ook?"
+    },
+    "da": {
+      "days": [
+        "Om søndagen",
+        "Om mandagen",
+        "Om tirsdagen",
+        "Om onsdagen",
+        "Om torsdagen",
+        "Om fredagen",
+        "Om lørdagen"
+      ],
+      "body": "{day} kl. {time}, altså i dag, har {name} sit ugentlige møde.\nKommer du også?"
+    },
+    "uk": {
+      "days": [
+        "Щонеділі",
+        "Щопонеділка",
+        "Щовівторка",
+        "Щосереди",
+        "Щочетверга",
+        "Щоп’ятниці",
+        "Щосуботи"
+      ],
+      "body": "{day} о {time}, тобто сьогодні, у {name} щотижнева зустріч.\nПрийдеш теж?"
     }
   }
 }

@@ -16,17 +16,11 @@ const REFRESH_MS = 60_000;
 const IN_MS = 180, STAGGER_MS = 60, OUT_MS = 320;
 const READ_BASE_MS = 6000, READ_PER_CHAR_MS = 60, READ_MIN_MS = 8000, READ_MAX_MS = 20000;
 
-/** Texte je Sprache (Fallback en): in/now = „in 2 h“ / „jetzt“, more = „+2 weitere“, bell = Tooltip der Glocke, close, units = Stunde/Minute */
-const TEXT = {
-  de: { in: 'in', now: 'jetzt', more: 'weitere', close: 'Schließen', h: 'h', min: 'min', bell: n => (n === 1 ? 'Heute 1 Meldung' : `Heute ${n} Meldungen`) },
-  en: { in: 'in', now: 'now', more: 'more', close: 'Close', h: 'h', min: 'min', bell: n => (n === 1 ? 'Today: 1 reminder' : `Today: ${n} reminders`) },
-  fr: { in: 'dans', now: 'maintenant', more: 'autres', close: 'Fermer', h: 'h', min: 'min', bell: n => (n === 1 ? "Aujourd'hui : 1 rappel" : `Aujourd'hui : ${n} rappels`) },
-  it: { in: 'tra', now: 'ora', more: 'altri', close: 'Chiudi', h: 'h', min: 'min', bell: n => (n === 1 ? 'Oggi: 1 promemoria' : `Oggi: ${n} promemoria`) },
-  nl: { in: 'over', now: 'nu', more: 'meer', close: 'Sluiten', h: 'u', min: 'min', bell: n => (n === 1 ? 'Vandaag: 1 melding' : `Vandaag: ${n} meldingen`) },
-  da: { in: 'om', now: 'nu', more: 'flere', close: 'Luk', h: 't', min: 'min', bell: n => (n === 1 ? 'I dag: 1 påmindelse' : `I dag: ${n} påmindelser`) },
-  uk: { in: 'через', now: 'зараз', more: 'ще', close: 'Закрити', h: 'год', min: 'хв', bell: n => `Сьогодні: ${n}` },
-};
-const textFor = (/** @type {string|undefined} */ lang) => TEXT[/** @type {keyof typeof TEXT} */ (lang)] || TEXT.en;
+/** Englischer Rückfall, falls die Sprachdatei fehlt (Texte je Sprache: lang.json → greeting) */
+const FALLBACK = { in: 'in', now: 'now', more: 'more', close: 'Close', h: 'h', min: 'min', bell: { one: 'Today: 1 reminder', other: 'Today: {n} reminders' } };
+const textFor = (/** @type {string|undefined} */ lang) => /** @type {typeof FALLBACK} */ (window.i18n?.get('greeting', lang) || FALLBACK);
+/** Tooltip der Glocke: „Heute 3 Meldungen“ */
+const bellText = (t, n) => (n === 1 ? t.bell.one : t.bell.other).replace('{n}', String(n));
 
 // ── reine Helfer (getestet) ──────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -91,7 +85,7 @@ function syncBell() {
   }
   const first = S.ctx?.locationById.get(S.due[0].id);
   S.bell.dataset.door = doorStatus(first);
-  S.bell.setAttribute('aria-label', textFor(lang()).bell(S.due.length));
+  S.bell.setAttribute('aria-label', bellText(textFor(lang()), S.due.length));
 }
 
 // Karten

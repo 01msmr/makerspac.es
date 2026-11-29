@@ -75,29 +75,18 @@ export function markSent(sent, due, keepDates) {
   return next;
 }
 
-// Meldungstext je Sprache: „Mittwochs 19:00 Uhr, also heute, hat <Space> sein Wochenmeeting.⏎Kommst Du auch?“
-// days = Wochentage ab Sonntag (Date.getDay()) in der Wendung „immer an diesem Tag“, am Satzanfang großgeschrieben.
-const TEXT = {
-  de: { days: ['Sonntags', 'Montags', 'Dienstags', 'Mittwochs', 'Donnerstags', 'Freitags', 'Samstags'],
-        body: (t, d, n) => `${d} ${t} Uhr, also heute, hat ${n} sein Wochenmeeting.\nKommst Du auch?` },
-  en: { days: ['Sundays', 'Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays'],
-        body: (t, d, n) => `${d} at ${t}, so today, ${n} has its weekly meeting.\nAre you coming too?` },
-  fr: { days: ['Le dimanche', 'Le lundi', 'Le mardi', 'Le mercredi', 'Le jeudi', 'Le vendredi', 'Le samedi'],
-        body: (t, d, n) => `${d} à ${t}, donc aujourd'hui, ${n} tient sa réunion hebdomadaire.\nTu viens aussi ?` },
-  it: { days: ['La domenica', 'Il lunedì', 'Il martedì', 'Il mercoledì', 'Il giovedì', 'Il venerdì', 'Il sabato'],
-        body: (t, d, n) => `${d} alle ${t}, quindi oggi, ${n} ha il suo incontro settimanale.\nVieni anche tu?` },
-  nl: { days: ['Zondags', 'Maandags', 'Dinsdags', 'Woensdags', 'Donderdags', 'Vrijdags', 'Zaterdags'],
-        body: (t, d, n) => `${d} om ${t} uur, dus vandaag, heeft ${n} zijn wekelijkse bijeenkomst.\nKom je ook?` },
-  da: { days: ['Om søndagen', 'Om mandagen', 'Om tirsdagen', 'Om onsdagen', 'Om torsdagen', 'Om fredagen', 'Om lørdagen'],
-        body: (t, d, n) => `${d} kl. ${t}, altså i dag, har ${n} sit ugentlige møde.\nKommer du også?` },
-  uk: { days: ['Щонеділі', 'Щопонеділка', 'Щовівторка', 'Щосереди', 'Щочетверга', 'Щоп’ятниці', 'Щосуботи'],
-        body: (t, d, n) => `${d} о ${t}, тобто сьогодні, у ${n} щотижнева зустріч.\nПрийдеш теж?` },
-};
-
-/** Meldung: Titel „makerspac.es“, Text s. o. (Sprache des Abos, Fallback en), Tag je Space, Link auf den Space */
-export function buildPayload(due, lang) {
-  const t = TEXT[lang] || TEXT.en;
+/**
+ * Meldung: Titel „makerspac.es“, Text aus lang.json → push (je Sprache `days` ab Sonntag + `body` mit {day} {time} {name}; Sprache des Abos,
+ * Fallback en), Tag je Space, Link auf den Space. `push` = die Texte (der Server liest sie aus lang.json: tools/lib/push-due.js).
+ * Beispiel de: „Mittwochs 19:00 Uhr, also heute, hat <Space> sein Wochenmeeting.⏎Kommst Du auch?“
+ * @param {DueSpace} due
+ * @param {string} lang
+ * @param {Record<string, {days: string[], body: string}>} push
+ */
+export function buildPayload(due, lang, push) {
+  const t = push[lang] || push.en;
   const hh = String(Math.floor(due.startMinutes / 60)).padStart(2, '0');
   const mm = String(due.startMinutes % 60).padStart(2, '0');
-  return { title: 'makerspac.es', body: t.body(`${hh}:${mm}`, t.days[due.weekday], due.name), tag: `space-${due.id}`, url: `/#/${due.id}` };
+  const body = t.body.replace('{day}', () => t.days[due.weekday]).replace('{time}', () => `${hh}:${mm}`).replace('{name}', () => due.name);
+  return { title: 'makerspac.es', body, tag: `space-${due.id}`, url: `/#/${due.id}` };
 }

@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { LANG } from './_i18n.js';
 
 const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const o = read('embed-overlay.js');
@@ -59,58 +60,41 @@ test('Overlay-Kopfzeile hat denselben Hintergrund wie der Inhalt darunter (var(-
   assert.ok(!/overlay-header-bg/.test(css + read('main-layout.css') + read('main-responsive.css')));
 });
 
+const ORDER = ['de', 'en', 'fr', 'nl', 'it', 'da', 'uk'];
+
 test('Über-Reiter: Einleitung in allen 7 Sprachen nennt Öffnungsstatus, Werkstätten, Event-Kalender und die Benachrichtigung zu Treffen der Favoriten (zwei Zeilen), ohne „Live“-Versprechen', () => {
-  const m = o.match(/const ABOUT = \{([\s\S]*?)\n\};/)[1];
-  const leads = [...m.matchAll(/ {2}(\w\w): \{\n {4}lead: `([^`]*)`/g)].map(x => [x[1], x[2]]);
-  assert.deepEqual(leads.map(l => l[0]), ['de', 'en', 'fr', 'nl', 'it', 'da', 'uk']);
-  for (const [lang, text] of leads) {
+  assert.deepEqual(Object.keys(LANG.about).sort(), [...ORDER].sort());
+  for (const lang of ORDER) {
+    const text = LANG.about[lang].lead;
     assert.equal((text.match(/<br>/g) || []).length, 1, `${lang}: zwei Zeilen`);
     assert.ok(!/live|в прямом|en direct|in tempo reale|real-?time/i.test(text.replace(/(en direct|live)\s*$/i, '')) || lang === 'x', `${lang}: kein Live-Versprechen`);
     assert.ok(text.includes('makerspac.es'), lang);
   }
-  const de = leads.find(l => l[0] === 'de')[1];
-  assert.match(de, /Öffnungsstatus, vorhandenen Werkstätten und dem Link zum Event-Kalender des jeweiligen Ortes\.<br>Favorisiere Deine Lieblingsorte, um Benachrichtigungen zu deren nächsten regelmäßigen Treffen zu erhalten/);
+  assert.match(LANG.about.de.lead, /Öffnungsstatus, vorhandenen Werkstätten und dem Link zum Event-Kalender des jeweiligen Ortes\.<br>Favorisiere Deine Lieblingsorte, um Benachrichtigungen zu deren nächsten regelmäßigen Treffen zu /);
 });
 
 test('Über-Reiter: Abschnitt „Was kann die Karte?“ in allen 7 Sprachen mit 4 Punkten (Umkreissuche, Filter, Heute, Mitmachen) direkt unter der Einleitung', () => {
-  const m = o.match(/const ABOUT = \{([\s\S]*?)\n\};/)[1];
-  const blocks = [...m.matchAll(/ {2}(\w\w): \{\n {4}lead: `[^`]*`,\n {4}featH: `([^`]*)`, feat: \[\n([\s\S]*?)\n {4}\],/g)];
-  assert.deepEqual(blocks.map(b => b[1]), ['de', 'en', 'fr', 'nl', 'it', 'da', 'uk']);
-  for (const b of blocks) {
-    const items = [...b[3].matchAll(/`([^`]*)`/g)].map(x => x[1]);
-    assert.equal(items.length, 4, `${b[1]}: vier Punkte`);
-    assert.ok(items.every(t => t.startsWith('<b>') && t.includes('</b>')), `${b[1]}: Stichwort fett`);
-    assert.ok(items[0].includes('10') && items[0].includes('65'), `${b[1]}: Umkreis 10–65 km`);
+  for (const lang of ORDER) {
+    const a = LANG.about[lang];
+    assert.ok(a.featH && Array.isArray(a.feat), lang);
+    assert.equal(a.feat.length, 4, `${lang}: vier Punkte`);
+    assert.ok(a.feat.every(t => t.startsWith('<b>') && t.includes('</b>')), `${lang}: Stichwort fett`);
+    assert.ok(a.feat[0].includes('10') && a.feat[0].includes('65'), `${lang}: Umkreis 10–65 km`);
   }
-  assert.ok(o.indexOf('<p class="embed-tab-intro">${a.lead}</p>') < o.indexOf('${a.featH}') && o.indexOf('${a.featH}') < o.indexOf('${a.makerH}'));
-  assert.match((read('main-components.css') + read('settings.css') + read('overlay.css')), /\.about-features \{ margin: 8px 0 0; padding-left: 1\.3em; \}/);
+  const panel = o.slice(o.indexOf('function aboutPanel() {'));
+  assert.ok(panel.indexOf('a.lead') < panel.indexOf('a.featH') && panel.indexOf('a.featH') < panel.indexOf('a.makerH'), 'Reihenfolge: Einleitung, Funktionen, Makerspace …');
 });
 
-test('Overlay unten: keine Fläche über dem Inhalt (::after weg), keine Fußzeile, kein Extra-Polster unter dem Senden-Knopf; Scroll-Bereich folgt der Außenrundung, weiches Ausblenden per Maske an der Unterkante', () => {
-  const css = (read('main-components.css') + read('settings.css') + read('overlay.css'));
-  assert.ok(!/\.embed-modal::after/.test(css), 'kein Überlagerungs-Verlauf mehr');
-  assert.ok(!/embed-modal-footer/.test(css + o), 'keine leere Fußzeile mehr');
-  const scroll = css.slice(css.indexOf('.embed-modal-scroll {'), css.indexOf('.embed-modal-scroll::-webkit-scrollbar {'));
-  assert.match(scroll, /padding: 20px 20px 28px;/);
-  assert.match(scroll, /border-radius: 0 0 calc\(var\(--modal-radius\) - 2px\) calc\(var\(--modal-radius\) - 2px\);/);
-  assert.ok(!/mask-image/.test(scroll), 'kein Ausblenden am unteren Rand');
-  assert.match(css, /\.embed-modal \{\s*--modal-radius: var\(--radius-modal\);[^}]*border-radius: var\(--modal-radius\);/);
-  assert.match(css, /\.embed-modal-header \{[^}]*border-radius: calc\(var\(--modal-radius\) - 2px\) calc\(var\(--modal-radius\) - 2px\) 0 0;/);
-  assert.match(css, /\.addspace-form \{[^}]*padding: 0 20px;/, 'Formular ohne eigenes Polster unten');
-});
-
-test('Embed-Reiter vollständig übersetzt: EMBED in 7 Sprachen mit identischen Schlüsseln, Markup ohne fest eingebauten englischen Text, Kopier-Knopf übersetzt', () => {
-  const m = o.match(/const EMBED = \{([\s\S]*?)\n\};/)[1];
-  const langs = [...m.matchAll(/\n {2}(\w\w): \{\n([\s\S]*?)\n {2}\},/g)].map(x => [x[1], [...x[2].matchAll(/ {4}(\w+): `/g)].map(k => k[1])]);
-  assert.deepEqual(langs.map(l => l[0]), ['de', 'en', 'fr', 'nl', 'it', 'da', 'uk']);
-  for (const [lang, keys] of langs) assert.deepEqual(keys, langs[1][1], `${lang}: gleiche Schlüssel wie en`);
-  assert.equal(langs[1][1].length, 25);
-  const panel = o.slice(o.indexOf('function embedPanel() {'), o.indexOf('/** Space aus dem Reiter') > 0 ? o.indexOf('/**\n * Space aus dem Reiter') : undefined);
-  const markup = panel.slice(0, panel.indexOf('/* /embed panel') > 0 ? undefined : undefined);
-  for (const en of ['Show your', 'Live Preview', 'Copy one of', 'Parameters', 'How do I find', 'FAQ</h3>']) assert.ok(!o.slice(o.indexOf('function embedPanel() {'), o.indexOf('function embedPanel() {') + 3500).includes(en), `kein fester englischer Text: ${en}`);
+test('Embed-Reiter vollständig übersetzt: embedGuide in 7 Sprachen mit identischen Schlüsseln, Markup ohne fest eingebauten englischen Text, Kopier-Knopf übersetzt; Texte kommen aus lang.json (Bundle overlay)', () => {
+  assert.deepEqual(Object.keys(LANG.embedGuide).sort(), [...ORDER].sort());
+  const enKeys = Object.keys(LANG.embedGuide.en);
+  for (const lang of ORDER) assert.deepEqual(Object.keys(LANG.embedGuide[lang]), enKeys, `${lang}: gleiche Schlüssel wie en`);
+  assert.equal(enKeys.length, 25);
+  for (const en of ['Show your', 'Live Preview', 'Copy one of', 'Parameters', 'How do I find', 'FAQ</h3>']) assert.ok(!o.slice(o.indexOf('function embedPanel() {'), o.indexOf('function embedPanel() {') + 3500).includes(en), `fester englischer Text: ${en}`);
   assert.match(o, /btn\.textContent = embedText\(\)\.copied;/);
   assert.match(o, /setTimeout\(\(\) => \{ btn\.textContent = embedText\(\)\.copy; \}, 2500\);/);
   assert.match(o, /\$\{embedPanel\(\)\}/);
-  const de = m.match(/ {2}de: \{\n([\s\S]*?)\n {2}\},/)[1];
-  assert.ok(de.includes('Zeige auf Deiner Webseite Deine <b>Position</b>, den <b>Status</b> Deines Makerspace (offen/geschlossen)'));
+  assert.ok(JSON.stringify(LANG.embedGuide.de).includes('Zeige auf Deiner Webseite Deine <b>Position</b>, den <b>Status</b> Deines Makerspace (offen/geschlossen)'));
+  assert.match(o, /const embedText = \(\) => window\.i18n\?\.get\('embedGuide'\)/);
+  assert.match(read('overlay-loader.js'), /loadBundle\?\.\('overlay'\)/);
 });

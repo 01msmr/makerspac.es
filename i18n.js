@@ -1,14 +1,16 @@
 // i18n.js - Simple translation helper
 //
-// Ladeweg: pro Sprache EINE Datei (data/lang.<L>.json, erzeugt aus lang.json per `npm run split:lang`, ≈ 14 KB statt 55 KB; je Blatt nur der Text
-// der Sprache). Weitere Sprachen werden beim Wechsel nachgeladen und in dasselbe translations-Objekt gemischt (window.translations bleibt dieselbe
-// Referenz). Rückfall: die vollständige lang.json (alter Server-Stand ohne Sprachdateien). load('./lang.json') lädt wie früher alles (Embed).
+// Ladeweg: pro Sprache EINE Kern-Datei (data/lang.<L>.json, erzeugt aus lang.json per `npm run split:lang`, ≈ 10 KB statt 65 KB; je Blatt nur der Wert
+// der Sprache) plus Bundles bei Bedarf (loadBundle('overlay') → data/lang.<L>.overlay.json: Texte des „+“-Overlays). Weitere Sprachen werden beim
+// Wechsel nachgeladen und in dasselbe translations-Objekt gemischt (window.translations bleibt dieselbe Referenz). Rückfall: die vollständige
+// lang.json (alter Server-Stand ohne Sprachdateien). load('./lang.json') lädt wie früher alles (Embed).
+// EIN Mechanismus für alle Texte: t(pfad) für Texte, get(pfad[, sprache]) für strukturierte Werte (Listen/Objekte: about, changes, greeting, updateNotice …).
 import { fetchEarly } from './data-preload.js';
 
 export const SUPPORTED_LANGS = ['de', 'en', 'fr', 'it', 'nl', 'da', 'uk'];
 
 /** Sprachdatei einer Sprache (relativ zur Seite) */
-export const langFileUrl = lang => `./data/lang.${lang}.json`;
+export const langFileUrl = (lang, bundle) => `./data/lang.${lang}${bundle ? `.${bundle}` : ''}.json`;
 
 /** Mischt `src` rekursiv in `dst` (gleiche Objekt-Referenz bleibt erhalten) */
 function deepMerge(dst, src) {
@@ -48,6 +50,7 @@ export class I18n {
     try {
       this.translations = {};
       this._loaded = new Set();
+      this._bundles = new Set();
       window.translations = this.translations; // ✅ Global verfügbar machen (Referenz bleibt bei Nachladen/Mischen erhalten)
 
       // ✅ ZUERST: Prüfe gespeicherte Sprache
@@ -89,21 +92,44 @@ export class I18n {
     const response = await fetch(url);
     deepMerge(this.translations, await response.json());
     this._loaded = new Set(SUPPORTED_LANGS);
+    this._full = true;   // alle Sprachen und Bundles sind da
   }
 
-  /** Stellt sicher, dass die Texte der Sprache geladen sind (Sprachdatei; Rückfall: vollständige lang.json) */
+  /** Stellt sicher, dass die Texte der Sprache geladen sind (Kern-Datei + schon angeforderte Bundles; Rückfall: vollständige lang.json) */
   async _loadLang(lang) {
     this._loaded ??= new Set();
-    if (this._loaded.has(lang)) return;
+    this._bundles ??= new Set();
+    if (this._full) return;
     try {
-      const response = await fetchEarly(langFileUrl(lang));
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      deepMerge(this.translations, await response.json());
-      this._loaded.add(lang);
+      if (!this._loaded.has(lang)) {
+        const response = await fetchEarly(langFileUrl(lang));
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        deepMerge(this.translations, await response.json());
+        this._loaded.add(lang);
+      }
+      await Promise.all([...this._bundles].map(name => this._loadBundleFile(name, lang)));
     } catch (err) {
       console.warn(`Sprachdatei ${lang} nicht ladbar (${err.message}) — Rückfall auf lang.json`);
       await this._loadFull('./lang.json');
     }
+  }
+
+  async _loadBundleFile(name, lang) {
+    this._loadedBundles ??= new Set();
+    const key = `${name}:${lang}`;
+    if (this._full || this._loadedBundles.has(key)) return;
+    const response = await fetch(langFileUrl(lang, name));
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    deepMerge(this.translations, await response.json());
+    this._loadedBundles.add(key);
+  }
+
+  /** Bundle (z. B. 'overlay') für die aktuelle und künftig gewählte Sprachen laden; löst auf, wenn die Texte da sind */
+  async loadBundle(name) {
+    this._bundles ??= new Set();
+    this._bundles.add(name);
+    try { await this._loadBundleFile(name, this.currentLang); }
+    catch (err) { console.warn(`Bundle ${name} nicht ladbar (${err.message}) — Rückfall auf lang.json`); await this._loadFull('./lang.json'); }
   }
 
   /**
@@ -119,7 +145,8 @@ export class I18n {
       // ✅ Übersetze UI neu
       this.translateUI();
     };
-    if (!this._loaded || this._loaded.has(lang)) { apply(); return Promise.resolve(); }   // ohne load() (Tests) oder schon geladen: synchron
+    const bundlesReady = !this._bundles || [...this._bundles].every(b => this._full || this._loadedBundles?.has(`${b}:${lang}`));
+    if (!this._loaded || (this._loaded.has(lang) && bundlesReady)) { apply(); return Promise.resolve(); }   // ohne load() (Tests) oder schon geladen: synchron
     return this._loadLang(lang)
       .catch(err => console.error('Failed to load translations:', err))
       .then(apply);
@@ -164,6 +191,19 @@ export class I18n {
 
   getSupportedLanguages() {
     return [...SUPPORTED_LANGS];
+  }
+
+  /**
+   * Strukturierter Wert (Liste/Objekt/Text) einer Sprache — `undefined`, wenn (noch) nicht geladen. Für about/changes/greeting/updateNotice u. a.
+   * @param {string} path z. B. 'changes'
+   * @param {string} [lang] Standard: aktuelle Sprache
+   */
+  get(path, lang = this.currentLang) {
+    let value = this.translations;
+    for (const key of path.split('.')) {
+      if (value && typeof value === 'object') value = value[key]; else return undefined;
+    }
+    return value && typeof value === 'object' ? value[lang] : undefined;
   }
 
   t(path) {

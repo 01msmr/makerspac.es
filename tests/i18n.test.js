@@ -226,3 +226,53 @@ test('load(fullUrl): vollständige Datei wie früher (Embed)', async () => {
   assert.equal(i18n.getLanguage(), 'en', 'Umschalten ohne Nachladen, synchron');
   global.fetch = realFetch;
 });
+
+// ─── get() und Bundles ────────────────────────────────────────────────────
+test('get(): strukturierter Wert der Sprache (Objekt/Liste), undefined wenn nicht geladen; t() bleibt für Texte', async () => {
+  const files = {
+    './data/lang.de.json': { filter: { style: { de: 'Stil' } }, greeting: { de: { bell: { one: 'Heute 1 Meldung' } } } },
+    './data/lang.fr.json': { filter: { style: { fr: 'Style' } } },
+    './data/lang.de.overlay.json': { about: { de: { feat: ['a', 'b'] } } },
+    './data/lang.fr.overlay.json': { about: { fr: { feat: ['c'] } } },
+  };
+  const realFetch = global.fetch;
+  const urls = [];
+  global.fetch = async (u) => { urls.push(u); return files[u] ? { ok: true, json: async () => files[u] } : { ok: false, status: 404 }; };
+  Object.defineProperty(global, 'navigator', { value: { language: 'de-DE', languages: ['de-DE'] }, writable: true });
+  global.localStorage = { getItem: () => null, setItem: noop, removeItem: noop };
+  const i18n = new I18n();
+  await i18n.load();
+  assert.deepEqual(i18n.get('greeting').bell, { one: 'Heute 1 Meldung' });
+  assert.equal(i18n.get('about'), undefined, 'Bundle noch nicht geladen');
+  assert.equal(i18n.get('filter.style.nope'), undefined);
+  await i18n.loadBundle('overlay');
+  assert.deepEqual(i18n.get('about').feat, ['a', 'b']);
+  assert.equal(i18n.get('about', 'fr'), undefined, 'andere Sprache noch nicht geladen');
+  assert.deepEqual(urls, ['./data/lang.de.json', './data/lang.de.overlay.json']);
+  await i18n.setLanguage('fr');   // Kern UND das schon angeforderte Bundle der neuen Sprache
+  assert.deepEqual(urls.slice(2), ['./data/lang.fr.json', './data/lang.fr.overlay.json']);
+  assert.deepEqual(i18n.get('about').feat, ['c']);
+  assert.equal(i18n.t('filter.style'), 'Style');
+  await i18n.loadBundle('overlay');
+  assert.equal(urls.length, 4, 'geladenes Bundle wird nicht erneut geholt');
+  global.fetch = realFetch;
+});
+
+test('loadBundle(): fehlt die Bundle-Datei, Rückfall auf die vollständige lang.json', async () => {
+  const realFetch = global.fetch;
+  const urls = [];
+  global.fetch = async (u) => {
+    urls.push(u);
+    if (u === './data/lang.de.json') return { ok: true, json: async () => ({ filter: { style: { de: 'Stil' } } }) };
+    if (u === './lang.json') return { ok: true, json: async () => ({ filter: { style: { de: 'Stil', en: 'Style' } }, about: { de: { lead: 'x' }, en: { lead: 'y' } } }) };
+    return { ok: false, status: 404 };
+  };
+  Object.defineProperty(global, 'navigator', { value: { language: 'de-DE', languages: ['de-DE'] }, writable: true });
+  global.localStorage = { getItem: () => null, setItem: noop, removeItem: noop };
+  const i18n = new I18n();
+  await i18n.load();
+  await i18n.loadBundle('overlay');
+  assert.equal(i18n.get('about').lead, 'x');
+  assert.equal(i18n.get('about', 'en').lead, 'y', 'nach dem Rückfall sind alle Sprachen da');
+  global.fetch = realFetch;
+});

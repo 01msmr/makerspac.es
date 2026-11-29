@@ -1,5 +1,7 @@
-// tools/split-lang.js — erzeugt data/lang.<L>.json aus lang.json: je Sprache nur der eigene Text (≈ 14 KB statt 55 KB mit allen 7 Sprachen).
-// i18n.js lädt beim Start nur die Datei der gewählten Sprache (data/lang.<L>.json) und mischt weitere beim Sprachwechsel nach.
+// tools/split-lang.js — erzeugt aus lang.json je Sprache: data/lang.<L>.json (Kern, ≈ 10 KB statt 65 KB mit allen 7 Sprachen) und je Bundle
+// data/lang.<L>.<bundle>.json (z. B. overlay: nur beim Öffnen des „+“-Overlays nötig). Ein Blatt ist { lang: JSON-Wert } — der Wert darf Text,
+// Liste oder Objekt sein (z. B. changes, about). i18n.js lädt beim Start nur die Kern-Datei der gewählten Sprache, Bundles bei Bedarf (loadBundle)
+// und mischt weitere Sprachen beim Wechsel nach. Schlüssel in SERVER_ONLY (push: Meldungstexte für tools/send-push.js) gehen nie in Browser-Dateien.
 // lang.json bleibt die Quelle (von Hand gepflegt); die Sprachdateien sind erzeugt und eingecheckt (wie data/spaces-*.json).
 //   node tools/split-lang.js            → schreibt data/lang.<L>.json
 //   node tools/split-lang.js --check    → Exit 1, wenn die eingecheckten Dateien nicht zu lang.json passen (CI: tests/lang-split.test.js)
@@ -10,6 +12,11 @@ import { SUPPORTED_LANGS } from '../i18n.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const isLeaf = v => v && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).length > 0 && Object.keys(v).every(k => SUPPORTED_LANGS.includes(k));
+
+/** Bundles: Name → Top-Level-Schlüssel von lang.json (lazy geladen). Alles andere ist Kern. */
+export const BUNDLES = { overlay: ['about', 'embedGuide', 'changes'] };
+/** Nur serverseitig genutzt (Push-Meldungen) — nie in Browser-Dateien */
+export const SERVER_ONLY = ['push'];
 
 /** Reduziert jedes Blatt `{de: …, en: …, …}` auf `{[lang]: …}`; die Verschachtelung bleibt. Fehlt ein Text, bricht es ab (Quelle unvollständig). */
 export function pickLanguage(node, lang, trail = '') {
@@ -28,10 +35,17 @@ export function pickLanguage(node, lang, trail = '') {
   return out;
 }
 
-/** @returns {Record<string, string>} Dateiname (relativ zum Wurzelverzeichnis) → Inhalt */
+/** @returns {Record<string, string>} Dateiname (relativ zum Wurzelverzeichnis) → Inhalt: Kern + je Bundle, je Sprache */
 export function buildLangFiles(source) {
+  const bundled = new Set(Object.values(BUNDLES).flat());
+  const core = Object.fromEntries(Object.entries(source).filter(([k]) => !bundled.has(k) && !SERVER_ONLY.includes(k)));
   const files = {};
-  for (const lang of SUPPORTED_LANGS) files[`data/lang.${lang}.json`] = JSON.stringify(pickLanguage(source, lang)) + '\n';
+  for (const lang of SUPPORTED_LANGS) {
+    files[`data/lang.${lang}.json`] = JSON.stringify(pickLanguage(core, lang)) + '\n';
+    for (const [name, keys] of Object.entries(BUNDLES)) {
+      files[`data/lang.${lang}.${name}.json`] = JSON.stringify(pickLanguage(Object.fromEntries(keys.map(k => [k, source[k]])), lang)) + '\n';
+    }
+  }
   return files;
 }
 
