@@ -209,12 +209,13 @@ git push                                    → Deploy (CI baut data/ automatisc
 
 | Breakpoint | Dateien |
 |-----------|---------|
-| `@media (max-width: 767px)` | mobile-filter.js, search.css, main-responsive.css, nearby.css |
-| `@media (max-width: 768px)` | nearby.css (Popover wird Sheet) |
+| Phone: `@media (max-width: 599px), (max-width: 767px) and (pointer: fine)` | mobile-filter.js, search.css, main-responsive.css, nearby.css, overlay.css, styles-autocomplete.css |
+| `@media (max-width: 599px), (max-width: 768px) and (pointer: fine)` | nearby.css (Popover wird Sheet), search.css, main-responsive.css, styles-autocomplete.css |
+| Tablet: `@media (min-width: 600px) and (pointer: coarse)` | main-layout.css, main-responsive.css, search.css (Touch ab 600 px: auch iPad Hochformat mit Safari-Seitenleiste 756 px / iPad mini 744 px) |
 | `@media (max-width: 899px)` | main-components.css — Overlay-Reiter nur Icons (aktiver zeigt sein Wort); eigene Schwelle, weil die vollen Reiter-Wörter ≈ 790 px Modalbreite brauchen und auf Tablets hochkant überliefen |
 | `@media (prefers-color-scheme: dark)` | main-responsive.css, main-components.css, search.css, nearby.css, listing-core.css, embed.css, styles-autocomplete.css — **nicht** main-layout.css (dessen `:root`-Vars sind fix) |
 
-**Regel:** Alle Mobile-only CSS-Änderungen in `@media (max-width: 767px)`. JS-Touch-Guards: `'ontouchstart' in window`.
+**Regel:** Alle Mobile-only CSS-Änderungen im Phone-Block (Touch ≤ 599 px bzw. ohne Touch ≤ 767 px); Tablet ab 600 px Touch. Wächter `tests/breakpoints.test.js` (CSS = `layout-mode.js`). JS-Touch-Guards: `'ontouchstart' in window`.
 
 ---
 

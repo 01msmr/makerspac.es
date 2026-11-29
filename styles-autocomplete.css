@@ -333,7 +333,7 @@
    RESPONSIVE ADJUSTMENTS
    ============================================ */
 
-@media (max-width: 767px) {
+@media (max-width: 599px), (max-width: 767px) and (pointer: fine) {
   .autocomplete-container {
     position: fixed !important;
     top: auto !important;
@@ -345,7 +345,7 @@
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 599px), (max-width: 768px) and (pointer: fine) {
   .autocomplete-container {
     left: 2px;
     right: 2px;

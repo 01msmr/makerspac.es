@@ -601,7 +601,7 @@
    MOBILE RESPONSIVE
    ================================================================= */
 
-@media (max-width: 768px) {
+@media (max-width: 599px), (max-width: 768px) and (pointer: fine) {
   .active-filters-section {
     padding: 4px;
   }
@@ -612,7 +612,7 @@
   }
 }
 
-@media (max-width: 1024px), (min-width: 768px) and (pointer: coarse) {
+@media (max-width: 1024px), (min-width: 600px) and (pointer: coarse) {
   /* Search Container: unten fixiert, wächst nach oben */
   .search-container {
     position: fixed;
@@ -1375,7 +1375,7 @@
    TABLET-OVERRIDES (portrait + landscape, pointer: coarse)
    ═══════════════════════════════════════════════════════ */
 
-@media (min-width: 768px) and (pointer: coarse) {
+@media (min-width: 600px) and (pointer: coarse) {
 
   /* Search-Container ganz an den unteren Rand rücken */
   .search-container {
@@ -1457,7 +1457,7 @@
    Grid layout applied by JS (_applyUnifiedGrid)
    ═══════════════════════════════════════════════════════ */
 
-@media (max-width: 767px) {
+@media (max-width: 599px), (max-width: 767px) and (pointer: fine) {
   /* === PHONE: Nav-Spalte = Hoch | Runter | Lupe (je 40px) neben dem 3-Zeilen-Grid (3×40px) === */
   .dropdown-wrap { display: flex; }
   .dropdown-nav  { display: flex; min-height: 40px; }
@@ -1577,7 +1577,7 @@
 }
 
 /* Tablet Landscape: 5 Spalten × 3 Zeilen */
-@media (min-width: 768px) and (pointer: coarse) and (orientation: landscape) {
+@media (min-width: 600px) and (pointer: coarse) and (orientation: landscape) {
   #suggestions-dropdown.is-active {
     grid-template-columns: repeat(5, 1fr);
     min-height: 174px;

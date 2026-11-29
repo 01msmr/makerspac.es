@@ -409,7 +409,7 @@
    MOBILE RESPONSIVE
    ================================================================= */
 
-@media (max-width: 768px) {
+@media (max-width: 599px), (max-width: 768px) and (pointer: fine) {
   .nearby-popover {
     position: fixed !important;
     bottom: 0 !important;

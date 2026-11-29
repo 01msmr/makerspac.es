@@ -43,16 +43,16 @@ test('Mobil: Rezoom-Knopf (#map-zoom-out-btn) steht immer links unten IN der Kar
   assert.match(rule, /left: 0;/);
 });
 
-test('Tablet (Touch ≥ 768 px): das 4×4-Dropdown-Grid sitzt IM Bottom-UI — kein bottom: 100% (hob die Liste auf die Karte und ließ im schwarzen Bereich eine leere Fläche; iPad Air M3)', () => {
+test('Tablet (Touch ≥ 600 px): das 4×4-Dropdown-Grid sitzt IM Bottom-UI — kein bottom: 100% (hob die Liste auf die Karte und ließ im schwarzen Bereich eine leere Fläche; iPad Air M3)', () => {
   const css = readFileSync(new URL('../search.css', import.meta.url), 'utf8');
   const rule = css.match(/#suggestions-dropdown\.is-active \{\s*grid-template-columns: repeat\(4, 1fr\);([^}]*)\}/s)[1];
   assert.doesNotMatch(rule.replace(/\/\*[\s\S]*?\*\//g, ''), /bottom:/);
   assert.match(rule, /max-height: 232px;/);
 });
 
-test('Tablet (Touch ≥ 768 px): Zahnrad/Glocke-Leiste oben RECHTS in der Ecke (keine 300-px-Suchspalte reservieren — die gibt es dort nicht), Begrüßungskarten darunter rechtsbündig', () => {
+test('Tablet (Touch ≥ 600 px): Zahnrad/Glocke-Leiste oben RECHTS in der Ecke (keine 300-px-Suchspalte reservieren — die gibt es dort nicht), Begrüßungskarten darunter rechtsbündig', () => {
   const css = readFileSync(new URL('../main-responsive.css', import.meta.url), 'utf8');
-  const block = css.match(/@media \(min-width: 768px\) and \(pointer: coarse\) \{([\s\S]*?)\n\}\n/)[1];
+  const block = css.match(/@media \(min-width: 600px\) and \(pointer: coarse\) \{([\s\S]*?)\n\}\n/)[1];
   const bar = block.match(/\.settings-switcher \{([^}]*)\}/)[1];
   assert.match(bar, /right: calc\(1em \+ 12px\)/);
   assert.doesNotMatch(bar, /300px/);

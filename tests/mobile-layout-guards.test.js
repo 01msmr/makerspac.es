@@ -9,9 +9,9 @@ import { readFileSync } from 'node:fs';
 
 const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 
-/** Liefert den Inhalt des `@media (max-width: 767px)`-Blocks, der `needle` enthält (Klammern-Balancing). */
+/** Liefert den Inhalt des Phone-Blocks (`@media (max-width: 599px), (max-width: 767px) and (pointer: fine)`), der `needle` enthält (Klammern-Balancing). */
 function mediaBlockContaining(css, needle) {
-  const re = /@media\s*\(max-width:\s*767px\)\s*\{/g;
+  const re = /@media\s*\(max-width:\s*599px\),\s*\(max-width:\s*767px\)\s*and\s*\(pointer:\s*fine\)\s*\{/g;
   let m;
   while ((m = re.exec(css))) {
     let depth = 1, i = re.lastIndex;
@@ -24,7 +24,7 @@ function mediaBlockContaining(css, needle) {
 
 test('1: Microtip-Tooltip des "+" ist auf Mobile (≤767px) aus — sonst wird die Seite breiter als das Gerät', () => {
   const block = mediaBlockContaining(read('main-responsive.css'), '.title-bar .tool-add::after');
-  assert.ok(block, 'Regel für .title-bar .tool-add::after fehlt im @media (max-width: 767px)-Block');
+  assert.ok(block, 'Regel für .title-bar .tool-add::after fehlt im Phone-@media-Block (≤ 599 px Touch / ≤ 767 px ohne Touch)');
   assert.match(block, /\.title-bar \.tool-add::before,\s*\.title-bar \.tool-add::after\s*\{[^}]*display:\s*none/);
 });
 

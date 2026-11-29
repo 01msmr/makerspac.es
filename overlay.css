@@ -32,7 +32,7 @@
     }
 }
 
-@media (max-width: 767px) {
+@media (max-width: 599px), (max-width: 767px) and (pointer: fine) {
   .embed-overlay {
       padding: max(20px, env(safe-area-inset-top, 20px)) 8px 8px;
       align-items: flex-start;
@@ -173,7 +173,7 @@
   .embed-tab.active .tab-label-short { display: inline; }
 }
 
-@media (max-width: 767px) {
+@media (max-width: 599px), (max-width: 767px) and (pointer: fine) {
   .embed-tab { padding-left: 6px; padding-right: 6px; gap: 4px; }
 }
 
@@ -302,7 +302,7 @@
   height: 100%;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 599px), (max-width: 767px) and (pointer: fine) {
   .embed-preview iframe {
       pointer-events: none;
       touch-action: none;

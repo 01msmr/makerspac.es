@@ -32,13 +32,13 @@ import { isTouch, isPhone, isMobileUI } from './layout-mode.js';
 if (isTouch()) { ... }
 
 // CSS-Breakpoint für Layout:
-// @media (max-width: 767px)
+// Phone:  @media (max-width: 599px), (max-width: 767px) and (pointer: fine)   (Touch bis 599 px; schmales Desktop-Fenster bis 767 px) — SSOT layout-mode.js PHONE_QUERY
 
-// Tablet-Guard (Touch ≥ 768px abdecken):
-window.matchMedia('(max-width: 1024px), (min-width: 768px) and (pointer: coarse)')
+// Tablet:  @media (min-width: 600px) and (pointer: coarse)  — iPad im Hochformat mit offener Safari-Seitenleiste hat nur ~756 px (iPad mini 744 px), also UNTER 768 px!
+// Mobile-UI (Tablet-Guard): window.matchMedia('(max-width: 1024px), (min-width: 600px) and (pointer: coarse)')
 ```
-- Niemals `window.innerWidth <= 767` für Touch-Detection — Tablets (768–1024px) werden nicht erkannt
-- Niemals Mobile-CSS außerhalb von `@media (max-width: 767px)` schreiben
+- Niemals `window.innerWidth <= 767` für Touch-Detection — Tablets (600–1024px, auch iPad Hochformat mit Seitenleiste) werden nicht erkannt
+- Niemals Mobile-CSS außerhalb des Phone-Blocks (`@media (max-width: 599px), (max-width: 767px) and (pointer: fine)`) schreiben; Schwellen nie einzeln ändern (Wächter `tests/breakpoints.test.js`)
 
 ### Farben — Single Source of Truth
 `colours.js` definiert alle Status-/Marker-Farben (`COLOURS`).
@@ -102,12 +102,12 @@ _isAutoZooming      → true während executeZoom() + executeThreeFrameZoom() (D
 `document.documentElement.scrollWidth` muss `window.innerWidth` entsprechen. Unsichtbare Überhänge
 (`::after`-Tooltips mit `opacity: 0`, absolut positionierte Elemente) lassen iOS WebKit (Safari **und** Vivaldi iOS)
 die Seite skalieren → schwarzer Streifen rechts nach Tastatur auf/zu. Der „+"-Tooltip ist deshalb im
-`@media (max-width: 767px)` ausgeblendet. Karte: `#map` folgt `--mobile-ui-height`, `updateMapBottom()`
+im Phone-Block ausgeblendet. Karte: `#map` folgt `--mobile-ui-height`, `updateMapBottom()`
 (mobile-filter.js) ruft danach `map.invalidateSize()` — nicht an anderer Stelle duplizieren.
 Details + Schnellprüfung: `architektur.md` → „Mobile-Layout-Invarianten".
 
 ### Phone-Suche — Eingabezeile nur im Filter-Pane
-Auf Phone (≤767px) liegt die Eingabezeile nur im geöffneten Filter-Pane (wird dorthin verschoben); die Lupe sitzt in der
+Auf Phone (Touch ≤599px) liegt die Eingabezeile nur im geöffneten Filter-Pane (wird dorthin verschoben); die Lupe sitzt in der
 Nav-Spalte, das Pane liegt per z-index über der Liste, Chip-Leiste über der Liste, kein Auto-Fokus, `fitBounds` ohne `--mobile-ui-height`-Padding
 (`#map` endet bereits über der Bottom-UI). Details: `architektur.md` → „Phone-Suche".
 

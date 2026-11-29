@@ -1079,7 +1079,7 @@ a#titleurl:hover h3.space-unknown .fas {
 
 .settings-bell:hover i { transform: scale(1.15); }
 
-@media (max-width: 1024px), (min-width: 768px) and (pointer: coarse) {
+@media (max-width: 1024px), (min-width: 600px) and (pointer: coarse) {
   .settings-bell { width: 44px; height: 44px; }
 }
 
@@ -1146,7 +1146,7 @@ a#titleurl:hover h3.space-unknown .fas {
 
 .greeting-close:hover { background: white; color: var(--status-color, var(--microtip-color)); }
 
-@media (max-width: 1024px), (min-width: 768px) and (pointer: coarse) {
+@media (max-width: 1024px), (min-width: 600px) and (pointer: coarse) {
   .greeting-close { width: 44px; height: 44px; margin: -8px -4px -8px 0; }
 }
 

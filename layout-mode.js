@@ -4,11 +4,11 @@
 // Touch-Erkennung per `'ontouchstart' in window` bleibt davon getrennt (siehe CLAUDE.md).
 
 /** Phone + Tablet (+ schmale Desktop-Fenster): Mobile-UI mit Dropdown-Grid statt Desktop-Popover */
-export const MOBILE_UI_QUERY = '(max-width: 1024px), (min-width: 768px) and (pointer: coarse)';
-/** Tablet: Touch-Gerät ab 768px (Portrait + Landscape) */
-export const TABLET_QUERY = '(min-width: 768px) and (pointer: coarse)';
-/** Phone: `@media (max-width: 767px)` */
-export const PHONE_QUERY = '(max-width: 767px)';
+export const MOBILE_UI_QUERY = '(max-width: 1024px), (min-width: 600px) and (pointer: coarse)';
+/** Tablet: Touch-Gerät ab 600px (Portrait + Landscape; iPad mit offener Safari-Seitenleiste hat im Hochformat nur ~756px, iPad mini 744px) */
+export const TABLET_QUERY = '(min-width: 600px) and (pointer: coarse)';
+/** Phone: Touch bis 599px; ohne Touch (schmales Desktop-Fenster) bis 767px */
+export const PHONE_QUERY = '(max-width: 599px), (max-width: 767px) and (pointer: fine)';
 
 const matches = query => window.matchMedia(query).matches;
 
