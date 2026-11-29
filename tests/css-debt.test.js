@@ -13,7 +13,7 @@ const BASELINE = {
   'main-responsive.css': { important: 10, hex: 14 },
   'nearby.css': { important: 17, hex: 5 },
   'overlay.css': { important: 1, hex: 0 },
-  'search.css': { important: 80, hex: 16 },
+  'search.css': { important: 48, hex: 16 },
   'settings.css': { important: 16, hex: 7 },
   'styles-autocomplete.css': { important: 30, hex: 29 },
 };

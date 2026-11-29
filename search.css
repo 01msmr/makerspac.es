@@ -200,8 +200,8 @@
 /* Dark Mode */
 @media (prefers-color-scheme: dark) {
   .search-counter {
-    color: rgb(102, 179, 255) !important;
-    border: 1px solid rgb(102, 179, 255) !important;
+    color: rgb(102, 179, 255);
+    border: 1px solid rgb(102, 179, 255);
   }
 }
 
@@ -288,7 +288,7 @@
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  padding: 2px 8px 2px 6px !important;
+  padding: 2px 8px 2px 6px;
   background-color: var(--space-hover);
   color: white;
   border-radius: 100px;
@@ -488,8 +488,8 @@
 
 .country-filter-button {
   display: flex;
-  border: none !important;
-  outline: none !important;
+  border: none;
+  outline: none;
   gap: 3px;
   padding: 5px 9px 4px 5px;
   border-radius: 36px;
@@ -581,11 +581,11 @@
    ================================================================= */
 
 #filter-toggle-btn {
-  display: none !important;
+  display: none;
 }
 
 .search-lupe {
-  display: none !important;
+  display: none;
 }
 
 #search-open-btn {
@@ -608,19 +608,19 @@
 
   .filter-pill {
     font-size: 0.7em;
-    padding: 2px 6px 2px 4px !important;
+    padding: 2px 6px 2px 4px;
   }
 }
 
 @media (max-width: 1024px), (min-width: 768px) and (pointer: coarse) {
   /* Search Container: unten fixiert, wächst nach oben */
   .search-container {
-    position: fixed !important;
+    position: fixed;
     bottom: 0;
     left: 0;
     right: 0;
-    top: auto !important;
-    width: auto !important;
+    top: auto;
+    width: auto;
     display: flex;
     flex-direction: column-reverse;
     background-color: black;
@@ -628,9 +628,9 @@
   }
 
   .active-filters-section {
-    margin-top: 0 !important;
-    padding-top: 6px !important;
-    border-radius: 0 !important;
+    margin-top: 0;
+    padding-top: 6px;
+    border-radius: 0;
     border-top: 1px solid var(--dropdown-border);
   }
 
@@ -659,7 +659,7 @@
   }
 
   #filter-toggle-btn {
-    display: flex !important;
+    display: flex;
     width: 28px;
     height: 28px;
     border-radius: 50%;
@@ -707,7 +707,7 @@
   }
 
   .search-lupe {
-    display: block !important;
+    display: block;
     position: absolute;
     left: 0.75em;
     top: 50%;
@@ -731,7 +731,7 @@
 
   /* Pulse-Animation nur im Ruhezustand (nicht fokussiert) deaktivieren */
   #search-bar:not(:focus) {
-    animation: none !important;
+    animation: none;
     opacity: 1;
   }
 
@@ -947,13 +947,13 @@
 
   /* Länderflagge in Tabellen-Zelle: kleiner Kreis links */
   .mf-opt-flag {
-    width: 16px !important;
-    height: 16px !important;
+    width: 16px;
+    height: 16px;
     border-radius: 50%;
     overflow: hidden;
     flex-shrink: 0;
-    background-size: cover !important;
-    background-position: center !important;
+    background-size: cover;
+    background-position: center;
   }
 
   .mf-opt-today-dot {
@@ -1032,12 +1032,12 @@
 
   /* === DROPDOWN: nur wenn aktiv, schwarzer HG, 2-Spalten-Grid === */
   #suggestions-dropdown {
-    display: none !important; /* versteckt wenn leer → 0px Platz über Searchbar */
+    display: none; /* versteckt wenn leer → 0px Platz über Searchbar */
   }
 
   #suggestions-dropdown.is-active {
     border: none;   /* kein Rand im Mobile-UI */
-    display: grid !important;
+    display: grid;
     flex: 1;
     min-width: 0;
     background: black;
@@ -1047,13 +1047,13 @@
     max-height: 116px;
     overflow-y: auto;
     scroll-snap-type: y mandatory;
-    scroll-padding-top: 0 !important; /* Desktop-Wert (80px) zurücksetzen */
+    scroll-padding-top: 0; /* Desktop-Wert (80px) zurücksetzen */
     padding: 0;
     gap: 0;
-    margin-top: 0 !important;
-    padding-top: 0 !important;
-    border-radius: 0 !important;
-    box-shadow: none !important; /* kein Schatten nach unten */
+    margin-top: 0;
+    padding-top: 0;
+    border-radius: 0;
+    box-shadow: none; /* kein Schatten nach unten */
     /* border-bottom: 1px solid white; */
     touch-action: pan-y;
     overscroll-behavior: contain;
@@ -1066,7 +1066,7 @@
 
   /* Country-Header: ausblenden (kein Platz in Grid) */
   #suggestions-dropdown .country-group-header {
-    display: none !important;
+    display: none;
   }
 
   /* Autocomplete-Container: volle Breite */
@@ -1076,7 +1076,7 @@
 
   /* Space-Badges: status-color als Hintergrund, weißer Text, keine Ränder */
   #suggestions-dropdown .listing-item {
-    min-height: auto !important;
+    min-height: auto;
     height: 58px;
     flex-direction: column;
     gap: 0;
@@ -1098,7 +1098,7 @@
     right: 5px;
     font-size: 0.7em;
     font-style: italic;
-    color: white !important;
+    color: white;
     opacity: 0.66;
     pointer-events: none;
     line-height: 1;
@@ -1111,7 +1111,7 @@
 
   /* Alle Kind-Elemente: weiß */
   #suggestions-dropdown .listing-item * {
-    color: white !important;
+    color: white;
   }
 
   /* Tap-Feedback: nur per .active-Klasse (kein :active-Flash beim Scrollen) */
