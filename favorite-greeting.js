@@ -7,7 +7,7 @@
 //            Klick = Karten zeigen/schließen (umgekehrt dasselbe); Einstellungen öffnen (Event 'settingsPopoverOpened') schließt sie.
 //   Nicht in Embed/Demo (eigene Einstiege), nicht mit ?noui. Die System-Push-Meldung bleibt davon unberührt (sw.js).
 import { dueSpaces, markSent } from './push-due.js';
-import { isTouch } from './layout-mode.js';
+import { isTouch, isPhone } from './layout-mode.js';
 
 const SHOWN_KEY = 'greetShown';       // { <Space-ID>: 'YYYY-MM-DD' } — je Space und Tag nur einmal automatisch zeigen
 const MAX_DESKTOP = 3;
@@ -93,7 +93,7 @@ function placeStack() {
   const tb = toolbar(), st = S.stack;
   if (!tb || !st) return;
   const r = tb.getBoundingClientRect();
-  if (isTouch()) { st.style.top = `${r.bottom + 8}px`; st.style.right = '12px'; }
+  if (isTouch()) { st.style.top = `${r.bottom + 8}px`; st.style.right = isPhone() ? '12px' : `${Math.max(0, window.innerWidth - r.right)}px`; }   // unter der Leiste; Tablet: rechtsbündig mit ihr (Leiste oben rechts), Phone: wie bisher
   else { st.style.top = `${r.top}px`; st.style.right = `${window.innerWidth - r.left + 10}px`; }
 }
 

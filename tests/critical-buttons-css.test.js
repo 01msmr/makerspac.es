@@ -49,3 +49,12 @@ test('Tablet (Touch ≥ 768 px): das 4×4-Dropdown-Grid sitzt IM Bottom-UI — k
   assert.doesNotMatch(rule.replace(/\/\*[\s\S]*?\*\//g, ''), /bottom:/);
   assert.match(rule, /max-height: 232px;/);
 });
+
+test('Tablet (Touch ≥ 768 px): Zahnrad/Glocke-Leiste oben RECHTS in der Ecke (keine 300-px-Suchspalte reservieren — die gibt es dort nicht), Begrüßungskarten darunter rechtsbündig', () => {
+  const css = readFileSync(new URL('../main-responsive.css', import.meta.url), 'utf8');
+  const block = css.match(/@media \(min-width: 768px\) and \(pointer: coarse\) \{([\s\S]*?)\n\}\n/)[1];
+  const bar = block.match(/\.settings-switcher \{([^}]*)\}/)[1];
+  assert.match(bar, /right: calc\(1em \+ 12px\)/);
+  assert.doesNotMatch(bar, /300px/);
+  assert.match(readFileSync(new URL('../favorite-greeting.js', import.meta.url), 'utf8'), /isPhone\(\) \? '12px' : `\$\{Math\.max\(0, window\.innerWidth - r\.right\)\}px`/);
+});

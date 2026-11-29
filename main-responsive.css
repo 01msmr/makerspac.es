@@ -431,10 +431,11 @@
     left: calc(1em + 12px);
   }
 
-  /* Settings wie Desktop, aber 12px mehr Abstand zu den Rändern */
+  /* Zahnrad, Glocke, Rezoom: oben RECHTS in der Ecke (Tablet hat keine rechte Suchspalte: die Suche liegt unten im Bottom-UI, die 300 px Spalte
+     gibt es hier nicht — sonst stand die Leiste mitten im Bild); Begrüßungskarten setzt favorite-greeting.js darunter (rechtsbündig) */
   .settings-switcher {
     top: calc(1.2em + 12px) !important;
-    right: calc(1.5em + 300px + 24px) !important;
+    right: calc(1em + 12px) !important;
   }
 
   /* Space-URL im Marker-Popup ausblenden */
