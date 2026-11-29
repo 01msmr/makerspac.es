@@ -38,61 +38,42 @@
   display: flex;
 }
 
-/* Dark Mode */
-@media (prefers-color-scheme: dark) {
-  .autocomplete-container {
-    background: rgba(255, 255, 255, 0.08);
-    box-shadow: 0 -2px 12px rgba(255, 255, 255, 0.1);
-  }
-}
-
-/* Autocomplete Pills - Vorschläge */
+/* Autocomplete Pills - Vorschläge. Zustand über Variablen (--pill-bg/--pill-fg), keine Gegenregeln pro Modus.
+   (Die früheren Dark-Mode-Regeln für Container/Pille/Hover waren wirkungslos — von !important überdeckt — und sind entfernt; sichtbar war und ist: schwarze Pille, weißer Text.) */
 .autocomplete-pill {
-  background: #000 !important;
-  color: #fff !important;
-  padding: 4px 8px !important; /* ✨ KORREKTUR: Padding reduziert (von 6px 12px) */
-  border-radius: var(--radius-card) !important;
-  font-size: 0.75em !important; /* ✨ KORREKTUR: Schriftgröße reduziert (von 0.85em) */
-  font-weight: 500 !important;
-  cursor: pointer !important;
-  transition: all var(--dur-fast) ease !important;
-  white-space: nowrap !important;
-  display: flex !important;
-  align-items: center !important;
-  font-family: var(--font-family) !important;
-  user-select: none !important;
+  --pill-bg: #000;
+  --pill-fg: #fff;
+  background: var(--pill-bg);
+  color: var(--pill-fg);
+  padding: 4px 8px;
+  border-radius: var(--radius-card);
+  font-size: 0.75em;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--dur-fast) ease;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  font-family: var(--font-family);
+  user-select: none;
 }
 
 .autocomplete-pill:hover {
-  background: var(--focus-color);
   transform: scale(1.02);
 }
 
 .autocomplete-pill.focused {
-  background: #fff !important;
-  color: var(--focus-color) !important;
-  outline: none !important;
+  --pill-bg: #fff;
+  --pill-fg: var(--focus-color);
+  outline: none;
   outline-offset: 2px;
 }
 
-/* Dark Mode */
 @media (prefers-color-scheme: dark) {
-  .autocomplete-pill {
-    background: #fff;
-    color: #000;
-  }
-  
-  .autocomplete-pill:hover,
   .autocomplete-pill.focused {
-    background: var(--focus-color);
-    color: #fff;
-  }
-  
-  .autocomplete-pill.focused {
-    background: #fff !important;
-    color: #000 !important;
-    font-weight: 700 !important;
-    outline: 2px solid var(--focus-color) !important;
+    --pill-fg: #000;
+    font-weight: 700;
+    outline: 2px solid var(--focus-color);
     outline-offset: 2px;
   }
 }
@@ -379,10 +360,7 @@
     padding: 3px 6px;
   }
   
-  .autocomplete-pill {
-    font-size: 0.8em;
-    padding: 5px 10px;
-  }
+  /* (frühere Phone-Größe der Pille — 0.8em / 5px 10px — war von !important überdeckt, also wirkungslos, und ist entfernt) */
 }
 
 
