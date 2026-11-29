@@ -1079,9 +1079,9 @@ a#titleurl:hover h3.space-unknown .fas {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  align-items: flex-end;                       /* rechtsbündig: jede Karte hat ihre EIGENE Breite (Inhalt), höchstens 22rem */
+  align-items: flex-end;                       /* rechtsbündig: jede Karte hat ihre EIGENE Breite (Inhalt), höchstens 16rem */
   width: max-content;
-  max-width: min(22rem, calc(100vw - 24px));
+  max-width: min(16rem, calc(100vw - 24px));
   pointer-events: none;
 }
 
@@ -1091,8 +1091,8 @@ a#titleurl:hover h3.space-unknown .fas {
 .greeting-card {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 8px 8px 8px 12px;
+  gap: 8px;
+  padding: 5px 4px 5px 10px;
   border-radius: var(--radius-card);
   background: var(--status-color, var(--microtip-background-color));   /* Farbe des Space-Status (--status-color setzt favorite-greeting.js), Rückfall gelb */
   color: white;
@@ -1135,7 +1135,7 @@ a#titleurl:hover h3.space-unknown .fas {
 .greeting-close:hover { background: white; color: var(--status-color, var(--microtip-color)); }
 
 @media (max-width: 1024px), (min-width: 768px) and (pointer: coarse) {
-  .greeting-close { width: 44px; height: 44px; margin: -8px -8px -8px 0; }
+  .greeting-close { width: 44px; height: 44px; margin: -8px -4px -8px 0; }
 }
 
 .greeting-more {
