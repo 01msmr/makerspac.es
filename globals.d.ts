@@ -14,6 +14,17 @@ declare global {
     spaceAPI?:          any;
     bookmarkManager?:   any;
     i18n?:              any;
+    json?:              any[];                       // geladene Locations (map.js)
+    locationById?:      Map<number, any>;
+    markerById?:        Map<number, any>;
+    translations?:      any;
+    currentLanguage?:   string;
+    MapIcons?:          any;
+    bookmarkSync?:      any;
+    dataStore?:         any;
+    consent?:           any;
+    styleFilterManager?: any;
+    updateMapTiles?:    any;
   }
 }
 

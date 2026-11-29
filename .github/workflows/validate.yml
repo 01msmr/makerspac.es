@@ -20,5 +20,8 @@ jobs:
         uses: ./.github/actions/validate-data
 
       # ALLE Unit-Tests (validate:ci oben ist die kuratierte Teilmenge für Daten-Workflows): erzeugt vorher Karten-Splits + Sprachdateien (gitignored)
+      - name: Dev-Abhängigkeiten (typescript, @types/*) für den Typ-Check
+        run: npm install --no-audit --no-fund
+
       - name: Alle Unit-Tests (npm run test:ci)
         run: npm run test:ci

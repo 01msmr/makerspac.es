@@ -41,6 +41,8 @@ export class I18n {
   constructor() {
     this.translations = {};
     this.currentLang = 'en'; // Default
+    /** @type {Set<string>} */
+    this._loadedBundles = new Set();
   }
 
   /**
