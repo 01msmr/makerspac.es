@@ -230,7 +230,7 @@ class DropdownPager {
 
   /**
    * Snap-Punkt je Seite, weiße Innen-Rahmen, abgerundete Ecken des Gesamt-Grids; die letzte Zeile wird mit
-   * Ghost-Items aufgefüllt. Maße: layout-mode.js (Phone 2×3, Tablet 4×4 bzw. 5×3).
+   * Ghost-Items aufgefüllt. Maße: layout-mode.js (Phone 2×3, Tablet 4×4 bzw. 6×2).
    */
   applyGridSnapping(dropdown) {
     if (!isMobileUI()) return;

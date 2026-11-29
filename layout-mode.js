@@ -34,13 +34,13 @@ const TABLET_ROW_H = 58;
 
 /**
  * Grid-Maße einer Dropdown-Seite (= ein Snap-Schritt).
- * Phone 2×3, Tablet Portrait 4×4, Tablet Landscape 5×3.
+ * Phone 2×3, Tablet Portrait 4×4, Tablet Landscape 6×2 (Spalten × Zeilen).
  * @param {{tablet: boolean, landscape: boolean}} mode
  * @returns {{cols: number, rowsPerPage: number, rowH: number, pageHeight: number}}
  */
 export function gridSpec({ tablet, landscape }) {
   const [cols, rowsPerPage, rowH] = !tablet ? [2, 3, PHONE_ROW_H]
-    : landscape ? [5, 3, TABLET_ROW_H]
+    : landscape ? [6, 2, TABLET_ROW_H]
     : [4, 4, TABLET_ROW_H];
   return { cols, rowsPerPage, rowH, pageHeight: rowsPerPage * rowH };
 }

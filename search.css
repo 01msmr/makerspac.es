@@ -1581,16 +1581,16 @@
   }
 }
 
-/* Tablet Landscape: 5 Spalten × 3 Zeilen */
+/* Tablet Landscape: 6 Spalten × 2 Zeilen (12 statt 15 Einträge: niedrigere Liste, mehr Karte) */
 @media (min-width: 600px) and (pointer: coarse) and (orientation: landscape) {
   #suggestions-dropdown.is-active {
-    grid-template-columns: repeat(5, 1fr);
-    min-height: 174px;
-    /* 3 × 58px */
-    max-height: 174px;
+    grid-template-columns: repeat(6, 1fr);
+    min-height: 116px;
+    /* 2 × 58px */
+    max-height: 116px;
   }
-  /* 3 Zeilen: der Trenner liegt auf dem Zeilentrenner — Hoch 1 Zeile (58 px), Runter 2 Zeilen (116 px, die häufiger gebrauchte Taste ist größer) */
-  .dropdown-nav #dropdown-nav-up   { flex: 0 0 58px; }
-  .dropdown-nav #dropdown-nav-down { flex: 0 0 116px; }
+  /* 2 Zeilen: Hoch und Runter je 1 Zeile (58 px) — der Trenner liegt auf dem Zeilentrenner der Liste */
+  .dropdown-nav #dropdown-nav-up,
+  .dropdown-nav #dropdown-nav-down { flex: 0 0 58px; }
 }
 }
