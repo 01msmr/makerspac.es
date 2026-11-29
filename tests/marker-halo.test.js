@@ -39,9 +39,9 @@ test('1: Pin — Halo als Kreis mit Radialverlauf IM SVG, fest 220 px, zentriert
 
 test('1b: Pin-Transparenz als <g opacity> im SVG, der Halo liegt außerhalb der Deckkraft-Gruppe; Marker selbst bleibt deckend', () => {
   const po = AppConfig.settings.pinOpacity;
-  assert.equal(po, 0.66);
+  assert.equal(po, 0.8);
   const html = createLeafletIcon('#f00', 1, po).html;
-  const g = html.indexOf('<g class="pin-body" opacity="0.66">');
+  const g = html.indexOf('<g class="pin-body" opacity="0.8">');
   assert.ok(g > html.indexOf('class="pin-halo"'), 'Halo steht vor der Gruppe (nicht darin)');
   assert.ok(g > -1 && html.indexOf('</g>') > g && html.indexOf('</g>') < html.indexOf('</svg>'));
   assert.ok(!/<g class="pin-body" opacity/.test(createLeafletIcon('#f00').html), 'ohne pinOpacity (Embed) keine Deckkraft an der Gruppe');

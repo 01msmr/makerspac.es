@@ -105,7 +105,7 @@ const SETTINGS = {
   popupDelayMs:           0,      // Popup öffnet sofort (Listen-Hover und Pin-Hover gleich)
   popupGraceMs:          300,    // Karenz nach Verlassen von Listeneintrag/Pin, damit die Maus das Popup erreicht (→ sticky)
   popupGraceFromListMs: 1500,    // Karenz nach Verlassen eines LISTENEINTRAGS (Weg Dropdown → Pin/Popup ist länger als Pin → Popup); Betreten des Popups macht es sticky
-  pinOpacity:            0.66,   // leichte Transparenz der Pins; im SVG (nicht am Marker-Element), damit der Halo nicht mit abgedunkelt/abgeschnitten wird
+  pinOpacity:            0.8,    // leichte Transparenz der Pins (alle Geräte; war 0,66); im SVG (nicht am Marker-Element), damit der Halo nicht mit abgedunkelt/abgeschnitten wird
   haloMinZoom:           14,     // Pin-Halo erst ab diesem Zoom (dichte Stadtkarte; nur einzelne Pins, Cluster haben keinen Halo), 0,8 s Einblenden (CSS)
   hintShrinkMs:           1350,
   hintFadeMs:             1200,
