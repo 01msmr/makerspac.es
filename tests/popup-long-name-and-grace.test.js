@@ -34,7 +34,7 @@ test('Popup: Workshop-Icon-Zeile ganz oben trägt nicht zur Breite bei, endet mi
   assert.match(row, /white-space: nowrap;/);
   assert.match(row, /font-weight: bold;/);                                  // das „…“ fett
   const pb = read('popup-builder.js');
-  assert.match(pb, /class="popup-workshops" style="--ws-min:\$\{Math\.ceil\(kw\.length \/ 2\)\};--ws-cols:\$\{wsCols\}" aria-label="\$\{AppConfig\.getWorkshopsTooltip\(kw, wsCols\)\}"/);   // aufgerundet n/2; Spalten
+  assert.match(pb, /class="popup-workshops" style="--ws-min:\$\{Math\.ceil\(kw\.length \/ 2\)\};--ws-cols:\$\{wsCols\}\$\{wsHeight\}" aria-label="\$\{AppConfig\.getWorkshopsTooltip\(kw, wsCols\)\}"/);   // aufgerundet n/2; Spalten
   assert.match(pb, /const WORKSHOP_TIP_TWO_COLS_FROM = 10;/);
   assert.match(pb, /role="tooltip"[^>]*><span class="popup-workshops-row">/);                         // Tooltip außen, Icons innen
 });
@@ -94,11 +94,14 @@ test('Workshop-Tooltip-Pfeil: CSS verschiebt ::before per translate: var(--tip-a
   assert.match(read('marker-manager.js'), /--tip-arrow-dx/);
 });
 
-test('Workshop-Tooltip: ab 10 Einträgen zweispaltig, aber nur ab 768 px (matchMedia beim Bauen), Phone einspaltig', () => {
+test('Workshop-Tooltip: ab 10 Einträgen zweispaltig auf Desktop und iPad (auch Hochformat mit Safari-Seitenleiste), Phone einspaltig; feste Höhe statt Spaltenausgleich (WebKit)', () => {
   const pb = read('popup-builder.js');
-  assert.match(pb, /const wsCols = kw\.length >= WORKSHOP_TIP_TWO_COLS_FROM && window\.matchMedia\?\.\('\(min-width: 768px\)'\)\.matches \? 2 : 1;/);
+  assert.match(pb, /const wsCols = kw\.length >= WORKSHOP_TIP_TWO_COLS_FROM && isRoomyDevice\(\) \? 2 : 1;/);
+  assert.match(pb, /const wsHeight = wsCols === 2 \? `;--ws-h:\$\{\(2 \+ Math\.ceil\(kw\.length \/ 2\)\) \* 16\}px` : '';/);
   const tip = read('main-components.css').match(/\.leaflet-container \.popup-workshops::after \{([^}]*)\}/s)[1];
-  assert.match(tip, /columns: var\(--ws-cols, 1\);/);
+  assert.match(tip, /column-count: var\(--ws-cols, 1\);/);
+  assert.match(tip, /column-fill: auto;/);
+  assert.match(tip, /height: var\(--ws-h, auto\);/);
   assert.match(tip, /width: calc\(var\(--ws-cols, 1\) \* 105px \+ \(var\(--ws-cols, 1\) - 1\) \* 20px\) !important;/);
 });
 
@@ -128,4 +131,15 @@ test('Workshop-Tooltip: Unterstreichung als EINE gestrichelte CSS-Linie — glei
   assert.doesNotMatch(tip, /background-image/);
   // Listen-Tooltip nutzt dieselbe Textfunktion (Überschrift, Leerzeile, Namen)
   assert.match(read('listing-core.js'), /aria-label="\$\{AppConfig\.getWorkshopsTooltip\(known\)\}"/);
+});
+
+test('isRoomyDevice: kürzeste Bildschirmkante ≥ 768 px oder Viewport ≥ 768 px (iPad Hochformat mit Safari-Seitenleiste: Viewport 756, Gerät 820 → ja; iPhone → nein)', async () => {
+  const { isRoomyDevice } = await import('../layout-mode.js');
+  const set = (screen, innerWidth) => { globalThis.window = { screen, innerWidth }; };
+  set({ width: 820, height: 1180 }, 756); assert.equal(isRoomyDevice(), true);     // iPad Air 11″ Hochformat, Seitenleiste offen
+  set({ width: 1180, height: 820 }, 1116); assert.equal(isRoomyDevice(), true);    // iPad quer
+  set({ width: 390, height: 844 }, 390); assert.equal(isRoomyDevice(), false);     // iPhone
+  set({ width: 430, height: 932 }, 430); assert.equal(isRoomyDevice(), false);     // iPhone Max
+  set({ width: 1920, height: 1080 }, 600); assert.equal(isRoomyDevice(), true);    // Desktop, schmales Fenster
+  set(undefined, 500); assert.equal(isRoomyDevice(), true);                         // ohne screen-Angabe: nicht blockieren
 });

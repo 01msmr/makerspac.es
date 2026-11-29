@@ -4,6 +4,7 @@
 /** @typedef {import('./types.js').MakerSpace} MakerSpace */
 
 import AppConfig from './config.js';
+import { isRoomyDevice } from './layout-mode.js';
 import { isWeeklyToday } from './date-utils.js';
 
 const styleTranslationMap = {
@@ -57,10 +58,13 @@ export function buildPopupHTML(location, opts = {}) {
   }
 
   const kw = AppConfig.getSortedWorkshops(location.workshops);
-  // zweispaltig nur ab 768 px (Desktop/Tablet, wie CSS-Breakpoint), Phone einspaltig
-  const wsCols = kw.length >= WORKSHOP_TIP_TWO_COLS_FROM && window.matchMedia?.('(min-width: 768px)').matches ? 2 : 1;
+  // zweispaltig auf Desktop und iPad (auch Hochformat mit Safari-Seitenleiste: Viewport < 768 px, Gerät aber ≥ 768), Phone einspaltig
+  const wsCols = kw.length >= WORKSHOP_TIP_TWO_COLS_FROM && isRoomyDevice() ? 2 : 1;
+  // feste Höhe = Zeilen der ersten Spalte (Überschrift + Leerzeile + ⌈n/2⌉ Namen) × 16 px: Spalte 1 wird gefüllt, der Rest läuft nach Spalte 2 — unabhängig vom
+  // Ausgleichen der Spalten (Safari/WebKit füllte sonst nur Spalte 1 und ließ Spalte 2 leer)
+  const wsHeight = wsCols === 2 ? `;--ws-h:${(2 + Math.ceil(kw.length / 2)) * 16}px` : '';
   const workshopsHtml = kw.length > 0
-    ? `<div></div><div class="popup-workshops" style="--ws-min:${Math.ceil(kw.length / 2)};--ws-cols:${wsCols}" aria-label="${AppConfig.getWorkshopsTooltip(kw, wsCols)}" role="tooltip" data-microtip-position="top"><span class="popup-workshops-row">${kw.map(w => `<i class="${AppConfig.getWorkshopIcon(w)}"></i>`).join('')}</span></div>`
+    ? `<div></div><div class="popup-workshops" style="--ws-min:${Math.ceil(kw.length / 2)};--ws-cols:${wsCols}${wsHeight}" aria-label="${AppConfig.getWorkshopsTooltip(kw, wsCols)}" role="tooltip" data-microtip-position="top"><span class="popup-workshops-row">${kw.map(w => `<i class="${AppConfig.getWorkshopIcon(w)}"></i>`).join('')}</span></div>`
     : '';
 
   const _t          = t;

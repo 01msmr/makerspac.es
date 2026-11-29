@@ -19,6 +19,15 @@ export const isMobileUI = () => matches(MOBILE_UI_QUERY);
 export const isTablet = () => matches(TABLET_QUERY);
 export const isPhone = () => matches(PHONE_QUERY);
 
+/**
+ * Gerät mit „Platz“ für breitere Darstellungen (Desktop, iPad — auch im Hochformat und mit offener Safari-Seitenleiste, wo der Viewport < 768 px schrumpft):
+ * kürzeste Bildschirmkante ≥ 768 px ODER Viewport ≥ 768 px. Phones (kürzeste Kante < 768) bleiben außen vor.
+ */
+export const isRoomyDevice = () => {
+  const s = window.screen;
+  return !s || Math.min(s.width, s.height) >= 768 || window.innerWidth >= 768;
+};
+
 // Zeilenhöhen der Dropdown-Items (search.css) — Phone 40px, Tablet 58px
 const PHONE_ROW_H = 40;
 const TABLET_ROW_H = 58;
