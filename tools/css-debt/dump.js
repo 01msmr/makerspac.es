@@ -90,6 +90,25 @@ async function embedSession(b, scheme, [w, h]) {
   await sleep(p, 4000);
   await p.addStyleTag({ content: '*{animation:none!important;transition:none!important}.leaflet-container{background:#f8f4f0!important}' });
   res[`e-${w}-${scheme}`] = await dump(p);
+  // Synthetische Statusvarianten (die Testdaten haben nur „unknown“): je Eintrag Klasse + inline --status-color wie listing-core.js (getStatusColor), Badge „heute“ und Pille „our-space“; danach Hover je Eintrag
+  await p.evaluate(() => {
+    const list = document.querySelector('.embed-dropdown'); const first = list.querySelector('.space-item');
+    const variants = [['space-open', 'var(--space-open)'], ['space-closed', 'var(--space-closed)'], ['space-default', 'var(--space-hover)']];
+    const items = [...list.querySelectorAll('.space-item')];
+    variants.forEach(([cls, col], i) => {
+      let it = items[i + 1]; if (!it) { it = first.cloneNode(true); first.parentNode.appendChild(it); }
+      it.classList.remove('space-unknown', 'space-open', 'space-closed', 'space-default', 'active'); it.classList.add(cls); it.style.setProperty('--status-color', col);
+    });
+    for (const it of list.querySelectorAll('.space-item')) {
+      const addr = it.querySelector('.listing-item-address') || it;
+      if (!it.querySelector('.listing-meeting-today')) addr.insertAdjacentHTML('beforeend', '<span class="listing-meeting-today"><i class="fas fa-calendar"></i> 16:00</span>');
+      if (!it.querySelector('.our-space-pill')) (it.querySelector('.listing-item-content') || it).insertAdjacentHTML('afterbegin', '<span class="our-space-pill">Wir</span>');
+    }
+  });
+  await sleep(p, 300);
+  res[`e-${w}-${scheme}-variants`] = await dump(p);
+  const n = await p.locator('.embed-dropdown .space-item').count();
+  for (let i = 0; i < n; i++) { await p.locator('.embed-dropdown .space-item').nth(i).hover({ force: true }).catch(() => {}); await sleep(p, 250); res[`e-${w}-${scheme}-hover${i}`] = await dump(p); }
   await collectCov(p);
   await ctx.close();
 }

@@ -106,12 +106,12 @@ a {
 
 /* Badge im Basis-Zustand: HG: Statusfarbe, Text: Weiß */
 .embed-dropdown .space-item:not(.active) .listing-meeting-today {
-  background: var(--status-color) !important;
-  color: white !important;
+  background: var(--status-color);
+  color: white;
 }
 
 .embed-dropdown .space-item:not(.active) .listing-meeting-today i {
-  color: white !important;
+  color: white;
 }
 
 
@@ -126,14 +126,14 @@ a {
 /* Badge im Highlight-Zustand: HG: Weiß, Text/Icon: Statusfarbe */
 .embed-dropdown .space-item.active .listing-meeting-today,
 .embed-dropdown .space-item:not(.active):hover .listing-meeting-today {
-  background: white !important;
-  color: var(--status-color) !important;
+  background: white;
+  color: var(--status-color);
 }
 
 /* Icon im Highlight-Zustand */
 .embed-dropdown .space-item.active .listing-meeting-today i,
 .embed-dropdown .space-item:not(.active):hover .listing-meeting-today i {
-  color: var(--status-color) !important;
+  color: var(--status-color);
 }
 
 /* 3. OPTIONAL: Text-Details (Adresse) bei Highlight ebenfalls weiß machen */
@@ -275,12 +275,12 @@ a {
 /* Active/Hover: SpaceAPI-Farbe HG, Text weiß */
 .embed-dropdown .space-item.space-open.active,
 .embed-dropdown .space-item.space-open:hover:not(.active) {
-  background-color: var(--space-open) !important;
+  background-color: var(--space-open);
 }
 
 .embed-dropdown .space-item.space-closed.active,
 .embed-dropdown .space-item.space-closed:hover:not(.active) {
-  background-color: var(--space-closed) !important;
+  background-color: var(--space-closed);
 }
 
 .embed-dropdown .space-item.space-unknown.active,
@@ -290,7 +290,7 @@ a {
 
 .embed-dropdown .space-item.space-default.active,
 .embed-dropdown .space-item.space-default:hover:not(.active) {
-  background-color: var(--space-hover) !important;
+  background-color: var(--space-hover);
 }
 
 .embed-dropdown .space-item.active *,
