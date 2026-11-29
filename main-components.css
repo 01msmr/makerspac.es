@@ -526,15 +526,13 @@ a#titleurl:hover h3.space-unknown .fas {
 
 .popup-workshops {
   /* Icon-Zeile ganz oben im Popup: trägt NICHT zur Popup-Breite bei (width 0 + min-width 100% = so breit wie der Rest des Popups, den Name/Adresse bestimmen);
-     passen nicht alle Icons hinein (z. B. 14 Workshops), endet die Zeile mit „…“ direkt hinter dem letzten sichtbaren Icon — es werden aber nie mehr als die Hälfte der Icons weggekürzt
-     (min-width über --ws-min). Der Tooltip (aria-label) nennt weiterhin alle. */
+     es werden aber nie mehr als die Hälfte der Icons weggekürzt (min-width über --ws-min = aufgerundet n/2, popup-builder.js).
+     ACHTUNG: dieses Element trägt den Tooltip (microtip ::after, ragt nach oben) — KEIN overflow hier, sonst wird er abgeschnitten (iOS: Liste öffnete nicht mehr);
+     Kürzen mit „…“ macht das innere .popup-workshops-row. */
   display: block;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
   box-sizing: border-box;
   width: 0;
-  min-width: max(100%, calc(var(--ws-min, 0) * (1.4em + 8px) + 1.2em));   /* mindestens die HÄLFTE der Icons (--ws-min = aufgerundet n/2, popup-builder.js) + „…“: sonst wächst das Popup */
+  min-width: max(100%, calc(var(--ws-min, 0) * (1.4em + 8px) + 1.2em));
   justify-self: stretch;
   /* Das „…“ steht auf der Schrift-Grundlinie, die Icon-Glyphen ragen aber ~0,14 em darunter: Zeile um 0,14 em nach unten (padding-top), Icons per top zurück
      (Icons bleiben an Ort und Stelle, das „…“ rutscht auf die Unterkante der Icons); Zeilenhöhe unverändert (margin-bottom gleicht aus). */
@@ -542,13 +540,20 @@ a#titleurl:hover h3.space-unknown .fas {
   padding-top: calc(2px + 0.14em);
   padding-left: 6px;
   font-size: 1em;
-  font-weight: bold;   /* das „…“ (text-overflow) fett; die Icons bleiben unberührt (.fas setzt eigenes font-weight) */
   line-height: 1;
   color: color-mix(in srgb, var(--text-color) 70%, transparent);
 }
 
-.popup-workshops > i { margin-right: 8px; position: relative; top: -0.14em; }
+/* Innere Zeile: einzeilig, mit „…“ gekürzt (text-overflow braucht overflow:hidden — daher NICHT am Tooltip-Element) */
+.popup-workshops-row {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: bold;   /* das „…“ fett; die Icons bleiben unberührt (.fas setzt eigenes font-weight) */
+}
 
+.popup-workshops-row > i { margin-right: 8px; position: relative; top: -0.14em; }
 .leaflet-container .popup-workshops::after {
   white-space: pre-line !important;
   width: 105px !important;

@@ -20,15 +20,20 @@ test('Mobile Filter-Chip zeigt das Länderkürzel', () => {
   assert.match(read('mobile-filter.js'), /countryCode \? countryCode\.toUpperCase\(\)/);
 });
 
-test('Popup: Workshop-Icon-Zeile ganz oben trägt nicht zur Breite bei, endet mit „…“ und kürzt nie mehr als die Hälfte (--ws-min)', () => {
+test('Popup: Workshop-Icon-Zeile ganz oben trägt nicht zur Breite bei, endet mit „…“ (fett) und kürzt nie mehr als die Hälfte (--ws-min); der Tooltip wird NICHT abgeschnitten', () => {
   const css = read('main-components.css');
-  const rule = css.match(/\.popup-workshops \{([^}]*)\}/s)[1];
-  assert.match(rule, /text-overflow: ellipsis;/);
-  assert.match(rule, /font-weight: bold;/);                                // das „…“ fett
-  assert.match(rule, /overflow: hidden;/);
-  assert.match(rule, /white-space: nowrap;/);
-  assert.match(rule, /width: 0;/);                                         // trägt nicht zur Popup-Breite bei
-  assert.match(rule, /min-width: max\(100%, calc\(var\(--ws-min, 0\) \* /);   // aber mindestens die Hälfte der Icons
+  const outer = css.match(/\.popup-workshops \{([^}]*)\}/s)[1];
+  const row = css.match(/\.popup-workshops-row \{([^}]*)\}/s)[1];
+  // Äußeres Element trägt den Tooltip (microtip ::after ragt heraus): KEIN overflow — sonst öffnete die Workshop-Liste (iOS Tap) nicht mehr
+  assert.doesNotMatch(outer.replace(/\/\*[\s\S]*?\*\//g, ''), /overflow/);   // (Kommentare ausgenommen)
+  assert.match(outer, /width: 0;/);                                         // trägt nicht zur Popup-Breite bei
+  assert.match(outer, /min-width: max\(100%, calc\(var\(--ws-min, 0\) \* /);   // aber mindestens die Hälfte der Icons
+  // Innere Zeile kürzt
+  assert.match(row, /overflow: hidden;/);
+  assert.match(row, /text-overflow: ellipsis;/);
+  assert.match(row, /white-space: nowrap;/);
+  assert.match(row, /font-weight: bold;/);                                  // das „…“ fett
   const pb = read('popup-builder.js');
   assert.match(pb, /class="popup-workshops" style="--ws-min:\$\{Math\.ceil\(kw\.length \/ 2\)\}"/);   // aufgerundet n/2
+  assert.match(pb, /role="tooltip"[^>]*><span class="popup-workshops-row">/);                         // Tooltip außen, Icons innen
 });

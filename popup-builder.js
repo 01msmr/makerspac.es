@@ -55,7 +55,7 @@ export function buildPopupHTML(location, opts = {}) {
 
   const kw = AppConfig.getSortedWorkshops(location.workshops);
   const workshopsHtml = kw.length > 0
-    ? `<div></div><div class="popup-workshops" style="--ws-min:${Math.ceil(kw.length / 2)}" aria-label="${AppConfig.getWorkshopsTooltip(kw)}" role="tooltip" data-microtip-position="top">${kw.map(w => `<i class="${AppConfig.getWorkshopIcon(w)}"></i>`).join('')}</div>`
+    ? `<div></div><div class="popup-workshops" style="--ws-min:${Math.ceil(kw.length / 2)}" aria-label="${AppConfig.getWorkshopsTooltip(kw)}" role="tooltip" data-microtip-position="top"><span class="popup-workshops-row">${kw.map(w => `<i class="${AppConfig.getWorkshopIcon(w)}"></i>`).join('')}</span></div>`
     : '';
 
   const _t          = t;
