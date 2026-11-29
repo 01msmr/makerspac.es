@@ -22,7 +22,7 @@ class DataStore {
   init() {
     const noUI = new URLSearchParams(location.search).has('noui');
     if (!noUI) this.createSettingsButton();
-    if (!noUI) this.createSettingsPopover();
+    // Das Einstellungs-Menü (viel DOM) wird erst beim ersten Öffnen gebaut (toggleSettingsPopover) — nicht im Startpfad
     this.loadLanguagePreference();
     this.loadColorScheme();
     // Aktive Push-Meldungen: Favoriten-Änderungen nachmelden (Modul nur laden, wenn es das Abo gibt)

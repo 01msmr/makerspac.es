@@ -5,7 +5,6 @@ import AppConfig, { createLeafletIcon } from './config.js';
 import { ListingCore } from './listing-core.js';
 import { SearchFilter } from './search-filter.js';
 import { SearchHeader } from './search-header.js';
-import { NearbyHeader } from './nearby-header.js';
 import { zoomManager } from './zoom-manager.js';
 import { MobileFilterUI } from './mobile-filter.js';
 import { appContext } from './app-context.js';
@@ -126,7 +125,7 @@ const CONFIG = AppConfig;
    * Haupt-Initialisierungsfunktion — wird von map.js nach Phase 'data' aufgerufen.
    * Erstellt alle UI-Module und verbindet sie via appContext.
    * @param {InitAppOptions} options
-   * @returns {{ listingCore: ListingCore, searchFilter: SearchFilter, searchHeader: SearchHeader, nearbyHeader: NearbyHeader, icons: LeafletIconSet }|null}
+   * @returns {{ listingCore: ListingCore, searchFilter: SearchFilter, searchHeader: SearchHeader, nearbyHeader: import("./nearby-header.js").NearbyHeader|null, icons: LeafletIconSet }|null}
    */
   function initApp(options = {}) {
     const {
@@ -165,9 +164,22 @@ const CONFIG = AppConfig;
     });
     searchHeader.init(listingCore, searchFilter, zoomManager);
 
-    // 5. NearbyHeader (Nearby-Popover-UI)
-    const nearbyHeader = new NearbyHeader();
-    nearbyHeader.init(map, listingCore);
+    // 5. NearbyHeader (Nearby-Popover-UI + Cursor-Hinweis): nicht für die ersten Pins nötig → Modul (55 KB roh) erst nach dem Start im
+    //    Leerlauf laden (nicht in modulepreload/Import-Graph; im SW-Precache). Bis dahin ist appContext.nearbyHeader null (Aufrufer prüfen mit ?.).
+    const loadNearbyHeader = async () => {
+      try {
+        const { NearbyHeader } = await import('./nearby-header.js');
+        const nearbyHeader = new NearbyHeader();
+        nearbyHeader.init(map, listingCore);
+        appContext.nearbyHeader = nearbyHeader;
+        window.nearbySpacesManager = nearbyHeader;   // backward compat
+      } catch (err) {
+        console.warn('Nearby konnte nicht geladen werden:', err);
+      }
+    };
+    appContext.waitFor('app').then(() => (window.requestIdleCallback
+      ? window.requestIdleCallback(loadNearbyHeader, { timeout: 2500 })
+      : setTimeout(loadNearbyHeader, 800)));
 
     // ═══════════════════════════════════════════════════════════════════════
     // APP-KONTEXT BEFÜLLEN
@@ -176,7 +188,6 @@ const CONFIG = AppConfig;
     appContext.listingCore   = listingCore;
     appContext.searchFilter  = searchFilter;
     appContext.searchHeader  = searchHeader;
-    appContext.nearbyHeader  = nearbyHeader;
 
     // Mobile Filter UI
     const mobileFilterUI = new MobileFilterUI();
@@ -196,7 +207,6 @@ const CONFIG = AppConfig;
     };
     window.mobileFilterUI      = appContext.mobileFilterUI;   // backward compat
     window.styleFilterManager  = searchFilter;                // backward compat
-    window.nearbySpacesManager = nearbyHeader;                // backward compat
 
     appContext.ready('app');
 
@@ -204,7 +214,7 @@ const CONFIG = AppConfig;
       listingCore,
       searchFilter,
       searchHeader,
-      nearbyHeader,
+      nearbyHeader: null,   // kommt später (Leerlauf), siehe oben
       icons
     };
   }
