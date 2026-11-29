@@ -142,10 +142,11 @@ test('Pin-Popup: Rand als Ring mit Ausschnitt an der Spitze (unten; gespiegelt o
   const css = read('main-components.css'), resp = read('main-responsive.css');
   assert.match(css, /\.leaflet-popup-content-wrapper \{[^}]*border: 1px solid transparent;[^}]*background-clip: padding-box;[^}]*position: relative;/s);
   assert.match(css, /\.leaflet-popup-content-wrapper::after \{[^}]*inset: -1px;[^}]*border: 1px solid var\(--outline-color\);/s);
-  assert.match(css, /calc\(50% \+ var\(--tip-dx, 0px\)\) 100% \/ 24px 3px no-repeat/, 'Ausschnitt folgt dem Pfeil bei seitlich verschobenem Popup');
+  assert.match(css, /\.leaflet-popup-content-wrapper::after \{[^}]*--tc: calc\(50% \+ var\(--tip-dx, 0px\)\);[^}]*clip-path: polygon\(/s, 'Ausschnitt folgt dem Pfeil bei seitlich verschobenem Popup');
+  assert.ok(!/mask-composite/.test(css), 'kein mask-composite mehr (ließ eine Haarlinie an der Spitzenbasis stehen)');
   assert.match(read('marker-manager.js'), /setProperty\('--tip-dx', `\$\{-shift\}px`\)/);
   assert.match(read('marker-manager.js'), /const maxShift = Math\.max\(0, wrapperRect\.width \/ 2 - br - TIP_HALF\);/);
-  assert.match(css, /\.leaflet-popup\.popup-flipped \.leaflet-popup-content-wrapper::after \{[^}]*calc\(50% \+ var\(--tip-dx, 0px\)\) 0 \/ 24px 3px no-repeat/s);
+  assert.match(css, /\.leaflet-popup\.popup-flipped \.leaflet-popup-content-wrapper::after \{\s*clip-path: polygon\(/);
   assert.match(css, /\.popup-flipped \.leaflet-popup-tip-container \{[^}]*height: 22.5px;/s);
   assert.match(resp, /\.leaflet-popup-content-wrapper::after \{\s*display: none;/);
 });

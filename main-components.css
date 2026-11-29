@@ -432,35 +432,36 @@
   --tc: calc(50% + var(--tip-dx, 0px));
   clip-path: polygon(
     -60px -60px, calc(100% + 60px) -60px, calc(100% + 60px) calc(100% + 60px),
-    calc(var(--tc) + 0.5px) calc(100% + 60px), calc(var(--tc) + 0.5px) calc(100% + 12px), calc(var(--tc) + 12px) 100%,
-    calc(var(--tc) - 12px) 100%, calc(var(--tc) - 0.5px) calc(100% + 12px), calc(var(--tc) - 0.5px) calc(100% + 60px),
+    calc(var(--tc) + 0.5px) calc(100% + 60px), calc(var(--tc) + 0.5px) calc(100% + 12px), calc(var(--tc) + 14.9px) calc(100% - 3px),
+    calc(var(--tc) - 14.9px) calc(100% - 3px), calc(var(--tc) - 0.5px) calc(100% + 12px), calc(var(--tc) - 0.5px) calc(100% + 60px),
     -60px calc(100% + 60px));
 }
 .leaflet-popup.popup-flipped .leaflet-popup-content-wrapper::before {
   clip-path: polygon(
-    -60px calc(0% - 60px), calc(var(--tc) - 0.5px) -60px, calc(var(--tc) - 0.5px) -12px, calc(var(--tc) - 12px) 0%,
-    calc(var(--tc) + 12px) 0%, calc(var(--tc) + 0.5px) -12px, calc(var(--tc) + 0.5px) -60px, calc(100% + 60px) -60px,
+    -60px calc(0% - 60px), calc(var(--tc) - 0.5px) -60px, calc(var(--tc) - 0.5px) -12px, calc(var(--tc) - 14.9px) 3px,
+    calc(var(--tc) + 14.9px) 3px, calc(var(--tc) + 0.5px) -12px, calc(var(--tc) + 0.5px) -60px, calc(100% + 60px) -60px,
     calc(100% + 60px) calc(100% + 60px), -60px calc(100% + 60px));
 }
 .leaflet-popup-content-wrapper::after {
   content: '';
   position: absolute;
   inset: -1px;
-  border: 1px solid var(--outline-color);   /* dünner Rand: schwarz, im Dark Mode gedämpft; auf dem Phone ohne (s. main-responsive.css) */
+  border: 1px solid var(--outline-color);   /* dünner Rand: schwarz, im Dark Mode gedämpft grau (--outline-color); auf dem Phone ohne (s. main-responsive.css) */
   border-radius: 20px;
   pointer-events: none;
-  /* Ausschnitt in der Randlinie an der Spitze (24 px ≈ Außenbreite der Raute an der Popup-Kante, 3 px hoch: reicht auch bei Bruchteil-Pixel-Positionen): unten, beim gespiegelten Popup oben */
-  /* x: Wrapper-Mitte + --tip-dx (marker-manager.js adjustPopupPosition: der Pfeil bleibt am Marker, wenn das Popup am Rand seitlich verschoben wird) */
-  -webkit-mask: linear-gradient(#000 0 0), linear-gradient(#000 0 0) calc(50% + var(--tip-dx, 0px)) 100% / 24px 3px no-repeat;
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0), linear-gradient(#000 0 0) calc(50% + var(--tip-dx, 0px)) 100% / 24px 3px no-repeat;
-  mask-composite: exclude;
+  /* Ausschnitt in der Randlinie an der Spitze (24 px ≈ Außenbreite der Raute an der Popup-Kante, 3 px hoch): unten, beim gespiegelten Popup oben.
+     x = Wrapper-Mitte + --tip-dx (marker-manager.js adjustPopupPosition: der Pfeil bleibt am Marker, wenn das Popup am Rand seitlich verschoben wird).
+     Per clip-path statt mask: die Maske ließ an der Spitzenbasis eine Haarlinie stehen. */
+  --tc: calc(50% + var(--tip-dx, 0px));
+  clip-path: polygon(
+    -2px -2px, calc(100% + 2px) -2px, calc(100% + 2px) calc(100% + 2px),
+    calc(var(--tc) + 12px) calc(100% + 2px), calc(var(--tc) + 12px) calc(100% - 3px),
+    calc(var(--tc) - 12px) calc(100% - 3px), calc(var(--tc) - 12px) calc(100% + 2px), -2px calc(100% + 2px));
 }
 .leaflet-popup.popup-flipped .leaflet-popup-content-wrapper::after {
-  -webkit-mask: linear-gradient(#000 0 0), linear-gradient(#000 0 0) calc(50% + var(--tip-dx, 0px)) 0 / 24px 3px no-repeat;
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0), linear-gradient(#000 0 0) calc(50% + var(--tip-dx, 0px)) 0 / 24px 3px no-repeat;
-  mask-composite: exclude;
+  clip-path: polygon(
+    -2px -2px, calc(var(--tc) - 12px) -2px, calc(var(--tc) - 12px) 3px, calc(var(--tc) + 12px) 3px,
+    calc(var(--tc) + 12px) -2px, calc(100% + 2px) -2px, calc(100% + 2px) calc(100% + 2px), -2px calc(100% + 2px));
 }
 
 .leaflet-popup-content {
