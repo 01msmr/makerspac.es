@@ -5,7 +5,7 @@
 
 import AppConfig from './config.js';
 import { isRoomyDevice } from './layout-mode.js';
-import { getWorkshopsTooltipParts, tooltipColumnWidth } from './workshop-types.js';
+import { getWorkshopsTooltipParts, tooltipColumnWidth, tooltipTabSize } from './workshop-types.js';
 import { isWeeklyToday } from './date-utils.js';
 
 const styleTranslationMap = {
@@ -61,13 +61,12 @@ export function buildPopupHTML(location, opts = {}) {
   const kw = AppConfig.getSortedWorkshops(location.workshops);
   // zweispaltig auf Desktop und iPad (auch Hochformat mit Safari-Seitenleiste: Viewport < 768 px, Gerät aber ≥ 768), Phone einspaltig
   const wsCols = kw.length >= WORKSHOP_TIP_TWO_COLS_FROM && isRoomyDevice() ? 2 : 1;
-  // feste Höhe = Zeilen der ersten Spalte (Überschrift + Leerzeile + ⌈n/2⌉ Namen) × 16 px: Spalte 1 wird gefüllt, der Rest läuft nach Spalte 2 — unabhängig vom
-  // Ausgleichen der Spalten (Safari/WebKit füllte sonst nur Spalte 1 und ließ Spalte 2 leer)
   // Spaltenbreite = längste Beschriftung in der echten Schrift (statt fester 105 px): kurze Namen → schmaler Tooltip
   const wsColW = kw.length ? (({ heading, names }) => tooltipColumnWidth(names, heading, wsCols === 2))(getWorkshopsTooltipParts(kw)) : 105;
-  const wsHeight = wsCols === 2 ? `;--ws-h:${(2 + Math.ceil(kw.length / 2)) * 16}px` : '';
+  // Tabulatorweite (Leerzeichen-Breiten) für die rechte Spalte: Spaltenbreite + Lücke (Zeilen „links ⇥ rechts“, s. getWorkshopsTooltip)
+  const wsTab = wsCols === 2 ? tooltipTabSize(wsColW) : 8;
   const workshopsHtml = kw.length > 0
-    ? `<div></div><div class="popup-workshops" style="--ws-min:${Math.ceil(kw.length / 2)};--ws-cols:${wsCols};--ws-colw:${wsColW}px${wsHeight}" aria-label="${AppConfig.getWorkshopsTooltip(kw, wsCols)}" role="tooltip" data-microtip-position="top"><span class="popup-workshops-row">${kw.map(w => `<i class="${AppConfig.getWorkshopIcon(w)}"></i>`).join('')}</span></div>`
+    ? `<div></div><div class="popup-workshops" style="--ws-min:${Math.ceil(kw.length / 2)};--ws-cols:${wsCols};--ws-colw:${wsColW}px;--ws-tab:${wsTab}" aria-label="${AppConfig.getWorkshopsTooltip(kw, wsCols)}" role="tooltip" data-microtip-position="top"><span class="popup-workshops-row">${kw.map(w => `<i class="${AppConfig.getWorkshopIcon(w)}"></i>`).join('')}</span></div>`
     : '';
 
   const _t          = t;

@@ -34,7 +34,7 @@ test('Popup: Workshop-Icon-Zeile ganz oben trägt nicht zur Breite bei, endet mi
   assert.match(row, /white-space: nowrap;/);
   assert.match(row, /font-weight: bold;/);                                  // das „…“ fett
   const pb = read('popup-builder.js');
-  assert.match(pb, /class="popup-workshops" style="--ws-min:\$\{Math\.ceil\(kw\.length \/ 2\)\};--ws-cols:\$\{wsCols\};--ws-colw:\$\{wsColW\}px\$\{wsHeight\}" aria-label="\$\{AppConfig\.getWorkshopsTooltip\(kw, wsCols\)\}"/);   // aufgerundet n/2; Spalten
+  assert.match(pb, /class="popup-workshops" style="--ws-min:\$\{Math\.ceil\(kw\.length \/ 2\)\};--ws-cols:\$\{wsCols\};--ws-colw:\$\{wsColW\}px;--ws-tab:\$\{wsTab\}" aria-label="\$\{AppConfig\.getWorkshopsTooltip\(kw, wsCols\)\}"/);   // aufgerundet n/2; Spalten
   assert.match(pb, /const WORKSHOP_TIP_TWO_COLS_FROM = 10;/);
   assert.match(pb, /role="tooltip"[^>]*><span class="popup-workshops-row">/);                         // Tooltip außen, Icons innen
 });
@@ -94,30 +94,28 @@ test('Workshop-Tooltip-Pfeil: CSS verschiebt ::before per translate: var(--tip-a
   assert.match(read('marker-manager.js'), /--tip-arrow-dx/);
 });
 
-test('Workshop-Tooltip: ab 10 Einträgen zweispaltig auf Desktop und iPad (auch Hochformat mit Safari-Seitenleiste), Phone einspaltig; feste Höhe statt Spaltenausgleich (WebKit)', () => {
+test('Workshop-Tooltip: ab 10 Einträgen zweispaltig auf Desktop und iPad (auch Hochformat mit Safari-Seitenleiste), Phone einspaltig; per Tabulator statt Multicol (WebKit)', () => {
   const pb = read('popup-builder.js');
   assert.match(pb, /const wsCols = kw\.length >= WORKSHOP_TIP_TWO_COLS_FROM && isRoomyDevice\(\) \? 2 : 1;/);
-  assert.match(pb, /const wsHeight = wsCols === 2 \? `;--ws-h:\$\{\(2 \+ Math\.ceil\(kw\.length \/ 2\)\) \* 16\}px` : '';/);
+  assert.match(pb, /const wsTab = wsCols === 2 \? tooltipTabSize\(wsColW\) : 8;/);
   const tip = read('main-components.css').match(/\.leaflet-container \.popup-workshops::after \{([^}]*)\}/s)[1];
-  assert.match(tip, /column-count: var\(--ws-cols, 1\);/);
-  assert.match(tip, /column-fill: auto;/);
-  assert.match(tip, /height: var\(--ws-h, auto\);/);
-  assert.match(tip, /width: calc\(var\(--ws-cols, 1\) \* var\(--ws-colw, 105px\) \+ \(var\(--ws-cols, 1\) - 1\) \* 20px\) !important;/);
+  assert.match(tip, /white-space: pre !important;/);
+  assert.match(tip, /tab-size: var\(--ws-tab, 8\);/);
+  assert.doesNotMatch(tip, /column-count|column-fill|columns:/);      // kein Multicol: Safari setzte es auf dem ::after nicht um
+  assert.match(tip, /width: calc\(var\(--ws-cols, 1\) \* var\(--ws-colw, 105px\) \+ \(var\(--ws-cols, 1\) - 1\) \* 24px\) !important;/);
 });
 
-test('getWorkshopsTooltip: Überschrift + Leerzeile (die Linie zeichnet das CSS, EINE durchgehende); zweispaltig: Spalte 2 beginnt mit zwei Leerzeilen, Werkstätten nur unterhalb der Linie', async () => {
+test('getWorkshopsTooltip: Überschrift + Leerzeile (die Linie zeichnet das CSS); zweispaltig: Zeilen „links ⇥ rechts“, Werkstätten nur unterhalb der Linie', async () => {
   globalThis.window = Object.assign(globalThis.window || {}, { i18n: { t: (k) => (k === 'filter.workshops' ? 'Werkstätten' : k.replace('workshops.', '')) } });
-  const { getWorkshopsTooltip } = await import('../workshop-types.js');
+  const { getWorkshopsTooltip, tooltipTabSize } = await import('../workshop-types.js');
   const ws = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];
   assert.equal(getWorkshopsTooltip(ws), ['7\u00A0Werkstätten', '', ...ws].join('&#10;'));
-  const two = getWorkshopsTooltip(ws, 2).split('&#10;');
-  assert.deepEqual(two, ['7\u00A0Werkstätten', '', 'a', 'b', 'c', 'd', '', '', 'e', 'f', 'g']);
-  const col1 = 2 + Math.ceil(ws.length / 2), col2 = two.length - col1;
-  assert.ok(col1 - col2 <= 1 && col1 >= col2, `Spaltenhöhen ${col1}/${col2}`);
+  // zweispaltig: links ⌈n/2⌉ = 4 Namen, rechts 3; jede Zeile „links ⇥ rechts“ (Tabulator als &#9;)
+  assert.deepEqual(getWorkshopsTooltip(ws, 2).split('&#10;'), ['7\u00A0Werkstätten', '', 'a&#9;e', 'b&#9;f', 'c&#9;g', 'd']);
   const even = getWorkshopsTooltip(['a', 'b', 'c', 'd'], 2).split('&#10;');
-  assert.equal(even.length, 8);                                                  // 4 + 4 Zeilen
-  assert.deepEqual(even.slice(4, 6), ['', '']);                                  // Spalte 2 beginnt mit Überschrift-Zeile + Linien-Zeile (leer)
-  assert.doesNotMatch(getWorkshopsTooltip(ws, 2), /–/);                          // keine Strich-Zeichen mehr: die Linie kommt aus dem CSS
+  assert.deepEqual(even, ['4\u00A0Werkstätten', '', 'a&#9;c', 'b&#9;d']);
+  assert.doesNotMatch(getWorkshopsTooltip(ws, 2), /–/);                          // keine Strich-Zeichen: die Linie kommt aus dem CSS
+  assert.equal(tooltipTabSize(80), 40);                                          // ohne Canvas (Node): Rückfall
 });
 
 test('Workshop-Tooltip: Unterstreichung als EINE gestrichelte CSS-Linie — gleiche Technik für Popup (breit) und Listeneintrag (schmal)', () => {

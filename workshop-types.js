@@ -70,12 +70,26 @@ export function getWorkshopsTooltip(workshops, cols = 1) {
   const { heading, names } = getWorkshopsTooltipParts(workshops);
   // Zeile 2 ist eine Leerzeile: die Unterstreichung zeichnet das CSS (main-components.css, .popup-workshops::after) als EINE durchgehende Linie über die ganze Tooltip-Breite.
   if (cols === 2) {
-    // Zweispaltig: der Text fließt von Spalte 1 nach Spalte 2 — Spalte 2 beginnt mit zwei Leerzeilen (Überschrift-Zeile + Linien-Zeile), so stehen die Werkstätten in BEIDEN Spalten
-    // unterhalb der Linie. Zeilen je Spalte: 2 + ⌈n/2⌉ bzw. 2 + ⌊n/2⌋ → die Spalten brechen von selbst an der Stelle.
+    // Zweispaltig OHNE Multicol (Safari/WebKit setzte `column-count` auf diesem Pseudo-Element nicht um): je Zeile „Name links ⇥ Name rechts“, die Tabulatorweite (tab-size,
+    // --ws-tab) ist Spaltenbreite + Lücke → die rechte Spalte beginnt in jeder Zeile an derselben Stelle. Links ⌈n/2⌉ Namen, rechts der Rest.
     const k = Math.ceil(names.length / 2);
-    return [heading, '', ...names.slice(0, k), '', '', ...names.slice(k)].join('&#10;');
+    const rows = Array.from({ length: k }, (_, i) => names[i] + (i + k < names.length ? '&#9;' + names[i + k] : ''));
+    return [heading, '', ...rows].join('&#10;');
   }
   return [heading, '', ...names].join('&#10;');
+}
+
+/**
+ * Tabulatorweite in Leerzeichen-Breiten (tab-size: <Zahl>, in allen Browsern gültig) für Spaltenbreite + Lücke, gemessen in der Tooltip-Schrift (13 px, fett).
+ * Ohne Canvas (Tests): Rückfall.
+ * @param {number} colW @param {number} [gap] @param {number} [fallback]
+ */
+export function tooltipTabSize(colW, gap = 20, fallback = 40) {
+  const ctx = typeof document !== 'undefined' ? document.createElement('canvas').getContext?.('2d') : null;
+  if (!ctx) return fallback;
+  ctx.font = '600 13px Roboto, sans-serif';
+  const space = ctx.measureText(' ').width || 3.2;
+  return Math.ceil((colW + gap) / space);
 }
 
 /**
