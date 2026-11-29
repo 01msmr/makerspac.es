@@ -342,7 +342,7 @@ function embedPanel() {
 
           <h4 class="embed-h4">${e.m640}</h4>
           <div class="embed-preview embed-preview-640">
-            <iframe src="embed.html?id=1&friends=2,45,67&noscroll=1" width="100%" height="100%" frameborder="0" loading="lazy"></iframe>
+            <iframe src="embed.html?id=1&friends=2,45,67&noscroll=1&minimap" width="100%" height="100%" frameborder="0" loading="lazy"></iframe>
           </div>
 
           <h3 class="embed-h3">${e.iframeH}</h3>

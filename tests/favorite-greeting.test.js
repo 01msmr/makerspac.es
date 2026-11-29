@@ -159,3 +159,10 @@ test('Pin-Popup: Schatten als ::before mit Dreiecks-Ausschnitt an der Spitze (fo
   assert.match(css, /\.leaflet-popup-tip \{[^}]*box-shadow: none;/s, 'kein eigener Spitzen-Schatten (eckig abgeschnitten)');
   assert.match(css, /\.leaflet-popup-content-wrapper,\s*\.leaflet-popup-tip \{\s*background-color: rgba\(188, 255, 222, \.83\);/, 'dieselbe Hintergrundfarbe und Deckkraft für beide');
 });
+
+test('Embed-Reiter: die Live-Vorschau „b) mit Minikarte“ zeigt die Minikarte (&minimap), die Vorschau „a) ohne“ nicht; embed.css bleibt unverändert', () => {
+  const o = read('embed-overlay.js');
+  assert.match(o, /<iframe src="embed\.html\?id=1&friends=2,45,67&noscroll=1&minimap"/);
+  assert.match(o, /<iframe src="embed\.html\?id=1&friends=73,187,45,67&noscroll=1" /);
+  assert.match(read('embed.css'), /@media \(max-height: 600px\) \{\s*#minimap-container \{\s*display: none !important;/, 'echtes Embed: Verhalten wie bisher');
+});
