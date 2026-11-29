@@ -31,11 +31,11 @@ body {
 .title {
   z-index: var(--z-map-ui);
   position: inherit;
-  text-decoration: none !important;
+  text-decoration: none;
 }
 
 a {
-  text-decoration: none !important;
+  text-decoration: none;
 }
 
 /* ========================================
@@ -90,8 +90,8 @@ a {
 
 /* 1. DER BASIS-ZUSTAND (Passiv und nicht gehovert) */
 .embed-dropdown .space-item:not(.active) {
-  background: white !important;
-  color: #333 !important;
+  background: white;
+  color: #333;
 }
 
 /* Badge nach rechts schieben */
@@ -119,8 +119,8 @@ a {
 /* Wir nutzen :not(.active):hover für alle anderen und .active für den gewählten */
 .embed-dropdown .space-item.active,
 .embed-dropdown .space-item:not(.active):hover {
-  background: var(--status-color) !important;
-  color: white !important;
+  background: var(--status-color);
+  color: white;
 }
 
 /* Badge im Highlight-Zustand: HG: Weiß, Text/Icon: Statusfarbe */
@@ -200,8 +200,8 @@ a {
 }
 
 .embed-dropdown .space-item.space-unknown .our-space-pill {
-  background: var(--space-unknown) !important;
-  color: white !important;
+  background: var(--space-unknown);
+  color: white;
 }
 
 .embed-dropdown .space-item.space-default .our-space-pill {
@@ -212,7 +212,7 @@ a {
 /* Active/Hover: Weißer HG, SpaceAPI-Farbe Text */
 .embed-dropdown .space-item.active .our-space-pill,
 .embed-dropdown .space-item:hover:not(.active) .our-space-pill {
-  background: white !important;
+  background: white;
 }
 
 .embed-dropdown .space-item.space-open.active .our-space-pill,
@@ -227,7 +227,7 @@ a {
 
 .embed-dropdown .space-item.space-unknown.active .our-space-pill,
 .embed-dropdown .space-item.space-unknown:hover:not(.active) .our-space-pill {
-  color: var(--space-unknown) !important;
+  color: var(--space-unknown);
 }
 
 .embed-dropdown .space-item.space-default.active .our-space-pill,
@@ -285,7 +285,7 @@ a {
 
 .embed-dropdown .space-item.space-unknown.active,
 .embed-dropdown .space-item.space-unknown:hover:not(.active) {
-  background-color: var(--space-unknown) !important;
+  background-color: var(--space-unknown);
 }
 
 .embed-dropdown .space-item.space-default.active,
@@ -295,7 +295,7 @@ a {
 
 .embed-dropdown .space-item.active *,
 .embed-dropdown .space-item:hover:not(.active) * {
-  color: white !important;
+  color: white;
 }
 
 /* ========================================
@@ -371,24 +371,24 @@ a {
 }
 
 .minimap-marker {
-  width: 12.5px !important;
-  height: 20.5px !important;
+  width: 12.5px;
+  height: 20.5px;
   transition: transform var(--dur-base) ease, filter var(--dur-base) ease;
 }
 
 .minimap-marker svg,
 .minimap-marker img {
-  width: 12.5px !important;
-  height: 20.5px !important;
+  width: 12.5px;
+  height: 20.5px;
 }
 
 .minimap-marker.active {
-  z-index: var(--z-controls) !important;
+  z-index: var(--z-controls);
 }
 
 .minimap-marker.active svg,
 .minimap-marker.active img {
-  transform: scale(1.5) !important;
+  transform: scale(1.5);
 }
 
 /* ========================================

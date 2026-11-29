@@ -17,8 +17,8 @@
 
 [aria-label][role~="tooltip"]::after {
   font-family: var(--font-family);
-    font-size: 13px !important;  /* Fixe Textgröße */
-    line-height: 16px !important;  /* Fixe Zeilenhöhe */
+    font-size: 13px;  /* Fixe Textgröße */
+    line-height: 16px;  /* Fixe Zeilenhöhe */
     font-weight: 600;  /* Einheitliche Dicke */
   color: var(--microtip-color);
   background: var(--microtip-background-color);
@@ -33,10 +33,10 @@
 /* Microtip Pfeil: SVG durch CSS-Border ersetzen */
 
 [aria-label][role~="tooltip"]::before {
-  background: none !important;
-  content: "" !important;
-  width: 0 !important;
-  height: 0 !important;
+  background: none;
+  content: "";
+  width: 0;
+  height: 0;
   border: 6px solid transparent;
 }
 
@@ -131,15 +131,15 @@
 /* Pin Stabilization */
 
 .leaflet-marker-icon {
-  transition: transform var(--dur-quick) ease-out !important;
-  will-change: transform !important;
-  backface-visibility: hidden !important;
-  -webkit-backface-visibility: hidden !important;
+  transition: transform var(--dur-quick) ease-out;
+  will-change: transform;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 
 .leaflet-marker-pane .leaflet-marker-icon,
 .leaflet-shadow-pane img {
-  transition: opacity var(--dur-quick) ease-in-out !important;
+  transition: opacity var(--dur-quick) ease-in-out;
 }
 
 /* Während Zoom: NUR Leaflets Zoom-Animation blockieren, NICHT unsere Scale-Transition */
@@ -185,7 +185,7 @@
 .leaflet-popup-content-wrapper {
   overflow: visible;
   z-index: var(--z-popup);
-  width: auto !important;
+  width: auto;
   border-radius: var(--radius-panel);   /* wie Dropdown und Einstellungen */
   /* Rand als Ring (::after), damit er an der Spitze AUSGESCHNITTEN werden kann (s. u.); der transparente 1-px-Rand hält die Größe,
      der Hintergrund endet an der Padding-Box — so malt die (halbtransparente) Spitze dort nichts doppelt */
@@ -247,7 +247,7 @@
 }
 
 .leaflet-popup-content {
-  margin: 12px !important;
+  margin: 12px;
 }
 
 /* Popup-Flip: Popup unter den Marker wenn oben kein Platz */
@@ -301,8 +301,8 @@ a#url:hover {
 a h3 {
   padding: 0.2em 0.3em 0.2em 2.4em;
   display: inline;
-  color: var(--popup-title-color, white) !important;   /* Dark Mode: --popup-title-color in main-responsive.css (statt konkurrierendem !important) */
-  text-decoration: none !important;
+  color: var(--popup-title-color, white);   /* Dark Mode: --popup-title-color in main-responsive.css (statt konkurrierendem !important) */
+  text-decoration: none;
   border-radius: .36em;
   background-color: white;
   background-image: linear-gradient(to bottom, var(--status-color, blue) 50%, transparent 50%);
@@ -373,11 +373,11 @@ hr {
 /* Zoom Frame Transitions */
 
 .leaflet-overlay-pane svg path {
-  transition: opacity 0.4s ease-in-out, fill-opacity 0.4s ease-in-out !important;
+  transition: opacity 0.4s ease-in-out, fill-opacity 0.4s ease-in-out;
 }
 
 .zoom-preview-overlay {
-  transition: opacity 0.4s ease-in-out !important;
+  transition: opacity 0.4s ease-in-out;
 }
 
 .leaflet-interactive {
@@ -675,29 +675,29 @@ a#titleurl:hover h3.space-unknown .fas {
   align-items: center;
   justify-content: center;
 
-  margin: 0 !important;
-  padding: 0 !important;
+  margin: 0;
+  padding: 0;
 }
 
 .marker-cluster-small {
-  background-color: rgba(50, 50, 50, 0.6) !important;
-  border: 2px solid rgba(50, 50, 50, 0.8) !important;
+  background-color: rgba(50, 50, 50, 0.6);
+  border: 2px solid rgba(50, 50, 50, 0.8);
 }
 
 .marker-cluster-medium {
-  background-color: rgba(50, 50, 50, 0.7) !important;
-  border: 2px solid rgba(50, 50, 50, 0.8) !important;
+  background-color: rgba(50, 50, 50, 0.7);
+  border: 2px solid rgba(50, 50, 50, 0.8);
 }
 
 .marker-cluster-large {
-  background-color: rgba(50, 50, 50, 0.8) !important;
-  border: 2px solid rgba(50, 50, 50, 0.8) !important;
+  background-color: rgba(50, 50, 50, 0.8);
+  border: 2px solid rgba(50, 50, 50, 0.8);
 }
 
 .marker-cluster-small div,
 .marker-cluster-medium div,
 .marker-cluster-large div {
-  background-color: transparent !important;
+  background-color: transparent;
   color: white;
   font-weight: bold;
 }
@@ -730,9 +730,9 @@ a#titleurl:hover h3.space-unknown .fas {
   text-align: center;
   transition: transform var(--dur-fast) ease;
   /* Popup-spezifische Resets */
-  margin-right: 0 !important;
-  position: static !important;
-  bottom: auto !important;
+  margin-right: 0;
+  position: static;
+  bottom: auto;
 }
 
 /* Beide FontAwesome Varianten auf gleiche Breite zwingen */

@@ -26,6 +26,12 @@ export const LAYER_OF = {
 };
 const open = n => `@layer ${n} {\n`;
 
+/** Gegenstück für Analysen (tools/css-debt): entfernt den Wrapper wieder; tokens.css bleibt unberührt (dort steht die Ebenen-Reihenfolge) */
+export function unwrap(src) {
+  const m = src.match(/\/\* layer:[a-z]+ \*\/\n@layer [a-z]+ \{\n/);
+  return m ? src.replace(m[0], '').replace(/\n\}\n$/, '\n') : src;
+}
+
 export function wrap(src, name) {
   if (src.includes(`/* layer:${name} */\n@layer ${name} {`)) return src;
   const old = src.match(/\/\* layer:([a-z]+) \*\/\n@layer \1 \{\n/);   // schon in anderer Ebene → nur umbenennen
@@ -38,7 +44,9 @@ export function wrap(src, name) {
 
 if (process.argv[1] && process.argv[1].endsWith('wrap-css-layers.js')) {
   for (const [f, name] of Object.entries(LAYER_OF)) {
-    const s = readFileSync(f, 'utf8'), w = wrap(s, name);
+    const s = readFileSync(f, 'utf8');
+    if (process.argv.includes('--unwrap')) { if (f !== 'tokens.css' && !f.startsWith('libs/')) { const u = unwrap(s); if (u !== s) writeFileSync(f, u); } continue; }
+    const w = wrap(s, name);
     if (process.argv.includes('--check')) { if (w !== s) { console.error('nicht in Ebene:', f); process.exitCode = 1; } continue; }
     if (w !== s) { writeFileSync(f, w); console.log('gewickelt:', f, '→', name); }
   }
