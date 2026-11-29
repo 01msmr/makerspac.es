@@ -556,7 +556,9 @@ a#titleurl:hover h3.space-unknown .fas {
 .popup-workshops-row > i { margin-right: 8px; position: relative; top: -0.14em; }
 .leaflet-container .popup-workshops::after {
   white-space: pre-line !important;
-  width: 105px !important;
+  width: calc(var(--ws-cols, 1) * 105px + (var(--ws-cols, 1) - 1) * 20px) !important;   /* Spalte 105 px, Lücke 20 px */
+  columns: var(--ws-cols, 1);
+  column-gap: 20px;
   translate: var(--tip-dx, 0px) 0;   /* seitlich nur so weit verschoben, dass Logo/Einstellungen/Suchspalte nicht abgedeckt werden (marker-manager.js placeWorkshopTooltip) */
 }
 

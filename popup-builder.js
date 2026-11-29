@@ -14,6 +14,9 @@ const styleTranslationMap = {
   'commercial':           'style.commercial'
 };
 
+/** Tooltip der Workshop-Liste: ab so vielen Einträgen zweispaltig (nur ab 768 px Breite, s. main-components.css; Phone bleibt einspaltig) */
+const WORKSHOP_TIP_TWO_COLS_FROM = 10;
+
 /**
  * Build the Leaflet popup HTML for a makerspace marker.
  * @param {MakerSpace} location
@@ -54,8 +57,10 @@ export function buildPopupHTML(location, opts = {}) {
   }
 
   const kw = AppConfig.getSortedWorkshops(location.workshops);
+  // zweispaltig nur ab 768 px (Desktop/Tablet, wie CSS-Breakpoint), Phone einspaltig
+  const wsCols = kw.length >= WORKSHOP_TIP_TWO_COLS_FROM && window.matchMedia?.('(min-width: 768px)').matches ? 2 : 1;
   const workshopsHtml = kw.length > 0
-    ? `<div></div><div class="popup-workshops" style="--ws-min:${Math.ceil(kw.length / 2)}" aria-label="${AppConfig.getWorkshopsTooltip(kw)}" role="tooltip" data-microtip-position="top"><span class="popup-workshops-row">${kw.map(w => `<i class="${AppConfig.getWorkshopIcon(w)}"></i>`).join('')}</span></div>`
+    ? `<div></div><div class="popup-workshops" style="--ws-min:${Math.ceil(kw.length / 2)};--ws-cols:${wsCols}" aria-label="${AppConfig.getWorkshopsTooltip(kw, wsCols)}" role="tooltip" data-microtip-position="top"><span class="popup-workshops-row">${kw.map(w => `<i class="${AppConfig.getWorkshopIcon(w)}"></i>`).join('')}</span></div>`
     : '';
 
   const _t          = t;

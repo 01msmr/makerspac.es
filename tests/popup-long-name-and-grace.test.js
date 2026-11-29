@@ -34,7 +34,8 @@ test('Popup: Workshop-Icon-Zeile ganz oben trägt nicht zur Breite bei, endet mi
   assert.match(row, /white-space: nowrap;/);
   assert.match(row, /font-weight: bold;/);                                  // das „…“ fett
   const pb = read('popup-builder.js');
-  assert.match(pb, /class="popup-workshops" style="--ws-min:\$\{Math\.ceil\(kw\.length \/ 2\)\}"/);   // aufgerundet n/2
+  assert.match(pb, /class="popup-workshops" style="--ws-min:\$\{Math\.ceil\(kw\.length \/ 2\)\};--ws-cols:\$\{wsCols\}" aria-label="\$\{AppConfig\.getWorkshopsTooltip\(kw, wsCols\)\}"/);   // aufgerundet n/2; Spalten
+  assert.match(pb, /const WORKSHOP_TIP_TWO_COLS_FROM = 10;/);
   assert.match(pb, /role="tooltip"[^>]*><span class="popup-workshops-row">/);                         // Tooltip außen, Icons innen
 });
 
@@ -91,4 +92,28 @@ test('Workshop-Tooltip-Pfeil: bleibt am Tooltip angebunden und zeigt auf die ger
 test('Workshop-Tooltip-Pfeil: CSS verschiebt ::before per translate: var(--tip-arrow-dx), marker-manager setzt den Wert', () => {
   assert.match(read('main-components.css'), /\.popup-workshops::before \{[^}]*translate: var\(--tip-arrow-dx, 0px\) 0;/s);
   assert.match(read('marker-manager.js'), /--tip-arrow-dx/);
+});
+
+test('Workshop-Tooltip: ab 10 Einträgen zweispaltig, aber nur ab 768 px (matchMedia beim Bauen), Phone einspaltig', () => {
+  const pb = read('popup-builder.js');
+  assert.match(pb, /const wsCols = kw\.length >= WORKSHOP_TIP_TWO_COLS_FROM && window\.matchMedia\?\.\('\(min-width: 768px\)'\)\.matches \? 2 : 1;/);
+  const tip = read('main-components.css').match(/\.leaflet-container \.popup-workshops::after \{([^}]*)\}/s)[1];
+  assert.match(tip, /columns: var\(--ws-cols, 1\);/);
+  assert.match(tip, /width: calc\(var\(--ws-cols, 1\) \* 105px \+ \(var\(--ws-cols, 1\) - 1\) \* 20px\) !important;/);
+});
+
+test('getWorkshopsTooltip: einspaltig = Überschrift, Linie, Namen; zweispaltig = jede Spalte mit eigener Linie, Werkstätten nur unterhalb', async () => {
+  globalThis.window = Object.assign(globalThis.window || {}, { i18n: { t: (k) => (k === 'filter.workshops' ? 'Werkstätten' : k.replace('workshops.', '')) } });
+  const { getWorkshopsTooltip } = await import('../workshop-types.js');
+  const ws = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];
+  const line = '–'.repeat(13);
+  assert.equal(getWorkshopsTooltip(ws), ['7 Werkstätten', line, ...ws].join('&#10;'));
+  // zweispaltig: Spalte 1 = Überschrift + Linie + ⌈n/2⌉ Namen, Spalte 2 = Leerzeile + Linie + Rest → beide Spalten gleich lang (n gerade) bzw. 1 Zeile Unterschied
+  const two = getWorkshopsTooltip(ws, 2).split('&#10;');
+  assert.deepEqual(two, ['7 Werkstätten', line, 'a', 'b', 'c', 'd', '', line, 'e', 'f', 'g']);
+  const col1 = 2 + Math.ceil(ws.length / 2), col2 = two.length - col1;
+  assert.ok(col1 - col2 <= 1 && col1 >= col2, `Spaltenhöhen ${col1}/${col2}`);
+  const even = getWorkshopsTooltip(['a', 'b', 'c', 'd'], 2).split('&#10;');
+  assert.equal(even.length, 8);                                        // 4 + 4 Zeilen
+  assert.equal(even[4], '');                                           // Spalte 2 beginnt mit der Leerzeile, direkt danach die Linie
 });
