@@ -461,7 +461,7 @@ const snippet440 =
 
 const snippet640 =
 `<iframe
-  src="https://makerspac.es/embed.html?id=YOUR_ID&friends=ID1,ID2"
+  src="https://makerspac.es/embed.html?id=YOUR_ID&friends=ID1,ID2&minimap"
   width="100%"
   height="640px"
   frameborder="0">

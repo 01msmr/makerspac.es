@@ -2,6 +2,7 @@
 // Initialisiert und verbindet alle Module
 
 import AppConfig, { createLeafletIcon } from './config.js';
+import { isTouch } from './layout-mode.js';
 import { ListingCore } from './listing-core.js';
 import { SearchFilter } from './search-filter.js';
 import { SearchHeader } from './search-header.js';
@@ -37,7 +38,8 @@ const CONFIG = AppConfig;
       return LeafletIcons;
     }
 
-    const PO = CONFIG.settings.pinOpacity;   // Pin-Transparenz im SVG (nicht am Marker)
+    // Pin-Transparenz im SVG (nicht am Marker). Auf Touch (Phone/Tablet) voll deckend: die Pins zeigen dort dieselben Status-Farben wie die Popups (nicht gedimmt)
+    const PO = isTouch() ? 1 : CONFIG.settings.pinOpacity;
     LeafletIcons = {
       // Standard Icon (Dark Mode aware)
       defaultIcon: createLeafletIcon(CONFIG.getDefaultIconColor(), 1, PO),

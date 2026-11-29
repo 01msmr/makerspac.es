@@ -166,3 +166,9 @@ test('Embed-Reiter: die Live-Vorschau „b) mit Minikarte“ zeigt die Minikarte
   assert.match(o, /<iframe src="embed\.html\?id=1&friends=73,187,45,67&noscroll=1" /);
   assert.match(read('embed.css'), /@media \(max-height: 600px\) \{\s*#minimap-container \{\s*display: none !important;/, 'echtes Embed: Verhalten wie bisher');
 });
+
+test('Embed-Snippet b) „mit Minikarte“ enthält &minimap; Pins sind auf Touch voll deckend (gleiche Farben wie die Popups)', () => {
+  assert.match(read('embed-overlay.js'), /const snippet640 =\s*`<iframe\s*src="https:\/\/makerspac\.es\/embed\.html\?id=YOUR_ID&friends=ID1,ID2&minimap"/);
+  assert.match(read('main.js'), /const PO = isTouch\(\) \? 1 : CONFIG\.settings\.pinOpacity;/);
+  assert.match(read('main.js'), /import \{ isTouch \} from '\.\/layout-mode\.js';/);
+});
