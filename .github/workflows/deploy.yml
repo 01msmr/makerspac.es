@@ -53,6 +53,14 @@ jobs:
       - name: Änderungsprotokoll erzeugen (Reiter „new“)
         run: node tools/build-changelog.js
 
+      - name: FTPS-Zertifikat anzeigen (Diagnose, bricht nie ab)
+        continue-on-error: true
+        env:
+          FTP_HOST: ${{ secrets.NETCUP_FTP_HOST }}
+        run: |
+          # Zeigt, für welche Namen das Zertifikat des FTP-Servers gilt (curl-Fehler 60 = Name im Secret passt nicht dazu). Gleiche Namen wie das Secret erscheinen als ***.
+          echo | openssl s_client -connect "$FTP_HOST:21" -starttls ftp -servername "$FTP_HOST" 2>/dev/null | openssl x509 -noout -subject -issuer -ext subjectAltName || echo "Zertifikat nicht lesbar"
+
       - name: Split-Dateien zu Netcup hochladen
         env:
           FTP_HOST: ${{ secrets.NETCUP_FTP_HOST }}
