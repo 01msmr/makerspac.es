@@ -1412,6 +1412,11 @@
        und ließ im schwarzen Bereich eine leere Fläche: iPad Air M3, Portrait) */
   }
 
+  /* Tasten-Spalte links: nur neben den Listenzeilen (nicht neben der Chip-Leiste darüber — sonst rutschte der Trenner in die Mitte der Gesamthöhe) und mit
+     Trennern GENAU auf den Zeilentrennern der Liste. Hoch/Runter je doppelte Zeilenhöhe (2 × 58 px): Portrait 4 Zeilen = Hoch 2 + Runter 2. */
+  .dropdown-nav { align-self: flex-end; }
+  .dropdown-nav .dropdown-nav-btn { flex: 0 0 116px; }
+
   /* Searchbar: immer volle Höhe, kein Höhen-Transition */
   #search-bar {
     height: 36px !important;
@@ -1584,5 +1589,8 @@
     /* 3 × 58px */
     max-height: 174px;
   }
+  /* 3 Zeilen: der Trenner liegt auf dem Zeilentrenner — Hoch 1 Zeile (58 px), Runter 2 Zeilen (116 px, die häufiger gebrauchte Taste ist größer) */
+  .dropdown-nav #dropdown-nav-up   { flex: 0 0 58px; }
+  .dropdown-nav #dropdown-nav-down { flex: 0 0 116px; }
 }
 }

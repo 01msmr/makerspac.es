@@ -58,3 +58,13 @@ test('Tablet (Touch ≥ 600 px): Zahnrad/Glocke-Leiste oben RECHTS in der Ecke (
   assert.doesNotMatch(bar, /300px/);
   assert.match(readFileSync(new URL('../favorite-greeting.js', import.meta.url), 'utf8'), /isPhone\(\) \? '12px' : `\$\{Math\.max\(0, window\.innerWidth - r\.right\)\}px`/);
 });
+
+test('Tablet: Tasten-Spalte links — Trenner auf den Zeilentrennern der Liste, Hoch/Runter je doppelte Zeilenhöhe (Portrait 2+2 Zeilen), Querformat Hoch 1 + Runter 2 Zeilen; Spalte nur neben der Liste (nicht neben der Chip-Leiste)', () => {
+  const css = readFileSync(new URL('../search.css', import.meta.url), 'utf8');
+  const tablet = css.match(/@media \(min-width: 600px\) and \(pointer: coarse\) \{([\s\S]*?)\n\}\n/)[1];
+  assert.match(tablet, /\.dropdown-nav \{ align-self: flex-end; \}/);
+  assert.match(tablet, /\.dropdown-nav \.dropdown-nav-btn \{ flex: 0 0 116px; \}/);                    // 2 × 58 px
+  const land = css.match(/@media \(min-width: 600px\) and \(pointer: coarse\) and \(orientation: landscape\) \{([\s\S]*?)\n\}\n/)[1];
+  assert.match(land, /#dropdown-nav-up\s*\{ flex: 0 0 58px; \}/);
+  assert.match(land, /#dropdown-nav-down \{ flex: 0 0 116px; \}/);
+});
