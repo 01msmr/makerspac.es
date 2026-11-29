@@ -2,38 +2,38 @@
 
 /* Autocomplete Container - oberhalb der Searchbar */
 .autocomplete-container {
-  position: absolute !important;
+  position: absolute;
   /* KORREKTUR: Positionierung UNTERHALB der Searchbar */
-  top: 48px !important;
+  top: 48px;
   /* Ca. 36px (Searchbar Höhe) + 12px Abstand */
-  transform: none !important;
+  transform: none;
   /* Transformation entfernen */
-  margin-bottom: 0 !important;
+  margin-bottom: 0;
   /* Margin entfernen */
 
-  left: 5px !important;
-  right: 5px !important;
+  left: 5px;
+  right: 5px;
   /* 10px schmäler als Searchbar */
-  z-index: var(--z-notice) !important;
+  z-index: var(--z-notice);
   /* Über Searchbar (1001), unter Modals */
   background: rgba(0, 0, 0, 0.08) !important;
-  backdrop-filter: blur(10px) !important;
-  border-radius: var(--radius-card) !important;
-  padding: 8px !important;
-  display: none !important;
+  backdrop-filter: blur(10px);
+  border-radius: var(--radius-card);
+  padding: 8px;
+  display: none;
 
   /* ✨ FIX: Flex-Eigenschaften für Pill-Anzeige in der Reihe */
-  flex-direction: row !important; /* Spalte -> Zeile */
-  flex-wrap: wrap !important; /* Umbruch, wenn kein Platz */
+  flex-direction: row; /* Spalte -> Zeile */
+  flex-wrap: wrap; /* Umbruch, wenn kein Platz */
 
-  gap: 4px !important;
+  gap: 4px;
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.2) !important;
-  max-height: 200px !important;
-  overflow-y: auto !important;
+  max-height: 200px;
+  overflow-y: auto;
 }
 
 .autocomplete-container.is-active {
-  display: flex !important;
+  display: flex;
 }
 
 /* Dark Mode */
