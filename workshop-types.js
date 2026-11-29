@@ -58,12 +58,12 @@ export function getWorkshopsTooltip(workshops, cols = 1) {
   const count  = workshops.length;
   const header = window.i18n?.t('filter.workshops') || 'Werkstätten';
   const names  = workshops.map(w => window.i18n?.t('workshops.' + w) || w);
-  const line   = '–'.repeat(13);                                  // Spaltenbreite (105 px)
+  // Zeile 2 ist eine Leerzeile: die Unterstreichung zeichnet das CSS (main-components.css, .popup-workshops::after) als EINE durchgehende Linie über die ganze Tooltip-Breite.
   if (cols === 2) {
-    // Zweispaltig: der Text fließt von Spalte 1 nach Spalte 2 — deshalb beginnt jede Spalte mit ihrer eigenen Unterstreichung (Spalte 2: Leerzeile statt Überschrift),
-    // so stehen die Werkstätten in BEIDEN Spalten nur unterhalb einer Linie. Zeilen je Spalte: 2 + ⌈n/2⌉ bzw. 2 + ⌊n/2⌋ → die Spalten brechen von selbst an der Stelle.
+    // Zweispaltig: der Text fließt von Spalte 1 nach Spalte 2 — Spalte 2 beginnt mit zwei Leerzeilen (Überschrift-Zeile + Linien-Zeile), so stehen die Werkstätten in BEIDEN Spalten
+    // unterhalb der Linie. Zeilen je Spalte: 2 + ⌈n/2⌉ bzw. 2 + ⌊n/2⌋ → die Spalten brechen von selbst an der Stelle.
     const k = Math.ceil(names.length / 2);
-    return [`${count} ${header}`, line, ...names.slice(0, k), '', line, ...names.slice(k)].join('&#10;');
+    return [`${count} ${header}`, '', ...names.slice(0, k), '', '', ...names.slice(k)].join('&#10;');
   }
-  return [`${count} ${header}`, line, ...names].join('&#10;');
+  return [`${count} ${header}`, '', ...names].join('&#10;');
 }

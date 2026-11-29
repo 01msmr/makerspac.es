@@ -102,18 +102,24 @@ test('Workshop-Tooltip: ab 10 Einträgen zweispaltig, aber nur ab 768 px (matchM
   assert.match(tip, /width: calc\(var\(--ws-cols, 1\) \* 105px \+ \(var\(--ws-cols, 1\) - 1\) \* 20px\) !important;/);
 });
 
-test('getWorkshopsTooltip: einspaltig = Überschrift, Linie, Namen; zweispaltig = jede Spalte mit eigener Linie, Werkstätten nur unterhalb', async () => {
+test('getWorkshopsTooltip: Überschrift + Leerzeile (die Linie zeichnet das CSS, EINE durchgehende); zweispaltig: Spalte 2 beginnt mit zwei Leerzeilen, Werkstätten nur unterhalb der Linie', async () => {
   globalThis.window = Object.assign(globalThis.window || {}, { i18n: { t: (k) => (k === 'filter.workshops' ? 'Werkstätten' : k.replace('workshops.', '')) } });
   const { getWorkshopsTooltip } = await import('../workshop-types.js');
   const ws = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];
-  const line = '–'.repeat(13);
-  assert.equal(getWorkshopsTooltip(ws), ['7 Werkstätten', line, ...ws].join('&#10;'));
-  // zweispaltig: Spalte 1 = Überschrift + Linie + ⌈n/2⌉ Namen, Spalte 2 = Leerzeile + Linie + Rest → beide Spalten gleich lang (n gerade) bzw. 1 Zeile Unterschied
+  assert.equal(getWorkshopsTooltip(ws), ['7 Werkstätten', '', ...ws].join('&#10;'));
   const two = getWorkshopsTooltip(ws, 2).split('&#10;');
-  assert.deepEqual(two, ['7 Werkstätten', line, 'a', 'b', 'c', 'd', '', line, 'e', 'f', 'g']);
+  assert.deepEqual(two, ['7 Werkstätten', '', 'a', 'b', 'c', 'd', '', '', 'e', 'f', 'g']);
   const col1 = 2 + Math.ceil(ws.length / 2), col2 = two.length - col1;
   assert.ok(col1 - col2 <= 1 && col1 >= col2, `Spaltenhöhen ${col1}/${col2}`);
   const even = getWorkshopsTooltip(['a', 'b', 'c', 'd'], 2).split('&#10;');
-  assert.equal(even.length, 8);                                        // 4 + 4 Zeilen
-  assert.equal(even[4], '');                                           // Spalte 2 beginnt mit der Leerzeile, direkt danach die Linie
+  assert.equal(even.length, 8);                                                  // 4 + 4 Zeilen
+  assert.deepEqual(even.slice(4, 6), ['', '']);                                  // Spalte 2 beginnt mit Überschrift-Zeile + Linien-Zeile (leer)
+  assert.doesNotMatch(getWorkshopsTooltip(ws, 2), /–/);                          // keine Strich-Zeichen mehr: die Linie kommt aus dem CSS
+});
+
+test('Workshop-Tooltip: Unterstreichung als durchgehende CSS-Linie über die ganze Breite (background-size 100 % − Innenabstand), 2 px', () => {
+  const tip = read('main-components.css').match(/\.leaflet-container \.popup-workshops::after \{([^}]*)\}/s)[1];
+  assert.match(tip, /background-image: linear-gradient\(var\(--microtip-border-color\), var\(--microtip-border-color\)\);/);
+  assert.match(tip, /background-size: calc\(100% - 16px\) 2px;/);
+  assert.match(tip, /background-position: 8px 25px;/);
 });
