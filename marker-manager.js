@@ -19,7 +19,7 @@ import { appContext } from './app-context.js';
 import { bookmarkManager } from './bookmark-manager.js';
 import { consent } from './datasync.js';
 import { buildPopupHTML } from './popup-builder.js';
-import { isPhone, isTouch, workshopTooltipShift } from './layout-mode.js';
+import { isPhone, isTouch, workshopTooltipShift, workshopArrowShift } from './layout-mode.js';
 import { openOverlayTab } from './overlay-loader.js';
 
 // ─── Injizierte Abhängigkeiten (in initMarkerManager gesetzt) ───────────────
@@ -796,7 +796,15 @@ function placeWorkshopTooltip(e) {
   const cx = r.left + r.width / 2, bottom = r.top - 16;                    // microtip: 11 px Abstand + 5 px Hover-Versatz
   const bubble = { left: cx - w / 2, right: cx + w / 2, top: bottom - h, bottom };
   const obstacles = [...document.querySelectorAll(TIP_OBSTACLES)].map((el) => el.getBoundingClientRect()).filter((o) => o.width > 0 && o.height > 0);
-  row.style.setProperty('--tip-dx', workshopTooltipShift(bubble, obstacles, document.documentElement.clientWidth) + 'px');
+  const dx = workshopTooltipShift(bubble, obstacles, document.documentElement.clientWidth);
+  row.style.setProperty('--tip-dx', dx + 'px');
+  // Pfeil mitziehen: am Tooltip angebunden, zeigt auf die gerade Oberkante des Popups (zwischen den oberen Rundungen)
+  const wrap = row.closest('.leaflet-popup-content-wrapper');
+  if (wrap) {
+    const pr = wrap.getBoundingClientRect(), wcs = getComputedStyle(wrap);
+    const radius = Math.max(parseFloat(wcs.borderTopLeftRadius) || 0, parseFloat(wcs.borderTopRightRadius) || 0);
+    row.style.setProperty('--tip-arrow-dx', workshopArrowShift({ cx, bubbleLeft: bubble.left + dx, bubbleRight: bubble.right + dx, popupLeft: pr.left, popupRight: pr.right, popupRadius: radius }) + 'px');
+  }
 }
 
 export function initMarkerManager({ map: mapInstance, icons: iconsRef }) {

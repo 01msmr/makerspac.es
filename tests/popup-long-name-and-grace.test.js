@@ -38,7 +38,7 @@ test('Popup: Workshop-Icon-Zeile ganz oben trägt nicht zur Breite bei, endet mi
   assert.match(pb, /role="tooltip"[^>]*><span class="popup-workshops-row">/);                         // Tooltip außen, Icons innen
 });
 
-import { workshopTooltipShift } from '../layout-mode.js';
+import { workshopTooltipShift, workshopArrowShift } from '../layout-mode.js';
 
 test('Workshop-Tooltip: seitliche Verschiebung nur so weit wie nötig, nie über den Rand; bei Platzmangel kleinste verdeckte Fläche', () => {
   const logo = { left: 15, top: 55, right: 190, bottom: 95 };
@@ -67,4 +67,28 @@ test('Workshop-Tooltip: marker-manager richtet ihn bei Hover/Tippen aus, CSS ver
   assert.match(read('marker-manager.js'), /addEventListener\('pointerover', placeWorkshopTooltip, true\)/);
   assert.match(read('marker-manager.js'), /addEventListener\('pointerdown', placeWorkshopTooltip, true\)/);
   assert.match(read('main-components.css'), /\.popup-workshops::after \{[^}]*translate: var\(--tip-dx, 0px\) 0;/s);
+});
+
+test('Workshop-Tooltip-Pfeil: bleibt am Tooltip angebunden und zeigt auf die gerade Popup-Oberkante (zwischen den Rundungen)', () => {
+  const base = { popupLeft: 20, popupRight: 368, popupRadius: 20, bubbleRadius: 6, arrowW: 18 };
+  // nicht verschoben: Pfeil bleibt mittig über der Zeile
+  assert.equal(workshopArrowShift({ ...base, cx: 207, bubbleLeft: 147, bubbleRight: 268 }), 0);
+  // Tooltip nach rechts verschoben (Mitte 207 liegt links vom Tooltip): Pfeil wandert an dessen linkes Ende (links + Rundung + halbe Pfeilbreite)
+  assert.equal(workshopArrowShift({ ...base, cx: 207, bubbleLeft: 198, bubbleRight: 319 }), 198 + 6 + 9 - 207);
+  // Tooltip nach links verschoben: Pfeil an dessen rechtes Ende
+  assert.equal(workshopArrowShift({ ...base, cx: 207, bubbleLeft: 60, bubbleRight: 181 }), 181 - 6 - 9 - 207);
+  // Pfeil nie in der Rundung des Popups: Zeilenmitte nahe der linken Popup-Kante → mindestens Popup-links + Radius + halbe Pfeilbreite
+  const x = 30 + workshopArrowShift({ ...base, cx: 30, bubbleLeft: 10, bubbleRight: 131 });
+  assert.ok(x >= 20 + 20 + 9, `Pfeilmitte ${x}`);
+  // … und nie rechts davon
+  const y = 360 + workshopArrowShift({ ...base, cx: 360, bubbleLeft: 250, bubbleRight: 371 });
+  assert.ok(y <= 368 - 20 - 9, `Pfeilmitte ${y}`);
+  // Kein gemeinsamer Bereich (Tooltip weit außerhalb des geraden Popup-Rands): Anbindung an den Tooltip hat Vorrang
+  const z = 100 + workshopArrowShift({ ...base, cx: 100, bubbleLeft: 300, bubbleRight: 421 });
+  assert.ok(z >= 300 + 6 + 9 && z <= 421 - 6 - 9, `Pfeilmitte ${z}`);
+});
+
+test('Workshop-Tooltip-Pfeil: CSS verschiebt ::before per translate: var(--tip-arrow-dx), marker-manager setzt den Wert', () => {
+  assert.match(read('main-components.css'), /\.popup-workshops::before \{[^}]*translate: var\(--tip-arrow-dx, 0px\) 0;/s);
+  assert.match(read('marker-manager.js'), /--tip-arrow-dx/);
 });

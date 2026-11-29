@@ -560,6 +560,11 @@ a#titleurl:hover h3.space-unknown .fas {
   translate: var(--tip-dx, 0px) 0;   /* seitlich nur so weit verschoben, dass Logo/Einstellungen/Suchspalte nicht abgedeckt werden (marker-manager.js placeWorkshopTooltip) */
 }
 
+/* Pfeil des Tooltips: zieht mit, wenn der Tooltip verschoben ist — bleibt am Tooltip angebunden und zeigt auf die gerade Oberkante des Popups */
+.leaflet-container .popup-workshops::before {
+  translate: var(--tip-arrow-dx, 0px) 0;
+}
+
 .country .fi {
   margin-right: 4px;
 }
