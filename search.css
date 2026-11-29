@@ -1408,9 +1408,8 @@
     min-height: 232px;
     /* 4 × 58px */
     max-height: 232px;
-    /* Damit das Dropdown nach oben wächst, falls der Platz unten knapp wird */
-    bottom: 100%;
-    margin-bottom: 10px;
+    /* (früher: bottom: 100% + margin-bottom: 10px — „wächst nach oben“; seit die Liste im Bottom-UI sitzt, hob das sie auf die Karte
+       und ließ im schwarzen Bereich eine leere Fläche: iPad Air M3, Portrait) */
   }
 
   /* Searchbar: immer volle Höhe, kein Höhen-Transition */

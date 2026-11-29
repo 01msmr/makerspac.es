@@ -42,3 +42,10 @@ test('Mobil: Rezoom-Knopf (#map-zoom-out-btn) steht immer links unten IN der Kar
   assert.match(rule, /bottom: var\(--mobile-ui-height, 0px\);/);
   assert.match(rule, /left: 0;/);
 });
+
+test('Tablet (Touch ≥ 768 px): das 4×4-Dropdown-Grid sitzt IM Bottom-UI — kein bottom: 100% (hob die Liste auf die Karte und ließ im schwarzen Bereich eine leere Fläche; iPad Air M3)', () => {
+  const css = readFileSync(new URL('../search.css', import.meta.url), 'utf8');
+  const rule = css.match(/#suggestions-dropdown\.is-active \{\s*grid-template-columns: repeat\(4, 1fr\);([^}]*)\}/s)[1];
+  assert.doesNotMatch(rule.replace(/\/\*[\s\S]*?\*\//g, ''), /bottom:/);
+  assert.match(rule, /max-height: 232px;/);
+});
