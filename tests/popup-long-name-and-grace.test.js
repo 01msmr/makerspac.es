@@ -117,9 +117,15 @@ test('getWorkshopsTooltip: Überschrift + Leerzeile (die Linie zeichnet das CSS,
   assert.doesNotMatch(getWorkshopsTooltip(ws, 2), /–/);                          // keine Strich-Zeichen mehr: die Linie kommt aus dem CSS
 });
 
-test('Workshop-Tooltip: Unterstreichung als EINE gestrichelte CSS-Linie über die ganze Breite (background-size 100 % − Innenabstand), 2 px', () => {
-  const tip = read('main-components.css').match(/\.leaflet-container \.popup-workshops::after \{([^}]*)\}/s)[1];
-  assert.match(tip, /background-image: repeating-linear-gradient\(to right, var\(--microtip-border-color\) 0 7px, transparent 7px 9px\);/);
-  assert.match(tip, /background-size: calc\(100% - 16px\) 2px;/);
-  assert.match(tip, /background-position: 8px 25px;/);
+test('Workshop-Tooltip: Unterstreichung als EINE gestrichelte CSS-Linie — gleiche Technik für Popup (breit) und Listeneintrag (schmal)', () => {
+  const css = read('main-components.css');
+  const rule = css.match(/\.popup-workshops\[aria-label\]::after,\s*\.listing-workshops\[aria-label\]::after \{([^}]*)\}/s)[1];
+  assert.match(rule, /background-image: repeating-linear-gradient\(to right, var\(--microtip-border-color\) 0 7px, transparent 7px 9px\);/);
+  assert.match(rule, /background-size: calc\(100% - 16px\) 2px;/);
+  assert.match(rule, /background-position: 8px 25px;/);
+  // die Popup-Regel selbst enthält keine eigene Linie mehr
+  const tip = css.match(/\.leaflet-container \.popup-workshops::after \{([^}]*)\}/s)[1];
+  assert.doesNotMatch(tip, /background-image/);
+  // Listen-Tooltip nutzt dieselbe Textfunktion (Überschrift, Leerzeile, Namen)
+  assert.match(read('listing-core.js'), /aria-label="\$\{AppConfig\.getWorkshopsTooltip\(known\)\}"/);
 });

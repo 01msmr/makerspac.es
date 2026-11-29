@@ -559,13 +559,18 @@ a#titleurl:hover h3.space-unknown .fas {
   width: calc(var(--ws-cols, 1) * 105px + (var(--ws-cols, 1) - 1) * 20px) !important;   /* Spalte 105 px, Lücke 20 px */
   columns: var(--ws-cols, 1);
   column-gap: 20px;
-  /* Unterstreichung der Überschrift: EINE gestrichelte Linie über die ganze Tooltip-Breite (auch über beide Spalten), in der Leerzeile unter der Überschrift
-     (Zeilenhöhe 16 px, Innenabstand oben 3 px → Zeile 2 liegt bei y = 19…35 px) */
-  background-image: repeating-linear-gradient(to right, var(--microtip-border-color) 0 7px, transparent 7px 9px);   /* gestrichelt wie vorher (––––), aber EINE Linie über beide Spalten */
+  translate: var(--tip-dx, 0px) 0;   /* seitlich nur so weit verschoben, dass Logo/Einstellungen/Suchspalte nicht abgedeckt werden (marker-manager.js placeWorkshopTooltip) */
+}
+
+/* Unterstreichung der Überschrift im Workshop-Tooltip — GLEICHE Technik für breit (Popup, ein-/zweispaltig) und schmal (Listeneintrag): EINE gestrichelte Linie über die
+   ganze Tooltip-Breite in der Leerzeile unter der Überschrift (Zeilenhöhe 16 px, Innenabstand oben 3 px → Zeile 2 liegt bei y = 19…35 px). [aria-label] hebt die Spezifität
+   über die globale Microtip-Regel (background-Kurzform). Der Text kommt aus getWorkshopsTooltip() (workshop-types.js): Überschrift, Leerzeile, Namen. */
+.popup-workshops[aria-label]::after,
+.listing-workshops[aria-label]::after {
+  background-image: repeating-linear-gradient(to right, var(--microtip-border-color) 0 7px, transparent 7px 9px);
   background-repeat: no-repeat;
   background-size: calc(100% - 16px) 2px;
   background-position: 8px 25px;
-  translate: var(--tip-dx, 0px) 0;   /* seitlich nur so weit verschoben, dass Logo/Einstellungen/Suchspalte nicht abgedeckt werden (marker-manager.js placeWorkshopTooltip) */
 }
 
 /* Pfeil des Tooltips: zieht mit, wenn der Tooltip verschoben ist — bleibt am Tooltip angebunden und zeigt auf die gerade Oberkante des Popups */
