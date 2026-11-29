@@ -19,3 +19,15 @@ test('Dropdown → Pin: Popup bleibt 1,5 s offen (eigene Karenz für Listeneintr
 test('Mobile Filter-Chip zeigt das Länderkürzel', () => {
   assert.match(read('mobile-filter.js'), /countryCode \? countryCode\.toUpperCase\(\)/);
 });
+
+test('Popup: Workshop-Icon-Zeile ganz oben trägt nicht zur Breite bei, endet mit „…“ und kürzt nie mehr als die Hälfte (--ws-min)', () => {
+  const css = read('main-components.css');
+  const rule = css.match(/\.popup-workshops \{([^}]*)\}/s)[1];
+  assert.match(rule, /text-overflow: ellipsis;/);
+  assert.match(rule, /overflow: hidden;/);
+  assert.match(rule, /white-space: nowrap;/);
+  assert.match(rule, /width: 0;/);                                         // trägt nicht zur Popup-Breite bei
+  assert.match(rule, /min-width: max\(100%, calc\(var\(--ws-min, 0\) \* /);   // aber mindestens die Hälfte der Icons
+  const pb = read('popup-builder.js');
+  assert.match(pb, /class="popup-workshops" style="--ws-min:\$\{Math\.ceil\(kw\.length \/ 2\)\}"/);   // aufgerundet n/2
+});

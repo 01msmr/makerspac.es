@@ -525,17 +525,26 @@ a#titleurl:hover h3.space-unknown .fas {
 }
 
 .popup-workshops {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  /* Icon-Zeile ganz oben im Popup: trägt NICHT zur Popup-Breite bei (width 0 + min-width 100% = so breit wie der Rest des Popups, den Name/Adresse bestimmen);
+     passen nicht alle Icons hinein (z. B. 14 Workshops), endet die Zeile mit „…“ direkt hinter dem letzten sichtbaren Icon — es werden aber nie mehr als die Hälfte der Icons weggekürzt
+     (min-width über --ws-min). Der Tooltip (aria-label) nennt weiterhin alle. */
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-sizing: border-box;
+  width: 0;
+  min-width: max(100%, calc(var(--ws-min, 0) * (1.4em + 8px) + 1.2em));   /* mindestens die HÄLFTE der Icons (--ws-min = aufgerundet n/2, popup-builder.js) + „…“: sonst wächst das Popup */
+  justify-self: stretch;
   margin: 4px 0;
   padding-top: 2px;
   padding-left: 6px;
   font-size: 1em;
+  line-height: 1;
   color: color-mix(in srgb, var(--text-color) 70%, transparent);
-  width: fit-content;
-  justify-self: start;
 }
+
+.popup-workshops > i { margin-right: 8px; }
 
 .leaflet-container .popup-workshops::after {
   white-space: pre-line !important;
