@@ -1152,7 +1152,7 @@ const CONFIG = AppConfig;
       const listContainer = this.popoverElement.querySelector('.nearby-popover-list');
       this.listingCore?.setupItemListeners(listContainer, {
         onItemClick: (location) => {
-          const marker = appContext.markerById.get(location.id);
+          const marker = appContext.markerById.get(location.ID);
           if (marker) {
             appContext.map.flyTo(marker.getLatLng(), CONFIG.settings.defaultZoomLevel);
             setTimeout(() => {

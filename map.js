@@ -701,25 +701,9 @@ async function loadData() {
   }
 }
 
-// Style Filter Setup - wird jetzt von AppMain.init() erledigt
+// Style Filter Setup - wird von AppMain.init() erledigt; hier nur Übernahme der Instanz (der alte StyleFilterManager existiert nicht mehr, SearchFilter ersetzt ihn)
 function setupStyleFilter() {
-  // ✨ NEU: SearchFilter ersetzt StyleFilterManager
-  if (window.styleFilterManager) {
-    styleFilterManager = window.styleFilterManager;
-    return;
-  }
-
-  // Fallback für alte StyleFilterManager (falls noch geladen)
-  if (!window.StyleFilterManager) {
-    return;
-  }
-  styleFilterManager = new StyleFilterManager(window.json, getAllMarkers(), icons, window.app?.searchHeader);
-  window.styleFilterManager = styleFilterManager;
-  const openCount = window.json.filter(loc => loc.isOpen === true).length;
-  const closedCount = window.json.filter(loc => loc.isOpen === false).length;
-  const unknownCount = window.json.filter(loc => loc.isOpen === null || loc.isOpen === undefined).length;
-  if (openCount === 0 && closedCount === 0) {
-  }
+  if (window.styleFilterManager) styleFilterManager = window.styleFilterManager;
 }
 function setupSearch() {
   if (!window.mapUtils) {
