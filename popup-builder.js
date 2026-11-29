@@ -17,7 +17,7 @@ const styleTranslationMap = {
 };
 
 /** Tooltip der Workshop-Liste: ab so vielen Einträgen zweispaltig (nur ab 768 px Breite, s. main-components.css; Phone bleibt einspaltig) */
-const WORKSHOP_TIP_TWO_COLS_FROM = 10;
+const WORKSHOP_TIP_TWO_COLS_FROM = 8;
 
 /**
  * Build the Leaflet popup HTML for a makerspace marker.

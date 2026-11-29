@@ -35,7 +35,7 @@ test('Popup: Workshop-Icon-Zeile ganz oben trägt nicht zur Breite bei, endet mi
   assert.match(row, /font-weight: bold;/);                                  // das „…“ fett
   const pb = read('popup-builder.js');
   assert.match(pb, /class="popup-workshops" style="--ws-min:\$\{Math\.ceil\(kw\.length \/ 2\)\};--ws-cols:\$\{wsCols\};--ws-colw:\$\{wsColW\}px;--ws-tab:\$\{wsTab\}" aria-label="\$\{AppConfig\.getWorkshopsTooltip\(kw, wsCols\)\}"/);   // aufgerundet n/2; Spalten
-  assert.match(pb, /const WORKSHOP_TIP_TWO_COLS_FROM = 10;/);
+  assert.match(pb, /const WORKSHOP_TIP_TWO_COLS_FROM = 8;/);
   assert.match(pb, /role="tooltip"[^>]*><span class="popup-workshops-row">/);                         // Tooltip außen, Icons innen
 });
 
@@ -94,7 +94,7 @@ test('Workshop-Tooltip-Pfeil: CSS verschiebt ::before per translate: var(--tip-a
   assert.match(read('marker-manager.js'), /--tip-arrow-dx/);
 });
 
-test('Workshop-Tooltip: ab 10 Einträgen zweispaltig auf Desktop und iPad (auch Hochformat mit Safari-Seitenleiste), Phone einspaltig; per Tabulator statt Multicol (WebKit)', () => {
+test('Workshop-Tooltip: ab 8 Einträgen zweispaltig auf Desktop und iPad (auch Hochformat mit Safari-Seitenleiste), Phone einspaltig; per Tabulator statt Multicol (WebKit)', () => {
   const pb = read('popup-builder.js');
   assert.match(pb, /const wsCols = kw\.length >= WORKSHOP_TIP_TWO_COLS_FROM && isRoomyDevice\(\) \? 2 : 1;/);
   assert.match(pb, /const wsTab = wsCols === 2 \? tooltipTabSize\(wsColW\) : 8;/);
