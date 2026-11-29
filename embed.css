@@ -27,7 +27,7 @@ body {
 #embed-sidebar > * { pointer-events: auto; }
 
 .title {
-  z-index: 400;
+  z-index: var(--z-map-ui);
   position: inherit;
   text-decoration: none !important;
 }
@@ -43,10 +43,10 @@ a {
 .embed-dropdown {
   position: relative;
   width: 300px;
-  z-index: 1001;
+  z-index: var(--z-panel);
   background-color: var(--dropdown-bg);
   color: var(--text-color);
-  border-radius: 20px;
+  border-radius: var(--radius-panel);
   box-shadow: 0px 4px 8px 1px var(--shadow-color);
   display: none;
   overflow: visible;
@@ -79,7 +79,7 @@ a {
 
 .embed-dropdown .space-item.target {
   position: relative;
-  border-radius: 20px;
+  border-radius: var(--radius-panel);
   box-shadow: none;
 }
 
@@ -180,7 +180,7 @@ a {
 .embed-dropdown .space-item .our-space-pill {
   display: inline-block;
   padding: 4px 10px;
-  border-radius: 12px;
+  border-radius: var(--radius-card);
   font-size: 0.75em;
   font-weight: 600;
   margin-bottom: 6px;
@@ -321,11 +321,11 @@ a {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  z-index: 2000;
+  z-index: var(--z-error);
   background: var(--dropdown-bg);
   color: var(--text-color);
   padding: 24px;
-  border-radius: 12px;
+  border-radius: var(--radius-card);
   box-shadow: 0 4px 12px var(--shadow-color);
 }
 
@@ -371,7 +371,7 @@ a {
 .minimap-marker {
   width: 12.5px !important;
   height: 20.5px !important;
-  transition: transform 0.3s ease, filter 0.3s ease;
+  transition: transform var(--dur-base) ease, filter var(--dur-base) ease;
 }
 
 .minimap-marker svg,
@@ -381,7 +381,7 @@ a {
 }
 
 .minimap-marker.active {
-  z-index: 1000 !important;
+  z-index: var(--z-controls) !important;
 }
 
 .minimap-marker.active svg,
@@ -423,7 +423,7 @@ a {
   overflow: hidden;
   background: rgba(255, 255, 255, 0.9);
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
-  transition: width 0.2s ease;
+  transition: width var(--dur-quick) ease;
   width: 28px;
   cursor: pointer;
 }
@@ -462,7 +462,7 @@ a {
   background-size: cover;
   background-position: center;
   opacity: 0.5;
-  transition: opacity 0.15s;
+  transition: opacity var(--dur-fast);
   cursor: pointer;
 }
 

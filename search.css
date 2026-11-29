@@ -8,7 +8,7 @@
    ================================================================= */
 
 .search-container {
-  z-index: 1001;
+  z-index: var(--z-panel);
   position: absolute;
   top: 1em;
   right: 1em;
@@ -49,7 +49,7 @@
   width: 100%;
   font-size: 1em;
   padding: .6em 2.2em .6em 1em;
-  border-radius: 20px;
+  border-radius: var(--radius-panel);
   border: 1px solid var(--search-outline);
   box-shadow: 0px 2px 8px 1px var(--shadow-color);
   box-sizing: border-box;
@@ -62,7 +62,7 @@
   opacity: var(--search-opacity);
 
   /* ÜBERGANG BEIM VERLASSEN (0.5s) */
-  transition: opacity 0.5s ease-in-out, border-color 0.5s, box-shadow 0.5s;
+  transition: opacity var(--dur-slow) ease-in-out, border-color var(--dur-slow), box-shadow var(--dur-slow);
 }
 
 /*
@@ -75,7 +75,7 @@
 
 #search-bar:hover {
   /* ÜBERGANG BEIM REINGEHEN (0.3s) */
-  transition: opacity 0.3s ease-in-out;
+  transition: opacity var(--dur-base) ease-in-out;
   opacity: var(--search-focus-opacity);
 }
 
@@ -119,7 +119,7 @@
   font-weight: bold;
   z-index: 4;
   opacity: 0;
-  transition: opacity 0.3s ease-in-out;
+  transition: opacity var(--dur-base) ease-in-out;
   pointer-events: none;
   cursor: default;
 }
@@ -210,7 +210,7 @@
 #suggestions-dropdown {
   background-color: var(--dropdown-bg);
   color: var(--text-color);
-  border-radius: 20px;
+  border-radius: var(--radius-panel);
   border: 1px solid var(--outline-color);   /* dünner Rand: schwarz, im Dark Mode gedämpft; im Mobile-UI-Block unten wieder aus (Phone/Tablet: Sheet unten) */
   margin-top: -40px;
   padding-top: 48px;
@@ -221,7 +221,7 @@
   overflow-y: auto;
   overflow-x: visible;
   display: none;
-  transition: opacity 0.3s ease-in-out;
+  transition: opacity var(--dur-base) ease-in-out;
   scroll-padding-top: 80px;
 }
 
@@ -229,7 +229,7 @@
 .active-filters-section + #suggestions-dropdown {
   margin-top: 0;
   padding-top: 0;
-  border-radius: 0 0 20px 20px;
+  border-radius: 0 0 var(--radius-panel) var(--radius-panel);
   border-top: 0;   /* oben trägt die Filter-Leiste den Rand */
   scroll-padding-top: 31.5px;
 }
@@ -241,7 +241,7 @@
 
 #suggestions-dropdown.overlap-reduced {
   opacity: 0.33 !important;
-  transition: opacity 0.3s ease-in-out;
+  transition: opacity var(--dur-base) ease-in-out;
 }
 
 #suggestions-dropdown.is-zooming {
@@ -263,7 +263,7 @@
   min-height: 24px;
   border: 1px solid var(--outline-color);
   border-bottom: 1px solid var(--dropdown-border);
-  border-radius: 20px 20px 0 0;
+  border-radius: var(--radius-panel) var(--radius-panel) 0 0;
   box-shadow: 0px 4px 8px 1px var(--shadow-color);
 }
 
@@ -396,11 +396,11 @@
   margin-top: 4px;
   background-color: var(--dropdown-bg);
   border: 1px solid var(--dropdown-border);
-  border-radius: 8px;
+  border-radius: var(--radius-small);
   min-width: 150px;
   max-height: none;
   overflow-y: auto;
-  z-index: 10000;
+  z-index: var(--z-toast);
   box-shadow: 0px 4px 12px 2px var(--shadow-color);
 }
 
@@ -551,7 +551,7 @@
   color: var(--text-color);
   opacity: 0.6;
   font-size: 1.1em;
-  transition: opacity 0.2s, transform 0.1s;
+  transition: opacity var(--dur-quick), transform 0.1s;
 }
 
 .country-nav-caret:hover {
@@ -738,7 +738,7 @@
     position: fixed;
     /* left/right/bottom via JS — bottom = window.innerHeight - searchContainer.top */
     /* Overlay sits above the entire search-container: dropdown always fully visible below */
-    z-index: 10001;
+    z-index: var(--z-sheet);
     display: flex;
     align-items: flex-end;
   }
@@ -749,7 +749,7 @@
     align-items: stretch;
     width: 100%;
     background: white;
-    border-radius: 20px 20px 0 0;
+    border-radius: var(--radius-panel) var(--radius-panel) 0 0;
     overflow: hidden;
     opacity: 0.95;
     position: relative;
@@ -766,14 +766,14 @@
     position: fixed;
     left: 50%;
     transform: translate(-50%, -50%);
-    z-index: 10002;
+    z-index: var(--z-sheet-top);
     pointer-events: none;
     background: var(--microtip-background-color);
     color: var(--microtip-color);
     border: 3px solid var(--microtip-border-color);
     box-shadow: 3px 1px 10px 3px var(--microtip-shadow-color);
     padding: 3px 8px;
-    border-radius: 8px;
+    border-radius: var(--radius-small);
     font-size: 13px;
     font-weight: 600;
     white-space: nowrap;
@@ -916,7 +916,7 @@
     height: 24px;
     background: var(--space-hover);
     color: white;
-    border-radius: 12px;
+    border-radius: var(--radius-card);
     border: 1px solid white;
     padding: 0 0 0 8px;
     font-size: 0.85em;
@@ -1210,7 +1210,7 @@
     font-weight: bold;
     line-height: 1;
     padding: 2px 7px 3px;
-    border-radius: 8px;
+    border-radius: var(--radius-small);
     background: white;
     color: var(--status-color, var(--space-hover)) !important;
   }
@@ -1257,7 +1257,7 @@
   .map-zoom-out-btn.visible {
     opacity: 0.5;
     pointer-events: auto;
-    transition: opacity 0.5s;
+    transition: opacity var(--dur-slow);
   }
 
   .map-zoom-out-btn:active {
@@ -1319,7 +1319,7 @@
 
   /* === NAV-ICON: sanfte Übergänge beim Icon-Wechsel === */
   .dropdown-nav-btn i {
-    transition: opacity 0.15s ease;
+    transition: opacity var(--dur-fast) ease;
   }
 
   /* === SEARCHBAR FOCUS-ANIMATION === */
@@ -1329,15 +1329,15 @@
     height: 36px;
     padding-top: 6px;
     padding-bottom: 6px;
-    transition: height 0.2s ease, padding 0.2s ease, border-color 0.5s;
+    transition: height var(--dur-quick) ease, padding var(--dur-quick) ease, border-color var(--dur-slow);
   }
 
   #filter-toggle-btn {
-    transition: width 0.2s ease, height 0.2s ease;
+    transition: width var(--dur-quick) ease, height var(--dur-quick) ease;
   }
 
   .search-counter {
-    transition: opacity 0.3s ease-in-out, height 0.2s ease, padding 0.2s ease, font-size 0.2s ease, border-radius 0.2s ease;
+    transition: opacity var(--dur-base) ease-in-out, height var(--dur-quick) ease, padding var(--dur-quick) ease, font-size var(--dur-quick) ease, border-radius var(--dur-quick) ease;
   }
 
   /* TODO (iPhone): searchbar collapse disabled — keep full height at all times */
@@ -1386,7 +1386,7 @@
     /* Die 8px sind ein optionaler optischer Puffer - auf 0 setzen für absolute Kante */
     padding-bottom: calc(env(safe-area-inset-bottom) + 8px) !important;
 
-    transition: bottom 0.3s ease;
+    transition: bottom var(--dur-base) ease;
   }
 
   /* Filter-Pane: 6-column grid (applied by JS), limit height, allow scroll */
@@ -1416,7 +1416,7 @@
     height: 36px !important;
     padding-top: 6px !important;
     padding-bottom: 6px !important;
-    transition: opacity 0.5s ease-in-out, border-color 0.5s, box-shadow 0.5s;
+    transition: opacity var(--dur-slow) ease-in-out, border-color var(--dur-slow), box-shadow var(--dur-slow);
   }
 
   .search-container:not(.bar-focused) #search-bar {
@@ -1433,7 +1433,7 @@
 
   /* Pill-Darstellung: zentriert im rechten Border-Radius der Searchbar */
   .search-counter {
-    transition: opacity 0.3s ease-in-out;
+    transition: opacity var(--dur-base) ease-in-out;
     border-radius: 999px !important;
     width: auto !important;
     height: 30px !important;
@@ -1477,7 +1477,7 @@
     right: 8px;
     /* so tief wie möglich über der Leaflet-Attribution (~17px hoch, direkt über der Bottom-UI) */
     bottom: calc(var(--mobile-ui-height, 0px) + 20px);
-    z-index: 1002;
+    z-index: var(--z-notice);
     align-items: center;
     gap: 6px;
     max-width: calc(100vw - 16px);
@@ -1522,7 +1522,7 @@
     border-radius: 14px;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.3s ease-in-out;
+    transition: opacity var(--dur-base) ease-in-out;
     -webkit-tap-highlight-color: transparent;
   }
   .map-counter.visible { opacity: 1; }

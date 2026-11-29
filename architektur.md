@@ -51,6 +51,8 @@
 
 **Kein Backend, kein Build-Step, kein Framework.**
 
+**Design-Tokens:** `tokens.css` (erstes, blockierendes App-Stylesheet in `index.html` und `embed.html`, im SW-Precache) hält Radien (`--radius-panel/-modal/-card/-small`), die z-index-Leiter (`--z-connection-line` … `--z-overlay-top`; Leaflet-Panes 400–700 bleiben Leaflet), Dauern (`--dur-fast/-quick/-base/-slow`) und dokumentiert die Breakpoints (CSS kann Variablen nicht in `@media`; JS-SSOT: `layout-mode.js`). Wächter `tests/design-tokens.test.js`: z-index ≥ 100, die Radien 8/12/20/30 px und die Dauern .15/.2/.3/.5 s stehen nur dort. Bekannte Abweichung: 4 Regeln nutzen `(max-width: 768px)` statt 767.
+
 **Sprachdateien:** `lang.json` (von Hand gepflegt, alle 7 Sprachen) ist die Quelle; `tools/split-lang.js` (`npm run split:lang`, Teil von `npm run generate`, im Deploy-Workflow wie die Karten-Splits) erzeugt daraus `data/lang.<L>.json` — je Blatt nur der Text der Sprache. Die Dateien sind **erzeugt und nicht eingecheckt** (`.gitignore`); Service Worker: Netz zuerst (`networkFirstFresh`), `.htaccess`: no-cache. Wächter: `tests/lang-split.test.js`.
 
 

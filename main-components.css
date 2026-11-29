@@ -18,7 +18,7 @@
   border: 3px solid var(--microtip-border-color);
   box-shadow: 3px 1px 10px 3px var(--microtip-shadow-color);
   padding: 3px 8px;
-  border-radius: 8px;
+  border-radius: var(--radius-small);
   white-space: pre;
   overflow: hidden;
 }
@@ -95,7 +95,7 @@
    =================================== */
 
 .settings-popover {
-  --popover-radius: 20px;   /* Außenradius (wie Dropdown/Pin-Popup): Kopf-/Fußzeilen und der Schließen-Knopf (konzentrisch, 3 px Abstand zum INNENrand) richten sich daran aus */
+  --popover-radius: var(--radius-panel);   /* Außenradius (wie Dropdown/Pin-Popup): Kopf-/Fußzeilen und der Schließen-Knopf (konzentrisch, 3 px Abstand zum INNENrand) richten sich daran aus */
   --close-gap: 3px;
   font-family: var(--font-family);
   position: absolute;
@@ -107,7 +107,7 @@
   box-shadow: 0 4px 12px 2px var(--shadow-color);
   min-width: 280px;
   overflow: visible;
-  animation: fadeIn 0.15s ease-out;
+  animation: fadeIn var(--dur-fast) ease-out;
   /* Kein eigener z-index → kein Stacking-Context → Microtips können das Popover überdecken.
      Stacking kommt vom Parent .settings-switcher (z-index: 1000). */
 }
@@ -336,7 +336,7 @@
 #current-connector {
   position: fixed;
   width: 40px;
-  z-index: 1001;
+  z-index: var(--z-panel);
   pointer-events: none;
 }
 #current-connector-left {
@@ -348,7 +348,7 @@
 /* Connection Line Styling */
 .connection-line {
   pointer-events: none !important;
-  z-index: 100 !important;
+  z-index: var(--z-connection-line) !important;
 }
 
 
@@ -358,7 +358,7 @@
 
 /* Pin Stabilization */
 .leaflet-marker-icon {
-  transition: transform 0.2s ease-out !important;
+  transition: transform var(--dur-quick) ease-out !important;
   will-change: transform !important;
   backface-visibility: hidden !important;
   -webkit-backface-visibility: hidden !important;
@@ -366,12 +366,12 @@
 
 .leaflet-marker-pane .leaflet-marker-icon,
 .leaflet-shadow-pane img {
-  transition: opacity 0.2s ease-in-out !important;
+  transition: opacity var(--dur-quick) ease-in-out !important;
 }
 
 /* Während Zoom: NUR Leaflets Zoom-Animation blockieren, NICHT unsere Scale-Transition */
 .leaflet-zoom-animated .leaflet-marker-icon {
-  transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  transition: transform var(--dur-fast) cubic-bezier(0.4, 0, 0.2, 1) !important;
 }
 
 /* Nur wenn Marker versteckt wird */
@@ -408,9 +408,9 @@
 
 .leaflet-popup-content-wrapper {
   overflow: visible;
-  z-index: 800;
+  z-index: var(--z-popup);
   width: auto !important;
-  border-radius: 20px;   /* wie Dropdown und Einstellungen */
+  border-radius: var(--radius-panel);   /* wie Dropdown und Einstellungen */
   /* Rand als Ring (::after), damit er an der Spitze AUSGESCHNITTEN werden kann (s. u.); der transparente 1-px-Rand hält die Größe,
      der Hintergrund endet an der Padding-Box — so malt die (halbtransparente) Spitze dort nichts doppelt */
   border: 1px solid transparent;
@@ -426,7 +426,7 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  border-radius: 20px;
+  border-radius: var(--radius-panel);
   pointer-events: none;
   box-shadow: 0 3px 14px rgba(0, 0, 0, 0.4);
   --tc: calc(50% + var(--tip-dx, 0px));
@@ -447,7 +447,7 @@
   position: absolute;
   inset: -1px;
   border: 1px solid var(--outline-color);   /* dünner Rand: schwarz, im Dark Mode gedämpft grau (--outline-color); auf dem Phone ohne (s. main-responsive.css) */
-  border-radius: 20px;
+  border-radius: var(--radius-panel);
   pointer-events: none;
   /* Ausschnitt in der Randlinie an der Spitze (24 px ≈ Außenbreite der Raute an der Popup-Kante, 3 px hoch): unten, beim gespiegelten Popup oben.
      x = Wrapper-Mitte + --tip-dx (marker-manager.js adjustPopupPosition: der Pfeil bleibt am Marker, wenn das Popup am Rand seitlich verschoben wird).
@@ -736,7 +736,7 @@ a#titleurl:hover h3.space-unknown .fas {
   text-align: center;
   color: var(--status-color, var(--space-hover));
   cursor: pointer;
-  transition: transform 0.15s ease;
+  transition: transform var(--dur-fast) ease;
 }
 .popup-edit:hover { transform: scale(1.2); }
 .popup-edit + .popup-bookmark { margin-left: calc(1em - 3px); }
@@ -826,7 +826,7 @@ a#titleurl:hover h3.space-unknown .fas {
 .leaflet-container .navigation-icon {
   text-decoration: none;
   color: var(--status-color, var(--space-hover)) !important;
-  transition: color 0.15s;
+  transition: color var(--dur-fast);
 }
 
 .leaflet-container .navigation-icon:hover {
@@ -882,7 +882,7 @@ a#titleurl:hover h3.space-unknown .fas {
 .country {
   color: #666666;
   font-weight: normal;
-  transition: color 0.15s;
+  transition: color var(--dur-fast);
 }
 
 
@@ -960,7 +960,7 @@ a#titleurl:hover h3.space-unknown .fas {
   display: inline-block;
   width: 16px;
   text-align: center;
-  transition: transform 0.15s ease;
+  transition: transform var(--dur-fast) ease;
   /* Popup-spezifische Resets */
   margin-right: 0 !important;
   position: static !important;
@@ -1023,7 +1023,7 @@ a#titleurl:hover h3.space-unknown .fas {
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  z-index: 100000;
+  z-index: var(--z-overlay);
   padding: 40px 16px;
   box-sizing: border-box;
 }
@@ -1049,7 +1049,7 @@ a#titleurl:hover h3.space-unknown .fas {
 
 /* Modal shell — holds background + border-radius, never scrolls */
 .embed-modal {
-  --modal-radius: 30px;   /* Außenradius: Kopfzeile (−2 px Rand) und Fußzeile (= Radius) richten sich daran aus */
+  --modal-radius: var(--radius-modal);   /* Außenradius: Kopfzeile (−2 px Rand) und Fußzeile (= Radius) richten sich daran aus */
   background: var(--bg-color);
   border: 2px solid black;
   border-radius: var(--modal-radius);
@@ -1060,7 +1060,7 @@ a#titleurl:hover h3.space-unknown .fas {
   display: flex;
   flex-direction: column;
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45), 0 4px 16px rgba(0, 0, 0, 0.2);
-  animation: slideUp 0.3s ease;
+  animation: slideUp var(--dur-base) ease;
   font-family: var(--font-family);
   color: var(--text-color);
 }
@@ -1253,7 +1253,7 @@ a#titleurl:hover h3.space-unknown .fas {
   background: blue;
   color: white;
   padding: 6px 10px;
-  border-radius: 12px;
+  border-radius: var(--radius-card);
 }
 
 .embed-cta-link {
@@ -1279,13 +1279,13 @@ a#titleurl:hover h3.space-unknown .fas {
   background: #aaaaaa;
   color: white;
   padding: 6px 10px;
-  border-radius: 12px;
+  border-radius: var(--radius-card);
 }
 
 /* Previews */
 .embed-preview {
   border: 2px dashed var(--border-color, #ccc);
-  border-radius: 12px;
+  border-radius: var(--radius-card);
   overflow: hidden;
   margin-bottom: 16px;
   background: var(--dropdown-alt-bg, #f5f5f5);
@@ -1317,7 +1317,7 @@ a#titleurl:hover h3.space-unknown .fas {
   background: #282c34;
   color: #abb2bf;
   padding: 14px 60px 14px 14px;
-  border-radius: 8px;
+  border-radius: var(--radius-small);
   font-size: 0.8em;
   margin: 0;
   overflow-x: auto;
@@ -1375,7 +1375,7 @@ a#titleurl:hover h3.space-unknown .fas {
   padding: 1px 7px;
   color: white;
   background: #888;
-  border-radius: 12px;
+  border-radius: var(--radius-card);
   font-size: 0.7em;
   font-weight: bold;
   vertical-align: middle;
@@ -1430,7 +1430,7 @@ a#titleurl:hover h3.space-unknown .fas {
   box-sizing: border-box;
   padding: 8px 12px;
   border: 1px solid var(--dropdown-border);
-  border-radius: 8px;
+  border-radius: var(--radius-small);
   background: var(--dropdown-bg);
   color: var(--text-color);
   font-size: 0.9em;
@@ -1462,7 +1462,7 @@ a#titleurl:hover h3.space-unknown .fas {
   position: relative;
   width: 100%;
   height: 200px;
-  border-radius: 8px;
+  border-radius: var(--radius-small);
   overflow: hidden;
   margin-top: 10px;
   background: var(--dropdown-alt-bg);
@@ -1475,9 +1475,9 @@ a#titleurl:hover h3.space-unknown .fas {
 .addspace-map-addr {
   position: absolute;
   bottom: 10px;
-  transition: opacity 0.5s;
+  transition: opacity var(--dur-slow);
   left: 10px;
-  z-index: 1001;
+  z-index: var(--z-panel);
   display: none;
   align-items: center;
   gap: 6px;
@@ -1535,10 +1535,10 @@ a#titleurl:hover h3.space-unknown .fas {
   content: '';
   position: absolute;
   inset: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-small);
   box-shadow: inset 0 3px 14px rgba(0, 0, 0, 0.53);
   pointer-events: none;
-  z-index: 1000;
+  z-index: var(--z-controls);
 }
 
 .addspace-street-wrap {
@@ -1550,11 +1550,11 @@ a#titleurl:hover h3.space-unknown .fas {
   top: 100%;
   left: 0;
   right: 0;
-  z-index: 200;
+  z-index: var(--z-local-menu);
   background: var(--dropdown-bg);
   border: 1px solid var(--dropdown-border);
   border-top: none;
-  border-radius: 0 0 8px 8px;
+  border-radius: 0 0 var(--radius-small) var(--radius-small);
   max-height: 180px;
   overflow-y: auto;
   box-shadow: 0 4px 10px rgba(0,0,0,0.15);
@@ -1603,7 +1603,7 @@ a#titleurl:hover h3.space-unknown .fas {
   color: white;
   border: none;
   padding: 10px 24px;
-  border-radius: 8px;
+  border-radius: var(--radius-small);
   font-size: 0.95em;
   font-weight: 600;
   cursor: pointer;
@@ -1633,7 +1633,7 @@ a#titleurl:hover h3.space-unknown .fas {
 .addspace-lookup-input {
   font-size: 1.25em;
   line-height: 1.4;
-  border-radius: 12px;
+  border-radius: var(--radius-card);
 }
 
 
@@ -1650,7 +1650,7 @@ a#titleurl:hover h3.space-unknown .fas {
   z-index: 10;
   background: var(--dropdown-bg);
   border: 1px solid var(--dropdown-border);
-  border-radius: 12px;
+  border-radius: var(--radius-card);
   box-shadow: 0 4px 16px rgba(0,0,0,0.12);
   max-height: 260px;
   overflow-y: auto;
@@ -1672,8 +1672,8 @@ a#titleurl:hover h3.space-unknown .fas {
   transition: background 0.08s, color 0.08s;
 }
 
-.addspace-lookup-item:first-child { border-radius: 12px 12px 0 0; }
-.addspace-lookup-item:last-child  { border-bottom: none; border-radius: 0 0 12px 12px; }
+.addspace-lookup-item:first-child { border-radius: var(--radius-card) var(--radius-card) 0 0; }
+.addspace-lookup-item:last-child  { border-bottom: none; border-radius: 0 0 var(--radius-card) var(--radius-card); }
 .addspace-lookup-item:hover,
 .addspace-lookup-item.is-active { background: var(--space-hover); color: white; }
 
@@ -1724,19 +1724,19 @@ a#titleurl:hover h3.space-unknown .fas {
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 100000;
-  animation: fadeIn 0.2s ease;
+  z-index: var(--z-overlay);
+  animation: fadeIn var(--dur-quick) ease;
 }
 
 /* Dialog */
 .sync-dialog {
   background: var(--bg-color);
-  border-radius: 12px;
+  border-radius: var(--radius-card);
   padding: 30px;
   max-width: 500px;
   width: 90%;
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
-  animation: slideUp 0.3s ease;
+  animation: slideUp var(--dur-base) ease;
   font-family: var(--font-family);
 }
 
@@ -1769,7 +1769,7 @@ a#titleurl:hover h3.space-unknown .fas {
   flex: 1;
   padding: 12px;
   border: 2px solid var(--dropdown-border);
-  border-radius: 8px;
+  border-radius: var(--radius-small);
   font-size: 0.85em;
   font-family: monospace;
   background: var(--dropdown-bg);
@@ -1785,11 +1785,11 @@ a#titleurl:hover h3.space-unknown .fas {
 .sync-btn {
   padding: 10px 20px;
   border: none;
-  border-radius: 8px;
+  border-radius: var(--radius-small);
   cursor: pointer;
   font-size: 0.95em;
   font-weight: 600;
-  transition: all 0.2s ease;
+  transition: all var(--dur-quick) ease;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -1831,7 +1831,7 @@ a#titleurl:hover h3.space-unknown .fas {
   justify-content: center;
   padding: 20px;
   background: #f5f5f5;
-  border-radius: 8px;
+  border-radius: var(--radius-small);
 }
 
 /* Actions */
@@ -1847,12 +1847,12 @@ a#titleurl:hover h3.space-unknown .fas {
   position: fixed;
   background: var(--dropdown-bg);
   border: 1px solid var(--dropdown-border);
-  border-radius: 8px;
+  border-radius: var(--radius-small);
   box-shadow: 0 4px 12px 2px var(--shadow-color);
   min-width: 200px;
-  z-index: 10000;
+  z-index: var(--z-toast);
   overflow: hidden;
-  animation: fadeIn 0.15s ease-out;
+  animation: fadeIn var(--dur-fast) ease-out;
 }
 
 .sync-menu-item {
@@ -1862,7 +1862,7 @@ a#titleurl:hover h3.space-unknown .fas {
   padding: 12px 16px;
   cursor: pointer;
   border-bottom: 1px solid var(--dropdown-border);
-  transition: background 0.15s ease;
+  transition: background var(--dur-fast) ease;
   font-size: 0.9em;
   color: var(--text-color);
 }
@@ -1904,7 +1904,7 @@ a#titleurl:hover h3.space-unknown .fas {
   padding: 8px 12px !important;
   border: none;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all var(--dur-quick) ease;
 }
 
 .sync-pill:hover {
@@ -1925,7 +1925,7 @@ a#titleurl:hover h3.space-unknown .fas {
   -webkit-user-select: none;
   user-select: none;
   padding: 6px 11px;
-  border-radius: 8px;
+  border-radius: var(--radius-small);
   background: var(--microtip-background-color);
   color: var(--microtip-color);
   border: 3px solid var(--microtip-border-color);
@@ -1935,7 +1935,7 @@ a#titleurl:hover h3.space-unknown .fas {
   white-space: nowrap;
   opacity: 0;
   transition: opacity 0.09s ease-out, transform 0.11s ease-out;   /* Einblenden: fast sofort, kurz und knapp */
-  z-index: 10000;
+  z-index: var(--z-toast);
 }
 
 .settings-hash-toast.show {
@@ -1946,7 +1946,7 @@ a#titleurl:hover h3.space-unknown .fas {
 .settings-hash-toast.zoom-out {
   opacity: 0;
   transform: scale(2);
-  transition: opacity 0.2s, transform 0.3s ease-in;   /* Ausblenden wie bisher */
+  transition: opacity var(--dur-quick), transform var(--dur-base) ease-in;   /* Ausblenden wie bisher */
 }
 
 /* Folge-Toast (vorheriger noch sichtbar): ohne Übergang austauschen */
@@ -1965,7 +1965,7 @@ a#titleurl:hover h3.space-unknown .fas {
   max-width: min(80vw, 22rem);
   white-space: normal;
   text-align: center;
-  z-index: 100001;
+  z-index: var(--z-overlay-top);
 }
 .settings-hash-toast--active { pointer-events: auto; }
 /* Knopf im Toast invertiert (Schrift = Toast-Hintergrund, Fläche = Toast-Schrift); Größen wie am Desktop, auch auf Touch */
@@ -1980,7 +1980,7 @@ a#titleurl:hover h3.space-unknown .fas {
 .settings-hash-toast--active .settings-confirm-yes i {
   display: inline-block;
   margin-right: .35em;
-  transition: transform 0.3s ease;
+  transition: transform var(--dur-base) ease;
 }
 .settings-hash-toast--active .settings-confirm-yes:hover i { transform: rotate(180deg); }
 /* Bewegung reduzieren: Das Symbol ist drehsymmetrisch (180° sieht gleich aus) — also gar nichts tun */
@@ -1997,7 +1997,7 @@ a#titleurl:hover h3.space-unknown .fas {
   align-items: center;
   min-height: 72px;
   padding: 0 14px 8px;
-  border-radius: 8px;
+  border-radius: var(--radius-small);
   background: var(--microtip-background-color);
   color: var(--microtip-color);
   border: 3px solid var(--microtip-border-color);
@@ -2006,9 +2006,9 @@ a#titleurl:hover h3.space-unknown .fas {
   font-weight: var(--microtip-font-weight, 600);
   white-space: pre-line;
   text-align: center;
-  z-index: 10001;
+  z-index: var(--z-sheet);
   opacity: 0;
-  transition: opacity 0.15s ease-out;
+  transition: opacity var(--dur-fast) ease-out;
 }
 
 .settings-confirm-tooltip span {
@@ -2046,7 +2046,7 @@ a#titleurl:hover h3.space-unknown .fas {
   font-size: var(--microtip-font-size, 12px);
   font-weight: 700;
   cursor: pointer;
-  transition: background 0.15s, color 0.15s;
+  transition: background var(--dur-fast), color var(--dur-fast);
 }
 
 .settings-confirm-yes:hover {
@@ -2060,10 +2060,10 @@ a#titleurl:hover h3.space-unknown .fas {
   bottom: 30px;
   right: 30px;
   padding: 16px 24px;
-  border-radius: 8px;
+  border-radius: var(--radius-small);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
   font-weight: 600;
-  z-index: 100001;
+  z-index: var(--z-overlay-top);
   opacity: 0;
   transform: translateY(8px);
   transition: opacity 0.09s ease-out, transform 0.11s ease-out;
@@ -2131,7 +2131,7 @@ a#titleurl:hover h3.space-unknown .fas {
   font-size: 14px;
   font-weight: bold;
   pointer-events: none;
-  z-index: 9999;
+  z-index: var(--z-hint);
   transform: translate(50%, 50%);      /* Maus: rechts unten vom Zeiger */
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
   font-family: monospace;
@@ -2157,7 +2157,7 @@ body.consent-active #map { pointer-events: none; }
   left: 0;
   right: 0;
   bottom: 0;
-  z-index: 99999;
+  z-index: var(--z-consent);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2380,7 +2380,7 @@ body.consent-active #map { pointer-events: none; }
 }
 
 .consent-overlay.visible .consent-moon {
-  animation: moon-enter 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards;
+  animation: moon-enter 0.75s cubic-bezier(0.22, 1, 0.36, 1) var(--dur-fast) forwards;
 }
 
 /* Noise texture on Moon */
@@ -2405,7 +2405,7 @@ body.consent-active #map { pointer-events: none; }
   padding-left: 33%;
   cursor: pointer;
   z-index: 1;
-  transition: filter 0.2s;
+  transition: filter var(--dur-quick);
   background:
     radial-gradient(circle at 55% 35%, rgba(0, 0, 0, 0.08) 0%, rgba(0, 0, 0, 0.02) 35%, transparent 45%),
     radial-gradient(circle at 70% 70%, rgba(0, 0, 0, 0.06) 0%, rgba(0, 0, 0, 0.01) 30%, transparent 40%),
@@ -2435,7 +2435,7 @@ body.consent-active #map { pointer-events: none; }
   padding-right: 18px;
   cursor: pointer;
   z-index: 2;
-  transition: filter 0.15s;
+  transition: filter var(--dur-fast);
   background:
     radial-gradient(circle at 60% 40%, rgba(0, 0, 0, 0.2) 0%, rgba(0, 0, 0, 0.05) 40%, transparent 50%),
     radial-gradient(circle at 75% 75%, rgba(0, 0, 0, 0.15) 0%, rgba(0, 0, 0, 0.03) 35%, transparent 45%),
@@ -2487,7 +2487,7 @@ body.consent-active #map { pointer-events: none; }
 .settings-more-link[hidden] { display: none; }   /* display:flex von .settings-header würde hidden sonst aushebeln */
 /* Nur Touch (JS setzt role=button an die Überschrift): Klapp-Pfeil, zugeklappt ist die Überschrift die letzte Zeile */
 .settings-more-heading[role="button"] { cursor: pointer; }
-.settings-more-heading .settings-more-chevron { font-size: 0.9em; transition: transform 0.15s; }
+.settings-more-heading .settings-more-chevron { font-size: 0.9em; transition: transform var(--dur-fast); }
 .settings-more-heading[aria-expanded="true"] .settings-more-chevron { transform: rotate(180deg); }
 .settings-more-heading.is-collapsed { border-bottom: none; border-radius: 0 0 calc(var(--popover-radius) - 1px) calc(var(--popover-radius) - 1px); }
 /* Zeilen etwas flacher als die Einstellungs-Zeilen (10 px → 7 px oben/unten); auf Touch 10 px für die Tipp-Fläche */
@@ -2583,7 +2583,7 @@ body.consent-active #map { pointer-events: none; }
 .settings-bell i {
   font-size: 24px;
   -webkit-text-stroke: .8px var(--text-color);   /* dünner Rand: lesbar auf heller und dunkler Karte */
-  transition: transform .15s ease;
+  transition: transform var(--dur-fast) ease;
 }
 .settings-bell:hover i { transform: scale(1.15); }
 @media (max-width: 1024px), (min-width: 768px) and (pointer: coarse) {
@@ -2593,7 +2593,7 @@ body.consent-active #map { pointer-events: none; }
 /* Karten-Stapel: Optik wie der Toast (gelb/schwarz); Position setzt das Skript (links der Leiste bzw. auf Touch darunter) */
 .greeting-stack {
   position: fixed;
-  z-index: 1002;
+  z-index: var(--z-notice);
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -2607,7 +2607,7 @@ body.consent-active #map { pointer-events: none; }
   align-items: center;
   gap: 10px;
   padding: 8px 8px 8px 12px;
-  border-radius: 12px;
+  border-radius: var(--radius-card);
   background: var(--microtip-background-color);
   color: var(--microtip-color);
   border: 3px solid var(--microtip-border-color);
@@ -2648,7 +2648,7 @@ body.consent-active #map { pointer-events: none; }
 .greeting-more {
   align-self: flex-end;
   padding: 3px 10px;
-  border-radius: 12px;
+  border-radius: var(--radius-card);
   background: var(--microtip-background-color);
   color: var(--microtip-color);
   border: 3px solid var(--microtip-border-color);

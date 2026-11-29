@@ -77,13 +77,13 @@ test('Farbschema: Umschalten ohne wirksame Änderung (auto ↔ hell/dunkel) baut
 
 test('Radien/Ränder: Pin-Popup, Einstellungen, Dropdown 20 px + 1 px Rand (--outline-color: schwarz, im Dark Mode #777); Overlay 30 px; Phone ohne Rand', () => {
   const comp = read('main-components.css'), search = read('search.css'), resp = read('main-responsive.css');
-  assert.match(comp, /--popover-radius: 20px;/);
+  assert.match(comp, /--popover-radius: var\(--radius-panel\);/);
   assert.match(comp, /\.settings-popover \{[^}]*border: 1px solid var\(--outline-color\);/s);
-  assert.match(comp, /\.leaflet-popup-content-wrapper \{[^}]*border-radius: 20px;/s);
-  assert.match(comp, /\.leaflet-popup-content-wrapper::after \{[^}]*border: 1px solid var\(--outline-color\);[^}]*border-radius: 20px;/s);
+  assert.match(comp, /\.leaflet-popup-content-wrapper \{[^}]*border-radius: var\(--radius-panel\);/s);
+  assert.match(comp, /\.leaflet-popup-content-wrapper::after \{[^}]*border: 1px solid var\(--outline-color\);[^}]*border-radius: var\(--radius-panel\);/s);
   assert.match(comp, /\.leaflet-popup-tip \{\s*border: 1px solid var\(--outline-color\);/);
-  assert.match(comp, /--modal-radius: 30px;/);
-  assert.match(search, /#suggestions-dropdown \{[^}]*border-radius: 20px;[^}]*border: 1px solid var\(--outline-color\);/s);
+  assert.match(comp, /--modal-radius: var\(--radius-modal\);/);
+  assert.match(search, /#suggestions-dropdown \{[^}]*border-radius: var\(--radius-panel\);[^}]*border: 1px solid var\(--outline-color\);/s);
   assert.match(search, /#suggestions-dropdown\.is-active \{\s*border: none;/, 'Mobile-UI: kein Rand');
   assert.match(resp, /\.leaflet-popup-content-wrapper \{[^}]*border: none;/s, 'Phone: Popup ohne Rand');
   assert.ok(!/\.nearby[^{]*\{[^}]*1px solid var\(--outline-color\)/.test(read('nearby.css')), 'Nearby bleibt unverändert');
@@ -115,7 +115,7 @@ test('Schweif: zwei Teile (rechts fixed über dem Dropdown, links in connectorPa
   assert.match(cfg, /map\.on\('move', st\.onMove\)/);
   assert.match(cfg, /map\.off\('zoomend', st\.onZoomEnd\)/);
   assert.ok(!/clipPath|clip-path:/i.test(cfg.slice(cfg.indexOf('SCHWEIF SVG'), cfg.indexOf('CSS-VARIABLEN SOFORT'))), 'Schnitt per viewBox, nicht per clip-path');
-  assert.match(css, /#current-connector \{[^}]*position: fixed;[^}]*width: 40px;[^}]*z-index: 1001;/s);
+  assert.match(css, /#current-connector \{[^}]*position: fixed;[^}]*width: 40px;[^}]*z-index: var\(--z-panel\);/s);
   assert.match(css, /#current-connector-left \{[^}]*position: absolute;[^}]*width: 41px;/s);
 });
 

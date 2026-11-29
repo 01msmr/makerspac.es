@@ -9,12 +9,12 @@
 
 .nearby-cursor-hint {
   position: fixed;
-  z-index: 9999;
+  z-index: var(--z-hint);
   pointer-events: none;
   background: var(--space-hover);
   color: white;
   padding: 0 12px 0 0;
-  border-radius: 20px;
+  border-radius: var(--radius-panel);
   font-family: var(--font-family);
   font-size: 0.85em;
   display: flex;
@@ -27,9 +27,9 @@
   min-width: 28px;
   max-width: 350px;
   transition:
-    opacity 0.3s ease-in-out,
-    max-width 0.3s ease-in-out,
-    padding 0.3s ease-in-out;
+    opacity var(--dur-base) ease-in-out,
+    max-width var(--dur-base) ease-in-out,
+    padding var(--dur-base) ease-in-out;
 }
 
 .hint-icon-wrapper {
@@ -45,13 +45,13 @@
   max-width: 28px;
   padding-right: 0 !important;
   transition:
-    opacity 0.15s ease-in-out,
-    max-width 0.15s ease-in-out,
-    padding 0.15s ease-in-out;
+    opacity var(--dur-fast) ease-in-out,
+    max-width var(--dur-fast) ease-in-out,
+    padding var(--dur-fast) ease-in-out;
 }
 
 .nearby-cursor-hint span {
-  transition: opacity 0.3s ease-in-out;
+  transition: opacity var(--dur-base) ease-in-out;
   opacity: 1;
 }
 
@@ -76,7 +76,7 @@
   flex-direction: column;
   position: absolute;
   /* z-index: 10000; */
-  z-index: 1000;
+  z-index: var(--z-controls);
   width: 380px;
   background-color: var(--dropdown-bg);
   border-radius: 16px;
@@ -189,8 +189,8 @@
   color: var(--text-muted, #888);
   background: var(--nearby-title);
   border-top: 1px solid var(--dropdown-border);
-  border-radius: 0 0 12px 12px;
-  transition: background 0.15s, color 0.15s;
+  border-radius: 0 0 var(--radius-card) var(--radius-card);
+  transition: background var(--dur-fast), color var(--dur-fast);
   user-select: none;
 }
 
@@ -213,7 +213,7 @@
 }
 
 .nearby-resize-handle.limit-reached {
-  animation: nearby-limit-flicker 0.3s ease-out;
+  animation: nearby-limit-flicker var(--dur-base) ease-out;
 }
 
 /* =================================================================
@@ -272,12 +272,12 @@
   transform: translate(-50%, -50%);
   background: var(--space-hover);
   color: var(--search-bg);
-  border-radius: 30px;
+  border-radius: var(--radius-modal);
   font-size: 0.7em;
   font-weight: bold;
   cursor: grab;
   user-select: none;
-  transition: left 0.3s ease-out, transform 0.3s ease-out, box-shadow 0.3s ease-out;
+  transition: left var(--dur-base) ease-out, transform var(--dur-base) ease-out, box-shadow var(--dur-base) ease-out;
   z-index: 15;
   min-width: 38px;
   width: 38px;   /* nur noch die Zahl; JS: PILL_EDGE in nearby-header.js hängt an dieser Breite */
@@ -307,7 +307,7 @@
   font-weight: 900;
   line-height: 1;
   cursor: pointer;
-  transition: opacity 0.2s;
+  transition: opacity var(--dur-quick);
 }
 .nearby-radius-step-prev { right: 100%; margin-right: -4px; }
 .nearby-radius-step-next { left: 100%; margin-left: -4px; }
@@ -365,7 +365,7 @@
 
 .nearby-radius-label {
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all var(--dur-fast) ease;
   padding: 3px 8px;
   border-radius: 4px;
   pointer-events: auto;
@@ -416,9 +416,9 @@
     top: auto !important;
     width: 100% !important;
     max-width: 100% !important;
-    border-radius: 20px 20px 0 0 !important;
+    border-radius: var(--radius-panel) var(--radius-panel) 0 0 !important;
     max-height: 70vh !important;
-    animation: nearbySlideUp 0.3s ease-out;
+    animation: nearbySlideUp var(--dur-base) ease-out;
   }
 
   @keyframes nearbySlideUp {

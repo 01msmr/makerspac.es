@@ -14,11 +14,11 @@
   left: 5px !important;
   right: 5px !important;
   /* 10px schmäler als Searchbar */
-  z-index: 1002 !important;
+  z-index: var(--z-notice) !important;
   /* Über Searchbar (1001), unter Modals */
   background: rgba(0, 0, 0, 0.08) !important;
   backdrop-filter: blur(10px) !important;
-  border-radius: 12px !important;
+  border-radius: var(--radius-card) !important;
   padding: 8px !important;
   display: none !important;
 
@@ -49,11 +49,11 @@
   background: #000 !important;
   color: #fff !important;
   padding: 4px 8px !important; /* ✨ KORREKTUR: Padding reduziert (von 6px 12px) */
-  border-radius: 12px !important;
+  border-radius: var(--radius-card) !important;
   font-size: 0.75em !important; /* ✨ KORREKTUR: Schriftgröße reduziert (von 0.85em) */
   font-weight: 500 !important;
   cursor: pointer !important;
-  transition: all 0.15s ease !important;
+  transition: all var(--dur-fast) ease !important;
   white-space: nowrap !important;
   display: flex !important;
   align-items: center !important;
@@ -162,7 +162,7 @@
   color: #fff;
   /* !important entfernt */
   padding: 4px 8px;
-  border-radius: 12px;
+  border-radius: var(--radius-card);
   font-size: 0.75em;
   font-weight: 500;
   display: inline-flex;
@@ -171,7 +171,7 @@
   white-space: nowrap;
   flex-shrink: 0;
   cursor: default;
-  transition: all 0.2s ease;
+  transition: all var(--dur-quick) ease;
   pointer-events: auto;
   /* Pills sind klickbar */
   user-select: none;
@@ -211,7 +211,7 @@
   font-weight: bold;
   opacity: 0;
   color: #fff;
-  transition: transform 0.2s ease-out, opacity 0.2s ease-out;
+  transition: transform var(--dur-quick) ease-out, opacity var(--dur-quick) ease-out;
 }
 
 .search-pill:hover::after {
@@ -270,7 +270,7 @@
 /* Searchbar mit Pills - Text-Offset */
 #search-bar.has-pills {
   padding-left: var(--dynamic-pill-padding, 1em);
-  transition: padding-left 0.2s ease;
+  transition: padding-left var(--dur-quick) ease;
 }
 
 /* Placeholder ausblenden wenn Pills aktiv */
@@ -306,11 +306,11 @@
 }
 
 .search-pill {
-  animation: pillSlideIn 0.2s ease;
+  animation: pillSlideIn var(--dur-quick) ease;
 }
 
 .search-pill.removing {
-  animation: pillSlideOut 0.15s ease;
+  animation: pillSlideOut var(--dur-fast) ease;
 }
 
 

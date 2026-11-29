@@ -16,6 +16,7 @@ const STATIC_ASSETS = [
   '/',
   '/index.html',
   // App CSS
+  '/tokens.css',
   '/main-layout.css',
   '/main-components.css',
   '/main-responsive.css',

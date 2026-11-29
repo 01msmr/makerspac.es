@@ -13,7 +13,7 @@ test('1: blockierend sind nur die Dateien für den ersten Paint', () => {
   const blocking = headLinks.filter(l => !/media="print"/.test(l.attrs)).map(l => l.href).sort();
   assert.deepEqual(blocking, [
     'libs/fontawesome/css/subset.min.css', 'libs/leaflet/leaflet.css',
-    'main-layout.css', 'main-responsive.css', 'search.css',
+    'main-layout.css', 'main-responsive.css', 'search.css', 'tokens.css',
   ].sort());
 });
 

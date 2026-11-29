@@ -18,9 +18,9 @@ const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 test('1: CSS: Skalierung um die Pin-Spitze, 0,15 s, Faktor und Ursprung = config.js; Spaces ohne SpaceAPI färben sich in die Hover-Farbe', () => {
   const css = read('main-layout.css');
   const { PIN_BIG_SCALE, PIN_GEOMETRY } = cfg;
-  assert.match(css, new RegExp(`\\.ms-marker-icon \\.pin-body \\{ transform-box: view-box; transform-origin: ${PIN_GEOMETRY.TIP_X}px ${PIN_GEOMETRY.TIP_Y}px; transition: transform \\.15s ease-out; \\}`));
+  assert.match(css, new RegExp(`\\.ms-marker-icon \\.pin-body \\{ transform-box: view-box; transform-origin: ${PIN_GEOMETRY.TIP_X}px ${PIN_GEOMETRY.TIP_Y}px; transition: transform var\\(--dur-fast\\) ease-out; \\}`));
   assert.match(css, new RegExp(`\\.ms-marker-icon\\.pin-big \\.pin-body \\{ transform: scale\\(${PIN_BIG_SCALE}\\); \\}`));
-  assert.match(css, /\.ms-marker-icon \.pin-fill \{ transition: fill \.15s ease-out; \}/);
+  assert.match(css, /\.ms-marker-icon \.pin-fill \{ transition: fill var\(--dur-fast\) ease-out; \}/);
   assert.match(css, /\.ms-marker-icon\.pin-big\.pin-nostatus \.pin-fill \{ fill: var\(--space-hover\); \}/);
   assert.match(css, /prefers-reduced-motion: reduce\) \{\s*\.ms-marker-icon \.pin-body, \.ms-marker-icon \.pin-fill \{ transition: none; \}/);
 });

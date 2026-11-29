@@ -1,0 +1,45 @@
+/* ═════════════════════════════════════════════════════════
+   TOKENS.CSS – zentrale Design-Variablen (Radien, Ebenen, Dauern, Breakpoints)
+   Blockierend als ERSTES App-Stylesheet geladen (index.html, embed.html); im SW-Precache.
+   Farben: main-layout.css (:root) + colours.js (Status-/Marker-Farben, applyCssColours) — Dark-Mode-Werte: main-responsive.css.
+   Regel (Wächter: tests/design-tokens.test.js): z-index ≥ 100, die Radien 8/12/20/30 px und die Dauern .15/.2/.3/.5 s stehen NUR hier —
+   sonst `var(--…)` verwenden. Kleine lokale z-index-Werte (≤ 15) und Sonderradien (3–6, 14, 16, 36, 999 px) bleiben am Ort.
+   ═════════════════════════════════════════════════════════ */
+:root {
+  /* ── Radien ─────────────────────────────────────────── */
+  --radius-panel: 20px;   /* Pin-Popup, Einstellungen, Dropdown, Suchleiste, Nearby-Hinweis */
+  --radius-modal: 30px;   /* Overlay („+“-Dialog) */
+  --radius-card: 12px;    /* Pillen, Karten (Autocomplete, Begrüßung, Tabs), Formularfelder */
+  --radius-small: 8px;    /* Toasts, kleine Flächen */
+
+  /* ── Ebenen (z-index): Leaflet-Panes (400–700) bleiben Leaflet; App-eigene Leiter von unten nach oben ── */
+  --z-connection-line: 100;   /* Verbindungslinie Liste → Pin (Karten-Ebene) */
+  --z-local-menu: 200;        /* Menüs INNERHALB eines Overlays (Straßen-Vorschläge) */
+  --z-map-ui: 400;            /* Karten-UI (embed: Titel) */
+  --z-title: 401;             /* Logo-Leiste */
+  --z-popup: 800;             /* Pin-Popup-Wrapper (über der Spitze und den Pins) */
+  --z-controls: 1000;         /* Einstellungs-Leiste, Nearby-Popover, Trefferfläche der Listeneinträge */
+  --z-panel: 1001;            /* Suchspalte inkl. Dropdown, Schweif rechts */
+  --z-notice: 1002;           /* Begrüßungskarten, Autocomplete (über der Suchspalte) */
+  --z-error: 2000;            /* Embed: Fehlermeldung */
+  --z-hint: 9999;             /* Lade-Hinweis, Cursor-Hinweis, Zoom-Anzeige */
+  --z-toast: 10000;           /* Toasts, Filter-Popover, Sync-Menü */
+  --z-sheet: 10001;           /* Mobiler Filter-Bereich über der Liste, Bestätigungs-Tooltip */
+  --z-sheet-top: 10002;       /* Mobile Filter: Auswahl über dem Filter-Bereich */
+  --z-consent: 99999;         /* Einwilligungsdialog */
+  --z-overlay: 100000;        /* „+“-Overlay, Sync-Dialog */
+  --z-overlay-top: 100001;    /* Mittiger Toast, Sync-Meldung (über dem Overlay) */
+
+  /* ── Dauern (transition/animation) ──────────────────── */
+  --dur-fast: .15s;
+  --dur-quick: .2s;
+  --dur-base: .3s;
+  --dur-slow: .5s;
+}
+
+/* Breakpoints (CSS kann Variablen nicht in @media nutzen; JS-Seite: layout-mode.js = SSOT):
+     Phone            @media (max-width: 767px)
+     Mobile-UI        @media (max-width: 1024px), (min-width: 768px) and (pointer: coarse)   → Phone + Tablet + Touch-Geräte
+     Tablet (nur)     @media (min-width: 768px) and (pointer: coarse)
+     Embed schmal     @media (max-width: 800px) / (max-height: 600px)  (embed.css)
+   Bekannte Abweichung: einige Regeln nutzen (max-width: 768px) statt 767 — bei exakt 768 px (iPad hochkant) gelten sie noch. */
