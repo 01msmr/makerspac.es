@@ -2589,88 +2589,25 @@
   },
   "push": {
     "de": {
-      "days": [
-        "Sonntags",
-        "Montags",
-        "Dienstags",
-        "Mittwochs",
-        "Donnerstags",
-        "Freitags",
-        "Samstags"
-      ],
-      "body": "{day} {time} Uhr, also heute, hat {name} sein Wochenmeeting.\nKommst Du auch?"
+      "body": "Heute {time} Uhr · Wochenmeeting\nKommst Du auch?"
     },
     "en": {
-      "days": [
-        "Sundays",
-        "Mondays",
-        "Tuesdays",
-        "Wednesdays",
-        "Thursdays",
-        "Fridays",
-        "Saturdays"
-      ],
-      "body": "{day} at {time}, so today, {name} has its weekly meeting.\nAre you coming too?"
+      "body": "Today {time} · weekly meeting\nAre you coming too?"
     },
     "fr": {
-      "days": [
-        "Le dimanche",
-        "Le lundi",
-        "Le mardi",
-        "Le mercredi",
-        "Le jeudi",
-        "Le vendredi",
-        "Le samedi"
-      ],
-      "body": "{day} à {time}, donc aujourd'hui, {name} tient sa réunion hebdomadaire.\nTu viens aussi ?"
+      "body": "Aujourd'hui {time} · réunion hebdo\nTu viens aussi ?"
     },
     "it": {
-      "days": [
-        "La domenica",
-        "Il lunedì",
-        "Il martedì",
-        "Il mercoledì",
-        "Il giovedì",
-        "Il venerdì",
-        "Il sabato"
-      ],
-      "body": "{day} alle {time}, quindi oggi, {name} ha il suo incontro settimanale.\nVieni anche tu?"
+      "body": "Oggi alle {time} · incontro settimanale\nVieni anche tu?"
     },
     "nl": {
-      "days": [
-        "Zondags",
-        "Maandags",
-        "Dinsdags",
-        "Woensdags",
-        "Donderdags",
-        "Vrijdags",
-        "Zaterdags"
-      ],
-      "body": "{day} om {time} uur, dus vandaag, heeft {name} zijn wekelijkse bijeenkomst.\nKom je ook?"
+      "body": "Vandaag {time} uur · wekelijkse bijeenkomst\nKom je ook?"
     },
     "da": {
-      "days": [
-        "Om søndagen",
-        "Om mandagen",
-        "Om tirsdagen",
-        "Om onsdagen",
-        "Om torsdagen",
-        "Om fredagen",
-        "Om lørdagen"
-      ],
-      "body": "{day} kl. {time}, altså i dag, har {name} sit ugentlige møde.\nKommer du også?"
+      "body": "I dag kl. {time} · ugentligt møde\nKommer du også?"
     },
     "uk": {
-      "days": [
-        "Щонеділі",
-        "Щопонеділка",
-        "Щовівторка",
-        "Щосереди",
-        "Щочетверга",
-        "Щоп’ятниці",
-        "Щосуботи"
-      ],
-      "body": "{day} о {time}, тобто сьогодні, у {name} щотижнева зустріч.\nПрийдеш теж?"
+      "body": "Сьогодні о {time} · щотижнева зустріч\nПрийдеш теж?"
     }
   }
 }

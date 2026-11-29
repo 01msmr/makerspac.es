@@ -76,18 +76,18 @@ export function markSent(sent, due, keepDates) {
 }
 
 /**
- * Meldung: Absender „makerspac.es“ zeigt das Gerät selbst (Browser/App-Name) — deshalb KEIN eigener Titel „makerspac.es“: erste Zeile des Textes = Titel, Rest = Text. Text aus lang.json → push (je Sprache `days` ab Sonntag + `body` mit {day} {time} {name}; Sprache des Abos,
- * Fallback en), Tag je Space, Link auf den Space. `push` = die Texte (der Server liest sie aus lang.json: tools/lib/push-due.js).
- * Beispiel de: „Mittwochs 19:00 Uhr, also heute, hat <Space> sein Wochenmeeting.⏎Kommst Du auch?“
+ * Meldung — Inhalt nach Wichtigkeit, damit man ihn auf iOS/Android SOFORT sieht (Banner zeigt den Titel nur einzeilig, nach ~25 Zeichen „…“):
+ *   Titel  = Name des Spaces (eine Zeile; bei 96 % der Spaces mit Wochentermin ≤ 25 Zeichen)
+ *   Text   = „Heute <Uhrzeit> · Wochenmeeting⏎Kommst Du auch?“ (lang.json → push.<Sprache>.body mit {time}; Sprache des Abos, Fallback en)
+ * Den Absender („makerspac.es“ / „from <App-Name>“) zeigt das Gerät selbst. Tag je Space (ersetzt statt zu stapeln), Link auf den Space.
+ * `push` = die Texte (der Server liest sie aus lang.json: tools/lib/push-due.js).
  * @param {DueSpace} due
  * @param {string} lang
- * @param {Record<string, {days: string[], body: string}>} push
+ * @param {Record<string, {body: string}>} push
  */
 export function buildPayload(due, lang, push) {
   const t = push[lang] || push.en;
   const hh = String(Math.floor(due.startMinutes / 60)).padStart(2, '0');
   const mm = String(due.startMinutes % 60).padStart(2, '0');
-  const body = t.body.replace('{day}', () => t.days[due.weekday]).replace('{time}', () => `${hh}:${mm}`).replace('{name}', () => due.name);
-  const [title, ...rest] = body.split('\n');
-  return { title, body: rest.join('\n'), tag: `space-${due.id}`, url: `/#/${due.id}` };
+  return { title: due.name, body: t.body.replace('{time}', () => `${hh}:${mm}`), tag: `space-${due.id}`, url: `/#/${due.id}` };
 }
