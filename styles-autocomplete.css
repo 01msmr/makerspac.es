@@ -18,7 +18,7 @@
   /* 10px schmäler als Searchbar */
   z-index: var(--z-notice);
   /* Über Searchbar (1001), unter Modals */
-  background: rgba(0, 0, 0, 0.08) !important;
+  background: rgba(0, 0, 0, 0.08);
   backdrop-filter: blur(10px);
   border-radius: var(--radius-card);
   padding: 8px;
@@ -29,7 +29,7 @@
   flex-wrap: wrap; /* Umbruch, wenn kein Platz */
 
   gap: 4px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.2) !important;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.2);
   max-height: 200px;
   overflow-y: auto;
 }

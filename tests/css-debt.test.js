@@ -15,7 +15,7 @@ const BASELINE = {
   'overlay.css': { important: 1, hex: 0 },
   'search.css': { important: 48, hex: 16 },
   'settings.css': { important: 16, hex: 7 },
-  'styles-autocomplete.css': { important: 10, hex: 21 },
+  'styles-autocomplete.css': { important: 8, hex: 21 },
 };
 // Variablen-Definitionen (`--x: #hex`) sind die Single Source und zählen nicht als Schuld
 const strip = s => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/--[\w-]+\s*:[^;{}]*;?/g, '');
