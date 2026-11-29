@@ -1,3 +1,5 @@
+/* layer:app */
+@layer app {
 /* ═════════════════════════════════════════════════════════
    MAIN-RESPONSIVE.CSS – Dark Mode, Color Schemes,
                           Responsive & High Contrast
@@ -125,8 +127,8 @@
     color: var(--text-color);
   }
 
-  .leaflet-popup-content h3 {
-    color: var(--text-color) !important;
+  .leaflet-popup-content {
+    --popup-title-color: var(--text-color);   /* Popup-Titel (a h3 in main-components.css) */
   }
 
   .leaflet-popup-content a {
@@ -455,4 +457,5 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
+}
 }

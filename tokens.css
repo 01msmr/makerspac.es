@@ -1,3 +1,9 @@
+/* Cascade Layers: `vendor` (Leaflet, Cluster, microtip, flag-icons, FontAwesome, MapLibre) liegt UNTER `app` (alle eigenen Dateien, auch lazy settings/overlay und admin) — eigene Regeln
+   schlagen Fremd-CSS ohne Spezifitäts-Tricks. Innerhalb von `app` gelten Spezifität und Dateireihenfolge wie bisher (bewusst EINE Ebene: bei `!important` kehrt sich die Reihenfolge
+   zwischen Ebenen um — Aufteilung in Ebenen je Datei erst, wenn die konkurrierenden !important beseitigt sind). Jede CSS-Datei steckt in ihrer Ebene (tools/wrap-css-layers.js, Wächter tests/css-layers.test.js). */
+@layer vendor, app;
+/* layer:app */
+@layer app {
 /* ═════════════════════════════════════════════════════════
    TOKENS.CSS – zentrale Design-Variablen (Radien, Ebenen, Dauern, Breakpoints)
    Blockierend als ERSTES App-Stylesheet geladen (index.html, embed.html); im SW-Precache.
@@ -43,3 +49,4 @@
      Tablet (nur)     @media (min-width: 768px) and (pointer: coarse)
      Embed schmal     @media (max-width: 800px) / (max-height: 600px)  (embed.css)
    Bekannte Abweichung: einige Regeln nutzen (max-width: 768px) statt 767 — bei exakt 768 px (iPad hochkant) gelten sie noch. */
+}

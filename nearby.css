@@ -1,3 +1,5 @@
+/* layer:app */
+@layer app {
 /* =================================================================
    NEARBY.CSS - Nearby Spaces Feature Styles
    Popover, Cursor Hint, Radius Slider
@@ -437,4 +439,5 @@
   .nearby-resize-handle {
     display: none !important;
   }
+}
 }

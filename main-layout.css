@@ -1,3 +1,5 @@
+/* layer:app */
+@layer app {
 /* ═════════════════════════════════════════════════════════
    MAIN-LAYOUT.CSS – CSS Variables, Page Layout, Utilities
    ═════════════════════════════════════════════════════════ */
@@ -348,4 +350,5 @@ body {
 
 .loading-overlay-toast--large {
   font-size: calc(var(--microtip-font-size, 12px) * 1.5);
+}
 }

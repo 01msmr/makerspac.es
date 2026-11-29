@@ -1,3 +1,5 @@
+/* layer:app */
+@layer app {
 /* ═════════════════════════════════════════════════════════
    OVERLAY.CSS – „+“-Overlay: Reiter add/edit/embed/about/news
    Lazy (overlay-loader.js ensureCss vor dem Öffnen); steht im DOM VOR main-responsive.css.
@@ -799,3 +801,4 @@
 .changes-what { grid-column: 2; color: var(--hover-text-color); font-size: .92em; }
 
 .changes-empty { color: var(--hover-text-color); font-style: italic; }
+}

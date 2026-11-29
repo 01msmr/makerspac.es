@@ -1,3 +1,5 @@
+/* layer:vendor */
+@layer vendor {
 /* -------------------------------------------------------------------
   Microtip
 
@@ -263,4 +265,5 @@
 [role~="tooltip"][data-microtip-size="large"]::after {
   white-space: initial;
   width: 260px;
+}
 }

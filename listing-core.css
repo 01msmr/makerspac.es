@@ -1,3 +1,5 @@
+/* layer:app */
+@layer app {
 
 /* =================================================================
    LISTING-CORE.CSS - Unified Item Styling (ListingCore Module)
@@ -251,4 +253,5 @@
 .listing-item .door-icon-closed,
 .listing-item .door-icon-unknown {
   margin-right: 4px;
+}
 }

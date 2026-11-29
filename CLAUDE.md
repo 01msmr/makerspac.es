@@ -201,6 +201,8 @@ docs/               → Vorlagen (z. B. `spaceapi-anfrage.md`: Mail an Spaces)
 generate-map-splits.js → Dev-Tool: erzeugt Karten-Splits (`npm run generate`)
 ```
 
+CSS-Ebenen: jede CSS-Datei liegt in `@layer vendor` (libs/) oder `@layer app` (eigene Dateien); Reihenfolge in `tokens.css`, Zuordnung `tools/wrap-css-layers.js` (neue CSS-Datei dort eintragen + ausführen; Wächter `tests/css-layers.test.js`). Kein neues `!important` (Ratsche `tests/css-debt.test.js`) — Dark-Mode-Unterschiede per Token, nicht per Gegen-Regel.
+
 CSS-Tokens (Radien `--radius-*`, Ebenen `--z-*`, Dauern `--dur-*`, Breakpoint-Übersicht): **`tokens.css`** (blockierend zuerst; Wächter `tests/design-tokens.test.js`: z-index ≥ 100, Radien 8/12/20/30 px und Dauern .15/.2/.3/.5 s nur dort) · Farb-Vars: `main-layout.css` · Kern-Komponenten: `main-components.css` · lazy: `settings.css` (Einstellungen/Sync-Dialoge), `overlay.css` („+“-Overlay) via `ensureCss()` · Responsive: `main-responsive.css`
 Mobile/Search: `search.css` · Listing: `listing-core.css` · Nearby: `nearby.css`
 Vollständige Referenz: **`architektur.md`** · Designentscheidungen: **`adr/`**

@@ -1,0 +1,45 @@
+// Einmal-Werkzeug (idempotent): packt jede CSS-Datei in ihre Cascade Layer — `@layer <name> { … }` um den UNVERÄNDERTEN Inhalt.
+// Ebenen: `vendor` (unten) und `app` (alle App-Dateien in EINER Ebene, damit Spezifität/Dateireihenfolge/!important wie vorher gelten); Reihenfolge steht in tokens.css. Aufruf: node tools/wrap-css-layers.js [--check]
+import { readFileSync, writeFileSync } from 'node:fs';
+
+export const LAYER_OF = {
+  'libs/leaflet/leaflet.css': 'vendor',
+  'libs/leaflet-markercluster/MarkerCluster.css': 'vendor',
+  'libs/leaflet-markercluster/MarkerCluster.Default.css': 'vendor',
+  'libs/microtip.css': 'vendor',
+  'libs/flag-icons/css/flag-icons.min.css': 'vendor',
+  'libs/fontawesome/css/subset.min.css': 'vendor',
+  'libs/maplibre-gl/maplibre-gl.css': 'vendor',
+  'tokens.css': 'app',
+  'main-layout.css': 'app',
+  'main-components.css': 'app',
+  'settings.css': 'app',
+  'overlay.css': 'app',
+  'main-responsive.css': 'app',
+  'listing-core.css': 'app',
+  'search.css': 'app',
+  'nearby.css': 'app',
+  'styles-autocomplete.css': 'app',
+  'embed.css': 'app',
+  'admin/admin.css': 'app',
+  'admin/spaces.css': 'app',
+};
+const open = n => `@layer ${n} {\n`;
+
+export function wrap(src, name) {
+  if (src.includes(`/* layer:${name} */\n@layer ${name} {`)) return src;
+  const old = src.match(/\/\* layer:([a-z]+) \*\/\n@layer \1 \{\n/);   // schon in anderer Ebene → nur umbenennen
+  if (old) return src.replace(old[0], `/* layer:${name} */\n${open(name)}`);
+  const charset = src.match(/^@charset[^;]*;\s*/);
+  const head = charset ? charset[0] : '';
+  const body = src.slice(head.length);
+  return `${head}/* layer:${name} */\n${open(name)}${body.replace(/\s+$/, '')}\n}\n`;
+}
+
+if (process.argv[1] && process.argv[1].endsWith('wrap-css-layers.js')) {
+  for (const [f, name] of Object.entries(LAYER_OF)) {
+    const s = readFileSync(f, 'utf8'), w = wrap(s, name);
+    if (process.argv.includes('--check')) { if (w !== s) { console.error('nicht in Ebene:', f); process.exitCode = 1; } continue; }
+    if (w !== s) { writeFileSync(f, w); console.log('gewickelt:', f, '→', name); }
+  }
+}

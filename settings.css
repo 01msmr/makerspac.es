@@ -1,3 +1,5 @@
+/* layer:app */
+@layer app {
 /* ═════════════════════════════════════════════════════════
    SETTINGS.CSS – Einstellungs-Menü, „Mehr zu makerspac.es“, Sync-/QR-Dialoge
    Lazy (overlay-loader.js ensureCss, nach dem ersten Pin im Leerlauf bzw. vor dem ersten Öffnen); steht im DOM VOR main-responsive.css.
@@ -523,4 +525,5 @@
     opacity: 1;
     transform: translateY(0);
   }
+}
 }

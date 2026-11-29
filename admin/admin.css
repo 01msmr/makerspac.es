@@ -1,3 +1,5 @@
+/* layer:app */
+@layer app {
 /* Admin-Review — nutzt die Variablen aus main-layout.css / main-responsive.css (Dark Mode inklusive).
    Status-Farben: --space-open (grün) · --space-closed (rot) · --space-unknown (gelb/orange), gesetzt von colours.js (applyCssColours).
    Seitenhintergrund = --dropdown-alt-bg (hellgrau bzw. dunkelgrau im Dark Mode), Karten = --dropdown-bg. */
@@ -212,3 +214,4 @@ tr.warn th::after { content: " ⚠"; color: var(--space-unknown); }
 
 /* Alt-Reiter ausgeblendet (ersetzt durch „Spaces“); Code bleibt vorerst, siehe admin.js „ALT-REITER-ABLAUF“ */
 #tab-spaceapi, #tab-workshops, #tab-calendar, #tab-weekly { display: none !important; }
+}

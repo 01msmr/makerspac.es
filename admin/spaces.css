@@ -1,3 +1,5 @@
+/* layer:app */
+@layer app {
 /* Reiter „Spaces“ (ADR-009) — Basis (Farben, Buttons, Toasts, Kopfzeile) kommt aus admin.css */
 #spaces-view { --sp-inc-w: 11rem; padding: .25rem .75rem 1rem; }
 
@@ -184,5 +186,6 @@
   .sp-actions:has(#sp-act-z:not([hidden])) #sp-act-n { flex: .75 1 0; }
   .sp-actions:has(#sp-act-z:not([hidden])) #sp-act-z { flex: .65 1 0; }
   .sp-actions:has(#sp-act-z:not([hidden])) kbd { left: .4rem; font-size: .85rem; padding: .05rem .35rem; }
+}
 }
 }

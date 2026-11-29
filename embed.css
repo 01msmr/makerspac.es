@@ -1,3 +1,5 @@
+/* layer:app */
+@layer app {
 /* embed.css - Embed-Specific Overrides */
 
 /* ========================================
@@ -480,4 +482,5 @@ a {
   #minimap-container {
     display: none !important;
   }
+}
 }

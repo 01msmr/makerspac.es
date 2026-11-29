@@ -1,3 +1,5 @@
+/* layer:app */
+@layer app {
 /* =================================================================
    SEARCH.CSS - Search UI Styles
    Searchbar, Dropdown, Filters, Country Headers
@@ -1583,4 +1585,5 @@
     /* 3 × 58px */
     max-height: 174px;
   }
+}
 }
