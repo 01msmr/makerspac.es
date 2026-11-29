@@ -187,3 +187,15 @@ test('Karten: Statusfarbe wie in der Liste (offen / geschlossen / unbekannt mit 
   assert.equal(statusColorVar({}), 'var(--space-hover)');
   assert.equal(statusColorVar(undefined), 'var(--space-hover)');
 });
+
+test('Karten: individuelle Breite je Karte (Inhalt), rechtsbündig, höchstens 22rem, lange Namen mit „…“', () => {
+  const css = read('main-components.css');
+  const stack = css.match(/\.greeting-stack \{([^}]*)\}/s)[1];
+  assert.match(stack, /align-items: flex-end;/);
+  assert.match(stack, /width: max-content;/);
+  assert.match(stack, /max-width: min\(22rem, calc\(100vw - 24px\)\);/);
+  const card = css.match(/\.greeting-card \{([^}]*)\}/s)[1];
+  assert.match(card, /box-sizing: border-box;/);
+  assert.match(card, /max-width: 100%;/);
+  assert.match(css, /\.greeting-text strong \{[^}]*text-overflow: ellipsis;/s);
+});
