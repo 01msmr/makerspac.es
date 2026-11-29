@@ -15,7 +15,7 @@ import { BookmarkSync, consent } from './datasync.js';
 import { dataStore } from './data-store.js';
 import { zoomManager } from './zoom-manager.js';
 import { initApp } from './main.js';
-import { initOverlayTrigger, openEditFromUrl } from './overlay-loader.js';
+import { initOverlayTrigger, openEditFromUrl, preloadStyles } from './overlay-loader.js';
 import { buildPopupHTML } from './popup-builder.js';
 import { appContext } from './app-context.js';
 import { errorMonitor } from './error-monitor.js';
@@ -1018,6 +1018,11 @@ const init = async () => {
       const todayDemo = new TodayDemoMode(appContext);
       todayDemo._handoffTo = demoMode;   // after today's cycle: hand off to city tour
     });
+
+    // Lazy-Stylesheets (Einstellungen/Sync-Dialoge, „+“-Overlay) nach dem Start im Leerlauf — nicht im kritischen Pfad bis zum ersten Pin
+    appContext.waitFor('app').then(() => (window.requestIdleCallback
+      ? window.requestIdleCallback(() => preloadStyles(), { timeout: 3000 })
+      : setTimeout(() => preloadStyles(), 1500))).catch(() => {});
 
     // Begrüßung: Favoriten mit Termin in ≤ 3 Std. als Karten + Glocke (Modul lazy, Leerlaufzeit; Desktop und Touch)
     appContext.waitFor('app').then(async () => {

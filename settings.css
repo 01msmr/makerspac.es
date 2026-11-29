@@ -1,0 +1,526 @@
+/* ═════════════════════════════════════════════════════════
+   SETTINGS.CSS – Einstellungs-Menü, „Mehr zu makerspac.es“, Sync-/QR-Dialoge
+   Lazy (overlay-loader.js ensureCss, nach dem ersten Pin im Leerlauf bzw. vor dem ersten Öffnen); steht im DOM VOR main-responsive.css.
+   ═════════════════════════════════════════════════════════ */
+
+/* Today-demo variant: default text color (no special color) */
+
+/* ===================================
+   SETTINGS POPOVER
+   =================================== */
+
+.settings-popover {
+  --popover-radius: var(--radius-panel);   /* Außenradius (wie Dropdown/Pin-Popup): Kopf-/Fußzeilen und der Schließen-Knopf (konzentrisch, 3 px Abstand zum INNENrand) richten sich daran aus */
+  --close-gap: 3px;
+  font-family: var(--font-family);
+  position: absolute;
+  right: 0;
+  top: 0;
+  background: var(--dropdown-bg);
+  border-radius: var(--popover-radius);
+  border: 1px solid var(--outline-color);   /* dünner Rand: schwarz, im Dark Mode gedämpft grau (--outline-color); wie Dropdown und Pin-Popup */
+  box-shadow: 0 4px 12px 2px var(--shadow-color);
+  min-width: 280px;
+  overflow: visible;
+  animation: fadeIn var(--dur-fast) ease-out;
+  /* Kein eigener z-index → kein Stacking-Context → Microtips können das Popover überdecken.
+     Stacking kommt vom Parent .settings-switcher (z-index: 1000). */
+}
+
+/* Settings Header */
+
+.settings-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--dropdown-border);
+  background: var(--dropdown-alt-bg);
+  position: relative;
+}
+
+/* Zeile „Meldungen“: Hinweistext (iOS ohne Installation / blockiert) unter der Zeile */
+
+.settings-header-notify { flex-wrap: wrap; }
+
+.settings-hint { flex-basis: 100%; margin: 6px 0 0; font-size: 0.8em; opacity: 0.75; }
+
+/* Hovered Tooltip-Section über Nachbar-Sections heben */
+
+.settings-header:has([role~="tooltip"]:hover) {
+  z-index: 2;
+}
+
+/* Titel-Zeile */
+
+.settings-title-header {
+  font-weight: 600;
+  border-bottom: none;
+  /* Titel etwas höher: Versalienmitte (≈ 4,8 px höher) auf die Mitte des Schließen-Knopfs (17 px vom Rand) — Grundlinie des Titels
+     liegt dann auf der Unterkante des ×. Der Titel rückt damit nach oben, die Einstellungen darunter folgen 5 px früher. */
+  padding-top: 5px;
+}
+
+.settings-title-header .settings-header-content span {
+  font-size: 1.4em;
+}
+
+/* Überschriften ohne Funktion (kein aktives Element) leiser als die Zeilen: Titel, Zahnrad, „Mehr zu makerspac.es“ */
+
+.settings-title-header .settings-header-content,
+.settings-more-heading .settings-header-content {
+  color: var(--heading-muted);
+}
+
+.settings-title-header .settings-header-content i {
+  color: var(--heading-muted);
+  /* Zahnrad konzentrisch zur Außenrundung (wie das × rechts): Mitte = Eckenmittelpunkt, R vom linken Rand. Das Icon ist 16 px breit und
+     sitzt bei 14 px Zeilenpolster (Mitte 22 px) → um R − 22 px nach links; der Titeltext bleibt an seiner Stelle (rechter Außenabstand gleicht aus). */
+  margin-left: calc(var(--popover-radius) - 23px);   /* 22 px Zeilenmitte + 1 px Rand */
+  margin-right: calc(23px - var(--popover-radius));
+}
+
+/* Close-Button (X) in der Titelzeile – gleiche Größe/Form wie Zahnrad */
+
+.settings-close-btn {
+  /* Optik wie der Schließen-Knopf im Overlay (.embed-close-btn): nur das ×, beim Überfahren roter Kreis.
+     Größe: KONZENTRISCH zur Außenrundung des Popovers — Kreismitte = Mittelpunkt der Ecke (Radius R vom Rand), Kreisradius R − Abstand
+     (--close-gap, 3 px) → überall 3 px Luft zur Kante/Rundung; bei R = 17 px ein Kreis mit 28 px Durchmesser. */
+  --close-d: calc(2 * (var(--popover-radius) - 1px - var(--close-gap)));   /* Innenradius = R − 1 px Rand */
+  width: var(--close-d);
+  height: var(--close-d);
+  border-radius: 50%;
+  background: none;
+  border: none;
+  box-shadow: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  font-size: inherit;
+  color: var(--close-hover-bg);   /* × dauerhaft rot (auch am Desktop), Überfahren: roter Kreis + weißes × */
+  transition: background-color 0.08s ease-in-out, color 0.08s ease-in-out;
+  position: absolute;
+  right: var(--close-gap);
+  top: var(--close-gap);
+  z-index: 10;
+}
+
+.settings-close-btn i {
+  font-size: 14px;
+}
+
+.settings-close-btn:hover {
+  background: var(--close-hover-bg);
+  color: #fff;
+}
+
+/* Zweizeilige Sprach-Sektion */
+
+.settings-header-languages {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+}
+
+.settings-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
+.settings-header:first-child {
+  border-radius: calc(var(--popover-radius) - 1px) calc(var(--popover-radius) - 1px) 0 0;
+}
+
+.settings-header:last-child {
+  border-bottom: none;
+  border-radius: 0 0 calc(var(--popover-radius) - 1px) calc(var(--popover-radius) - 1px);
+}
+
+.settings-header-content {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9em;
+  font-weight: normal;
+  color: var(--text-color);
+  flex-shrink: 0;
+}
+
+.settings-header-content i {
+  width: 16px;
+  text-align: center;
+  color: var(--focus-color);
+}
+
+/* Icon Buttons im Header */
+
+.settings-header-icons {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+/* FLAGGEN: Zweite Zeile, gleichmäßig verteilt */
+
+.settings-language-icons {
+  gap: 6px;
+  width: 100%;
+  justify-content: space-between;
+  flex-wrap: nowrap;
+}
+
+.settings-icon-btn {
+  width: 32px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--text-color);
+  font-size: 0.85em;
+  border-radius: 4px;
+  flex-shrink: 0;
+  text-align: center;
+  vertical-align: middle !important;
+}
+
+/* Flaggen: Größere Größe für sichtbare Flaggen */
+
+.settings-flag-btn {
+  font-size: 20px !important;
+  width: 24px !important;
+  height: 24px !important;
+  opacity: 0.25 !important;
+  padding: 2px;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  background-color: transparent !important;
+}
+
+.settings-flag-btn:hover {
+  opacity: 1 !important;
+  background-color: transparent !important;
+}
+
+/* Dark Mode & andere Icons: MIT active/hover */
+
+.settings-icon-btn:not(.settings-flag-btn):hover {
+  background: var(--dropdown-border);
+  z-index: 1;
+}
+
+/* Active-Styling NUR für NICHT-Flaggen */
+
+.settings-icon-btn.active:not(.settings-flag-btn) {
+  background: var(--focus-color);
+  width: 20px;
+  color: white;
+  box-shadow: 0 0 0 2px var(--focus-color);
+  text-align: center;
+  vertical-align: middle !important;
+}
+
+/* Active Flagge: NUR Opacity ändern */
+
+.settings-flag-btn.active {
+  opacity: 1 !important;
+}
+
+.settings-icon-btn.settings-icon-danger {
+  color: var(--space-closed);
+}
+
+.settings-icon-btn.settings-icon-danger:hover {
+  background: rgba(221, 68, 68, 0.1);
+}
+
+/* ===================================
+   BOOKMARK SYNC STYLES
+   =================================== */
+
+/* Dialog Overlay */
+
+.sync-dialog-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: var(--z-overlay);
+  animation: fadeIn var(--dur-quick) ease;
+}
+
+/* Dialog */
+
+.sync-dialog {
+  background: var(--bg-color);
+  border-radius: var(--radius-card);
+  padding: 30px;
+  max-width: 500px;
+  width: 90%;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+  animation: slideUp var(--dur-base) ease;
+  font-family: var(--font-family);
+}
+
+.sync-dialog h2 {
+  margin: 0 0 25px 0;
+  font-size: 1.5em;
+  color: var(--text-color);
+}
+
+/* Sections */
+
+.sync-section {
+  margin-bottom: 25px;
+}
+
+.sync-section label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+  color: var(--text-color);
+  font-size: 0.95em;
+}
+
+/* URL Container */
+
+.sync-url-container {
+  display: flex;
+  gap: 8px;
+}
+
+.sync-url-input {
+  flex: 1;
+  padding: 12px;
+  border: 2px solid var(--dropdown-border);
+  border-radius: var(--radius-small);
+  font-size: 0.85em;
+  font-family: monospace;
+  background: var(--dropdown-bg);
+  color: var(--text-color);
+}
+
+.sync-url-input:focus {
+  outline: none;
+  border-color: var(--space-hover);
+}
+
+/* Buttons */
+
+.sync-btn {
+  padding: 10px 20px;
+  border: none;
+  border-radius: var(--radius-small);
+  cursor: pointer;
+  font-size: 0.95em;
+  font-weight: 600;
+  transition: all var(--dur-quick) ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sync-btn-primary {
+  background: var(--space-hover);
+  color: white;
+}
+
+.sync-btn-primary:hover {
+  background: #0099cc;
+  transform: translateY(-1px);
+}
+
+.sync-btn-secondary {
+  background: #e0e0e0;
+  color: #333;
+}
+
+.sync-btn-secondary:hover {
+  background: #d0d0d0;
+}
+
+.sync-btn-copy {
+  background: var(--space-hover);
+  color: white;
+  padding: 12px 16px;
+}
+
+.sync-btn-copy:hover {
+  background: #0099cc;
+}
+
+/* QR Code Container */
+
+.sync-qr-container {
+  font-family: var(--font-family) !important;
+  display: flex;
+  justify-content: center;
+  padding: 20px;
+  background: #f5f5f5;
+  border-radius: var(--radius-small);
+}
+
+/* Actions */
+
+.sync-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  margin-top: 25px;
+}
+
+/* Sync Menu (Dropdown) */
+
+.sync-menu {
+  position: fixed;
+  background: var(--dropdown-bg);
+  border: 1px solid var(--dropdown-border);
+  border-radius: var(--radius-small);
+  box-shadow: 0 4px 12px 2px var(--shadow-color);
+  min-width: 200px;
+  z-index: var(--z-toast);
+  overflow: hidden;
+  animation: fadeIn var(--dur-fast) ease-out;
+}
+
+.sync-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  cursor: pointer;
+  border-bottom: 1px solid var(--dropdown-border);
+  transition: background var(--dur-fast) ease;
+  font-size: 0.9em;
+  color: var(--text-color);
+}
+
+.sync-menu-item:last-child {
+  border-bottom: none;
+}
+
+.sync-menu-item:not(.sync-status):hover {
+  background: var(--dropdown-alt-bg);
+}
+
+.sync-menu-item i {
+  width: 16px;
+  text-align: center;
+  font-size: 1em;
+}
+
+.sync-menu-item.sync-status {
+  background: var(--dropdown-alt-bg);
+  cursor: default;
+  font-weight: 600;
+  color: var(--space-open);
+}
+
+.sync-menu-item.sync-danger {
+  color: var(--space-closed);
+}
+
+.sync-menu-item.sync-danger:hover {
+  background: rgba(221, 68, 68, 0.1);
+}
+
+/* Sync Pill */
+
+.sync-pill {
+  background: var(--space-hover) !important;
+  color: white !important;
+  margin-left: 8px;
+  padding: 8px 12px !important;
+  border: none;
+  cursor: pointer;
+  transition: all var(--dur-quick) ease;
+}
+
+.sync-pill:hover {
+  background: var(--space-hover) !important;
+  transform: translateY(-1px);
+}
+
+.sync-pill i {
+  margin: 0;
+}
+
+/* „Mehr zu makerspac.es“ am Ende des Settings-Popovers: nur Ergänzungen zu den vorhandenen Zeilen (.settings-header / -content) */
+
+.settings-more-heading { border-bottom: 1px solid var(--dropdown-border); }
+
+/* Trenner zwischen Überschrift und erstem Link (zugeklappt auf Touch: aus, s. .is-collapsed) */
+
+.settings-more-heading .settings-header-content span { font-size: 1.1em; }
+
+/* wie der Titel „Einstellungen“ (1.4em), nur kleiner */
+
+.settings-more-link {
+  width: 100%; border-top: none; border-left: none; border-right: none;   /* Button-Rahmen weg; border-bottom kommt von .settings-header */
+  font: inherit; text-align: left; cursor: pointer;
+}
+
+/* Link-Optik: schwarzer Text (--text-color), blaues Icon (--space-hover), Schriftstärke 600 wie die Namen in der Liste; Überfahren/Fokus wie ein
+   markierter Listeneintrag (.listing-item.active: Fläche in --space-hover, Text und Icon weiß). Nur Optik — Maße der Zeilen bleiben. */
+
+.settings-more-link .settings-header-content { color: var(--text-color); }
+
+.settings-more-link .settings-header-content i { color: var(--space-hover); }
+
+.settings-more-link .settings-header-content { font-weight: 600; }
+
+.settings-more-link:hover,
+.settings-more-link:focus-visible { background: var(--space-hover); outline: none; }
+
+.settings-more-link:hover .settings-header-content,
+.settings-more-link:hover .settings-header-content i,
+.settings-more-link:focus-visible .settings-header-content,
+.settings-more-link:focus-visible .settings-header-content i { color: white; }
+
+.settings-more-link[hidden] { display: none; }
+
+/* display:flex von .settings-header würde hidden sonst aushebeln */
+
+/* Nur Touch (JS setzt role=button an die Überschrift): Klapp-Pfeil, zugeklappt ist die Überschrift die letzte Zeile */
+
+.settings-more-heading[role="button"] { cursor: pointer; }
+
+.settings-more-heading .settings-more-chevron { font-size: 0.9em; transition: transform var(--dur-fast); }
+
+.settings-more-heading[aria-expanded="true"] .settings-more-chevron { transform: rotate(180deg); }
+
+.settings-more-heading.is-collapsed { border-bottom: none; border-radius: 0 0 calc(var(--popover-radius) - 1px) calc(var(--popover-radius) - 1px); }
+
+/* Zeilen etwas flacher als die Einstellungs-Zeilen (10 px → 7 px oben/unten); auf Touch 10 px für die Tipp-Fläche */
+
+.settings-more-link { padding-top: 7px; padding-bottom: 7px; }
+
+@media (pointer: coarse) {
+  .settings-more-link { padding-top: 10px; padding-bottom: 10px; }
+}
+
+/* Fade-in Animation */
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

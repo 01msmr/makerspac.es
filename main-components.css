@@ -1,13 +1,18 @@
 /* ═════════════════════════════════════════════════════════
-   MAIN-COMPONENTS.CSS – UI Component Styles
+   MAIN-COMPONENTS.CSS – Kern: Popup, Cluster, Lesezeichen, Toasts, Begrüßung, Zoom-Anzeige u. a.
+   Einstellungen/Sync-Dialoge → settings.css, „+“-Overlay → overlay.css (beide lazy: overlay-loader.js ensureCss)
    ═════════════════════════════════════════════════════════ */
 
+/* ═════════════════════════════════════════════════════════
+   MAIN-COMPONENTS.CSS – UI Component Styles
+   ═════════════════════════════════════════════════════════ */
 
 /* ===================================
    MICROTIP OVERRIDES
    =================================== */
 
 /* Microtip Farben (zentral ueberschrieben) */
+
 [aria-label][role~="tooltip"]::after {
   font-family: var(--font-family);
     font-size: 13px !important;  /* Fixe Textgröße */
@@ -24,6 +29,7 @@
 }
 
 /* Microtip Pfeil: SVG durch CSS-Border ersetzen */
+
 [aria-label][role~="tooltip"]::before {
   background: none !important;
   content: "" !important;
@@ -32,12 +38,13 @@
   border: 6px solid transparent;
 }
 
-
 [role~="tooltip"][data-microtip-position|="top"]::before    { border-top: 8px solid var(--microtip-border-color); border-bottom: 0; margin-bottom: 3px; }
-[role~="tooltip"][data-microtip-position|="bottom"]::before { border-bottom: 8px solid var(--microtip-border-color); border-top: 0; margin-top: 3px; }
-[role~="tooltip"][data-microtip-position="left"]::before    { border-left: 8px solid var(--microtip-border-color); border-right: 0; margin-right: 3px; }
-[role~="tooltip"][data-microtip-position="right"]::before   { border-right: 8px solid var(--microtip-border-color); border-left: 0; margin-left: 3px; }
 
+[role~="tooltip"][data-microtip-position|="bottom"]::before { border-bottom: 8px solid var(--microtip-border-color); border-top: 0; margin-top: 3px; }
+
+[role~="tooltip"][data-microtip-position="left"]::before    { border-left: 8px solid var(--microtip-border-color); border-right: 0; margin-right: 3px; }
+
+[role~="tooltip"][data-microtip-position="right"]::before   { border-right: 8px solid var(--microtip-border-color); border-left: 0; margin-left: 3px; }
 
 /* ===================================
    LANGUAGE SWITCHER & SETTINGS
@@ -46,6 +53,7 @@
 /* Zahnrad-/Rezoom-Knopf und Umschalter-Container: stehen in main-layout.css (Kritisch für den ersten Paint — diese Datei lädt nicht-blockierend). */
 
 /* Demo mode indicator — pill beside the title */
+
 .settings-gear-button-solo.demo-indicator {
   width: auto;
   border-radius: 999px;
@@ -75,270 +83,32 @@
   flex-shrink: 0;
 }
 
-@keyframes demo-play-pulse {
-  0%, 100% { opacity: 1; }
-  50%       { opacity: 0.15; }
-}
-
 /* Open-demo variant: green icon + green play triangle */
+
 .demo-indicator--open i {
   color: var(--space-open);
 }
+
 .demo-play-triangle--open {
   border-color: transparent transparent transparent var(--space-open);
 }
-
-/* Today-demo variant: default text color (no special color) */
-
-/* ===================================
-   SETTINGS POPOVER
-   =================================== */
-
-.settings-popover {
-  --popover-radius: var(--radius-panel);   /* Außenradius (wie Dropdown/Pin-Popup): Kopf-/Fußzeilen und der Schließen-Knopf (konzentrisch, 3 px Abstand zum INNENrand) richten sich daran aus */
-  --close-gap: 3px;
-  font-family: var(--font-family);
-  position: absolute;
-  right: 0;
-  top: 0;
-  background: var(--dropdown-bg);
-  border-radius: var(--popover-radius);
-  border: 1px solid var(--outline-color);   /* dünner Rand: schwarz, im Dark Mode gedämpft grau (--outline-color); wie Dropdown und Pin-Popup */
-  box-shadow: 0 4px 12px 2px var(--shadow-color);
-  min-width: 280px;
-  overflow: visible;
-  animation: fadeIn var(--dur-fast) ease-out;
-  /* Kein eigener z-index → kein Stacking-Context → Microtips können das Popover überdecken.
-     Stacking kommt vom Parent .settings-switcher (z-index: 1000). */
-}
-
-/* Settings Header */
-.settings-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 10px 14px;
-  border-bottom: 1px solid var(--dropdown-border);
-  background: var(--dropdown-alt-bg);
-  position: relative;
-}
-
-/* Zeile „Meldungen“: Hinweistext (iOS ohne Installation / blockiert) unter der Zeile */
-.settings-header-notify { flex-wrap: wrap; }
-.settings-hint { flex-basis: 100%; margin: 6px 0 0; font-size: 0.8em; opacity: 0.75; }
-
-/* Hovered Tooltip-Section über Nachbar-Sections heben */
-.settings-header:has([role~="tooltip"]:hover) {
-  z-index: 2;
-}
-
-/* Titel-Zeile */
-.settings-title-header {
-  font-weight: 600;
-  border-bottom: none;
-  /* Titel etwas höher: Versalienmitte (≈ 4,8 px höher) auf die Mitte des Schließen-Knopfs (17 px vom Rand) — Grundlinie des Titels
-     liegt dann auf der Unterkante des ×. Der Titel rückt damit nach oben, die Einstellungen darunter folgen 5 px früher. */
-  padding-top: 5px;
-}
-
-.settings-title-header .settings-header-content span {
-  font-size: 1.4em;
-}
-
-/* Überschriften ohne Funktion (kein aktives Element) leiser als die Zeilen: Titel, Zahnrad, „Mehr zu makerspac.es“ */
-.settings-title-header .settings-header-content,
-.settings-more-heading .settings-header-content {
-  color: var(--heading-muted);
-}
-
-.settings-title-header .settings-header-content i {
-  color: var(--heading-muted);
-  /* Zahnrad konzentrisch zur Außenrundung (wie das × rechts): Mitte = Eckenmittelpunkt, R vom linken Rand. Das Icon ist 16 px breit und
-     sitzt bei 14 px Zeilenpolster (Mitte 22 px) → um R − 22 px nach links; der Titeltext bleibt an seiner Stelle (rechter Außenabstand gleicht aus). */
-  margin-left: calc(var(--popover-radius) - 23px);   /* 22 px Zeilenmitte + 1 px Rand */
-  margin-right: calc(23px - var(--popover-radius));
-}
-
-/* Close-Button (X) in der Titelzeile – gleiche Größe/Form wie Zahnrad */
-.settings-close-btn {
-  /* Optik wie der Schließen-Knopf im Overlay (.embed-close-btn): nur das ×, beim Überfahren roter Kreis.
-     Größe: KONZENTRISCH zur Außenrundung des Popovers — Kreismitte = Mittelpunkt der Ecke (Radius R vom Rand), Kreisradius R − Abstand
-     (--close-gap, 3 px) → überall 3 px Luft zur Kante/Rundung; bei R = 17 px ein Kreis mit 28 px Durchmesser. */
-  --close-d: calc(2 * (var(--popover-radius) - 1px - var(--close-gap)));   /* Innenradius = R − 1 px Rand */
-  width: var(--close-d);
-  height: var(--close-d);
-  border-radius: 50%;
-  background: none;
-  border: none;
-  box-shadow: none;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  font-size: inherit;
-  color: var(--close-hover-bg);   /* × dauerhaft rot (auch am Desktop), Überfahren: roter Kreis + weißes × */
-  transition: background-color 0.08s ease-in-out, color 0.08s ease-in-out;
-  position: absolute;
-  right: var(--close-gap);
-  top: var(--close-gap);
-  z-index: 10;
-}
-
-.settings-close-btn i {
-  font-size: 14px;
-}
-
-.settings-close-btn:hover {
-  background: var(--close-hover-bg);
-  color: #fff;
-}
-
-/* Zweizeilige Sprach-Sektion */
-.settings-header-languages {
-  flex-direction: column;
-  align-items: stretch;
-  gap: 4px;
-}
-
-.settings-header-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  width: 100%;
-}
-
-.settings-header:first-child {
-  border-radius: calc(var(--popover-radius) - 1px) calc(var(--popover-radius) - 1px) 0 0;
-}
-
-.settings-header:last-child {
-  border-bottom: none;
-  border-radius: 0 0 calc(var(--popover-radius) - 1px) calc(var(--popover-radius) - 1px);
-}
-
-.settings-header-content {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.9em;
-  font-weight: normal;
-  color: var(--text-color);
-  flex-shrink: 0;
-}
-
-.settings-header-content i {
-  width: 16px;
-  text-align: center;
-  color: var(--focus-color);
-}
-
-/* Icon Buttons im Header */
-.settings-header-icons {
-  display: flex;
-  gap: 4px;
-  align-items: center;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-}
-
-/* FLAGGEN: Zweite Zeile, gleichmäßig verteilt */
-.settings-language-icons {
-  gap: 6px;
-  width: 100%;
-  justify-content: space-between;
-  flex-wrap: nowrap;
-}
-
-.settings-icon-btn {
-  width: 32px;
-  height: 20px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  color: var(--text-color);
-  font-size: 0.85em;
-  border-radius: 4px;
-  flex-shrink: 0;
-  text-align: center;
-  vertical-align: middle !important;
-}
-
-/* Flaggen: Größere Größe für sichtbare Flaggen */
-.settings-flag-btn {
-  font-size: 20px !important;
-  width: 24px !important;
-  height: 24px !important;
-  opacity: 0.25 !important;
-  padding: 2px;
-  display: inline-flex !important;
-  align-items: center;
-  justify-content: center;
-  background-color: transparent !important;
-}
-
-.settings-flag-btn:hover {
-  opacity: 1 !important;
-  background-color: transparent !important;
-}
-
-/* Dark Mode & andere Icons: MIT active/hover */
-.settings-icon-btn:not(.settings-flag-btn):hover {
-  background: var(--dropdown-border);
-  z-index: 1;
-}
-
-/* Active-Styling NUR für NICHT-Flaggen */
-.settings-icon-btn.active:not(.settings-flag-btn) {
-  background: var(--focus-color);
-  width: 20px;
-  color: white;
-  box-shadow: 0 0 0 2px var(--focus-color);
-  text-align: center;
-  vertical-align: middle !important;
-}
-
-/* Active Flagge: NUR Opacity ändern */
-.settings-flag-btn.active {
-  opacity: 1 !important;
-}
-
-.settings-icon-btn.settings-icon-danger {
-  color: var(--space-closed);
-}
-
-.settings-icon-btn.settings-icon-danger:hover {
-  background: rgba(221, 68, 68, 0.1);
-}
-
-/* Fade-in Animation */
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(-10px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 
 /* ===================================
    CONNECTOR & CONNECTION LINES
    =================================== */
 
 /* Connector SVG (Schweif zwischen Liste und Karte) */
+
 /* Zwei Teile (config.js createConnectorSVG): rechts über dem Dropdown (z 1001, 40 px ab 10 px links der Item-Kante = Schattenbreite),
    links in der Karten-Ebene connectorPane (z 690: über den Pins, unter den Pin-Popups) */
+
 #current-connector {
   position: fixed;
   width: 40px;
   z-index: var(--z-panel);
   pointer-events: none;
 }
+
 #current-connector-left {
   position: absolute;
   width: 41px;   /* 40 px + 1 px Überlappung an der Naht */
@@ -346,17 +116,18 @@
 }
 
 /* Connection Line Styling */
+
 .connection-line {
   pointer-events: none !important;
   z-index: var(--z-connection-line) !important;
 }
-
 
 /* ===================================
    LEAFLET MARKERS & ZOOM PERFORMANCE
    =================================== */
 
 /* Pin Stabilization */
+
 .leaflet-marker-icon {
   transition: transform var(--dur-quick) ease-out !important;
   will-change: transform !important;
@@ -370,22 +141,24 @@
 }
 
 /* Während Zoom: NUR Leaflets Zoom-Animation blockieren, NICHT unsere Scale-Transition */
+
 .leaflet-zoom-animated .leaflet-marker-icon {
   transition: transform var(--dur-fast) cubic-bezier(0.4, 0, 0.2, 1) !important;
 }
 
 /* Nur wenn Marker versteckt wird */
+
 .leaflet-marker-icon.leaflet-zoom-hide {
   transition: none !important;
   animation: none !important;
 }
-
 
 /* ===================================
    LEAFLET POPUPS
    =================================== */
 
 /* Popup Animations */
+
 .leaflet-popup {
   animation: popupFadeIn 0.10s ease-out !important;
 }
@@ -400,6 +173,7 @@
 }
 
 /* Spitze mit demselben Rand wie das Popup (Leaflet: Raute 17 px + 1 px Polster → Rand ersetzt das Polster, Größe bleibt) */
+
 .leaflet-popup-tip {
   border: 1px solid var(--outline-color);
   padding: 0;
@@ -417,10 +191,13 @@
   background-clip: padding-box;
   position: relative;
 }
+
 /* Schatten als eigenes Element (::before) statt box-shadow am Wrapper: der Wrapper (z-index 800) lag mit seinem Schatten ÜBER der Spitze und
    dunkelte sie zu einem Verlauf ab. Hier ist der Schatten an der Spitze ausgeschnitten (Dreieck + Schlitz darunter, folgt --tip-dx) —
    Wrapper und Spitze zeigen so dieselbe Fläche: gleiche Farbe, gleiche Deckkraft. Maße = Leaflet-Standard (0 3px 14px .4). */
+
 .leaflet-popup-content-wrapper { box-shadow: none; }
+
 .leaflet-popup-content-wrapper::before {
   content: '';
   position: absolute;
@@ -436,12 +213,14 @@
     calc(var(--tc) - 14.9px) calc(100% - 3px), calc(var(--tc) - 0.5px) calc(100% + 12px), calc(var(--tc) - 0.5px) calc(100% + 60px),
     -60px calc(100% + 60px));
 }
+
 .leaflet-popup.popup-flipped .leaflet-popup-content-wrapper::before {
   clip-path: polygon(
     -60px calc(0% - 60px), calc(var(--tc) - 0.5px) -60px, calc(var(--tc) - 0.5px) -12px, calc(var(--tc) - 14.9px) 3px,
     calc(var(--tc) + 14.9px) 3px, calc(var(--tc) + 0.5px) -12px, calc(var(--tc) + 0.5px) -60px, calc(100% + 60px) -60px,
     calc(100% + 60px) calc(100% + 60px), -60px calc(100% + 60px));
 }
+
 .leaflet-popup-content-wrapper::after {
   content: '';
   position: absolute;
@@ -458,6 +237,7 @@
     calc(var(--tc) + 12px) calc(100% + 2px), calc(var(--tc) + 12px) calc(100% - 3px),
     calc(var(--tc) - 12px) calc(100% - 3px), calc(var(--tc) - 12px) calc(100% + 2px), -2px calc(100% + 2px));
 }
+
 .leaflet-popup.popup-flipped .leaflet-popup-content-wrapper::after {
   clip-path: polygon(
     -2px -2px, calc(var(--tc) - 12px) -2px, calc(var(--tc) - 12px) 3px, calc(var(--tc) + 12px) 3px,
@@ -468,22 +248,10 @@
   margin: 12px !important;
 }
 
-@keyframes popupFadeIn {
-  0% {
-    opacity: 0;
-  }
-
-  50% {
-    opacity: .66;
-  }
-
-  100% {
-    opacity: 1;
-  }
-}
-
 /* Popup-Flip: Popup unter den Marker wenn oben kein Platz */
+
 /* CSS `translate` ist unabhängig von Leaflet's `transform` — beide addieren sich */
+
 .leaflet-popup.popup-flipped {
   translate: 0px var(--flip-dy, 0px);
 }
@@ -500,24 +268,9 @@
   margin-top: 20px; /* Platz für den nach oben gerichteten Pfeil */
 }
 
-@keyframes popupFadeOut {
-  0% {
-    opacity: 1;
-  }
-
-  50% {
-    opacity: .33;
-  }
-
-  100% {
-    opacity: 0;
-  }
-}
-
 .leaflet-popup-fade-animation {
   animation: none !important;
 }
-
 
 /* ===================================
    POPUP CONTENT ELEMENTS
@@ -569,6 +322,7 @@ a#titleurl {
 }
 
 /* ID-Anzeige im Namensfeld: unsichtbar (gleiche Farbe wie Hintergrund), sichtbar beim Hover */
+
 a#titleurl h3 {
   position: relative;
 }
@@ -610,12 +364,12 @@ hr {
   color: var(--status-color);
 }
 
-
 /* ===================================
    ZOOM FRAME TRANSITIONS
    =================================== */
 
 /* Zoom Frame Transitions */
+
 .leaflet-overlay-pane svg path {
   transition: opacity 0.4s ease-in-out, fill-opacity 0.4s ease-in-out !important;
 }
@@ -628,12 +382,12 @@ hr {
   transition: opacity 0.4s ease-in-out, fill-opacity 0.4s ease-in-out;
 }
 
-
 /* ===================================
    SPACE STATUS (Door-Icons & Names)
    =================================== */
 
 /* *** Door-Icon Klassen *** */
+
 .space-name-open,
 .door-icon-open {
   color: var(--space-open, #0e9000);
@@ -654,6 +408,7 @@ hr {
 }
 
 /* *** weight 600 für Namen *** */
+
 .space-name-open,
 .space-name-closed,
 .space-name-unknown,
@@ -661,12 +416,12 @@ hr {
   font-weight: 600;
 }
 
-
 /* ===================================
    POPUP NAME HIGHLIGHTING
    =================================== */
 
 /* Allgemeines h3-Style: Name und Bookmark-Icon inline halten */
+
 a#titleurl h3 {
   max-width: 100%;
   white-space: nowrap;
@@ -678,15 +433,20 @@ a#titleurl h3 {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
 /* Lange Namen werden mit „…“ gekürzt (wie in der Liste), damit Stift und Lesezeichen in der Titelzeile immer sichtbar bleiben.
    Das Flex-Element (Link) darf schrumpfen, der h3 kürzt. */
+
 /* max-width: Leaflet misst die Popup-Breite am Inhalt (bis maxWidth 440) — ohne Deckel wüchse die Grid-Spalte über das Popup hinaus */
+
 .popup-title-row > a#titleurl { display: flex; padding-block: 0; min-width: 0; flex: 0 1 auto; max-width: 360px; }
 
 /* Styling für den Makerspace-Namen nach SpaceAPI-Status */
+
 a#titleurl h3.space-unknown { border-color: var(--space-unknown); }
 
 /* Icon im Namen: weiß, korrekt ausgerichtet */
+
 a#titleurl h3.space-open .fas,
 a#titleurl h3.space-closed .fas,
 a#titleurl h3.space-unknown .fas {
@@ -724,6 +484,7 @@ a#titleurl:hover h3.space-unknown .fas {
 /* Stift „Eintrag bearbeiten“: 1. Zeile, direkt hinter dem Namen-Link. Links ist der gap der Zeile (8 px) bis auf 3 px zurückgenommen
    (margin-left -5 px), rechts ganz (−8 px) und zum Lesezeichen bleiben 13 px (1 em − 3 px): der Stift sitzt etwas weiter vom Namen weg,
    näher am Lesezeichen; das Lesezeichen selbst bleibt an seiner Stelle. */
+
 .popup-edit {
   flex: none;
   margin: 0 -8px 0 -5px;
@@ -738,11 +499,14 @@ a#titleurl:hover h3.space-unknown .fas {
   cursor: pointer;
   transition: transform var(--dur-fast) ease;
 }
+
 .popup-edit:hover { transform: scale(1.2); }
+
 .popup-edit + .popup-bookmark { margin-left: calc(1em - 3px); }
+
 @media (pointer: coarse) {
   /* Touch-Trefferfläche ≥ 44 px hoch per Innenabstand + gegenläufigem Außenabstand (Zeilenlayout bleibt gleich). NICHT per ::before/::after:
-     die gehören Microtip (Sprechblase + Pfeil) — eine eigene ::after-Regel machte die Blase auf Touch 1 px breit und leer. */
+       die gehören Microtip (Sprechblase + Pfeil) — eine eigene ::after-Regel machte die Blase auf Touch 1 px breit und leer. */
   .popup-edit { box-sizing: border-box; width: 32px; padding: 15px 16px 15px 0; margin: -15px -24px -15px -5px; }
 }
 
@@ -779,7 +543,6 @@ a#titleurl:hover h3.space-unknown .fas {
 .country .fi {
   margin-right: 4px;
 }
-
 
 /* ===================================
    ADDRESS BLOCK + NAVIGATION ICON (Popup)
@@ -823,6 +586,7 @@ a#titleurl:hover h3.space-unknown .fas {
 }
 
 /* Navigation Icon */
+
 .leaflet-container .navigation-icon {
   text-decoration: none;
   color: var(--status-color, var(--space-hover)) !important;
@@ -839,6 +603,7 @@ a#titleurl:hover h3.space-unknown .fas {
 }
 
 /* Accessibility: Focus States */
+
 .navigation-icon:focus {
   outline: 2px solid currentColor;
   outline-offset: 2px;
@@ -846,12 +611,14 @@ a#titleurl:hover h3.space-unknown .fas {
 }
 
 /* Click feedback */
+
 .navigation-icon:active {
   transform: scale(0.9);
   transition: transform 0.1s ease-in-out;
 }
 
 /* Icon Selection Based on Service Data Attribute */
+
 .navigation-icon[data-service="google"] i::before {
   content: "\f1a0";
   font-family: "Font Awesome 5 Brands";
@@ -864,6 +631,7 @@ a#titleurl:hover h3.space-unknown .fas {
 
 /* Standard (OSM, „default“, kein/unbekannter Dienst): Karten-Symbol. \f279 ist im Font-Subset vorhanden — das frühere \f5eb für „default“
    fehlte im Subset und zeigte ein leeres Kästchen mit X, sobald das Popup ohne data-service neu aufgebaut wurde (z. B. Antippen in der Liste). */
+
 .navigation-icon i::before {
   content: "\f279";
   font-family: "Font Awesome 5 Free";
@@ -884,7 +652,6 @@ a#titleurl:hover h3.space-unknown .fas {
   font-weight: normal;
   transition: color var(--dur-fast);
 }
-
 
 /* ===================================
    CLUSTER STYLING
@@ -909,7 +676,6 @@ a#titleurl:hover h3.space-unknown .fas {
   margin: 0 !important;
   padding: 0 !important;
 }
-
 
 .marker-cluster-small {
   background-color: rgba(50, 50, 50, 0.6) !important;
@@ -946,12 +712,12 @@ a#titleurl:hover h3.space-unknown .fas {
   font-size: 2.3em;
 }
 
-
 /* ===================================
    BOOKMARK SYSTEM
    =================================== */
 
 /* Bookmark-Icon im Popup */
+
 .popup-bookmark {
   cursor: pointer;
   color: var(--status-color, blue);
@@ -968,6 +734,7 @@ a#titleurl:hover h3.space-unknown .fas {
 }
 
 /* Beide FontAwesome Varianten auf gleiche Breite zwingen */
+
 .popup-bookmark::before {
   display: inline-block;
   width: 16px;
@@ -1010,271 +777,6 @@ a#titleurl:hover h3.space-unknown .fas {
   margin: -2px -4px;
 }
 
-
-/* ===================================
-   EMBED OVERLAY
-   =================================== */
-
-/* Full-screen backdrop */
-.embed-overlay {
-  position: fixed;
-  top: 0; left: 0; right: 0; bottom: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  z-index: var(--z-overlay);
-  padding: 40px 16px;
-  box-sizing: border-box;
-}
-
-/* Shift modal right of title-bar (logo + 2 buttons) only when viewport is wide enough
-   that the modal keeps its full 860px — breakpoint: 860 + 300 (title-bar) + 20 (gap) + 16 (right pad) */
-@media (min-width: 1196px) {
-  .embed-overlay {
-    padding-left: 320px;
-  }
-}
-
-@media (max-width: 767px) {
-  .embed-overlay {
-    padding: max(20px, env(safe-area-inset-top, 20px)) 8px 8px;
-    align-items: flex-start;
-  }
-  .embed-modal {
-    max-height: calc(100dvh - max(20px, env(safe-area-inset-top, 20px)) - 8px);
-    border-radius: 24px;
-  }
-}
-
-/* Modal shell — holds background + border-radius, never scrolls */
-.embed-modal {
-  --modal-radius: var(--radius-modal);   /* Außenradius: Kopfzeile (−2 px Rand) und Fußzeile (= Radius) richten sich daran aus */
-  background: var(--bg-color);
-  border: 2px solid black;
-  border-radius: var(--modal-radius);
-  max-width: 860px;
-  width: 100%;
-  max-height: calc(100vh - 80px);
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45), 0 4px 16px rgba(0, 0, 0, 0.2);
-  animation: slideUp var(--dur-base) ease;
-  font-family: var(--font-family);
-  color: var(--text-color);
-}
-
-/* Inner scroll wrapper — scrolls content without exposing backdrop */
-.embed-modal-scroll {
-  /* Unten 28 px Luft: am Ende des Scrollens steht der Inhalt mit Abstand zur Rundung (kein Ausblenden mehr) */
-  padding: 20px 20px 28px;
-  /* Der Scroll-Bereich reicht bis zum unteren Rand und folgt der Außenrundung (Inhalt wird an den Rundungen abgeschnitten, keine Fußzeile nötig) */
-  border-radius: 0 0 calc(var(--modal-radius) - 2px) calc(var(--modal-radius) - 2px);
-  overflow-y: auto;
-  position: relative;
-  z-index: 1;
-  overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
-  flex: 1;
-  /* Scrollbar visually inset from rounded corners */
-  scrollbar-width: thin;
-  scrollbar-color: var(--text-muted, #aaa) transparent;
-}
-.embed-modal-scroll::-webkit-scrollbar {
-  width: 5px;
-}
-.embed-modal-scroll::-webkit-scrollbar-track {
-  background: transparent;
-  margin: 40px 0 36px;
-}
-.embed-modal-scroll::-webkit-scrollbar-thumb {
-  background: var(--text-muted, #aaa);
-  border-radius: 3px;
-}
-
-.embed-modal-header {
-  background: var(--bg-color);   /* gleiche Farbe wie der Inhalt darunter (.embed-modal) */
-  border-radius: calc(var(--modal-radius) - 2px) calc(var(--modal-radius) - 2px) 0 0;
-  display: flex;
-  align-items: flex-end;
-  flex-shrink: 0;
-  padding: 20px 72px 0 20px;
-  position: relative;
-  z-index: 2;
-  box-shadow: 0 1px 0 rgba(208, 208, 208, 0);
-  transition: box-shadow 0.65s ease;
-}
-
-/* Scrolled: thin light-grey separator line instead of a soft shadow */
-.embed-modal-header.scrolled {
-  box-shadow: 0 1px 0 var(--overlay-sep);
-}
-.embed-tabs {
-  display: flex;
-  gap: 1px;
-  flex: 1;
-  min-width: 0;
-  /* Reiter so breit wie der Inhalt darunter (links/rechts je 20 px Abstand zum Rand): Kopfzeile hat 20 px links und 72 px rechts Polster
-     (Platz für das × bis zum Titel) → rechts um 52 px über das Polster hinaus, links nicht mehr */
-  margin: 14px -52px 0 0;
-  border-bottom: none;
-  align-items: flex-end;
-}
-
-.embed-tab {
-  background: var(--overlay-tab-bg);
-  border: none;
-  cursor: pointer;
-  padding: 12px 14px 8px;
-  border-radius: 16px 16px 0 0;
-  font-size: 1.05em;
-  font-weight: 600;
-  color: black;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  white-space: nowrap;
-  /* KEINE Überblendung: Hover-Markierung (und Aktivwechsel) sofort — die 0,15-s-Überblendung von opakem Silber auf das fast durchsichtige
-     Hover-Weiß ließ den Reiter sichtbar „flackern“ */
-  transition: none;
-  /* Breite nach Textlänge: Basis = Inhalt, der freie Platz wird gleichmäßig verteilt → alle Reiter bekommen dasselbe horizontale Polster, die Leiste füllt die Inhaltsbreite */
-  flex: 1 1 auto;
-  border-top: 1px solid var(--overlay-tab-border);
-  border-left: 1px solid var(--overlay-tab-border);
-  border-right: 1px solid var(--overlay-tab-border);
-}
-
-.embed-tab:hover {
-  background: rgba(255,255,255,0.2);
-}
-
-.embed-tab.active {
-  background: var(--bg-color);
-  color: var(--text-color);
-  border-radius: 16px 16px 0 0;
-  padding-top: 20px !important;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.65);
-  clip-path: inset(-20px -20px 0 -20px);
-}
-
-
-.tab-label-short { display: none; }
-/* Fünf feste Reiter (add · edit · embed · about · news): bis 899 px (Phone + Tablet hochkant; volle Beschriftungen brauchen ≈ 790 px Modalbreite)
-   nur Icons, nur der aktive Reiter zeigt sein Wort — passt auch bei 360 px. Eigene Schwelle, weil die vollen Wörter schon auf Tablets überlaufen. */
-@media (max-width: 899px) {
-  .tab-label-full { display: none; }
-  .embed-tab { min-width: 0; }
-  .embed-tab.active .tab-label-short { display: inline; }
-}
-@media (max-width: 767px) {
-  .embed-tab { padding-left: 6px; padding-right: 6px; gap: 4px; }
-}
-
-
-.embed-tab:not(.active) {
-  color: var(--overlay-tab-text);
-  box-shadow: inset 0 -4px 16px rgba(0, 0, 0, 0.4);
-}
-
-.embed-tab:not(.active):hover {
-  color: var(--hover-text-color);
-}
-
-.embed-modal-header-text {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-  flex: 1;
-}
-
-.embed-modal-header h2 {
-  margin: 0;
-  font-size: 1.4em;
-  line-height: 40px;
-  color: var(--text-color);
-}
-
-.embed-modal-divider {
-  border: none;
-  margin: 0;
-  flex-shrink: 0;
-}
-
-.embed-intro,
-.embed-tab-intro {
-  margin: 0;
-  font-size: 0.95em;
-  line-height: 1.5;
-}
-
-.embed-tab-intro {
-  padding: 4px 0 2px;   /* war 16px 0: Infozeile direkt unter den Reitern rückt näher heran; unten nur noch ein Hauch, Abstand macht der nächste Block */
-  font-size: 1.1em;
-  font-family: Georgia, 'Times New Roman', serif;
-  font-style: italic;
-  line-height: 1.6;
-  color: var(--overlay-intro-text);
-}
-
-.embed-close-btn {
-  background: none;
-  border: none;
-  cursor: pointer;
-  color: var(--close-hover-bg);   /* × dauerhaft rot, wie in den Einstellungen */
-  font-size: 1.5em;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: absolute;
-  top: 20px;
-  right: 20px;
-  transition: background-color 0.08s ease-in-out, color 0.08s ease-in-out;
-}
-
-.embed-close-btn:hover {
-  background: var(--close-hover-bg);
-  color: #fff;
-}
-
-/* Section headings */
-.about-features { margin: 8px 0 0; padding-left: 1.3em; }
-.about-features li { margin: 6px 0; line-height: 1.45; }
-
-.embed-h3 {
-  font-size: 1.1em;
-  margin: 3em 0 0;
-  background: blue;
-  color: white;
-  padding: 6px 10px;
-  border-radius: var(--radius-card);
-}
-
-.embed-cta-link {
-  display: inline-block;
-  padding: 10px 20px;
-  background: blue;
-  color: white;
-  border-radius: 999px;
-  text-decoration: none;
-  font-weight: 700;
-  font-size: 0.95em;
-}
-.embed-cta-link:hover { opacity: 0.85; }
-
-.embed-h4 {
-  font-size: 0.95em;
-  font-weight: 600;
-  margin: 18px 0 8px;
-  color: var(--text-color);
-}
-
 [data-tab="embed"] .embed-h4 {
   background: #aaaaaa;
   color: white;
@@ -1282,641 +784,8 @@ a#titleurl:hover h3.space-unknown .fas {
   border-radius: var(--radius-card);
 }
 
-/* Previews */
-.embed-preview {
-  border: 2px dashed var(--border-color, #ccc);
-  border-radius: var(--radius-card);
-  overflow: hidden;
-  margin-bottom: 16px;
-  background: var(--dropdown-alt-bg, #f5f5f5);
-}
-
-.embed-preview-440 { height: 440px; }
-.embed-preview-640 { height: 640px; }
-
-.embed-preview iframe {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-@media (max-width: 767px) {
-  .embed-preview iframe {
-    pointer-events: none;
-    touch-action: none;
-  }
-}
-
-/* Code blocks */
-.embed-code-block {
-  position: relative;
-  margin-bottom: 16px;
-}
-
-.embed-snippet {
-  background: #282c34;
-  color: #abb2bf;
-  padding: 14px 60px 14px 14px;
-  border-radius: var(--radius-small);
-  font-size: 0.8em;
-  margin: 0;
-  overflow-x: auto;
-  white-space: pre-wrap;
-  word-break: break-all;
-}
-
-.embed-copy-btn {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  background: #0000ff;
-  color: white;
-  border: none;
-  padding: 4px 10px;
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 0.75em;
-}
-
-.embed-copy-btn:hover {
-  background: #0000cc;
-}
-
-/* Parameter table */
-.embed-param-table {
-  width: 100%;
-  border-collapse: collapse;
-  margin: 8px 0 24px;
-  font-size: 0.88em;
-}
-
-.embed-param-table th,
-.embed-param-table td {
-  text-align: left;
-  padding: 10px 12px;
-  border-bottom: 1px solid var(--border-color, #ddd);
-}
-
-.embed-param-table th {
-  background: var(--dropdown-alt-bg, #f8f8f8);
-  font-weight: 600;
-}
-
-.embed-param-table code {
-  background: var(--dropdown-alt-bg, #f0f0f0);
-  padding: 1px 5px;
-  border-radius: 3px;
-  font-size: 0.9em;
-}
-
-/* Pills */
-.embed-pill {
-  display: inline-block;
-  padding: 1px 7px;
-  color: white;
-  background: #888;
-  border-radius: var(--radius-card);
-  font-size: 0.7em;
-  font-weight: bold;
-  vertical-align: middle;
-}
-
-.embed-pill-required {
-  background: #cc0000;
-}
-
-.embed-tab-panel[data-tab="addspace"] .embed-pill:not(.embed-pill-required) {
-  border: 1px solid white;
-}
-
-/* FAQ paragraphs */
-.embed-modal > p {
-  margin: 0 0 12px;
-  font-size: 0.92em;
-  line-height: 1.55;
-}
-
-.embed-modal > p code {
-  background: var(--dropdown-alt-bg, #f0f0f0);
-  padding: 1px 5px;
-  border-radius: 3px;
-  font-size: 0.9em;
-}
-
-
-/* ===================================
-   ADD SPACE FORM
-   =================================== */
-
-.addspace-form {
-  display: flex;
-  flex-direction: column;
-  background: white;
-  margin: 0 -20px;
-  padding: 0 20px;   /* unten kein eigenes Polster mehr: den Abstand unter dem Senden-Knopf macht allein der Scroll-Bereich (28 px) */
-}
-.addspace-form .embed-h3:first-of-type { margin-top: 1em; scroll-margin-top: 1em; }
-
-.addspace-label {
-  display: block;
-  font-size: 0.85em;
-  font-weight: 600;
-  margin: 12px 0 4px;
-  color: var(--text-color);
-}
-
-.addspace-input {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 8px 12px;
-  border: 1px solid var(--dropdown-border);
-  border-radius: var(--radius-small);
-  background: var(--dropdown-bg);
-  color: var(--text-color);
-  font-size: 0.9em;
-  font-family: var(--font-family);
-}
-
-.addspace-input:focus {
-  outline: 2px solid #0000ff;
-  outline-offset: -1px;
-}
-
-.addspace-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  align-items: end;
-}
-
-.addspace-row > div:first-child:has(~ .addspace-col-narrow) {
-  grid-column: 1 / -1;
-}
-
-/* Three-column row: street name takes 2fr, narrow cols share the rest */
-.addspace-row:has(.addspace-col-narrow) {
-  grid-template-columns: 2fr 1fr 1fr;
-}
-
-.addspace-map-preview {
-  position: relative;
-  width: 100%;
-  height: 200px;
-  border-radius: var(--radius-small);
-  overflow: hidden;
-  margin-top: 10px;
-  background: var(--dropdown-alt-bg);
-}
-
-.addspace-map-preview .leaflet-container {
-  cursor: crosshair;
-}
-
-.addspace-map-addr {
-  position: absolute;
-  bottom: 10px;
-  transition: opacity var(--dur-slow);
-  left: 10px;
-  z-index: var(--z-panel);
-  display: none;
-  align-items: center;
-  gap: 6px;
-  max-width: calc(100% - 20px);
-}
-
-.addspace-map-addr.is-visible {
-  display: flex;
-}
-
-.addspace-map-addr-text,
-.addspace-map-addr-btn {
-  font-weight: bold;
-  font-size: 1.1em;
-  line-height: 1.4;
-  padding: 4px 10px;
-  border-radius: 4px;
-  box-shadow: 0 1px 4px rgba(0,0,0,0.3);
-  white-space: nowrap;
-  box-sizing: border-box;
-}
-
-.addspace-map-addr-text {
-  background: white;
-  color: blue;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.addspace-map-addr-btn {
-  background: blue;
-  color: white;
-  border: 0;
-  cursor: pointer;
-  font-family: var(--font-family);
-  display: inline-flex;
-  align-items: center;
-}
-
-.addspace-map-addr-btn:hover {
-  background: #0000cc;
-}
-
-.addspace-map-addr.is-used {
-  opacity: 0.33;
-}
-
-.addspace-map-addr.is-used .addspace-map-addr-btn {
-  cursor: not-allowed;
-  pointer-events: none;
-}
-
-/* Inset shadow sits above map tiles via ::after overlay */
-.addspace-map-preview::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: var(--radius-small);
-  box-shadow: inset 0 3px 14px rgba(0, 0, 0, 0.53);
-  pointer-events: none;
-  z-index: var(--z-controls);
-}
-
-.addspace-street-wrap {
-  position: relative;
-}
-
-.addspace-street-dropdown {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  right: 0;
-  z-index: var(--z-local-menu);
-  background: var(--dropdown-bg);
-  border: 1px solid var(--dropdown-border);
-  border-top: none;
-  border-radius: 0 0 var(--radius-small) var(--radius-small);
-  max-height: 180px;
-  overflow-y: auto;
-  box-shadow: 0 4px 10px rgba(0,0,0,0.15);
-}
-
-.addspace-street-item {
-  padding: 8px 12px;
-  cursor: pointer;
-  font-size: 0.9em;
-  color: var(--text-color);
-}
-
-.addspace-street-item:hover {
-  background: var(--dropdown-alt-bg);
-}
-.addspace-street-item.is-active {
-  background: var(--space-hover);
-  color: white;
-}
-
-.addspace-checkboxes {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
-  gap: 6px;
-  margin-top: 8px;
-}
-
-.addspace-checkbox-label {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.88em;
-  cursor: pointer;
-}
-
-.addspace-submit-row {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin-top: 24px;
-  padding-bottom: 4px;
-}
-
-.addspace-submit-btn {
-  background: #0000ff;
-  color: white;
-  border: none;
-  padding: 10px 24px;
-  border-radius: var(--radius-small);
-  font-size: 0.95em;
-  font-weight: 600;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background 0.12s;
-}
-
-.addspace-submit-btn:hover  { background: #0000cc; }
-.addspace-submit-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-
-.addspace-status {
-  font-size: 0.88em;
-  color: var(--text-muted, #888);
-}
-
-.addspace-status a { color: #0000ff; }
-
-/* ── Lookup widget (edit mode) ── */
-.addspace-lookup {
-  margin-bottom: 12px;
-}
-
-.addspace-lookup-field {
-  position: relative;
-}
-
-.addspace-lookup-input {
-  font-size: 1.25em;
-  line-height: 1.4;
-  border-radius: var(--radius-card);
-}
-
-
-.addspace-lookup-input::placeholder {
-  color: var(--text-muted, #aaa);
-  font-style: italic;
-}
-
-.addspace-lookup-results {
-  position: absolute;
-  top: calc(100% + 4px);
-  left: 0;
-  right: 0;
-  z-index: 10;
-  background: var(--dropdown-bg);
-  border: 1px solid var(--dropdown-border);
-  border-radius: var(--radius-card);
-  box-shadow: 0 4px 16px rgba(0,0,0,0.12);
-  max-height: 260px;
-  overflow-y: auto;
-}
-
-.addspace-lookup-item {
-  display: block;
-  width: 100%;
-  padding: 9px 14px;
-  text-align: left;
-  background: white;
-  border: none;
-  border-bottom: 1px solid var(--dropdown-border);
-  color: var(--space-hover);
-  font-family: var(--font-family);
-  font-size: 1.25em;
-  line-height: 1.4;
-  cursor: pointer;
-  transition: background 0.08s, color 0.08s;
-}
-
-.addspace-lookup-item:first-child { border-radius: var(--radius-card) var(--radius-card) 0 0; }
-.addspace-lookup-item:last-child  { border-bottom: none; border-radius: 0 0 var(--radius-card) var(--radius-card); }
-.addspace-lookup-item:hover,
-.addspace-lookup-item.is-active { background: var(--space-hover); color: white; }
-
-.addspace-top-area {
-  margin: -20px -20px 0;
-  padding: 20px 20px 0.8em;
-  background: var(--dropdown-bg);
-}
-
-.addspace-lookup-divider {
-  border: none;
-  border-top: 4px solid var(--space-hover);
-  border-radius: 5px;
-  margin: 0 -20px 2em;
-}
-
-/* ── Enrichment warning ── */
-.addspace-enrich-warning {
-  font-size: 0.83em;
-  color: #a05000;
-  margin: 4px 0 8px;
-  padding: 6px 10px;
-  background: #fff8e6;
-  border-radius: 6px;
-  border: 1px solid #f0c060;
-}
-
-@media (prefers-color-scheme: dark) {
-  .addspace-enrich-warning {
-    background: #2a1a00;
-    border-color: #6a4000;
-    color: #f0b060;
-  }
-}
-
-/* ===================================
-   BOOKMARK SYNC STYLES
-   =================================== */
-
-/* Dialog Overlay */
-.sync-dialog-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.6);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: var(--z-overlay);
-  animation: fadeIn var(--dur-quick) ease;
-}
-
-/* Dialog */
-.sync-dialog {
-  background: var(--bg-color);
-  border-radius: var(--radius-card);
-  padding: 30px;
-  max-width: 500px;
-  width: 90%;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
-  animation: slideUp var(--dur-base) ease;
-  font-family: var(--font-family);
-}
-
-.sync-dialog h2 {
-  margin: 0 0 25px 0;
-  font-size: 1.5em;
-  color: var(--text-color);
-}
-
-/* Sections */
-.sync-section {
-  margin-bottom: 25px;
-}
-
-.sync-section label {
-  display: block;
-  margin-bottom: 8px;
-  font-weight: 600;
-  color: var(--text-color);
-  font-size: 0.95em;
-}
-
-/* URL Container */
-.sync-url-container {
-  display: flex;
-  gap: 8px;
-}
-
-.sync-url-input {
-  flex: 1;
-  padding: 12px;
-  border: 2px solid var(--dropdown-border);
-  border-radius: var(--radius-small);
-  font-size: 0.85em;
-  font-family: monospace;
-  background: var(--dropdown-bg);
-  color: var(--text-color);
-}
-
-.sync-url-input:focus {
-  outline: none;
-  border-color: var(--space-hover);
-}
-
-/* Buttons */
-.sync-btn {
-  padding: 10px 20px;
-  border: none;
-  border-radius: var(--radius-small);
-  cursor: pointer;
-  font-size: 0.95em;
-  font-weight: 600;
-  transition: all var(--dur-quick) ease;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.sync-btn-primary {
-  background: var(--space-hover);
-  color: white;
-}
-
-.sync-btn-primary:hover {
-  background: #0099cc;
-  transform: translateY(-1px);
-}
-
-.sync-btn-secondary {
-  background: #e0e0e0;
-  color: #333;
-}
-
-.sync-btn-secondary:hover {
-  background: #d0d0d0;
-}
-
-.sync-btn-copy {
-  background: var(--space-hover);
-  color: white;
-  padding: 12px 16px;
-}
-
-.sync-btn-copy:hover {
-  background: #0099cc;
-}
-
-/* QR Code Container */
-.sync-qr-container {
-  font-family: var(--font-family) !important;
-  display: flex;
-  justify-content: center;
-  padding: 20px;
-  background: #f5f5f5;
-  border-radius: var(--radius-small);
-}
-
-/* Actions */
-.sync-actions {
-  display: flex;
-  gap: 12px;
-  justify-content: flex-end;
-  margin-top: 25px;
-}
-
-/* Sync Menu (Dropdown) */
-.sync-menu {
-  position: fixed;
-  background: var(--dropdown-bg);
-  border: 1px solid var(--dropdown-border);
-  border-radius: var(--radius-small);
-  box-shadow: 0 4px 12px 2px var(--shadow-color);
-  min-width: 200px;
-  z-index: var(--z-toast);
-  overflow: hidden;
-  animation: fadeIn var(--dur-fast) ease-out;
-}
-
-.sync-menu-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 16px;
-  cursor: pointer;
-  border-bottom: 1px solid var(--dropdown-border);
-  transition: background var(--dur-fast) ease;
-  font-size: 0.9em;
-  color: var(--text-color);
-}
-
-.sync-menu-item:last-child {
-  border-bottom: none;
-}
-
-.sync-menu-item:not(.sync-status):hover {
-  background: var(--dropdown-alt-bg);
-}
-
-.sync-menu-item i {
-  width: 16px;
-  text-align: center;
-  font-size: 1em;
-}
-
-.sync-menu-item.sync-status {
-  background: var(--dropdown-alt-bg);
-  cursor: default;
-  font-weight: 600;
-  color: var(--space-open);
-}
-
-.sync-menu-item.sync-danger {
-  color: var(--space-closed);
-}
-
-.sync-menu-item.sync-danger:hover {
-  background: rgba(221, 68, 68, 0.1);
-}
-
-/* Sync Pill */
-.sync-pill {
-  background: var(--space-hover) !important;
-  color: white !important;
-  margin-left: 8px;
-  padding: 8px 12px !important;
-  border: none;
-  cursor: pointer;
-  transition: all var(--dur-quick) ease;
-}
-
-.sync-pill:hover {
-  background: var(--space-hover) !important;
-  transform: translateY(-1px);
-}
-
-.sync-pill i {
-  margin: 0;
-}
-
 /* Info-Toast unter dem Logo (Microtip-Optik: gelb-schwarz) — top/left werden von toast.js gesetzt */
+
 .settings-hash-toast {
   position: fixed;
   transform: scale(.92);
@@ -1950,9 +819,11 @@ a#titleurl:hover h3.space-unknown .fas {
 }
 
 /* Folge-Toast (vorheriger noch sichtbar): ohne Übergang austauschen */
+
 .settings-hash-toast--instant { transition: none !important; }
 
 /* Mittiger, bleibender Toast (showToast(html, { center, sticky, action }) — z. B. „Veraltet“) */
+
 .settings-hash-toast--center {
   top: 50%;
   left: 50%;
@@ -1967,28 +838,37 @@ a#titleurl:hover h3.space-unknown .fas {
   text-align: center;
   z-index: var(--z-overlay-top);
 }
+
 .settings-hash-toast--active { pointer-events: auto; }
+
 /* Knopf im Toast invertiert (Schrift = Toast-Hintergrund, Fläche = Toast-Schrift); Größen wie am Desktop, auch auf Touch */
+
 .settings-hash-toast--active .settings-confirm-yes {
   background: var(--microtip-color);
   color: var(--microtip-background-color);
 }
+
 .settings-hash-toast--active .settings-confirm-yes:hover {
   background: transparent;
   color: var(--microtip-color);
 }
+
 .settings-hash-toast--active .settings-confirm-yes i {
   display: inline-block;
   margin-right: .35em;
   transition: transform var(--dur-base) ease;
 }
+
 .settings-hash-toast--active .settings-confirm-yes:hover i { transform: rotate(180deg); }
+
 /* Bewegung reduzieren: Das Symbol ist drehsymmetrisch (180° sieht gleich aus) — also gar nichts tun */
+
 @media (prefers-reduced-motion: reduce) {
   .settings-hash-toast--active .settings-confirm-yes:hover i { transform: none; }
 }
 
 /* Settings Confirm Tooltip (Microtip-Stil) */
+
 .settings-confirm-tooltip {
   position: fixed;
   transform: translate(-50%, -100%);
@@ -2055,6 +935,7 @@ a#titleurl:hover h3.space-unknown .fas {
 }
 
 /* Notifications */
+
 .sync-notification {
   position: fixed;
   bottom: 30px;
@@ -2097,20 +978,6 @@ a#titleurl:hover h3.space-unknown .fas {
   color: white;
 }
 
-/* Animations */
-@keyframes slideUp {
-  from {
-    opacity: 0;
-    transform: translateY(30px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-
 /* ===================================
    ZOOM INDICATOR
    =================================== */
@@ -2137,50 +1004,181 @@ a#titleurl:hover h3.space-unknown .fas {
   font-family: monospace;
   user-select: none;
 }
+
 /* Touch: über dem letzten Berührpunkt, damit der Finger die Zahl nicht verdeckt */
+
 #zoom-indicator[data-pointer="touch"] {
   transform: translate(-50%, calc(-100% - 36px));
 }
 
+/* ═══ Begrüßung: Favoriten mit Termin in ≤ 3 Std. (favorite-greeting.js) ═══ */
 
-/* =================================================================
-   CONSENT OVERLAY – Sonne, Erde & Mond (DSGVO/GDPR)
-   ================================================================= */
+/* Glocke in der Leiste (.settings-switcher) zwischen Zoom-Reset und Zahnrad: nur das Symbol, Farbe = echter Türstatus des nächsten Favoriten */
 
-/* Disable nearby popover during consent */
-body.consent-active .nearby-popover,
-body.consent-active #map { pointer-events: none; }
-
-.consent-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: var(--z-consent);
+.settings-bell {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: none;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(0, 0, 0, 0);
+  cursor: pointer;
+  color: var(--hover-text-color);        /* ohne Türstatus neutral — nie „grün“ aus dem Termin */
+  -webkit-tap-highlight-color: transparent;
+}
+
+.settings-bell[data-door="open"]   { color: var(--space-open); }
+
+.settings-bell[data-door="closed"] { color: var(--space-closed); }
+
+.settings-bell i {
+  font-size: 24px;
+  -webkit-text-stroke: .8px var(--text-color);   /* dünner Rand: lesbar auf heller und dunkler Karte */
+  transition: transform var(--dur-fast) ease;
+}
+
+.settings-bell:hover i { transform: scale(1.15); }
+
+@media (max-width: 1024px), (min-width: 768px) and (pointer: coarse) {
+  .settings-bell { width: 44px; height: 44px; }
+}
+
+/* Karten-Stapel: Optik wie der Toast (gelb/schwarz); Position setzt das Skript (links der Leiste bzw. auf Touch darunter) */
+
+.greeting-stack {
+  position: fixed;
+  z-index: var(--z-notice);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(22rem, calc(100vw - 24px));
   pointer-events: none;
-  transition: background 0.6s ease-out;
 }
 
-.consent-overlay.visible {
-  background: rgba(0, 0, 0, 0.35);
-  backdrop-filter: blur(5px);
-  pointer-events: auto;
+.greeting-card,
+.greeting-more { pointer-events: auto; }
+
+.greeting-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 8px 8px 12px;
+  border-radius: var(--radius-card);
+  background: var(--microtip-background-color);
+  color: var(--microtip-color);
+  border: 3px solid var(--microtip-border-color);
+  box-shadow: 0 4px 12px 2px var(--shadow-color);
+  font-family: var(--font-family);
+  cursor: pointer;
 }
 
-/* Container für Sonne + Mond */
-.consent-container {
-  position: relative;
-  width: 360px;
-  height: 360px;
+.greeting-card:hover { filter: brightness(1.06); }
+
+.greeting-pin {
+  flex: none;
+  width: 22px;
+  text-align: center;
+  font-size: 18px;
+  color: var(--hover-text-color);
+  -webkit-text-stroke: .6px var(--microtip-color);
+}
+
+.greeting-card[data-door="open"]   .greeting-pin { color: var(--space-open); }
+
+.greeting-card[data-door="closed"] .greeting-pin { color: var(--space-closed); }
+
+.greeting-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+
+.greeting-text strong { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.greeting-text span { font-size: 12px; font-weight: 600; opacity: .85; }
+
+.greeting-close {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--microtip-color);
+  font-size: 14px;
+  cursor: pointer;
+  border-radius: 50%;
+}
+
+.greeting-close:hover { background: var(--microtip-color); color: var(--microtip-background-color); }
+
+@media (max-width: 1024px), (min-width: 768px) and (pointer: coarse) {
+  .greeting-close { width: 44px; height: 44px; margin: -8px -8px -8px 0; }
+}
+
+.greeting-more {
+  align-self: flex-end;
+  padding: 3px 10px;
+  border-radius: var(--radius-card);
+  background: var(--microtip-background-color);
+  color: var(--microtip-color);
+  border: 3px solid var(--microtip-border-color);
+  font: var(--microtip-font-weight, 600) 12px var(--font-family);
+  cursor: pointer;
+}
+
+.greeting-more:hover { background: var(--microtip-color); color: var(--microtip-background-color); }
+
+@keyframes demo-play-pulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.15; }
+}
+
+@keyframes popupFadeIn {
+  0% {
+    opacity: 0;
+  }
+
+  50% {
+    opacity: .66;
+  }
+
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes popupFadeOut {
+  0% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: .33;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Animations */
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* ── Planet-Animationen: Skalieren + Bogen (GPU-beschleunigt) ── */
+
 /* Enter: von rechts oben herein */
+
 @keyframes earth-enter {
   0%   { transform: scale3d(0.06,0.06,1) translate3d(350px, -100px, 0); }
   100% { transform: scale3d(1,1,1) translate3d(0, 0, 0); }
@@ -2197,6 +1195,7 @@ body.consent-active #map { pointer-events: none; }
 }
 
 /* Exit: nach rechts hinaus */
+
 @keyframes earth-exit {
   0%   { transform: scale3d(1,1,1) translate3d(0, 0, 0); }
   100% { transform: scale3d(0.06,0.06,1) translate3d(350px, 0, 0); }
@@ -2211,448 +1210,3 @@ body.consent-active #map { pointer-events: none; }
   0%   { transform: rotate(30deg) scale3d(1,1,1) translate3d(0, 0, 0); }
   100% { transform: rotate(30deg) scale3d(0.06,0.06,1) translate3d(150px, 0, 0); }
 }
-
-/* ── ERDE: Details (hinter Sonne) ── */
-.consent-earth {
-  position: absolute;
-  width: 400px;
-  height: 400px;
-  box-sizing: border-box;
-  border-radius: 50%;
-  top: -80px;
-  left: -240px;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  padding: 55px 190px 55px 55px;
-  background:
-    radial-gradient(ellipse at 25% 20%, rgba(100, 180, 100, 0.5) 0%, transparent 22%),
-    radial-gradient(ellipse at 60% 40%, rgba(80, 150, 80, 0.4) 0%, transparent 28%),
-    radial-gradient(ellipse at 40% 70%, rgba(90, 160, 90, 0.35) 0%, transparent 18%),
-    radial-gradient(ellipse at 75% 65%, rgba(70, 130, 70, 0.3) 0%, transparent 20%),
-    radial-gradient(circle at 15% 50%, rgba(60, 120, 60, 0.25) 0%, transparent 15%),
-    radial-gradient(ellipse at 50% 15%, rgba(220, 230, 240, 0.4) 0%, transparent 18%),
-    radial-gradient(circle at 45% 50%, #2b7ab5, #1a6da0 50%, #0d5a8a);
-  box-shadow:
-    inset -50px -5px 70px rgba(255, 210, 60, 0.25),
-    0 0 50px rgba(30, 100, 180, 0.45),
-    0 0 100px rgba(30, 100, 180, 0.2),
-    0 0 160px rgba(30, 100, 180, 0.08);
-  will-change: transform;
-  transform: scale3d(0.06,0.06,1) translate3d(350px, -100px, 0);
-}
-
-.consent-overlay.visible .consent-earth {
-  animation: earth-enter 1s cubic-bezier(0.22, 1, 0.36, 1) 0.05s forwards;
-}
-
-/* Noise texture on Earth */
-.consent-earth::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.08'/%3E%3C/svg%3E");
-  pointer-events: none;
-}
-
-.consent-earth-text {
-  color: rgba(255, 255, 255, 0.95);
-  font-family: var(--font-family);
-  font-size: 0.8em;
-  font-weight: 600;
-  line-height: 1.5;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
-  text-align: left;
-}
-
-.consent-earth-text strong {
-  display: block;
-  margin-bottom: 6px;
-  font-size: 1.25em;
-}
-
-.consent-earth-text ul {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-
-.consent-earth-text li {
-  padding: 2px 0;
-}
-
-.consent-earth-text li::before {
-  content: '·  ';
-  opacity: 0.7;
-}
-
-.consent-earth-note {
-  display: block;
-  margin-top: 8px;
-  font-size: 0.85em;
-  font-style: italic;
-  opacity: 0.75;
-}
-
-/* ── SONNE: Frage ── */
-.consent-sun {
-  position: relative;
-  z-index: 2;
-  width: 360px;
-  height: 360px;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle at 25% 20%, rgba(255, 240, 150, 0.5) 0%, transparent 15%),
-    radial-gradient(circle at 70% 60%, rgba(255, 200, 50, 0.4) 0%, transparent 20%),
-    radial-gradient(circle at 55% 30%, rgba(255, 220, 80, 0.45) 0%, transparent 10%),
-    radial-gradient(circle at 35% 75%, rgba(230, 150, 0, 0.3) 0%, transparent 18%),
-    radial-gradient(circle at 80% 40%, rgba(255, 210, 60, 0.35) 0%, transparent 12%),
-    radial-gradient(circle at 40% 40%, #ffe082, #ffb300 60%, #f57f17);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: 50px;
-  box-shadow:
-    0 0 80px rgba(255, 183, 0, 0.6),
-    0 0 150px rgba(255, 183, 0, 0.3),
-    0 0 220px rgba(255, 160, 0, 0.12);
-  will-change: transform;
-  transform: scale3d(0.06,0.06,1) translate3d(200px, -80px, 0);
-}
-
-.consent-overlay.visible .consent-sun {
-  animation: sun-enter 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-/* Noise texture on Sun */
-.consent-sun::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.5' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E");
-  pointer-events: none;
-}
-
-/* Moon shadow cast on the Sun (bottom-right) */
-.consent-sun::after {
-  content: '';
-  position: absolute;
-  width: 140px;
-  height: 140px;
-  bottom: -20px;
-  right: -20px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, rgba(0, 0, 0, 0.22) 0%, rgba(0, 0, 0, 0.08) 40%, transparent 70%);
-  pointer-events: none;
-}
-
-.consent-sun-text {
-  color: #4e2a00;
-  font-family: var(--font-family);
-  font-size: 0.88em;
-  font-weight: 600;
-  line-height: 1.4;
-  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.3);
-  position: relative;
-  z-index: 1;
-}
-
-/* ── MOND: Buttons (Halbmond / Crescent) ── */
-.consent-moon {
-  position: absolute;
-  z-index: 3;
-  bottom: -120px;
-  right: -85px;
-  width: 150px;
-  height: 150px;
-  border-radius: 50%;
-  overflow: hidden;
-  will-change: transform;
-  transform: rotate(30deg) scale3d(0.06,0.06,1) translate3d(100px, -60px, 0);
-  box-shadow:
-    0 0 40px rgba(100, 100, 120, 0.4),
-    0 0 80px rgba(80, 80, 100, 0.15),
-    0 6px 20px rgba(0, 0, 0, 0.4);
-}
-
-.consent-overlay.visible .consent-moon {
-  animation: moon-enter 0.75s cubic-bezier(0.22, 1, 0.36, 1) var(--dur-fast) forwards;
-}
-
-/* Noise texture on Moon */
-.consent-moon::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='150' height='150' filter='url(%23n)' opacity='0.1'/%3E%3C/svg%3E");
-  pointer-events: none;
-  z-index: 5;
-}
-
-/* Lichtseite füllt den ganzen Mond */
-.consent-moon-accept {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding-left: 33%;
-  cursor: pointer;
-  z-index: 1;
-  transition: filter var(--dur-quick);
-  background:
-    radial-gradient(circle at 55% 35%, rgba(0, 0, 0, 0.08) 0%, rgba(0, 0, 0, 0.02) 35%, transparent 45%),
-    radial-gradient(circle at 70% 70%, rgba(0, 0, 0, 0.06) 0%, rgba(0, 0, 0, 0.01) 30%, transparent 40%),
-    radial-gradient(circle at 40% 60%, rgba(255, 255, 255, 0.08) 0%, transparent 20%),
-    linear-gradient(160deg, #d8d8dd 0%, #c5c5cb 50%, #b5b5be 100%);
-}
-
-.consent-moon-accept:hover {
-  filter: brightness(1.22) contrast(1.12);
-}
-
-.consent-moon-accept .consent-moon-label {
-  color: #2a2a30;
-}
-
-/* Nachtseite: versetzter Kreis → sanfter Halbmond-Bogen */
-.consent-moon-decline {
-  position: absolute;
-  width: 216px;
-  height: 216px;
-  border-radius: 50%;
-  left: -160px;
-  top: -33px;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  padding-right: 18px;
-  cursor: pointer;
-  z-index: 2;
-  transition: filter var(--dur-fast);
-  background:
-    radial-gradient(circle at 60% 40%, rgba(0, 0, 0, 0.2) 0%, rgba(0, 0, 0, 0.05) 40%, transparent 50%),
-    radial-gradient(circle at 75% 75%, rgba(0, 0, 0, 0.15) 0%, rgba(0, 0, 0, 0.03) 35%, transparent 45%),
-    radial-gradient(circle at 70% 15%, rgba(255, 255, 255, 0.05) 0%, transparent 25%),
-    radial-gradient(circle at 50% 70%, rgba(0, 0, 0, 0.1) 0%, transparent 18%),
-    linear-gradient(160deg, #58585f 0%, #44444b 50%, #3a3a42 100%);
-}
-
-.consent-moon-decline:hover {
-  filter: brightness(1.5) contrast(1.2);
-}
-
-.consent-moon-decline .consent-moon-label {
-  color: rgba(255, 255, 255, 0.9);
-}
-
-/* Labels im Mond: gegen Rotation zurückdrehen → waagerecht */
-.consent-moon-label {
-  transform: rotate(-30deg);
-  font-family: var(--font-family);
-  font-size: 1.08em;
-  font-weight: 700;
-  white-space: nowrap;
-  text-align: center;
-  line-height: 1.2;
-  user-select: none;
-  pointer-events: none;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
-}
-
-/* „Mehr zu makerspac.es“ am Ende des Settings-Popovers: nur Ergänzungen zu den vorhandenen Zeilen (.settings-header / -content) */
-.settings-more-heading { border-bottom: 1px solid var(--dropdown-border); }   /* Trenner zwischen Überschrift und erstem Link (zugeklappt auf Touch: aus, s. .is-collapsed) */
-.settings-more-heading .settings-header-content span { font-size: 1.1em; }   /* wie der Titel „Einstellungen“ (1.4em), nur kleiner */
-.settings-more-link {
-  width: 100%; border-top: none; border-left: none; border-right: none;   /* Button-Rahmen weg; border-bottom kommt von .settings-header */
-  font: inherit; text-align: left; cursor: pointer;
-}
-/* Link-Optik: schwarzer Text (--text-color), blaues Icon (--space-hover), Schriftstärke 600 wie die Namen in der Liste; Überfahren/Fokus wie ein
-   markierter Listeneintrag (.listing-item.active: Fläche in --space-hover, Text und Icon weiß). Nur Optik — Maße der Zeilen bleiben. */
-.settings-more-link .settings-header-content { color: var(--text-color); }
-.settings-more-link .settings-header-content i { color: var(--space-hover); }
-.settings-more-link .settings-header-content { font-weight: 600; }
-.settings-more-link:hover,
-.settings-more-link:focus-visible { background: var(--space-hover); outline: none; }
-.settings-more-link:hover .settings-header-content,
-.settings-more-link:hover .settings-header-content i,
-.settings-more-link:focus-visible .settings-header-content,
-.settings-more-link:focus-visible .settings-header-content i { color: white; }
-.settings-more-link[hidden] { display: none; }   /* display:flex von .settings-header würde hidden sonst aushebeln */
-/* Nur Touch (JS setzt role=button an die Überschrift): Klapp-Pfeil, zugeklappt ist die Überschrift die letzte Zeile */
-.settings-more-heading[role="button"] { cursor: pointer; }
-.settings-more-heading .settings-more-chevron { font-size: 0.9em; transition: transform var(--dur-fast); }
-.settings-more-heading[aria-expanded="true"] .settings-more-chevron { transform: rotate(180deg); }
-.settings-more-heading.is-collapsed { border-bottom: none; border-radius: 0 0 calc(var(--popover-radius) - 1px) calc(var(--popover-radius) - 1px); }
-/* Zeilen etwas flacher als die Einstellungs-Zeilen (10 px → 7 px oben/unten); auf Touch 10 px für die Tipp-Fläche */
-.settings-more-link { padding-top: 7px; padding-bottom: 7px; }
-@media (pointer: coarse) { .settings-more-link { padding-top: 10px; padding-bottom: 10px; } }
-
-
-/* ===================================
-   OVERLAY – Reiter „news“ (letzte Änderungen, nach Monaten wie ein Blog)
-   =================================== */
-
-/* Nur das Tagesdatum bleibt beim Scrollen unter der Reiterleiste stehen (sticky im Scroll-Bereich des Overlays);
-   die Monatsüberschrift scrollt normal. Nicht beide gleichzeitig. */
-.changes-month-title { margin-top: 1.6em; }
-/* direkt unter der Infozeile (embed, über, news): kein großer Abstand mehr */
-.embed-tab-intro + .embed-h3,
-.embed-tab-intro + .changes-list > .changes-month-title:first-child { margin-top: .6em; }
-.changes-day {
-  position: sticky;
-  top: -20px;   /* = padding-top von .embed-modal-scroll: bündig unter der Reiterleiste statt 20 px tiefer */
-  z-index: 2;
-  display: block;
-  margin: 0;
-  padding: .55em 0 .3em;
-  font-weight: 700;
-  color: var(--hover-text-color);
-  background: var(--bg-color);   /* deckt die darunter scrollenden Einträge ab */
-}
-.changes-list-day { list-style: none; counter-reset: change; margin: 0; padding: 0; }
-.changes-list-day li {
-  counter-increment: change;
-  display: grid;
-  grid-template-columns: 2em 1fr;
-  column-gap: .5em;
-  align-items: baseline;
-  padding: .45em 0;
-  border-bottom: 1px solid var(--dropdown-border);
-}
-.changes-list-day li::before {
-  content: counter(change) ".";
-  grid-row: 1 / span 2;
-  text-align: right;
-  color: var(--hover-text-color);
-  font-variant-numeric: tabular-nums;
-}
-.changes-space {
-  /* Optik wie der Name im Space-Popover (`a h3`): Pille in der Farbe des AKTUELLEN Status (offen grün + Tür, geschlossen rot +
-     Schloss, unbekannt gelb + Fragezeichen, sonst blau ohne Symbol), weiße Schrift, beim Hover Farben vertauscht —
-     aber ohne den Extra-Leerraum des Popovers (dort Platz für die ID) */
-  --status-color: var(--space-hover);   /* Standard wie im Popover; je nach Status s. u. */
-  justify-self: start;
-  padding: .2em .3em;
-  font: inherit;
-  font-weight: 700;
-  color: white;
-  text-align: left;
-  border-radius: .36em;
-  background-color: white;
-  background-image: linear-gradient(to bottom, var(--status-color) 50%, transparent 50%);
-  background-size: 100% 400%;
-  background-position: 0 0;
-  border: .12em solid var(--status-color);
-  cursor: pointer;
-  transition: background-position 130ms ease-in-out, color 130ms ease-in-out;
-}
-.changes-space:hover { color: var(--status-color); background-position: 0 100%; }
-.changes-space.space-open { --status-color: var(--space-open); }
-.changes-space.space-closed { --status-color: var(--space-closed); }
-.changes-space.space-unknown { --status-color: var(--space-unknown); }
-.changes-space .changes-space-icon { margin-right: .35em; }   /* Symbol erbt die Farbe (weiß → beim Hover Statusfarbe) */
-.changes-what .nowrap { white-space: nowrap; }   /* „8 Werkstätten“ nicht trennen (statt des veralteten <nobr>) */
-.changes-what { grid-column: 2; color: var(--hover-text-color); font-size: .92em; }
-.changes-empty { color: var(--hover-text-color); font-style: italic; }
-
-/* ═══ Begrüßung: Favoriten mit Termin in ≤ 3 Std. (favorite-greeting.js) ═══ */
-/* Glocke in der Leiste (.settings-switcher) zwischen Zoom-Reset und Zahnrad: nur das Symbol, Farbe = echter Türstatus des nächsten Favoriten */
-.settings-bell {
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  margin: 0;
-  border: 0;
-  background: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  color: var(--hover-text-color);        /* ohne Türstatus neutral — nie „grün“ aus dem Termin */
-  -webkit-tap-highlight-color: transparent;
-}
-.settings-bell[data-door="open"]   { color: var(--space-open); }
-.settings-bell[data-door="closed"] { color: var(--space-closed); }
-.settings-bell i {
-  font-size: 24px;
-  -webkit-text-stroke: .8px var(--text-color);   /* dünner Rand: lesbar auf heller und dunkler Karte */
-  transition: transform var(--dur-fast) ease;
-}
-.settings-bell:hover i { transform: scale(1.15); }
-@media (max-width: 1024px), (min-width: 768px) and (pointer: coarse) {
-  .settings-bell { width: 44px; height: 44px; }
-}
-
-/* Karten-Stapel: Optik wie der Toast (gelb/schwarz); Position setzt das Skript (links der Leiste bzw. auf Touch darunter) */
-.greeting-stack {
-  position: fixed;
-  z-index: var(--z-notice);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  width: min(22rem, calc(100vw - 24px));
-  pointer-events: none;
-}
-.greeting-card,
-.greeting-more { pointer-events: auto; }
-.greeting-card {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 8px 8px 12px;
-  border-radius: var(--radius-card);
-  background: var(--microtip-background-color);
-  color: var(--microtip-color);
-  border: 3px solid var(--microtip-border-color);
-  box-shadow: 0 4px 12px 2px var(--shadow-color);
-  font-family: var(--font-family);
-  cursor: pointer;
-}
-.greeting-card:hover { filter: brightness(1.06); }
-.greeting-pin {
-  flex: none;
-  width: 22px;
-  text-align: center;
-  font-size: 18px;
-  color: var(--hover-text-color);
-  -webkit-text-stroke: .6px var(--microtip-color);
-}
-.greeting-card[data-door="open"]   .greeting-pin { color: var(--space-open); }
-.greeting-card[data-door="closed"] .greeting-pin { color: var(--space-closed); }
-.greeting-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-.greeting-text strong { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.greeting-text span { font-size: 12px; font-weight: 600; opacity: .85; }
-.greeting-close {
-  flex: none;
-  width: 28px;
-  height: 28px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--microtip-color);
-  font-size: 14px;
-  cursor: pointer;
-  border-radius: 50%;
-}
-.greeting-close:hover { background: var(--microtip-color); color: var(--microtip-background-color); }
-@media (max-width: 1024px), (min-width: 768px) and (pointer: coarse) {
-  .greeting-close { width: 44px; height: 44px; margin: -8px -8px -8px 0; }
-}
-.greeting-more {
-  align-self: flex-end;
-  padding: 3px 10px;
-  border-radius: var(--radius-card);
-  background: var(--microtip-background-color);
-  color: var(--microtip-color);
-  border: 3px solid var(--microtip-border-color);
-  font: var(--microtip-font-weight, 600) 12px var(--font-family);
-  cursor: pointer;
-}
-.greeting-more:hover { background: var(--microtip-color); color: var(--microtip-background-color); }

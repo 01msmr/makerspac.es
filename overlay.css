@@ -1,0 +1,808 @@
+/* ═════════════════════════════════════════════════════════
+   OVERLAY.CSS – „+“-Overlay: Reiter add/edit/embed/about/news
+   Lazy (overlay-loader.js ensureCss vor dem Öffnen); steht im DOM VOR main-responsive.css.
+   ═════════════════════════════════════════════════════════ */
+
+/* ===================================
+   EMBED OVERLAY
+   =================================== */
+
+/* Full-screen backdrop */
+
+.embed-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  z-index: var(--z-overlay);
+  padding: 40px 16px;
+  box-sizing: border-box;
+}
+
+/* Shift modal right of title-bar (logo + 2 buttons) only when viewport is wide enough
+   that the modal keeps its full 860px — breakpoint: 860 + 300 (title-bar) + 20 (gap) + 16 (right pad) */
+
+@media (min-width: 1196px) {
+  .embed-overlay {
+      padding-left: 320px;
+    }
+}
+
+@media (max-width: 767px) {
+  .embed-overlay {
+      padding: max(20px, env(safe-area-inset-top, 20px)) 8px 8px;
+      align-items: flex-start;
+    }
+  .embed-modal {
+      max-height: calc(100dvh - max(20px, env(safe-area-inset-top, 20px)) - 8px);
+      border-radius: 24px;
+    }
+}
+
+/* Modal shell — holds background + border-radius, never scrolls */
+
+.embed-modal {
+  --modal-radius: var(--radius-modal);   /* Außenradius: Kopfzeile (−2 px Rand) und Fußzeile (= Radius) richten sich daran aus */
+  background: var(--bg-color);
+  border: 2px solid black;
+  border-radius: var(--modal-radius);
+  max-width: 860px;
+  width: 100%;
+  max-height: calc(100vh - 80px);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45), 0 4px 16px rgba(0, 0, 0, 0.2);
+  animation: slideUp var(--dur-base) ease;
+  font-family: var(--font-family);
+  color: var(--text-color);
+}
+
+/* Inner scroll wrapper — scrolls content without exposing backdrop */
+
+.embed-modal-scroll {
+  /* Unten 28 px Luft: am Ende des Scrollens steht der Inhalt mit Abstand zur Rundung (kein Ausblenden mehr) */
+  padding: 20px 20px 28px;
+  /* Der Scroll-Bereich reicht bis zum unteren Rand und folgt der Außenrundung (Inhalt wird an den Rundungen abgeschnitten, keine Fußzeile nötig) */
+  border-radius: 0 0 calc(var(--modal-radius) - 2px) calc(var(--modal-radius) - 2px);
+  overflow-y: auto;
+  position: relative;
+  z-index: 1;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  flex: 1;
+  /* Scrollbar visually inset from rounded corners */
+  scrollbar-width: thin;
+  scrollbar-color: var(--text-muted, #aaa) transparent;
+}
+
+.embed-modal-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+
+.embed-modal-scroll::-webkit-scrollbar-track {
+  background: transparent;
+  margin: 40px 0 36px;
+}
+
+.embed-modal-scroll::-webkit-scrollbar-thumb {
+  background: var(--text-muted, #aaa);
+  border-radius: 3px;
+}
+
+.embed-modal-header {
+  background: var(--bg-color);   /* gleiche Farbe wie der Inhalt darunter (.embed-modal) */
+  border-radius: calc(var(--modal-radius) - 2px) calc(var(--modal-radius) - 2px) 0 0;
+  display: flex;
+  align-items: flex-end;
+  flex-shrink: 0;
+  padding: 20px 72px 0 20px;
+  position: relative;
+  z-index: 2;
+  box-shadow: 0 1px 0 rgba(208, 208, 208, 0);
+  transition: box-shadow 0.65s ease;
+}
+
+/* Scrolled: thin light-grey separator line instead of a soft shadow */
+
+.embed-modal-header.scrolled {
+  box-shadow: 0 1px 0 var(--overlay-sep);
+}
+
+.embed-tabs {
+  display: flex;
+  gap: 1px;
+  flex: 1;
+  min-width: 0;
+  /* Reiter so breit wie der Inhalt darunter (links/rechts je 20 px Abstand zum Rand): Kopfzeile hat 20 px links und 72 px rechts Polster
+     (Platz für das × bis zum Titel) → rechts um 52 px über das Polster hinaus, links nicht mehr */
+  margin: 14px -52px 0 0;
+  border-bottom: none;
+  align-items: flex-end;
+}
+
+.embed-tab {
+  background: var(--overlay-tab-bg);
+  border: none;
+  cursor: pointer;
+  padding: 12px 14px 8px;
+  border-radius: 16px 16px 0 0;
+  font-size: 1.05em;
+  font-weight: 600;
+  color: black;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+  /* KEINE Überblendung: Hover-Markierung (und Aktivwechsel) sofort — die 0,15-s-Überblendung von opakem Silber auf das fast durchsichtige
+     Hover-Weiß ließ den Reiter sichtbar „flackern“ */
+  transition: none;
+  /* Breite nach Textlänge: Basis = Inhalt, der freie Platz wird gleichmäßig verteilt → alle Reiter bekommen dasselbe horizontale Polster, die Leiste füllt die Inhaltsbreite */
+  flex: 1 1 auto;
+  border-top: 1px solid var(--overlay-tab-border);
+  border-left: 1px solid var(--overlay-tab-border);
+  border-right: 1px solid var(--overlay-tab-border);
+}
+
+.embed-tab:hover {
+  background: rgba(255,255,255,0.2);
+}
+
+.embed-tab.active {
+  background: var(--bg-color);
+  color: var(--text-color);
+  border-radius: 16px 16px 0 0;
+  padding-top: 20px !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.65);
+  clip-path: inset(-20px -20px 0 -20px);
+}
+
+.tab-label-short { display: none; }
+
+/* Fünf feste Reiter (add · edit · embed · about · news): bis 899 px (Phone + Tablet hochkant; volle Beschriftungen brauchen ≈ 790 px Modalbreite)
+   nur Icons, nur der aktive Reiter zeigt sein Wort — passt auch bei 360 px. Eigene Schwelle, weil die vollen Wörter schon auf Tablets überlaufen. */
+
+@media (max-width: 899px) {
+  .tab-label-full { display: none; }
+  .embed-tab { min-width: 0; }
+  .embed-tab.active .tab-label-short { display: inline; }
+}
+
+@media (max-width: 767px) {
+  .embed-tab { padding-left: 6px; padding-right: 6px; gap: 4px; }
+}
+
+.embed-tab:not(.active) {
+  color: var(--overlay-tab-text);
+  box-shadow: inset 0 -4px 16px rgba(0, 0, 0, 0.4);
+}
+
+.embed-tab:not(.active):hover {
+  color: var(--hover-text-color);
+}
+
+.embed-modal-header-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  flex: 1;
+}
+
+.embed-modal-header h2 {
+  margin: 0;
+  font-size: 1.4em;
+  line-height: 40px;
+  color: var(--text-color);
+}
+
+.embed-modal-divider {
+  border: none;
+  margin: 0;
+  flex-shrink: 0;
+}
+
+.embed-intro,
+.embed-tab-intro {
+  margin: 0;
+  font-size: 0.95em;
+  line-height: 1.5;
+}
+
+.embed-tab-intro {
+  padding: 4px 0 2px;   /* war 16px 0: Infozeile direkt unter den Reitern rückt näher heran; unten nur noch ein Hauch, Abstand macht der nächste Block */
+  font-size: 1.1em;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  line-height: 1.6;
+  color: var(--overlay-intro-text);
+}
+
+.embed-close-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--close-hover-bg);   /* × dauerhaft rot, wie in den Einstellungen */
+  font-size: 1.5em;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  transition: background-color 0.08s ease-in-out, color 0.08s ease-in-out;
+}
+
+.embed-close-btn:hover {
+  background: var(--close-hover-bg);
+  color: #fff;
+}
+
+/* Section headings */
+
+.about-features { margin: 8px 0 0; padding-left: 1.3em; }
+
+.about-features li { margin: 6px 0; line-height: 1.45; }
+
+.embed-h3 {
+  font-size: 1.1em;
+  margin: 3em 0 0;
+  background: blue;
+  color: white;
+  padding: 6px 10px;
+  border-radius: var(--radius-card);
+}
+
+.embed-cta-link {
+  display: inline-block;
+  padding: 10px 20px;
+  background: blue;
+  color: white;
+  border-radius: 999px;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 0.95em;
+}
+
+.embed-cta-link:hover { opacity: 0.85; }
+
+.embed-h4 {
+  font-size: 0.95em;
+  font-weight: 600;
+  margin: 18px 0 8px;
+  color: var(--text-color);
+}
+
+/* Previews */
+
+.embed-preview {
+  border: 2px dashed var(--border-color, #ccc);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  margin-bottom: 16px;
+  background: var(--dropdown-alt-bg, #f5f5f5);
+}
+
+.embed-preview-440 { height: 440px; }
+
+.embed-preview-640 { height: 640px; }
+
+.embed-preview iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@media (max-width: 767px) {
+  .embed-preview iframe {
+      pointer-events: none;
+      touch-action: none;
+    }
+}
+
+/* Code blocks */
+
+.embed-code-block {
+  position: relative;
+  margin-bottom: 16px;
+}
+
+.embed-snippet {
+  background: #282c34;
+  color: #abb2bf;
+  padding: 14px 60px 14px 14px;
+  border-radius: var(--radius-small);
+  font-size: 0.8em;
+  margin: 0;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.embed-copy-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: #0000ff;
+  color: white;
+  border: none;
+  padding: 4px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.75em;
+}
+
+.embed-copy-btn:hover {
+  background: #0000cc;
+}
+
+/* Parameter table */
+
+.embed-param-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 8px 0 24px;
+  font-size: 0.88em;
+}
+
+.embed-param-table th,
+.embed-param-table td {
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border-color, #ddd);
+}
+
+.embed-param-table th {
+  background: var(--dropdown-alt-bg, #f8f8f8);
+  font-weight: 600;
+}
+
+.embed-param-table code {
+  background: var(--dropdown-alt-bg, #f0f0f0);
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-size: 0.9em;
+}
+
+/* Pills */
+
+.embed-pill {
+  display: inline-block;
+  padding: 1px 7px;
+  color: white;
+  background: #888;
+  border-radius: var(--radius-card);
+  font-size: 0.7em;
+  font-weight: bold;
+  vertical-align: middle;
+}
+
+.embed-pill-required {
+  background: #cc0000;
+}
+
+.embed-tab-panel[data-tab="addspace"] .embed-pill:not(.embed-pill-required) {
+  border: 1px solid white;
+}
+
+/* FAQ paragraphs */
+
+.embed-modal > p {
+  margin: 0 0 12px;
+  font-size: 0.92em;
+  line-height: 1.55;
+}
+
+.embed-modal > p code {
+  background: var(--dropdown-alt-bg, #f0f0f0);
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-size: 0.9em;
+}
+
+/* ===================================
+   ADD SPACE FORM
+   =================================== */
+
+.addspace-form {
+  display: flex;
+  flex-direction: column;
+  background: white;
+  margin: 0 -20px;
+  padding: 0 20px;   /* unten kein eigenes Polster mehr: den Abstand unter dem Senden-Knopf macht allein der Scroll-Bereich (28 px) */
+}
+
+.addspace-form .embed-h3:first-of-type { margin-top: 1em; scroll-margin-top: 1em; }
+
+.addspace-label {
+  display: block;
+  font-size: 0.85em;
+  font-weight: 600;
+  margin: 12px 0 4px;
+  color: var(--text-color);
+}
+
+.addspace-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 12px;
+  border: 1px solid var(--dropdown-border);
+  border-radius: var(--radius-small);
+  background: var(--dropdown-bg);
+  color: var(--text-color);
+  font-size: 0.9em;
+  font-family: var(--font-family);
+}
+
+.addspace-input:focus {
+  outline: 2px solid #0000ff;
+  outline-offset: -1px;
+}
+
+.addspace-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  align-items: end;
+}
+
+.addspace-row > div:first-child:has(~ .addspace-col-narrow) {
+  grid-column: 1 / -1;
+}
+
+/* Three-column row: street name takes 2fr, narrow cols share the rest */
+
+.addspace-row:has(.addspace-col-narrow) {
+  grid-template-columns: 2fr 1fr 1fr;
+}
+
+.addspace-map-preview {
+  position: relative;
+  width: 100%;
+  height: 200px;
+  border-radius: var(--radius-small);
+  overflow: hidden;
+  margin-top: 10px;
+  background: var(--dropdown-alt-bg);
+}
+
+.addspace-map-preview .leaflet-container {
+  cursor: crosshair;
+}
+
+.addspace-map-addr {
+  position: absolute;
+  bottom: 10px;
+  transition: opacity var(--dur-slow);
+  left: 10px;
+  z-index: var(--z-panel);
+  display: none;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100% - 20px);
+}
+
+.addspace-map-addr.is-visible {
+  display: flex;
+}
+
+.addspace-map-addr-text,
+.addspace-map-addr-btn {
+  font-weight: bold;
+  font-size: 1.1em;
+  line-height: 1.4;
+  padding: 4px 10px;
+  border-radius: 4px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+  white-space: nowrap;
+  box-sizing: border-box;
+}
+
+.addspace-map-addr-text {
+  background: white;
+  color: blue;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.addspace-map-addr-btn {
+  background: blue;
+  color: white;
+  border: 0;
+  cursor: pointer;
+  font-family: var(--font-family);
+  display: inline-flex;
+  align-items: center;
+}
+
+.addspace-map-addr-btn:hover {
+  background: #0000cc;
+}
+
+.addspace-map-addr.is-used {
+  opacity: 0.33;
+}
+
+.addspace-map-addr.is-used .addspace-map-addr-btn {
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* Inset shadow sits above map tiles via ::after overlay */
+
+.addspace-map-preview::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-small);
+  box-shadow: inset 0 3px 14px rgba(0, 0, 0, 0.53);
+  pointer-events: none;
+  z-index: var(--z-controls);
+}
+
+.addspace-street-wrap {
+  position: relative;
+}
+
+.addspace-street-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: var(--z-local-menu);
+  background: var(--dropdown-bg);
+  border: 1px solid var(--dropdown-border);
+  border-top: none;
+  border-radius: 0 0 var(--radius-small) var(--radius-small);
+  max-height: 180px;
+  overflow-y: auto;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+}
+
+.addspace-street-item {
+  padding: 8px 12px;
+  cursor: pointer;
+  font-size: 0.9em;
+  color: var(--text-color);
+}
+
+.addspace-street-item:hover {
+  background: var(--dropdown-alt-bg);
+}
+
+.addspace-street-item.is-active {
+  background: var(--space-hover);
+  color: white;
+}
+
+.addspace-checkboxes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.addspace-checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.88em;
+  cursor: pointer;
+}
+
+.addspace-submit-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 24px;
+  padding-bottom: 4px;
+}
+
+.addspace-submit-btn {
+  background: #0000ff;
+  color: white;
+  border: none;
+  padding: 10px 24px;
+  border-radius: var(--radius-small);
+  font-size: 0.95em;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.12s;
+}
+
+.addspace-submit-btn:hover  { background: #0000cc; }
+
+.addspace-submit-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.addspace-status {
+  font-size: 0.88em;
+  color: var(--text-muted, #888);
+}
+
+.addspace-status a { color: #0000ff; }
+
+/* ── Lookup widget (edit mode) ── */
+
+.addspace-lookup {
+  margin-bottom: 12px;
+}
+
+.addspace-lookup-field {
+  position: relative;
+}
+
+.addspace-lookup-input {
+  font-size: 1.25em;
+  line-height: 1.4;
+  border-radius: var(--radius-card);
+}
+
+.addspace-lookup-input::placeholder {
+  color: var(--text-muted, #aaa);
+  font-style: italic;
+}
+
+.addspace-lookup-results {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 10;
+  background: var(--dropdown-bg);
+  border: 1px solid var(--dropdown-border);
+  border-radius: var(--radius-card);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.addspace-lookup-item {
+  display: block;
+  width: 100%;
+  padding: 9px 14px;
+  text-align: left;
+  background: white;
+  border: none;
+  border-bottom: 1px solid var(--dropdown-border);
+  color: var(--space-hover);
+  font-family: var(--font-family);
+  font-size: 1.25em;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: background 0.08s, color 0.08s;
+}
+
+.addspace-lookup-item:first-child { border-radius: var(--radius-card) var(--radius-card) 0 0; }
+
+.addspace-lookup-item:last-child  { border-bottom: none; border-radius: 0 0 var(--radius-card) var(--radius-card); }
+
+.addspace-lookup-item:hover,
+.addspace-lookup-item.is-active { background: var(--space-hover); color: white; }
+
+.addspace-top-area {
+  margin: -20px -20px 0;
+  padding: 20px 20px 0.8em;
+  background: var(--dropdown-bg);
+}
+
+.addspace-lookup-divider {
+  border: none;
+  border-top: 4px solid var(--space-hover);
+  border-radius: 5px;
+  margin: 0 -20px 2em;
+}
+
+/* ── Enrichment warning ── */
+
+.addspace-enrich-warning {
+  font-size: 0.83em;
+  color: #a05000;
+  margin: 4px 0 8px;
+  padding: 6px 10px;
+  background: #fff8e6;
+  border-radius: 6px;
+  border: 1px solid #f0c060;
+}
+
+@media (prefers-color-scheme: dark) {
+  .addspace-enrich-warning {
+      background: #2a1a00;
+      border-color: #6a4000;
+      color: #f0b060;
+    }
+}
+
+/* ===================================
+   OVERLAY – Reiter „news“ (letzte Änderungen, nach Monaten wie ein Blog)
+   =================================== */
+
+/* Nur das Tagesdatum bleibt beim Scrollen unter der Reiterleiste stehen (sticky im Scroll-Bereich des Overlays);
+   die Monatsüberschrift scrollt normal. Nicht beide gleichzeitig. */
+
+.changes-month-title { margin-top: 1.6em; }
+
+/* direkt unter der Infozeile (embed, über, news): kein großer Abstand mehr */
+
+.embed-tab-intro + .embed-h3,
+.embed-tab-intro + .changes-list > .changes-month-title:first-child { margin-top: .6em; }
+
+.changes-day {
+  position: sticky;
+  top: -20px;   /* = padding-top von .embed-modal-scroll: bündig unter der Reiterleiste statt 20 px tiefer */
+  z-index: 2;
+  display: block;
+  margin: 0;
+  padding: .55em 0 .3em;
+  font-weight: 700;
+  color: var(--hover-text-color);
+  background: var(--bg-color);   /* deckt die darunter scrollenden Einträge ab */
+}
+
+.changes-list-day { list-style: none; counter-reset: change; margin: 0; padding: 0; }
+
+.changes-list-day li {
+  counter-increment: change;
+  display: grid;
+  grid-template-columns: 2em 1fr;
+  column-gap: .5em;
+  align-items: baseline;
+  padding: .45em 0;
+  border-bottom: 1px solid var(--dropdown-border);
+}
+
+.changes-list-day li::before {
+  content: counter(change) ".";
+  grid-row: 1 / span 2;
+  text-align: right;
+  color: var(--hover-text-color);
+  font-variant-numeric: tabular-nums;
+}
+
+.changes-space {
+  /* Optik wie der Name im Space-Popover (`a h3`): Pille in der Farbe des AKTUELLEN Status (offen grün + Tür, geschlossen rot +
+     Schloss, unbekannt gelb + Fragezeichen, sonst blau ohne Symbol), weiße Schrift, beim Hover Farben vertauscht —
+     aber ohne den Extra-Leerraum des Popovers (dort Platz für die ID) */
+  --status-color: var(--space-hover);   /* Standard wie im Popover; je nach Status s. u. */
+  justify-self: start;
+  padding: .2em .3em;
+  font: inherit;
+  font-weight: 700;
+  color: white;
+  text-align: left;
+  border-radius: .36em;
+  background-color: white;
+  background-image: linear-gradient(to bottom, var(--status-color) 50%, transparent 50%);
+  background-size: 100% 400%;
+  background-position: 0 0;
+  border: .12em solid var(--status-color);
+  cursor: pointer;
+  transition: background-position 130ms ease-in-out, color 130ms ease-in-out;
+}
+
+.changes-space:hover { color: var(--status-color); background-position: 0 100%; }
+
+.changes-space.space-open { --status-color: var(--space-open); }
+
+.changes-space.space-closed { --status-color: var(--space-closed); }
+
+.changes-space.space-unknown { --status-color: var(--space-unknown); }
+
+.changes-space .changes-space-icon { margin-right: .35em; }
+
+/* Symbol erbt die Farbe (weiß → beim Hover Statusfarbe) */
+
+.changes-what .nowrap { white-space: nowrap; }
+
+/* „8 Werkstätten“ nicht trennen (statt des veralteten <nobr>) */
+
+.changes-what { grid-column: 2; color: var(--hover-text-color); font-size: .92em; }
+
+.changes-empty { color: var(--hover-text-color); font-style: italic; }

@@ -3,8 +3,31 @@
 // embed-overlay.js importiert add-space-form.js und die About-Texte in 7 Sprachen; beides wird nur nach Tipp auf
 // "+" oder auf die Einstellungs-Links gebraucht. Deshalb steht es nicht im Import-Graph von map.js / modulepreload.
 
+// Lazy-Stylesheets (settings.css: Einstellungen + Sync-Dialoge, overlay.css: „+“-Overlay): als <link> VOR main-responsive.css eingefügt, damit die
+// Kaskadenposition der Regeln wie vorher bleibt (vorher standen sie in main-components.css). Idempotent; löst auch bei Ladefehlern auf (nie hängen bleiben).
+const cssLoads = new Map();
+export function ensureCss(href) {
+  if (!cssLoads.has(href)) {
+    cssLoads.set(href, new Promise(resolve => {
+      if (document.querySelector(`link[rel="stylesheet"][href="${href}"]`)) return resolve();
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = href;
+      link.onload = link.onerror = () => resolve();
+      const anchor = document.querySelector('link[rel="stylesheet"][href="main-responsive.css"]');
+      if (anchor) anchor.before(link); else document.head.appendChild(link);
+    }));
+  }
+  return cssLoads.get(href);
+}
+/** Beide Lazy-Stylesheets nach dem Start im Leerlauf laden (map.js) — vor dem ersten Gebrauch wartet ensureCss ohnehin darauf */
+export const preloadStyles = () => Promise.all([ensureCss('settings.css'), ensureCss('overlay.css')]);
+
 let overlayModule = null;
-const loadOverlay = () => (overlayModule ??= import('./embed-overlay.js'));
+const loadOverlay = async () => {
+  const [mod] = await Promise.all([(overlayModule ??= import('./embed-overlay.js')), ensureCss('overlay.css')]);
+  return mod;
+};
 
 let qrPromise = null;
 /** QR-Code-Bibliothek (libs/qrcode.min.js, 7 KB komprimiert) erst bei Bedarf laden — nur die QR-Dialoge (Einstellungen, Favoriten-Sync) brauchen sie; vorher lud sie bei jedem Start mit */

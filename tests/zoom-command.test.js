@@ -82,5 +82,5 @@ test('6: ZoomManager: Zahl am Mauszeiger (Desktop) bzw. letzten Berührpunkt (To
   assert.match(zm, /new CustomEvent\('zoomIndicatorChange'/);
   assert.ok(!/localStorage/.test(zm), 'nicht gespeichert: gilt nur für die aktuelle Sitzung');
   assert.match(zm, /if \(this\._updateZoomIndicator\) this\.map\.off\('zoom zoomend'/);   // off() nur mit Handler
-  assert.match(read('main-components.css'), /#zoom-indicator\[data-pointer="touch"\] \{\s*transform: translate\(-50%, calc\(-100% - 36px\)\)/);
+  assert.match((read('main-components.css') + read('settings.css') + read('overlay.css')), /#zoom-indicator\[data-pointer="touch"\] \{\s*transform: translate\(-50%, calc\(-100% - 36px\)\)/);
 });

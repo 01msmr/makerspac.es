@@ -1,7 +1,7 @@
 // data-store.js - Settings: Sprache, Farbschema, Clustering, Bookmarks, Consent
 
 import { consent } from './datasync.js';
-import { openOverlayTab, loadQrCode } from './overlay-loader.js';
+import { openOverlayTab, loadQrCode, ensureCss } from './overlay-loader.js';
 import { showToast } from './toast.js';
 import { isTouch } from './layout-mode.js';
 import { isDarkMode as prefersDark } from './colours.js';
@@ -432,7 +432,8 @@ class DataStore {
     refresh().catch(() => {});
   }
 
-  toggleSettingsPopover() {
+  async toggleSettingsPopover() {
+    await ensureCss('settings.css');   // meist schon im Leerlauf geladen (map.js preloadStyles); sonst hier abwarten, damit nichts ungestylt aufblitzt
     if (!this.settingsPopover) {
       this.createSettingsPopover();
     }
@@ -497,7 +498,8 @@ class DataStore {
 
 
   // Bookmark Actions
-  showSettingsQRCode() {
+  async showSettingsQRCode() {
+    await ensureCss('settings.css');
     const url = window.location.href;
     const currentLang = window.currentLanguage || 'de';
     const t = window.translations || {};

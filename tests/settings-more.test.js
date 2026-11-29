@@ -37,7 +37,7 @@ test('Reiter-Namen im Overlay = Einträge der Liste (eine Quelle: settings.more*
 });
 
 test('Desktop: Überschrift ohne Klapp-Verhalten (nur bei isTouch: role=button, Pfeil, zugeklappt); Zeilen aus vorhandenen Klassen', () => {
-  const s = read('data-store.js'), css = read('main-components.css');
+  const s = read('data-store.js'), css = (read('main-components.css') + read('settings.css') + read('overlay.css'));
   const body = s.slice(s.indexOf('createMoreSection() {'), s.indexOf('/** Einstellungs-Zeile „Meldungen'));
   assert.match(body, /const collapsible = isTouch\(\)/);
   assert.match(body, /if \(!collapsible\) return;[\s\S]*role', 'button'/, 'Klapp-Logik erst NACH dem frühen Return für Desktop');
@@ -59,7 +59,7 @@ test('Schreibweise: alle Beschriftungen der fünf Bereiche klein (alle Sprachen,
 });
 
 test('Links im Bereich „Mehr“: schwarzer Text, blaues Icon (--space-hover), 600; Überfahren = markierter Listeneintrag (Fläche --space-hover, Text/Icon weiß), Maße unverändert', () => {
-  const css = read('main-components.css');
+  const css = (read('main-components.css') + read('settings.css') + read('overlay.css'));
   const block = css.slice(css.indexOf('.settings-more-link {'), css.indexOf('.settings-more-link[hidden]'));
   assert.match(block, /\.settings-more-link \.settings-header-content \{ color: var\(--text-color\); \}/);
   assert.match(block, /\.settings-more-link \.settings-header-content i \{ color: var\(--space-hover\); \}/);
@@ -74,7 +74,7 @@ test('Links im Bereich „Mehr“: schwarzer Text, blaues Icon (--space-hover), 
 test('Überschriften ohne Funktion (Titel, Zahnrad, „Mehr zu …“) leiser: --heading-muted (hell #707070 ≥ 4,5 : 1 auf #f6f6f6, dunkel #a0a0a0 ≥ 4,5 : 1 auf #333); × der Schließen-Knöpfe dauerhaft rot', () => {
   const lum = h => { const [r, g, b] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(c => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
   const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
-  const layout = read('main-layout.css'), resp = read('main-responsive.css'), css = read('main-components.css');
+  const layout = read('main-layout.css'), resp = read('main-responsive.css'), css = (read('main-components.css') + read('settings.css') + read('overlay.css'));
   assert.match(layout, /--heading-muted: #707070;/);
   assert.ok(ratio('#707070', '#f6f6f6') >= 4.5);
   assert.ok((resp.match(/--heading-muted: #a0a0a0;/g) || []).length === 2, 'beide Dunkel-Blöcke (Media + data-color-scheme)');
@@ -86,11 +86,11 @@ test('Überschriften ohne Funktion (Titel, Zahnrad, „Mehr zu …“) leiser: -
 });
 
 test('Bereich „Mehr“: Trenner unter der Überschrift (zugeklappt aus), Link-Zeilen etwas flacher (7 px, Touch 10 px)', () => {
-  const css = read('main-components.css');
+  const css = (read('main-components.css') + read('settings.css') + read('overlay.css'));
   assert.match(css, /\.settings-more-heading \{ border-bottom: 1px solid var\(--dropdown-border\); \}/);
   assert.match(css, /\.settings-more-heading\.is-collapsed \{ border-bottom: none;/);
   assert.match(css, /\.settings-more-link \{ padding-top: 7px; padding-bottom: 7px; \}/);
-  assert.match(css, /@media \(pointer: coarse\) \{ \.settings-more-link \{ padding-top: 10px; padding-bottom: 10px; \} \}/);
+  assert.match(css, /@media \(pointer: coarse\) \{\s*\.settings-more-link \{ padding-top: 10px; padding-bottom: 10px; \}\s*\}/);
 });
 
 test('Overlay-Titel = Überschrift des Bereichs in den Einstellungen („Mehr zu makerspac.es“, settings.moreTitle, 7 Sprachen)', () => {

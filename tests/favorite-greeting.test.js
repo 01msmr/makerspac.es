@@ -53,7 +53,7 @@ test('Wiring: lazy aus map.js, im SW-Precache, NICHT in modulepreload; Server im
 });
 
 test('Glocke/Karten: Stil-Regeln (Türstatus-Farben, Logo-Abdimmen, Zoom-Reset aus dem Layout)', () => {
-  const css = read('main-components.css');
+  const css = (read('main-components.css') + read('settings.css') + read('overlay.css'));
   assert.match(css, /\.settings-bell\[data-door="open"\]\s*\{ color: var\(--space-open\); \}/);
   assert.match(css, /\.settings-bell\[data-door="closed"\]\s*\{ color: var\(--space-closed\); \}/);
   assert.match(css, /\.greeting-card\[data-door="open"\]/);
@@ -76,7 +76,7 @@ test('Farbschema: Umschalten ohne wirksame Änderung (auto ↔ hell/dunkel) baut
 });
 
 test('Radien/Ränder: Pin-Popup, Einstellungen, Dropdown 20 px + 1 px Rand (--outline-color: schwarz, im Dark Mode #777); Overlay 30 px; Phone ohne Rand', () => {
-  const comp = read('main-components.css'), search = read('search.css'), resp = read('main-responsive.css');
+  const comp = (read('main-components.css') + read('settings.css') + read('overlay.css')), search = read('search.css'), resp = read('main-responsive.css');
   assert.match(comp, /--popover-radius: var\(--radius-panel\);/);
   assert.match(comp, /\.settings-popover \{[^}]*border: 1px solid var\(--outline-color\);/s);
   assert.match(comp, /\.leaflet-popup-content-wrapper \{[^}]*border-radius: var\(--radius-panel\);/s);
@@ -106,7 +106,7 @@ test('Such-Pille: Dark Mode nutzt --outline-color, Hellmodus und Mobile-UI behal
 });
 
 test('Schweif: zwei Teile (rechts fixed über dem Dropdown, links in connectorPane z 690 unter den Popups), Naht ohne clip-path', () => {
-  const cfg = read('config.js'), css = read('main-components.css');
+  const cfg = read('config.js'), css = (read('main-components.css') + read('settings.css') + read('overlay.css'));
   assert.match(cfg, /const SEAM_PX = 10;/);
   assert.match(cfg, /const SEAM_X = -CONNECTOR_OFFSET_LEFT - SEAM_PX;/);
   assert.match(cfg, /const CONNECTOR_PANE_Z = 690;/);
@@ -139,7 +139,7 @@ test('Nearby: Header-Ecken oben rund wie das Popover; Pille konzentrisch in der 
 });
 
 test('Pin-Popup: Rand als Ring mit Ausschnitt an der Spitze (unten; gespiegelt oben), Spitze deckt die Randzeile ab, Phone ohne Ring', () => {
-  const css = read('main-components.css'), resp = read('main-responsive.css');
+  const css = (read('main-components.css') + read('settings.css') + read('overlay.css')), resp = read('main-responsive.css');
   assert.match(css, /\.leaflet-popup-content-wrapper \{[^}]*border: 1px solid transparent;[^}]*background-clip: padding-box;[^}]*position: relative;/s);
   assert.match(css, /\.leaflet-popup-content-wrapper::after \{[^}]*inset: -1px;[^}]*border: 1px solid var\(--outline-color\);/s);
   assert.match(css, /\.leaflet-popup-content-wrapper::after \{[^}]*--tc: calc\(50% \+ var\(--tip-dx, 0px\)\);[^}]*clip-path: polygon\(/s, 'Ausschnitt folgt dem Pfeil bei seitlich verschobenem Popup');
@@ -152,7 +152,7 @@ test('Pin-Popup: Rand als Ring mit Ausschnitt an der Spitze (unten; gespiegelt o
 });
 
 test('Pin-Popup: Schatten als ::before mit Dreiecks-Ausschnitt an der Spitze (folgt --tip-dx) — Wrapper und Spitze haben dieselbe Fläche', () => {
-  const css = read('main-components.css');
+  const css = (read('main-components.css') + read('settings.css') + read('overlay.css'));
   assert.match(css, /\.leaflet-popup-content-wrapper \{ box-shadow: none; \}/);
   assert.match(css, /\.leaflet-popup-content-wrapper::before \{[^}]*z-index: -1;[^}]*box-shadow: 0 3px 14px rgba\(0, 0, 0, 0\.4\);[^}]*--tc: calc\(50% \+ var\(--tip-dx, 0px\)\);[^}]*clip-path: polygon\(/s);
   assert.match(css, /\.leaflet-popup\.popup-flipped \.leaflet-popup-content-wrapper::before \{\s*clip-path: polygon\(/);

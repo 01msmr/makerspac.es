@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 
 test('Popup: langer Name wird mit Ellipse gekürzt, Stift/Lesezeichen bleiben sichtbar', () => {
-  const css = read('main-components.css');
+  const css = (read('main-components.css') + read('settings.css') + read('overlay.css'));
   assert.match(css, /a#titleurl h3 \{[^}]*overflow: hidden;[^}]*text-overflow: ellipsis;/s);
   assert.match(css, /\.popup-title-row > a#titleurl \{[^}]*min-width: 0;[^}]*max-width: 360px/s);
   assert.match(read('popup-builder.js'), /id="titleurl"[^>]*title="\$\{AppConfig\.escapeHtml/);

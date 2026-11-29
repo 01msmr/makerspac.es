@@ -1,5 +1,5 @@
 import { showToast } from './toast.js';
-import { loadQrCode } from './overlay-loader.js';
+import { loadQrCode, ensureCss } from './overlay-loader.js';
 
 // ConsentManager - Alle Daten sind funktional notwendig (Sprache, Theme, Favoriten,
 // Kartendienst) — kein Tracking. Daher immer direkt in localStorage speichern.
@@ -104,7 +104,8 @@ export class BookmarkSync {
   /**
    * Zeigt Export-Dialog mit URL und QR-Code
    */
-  showExportDialog() {
+  async showExportDialog() {
+    await ensureCss('settings.css');   // .sync-* liegen in settings.css (lazy)
     const url = this.exportAsUrl();
     if (!url) return;
 
@@ -164,7 +165,8 @@ export class BookmarkSync {
   /**
    * Zeigt Import-Dialog
    */
-  showImportDialog() {
+  async showImportDialog() {
+    await ensureCss('settings.css');
     const currentLang = window.currentLanguage || 'de';
     const t = window.translations || {}; // ✅ FIX
 

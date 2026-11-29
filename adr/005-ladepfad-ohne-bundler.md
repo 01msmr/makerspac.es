@@ -94,3 +94,10 @@ nach dem ersten Pin nachzuladen.
 (`isSlowConnection`, Network Information API — nur Chromium/Android; Safari/iOS liefert sie nicht, dort ändert sich nichts). Das Vektor-Paket (MapLibre ≈ 200 KB gzip,
 Worker ≈ 350 KB, Stil, Glyphen) entfällt dann; die Raster-Ebene steht im Test (CPU 4×, 1,6 Mbit/s) ≈ 1,8 s nach dem Start im DOM, die GL-Ebene erst ≈ 3,6 s. `?tiles=raster|vector`
 erzwingt einen Modus (Test/Fehlersuche). Gemessen werden konnte nur das Erscheinen der Ebenen, nicht die Kachelbilder (Kachelserver sind im Testnetz gesperrt).
+
+## Nachtrag 2026-11: CSS aufgeteilt
+`main-components.css` (70 KB) war der größte Posten der nicht-blockierenden Stylesheets. Aufgeteilt: Kern (≈ 32 KB: Popup, Cluster, Lesezeichen, Toasts, Begrüßung),
+`settings.css` (≈ 13 KB: Einstellungen, „Mehr“, Sync-/QR-Dialoge) und `overlay.css` (≈ 19 KB: „+“-Overlay). Die beiden letzten lädt `overlay-loader.js ensureCss()` nach dem
+ersten Pin im Leerlauf (und wartet vor dem Gebrauch darauf — kein ungestylter Aufblitzer: im Test mit künstlich 1,2 s langsamem `settings.css` erscheint das Menü erst gestylt);
+das `<link>` steht vor `main-responsive.css`, die Kaskadenposition bleibt also wie vorher. Ungenutzte Consent-Regeln (≈ 8 KB, kein JS erzeugt `.consent-*`) entfernt.
+Pixelvergleich vor/nachher (26 Zustände Desktop/Phone, hell/dunkel, Dialoge, Overlay-Reiter, Nearby, Popups + Embed): identisch.

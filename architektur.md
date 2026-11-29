@@ -145,7 +145,10 @@
 | Datei | Verantwortung | Definiert CSS-Vars? |
 |-------|--------------|---------------------|
 | `main-layout.css` | Basis-Layout, `#map`, `.title-bar`, `.search-container` | **Ja — zentrale Vars** (`--space-hover`, `--dropdown-bg`, etc.; Overlay add/embed/about: `--overlay-header-bg`, `--overlay-tab-bg`, `--overlay-tab-text`, `--overlay-tab-border`, `--overlay-intro-text`, `--overlay-sep` — Dark-Werte in `main-responsive.css`, drei Stellen: Media-Query + `[data-color-scheme]`) |
-| `main-components.css` | Shared Components (Buttons, Badges, Microtip) | Nein |
+| `tokens.css` | Design-Tokens (Radien, z-index-Leiter, Dauern, Breakpoint-Übersicht) | **Ja** (zuerst) |
+| `main-components.css` | Kern-Komponenten: Popup, Cluster, Lesezeichen, Toasts, Begrüßung/Glocke, Zoom-Anzeige, Microtip | Nein |
+| `settings.css` | Einstellungs-Menü, „Mehr zu makerspac.es“, Sync-/QR-Dialoge — **lazy** (`overlay-loader.js ensureCss`: nach dem ersten Pin im Leerlauf, sonst vor dem ersten Öffnen; im DOM vor `main-responsive.css`, SW-Precache) | lazy |
+| `overlay.css` | „+“-Overlay (add/edit/embed/about/news) — **lazy** (`ensureCss` beim Öffnen bzw. im Leerlauf) | lazy |
 | `main-responsive.css` | Responsive Overrides (`@media`) | Nein |
 | `search.css` | Suchleiste, Dropdown, Filter-Pills, Counter | Nein |
 | `listing-core.css` | Listing-Items, Hover-Animationen | Nein |

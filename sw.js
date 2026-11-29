@@ -19,6 +19,8 @@ const STATIC_ASSETS = [
   '/tokens.css',
   '/main-layout.css',
   '/main-components.css',
+  '/settings.css',     // lazy (overlay-loader.js ensureCss)
+  '/overlay.css',      // lazy (overlay-loader.js ensureCss)
   '/main-responsive.css',
   '/listing-core.css',
   '/search.css',
