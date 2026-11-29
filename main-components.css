@@ -540,6 +540,7 @@ a#titleurl:hover h3.space-unknown .fas {
   padding-top: 2px;
   padding-left: 6px;
   font-size: 1em;
+  font-weight: bold;   /* das „…“ (text-overflow) fett; die Icons bleiben unberührt (.fas setzt eigenes font-weight) */
   line-height: 1;
   color: color-mix(in srgb, var(--text-color) 70%, transparent);
 }

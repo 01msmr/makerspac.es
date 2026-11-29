@@ -24,6 +24,7 @@ test('Popup: Workshop-Icon-Zeile ganz oben trägt nicht zur Breite bei, endet mi
   const css = read('main-components.css');
   const rule = css.match(/\.popup-workshops \{([^}]*)\}/s)[1];
   assert.match(rule, /text-overflow: ellipsis;/);
+  assert.match(rule, /font-weight: bold;/);                                // das „…“ fett
   assert.match(rule, /overflow: hidden;/);
   assert.match(rule, /white-space: nowrap;/);
   assert.match(rule, /width: 0;/);                                         // trägt nicht zur Popup-Breite bei
