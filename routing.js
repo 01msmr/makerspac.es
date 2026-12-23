@@ -111,6 +111,7 @@ export class RoutingManager {
       } else {
         this.handleRouteWithPills();
       }
+      setTimeout(() => window.dataStore?.keepStatusInAddress(), 400);   // Routing hat Vorrang: erst nach _afterNavigation (≤ 200 ms)
     });
   }
 
@@ -130,7 +131,8 @@ export class RoutingManager {
       const id = parseInt(shortIdMatch[1], 10);
       const location = appContext.locationById.get(id);
       if (location) {
-        this.navigateToLocations([id]);
+        this.navigateToLocations([id]);          // Adresse → #/land/stadt/id/name (löst keine Anzeige aus)
+        this.showLocations([location], [id]);
         return;
       }
     }

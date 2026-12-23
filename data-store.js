@@ -635,7 +635,7 @@ class DataStore {
   }
 
   loadColorScheme() {
-    // Nicht setColorScheme: Die Adresse ändert sich nur, wenn jemand selbst etwas einstellt. Beim Start ersetzte #s=… sonst Links wie #/austria.
+    // Nicht setColorScheme: Es schriebe #s=… in die Adresse, bevor das Routing Links wie #/austria gelesen hat (→ keepStatusInAddress)
     this.applyColorScheme(consent.get('color-scheme') || 'auto');
   }
 
@@ -765,7 +765,7 @@ class DataStore {
   encodeSettingsHash() {
     const colorSchemes = ['auto', 'light', 'dark'];
     const cs = colorSchemes.indexOf(consent.get('color-scheme') || 'auto');
-    const lang = consent.get('preferred_language') || 'de';
+    const lang = consent.get('preferred_language') || window.currentLanguage || 'de';   // nicht fest „de“: der Link stellt die Sprache beim Öffnen um
 
     let hash = `#s=${Math.max(0, cs)}${lang}`;
 
@@ -775,6 +775,13 @@ class DataStore {
     }
 
     return hash;
+  }
+
+  /** Nach dem Start (routing.js): Einstellungen + Favoriten in die Adresse, damit ein Lesezeichen sie enthält — nur Abweichungen vom Standard, nie statt eines Links. */
+  keepStatusInAddress() {
+    if (!/^(#\/?|#s=.*)?$/.test(location.hash)) return;
+    const custom = (consent.get('color-scheme') || 'auto') !== 'auto' || consent.get('preferred_language') || window.bookmarkManager?.getBookmarkedIds?.().length;
+    if (custom) history.replaceState(null, '', this.encodeSettingsHash());
   }
 
   updateSettingsHash() {
