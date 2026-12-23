@@ -1,75 +1,150 @@
-# ADR-012: Status-Abruf — adaptiver Takt je Space und Pull statt FTP-Push
+# ADR-012: Status-Abruf — adaptiver Takt je Space und HTTPS-Upload statt FTP
 
-**Status:** Entwurf (zur Prüfung, noch nicht umgesetzt)
+**Status:** Entwurf, 2. Fassung (nach Review; noch nicht umgesetzt)
 **Datum:** 2026-12-23
 
 ---
 
 ## Kontext
 
-- `update-status.yml` läuft alle 15 Min (Auslöser: cron-job.org → `workflow_dispatch`): `fetch-spaceapi-status.js` fragt alle ~102 Endpunkte parallel ab und lädt `status.json` per `curl` über FTPS (Port 21) zum Netcup-Webspace.
-- Seit ca. 17.12.2026 scheitert der Upload bei 9–20 von 96 Läufen/Tag: `curl: (28) Failed to connect … port 21` (TCP-Timeout, kein TLS-/Login-Fehler). Der Workflow ist seit 29.11. unverändert. `--retry 3` bleibt wirkungslos (gleicher Runner, je 133 s) → ein Fehllauf dauert > 11 Min und löst eine Fehlermail aus. Ursache vermutlich bei Netcup (Firewall/Limit für GitHub-IPs); Klärung beim Support läuft separat.
-- Alle Spaces werden gleich oft abgefragt (Tag und Nacht, offen und geschlossen, Space mit und ohne Wochentermin). Wunsch: möglichst früh den richtigen Status zeigen (auch schnelles Öffnen und direktes Schließen, z. B. Putzdienst), ohne die Space-Server (oft Raspberry Pi/Vereinsserver) zu überfordern.
-- mapall.space fragt dieselben Spaces ohnehin alle 10 Min ab; unsere Abfragen kommen zusätzlich dazu.
+- `update-status.yml` läuft alle 15 Min (cron-job.org → `workflow_dispatch`), fragt 102 Endpunkte gleichzeitig ab und lädt `status.json` per FTPS zu Netcup.
+- Seit ca. 17.12.2026 scheitern 9–20 von 96 Uploads am Tag: `curl: (28) … port 21` (TCP-Timeout, also vor TLS und Login). Der Workflow ist seit 29.11. unverändert. `--retry` läuft auf demselben Runner und hilft nicht; ein Fehllauf dauert > 11 Min. Ursache ungeklärt (Anfrage bei Netcup offen).
+- Im Lauf vom 23.12. (laut Review): 19 von 102 Spaces „unknown“, 61 erste Versuche gescheitert, davon fast alle im zweiten erfolgreich (Verdacht: 102 Abfragen auf einmal). Abfrage 41,5 s, Schritt 77 s (nie gelöschter 45-s-Timer in `fetchWithTimeout`).
+- Ziel: früh den richtigen Status zeigen, auch bei kurzem Öffnen und direktem Schließen (Putzdienst), ohne die oft kleinen Space-Server zu belasten.
+
+### Was die Statistik sagt
+
+Stichprobe: 40 unserer Spaces, Jahresansicht der Heatmap von mapall.space (Folkert van Heusden, Dave Borghuis; CC BY-ND 4.0). 32 davon haben vollständige Daten und echten Wechsel, 6 sind praktisch nie offen.
+
+- **Geöffnet wird über den ganzen Tag:** gut 90 % der Öffnungen zwischen 7 und 20 Uhr, Spitze um 17 Uhr, nach 20 Uhr kaum noch.
+- **Geschlossen wird spät:** rund drei Viertel der Schließungen zwischen 21 und 4 Uhr, Spitze um Mitternacht.
+- Der richtige Takt hängt also vom **aktuellen Status** ab: geschlossene Spaces tagsüber dicht, offene abends und nachts dicht.
+
+Modellrechnung (Abfragen je Space und Tag; mittlere Verzögerung bis zur nächsten Abfrage, ohne Transport):
+
+| Variante | Abfragen | Öffnung | Schließung |
+|---|---|---|---|
+| heute, fest 15 Min | 96 | 7,5 Min | 7,5 Min |
+| erste Fassung (Abend 10/5, Nacht 40/10→20, Tag 20/20) | 106 | 8,4 Min | 5,0 Min |
+| **neue Schichten** | 94 | 8,0 Min | 3,4 Min |
+| **Profil je Space** (max. 40 Min) | 71 | 4,2 Min | 3,2 Min |
+
+Grenzen: Jahresmittel zeigen nur den Netto-Wechsel je Stunde, kurzes Auf und Zu ist unsichtbar. Das Profil wurde an denselben Daten bewertet, aus denen es stammt, ist also zu günstig gerechnet. Bestätigungen, Fehler-Abstände und Zeitschlitze fehlen. Mit um 1 bzw. 2 Std. verschobenem Profil (max. 60 Min): 73 bzw. 81 Abfragen, Öffnung 4,4 bzw. 6,7 Min; bei 3 Std. ist der Vorteil bei der Öffnung weg (9,8 Min).
 
 ## Entscheidung
 
-### A. Transport: Pull statt Push
+### A. Transport: HTTPS-POST vom Runner (Plan B: Pull)
 
-1. `update-status.yml` berechnet `status.json` wie bisher (Node-Code, ADR-010 unverändert) und legt sie **nicht mehr per FTP ab**, sondern als einzelne Datei auf einem eigenen Branch `status-data` (Force-Push eines frischen Commits, keine wachsende Historie; löst weder CI noch Deploy aus).
-2. Ein kleines PHP-Skript auf dem Webspace (PHP ≥ 7.1 wie `push/subscribe.php`) holt die Datei per HTTPS, **prüft** (gültiges JSON, plausible Größe, `stats.lastUpdate` neuer als die vorhandene Datei) und ersetzt `status.json` **atomar** (temporäre Datei + `rename`). Schlägt eine Prüfung fehl, bleibt die alte Datei liegen.
-3. Auslöser des Skripts: Cron des Webspace oder cron-job.org (URL mit Geheimnis), alle 2 Min. Ob `raw.githubusercontent.com` (bis ~5 Min CDN-Cache) oder die GitHub-API (ETag, ungecacht, Token nötig) genutzt wird, wird vor der Umsetzung gemessen.
-4. `concurrency`-Gruppe im Workflow (keine überlappenden Läufe). Der FTP-Schritt entfällt aus `update-status.yml`.
+1. Der Workflow sendet `status.json` per HTTPS-POST (Port 443) an `status/receive.php` auf dem Webspace. Kein Zwischenlager, kein CDN-Cache, kein Abhol-Takt: Es bleibt die Laufzeit des Workflows (heute ca. 1,5 Min).
+2. **Voraussetzung:** 2–3 Tage Test vom Runner aus, ob Port 443 zuverlässig antwortet. Belegt ist bisher nur die Störung auf Port 21; sperrt Netcup ganze Runner-IPs, hilft der POST nicht. Dann **Plan B:** Ablage auf einem Branch `status-data`, Netcup holt sie ab (`raw.githubusercontent.com` cacht 5 Min → bis ca. 8 Min zusätzlich).
+3. **Absicherung:** HMAC-SHA-256 über Zeitstempel + Inhalt im Header, Vergleich mit `hash_equals`, Zeitfenster ± 5 Min. Schlüssel als GitHub-Secret und in einer von Hand abgelegten Datei auf dem Webspace (Repo ist öffentlich). Keine URL-Parameter, Größenlimit ca. 200 KB, PHP ≥ 7.1.
+4. **Prüfen vor dem Ersetzen:** gültiges JSON, alle erwarteten Spaces vorhanden, `stats.lastUpdate` neuer als der Bestand und nicht > 10 Min in der Zukunft. Dann temporäre Datei im selben Ordner, `flock`, `chmod 0644`, `rename`.
+5. Workflow: `concurrency` mit `cancel-in-progress: false`, `timeout-minutes: 4`, nur `refs/heads/main` veröffentlicht. Das Abfrage-Skript muss bei Fehlern mit Exit ≠ 0 enden (heute `main().catch(console.error)`).
+6. `.htaccess`: `X-Accel-Expires "1"` auch für `status.json` (wie bei den Karten-Splits).
 
-### B. Takt: das Skript entscheidet je Space, ob er fällig ist
+### B. Speicher für den Zustand je Space
 
-Der Workflow läuft alle **5 Min** (kleinster möglicher Takt). Je Space gibt es einen Zustand (`lastChecked`, `lastChange`, aktuelles Intervall) im Actions-Cache (neben dem bestehenden Gedächtnis, **nie** in `status.json`/git). Nur fällige Spaces werden abgefragt. Jeder Space bekommt einen festen Versatz aus seiner ID, damit nicht alle im selben Lauf dran sind; höchstens 15–20 Abfragen gleichzeitig.
+Das Repo ist öffentlich, Actions-Caches sind für PRs aus Forks lesbar und werden nach 7 Tagen ohne Zugriff gelöscht. Deshalb:
 
-**Ebene 1 — Schichten** (Ortszeit nach Land, `loc.country`; Intervall = Obergrenze für einen **stabilen** Space):
+- **Gewählt:** gesperrter Ordner auf dem Webspace (wie `push/data/`, per `.htaccess` zu). Der Runner holt den Zustand mit HMAC und schickt ihn mit dem Ergebnis im selben POST zurück. Privat, dauerhaft, vom Deploy ausgenommen.
+- **Alternative** (nötig bei Plan B): Actions-Cache, verschlüsselt mit AES-256-GCM und einem GitHub-Secret. Fork-PRs bekommen keine Secrets. Privat, aber nicht dauerhaft.
+- Kein Zustand lesbar → alle Spaces abfragen (sicher, einmalig teurer).
+- Der Zustand liegt getrennt vom Gedächtnis aus ADR-010 (`status-memory.json`), weil jenes bei „geschlossen“ gelöscht wird.
 
-| Schicht | geschlossen | offen |
+Inhalt je Space: letzter Status, `message`, Signalzeit, letzte Abfrage, letzter Wechsel, Fehlerzähler, Zähler für das Profil.
+
+### C. Status fortschreiben
+
+1. `status.json` enthält **immer alle Spaces**. Nicht fällige behalten ihren letzten bestätigten Status.
+2. **Ausnahme — auffällige Zeit:** Der Status wird nicht einfach fortgeschrieben, sondern der Space ist **sofort fällig**, wenn
+   - sein Profil in dieser Stunde einen Wechsel erwarten lässt, oder
+   - er länger offen ist als an ≥ 95 % seiner bisherigen Öffnungen, oder
+   - er in einer Stunde offen ist, in der er sonst fast nie offen ist (< 2 %).
+
+   Solange das gilt: alle 5 Min, nach 1 Std. mit unverändertem Ergebnis alle 15 Min. Bestätigt die Quelle den Status, bleibt er stehen (Statistik überstimmt keine Messung). Scheitert die Abfrage, wird „offen“ sofort „unknown“.
+3. **Alters-Regel (ADR-010):** Regel unverändert, aber in **jedem Lauf** auf den gespeicherten Stand angewendet, nicht nur nach einer Abfrage.
+4. **Fehler sind kein Wechsel.** Nur offen ↔ geschlossen zählt für Takt und Profil. Nach einem Fehler: ein Versuch im nächsten Lauf, dann 15, 30, 60 Min. Ein bestätigtes „offen“ bleibt außerhalb auffälliger Zeiten höchstens 30 Min ohne neue Bestätigung stehen, „geschlossen“ höchstens 24 Std., danach „unknown“.
+
+### D. Takt
+
+Auslöser alle **5 Min** (kleinster Wert). Gerechnet wird in Zeitschlitzen (`floor(Laufbeginn / 5 Min)`), sonst macht die Startschwankung (24–48 s) aus 5 Min leicht 10.
+
+Reihenfolge, die erste zutreffende Regel gilt:
+
+1. **Fehler-Abstand** (C.4).
+2. **Nach einem Wechsel:** Bestätigung nach 5 Min, eine weitere nach 10 Min. Das zeigt Putzdienst und flatternde Sensoren.
+3. **Auffällige Zeit** (C.2).
+4. **Wochentermin** (`weekly`): 1 Std. vor bis 1 Std. nach Beginn 5 Min, solange der Space noch geschlossen ist.
+5. **Profil je Space**, falls belastbar (E): Intervall ∝ 1/√(Wechselrate der Stunde), 5 bis 40 Min.
+6. **Schicht** (Ortszeit) als Rückfall:
+
+| Status | Zeit | Intervall |
 |---|---|---|
-| 16–24 Abend | 10 Min | 5 Min |
-| 0–8 Nacht | 40 Min | 10 Min; nach 3 Std. unverändert 20 Min |
-| 8–16 Tag | 20 Min | 20 Min |
+| geschlossen | 7–20 Uhr | 15 Min |
+| geschlossen | 20–24 Uhr | 30 Min |
+| geschlossen | 0–7 Uhr | 60 Min |
+| offen | 19–4 Uhr | 5 Min |
+| offen | 4–19 Uhr | 15 Min |
 
-**Ebene 2 — Staffelung nach Verhalten:** Nach einer Statusänderung Bestätigung nach 5 Min (fängt flatternde Sensoren und kurzes Öffnen/Schließen), danach schrittweise länger bis zum Wert der Schicht. Bei jeder Änderung zurück auf 5 Min.
+Das Profil **ersetzt** die Schicht. „Der kürzeste Wert gewinnt“ (erste Fassung) entfällt: Damit konnten ruhige Stunden nie seltener abgefragt werden, die Last stieg nur.
 
-**Ebene 3 — Profil je Space** (7 Wochentage × 24 Stunden, „heiß“/„ruhig“): Stunden, in denen der Status erfahrungsgemäß wechselt (oder die Nachbarstunde einen anderen Zustand hat), gelten samt ±1 Std. als heiß → kurzes Intervall (5–10 Min), auch wenn die Schicht länger erlaubt. Ruhige Stunden dürfen bis höchstens 40 Min. Das Profil entsteht aus dem **eigenen** Histogramm der Änderungsstunden (im Gedächtnis); es hat Vorrang vor der 3-Stunden-Regel der Nacht (Beispiel Toolbox Bodensee: offen von Sa abend bis So ~06 Uhr → So 06 Uhr ist heiß).
+Ortszeit über `tzForCountry`/`localParts` aus `push-due.js`; Intervalle in UTC, damit die Zeitumstellung nichts doppelt oder auslässt.
 
-**Ebene 4 — Wochentermin:** Für Spaces mit `weekly` (loc-enrichment): 1 Std. vor bis 4 Std. nach dem Termin kurzes Intervall.
+### E. Profil
 
-**Zusammenführung:** der **kürzeste** Wert gewinnt. Sicherungen: jeder Space mindestens 1×/Std.; kein Profil → Schichtwert; Profile nur bei ausreichender Datenmenge (≥ 4 Wochen, Mindestanzahl Messungen je Zelle). Konstanten (Schichten, Intervalle, Nacht 0–8) an einer Stelle als Konfiguration. ADR-010 bleibt unverändert (Alters-Regel < 24 h für „offen“, „unknown“).
+- 7 × 24 Stunden je Space, getrennt nach Öffnungs- und Schließrate. Zeitpunkt des Wechsels aus `state.lastchange`, sonst Zeitpunkt der Entdeckung.
+- **Belastbar** ab 8 beobachteten Wochen; vorher Startwerte aus mapall, sonst Schicht. Ältere Wochen verlieren an Gewicht (Halbwertszeit ca. 12 Wochen), damit neue Öffnungszeiten ankommen.
+- **Startwerte aus mapall.space:** einmalig über die dokumentierte Schnittstelle (`heatmap/json.php?period=year`), gedrosselt, nur im privaten Speicher (B), nie im Repo (CC BY-ND). Per Name eindeutig zuzuordnen sind 71 von 102 Spaces. Nur Spaces mit Datenqualität ≥ 80 %. Vorher kurze Nachricht an den Betreiber.
+- **Praktisch nie offen** (< 1 % in 8 Wochen): Obergrenze 60 statt 40 Min, außer am Wochentermin.
 
-### C. Startdaten für das Profil (mapall.space)
+### F. Weniger Last je Lauf
 
-- Die Heatmap-API (`https://www.mapall.space/heatmap/json.php?id=<Name>&period=year`, im mapall-Repo dokumentiert) liefert je Space Anteil „offen“ je Wochentag/Stunde in Ortszeit. Die Daten stehen unter **CC BY-ND 4.0** (Code: GPLv3).
-- **Nur als Starthilfe:** höchstens einmal im Monat, gedrosselt (ein Space alle paar Sekunden, `period=year`), nur in den Actions-Cache — **nicht ins Repo/nicht veröffentlichen** (ND: keine weitergegebene Bearbeitung). Nach ~4 Wochen übernimmt das eigene Histogramm; danach kein Abruf mehr. Namensnennung in `architektur.md`; Rückfrage beim Betreiber vor dem ersten Abruf.
-- Optionale spätere Veröffentlichung eigener Aggregate (7×24, Mindestmenge, Ausnahme auf Wunsch) nur aus eigenen Messungen, nie vermischt mit mapall; eigener ADR.
+- Höchstens 15 Abfragen gleichzeitig, je Host nur eine.
+- Timeout 10 s einschließlich Antworttext, mit echtem Abbruch (`AbortSignal.timeout`), ein zweiter Versuch, Gesamtbudget 90 s.
+- `If-None-Match`/`If-Modified-Since`, wo die Quelle es unterstützt.
+- Kaltstart: fester Versatz aus der ID. Nach einem Wechsel kein Versatz.
+
+### G. Überwachung
+
+- Der POST meldet Fehler als HTTP-Status. Ein einzelner Fehlschlag ist nur eine Warnung im Lauf, erst der dritte in Folge lässt ihn scheitern (Fehlermail).
+- **Wächter als Cron bei Netcup** (`status/watchdog.php`, alle 10 Min, läuft ohne GitHub): Daten > 30 Min alt → eine Mail je Ausfall; > 2 Std. alt → alle „offen“ in `status.json` auf „unknown“. Bietet der Tarif keinen Cron, ruft cron-job.org die Datei auf und meldet HTTP 500.
 
 ## Verworfen
 
-- **Anderer FTP-Port/Server:** verschiebt das Problem, solange die Ursache bei Netcup ungeklärt ist.
-- **Status direkt von GitHub Pages/raw im Browser:** nicht steuerbare Edge-Caches (5–10 Min), anderer Service-Worker-/CORS-Pfad; `status.json` ist bewusst ungecacht (`.htaccess`).
-- **Berechnung komplett auf dem Webspace (PHP):** doppelte Logik (Adapter, Alters-Regel, Gedächtnis aus ADR-010), ausgehende Abfragen an 102 Fremdserver vom Shared-Hosting.
-- **Dauerhafte Abhängigkeit von mapall-Daten:** Hobbyprojekt einer Person, aufwendige Abfrage, kennt keine Adapter-Spaces, ND-Lizenz.
-- **Takt unter 5 Min / Bestätigung nach 3 Min:** bräuchte häufigeren Auslöser; kaum Nutzen, mehr Last.
-- **Fester Takt für alle** (5 oder 15 Min): entweder zu viel Last oder zu spät.
+- **Pull als erste Wahl:** bis ca. 8 Min mehr Verzögerung, zweiter Zeitplan, zusätzlicher Branch. Bleibt Plan B.
+- **Berechnung komplett in PHP auf dem Webspace:** doppelte Logik für Adapter und Alters-Regel.
+- **Status im Browser direkt von GitHub laden:** nicht steuerbare Caches.
+- **mapall als dauerhafte Quelle:** Hobbyprojekt, kennt unsere Adapter-Spaces nicht, ND-Lizenz.
+- **Klartext-Zustand im Actions-Cache:** nicht privat, nicht dauerhaft.
+- **Auslöser unter 5 Min:** mehr Last, kaum Nutzen.
 
 ## Konsequenzen
 
-- Keine FTP-Timeouts/Fehlermails für den Status mehr; ein verpasster Lauf kostet nur wenige Minuten. `deploy.yml` und `send-push.yml` nutzen weiter FTPS und bleiben von der Netcup-Ursache betroffen.
-- Stabil geschlossener Space: ca. 60–85 Abfragen/Tag (heute 96); offene und „heiße“ Spaces öfter, durchschnittlich etwas mehr Last auf offenen Spaces, dafür schnellere Anzeige abends und an Übergängen.
-- 5-Min-Auslöser: ~288 Läufe/Tag × ~1,5 Min (dreifach so viele Actions-Minuten wie heute; bei öffentlichem Repo kostenlos — zu prüfen).
-- Mehr Zustand im Actions-Cache. Geht er verloren, fragt das Skript wieder alle Spaces mit Schichtwerten ab (sicher, vorübergehend teurer). Das Profil muss sich neu aufbauen.
-- Mehr Code mit Zeit-/Zeitzonenlogik → Tests (reine Funktion `nextInterval(state, now, tz, profile)`, Zeitumstellung, Zeitzonen je Land).
+- Kein FTP mehr für den Status. `deploy.yml` und `send-push.yml` bleiben betroffen; `send-push.yml` verschluckt Fehler beim Auflisten der Abos (`|| true`), ein Timeout fällt dort nicht auf.
+- Verzögerung beim Besucher = halbes Intervall im Mittel + ca. 1,5 Min Laufzeit.
+- Die Schichten senken die Last kaum (94 statt 96), verkürzen aber die Verzögerung beim Schließen deutlich. Die Entlastung bringt erst das Profil.
+- 288 statt 96 Läufe am Tag; das Repo ist öffentlich, Actions-Minuten kosten nichts.
+- Zusätzlicher Code: zwei PHP-Dateien, ein Planungsmodul, Tests.
 
-## Offene Punkte für die Prüfung
+## Tests
 
-1. Reicht ein 5-Min-Auslöser (cron-job.org → `workflow_dispatch`) zuverlässig? Verzögerungen/Auslassungen?
-2. `raw`-Cache vs. GitHub-API (ETag/Token) vs. Release-Asset für den Pull: Frische, Rate-Limits.
-3. Tageszeit nach Landeszeitzone: Länder mit mehreren Zonen? Zeitumstellung? Spaces ohne Länderangabe?
-4. Bleibt die Bestätigung nach 5 Min wirksam, wenn Spaces im selben Lauf versetzt werden?
-5. Profil-Heißfenster ±1 Std.: zu breit/zu schmal? Mindestdatenmenge?
-6. Race Conditions: gleichzeitiger Cache-Schreibzugriff, doppelte Läufe, Force-Push auf `status-data`.
-7. Wie wird „kürzester Wert gewinnt“ so getestet, dass Regressionen auffallen (Simulation mit echten Verläufen)?
+Reine Funktionen `planSpace(state, now, config)` → `{ due, interval, reason }`, `applyResult()`, `buildStatus()`:
+
+- Startschwankung ± 60 s, ausgelassener Lauf, leerer oder defekter Zustand
+- 28.03. und 31.10.2027 (Zeitumstellung), Kyiv gegen Berlin, So 23 Uhr → Mo 0 Uhr
+- Auf und Zu innerhalb von 10 Min, Fehler zwischen zwei „offen“, „offen“ überschreitet 24 Std. ohne neue Abfrage
+- Eigenschaft: Intervall nie < 5 und nie > 60 Min; alle Spaces in jeder Ausgabe
+- Wiedergabe aufgezeichneter eigener Verläufe mit Grenzwerten für Abfragen und Verzögerung
+
+## Reihenfolge
+
+1. Abfrage-Skript härten (F, Exit-Code) — sofort nützlich, unabhängig vom Rest.
+2. Port 443 testen, dann Transport und Überwachung (A, G).
+3. Zustand, Fortschreiben und Schichten (B, C, D ohne Profil); ab hier Wechsel mitzählen.
+4. Startwerte aus mapall, nach 8 Wochen eigenes Profil (E). Vorher und nachher Abfragen und Verzögerung messen.
+
+## Offen
+
+- Ursache der Port-21-Timeouts (Netcup).
+- Cronjobs im Netcup-Tarif?
+- Zustimmung des mapall-Betreibers.
