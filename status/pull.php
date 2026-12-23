@@ -5,7 +5,8 @@
 // einzelne GitHub-Runner gar nicht durchlässt (auch nicht per HTTPS); in Gegenrichtung klappt es immer.
 // Aufruf: Plesk „Geplante Aufgaben“ → „PHP-Skript ausführen“, alle 5 Min, Benachrichtigen „Nur Fehler“ (Adresse steht nur in Plesk).
 //         Auch per Web erlaubt (Prüfung von außen): holt höchstens einmal je Minute und kann nichts anderes als der Cron.
-// Fehlerausgabe (= Mail) gibt es nur vom Cron: einmal je Ausfall, wenn die Daten älter als ALERT_MIN sind.
+// Fehlerausgabe (= Mail) gibt es nur vom Cron, einmal je Ausfall und nur, wenn der Status INSGESAMT ausfällt: Datei älter als ALERT_MIN
+// oder seit ALERT_OK_MIN keine einzige gelungene Abfrage. Einzelne Spaces, Läufe oder Abrufe lösen nie eine Mail aus.
 
 declare(strict_types=1);
 
@@ -17,12 +18,13 @@ define('TARGET', dirname(__DIR__) . '/status.json');
 const MAX_BYTES   = 200000;
 const MAX_FUTURE  = 600;    // Sekunden, die lastUpdate höchstens in der Zukunft liegen darf
 const ALERT_MIN   = 45;     // älter → eine Mail je Ausfall
+const ALERT_OK_MIN = 90;    // so lange kein einziger Space erreichbar → ebenso (nachts sind bis zu 60 Min ohne fällige Abfrage normal)
 const UNKNOWN_MIN = 120;    // älter → alle „offen“ werden „unbekannt“
 const ISO_TIME    = '/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/';
 
 // lastUpdate als vergleichbarer Text (immer dasselbe ISO-Format in UTC) oder null, wenn unbrauchbar bzw. in der Zukunft
-function stamp($data) {
-    $t = is_array($data) && isset($data['stats']) && is_array($data['stats']) ? ($data['stats']['lastUpdate'] ?? null) : null;
+function stamp($data, string $field = 'lastUpdate') {
+    $t = is_array($data) && isset($data['stats']) && is_array($data['stats']) ? ($data['stats'][$field] ?? null) : null;
     if (!is_string($t) || preg_match(ISO_TIME, $t) !== 1) return null;
     $unix = strtotime($t);
     return $unix === false || $unix > time() + MAX_FUTURE ? null : $t;
@@ -109,10 +111,16 @@ function run(bool $cli): array {
         $data['stats']['unknown'] = count(array_filter($data['spaces'], function ($s) { return $s['status'] === null; }));
         replaceTarget((string)json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));   // lastUpdate bleibt: der nächste echte Stand ist neuer
     }
-    $stale = $age === null || $age > ALERT_MIN;
+    $ok = stamp($data, 'lastOk');
+    $okAge = $ok === null ? null : (int)floor((time() - strtotime($ok)) / 60);
+    $why = '';
+    if ($age === null) $why = 'status.json ist unlesbar';
+    elseif ($age > ALERT_MIN) $why = "status.json ist $age Min alt";
+    elseif ($okAge !== null && $okAge > ALERT_OK_MIN) $why = "seit $okAge Min war kein einziger Space erreichbar";
+    $stale = $why !== '';
     if ($cli) {   // nur der Cron meldet und merkt sich die Meldung
         if ($stale && empty($state['alerted'])) {
-            fwrite(STDERR, 'makerspac.es: status.json ist ' . ($age === null ? 'unlesbar' : "$age Min alt") . ". Letztes Abholen: {$state['result']}.\nPrüfen: GitHub Actions „push status.json 2 srv“ und den Plesk-Cron status/trigger.php. Bis zur Behebung kommt keine weitere Mail.\n");
+            fwrite(STDERR, "makerspac.es: $why. Letztes Abholen: {$state['result']}.\nPrüfen: GitHub Actions „push status.json 2 srv“ und den Plesk-Cron status/trigger.php. Bis zur Behebung kommt keine weitere Mail.\n");
         }
         $state['alerted'] = $stale;
     }

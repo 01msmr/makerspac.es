@@ -1,7 +1,8 @@
 <?php
 // status/trigger.php — startet die GitHub-Läufe für Status und Push-Meldungen (Netcup-Cron statt cron-job.org; ADR-012)
 //
-// Aufruf NUR durch Plesk „Geplante Aufgaben“ → „PHP-Skript ausführen“, alle 5 Min, Benachrichtigen „Nur Fehler“. Im Web gesperrt (404).
+// Aufruf NUR durch Plesk „Geplante Aufgaben“ → „PHP-Skript ausführen“, alle 5 Min. Fehler stehen nur in der Ausgabe, keine Mail:
+// hält ein Fehler an (z. B. Token abgelaufen), veraltet der Status, und status/pull.php meldet sich. Im Web gesperrt (404).
 // Status bei jedem Aufruf, Push-Meldungen jede Viertelstunde. (GitHubs eigener Zeitplan startet nur 4–6 von 96 Läufen am Tag.)
 // Token: status/private/token.php mit dem Inhalt  <?php return 'github_pat_…';  (von Hand abgelegt, nicht in Git). Fine-grained, nur dieses
 // Repo, nur „Actions: Read and write“: kann Läufe starten, aber weder Code noch Daten ändern.
@@ -42,7 +43,4 @@ if (preg_match('/^[A-Za-z0-9_]{20,}$/', $token) !== 1) {
     $result['update-status.yml'] = dispatch('update-status.yml', $token);
     if ($minute % 15 < 5) $result['send-push.yml'] = dispatch('send-push.yml', $token);
 }
-foreach ($result as $what => $r) {
-    echo "$what: $r\n";
-    if ($r !== 'ok' && $minute < 5) file_put_contents('php://stderr', "makerspac.es status/trigger.php, $what: $r\n");   // höchstens eine Mail je Stunde
-}
+foreach ($result as $what => $r) echo "$what: $r\n";
