@@ -62,11 +62,15 @@ test('Veröffentlichen: Folge-Commit ohne Force-Push, unverändert → kein Comm
   const first = live();
   assert.match(publish(), /schon aktuell/);
   assert.equal(live(), first);
+  write('README.md', 'nur Doku'); commit('Doku');
+  assert.match(publish(), /schon aktuell/);          // version.txt allein löst keinen Commit aus
+  assert.equal(live(), first);
   write('index.html', 'neu'); commit('zweiter');
   publish();
   const second = live();
   assert.equal(git('rev-parse', `${second}^`), first);
   assert.equal(git('show', `${second}:index.html`), 'neu');
+  assert.equal(git('show', `${second}:version.txt`).split('\n')[0], git('rev-parse', 'HEAD'));
   git('checkout', '-q', old);
   assert.match(publish(), /neueren Stand/);
   assert.equal(live(), second);

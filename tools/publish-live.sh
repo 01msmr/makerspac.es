@@ -24,6 +24,9 @@ trap 'rm -f -- "$GIT_INDEX_FILE"' EXIT
 git read-tree HEAD
 git -c core.quotePath=false ls-files | { grep -E "$EXCLUDE" || true; } | git update-index --force-remove --stdin
 git add -f -- "${GENERATED[@]}" "${BROWSER_TOOLS[@]}"
+# version.txt: welcher Stand von main online ist (https://makerspac.es/version.txt); zählt unten nicht als Änderung
+BLOB=$(git log -1 --format='%H%n%cI%n%s' HEAD | git hash-object -w --stdin)
+git update-index --add --cacheinfo "100644,$BLOB,version.txt"
 TREE=$(git write-tree)
 
 if [ -n "${DRY_RUN:-}" ]; then git ls-tree -r --name-only "$TREE"; exit 0; fi
@@ -32,7 +35,7 @@ PARENT=()
 if git ls-remote --exit-code --heads origin live >/dev/null; then
   git fetch --quiet origin live
   LIVE=$(git rev-parse FETCH_HEAD)
-  if [ "$(git rev-parse "$LIVE^{tree}")" = "$TREE" ]; then echo "ℹ️ live ist schon aktuell"; exit 0; fi
+  if git diff --quiet "$LIVE" "$TREE" -- . ':!version.txt'; then echo "ℹ️ live ist schon aktuell"; exit 0; fi
   # Neustart eines alten Laufs: nie einen neueren Stand überschreiben
   PUBLISHED=$(git log -1 --format='%(trailers:key=Quelle,valueonly)' "$LIVE" | tr -d '[:space:]')
   if [ -n "$PUBLISHED" ] && [ "$PUBLISHED" != "$SOURCE" ] && git merge-base --is-ancestor "$SOURCE" "$PUBLISHED" 2>/dev/null; then

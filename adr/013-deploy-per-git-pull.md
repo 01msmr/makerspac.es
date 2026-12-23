@@ -17,7 +17,8 @@
 2. Plesk holt `live` ab, ausgelöst durch den GitHub-Webhook. Der kommt nicht von den Runnern, deren Verbindungen scheitern.
 3. **Nie Force-Push auf `live`** (sonst scheitert das Abholen). Jeder Commit nennt in `Quelle:` den Stand von `main`; ein älterer Lauf überschreibt keinen neueren.
 4. Muss in `live` bleiben, obwohl FTPS es nicht hochlud: `locations.json` (SW-Precache), `sitemap.xml`, zwei Module aus `tools/lib/` (Import der Admin-Seite). Sonst entfernt Plesk sie beim Wechsel. Wächter: `tests/publish-live.test.js`.
-5. Nur auf dem Server, nicht in Git, vom Abholen unberührt: `status.json`, `push/data/*.json`, von Hand abgelegte Schlüssel.
+5. `version.txt` (nur in `live`) nennt den Stand von `main`, der online ist.
+6. Nur auf dem Server, nicht in Git, vom Abholen unberührt: `status.json`, `push/data/*.json`, von Hand abgelegte Schlüssel.
 
 ## Verworfen
 
@@ -28,7 +29,7 @@
 ## Umstieg
 
 1. ~~`live` bauen, FTPS parallel~~
-2. Plesk: einmal Pull ausführen (damit `live` wählbar wird), Branch auf `live` umstellen, Webhook bei GitHub prüfen.
+2. ~~Plesk: einmal Pull ausführen (damit `live` wählbar wird), Branch auf `live` umstellen~~, Webhook bei GitHub prüfen.
 3. Server mit `live` vergleichen, eine Teständerung ausrollen.
 4. FTPS-Schritte, `last-deployed` und `continue-on-error` aus `deploy.yml` entfernen; Basis für den SW-Bump auf die `Quelle:` von `live` umstellen.
 
