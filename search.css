@@ -395,7 +395,14 @@
 .filter-popover {
   font-family: var(--font-family);
   position: fixed;
-  margin-top: 4px;
+  /* Platz setzt placePopover() (layout-mode.js); Breite = längster Eintrag, nie umbrechen */
+  left: 0;
+  top: 0;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: calc(100vw - 16px);
+  white-space: nowrap;
+  overscroll-behavior: contain;
   background-color: var(--dropdown-bg);
   border: 1px solid var(--dropdown-border);
   border-radius: var(--radius-small);
