@@ -540,9 +540,7 @@ async function loadData() {
     appContext.spaceAPI = spaceAPI;
     window.spaceAPI = spaceAPI; // backward compat
 
-    spaceAPI.onStatusUpdate((location) => {
-      updateMarkerIconForLocation(location);
-    });
+    spaceAPI.onStatusUpdate(updated => updated.forEach(updateMarkerIconForLocation));
 
     // Await all marker chunks so ready('data') fires only when all markers are in allMarkers[]
     await processNewLocations(json);
@@ -551,7 +549,6 @@ async function loadData() {
 
     spaceAPI.enrichLocationData(json).then(() => {
       if (appContext.searchFilter?.refreshStyleStats) appContext.searchFilter.refreshStyleStats();
-      if (appContext.routingManager?.rerunRouteHandler) appContext.routingManager.rerunRouteHandler();
     });
 
   } catch (error) {

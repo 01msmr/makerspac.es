@@ -36,7 +36,7 @@ class SearchPillsManager {
   }
 
   /**
-   * Fügt eine neue Pill hinzu (ignoriert Duplikate).
+   * Fügt eine neue Pill hinzu (ignoriert Duplikate). Ein neuer Ort ersetzt den alten: kein Space liegt in zwei Städten/PLZ zugleich (war: 0 Treffer).
    * @param {Pill} suggestion
    */
   addPill(suggestion) {
@@ -45,6 +45,8 @@ class SearchPillsManager {
       return;
     }
 
+    const isPlace = p => p.type === 'city' || p.type === 'zip';
+    if (isPlace(suggestion)) for (const [key, p] of this.pills) if (isPlace(p)) this.pills.delete(key);
     this.pills.set(id, suggestion);
     this.render();
     this.updateSearchBarPadding();

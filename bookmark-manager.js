@@ -140,7 +140,7 @@ export class BookmarkManager {
 
     // Settings-Hash aktualisieren
     if (window.dataStore?.updateSettingsHash) {
-      window.dataStore.updateSettingsHash();
+      window.dataStore.updateSettingsHash({ favoritesChanged: true });
     }
 
     // Trigger Event für andere Komponenten (z.B. Filter-Update)
@@ -178,7 +178,7 @@ export class BookmarkManager {
 
     // Settings-Hash aktualisieren
     if (window.dataStore?.updateSettingsHash) {
-      window.dataStore.updateSettingsHash();
+      window.dataStore.updateSettingsHash({ favoritesChanged: true });
     }
 
   }

@@ -12,10 +12,11 @@ export class StaticSpaceAPI {
   }
 
   // Event feuern
-  fireStatusUpdate(location) {
+  /** @param {import('./types.js').MakerSpace[]} locations alle Spaces mit neuem Status — EIN Aufruf für alle (je Space einer hieß > 100 Filterläufe beim Start) */
+  fireStatusUpdate(locations) {
     this.listeners.forEach(callback => {
       try {
-        callback(location);
+        callback(locations);
       } catch (error) {
         console.error("Status update callback error:", error);
       }
@@ -38,7 +39,7 @@ export class StaticSpaceAPI {
 
 
       // Mappe Status auf Locations
-      let applied = 0;
+      const updated = [];
       locations.forEach(location => {
         if (location.spaceapi?.endpoint) {
           // O(1)-Lookup per Endpoint-Key
@@ -47,16 +48,14 @@ export class StaticSpaceAPI {
           if (spaceData) {
             location.isOpen = spaceData.status;
             location.statusMessage = spaceData.message || null;
-            applied++;
-
-            // Feuer Event für Live-Update
-            this.fireStatusUpdate(location);
+            updated.push(location);
           } else {
             // Endpoint nicht in Status-Daten gefunden
             location.isOpen = null;
           }
         }
       });
+      if (updated.length) this.fireStatusUpdate(updated);
 
       return locations;
 

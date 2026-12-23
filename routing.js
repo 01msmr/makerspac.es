@@ -316,10 +316,11 @@ export class RoutingManager {
 
   updateURLFromPills(pills) {
     this._ensureDataLoaded();
-    const slugs = pills.map(p => this.findSlugByPill(p)).filter(Boolean);
-    const newHash = slugs.length > 0 ? `#/${slugs.join('+')}` : '';
+    // Nur ein einzelner Filter (z. B. eine Stadt) ist ein Link; Kombinationen stehen nicht in der Adresse
+    const slug = pills.length === 1 ? this.findSlugByPill(pills[0]) : null;
+    const newHash = slug ? `#/${slug}` : '';
     if (newHash !== window.location.hash) {
-      this._setHash(newHash || '');
+      this._setHash(newHash);
     }
   }
 
@@ -343,7 +344,8 @@ export class RoutingManager {
     if (!hash || !hash.startsWith('#/')) return [];
     let path = hash.slice(2).replace(/\/$/, '');
     if (!path || path.includes('/')) return [];
-    return path.split('+').map(slug => this.findPillBySlug(slug)).filter(Boolean);
+    const pill = this.findPillBySlug(path);
+    return pill ? [pill] : [];
   }
 
   findPillBySlug(slug) {
