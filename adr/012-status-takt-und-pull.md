@@ -75,7 +75,8 @@ Letzter Status, `message`, Signalzeit, letzte Abfrage, letzter Wechsel, Fehlerz�
 
 ### F. Überwachung
 
-- Wächter in `status/pull.php`, läuft ohne GitHub: Daten > 45 Min alt (bei 15 Min Takt; zwei ausgefallene Läufe) → eine Mail je Ausfall über „Nur Fehler“ in Plesk; > 2 Std. alt → alle „offen“ auf „unknown“.
+- **Mail nur bei Totalausfall**, einmal je Ausfall, durch den Wächter in `status/pull.php` (läuft ohne GitHub, Versand über „Nur Fehler“ in Plesk): Datei > 45 Min alt oder seit > 90 Min kein einziger Space erreichbar (`stats.lastOk`). Einzelne Spaces, Läufe (`continue-on-error`) und Auslöser-Fehler melden nichts.
+- Daten > 2 Std. alt → alle „offen“ auf „unknown“.
 
 ## Zurückgestellt
 

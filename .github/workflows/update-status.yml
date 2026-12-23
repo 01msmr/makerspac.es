@@ -17,6 +17,7 @@ jobs:
   update:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    continue-on-error: true   # ein einzelner misslungener Lauf ist egal (der nächste folgt in 5 Min): keine Fehlermail; Ausfälle meldet status/pull.php
 
     steps:
       - name: Checkout

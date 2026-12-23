@@ -77,6 +77,16 @@ test('Wächter: über 45 Min genau eine Meldung je Ausfall; nach der Erholung wi
   assert.match((await cron()).err, /60 Min alt/);
 });
 
+test('Wächter: Datei frisch, aber lange kein einziger Space erreichbar → eine Meldung; bis 90 Min keine', { skip }, async () => {
+  const body = okMin => { const t = m => new Date(Date.now() - m * 60000).toISOString(); return make(1, 6, { stats: { open: 0, unknown: 6, lastUpdate: t(1), lastOk: t(okMin) } }); };
+  reply = { code: 404, body: '' };
+  writeFileSync(target(), body(80));
+  assert.equal((await cron()).err, '');
+  writeFileSync(target(), body(95));
+  assert.match((await cron()).err, /seit 95 Min war kein einziger Space erreichbar/);
+  assert.equal((await cron()).err, '');
+});
+
 test('Wächter: über 2 Std. wird „offen“ zu „unbekannt“, „geschlossen“ bleibt; der nächste echte Stand ersetzt das', { skip }, async () => {
   reply = { code: 500, body: '' };
   writeFileSync(target(), make(130));
@@ -117,5 +127,6 @@ test('Repo: PHP nur bis 7.1, Ordner gesperrt, Zustand nicht im Git; Workflow leg
   assert.match(y, /concurrency:\n\s+group: update-status[^\n]*\n\s+cancel-in-progress: false/);
   assert.ok(!/status-memory\.json --clobber/.test(y), 'Gedächtnis bleibt privat');
   assert.doesNotMatch(y, /ftp/i);
+  assert.match(y, /^    continue-on-error: true/m, 'einzelne Fehlläufe lösen keine GitHub-Mail aus');
   assert.ok(!existsSync(new URL('status/receive.php', ROOT)));
 });

@@ -24,6 +24,7 @@ test('zwei Läufe: erst alle, dann nur Fälliges; Fehler behält den Stand; Zust
     let d = await run();
     assert.deepEqual(statuses(d), [true, false, false]);
     assert.equal(d.stats.checked, 3);
+    assert.ok(Math.abs(Date.parse(d.stats.lastOk) - Date.now()) < 60e3);
     assert.deepEqual(Object.keys(d.spaces[url('a')]).sort(), ['name', 'status']);
 
     // a und b zuletzt vor 65 Min abgefragt (in jeder Schicht fällig), c gerade eben; b antwortet jetzt mit einem Fehler

@@ -202,6 +202,7 @@ async function main() {
     closed: results.filter(r => r.status === false).length,
     unknown: results.filter(r => r.status === null).length,
     lastUpdate: new Date().toISOString(),
+    lastOk: new Date(Math.max(0, ...SPACE_APIS.map(s => STATE[s.endpoint]?.ok || 0))).toISOString(),   // letzte gelungene Abfrage irgendeines Space (Wächter in status/pull.php)
     duration: `${duration}s`
   };
 

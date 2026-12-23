@@ -37,16 +37,18 @@ test('Status bei jedem Aufruf, Push jede Viertelstunde', { skip }, async () => {
   for (const m of [15, 31, 46]) { await run(m); assert.deepEqual(calls.map(c => c[1]), ['update-status.yml/dispatches', 'send-push.yml/dispatches'], String(m)); }
 });
 
-test('Fehler: Meldung höchstens einmal je Stunde, Token steht nie in der Ausgabe', { skip }, async () => {
+test('Fehler: nur in der Ausgabe, keine Mail; Token steht nie in der Ausgabe', { skip }, async () => {
   setToken(`<?php return '${TOKEN}';`);
   code = 401;
-  assert.equal((await run(20)).err, '');
-  assert.match((await run(1)).err, /HTTP 401/);
+  const denied = await run(1);
+  assert.match(denied.out, /HTTP 401/);
+  assert.equal(denied.err, '');
   code = 204;
   for (const bad of ['', "<?php return '';", TOKEN, `<?php return '${TOKEN}`, "<?php return 'mit Leerzeichen und so weiter';"]) {
     setToken(bad);
     const r = await run(1);
-    assert.match(r.err, /token\.php fehlt oder ist ungültig/);
+    assert.equal(r.err, '');
+    assert.match(r.out, /token\.php fehlt oder ist ungültig/);
     assert.ok(!(r.out + r.err).includes(TOKEN));
     assert.equal(calls.length, 0);
   }
