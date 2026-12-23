@@ -159,6 +159,9 @@ function renderSources(sp) {
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 const evBox = (title, ...kids) => { const d = el('details', { open: true }, el('summary', { textContent: title })); d.append(...kids); return d; };
 
+/** Einheitliche Begriffe für „heutiger Stand“ und „neuer Wert“ in allen Zeilen */
+const NOW = 'Bisher', PROPOSED = 'Neu';
+
 /** Belege/Prüfhinweise EINER Eigenschaft (key) — erscheinen direkt unter deren Eingabe in der Tabelle. @returns {HTMLElement[]} */
 function evidenceFor(key, sp) {
   const out = [], p = sp.proposals[key];
@@ -194,23 +197,30 @@ function evidenceFor(key, sp) {
     }).catch(() => { if (still()) reason.textContent = 'Grund konnte nicht geladen werden.'; });
   }
   if (key === 'spaceapi' && p.endpoint) {
-    const t = el('table', { className: 'ev-table' }), hint = el('p', { className: 'ev-hint', textContent: 'Endpoint wird geladen …' });
+    // oben der Vorschlag selbst (alt → neu), darunter abgesetzt: was die neue Adresse meldet (unsere Einträge bleiben)
+    const change = el('table', { className: 'ev-table ev-change' });
+    for (const [cls, label, v] of [['old', NOW, sp.current.spaceapi || 'noch nichts eingetragen'], ['new', PROPOSED, p.endpoint]]) {
+      const tr = change.insertRow(); tr.className = cls;
+      for (const x of [label, v]) tr.insertCell().textContent = x;
+    }
+    const t = el('table', { className: 'ev-table' }), hint = el('p', { className: 'ev-hint', textContent: 'Neue Adresse wird geladen …' });
     const draw = data => {
       t.replaceChildren();
+      const rows = liveCompareRows(sp.loc, undefined, data, p.endpoint);
+      if (!rows.length) return;
       const head = t.insertRow(); head.className = 'ev-head';
-      for (const v of ['', 'Aktuell', 'Vorschlag']) head.insertCell().textContent = v;
-      for (const r of liveCompareRows(sp.loc, sp.current.spaceapi ? { endpoint: sp.current.spaceapi } : undefined, data, p.endpoint)) {
+      for (const v of ['', 'Bei uns eingetragen (bleibt unverändert)', 'Neue Adresse meldet']) head.insertCell().textContent = v;
+      for (const r of rows) {
         const tr = t.insertRow(); if (r.warn) tr.className = 'warn';
         for (const v of [r.label, r.ours, r.proposed]) tr.insertCell().textContent = v;
       }
     };
-    draw(null);
-    out.push(evBox('Live-Vergleich', t, hint, el('p', { className: 'ev-hint', textContent: 'Übernommen wird nur der Endpoint. Name, Adresse usw. bleiben unverändert; weitere Zeilen dienen nur der Kontrolle.' })));
+    out.push(change, evBox('Gehört die neue Adresse zu diesem Space?', t, hint));
     fetch(p.endpoint, { signal: AbortSignal.timeout(8000) }).then(r => r.json()).then(data => {
       if (!still()) return;
       draw(data);
       hint.textContent = typeof data.space === 'string' ? '' : '⚠ Kein gültiges SpaceAPI-JSON (space fehlt)';
-    }).catch(() => { if (still()) hint.textContent = '⚠ Neuer Endpoint im Browser nicht ladbar (CORS/Timeout/Fehler), daher keine Kontrollwerte. Zum Prüfen den Link oben („Tür“-Symbol) öffnen.'; });
+    }).catch(() => { if (still()) hint.textContent = '⚠ Die neue Adresse ließ sich im Browser nicht laden (CORS/Timeout/Fehler). Zum Prüfen das „Tür“-Symbol oben öffnen.'; });
   }
   return out;
 }
@@ -338,13 +348,15 @@ function buildRow(f, sp, restore) {
   if (ct) cur.textContent = ct; else cur.append(Object.assign(document.createElement('span'), { className: 'none', textContent: '–' }));
   const inp = document.createElement('td'); inp.className = 'inp';
   const initial = restore?.[f.key]?.value ?? (p ? displayValue(f.key, p) : sp.current[f.key]);
-  inp.append(buildInputs(f.key, initial));
+  const inputs = buildInputs(f.key, initial);
   if (p) {
     const hint = document.createElement('small'); hint.className = 'row-hint';
-    const a = Object.assign(document.createElement('a'), { href: p.url, target: '_blank', rel: 'noopener noreferrer', textContent: `Vorschlag #${p.number} ↗` });
-    hint.append(a, p.confidence ? ` · ${p.confidence}` : '');
-    inp.append(hint);
+    const a = Object.assign(document.createElement('a'), { href: p.url, target: '_blank', rel: 'noopener noreferrer', textContent: `#${p.number} ↗` });
+    hint.append(el('strong', { textContent: PROPOSED }), ' · Vorschlag ', a, p.confidence ? ` · ${p.confidence}` : '');
+    inp.append(hint);   // Überschrift über dem neuen Wert; links steht „Bisher“
+    cur.prepend(el('small', { className: 'cur-label', textContent: NOW }));
   }
+  inp.append(inputs);
   inp.append(...evidenceFor(f.key, sp));   // Belege direkt unter dem jeweiligen Vorschlag
   const inc = document.createElement('td'); inc.className = 'inc';
   const label = document.createElement('label');

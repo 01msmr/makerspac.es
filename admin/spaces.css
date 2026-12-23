@@ -76,8 +76,10 @@
 /* Workshop-Typen als Raster ohne Kantenlinien: so viele Spalten, wie Platz haben (höchstens 5 → 3 Zeilen), Phone 2 */
 .ws-checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(7.2rem, calc(20% - .5rem)), 1fr)); gap: .3rem .5rem; }
 .ws-checks label { display: inline-flex; align-items: center; gap: .3rem; white-space: nowrap; }
-.row-hint { display: block; margin-top: .2rem; font-size: .85em; color: var(--hover-text-color); }
+.row-hint { display: block; margin-bottom: .3rem; font-size: .85em; color: var(--hover-text-color); }
 .row-hint a { color: inherit; }
+.row-hint strong { color: var(--space-open); }
+.cur-label { display: block; font-weight: 700; color: var(--space-closed); }
 /* geänderte Eingabe (gegenüber dem aktuellen Stand): grüner Rahmen — nur das, was sich wirklich ändert */
 #sp-rows .chg { box-shadow: 0 0 0 2px var(--space-open); border-radius: 6px; }
 .ws-checks label.chg { padding: 0 .3rem; box-shadow: none; font-weight: 600; }
@@ -173,6 +175,11 @@
 @media (min-width: 768px) { #sp-rows .inp .ev-ws td:nth-child(1) { width: 6.5rem; } #sp-rows .inp .ev-ws td:nth-child(2) { width: 30%; } }
 #sp-rows .inp .ev-ws td:nth-child(3) { color: var(--hover-text-color); }
 #sp-rows .inp .ev-ws small { display: block; color: var(--hover-text-color); }
+#sp-rows .inp .ev-change { width: auto; margin: .5rem 0; }
+#sp-rows .inp .ev-change td { padding: .25rem .6rem; }
+#sp-rows .inp .ev-change td:first-child { font-weight: 700; white-space: nowrap; }
+#sp-rows .inp .ev-change tr.old td { background: color-mix(in srgb, var(--space-closed) 12%, transparent); }
+#sp-rows .inp .ev-change tr.new td { background: color-mix(in srgb, var(--space-open) 18%, transparent); }
 #sp-rows .inp .ev-table .ev-head td { font-size: .85em; font-weight: 600; color: var(--hover-text-color); }
 #sp-rows .inp .ev-table tr.warn td { background: rgba(255, 200, 0, .25); }
 #sp-rows .inp .ev-problem { margin: .4rem 0; padding: .4rem .6rem; border-left: 3px solid var(--space-closed); background: var(--dropdown-bg); }
