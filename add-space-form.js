@@ -2,6 +2,7 @@
 // add-space-form.js — Add-Space form: data fetching, geocoding, autocomplete, submit
 
 import { WORKSHOP_TYPES } from './workshop-types.js';
+import AppConfig from './config.js';
 
 const GITHUB_REPO = '01msmr/makerspac.es';
 
@@ -32,21 +33,25 @@ const sortAlpha = (arr, key) => key
   ? [...arr].sort((a, b) => (a[key] || '').localeCompare(b[key] || ''))
   : [...arr].sort((a, b) => a.localeCompare(b));
 
+/** PLZ als Text mit führender Null (deutsche liegen als Zahl vor: 6112 → 06112) */
+const plzText = loc => (loc?.plz ? AppConfig.zfill(loc.plz, loc.country) : '');
+
 function searchSpaces(query) {
   const locs = window.locationById ? [...window.locationById.values()] : [];
   const q = query.trim().toLowerCase();
   // Empty → full list sorted alphabetically by name
   if (!q) return sortAlpha(locs, 'name');
-  // Numeric → all IDs containing the digits, sorted by ID
+  // Nur Ziffern → ID (enthält) oder PLZ (beginnt mit, wie beim Tippen); genaue ID zuerst, dann IDs, dann PLZ
   if (/^\d+$/.test(q)) {
-    return locs.filter(l => String(l.ID).includes(q)).sort((a, b) => a.ID - b.ID);
+    const rank = l => (String(l.ID) === q ? 0 : String(l.ID).includes(q) ? 1 : plzText(l.loc).startsWith(q) ? 2 : 3);
+    return locs.filter(l => rank(l) < 3).sort((a, b) => rank(a) - rank(b) || a.ID - b.ID);
   }
-  // Name, city, or postal code substring
-  return locs.filter(l =>
-    l.name?.toLowerCase().includes(q) ||
-    l.loc?.city?.toLowerCase().includes(q) ||
-    String(l.loc?.plz || '').includes(q)
-  );
+  // Sonst muss jedes Wort in Name, Stadt oder PLZ vorkommen („20457 Hamburg“)
+  const words = q.split(/\s+/);
+  return locs.filter(l => {
+    const text = `${l.name || ''} ${l.loc?.city || ''} ${plzText(l.loc)}`.toLowerCase();
+    return words.every(w => text.includes(w));
+  });
 }
 
 // ─── Location preview map ──────────────────────────────────────────────────────
@@ -707,7 +712,9 @@ async function handleSubmit(form, loadTime, overlay, selectedSpace = null, works
   const lat  = form.elements['lat'].value.trim();
   const long = form.elements['long'].value.trim();
   const url  = form.elements['url'].value.trim();
-  if (!name || !lat || !long || !url) {
+  const style = form.elements['style'];
+  if (!name || !lat || !long || !url || (!selectedSpace && !style.value)) {
+    if (name && lat && long && url) style.focus();   // nur der Stil fehlt (startet bewusst ohne Vorauswahl)
     statusEl.textContent = t('statusRequired', 'Please fill in all required fields.');
     return;
   }
@@ -752,4 +759,4 @@ async function handleSubmit(form, loadTime, overlay, selectedSpace = null, works
   }
 }
 
-export { fetchEnrichment, searchSpaces, initLocationMap, initStreetAutocomplete, handleSubmit, WORKSHOPS };
+export { fetchEnrichment, plzText, searchSpaces, initLocationMap, initStreetAutocomplete, handleSubmit, WORKSHOPS };

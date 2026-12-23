@@ -455,14 +455,17 @@
   align-items: end;
 }
 
-.addspace-row > div:first-child:has(~ .addspace-col-narrow) {
-  grid-column: 1 / -1;
-}
-
-/* Three-column row: street name takes 2fr, narrow cols share the rest */
+/* Drei Felder in einer Zeile (Land · Stadt · PLZ, Straße · Hausnr. · Zusatz); nur auf dem Phone bekommt das erste eine eigene */
 
 .addspace-row:has(.addspace-col-narrow) {
-  grid-template-columns: 2fr 1fr 1fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.addspace-row > .addspace-street-wrap { min-width: 0; }
+
+@media (max-width: 599px), (max-width: 767px) and (pointer: fine) {
+  .addspace-row:has(.addspace-col-narrow) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .addspace-row > div:first-child:has(~ .addspace-col-narrow) { grid-column: 1 / -1; }
 }
 
 .addspace-map-preview {
