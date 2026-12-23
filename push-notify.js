@@ -1,11 +1,11 @@
 // @ts-check
 // push-notify.js — Web-Push-Abo der PWA: „Favoriten, die bald öffnen, melden“ (Einstellungen → Benachrichtigungen).
-// Lazy (data-store.js per import()); keine Abhängigkeit zu anderen App-Modulen. Der Versand läuft serverseitig (tools/send-push.js, ADR-011).
+// Lazy (data-store.js per import()); keine Abhängigkeit zu anderen App-Modulen. Der Versand läuft serverseitig (push/send.php, ADR-011).
 //   Abo-Verwaltung: push/subscribe.php (Netcup) — speichert Endpoint, Schlüssel, Favoriten-IDs, Sprache; keine Namen/E-Mail.
 //   Merker lokal: localStorage 'pushEnabled' = '1' (Favoriten-Änderungen werden dann nachgemeldet).
 // Hinweis: Auf iOS gibt es Web Push nur für die auf den Homescreen installierte PWA (iOS ≥ 16.4) und die Erlaubnis nur per Tipp.
 
-/** Öffentlicher VAPID-Schlüssel (darf im Repo stehen; Gegenstück VAPID_PRIVATE_KEY nur als GitHub-Secret). Leer = Funktion aus. */
+/** Öffentlicher VAPID-Schlüssel (darf im Repo stehen; Gegenstück nur auf dem Webspace: push/data/vapid.php). Leer = Funktion aus. */
 export const PUSH_PUBLIC_KEY = 'BGE77y1HWRlynh9x53iVVV2oXRRASuLqs6FoybViKz7uyqqBTxWPZZC377j9yA0Apj9Nwqf184dhSZ-gQcSGgTk';
 export const PUSH_ENDPOINT = '/push/subscribe.php';
 const STORAGE_KEY = 'pushEnabled';

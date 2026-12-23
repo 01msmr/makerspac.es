@@ -1,11 +1,7 @@
-// tests/push-due.test.js — Push-Meldungen: Auswahl (3 Std. vorher, einmal pro Tag, Ruhezeit), Texte, Versandlauf mit Attrappe
+// tests/push-due.test.js — Push-Meldungen: Auswahl (3 Std. vorher, einmal pro Tag, Ruhezeit), Texte (Versand: push-send-php.test.js)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import { dueSpaces, markSent, buildPayload, clockEmoji, localParts, weeklyStartMinutes, tzForCountry, LEAD_MINUTES } from '../tools/lib/push-due.js';
-import { run } from '../tools/send-push.js';
 
 // 2026-07-01 ist ein Mittwoch (weekday 3); Sommerzeit: Berlin = UTC+2
 const at = (hhmmBerlin, day = '2026-07-01') => new Date(`${day}T${hhmmBerlin}:00+02:00`);
@@ -95,54 +91,6 @@ test('buildPayload: die erste Textzeile ist in jeder Sprache so kurz, dass sie a
     const first = buildPayload(due, l).body.split('\n')[0];
     assert.ok([...first].length <= 18, `${l}: „${first}“ (${[...first].length})`);
   }
-});
-
-test('send-push run(): sendet fällige Meldungen, schreibt .sent.json + changed.txt, meldet 410 in gone.txt, sendet nicht doppelt', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'push-'));
-  const spacesFile = join(dir, 'spaces.json');
-  writeFileSync(spacesFile, JSON.stringify([...spaces.values()]));
-  const sub = (endpoint, favorites) => JSON.stringify({ endpoint, keys: { p256dh: 'p', auth: 'a' }, favorites, lang: 'de' });
-  writeFileSync(join(dir, 'aaa.json'), sub('https://fcm.googleapis.com/ok', [1]));
-  writeFileSync(join(dir, 'bbb.json'), sub('https://fcm.googleapis.com/gone', [1]));
-  writeFileSync(join(dir, 'ccc.json'), sub('https://fcm.googleapis.com/leer', [4]));
-  const calls = [];
-  const webpush = { sendNotification: async (s, body) => { calls.push([s.endpoint, JSON.parse(body)]); if (s.endpoint.endsWith('/gone')) throw Object.assign(new Error('x'), { statusCode: 410 }); } };
-  const now = at('17:00');
-  const r = await run({ dir, spacesFile, webpush, now });
-  assert.deepEqual(r, { sent: 1, changed: 1, gone: 1 });
-  assert.equal(calls.length, 2);
-  assert.equal(calls[0][1].title, 'Abendlab');
-  assert.equal(readFileSync(join(dir, 'changed.txt'), 'utf8'), 'aaa.sent.json\n');
-  assert.equal(readFileSync(join(dir, 'gone.txt'), 'utf8'), 'bbb\n');
-  assert.deepEqual(JSON.parse(readFileSync(join(dir, 'aaa.sent.json'), 'utf8')), { 1: '2026-07-01' });
-  assert.ok(!existsSync(join(dir, 'ccc.sent.json')));
-  const r2 = await run({ dir, spacesFile, webpush: { sendNotification: async () => { throw new Error('darf nicht gesendet werden'); } }, now: at('17:15') });
-  assert.equal(r2.sent, 0, 'zweiter Lauf: aaa ist schon gemeldet; Fehler anderer Abos (bbb) zählen nicht als gesendet');
-});
-
-test('send-push run() Einzelversand (forceSpace): Standard-Meldung an alle Abos mit diesem Favoriten, unabhängig von Tag/Uhrzeit; Probelauf sendet nichts; keine Merkliste', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'push-force-'));
-  const spacesFile = join(dir, 'spaces.json');
-  writeFileSync(spacesFile, JSON.stringify([...spaces.values()]));
-  const sub = (endpoint, favorites, lang = 'de') => JSON.stringify({ endpoint, keys: { p256dh: 'p', auth: 'a' }, favorites, lang });
-  writeFileSync(join(dir, 'aaa.json'), sub('https://fcm.googleapis.com/ok', [1, 2]));
-  writeFileSync(join(dir, 'bbb.json'), sub('https://fcm.googleapis.com/anderer', [2]));          // hat Space 1 nicht
-  writeFileSync(join(dir, 'ccc.json'), sub('https://fcm.googleapis.com/en', [1], 'en'));
-  const calls = [];
-  const webpush = { sendNotification: async (s, body) => { calls.push([s.endpoint, JSON.parse(body)]); } };
-  const mitten = at('03:00', '2026-07-04');   // Samstag, 03:00 (Ruhezeit!) — normaler Lauf würde nichts senden
-  const dry = await run({ dir, spacesFile, webpush, now: mitten, forceSpace: 1, dryRun: true });
-  assert.deepEqual(dry, { sent: 2, changed: 0, gone: 0 });
-  assert.equal(calls.length, 0, 'Probelauf sendet nichts');
-  const r = await run({ dir, spacesFile, webpush, now: mitten, forceSpace: 1 });
-  assert.deepEqual(r, { sent: 2, changed: 0, gone: 0 });
-  assert.deepEqual(calls.map(c => c[0]).sort(), ['https://fcm.googleapis.com/en', 'https://fcm.googleapis.com/ok']);
-  const de = calls.find(c => c[0].endsWith('/ok'))[1];
-  assert.match(de.tag, /^space-1-manuell-\d+$/, 'eindeutiges Tag je Einzelversand (sonst ersetzt iOS eine sichtbare Meldung still)');
-  assert.equal(de.title, 'Abendlab');
-  assert.equal(de.body, '🕖 19:00 Meeting\nKommst Du auch?');   // Uhrzeit des Termins (nicht des Sendetags)
-  assert.equal(de.url, '/#/1');
-  assert.ok(!existsSync(join(dir, 'aaa.sent.json')), 'keine Merkliste: die automatische Regel bleibt unberührt');
 });
 
 test('clockEmoji: Uhr zur Terminzeit (auf die nächste halbe Stunde, 12-Stunden-Zeiger)', () => {

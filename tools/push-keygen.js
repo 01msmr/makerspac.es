@@ -1,7 +1,7 @@
 // tools/push-keygen.js — erzeugt ein VAPID-Schlüsselpaar für Web Push (ohne Abhängigkeiten, nur node:crypto).
 // Aufruf: node tools/push-keygen.js [Ausgabedatei-für-den-privaten-Schlüssel]
 //   Öffentlicher Schlüssel → push-notify.js (PUSH_PUBLIC_KEY, darf im Repo stehen).
-//   Privater Schlüssel    → NUR als GitHub-Secret VAPID_PRIVATE_KEY (nie committen, nie ausgeben, wenn eine Datei angegeben ist).
+//   Privater Schlüssel    → NUR auf den Webspace in push/data/vapid.php (nie committen, nie ausgeben, wenn eine Datei angegeben ist).
 import { generateKeyPairSync } from 'node:crypto';
 import { writeFileSync } from 'node:fs';
 

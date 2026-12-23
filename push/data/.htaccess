@@ -1,4 +1,4 @@
-# Abo-Dateien (Endpoint, Schlüssel, Favoriten) dürfen NIE über das Web lesbar sein — Zugriff nur per FTPS (Versand-Workflow)
+# Abo-Dateien (Endpoint, Schlüssel, Favoriten) dürfen NIE über das Web lesbar sein, ebenso der private Schlüssel vapid.php (push/send.php)
 <IfModule mod_authz_core.c>
     Require all denied
 </IfModule>

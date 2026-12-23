@@ -251,7 +251,7 @@ async function staleWhileRevalidate(request, cacheName) {
   return cached ?? await fetchPromise;
 }
 
-// ─── Web Push: Favoriten, die bald öffnen (Versand: tools/send-push.js; Payload { title, body, tag, url }) ─────────
+// ─── Web Push: Favoriten, die bald öffnen (Versand: push/send.php; Payload { title, body, tag, url }) ─────────
 self.addEventListener('push', event => {
   let d = {};
   try { d = event.data ? event.data.json() : {}; } catch { d = { body: event.data ? event.data.text() : '' }; }

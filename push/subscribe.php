@@ -6,8 +6,8 @@
 // POST (JSON)  { "endpoint": "https://…", "unsubscribe": true }  → Abo samt Merkliste löschen
 //
 // Gespeichert wird je Abo eine Datei data/<sha256(endpoint)>.json (Endpoint, Schlüssel, Favoriten-IDs, Sprache, Zeitstempel) —
-// keine Namen, keine E-Mail, kein Konto. data/ ist per .htaccess für das Web gesperrt; der Versand (GitHub Actions, tools/send-push.js)
-// liest die Dateien per FTPS. Die Merkliste „schon gemeldet“ (data/<id>.sent.json) schreibt NUR der Versand, nie dieses Skript.
+// keine Namen, keine E-Mail, kein Konto. data/ ist per .htaccess für das Web gesperrt; der Versand (send.php, Netcup-Cron)
+// liest die Dateien direkt. Die Merkliste „schon gemeldet“ (data/<id>.sent.json) schreibt NUR der Versand, nie dieses Skript.
 
 declare(strict_types=1);
 

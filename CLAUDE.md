@@ -148,7 +148,7 @@ main.js             → Orchestrierung, Module verknüpfen
 app-context.js      → Shared State, Phase-Barrieren
 tile-loader.js      → Tile-Mode-Erkennung, lazy MapLibre-Loader (map.js + embed.js)
 data-preload.js     → Länder-Erkennung aus Hash, fetchEarly(): übernimmt die vom Inline-Skript in index.html beim Parsen gestarteten Fetches (Daten + Sprachdatei; Leaf)
-push-notify.js      → Web-Push-Abo (Einstellungen → „Meldungen: Favoriten“; Leaf, lazy; Server: push/subscribe.php (PHP), Versand: tools/send-push.js + send-push.yml; ADR-011)
+push-notify.js      → Web-Push-Abo (Einstellungen → „Meldungen: Favoriten“; Leaf, lazy; Server: push/subscribe.php (PHP), Versand: push/send.php als Netcup-Cron, Termine/Texte aus data/push-plan.json; ADR-011)
 favorite-greeting.js → Begrüßungskarten + Glocke (.settings-bell) für Favoriten mit Termin in ≤ 3 Std. (Leaf, lazy aus map.js; Regel: push-due.js, gleiche wie Push)
 push-due.js         → Regel „fällige Favoriten“ (pure; Browser + Server, tools/lib/push-due.js re-exportiert)
 toast.js            → Info-Toast unter dem Logo (Leaf; Optionen center/sticky/action; Schweregrad-Meldungen: datasync.showNotification)

@@ -39,4 +39,4 @@ PWA-Nutzer sollen eine Meldung bekommen, wenn ein Favorit (Space mit Wochentermi
 - **Eine Quelle für Regel und Texte:** `tools/build-push-plan.js` erzeugt im Deploy `data/push-plan.json` (Termine, Zeitzonen, fertige Texte je Sprache, Konstanten). PHP rechnet nur „ist es fällig?“; ein Test vergleicht das über vier Wochenabschnitte samt Zeitumstellung mit `push-due.js`.
 - **Ohne Bibliothek:** Verschlüsselung (RFC 8291) und Absender-Nachweis (RFC 8292) in rund 60 Zeilen mit `openssl`; geprüft mit dem Beispiel aus Anhang A der Norm und durch Entschlüsseln im Test. Composer gibt es auf dem Webspace nicht.
 - **Schlüssel:** `push/data/vapid.php` (gesperrter Ordner, gibt beim Aufruf nichts aus, nicht in Git). Passt er nicht zum öffentlichen Schlüssel, wird nichts gesendet.
-- **Umstieg:** Beide Versandwege nutzen dieselbe Merkliste (`<id>.sent.json`). Sobald `send.php` läuft, entfallen `send-push.yml`, `tools/send-push.js` und der Aufruf in `status/trigger.php`.
+- **Umstieg:** erster echter Versand am 2026-12-23; `send-push.yml` und `tools/send-push.js` entfernt. Einzelversand zum Testen: `push/send.php --space <ID>` (zählt nur), mit `--send` echt.

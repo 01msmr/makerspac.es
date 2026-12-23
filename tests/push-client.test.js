@@ -45,20 +45,8 @@ test('Einstellungen: Zeile „Meldungen“ liegt vor „Gespeicherte Einstellung
   assert.match(s, /headers\[6\]\.textContent = this\.t\('savedSettings'\)/);
 });
 
-test('Workflow send-push.yml: nur mit Secret aktiv, alle 15 Min., schreibt nicht ins Repo, keine parallelen Läufe, web-push gepinnt', () => {
-  const w = read('.github/workflows/send-push.yml');
-  assert.match(w, /cron: '[\d,]+ \* \* \* \*'/);
-  assert.match(w, /VAPID_PRIVATE_KEY: \$\{\{ secrets\.VAPID_PRIVATE_KEY \}\}/);
-  assert.match(w, /steps\.cfg\.outputs\.on == 'true'/);
-  assert.match(w, /contents: read/);
-  assert.ok(!/git push|git commit/.test(w), 'schreibt nicht ins Repo');
-  assert.match(w, /concurrency:\s*\n\s+group: send-push/);
-  assert.match(w, /web-push@\d+\.\d+\.\d+/);
-  assert.ok(!/VAPID_PRIVATE_KEY[=:]\s*[A-Za-z0-9_-]{40,}/.test(w), 'privater Schlüssel nie im Klartext');
-});
-
 test('privater VAPID-Schlüssel steht nirgends im Repo (nur der öffentliche in push-notify.js)', () => {
-  const files = ['push-notify.js', 'sw.js', 'data-store.js', 'tools/send-push.js', 'tools/push-keygen.js', 'push/subscribe.php', '.github/workflows/send-push.yml'];
+  const files = ['push-notify.js', 'sw.js', 'data-store.js', 'tools/push-keygen.js', 'push/subscribe.php', 'push/send.php'];
   for (const f of files) assert.ok(!/\bd["']?\s*[:=]\s*["'][A-Za-z0-9_-]{43}["']/.test(read(f)), f);
 });
 

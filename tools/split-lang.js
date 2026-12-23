@@ -1,7 +1,7 @@
 // tools/split-lang.js — erzeugt aus lang.json je Sprache: data/lang.<L>.json (Kern, ≈ 10 KB statt 65 KB mit allen 7 Sprachen) und je Bundle
 // data/lang.<L>.<bundle>.json (z. B. overlay: nur beim Öffnen des „+“-Overlays nötig). Ein Blatt ist { lang: JSON-Wert } — der Wert darf Text,
 // Liste oder Objekt sein (z. B. changes, about). i18n.js lädt beim Start nur die Kern-Datei der gewählten Sprache, Bundles bei Bedarf (loadBundle)
-// und mischt weitere Sprachen beim Wechsel nach. Schlüssel in SERVER_ONLY (push: Meldungstexte für tools/send-push.js) gehen nie in Browser-Dateien.
+// und mischt weitere Sprachen beim Wechsel nach. Schlüssel in SERVER_ONLY (push: Meldungstexte für push/send.php über tools/build-push-plan.js) gehen nie in Browser-Dateien.
 // lang.json bleibt die Quelle (von Hand gepflegt); die Sprachdateien sind erzeugt und eingecheckt (wie data/spaces-*.json).
 //   node tools/split-lang.js            → schreibt data/lang.<L>.json
 //   node tools/split-lang.js --check    → Exit 1, wenn die eingecheckten Dateien nicht zu lang.json passen (CI: tests/lang-split.test.js)

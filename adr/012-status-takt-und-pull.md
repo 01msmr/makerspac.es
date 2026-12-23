@@ -48,7 +48,7 @@ Auslöser alle **5 Min**. Gerechnet wird in Zeitschlitzen (`floor(Laufbeginn / 5
 
 Status „unknown“ ohne Fehler (Quelle liefert `null`) zählt wie geschlossen. Ortszeit über `tzForCountry`/`localParts` aus `push-due.js`, Intervalle in UTC.
 
-**Auslöser:** `status/trigger.php` als Netcup-Cron alle 5 Min statt cron-job.org (ein externer Dienst weniger; fällt Netcup aus, ist auch die Website weg). Der Takt funktioniert auch mit einem Auslöser alle 15 Min. Startet zusätzlich `send-push.yml` jede Viertelstunde. Dafür liegt ein GitHub-Token auf dem Webspace, der nur Läufe dieses Repos starten darf. `status/pull.php` läuft um 3 Min versetzt, damit es den Lauf desselben Schlitzes holt.
+**Auslöser:** `status/trigger.php` als Netcup-Cron alle 5 Min statt cron-job.org (ein externer Dienst weniger; fällt Netcup aus, ist auch die Website weg). Der Takt funktioniert auch mit einem Auslöser alle 15 Min. Dafür liegt ein GitHub-Token auf dem Webspace, der nur Läufe dieses Repos starten darf. `status/pull.php` läuft um 3 Min versetzt, damit es den Lauf desselben Schlitzes holt.
 
 ### B. Status fortschreiben
 
@@ -94,7 +94,7 @@ Letzter Status, `message`, Signalzeit, letzte Abfrage, letzter Wechsel, Fehlerz�
 
 - Schließungen erscheinen im Mittel nach rund 5 statt 9 Min (einschließlich ca. 1,5 Min Laufzeit), Öffnungen unverändert nach knapp 10 Min, bei etwa gleicher Last.
 - 288 statt 96 Läufe am Tag; das Repo ist öffentlich, Actions-Minuten kosten nichts.
-- `send-push.yml` nutzt weiter FTPS (`deploy.yml` nicht mehr, ADR-013) und verschluckt Fehler beim Auflisten der Abos (`|| true`), ein Timeout fällt dort nicht auf.
+- FTP ist damit ganz aus dem Projekt entfernt (Deploy: ADR-013, Push-Versand: ADR-011 Nachtrag).
 
 ## Reihenfolge
 
