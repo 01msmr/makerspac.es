@@ -1,4 +1,4 @@
-// push-due.js — welche Favoriten sollen jetzt gemeldet werden? (pure, ohne Netz/Dateien; Server-Versand: tools/send-push.js,
+// push-due.js — welche Favoriten sollen jetzt gemeldet werden? (pure, ohne Netz/Dateien; Server-Versand: push/send.php,
 // Browser: favorite-greeting.js — beide teilen diese Regel; tools/lib/push-due.js re-exportiert sie)
 //
 // Regel: Ein Favorit mit Wochentermin (weekly.weekday 0–6 + weekly.time als HHMM) wird gemeldet, wenn der Termin HEUTE (Ortszeit des
