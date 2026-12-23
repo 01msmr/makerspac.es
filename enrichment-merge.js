@@ -1,5 +1,5 @@
 // enrichment-merge.js — Single Source of Truth für die Verschmelzung von locations.json (Grunddaten) und loc-enrichment.json (Zusatzdaten)
-// Genutzt von generate-map-splits.js (Karte), /admin/ („bei uns“) und den Crawler-/Apply-Tools — damit alle denselben
+// Genutzt von tools/build-spaces.js (Karte), /admin/ („bei uns“) und den Crawler-/Apply-Tools — damit alle denselben
 // „aktuellen Stand“ sehen (+ normalizeUrl für URL-Vergleiche). Pure, ohne Abhängigkeiten.
 
 /**

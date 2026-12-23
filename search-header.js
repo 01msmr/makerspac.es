@@ -531,57 +531,6 @@ class SearchHeader {
     searchContainer.insertBefore(filtersSection, this.suggestionsDropdown);
   }
 
-  /* === ORIGINAL createCategoryPill (mit Text-Labels) ===
-  createCategoryPill(categoryKey, config, microtipPosition = 'top-left') {
-    const pill = document.createElement('div');
-    pill.classList.add('filter-pill');
-    pill.dataset.category = categoryKey;
-    pill.setAttribute('role', 'tooltip');
-    pill.setAttribute('data-microtip-position', microtipPosition);
-
-    const activeFilter = this.getActiveFilterForCategory(categoryKey);
-
-    if (activeFilter) {
-      pill.classList.add('filter-pill-active');
-
-      if (categoryKey === 'doorState') {
-        pill.classList.add(`filter-pill-${activeFilter}`);
-      }
-
-      if (categoryKey === 'bookmarks' && config.iconOnly) {
-        const bookmarkCount = window.bookmarkManager?.getCount() || 0;
-        pill.innerHTML = `<i class="${config.icon}"></i>`;
-        pill.setAttribute('aria-label', `${config.label} (${bookmarkCount})`);
-      } else if (categoryKey === 'country') {
-        const countryCode = CONFIG.getCountryCode(activeFilter);
-        pill.innerHTML = `<span class="fi fi-${countryCode} flag-in-pill"></span> ${countryCode.toUpperCase()}`;
-        pill.setAttribute('aria-label', config.label);
-      } else if (categoryKey === 'style') {
-        const styleIconClass = CONFIG.getStyleIcon(activeFilter);
-        const translatedStyle = this.translateFilterValue('style', activeFilter);
-        pill.innerHTML = styleIconClass
-          ? `<i class="${styleIconClass}"></i> ${translatedStyle}`
-          : `<i class="${config.icon}"></i> ${translatedStyle}`;
-        pill.setAttribute('aria-label', config.label);
-      } else {
-        const extraCount = this.getActiveFiltersForCategory(categoryKey).length - 1; // Mehrfachauswahl: „Wert +N“
-        const translatedValue = this.translateFilterValue(categoryKey, activeFilter) + (extraCount > 0 ? ` +${extraCount}` : '');
-        pill.innerHTML = `<i class="${config.icon}"></i> ${translatedValue}`;
-        pill.setAttribute('aria-label', config.label);
-      }
-    } else {
-      pill.classList.add('filter-pill-passive');
-      if (categoryKey === 'bookmarks' && config.iconOnly) {
-        const bookmarkCount = window.bookmarkManager?.getCount() || 0;
-        pill.innerHTML = `<i class="${config.icon}"></i>`;
-        pill.setAttribute('aria-label', `${config.label} (${bookmarkCount})`);
-      } else {
-        pill.innerHTML = `<i class="${config.icon}"></i> ${config.label}`;
-        pill.setAttribute('aria-label', config.label);
-      }
-    }
-  === END ORIGINAL === */
-
   createCategoryPill(categoryKey, config, microtipPosition = 'top-left') {
     const pill = document.createElement('div');
     pill.classList.add('filter-pill');

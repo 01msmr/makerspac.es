@@ -528,7 +528,7 @@ async function loadData() {
     // EIN vollständiger Datensatz (≈ 23 KB gzip): das Inline-Skript in index.html startet den Fetch beim Parsen (fetchEarly).
     // Nichts wird nachgereicht — Liste, Popups und Filter sind von Anfang an vollständig, nichts springt (ADR-005, Nachtrag 2026-12).
     const r = await fetchEarly('./data/spaces-all.json');
-    if (!r.ok) throw new Error(`HTTP ${r.status} — data/spaces-all.json fehlt. 'node generate-map-splits.js' ausführen.`);
+    if (!r.ok) throw new Error(`HTTP ${r.status} — data/spaces-all.json fehlt. 'node tools/build-spaces.js' ausführen.`);
     json = await r.json();
     appContext.locations = json;
     window.json = json; // backward compat

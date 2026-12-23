@@ -74,7 +74,6 @@ tr.warn th::after { content: " ⚠"; color: var(--space-unknown); }
 #foot { display: none; }
 /* Touch (Smartphone + Tablet): keine Tastenbezeichnungen, größere Knöpfe, Abmelden am Seitenende */
 @media (pointer: coarse), (max-width: 767px) {
-  .keyhint { display: none; }
   #tabs button, #logout, #refresh { min-height: 44px; }
   #tabs { gap: .25rem; }
   #bar { padding: .5rem .4rem; column-gap: .4rem; }

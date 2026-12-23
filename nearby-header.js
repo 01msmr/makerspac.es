@@ -215,7 +215,7 @@ const CONFIG = AppConfig;
                         !e.target.closest('.leaflet-popup');
 
       const settingsOpen = document.querySelector('.settings-switcher .settings-popover:not(.is-hidden)');
-      if (this.popoverElement || !isOverMap || settingsOpen || document.body.classList.contains('consent-active')) {
+      if (this.popoverElement || !isOverMap || settingsOpen) {
         this.hintElement.style.opacity = '0';
         return;
       }
@@ -249,7 +249,6 @@ const CONFIG = AppConfig;
 
     showAtCursor(lat, lon, mouseX, mouseY) {
       // Nearby unterdrücken, solange der Consent-Banner offen ist
-      if (document.body.classList.contains('consent-active')) return;
 
       // Phone-Layout: Nearby-Modus VOR den Clears setzen — unterdrückt
       // handleFilterResults-Rendering (Dropdown gehört jetzt der Nearby-Liste)
