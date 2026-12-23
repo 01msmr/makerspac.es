@@ -206,7 +206,7 @@ export function htmlToText(html) {
   return text;
 }
 
-/** Ausstattungs-Seiten, die die Startseite selbst verlinkt (gleiche Website, ohne Doppelte und feste Pfade) */
+/** Ausstattungs-Seiten, die die Startseite selbst verlinkt (gleiche Website oder Unteradresse wie wiki.…, ohne Doppelte und feste Pfade) */
 export function equipmentLinks(html, pageUrl, max = MAX_LINKED_PAGES) {
   const host = u => u.hostname.replace(/^www\./, '');
   const page = new URL(pageUrl), strong = new Set(), maybe = new Set();
@@ -214,8 +214,8 @@ export function equipmentLinks(html, pageUrl, max = MAX_LINKED_PAGES) {
     let url;
     try { url = new URL(href.replace(/&amp;/g, '&'), page); } catch { continue; }
     url.hash = '';
-    if (!/^https?:$/.test(url.protocol) || host(url) !== host(page) || url.href === page.href || NO_PAGE.test(url.pathname)) continue;
-    if (EQUIPMENT_PATHS.includes(url.pathname.replace(/\/$/, '')) && !url.search) continue;
+    if (!/^https?:$/.test(url.protocol) || !(host(url) === host(page) || host(url).endsWith('.' + host(page))) || url.href === page.href || NO_PAGE.test(url.pathname)) continue;
+    if (host(url) === host(page) && EQUIPMENT_PATHS.includes(url.pathname.replace(/\/$/, '')) && !url.search) continue;
     const hit = re => re.test(url.pathname + url.search) || re.test(htmlToText(label));
     if (hit(EQUIPMENT_LINK)) strong.add(url.href);
     else if (hit(MAYBE_LINK)) maybe.add(url.href);
@@ -226,6 +226,13 @@ export function equipmentLinks(html, pageUrl, max = MAX_LINKED_PAGES) {
 // Bindestrich = Leerzeichen („Holz-Werkstatt“ trifft „holz werkstatt“); gleiche Länge, damit die Fundstelle stimmt
 const flat = s => s.toLowerCase().replace(/[-‐‑–]/g, ' ');
 
+// Kurze Einzelwörter nur am Wortanfang: sonst trifft „trotec“ QElectroTech, „schmied“ geschmiedet, „löten“ Flöten
+const SHORT_WORD = /^\p{L}{1,7}$/u;
+const keywordIndex = (lower, kw) => {
+  const k = flat(kw);
+  return SHORT_WORD.test(k) ? lower.search(new RegExp(`(?<!\\p{L})${k}`, 'u')) : lower.indexOf(k);
+};
+
 // Keyword-Matching mit Evidenz-Sammlung
 export function detectWorkshops(text, sourceLabel) {
   const lower = flat(text);
@@ -234,10 +241,10 @@ export function detectWorkshops(text, sourceLabel) {
   for (const [type, keywords] of Object.entries(WORKSHOP_KEYWORDS)) {
     const matched = [];
     for (const kw of keywords) {
-      if (lower.includes(flat(kw)) && !matched.some(m => flat(m) === flat(kw))) matched.push(kw);
+      if (keywordIndex(lower, kw) >= 0 && !matched.some(m => flat(m) === flat(kw))) matched.push(kw);
     }
     if (matched.length > 0) {
-      const idx = lower.indexOf(flat(matched[0]));
+      const idx = keywordIndex(lower, matched[0]);
       const start = Math.max(0, idx - 60);
       const end = Math.min(text.length, idx + matched[0].length + 60);
       const snippet = text.slice(start, end).replace(/\n/g, ' ').trim();
@@ -398,7 +405,7 @@ export async function crawlSpace(space) {
   // 3. Sub-Seiten
   let links = [];
   try { links = equipmentLinks(homepageHtml, res.url || space.link.url); } catch { /* kaputte Adresse: nur feste Pfade */ }
-  const pages = [...links.map(u => [u, new URL(u).pathname + new URL(u).search]), ...EQUIPMENT_PATHS.map(p => [baseUrl + p, p])];
+  const pages = [...links.map(u => { const l = new URL(u); return [u, (l.host.replace(/^www\./, '') === new URL(baseUrl).host.replace(/^www\./, '') ? '' : l.host) + l.pathname + l.search]; }), ...EQUIPMENT_PATHS.map(p => [baseUrl + p, p])];
   const seen = new Set([homepageText]);
   let netErrors = 0;
   for (const [url, p] of pages) {

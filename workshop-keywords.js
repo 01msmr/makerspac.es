@@ -13,6 +13,7 @@ export const WORKSHOP_KEYWORDS = {
   'laser': [
     'lasercutter', 'laser cutter', 'lasergravur', 'laser gravur',
     'lasergravierer', 'laser engraver', 'co2-laser', 'co2 laser',
+    'laser cutting', 'lasercutting', 'lasersnijder',
     'laserschneider', 'laser schneider', 'laseranlage', 'laser anlage',
     'trotec', 'epilog laser', 'full spectrum',
   ],
@@ -21,7 +22,7 @@ export const WORKSHOP_KEYWORDS = {
     'lötplatz', 'loetplatz', 'elektronikwerkstatt', 'elektronik werkstatt',
     'elektroniklabor', 'elektronik labor', 'lötbereich',
     'oszilloskop', 'oszi', 'multimeter', 'pcb fräse', 'platinenfräse',
-    'reflow ofen', 'heißluftlötstation',
+    'reflow ofen', 'heißluftlötstation', 'elektrowerkstatt', 'soldering', 'solderen',
   ],
   'coding': [
     'programmierworkshop', 'programmier-workshop', 'hackathon',
@@ -53,13 +54,14 @@ export const WORKSHOP_KEYWORDS = {
     'drehbank', 'metallwerkstatt', 'metall werkstatt',
     'plasmaschneider', 'plasma schneider', 'metallbearbeitung',
     'metallfräse', 'metall fräse', 'cnc drehen',
+    'drehmaschine', 'metalworking', 'welding',
     'schlosser', 'schmieden', 'schmied',
   ],
   'textile': [
     'nähmaschine', 'naehmaschine', 'nähen', 'naehen', 'stickmaschine',
     'sticken', 'textilwerkstatt', 'textil werkstatt', 'nähwerkstatt',
     'naehwerkstatt', 'webmaschine', 'stricken', 'schneidern',
-    'silhouette', 'cricut', 'vinylcutter',
+    'silhouette', 'cricut', 'vinylcutter', 'sewing',
   ],
   'screenprint': [
     'siebdruck', 'siebdruckanlage', 'siebdruck-anlage', 'siebdruck anlage',
@@ -86,7 +88,7 @@ export const WORKSHOP_KEYWORDS = {
   'bike': [
     'fahrradwerkstatt', 'fahrrad werkstatt', 'fahrrad reparatur',
     'velowerkstatt', 'velo werkstatt', 'fahrrad selbsthilfe',
-    'bike repair', 'bike workshop', 'fahrrad selbst reparieren',
+    'bike repair', 'bicycle repair', 'bike workshop', 'fahrrad selbst reparieren',
   ],
   // Bewusst nur eindeutige Begriffe (Repair-Café/Reparatur-Treff/-Werkstatt), kein bloßes „Reparatur“ (Fahrrad-Reparatur gehört zu 'bike')
   'repair': [
