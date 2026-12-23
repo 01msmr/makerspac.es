@@ -1,7 +1,7 @@
 // admin/spaces.js — Reiter „Spaces“ der Review-Seite: ein Space = eine Karte mit allen Eigenschaften (adr/009).
 // Läuft IM Admin (admin.js: Login/Token, Daten, Toasts, Übernehmen). Schreibt NUR Issues (Label/Body/Status/neu anlegen);
 // Daten schreibt ausschließlich der Apply-Workflow (adr/006).
-import { REPO, formatEditDate, detectFromText, looksLikeUrl, parseScanComment, problemReason, buildComparison } from './admin-lib.js';
+import { REPO, formatEditDate, detectFromText, looksLikeUrl, parseScanComment, problemReason, buildComparison, evidenceByType } from './admin-lib.js';
 import { WORKSHOP_TYPES } from '../workshop-types.js';
 import {
   FIELDS, currentValue, proposalValue, displayValue, isEmptyValue, sameValue, isImportantEmpty, fillRates,
@@ -165,13 +165,19 @@ function evidenceFor(key, sp) {
   if (!p) return out;
   const id = state.current, still = () => state.current === id;
   if (key === 'workshops' && (p.rows?.length || p.evidence)) {
-    const kids = [];
+    const kids = [], quotes = evidenceByType(p.evidence);
     if (p.rows.length) {
-      const t = el('table', { className: 'ev-table' });
-      for (const r of p.rows) { const tr = t.insertRow(); for (const v of [r.type, r.confidence, r.keywords]) tr.insertCell().textContent = v; }
+      // je Typ eine Zeile: Typ + Sicherheit · Stichwörter · Textstelle (nutzt die Breite statt eines Textblocks darunter)
+      const t = el('table', { className: 'ev-table ev-ws' });
+      for (const r of p.rows) {
+        const tr = t.insertRow();
+        tr.insertCell().append(el('strong', { textContent: r.type }), el('small', { textContent: r.confidence }));
+        tr.insertCell().textContent = r.keywords;
+        tr.insertCell().textContent = quotes[r.type] ?? '';
+      }
       kids.push(t);
     }
-    if (p.evidence) kids.push(el('blockquote', { textContent: p.evidence }));
+    if (p.evidence && !(p.rows.length && Object.keys(quotes).length)) kids.push(el('blockquote', { textContent: p.evidence }));
     out.push(evBox('Fundstellen', ...kids));
   }
   if (key === 'weekly' || key === 'init') {
@@ -482,16 +488,17 @@ function buildFreeText(sp) {
   area.rows = 3; area.spellcheck = false; area.id = `ws-free-${sp.id}`; label.htmlFor = area.id;
   const paste = document.createElement('button'); paste.type = 'button'; paste.textContent = 'Einfügen'; paste.className = 'paste-btn';
   paste.title = 'Zwischenablage ins Feld einfügen und auswerten';
-  const grid = document.createElement('div'); grid.className = 'free-grid'; grid.append(area, paste);
+  const grid = document.createElement('div'); grid.className = 'free-grid'; grid.append(area);
   const detected = document.createElement('p'); detected.className = 'ws-detected'; detected.dataset.state = 'idle'; detected.setAttribute('role', 'status');
-  const row = document.createElement('div'); row.className = 'scan-row';
+  const btns = document.createElement('div'); btns.className = 'free-btns';
   const btn = document.createElement('button'); btn.type = 'button'; btn.textContent = 'Website auslesen (Server)';
   const target = document.createElement('small'); target.className = 'scan-target';
   const issue = sp.proposals.workshops?.number;
   if (!issue) btn.title = 'Der Server-Scan kommentiert ein Workshop-Issue — für diesen Space gibt es keins (Text einfügen geht trotzdem).';
-  row.append(btn, target);
+  btns.append(paste, btn); grid.append(btns);
   const hint = document.createElement('small'); hint.className = 'free-hint'; hint.textContent = 'Wird beim Verlassen des Feldes ausgewertet.';
-  wrap.append(label, grid, hint, detected, row);
+  const foot = document.createElement('div'); foot.className = 'free-foot'; foot.append(hint, target);
+  wrap.append(label, grid, foot, detected);
 
   const scanUrl = () => { const v = area.value.trim(); return looksLikeUrl(v) ? v : sp.website; };
   const refreshTarget = () => {

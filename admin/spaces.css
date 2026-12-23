@@ -1,7 +1,7 @@
 /* layer:app */
 @layer app {
 /* Reiter „Spaces“ (ADR-009) — Basis (Farben, Buttons, Toasts, Kopfzeile) kommt aus admin.css */
-#spaces-view { --sp-inc-w: 11rem; padding: .25rem .75rem 1rem; }
+#spaces-view { padding: .25rem .75rem 1rem; }
 
 /* Seitenfenster (Webseite zum Space) rechts, ziehbarer Trenner dazwischen */
 #sp-layout { display: flex; align-items: flex-start; }
@@ -47,7 +47,7 @@
 #sp-mode label { display: inline-flex; align-items: center; gap: .25rem; cursor: pointer; white-space: nowrap; }
 #sp-mode input { margin: 0; accent-color: var(--focus-color); }
 
-#sp-card { margin: .75rem 0 .75rem; padding: 1rem; max-width: 62rem; background: var(--dropdown-bg); border: 1px solid var(--dropdown-border); border-radius: 8px; }
+#sp-card { margin: .75rem 0 .75rem; padding: 1rem; max-width: 80rem; background: var(--dropdown-bg); border: 1px solid var(--dropdown-border); border-radius: 8px; }
 /* Titel („#73 Makerspace …“) steht links in der festen zweiten Leiste, rechts daneben Zähler/Prüfer/Stand */
 #sp-title { margin: 0; font-size: 1.2rem; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem; }
 #sp-title[hidden] { display: none; }
@@ -55,6 +55,7 @@
 #sp-id { color: var(--hover-text-color); text-decoration: underline dotted; text-underline-offset: 3px; }
 #sp-name { font-weight: 700; }
 #sp-meta { margin: 0 0 .5rem; color: var(--hover-text-color); }
+@media (min-width: 768px) { #sp-meta { float: left; margin: .3rem 1rem 0 0; line-height: 2.1rem; } #sp-free { clear: both; } }   /* Ort/Stand und Quell-Icons in einer Zeile */
 
 /* Quell-Icons: gefüllt = vorhanden · gestrichelt = nur vermutet (aus Vorschlag) */
 #sp-sources { display: flex; flex-wrap: wrap; gap: .5rem; margin: .25rem 0 .75rem; }
@@ -72,9 +73,8 @@
 .weekly-in { display: flex; flex-direction: column; gap: .35rem; }
 .weekly-in .line { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
 .weekly-in input { width: auto !important; }
-/* Workshop-Typen als Raster ohne Kantenlinien: 3 Spalten (Desktop), 2 Spalten (Phone) */
-/* höchstens 3 Spalten, weniger wenn der Platz fehlt (nie überlappend) */
-.ws-checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(7.2rem, calc(33.33% - 1rem)), 1fr)); gap: .3rem 1rem; }
+/* Workshop-Typen als Raster ohne Kantenlinien: so viele Spalten, wie Platz haben (höchstens 5 → 3 Zeilen), Phone 2 */
+.ws-checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(7.2rem, calc(20% - .5rem)), 1fr)); gap: .3rem .5rem; }
 .ws-checks label { display: inline-flex; align-items: center; gap: .3rem; white-space: nowrap; }
 .row-hint { display: block; margin-top: .2rem; font-size: .85em; color: var(--hover-text-color); }
 .row-hint a { color: inherit; }
@@ -91,7 +91,6 @@
 #sp-rows tr.differs td.inp { box-shadow: inset 3px 0 0 var(--space-open); background: color-mix(in srgb, var(--space-open) 5.4%, transparent); font-weight: 400; }   /* Vorschlagsbereich: 66 % blasser (vorher 16 %) */
 /* verschachtelte Beleg-Tabellen: nicht von den Alt-Regeln `tr.differs td:nth-child(2/3)` (rot/grün, fett) einfärben lassen */
 #sp-rows .inp .ev-table td { background: transparent; box-shadow: none; font-weight: 400; }
-#sp-rows td.inc { width: var(--sp-inc-w); }
 #sp-rows td.inp { min-width: 15rem; }
 #sp-rows td.inc label { display: inline-flex; align-items: center; gap: .35rem; white-space: nowrap; }
 #sp-rows td.inc label.rej { color: var(--space-closed); font-weight: 600; }
@@ -122,14 +121,15 @@
 /* Freitext (Workshops): Text einfügen → sofort ausgewertet, erkannte Typen werden angehakt */
 .ws-free { margin: .25rem 0 .75rem; padding: .6rem; border: 1px solid var(--dropdown-border); border-radius: 8px; }
 .ws-free label { display: block; margin-bottom: .2rem; font-weight: 600; font-size: .9em; }
-.free-grid { display: grid; grid-template-columns: minmax(0, 1fr) calc(var(--sp-inc-w) + 1rem); gap: .5rem; align-items: start; }   /* Einfügen-Knopf: Breite wie die „übernehmen“-Spalte */
-.free-grid .paste-btn { width: 100%; min-height: 2.4rem; font-weight: 700; }
-.free-hint { display: block; margin-top: .25rem; color: var(--hover-text-color); }
+.free-grid { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .5rem; align-items: stretch; }   /* rechts neben dem Feld: Einfügen, darunter Website auslesen */
+.free-btns { display: flex; flex-direction: column; gap: .4rem; }
+.free-btns button { flex: 1; min-height: 2.2rem; white-space: nowrap; }
+.free-grid .paste-btn { font-weight: 700; }
+.free-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .1rem 1rem; margin-top: .25rem; color: var(--hover-text-color); }
 .ws-free textarea { font-weight: 400; }
 .ws-free textarea::placeholder { font-weight: 400; opacity: .65; }
 .ws-free textarea { width: 100%; box-sizing: border-box; font: inherit; color: var(--text-color); background: var(--dropdown-bg); border: 1px solid var(--dropdown-border); border-radius: 6px; padding: .3rem .5rem; resize: vertical; }
 .ws-free textarea:focus-visible { outline: 2px solid var(--focus-color); outline-offset: 1px; }
-.ws-free .scan-row { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; margin-top: .3rem; }
 .ws-free .scan-target { color: var(--hover-text-color); font-size: .85em; }
 .ws-detected { margin: .3rem 0 0; color: var(--hover-text-color); min-height: 1.2em; }
 .ws-detected:not([data-state="idle"]) { padding: .3rem .6rem; border: 1px solid var(--dropdown-border); border-radius: 6px; }
@@ -146,18 +146,19 @@
 @media (max-width: 767px) {
   .ws-checks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .free-grid { grid-template-columns: minmax(0, 1fr); }
-  #sp-rows td.inc { width: auto; }
 }
 
-/* Desktop: Eigenschaft + „Aktuell“ in EINER schmalen Spalte links, Eingaben breit, „übernehmen“ rechts → Workshop-Raster hat Platz */
+/* [data-key]: nur Eigenschaftszeilen — die Zeilen der eingebetteten Beleg-Tabellen bleiben normale Tabellenzeilen */
+/* Desktop: links eine schmale Spalte mit Eigenschaft, „Aktuell“ und „übernehmen“ untereinander; Eingaben und Belege bekommen den ganzen Rest */
 @media (min-width: 768px) {
   #sp-rows, #sp-rows tbody { display: block; }
-  #sp-rows tr { display: grid; grid-template-columns: 9rem minmax(0, 1fr) var(--sp-inc-w); grid-template-rows: auto 1fr; column-gap: .5rem; padding: .3rem 0; border-bottom: 1px solid var(--dropdown-alt-border); }
+  #sp-rows tr[data-key] { display: grid; grid-template-columns: 9rem minmax(0, 1fr); grid-template-rows: auto auto 1fr; column-gap: .5rem; padding: .3rem 0; border-bottom: 1px solid var(--dropdown-alt-border); }
   #sp-rows th, #sp-rows td { border: 0; width: auto; min-width: 0; }
   #sp-rows th { grid-column: 1; grid-row: 1; padding: .2rem .5rem; }
   #sp-rows td.cur { grid-column: 1; grid-row: 2; align-self: start; padding: .15rem .5rem; font-size: .88em; word-break: break-word; }
-  #sp-rows td.inp { grid-column: 2; grid-row: 1 / span 2; }
-  #sp-rows td.inc { grid-column: 3; grid-row: 1 / span 2; }
+  #sp-rows td.inp { grid-column: 2; grid-row: 1 / span 3; }
+  #sp-rows td.inc { grid-column: 1; grid-row: 3; }
+  #sp-rows td.inc label { white-space: normal; }
   #sp-rows tr.differs td.cur { box-shadow: inset 3px 0 0 var(--space-closed); background: color-mix(in srgb, var(--space-closed) 12%, transparent); }
 }
 
@@ -166,6 +167,10 @@
 #sp-rows .inp summary { cursor: pointer; font-weight: 600; }
 #sp-rows .inp blockquote { margin: .3rem 0 .6rem; padding-left: .6rem; border-left: 3px solid var(--dropdown-border); color: var(--hover-text-color); overflow-wrap: anywhere; }
 #sp-rows .inp .ev-table td { padding: .1rem .6rem .1rem 0; vertical-align: top; overflow-wrap: anywhere; }
+#sp-rows .inp .ev-ws td { padding-block: .3rem; }
+@media (min-width: 768px) { #sp-rows .inp .ev-ws td:nth-child(1) { width: 6.5rem; } #sp-rows .inp .ev-ws td:nth-child(2) { width: 30%; } }
+#sp-rows .inp .ev-ws td:nth-child(3) { color: var(--hover-text-color); }
+#sp-rows .inp .ev-ws small { display: block; color: var(--hover-text-color); }
 #sp-rows .inp .ev-table tr.warn td { background: rgba(255, 200, 0, .25); }
 #sp-rows .inp .ev-problem { margin: .4rem 0; padding: .4rem .6rem; border-left: 3px solid var(--space-closed); background: var(--dropdown-bg); }
 #sp-rows .inp .ev-hint { margin: .3rem 0 0; font-size: .85em; color: var(--hover-text-color); }

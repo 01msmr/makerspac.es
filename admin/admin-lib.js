@@ -118,6 +118,12 @@ const RE_REPLACE = /\*\*Modus:\*\*\s*ersetzen/i; // vom Admin geschrieben: beste
 const RE_WEBSITE = /\*\*Website:\*\*\s*(\S+)/;
 const RE_ROW = /^\|\s*`([^`]+)`\s*\|\s*(.*?)\s*\|\s*\*\*(\w+)\*\*\s*\|\s*(.*?)\s*\|\s*$/;
 
+/** Evidenz-Block („**typ:** "…Textstelle…"“ je Absatz) → Textstelle je Typ. @returns {Record<string,string>} */
+export function evidenceByType(evidence) {
+  return Object.fromEntries([...String(evidence || '').matchAll(/\*\*([\w-]+):\*\*\s*([\s\S]*?)(?=\s*\*\*[\w-]+:\*\*|\s*$)/g)]
+    .map(m => [m[1], m[2].replace(/\s+/g, ' ').replace(/^"|"$/g, '')]));
+}
+
 /** @returns {{number:number,title:string,spaceId:number,workshops:string[],ok:boolean,url:string,updated:number,website:string,rows:object[],evidence:string}|null} */
 export function parseWorkshopIssue(issue) {
   if (!issue?.title?.startsWith('[Workshop-Daten]') || issue.pull_request) return null;

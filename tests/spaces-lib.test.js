@@ -203,7 +203,7 @@ test('23: Seitenfenster — Links öffnen dort statt im Tab; ID + Name sind EIN 
   assert.match(html, /id="sp-split"[^>]*role="separator"[^>]*tabindex="0"/);
   assert.match(css, /#sp-split \{ flex: 0 0 18px;/);          // breiter Griff-Bereich
   assert.match(css, /#sp-split::before \{[^}]*width: 4px;/);   // breitere Trennlinie
-  assert.match(css, /repeat\(auto-fill, minmax\(max\(7\.2rem, calc\(33\.33% - 1rem\)\), 1fr\)\)/); assert.match(css, /repeat\(2, minmax\(0, 1fr\)\)/);   // Workshop-Raster: höchstens 3 Spalten (Desktop), 2 (Phone)
+  assert.match(css, /repeat\(auto-fill, minmax\(max\(7\.2rem, calc\(20% - \.5rem\)\), 1fr\)\)/); assert.match(css, /repeat\(2, minmax\(0, 1fr\)\)/);   // Workshop-Raster: höchstens 5 Spalten (Desktop), 2 (Phone)
   assert.match(js, /closest\?\.\('#sp-split'\)/);               // Pfeiltasten am Trenner schalten nicht die Bearbeiten-Auswahl
 });
 
@@ -370,4 +370,16 @@ test('33: mit sichtbarem „zurück“ (4 Knöpfe) bleibt alles in einer Zeile (
 
 test('34: Tasten-Kürzel in den Entscheider-Knöpfen linksbündig, Text zentriert', () => {
   assert.match(read('admin/spaces.css'), /\.sp-actions button kbd \{ position: absolute; left: \.7rem;/); assert.match(read('admin/spaces.css'), /\.sp-actions button \{ position: relative; flex: 1 1 0;[^}]*justify-content: center;/);
+});
+
+test('evidenceByType: Textstelle je Workshop-Typ aus dem Evidenz-Block (Fundstellen: eine Zeile je Typ)', async () => {
+  const { evidenceByType } = await import('../admin/admin-lib.js');
+  assert.deepEqual(evidenceByType('**3d:** "…ein 3D-Drucker\n steht hier…"\n\n**vr:** "…Oculus…"'), { '3d': '…ein 3D-Drucker steht hier…', vr: '…Oculus…' });
+  assert.deepEqual(evidenceByType(''), {});
+});
+
+test('Beleg-Tabellen in den Eigenschaftszeilen: das Zeilen-Raster gilt nur für tr[data-key]', () => {
+  const css = read('admin/spaces.css');
+  assert.match(css, /#sp-rows tr\[data-key\] \{ display: grid;/);
+  assert.ok(!/#sp-rows tr \{ display: grid;/.test(css));
 });
