@@ -310,7 +310,7 @@ function updateRow(tr, sp) {
   markChanged(tr, sp);
   if (hasProposal) {
     const removing = key === 'weekly' && value.day === 'none';
-    txt.textContent = !cb.checked ? 'verwerfen' : removing ? 'Weekly wird entfernt' : (key === 'workshops' && !value.length ? 'nichts übernehmen' : 'übernehmen');
+    txt.textContent = !cb.checked ? 'verwerfen' : removing ? 'Weekly wird entfernt' : (key === 'workshops' && !value.length ? 'nichts über\u00ADnehmen' : 'über\u00ADnehmen');   // \u00AD = Trennstelle für die schmale linke Spalte
     label.classList.toggle('rej', !cb.checked || removing);
   } else {
     const diff = !sameValue(key, value, sp.current[key]);
@@ -330,7 +330,7 @@ function buildRow(f, sp, restore) {
   const p = sp.proposals[f.key];
   tr.dataset.proposal = p ? '1' : '0';
   tr.dataset.number = p ? String(p.number) : '';
-  const th = Object.assign(document.createElement('th'), { textContent: f.label });
+  const th = Object.assign(document.createElement('th'), { textContent: f.label.replace('Wöchentliches', 'Wöchent\u00ADliches') });
   const cur = document.createElement('td'); cur.className = 'cur';
   const ct = currentText(f.key, sp.current[f.key]);
   if (ct) cur.textContent = ct; else cur.append(Object.assign(document.createElement('span'), { className: 'none', textContent: '–' }));
