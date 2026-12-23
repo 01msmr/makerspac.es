@@ -148,7 +148,7 @@ map.js              → Einstieg, Bootstrap, AppContext-Lifecycle, Marker-Setup
 main.js             → Orchestrierung, Module verknüpfen
 app-context.js      → Shared State, Phase-Barrieren
 tile-loader.js      → Tile-Mode-Erkennung, lazy MapLibre-Loader (map.js + embed.js)
-data-preload.js     → Länder-Erkennung aus Hash, fetchEarly(): übernimmt die vom Inline-Skript in index.html beim Parsen gestarteten Fetches (Daten + Sprachdatei; Leaf)
+data-preload.js     → fetchEarly(): übernimmt die vom Inline-Skript in index.html beim Parsen gestarteten Fetches (Daten + Sprachdatei; Leaf)
 push-notify.js      → Web-Push-Abo (Einstellungen → „Meldungen: Favoriten“; Leaf, lazy; Server: push/subscribe.php (PHP), Versand: push/send.php als Netcup-Cron, Termine/Texte aus data/push-plan.json; ADR-011)
 favorite-greeting.js → Begrüßungskarten + Glocke (.settings-bell) für Favoriten mit Termin in ≤ 3 Std. (Leaf, lazy aus map.js; Regel: push-due.js, gleiche wie Push)
 push-due.js         → Regel „fällige Favoriten“ (pure; Browser + Server, tools/lib/push-due.js re-exportiert)
@@ -199,7 +199,7 @@ tools/              → Crawler, Apply-Skripte (`apply-*-issues.js`, gemeinsamer
                        `tools/lib/status-adapters.js` + `status-freshness.js` = Status ohne SpaceAPI + Alters-Regel (ADR-010);
                        `tools/lib/crawl-original.js` = ursprünglicher Crawler-Fund eines im Admin geänderten Vorschlags (kein erneuter Vorschlag)
 docs/               → `architektur.md` (Pflichtlektüre), `architecture-diagram.md`, `CONTRIBUTING.md`, `readability-plan.md`, Vorlagen (`spaceapi-anfrage.md`, `add-makerspace.md`)
-generate-map-splits.js → Dev-Tool: erzeugt Karten-Splits (`npm run generate`)
+generate-map-splits.js → Dev-Tool: erzeugt `data/spaces-all.json` = alle Daten der Karte in einer Datei, keine zweite Stufe (`npm run generate`; ADR-005 Nachtrag 2026-12)
 ```
 
 CSS-Ebenen: jede CSS-Datei liegt in `@layer vendor` (libs/) oder `@layer app` (eigene Dateien); Reihenfolge in `tokens.css`, Zuordnung `tools/wrap-css-layers.js` (neue CSS-Datei dort eintragen + ausführen; Wächter `tests/css-layers.test.js`). Kein neues `!important` (Ratsche `tests/css-debt.test.js`) — Dark-Mode-Unterschiede per Token, nicht per Gegen-Regel.
@@ -215,7 +215,7 @@ Vollständige Referenz: **`docs/architektur.md`** · Designentscheidungen: **`ad
 ```bash
 node --test 'tests/*.test.js'   # Unit-Tests (vor jedem Push)
 node tests/validate-locations.js # Locations-Validierung
-npm run generate                 # Karten-Splits UND Sprachdateien (data/lang.<L>.json aus lang.json) neu erzeugen — nach Änderungen an lang.json nötig, nicht eingecheckt
+npm run generate                 # Kartendaten (data/spaces-all.json) UND Sprachdateien (data/lang.<L>.json aus lang.json) neu erzeugen — nach Änderungen an lang.json nötig, nicht eingecheckt
 npm run sync:forms               # nach neuem/umbenanntem Workshop-Typ: workshop-labels.json + Issue-Vorlage erzeugen
 npm run validate                 # locations.json + loc-enrichment.json prüfen
 ```

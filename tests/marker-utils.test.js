@@ -101,9 +101,8 @@ test('bereits lange PLZ wird nicht abgeschnitten', () => {
   assert.equal(zfill('123456', 'Germany'), '123456');
 });
 
-test('null-PLZ wird zu "null"-String (dokumentierter Quirk)', () => {
-  // String(null) === 'null' (Länge 4) → padStart(5,'0') → '0null'
-  assert.equal(zfill(null, 'Germany'), '0null');
+test('fehlende PLZ → leer (nie „undefined“, „null“ oder „00000“)', () => {
+  for (const plz of [undefined, null, '']) assert.equal(zfill(plz, 'Germany'), '');
 });
 
 test('leerer String bei unbekanntem Land → leerer String', () => {

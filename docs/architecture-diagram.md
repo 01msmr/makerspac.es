@@ -59,7 +59,7 @@ subgraph SUPPORT["Support / Services"]
     BM["bookmark-manager.js\nbookmarkManager"]
     DSYNC["datasync.js\nBookmarkSync + ConsentManager"]
     ERR["error-monitor.js"]
-    DPRE["data-preload.js\npreloadInitialData · detectCountryCodeFromURL"]
+    DPRE["data-preload.js\nfetchEarly"]
     TOAST["toast.js\nshowToast"]
     SW["sw.js\nService Worker"]
 end
@@ -400,7 +400,7 @@ sequenceDiagram
     participant RT as routing.js
 
     Note over html: parse: modulepreload (whole import graph),<br/>preload fonts, static loading skeleton
-    html->>html: classic inline script, import() (runs at parse time):<br/>preloadInitialData() → markers/spaces-{cc}/lang.json<br/>loadMaplibreIfNeeded() → MapLibre + style JSON (idempotent)
+    html->>html: classic inline script, import() (runs at parse time):<br/>fetch spaces-all.json + lang.{L}.json<br/>loadMaplibreIfNeeded() → MapLibre + style JSON (idempotent)
     html->>html: search bar focused (desktop) — typing works before init
 
     map->>AC: new AppContext()
@@ -413,7 +413,7 @@ sequenceDiagram
     Note over map: vector layer is attached later by updateMapTiles()<br/>once MapLibre has loaded (failure → raster fallback)<br/>— UI/markers never wait for it (ADR-005)
 
     par fetch in parallel
-        map->>map: fetch('spaces-{cc}.json') (Stage 1)
+        map->>map: fetchEarly('spaces-all.json') (complete data)
     and
         map->>map: fetch('status.json')
     end
@@ -435,8 +435,6 @@ sequenceDiagram
     AC-->>RT: waitFor('app') resolves
     RT->>RT: autoDetectCountry()\nor handleRouteWithPills()
     RT->>main: triggerFilterUpdate() → filterByText()\n→ applyFilters() → updateMarkers()\n(first clusterGroup population)
-
-    Note over map: Stage 2 (~800ms later):<br/>fetch('spaces-all.json') → processNewLocations()<br/>→ triggerFilterUpdate() re-applies active filters<br/>(country filter respected — markers not added directly)
 ```
 
 ---
@@ -749,7 +747,7 @@ REQ["fetch() request"]
 
 T1{"tiles.openfreemap.org\n/styles/...?"}
 T2{"tiles.openfreemap.org\n(other paths)?"}
-T3{"locations.json\nstatus.json\nspaces-*.json\nmanifest.json?"}
+T3{"locations.json\nstatus.json\nspaces-all.json?"}
 T4{"Accept: text/html?"}
 T5{"JS / CSS / Font / Image\nin STATIC_ASSETS?"}
 

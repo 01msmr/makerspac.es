@@ -107,3 +107,12 @@ Vorher gab es fünf Textquellen: `lang.json` und Tabellen im Code (`embed-overla
 `push-due.js`). Jetzt steht alles in `lang.json` (Blatt = `{ lang: Wert }`, Wert darf Liste/Objekt sein), `i18n.js` liefert `t()` und `get()`, `tools/split-lang.js`
 erzeugt Kern-Dateien je Sprache und das Bundle `overlay` (lazy beim Öffnen des „+“-Overlays). Folge: `embed-overlay.js` 56 → 33 KB; das Overlay lädt nur den Text seiner Sprache
 (≈ 3,5 KB) statt aller sieben. Der Push-Versand liest `lang.json` (Node) und nutzt dieselben Texte.
+
+## Nachtrag 2026-12: Daten einstufig statt zweistufig
+Bisher kam zuerst `markers.json` (Name, Ort, Position; bei Länder-Links `spaces-{cc}.json`) und 0,8 s (Phone: 3 s) nach dem Start `spaces-all.json` mit
+PLZ, Straße, Terminen und Werkstätten. Folge: die Liste zeigte „undefined Flensburg“ und wurde nach dem Nachladen nicht neu gezeichnet (auf dem Phone fehlte die Stadt).
+Jetzt lädt jeder Aufruf sofort die eine vollständige Datei. **Begründung (Messung:** Chromium, HTTP/2, gzip,
+Median aus 3, alt → neu): Details 1,1 → 0,2 s (WLAN), 5,4 → 2,1 s (LTE 1,6 Mbit/s, CPU 4×), 7,7 → 4,2 s (0,8 Mbit/s, CPU 6×). **Preis:** erster Pin im WLAN gleich, bei LTE
+≈ 0,1 s und bei 0,8 Mbit/s 0,2–0,3 s später (14 KB mehr vor dem Pin); bei Länder-Links ≤ 0,1 s. Entfallen: Länder-Splits, `splits-manifest.json`, Nachbarländer-Prefetch, `localStorage`-Kopien,
+Ereignis `spacesEnriched`. Verworfen: `markers.json` um die Adresse erweitern (13 statt 23 KB gzip, aber weiter zwei Stufen). Alte, noch gecachte Seiten fallen von selbst
+auf `spaces-all.json` zurück. **Neu prüfen**, wenn die Datei über ≈ 100 KB gzip wächst.

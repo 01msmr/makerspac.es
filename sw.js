@@ -1,7 +1,7 @@
 // Service Worker – makerspac.es
 // Strategie:
 //   Cache-First  → Libs, Fonts, Icons, CSS (statische Assets)
-//   Netz zuerst  → Daten-JSON (markers/spaces-*/splits-manifest/locations): nach einem Deploy sofort frisch, Cache nur offline / bei Netz > 4 s
+//   Netz zuerst  → Daten-JSON (spaces-all/locations/changes): nach einem Deploy sofort frisch, Cache nur offline / bei Netz > 2 s
 //   Network-First → HTML (immer aktuelle Version)
 
 // Strategie-Update: status.json → Network-First (immer aktuell); Rest s.o.
@@ -95,8 +95,7 @@ const STATIC_ASSETS = [
 const DATA_URLS = [
   '/locations.json',
   '/status.json',
-  '/data/markers.json',
-  '/data/splits-manifest.json',
+  '/data/spaces-all.json',
   '/data/changes.json',
 ];
 
@@ -114,6 +113,10 @@ self.addEventListener('install', event => {
             .catch(() => console.warn(`SW: Precache miss – ${url}`))
         )
       ))
+      // Spaces gleich mit ablegen: schon der zweite Besuch startet dann auch offline oder bei sehr langsamem Netz
+      .then(() => caches.open(CACHE_DATA))
+      .then(cache => fetch(new Request('/data/spaces-all.json', { cache: 'reload' })).then(res => { if (res.ok) return cache.put('/data/spaces-all.json', res); }))
+      .catch(() => console.warn('SW: Precache miss – Daten'))
       .then(() => self.skipWaiting())
   );
 });
@@ -175,8 +178,8 @@ self.addEventListener('fetch', event => {
   }
 
   // JSON-Daten → Netz zuerst (Stale-While-Revalidate zeigte nach einem Deploy erst beim 2. Laden die neuen Daten);
-  // Cache nur als Rückfall (offline / Netz zu langsam). DATA_URLS: exakte Pfad-Matches; zusätzlich /data/spaces-*.json und die Sprachdateien /data/lang.<L>[.<bundle>].json per Regex
-  if (DATA_URLS.some(u => path.endsWith(u)) || /^\/data\/(?:spaces-[a-z]+|lang(?:\.[a-z]+){1,2})\.json$/.test(path)) {
+  // Cache nur als Rückfall (offline / Netz zu langsam). DATA_URLS: exakte Pfad-Matches; zusätzlich die Sprachdateien /data/lang.<L>[.<bundle>].json per Regex
+  if (DATA_URLS.some(u => path.endsWith(u)) || /^\/data\/lang(?:\.[a-z]+){1,2}\.json$/.test(path)) {
     event.respondWith(networkFirstFresh(request, CACHE_DATA));
     return;
   }
@@ -223,7 +226,7 @@ async function networkFirst(request, cacheName) {
  * Gibt es schon eine Kopie, gilt das Netz höchstens `timeoutMs`; danach (oder offline/Fehler) kommt die Kopie, und die
  * frische Antwort aktualisiert den Cache trotzdem noch.
  */
-async function networkFirstFresh(request, cacheName, timeoutMs = 4000) {
+async function networkFirstFresh(request, cacheName, timeoutMs = 2000) {
   const cache = await caches.open(cacheName);
   const fresh = fetch(request, { cache: 'no-cache' }).then(response => {
     if (response.ok) cache.put(request, response.clone());

@@ -143,9 +143,11 @@ class ListingCore {
       : '';
 
     // Street-Details
-    const streetHtml = showStreet && location.loc.street
-      ? `<div class="listing-item-details">${AppConfig.escapeHtml(location.loc.street.name || '')} ${AppConfig.escapeHtml(location.loc.street.number || '')} ${AppConfig.escapeHtml(location.loc.street.ext || '')}</div>`
-      : '';
+    // Zeile immer rendern (auch ohne Straße): Die Stadt steht in jedem Eintrag gleich, und das Phone-CSS blendet die erste Adresszeile aus —
+    // ohne Straßenzeile wäre das die Stadt
+    const street = location.loc.street || {};
+    const streetText = [street.name, street.number, street.ext].map(v => AppConfig.escapeHtml(v || '')).join(' ').trim();
+    const streetHtml = showStreet ? `<div class="listing-item-details">${streetText || '&nbsp;'}</div>` : '';
 
     // Status icon placeholder (always rendered for consistent indentation)
     const addressStatusIcon = `<span class="listing-status-icon">${statusIconHtml}</span>`;

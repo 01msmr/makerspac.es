@@ -114,7 +114,7 @@ npm run test:all
 npm run validate
 npm run validate:ci
 
-# Karten-Splits und Sprachdateien erzeugen (data/*.json, nicht in git)
+# Kartendaten und Sprachdateien erzeugen (data/*.json, nicht in git)
 npm run generate
 
 # Lokaler Dev-Server (beliebig, z.B.)

@@ -46,7 +46,6 @@ test('dueSpaces: ignoreQuiet zeigt auch nachts, Standard (Push) bleibt stumm', (
 
 test('Wiring: lazy aus map.js, im SW-Precache, NICHT in modulepreload; Server importiert dieselbe Regel', () => {
   assert.match(read('map.js'), /import\('\.\/favorite-greeting\.js'\)/);
-  assert.match(read('map.js'), /dispatchEvent\(new Event\('spacesEnriched'\)\)/);
   const sw = read('sw.js');
   assert.match(sw, /'\/favorite-greeting\.js'/);
   assert.match(sw, /'\/push-due\.js'/);

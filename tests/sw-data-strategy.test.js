@@ -46,7 +46,7 @@ test('sw.js: Daten-URLs laufen über networkFirstFresh; .htaccess: Daten-Splits 
   const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
   assert.match(sw, /DATA_URLS\.some[\s\S]{0,200}networkFirstFresh\(request, CACHE_DATA\)/);
   const ht = readFileSync(new URL('../.htaccess', import.meta.url), 'utf8');
-  assert.match(ht, /spaces-\[a-z\]\+\|lang\(\\.\[a-z\]\+\)\+\|splits-manifest\|changes\)\\\.json\$"\>\s*\n\s*Header set Cache-Control "no-cache, must-revalidate"/);
+  assert.match(ht, /spaces-all\|lang\(\\.\[a-z\]\+\)\+\|changes\)\\\.json\$"\>\s*\n\s*Header set Cache-Control "no-cache, must-revalidate"/);
   assert.match(ht, /Header set X-Accel-Expires "1"/);
 });
 
@@ -66,7 +66,7 @@ test('Fetch-Handler: Daten-URL als Navigation (Accept text/html) → networkFirs
     handler({ request: { method: 'GET', url, headers: { get: () => 'text/html,application/xhtml+xml,*/*' } }, respondWith: p => { result = p; } });
     return result;
   };
-  for (const path of ['/data/spaces-all.json', '/data/markers.json', '/data/splits-manifest.json', '/locations.json']) {
+  for (const path of ['/data/spaces-all.json', '/data/changes.json', '/data/lang.de.json', '/locations.json']) {
     assert.equal((await respond('https://x' + path)).body, 'NEU', path);
   }
   assert.equal(await respond('https://x/'), 'ALT', 'echte HTML-Seiten bleiben SWR (Cache zuerst)');
@@ -90,5 +90,5 @@ test('Install: Precache holt die Assets am HTTP-Cache vorbei (cache: reload) —
   assert.ok(requests.length > 40, 'alle STATIC_ASSETS angefragt');
   assert.ok(requests.every(r => r.cache === 'reload'), 'jede Anfrage mit cache: reload');
   assert.equal(stored.length, requests.length, 'alle erfolgreichen Antworten gespeichert');
-  assert.ok(stored.includes('/changes-panel.js') && stored.includes('/main-components.css'));
+  assert.ok(stored.includes('/data/spaces-all.json') && stored.includes('/changes-panel.js') && stored.includes('/main-components.css'));
 });

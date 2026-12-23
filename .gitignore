@@ -10,9 +10,7 @@ status.json
 status-memory.json
 
 # Generierte Datendateien (werden bei jedem Deploy neu erzeugt + hochgeladen)
-data/markers.json
 data/spaces-*.json
-data/splits-manifest.json
 data/changes.json
 data/push-plan.json
 data/lang.*.json

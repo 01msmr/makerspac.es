@@ -29,13 +29,13 @@ before(() => {
   git('config', 'user.name', 't'); git('config', 'user.email', 't@example.org'); git('config', 'commit.gpgsign', 'false');
   git('remote', 'add', 'origin', remote);
   commit('erster');
-  for (const f of ['markers', 'splits-manifest', 'changes', 'push-plan', 'spaces-de', 'lang.de']) write(`data/${f}.json`, '{}');
+  for (const f of ['spaces-all', 'changes', 'push-plan', 'lang.de']) write(`data/${f}.json`, '{}');
   files = new Set(publish({ DRY_RUN: '1' }).trim().split('\n'));
 });
 after(() => rmSync(tmp, { recursive: true, force: true }));
 
 test('live enthält erzeugte Daten, SW-Precache und alle Module, die Browser-Code importiert', () => {
-  for (const f of ['index.html', '.htaccess', 'push/data/.htaccess', 'push/subscribe.php', 'locations.json', 'sitemap.xml', 'data/markers.json', 'data/spaces-de.json', 'data/lang.de.json', 'data/changes.json']) assert.ok(files.has(f), `${f} fehlt`);
+  for (const f of ['index.html', '.htaccess', 'push/data/.htaccess', 'push/subscribe.php', 'locations.json', 'sitemap.xml', 'data/spaces-all.json', 'data/lang.de.json', 'data/changes.json']) assert.ok(files.has(f), `${f} fehlt`);
   for (const [, f] of readFileSync(path.join(ROOT, 'sw.js'), 'utf8').matchAll(/^\s*'\/([^']+)'/gm)) {
     if (f === 'status.json' || /^(images|libs|fonts|icons|data)\//.test(f)) continue;
     assert.ok(files.has(f), `sw.js braucht ${f}`);
@@ -78,7 +78,7 @@ test('Veröffentlichen: Folge-Commit ohne Force-Push, unverändert → kein Comm
 });
 
 test('fehlende erzeugte Dateien brechen ab', () => {
-  rmSync(path.join(work, 'data/markers.json'));
+  rmSync(path.join(work, 'data/spaces-all.json'));
   assert.throws(() => publish({ DRY_RUN: '1' }));
 });
 

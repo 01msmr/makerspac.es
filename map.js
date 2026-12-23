@@ -20,7 +20,7 @@ import { buildPopupHTML } from './popup-builder.js';
 import { appContext } from './app-context.js';
 import { errorMonitor } from './error-monitor.js';
 import { getTileMode, loadMaplibreIfNeeded, loadMaplibreAfterPins, loadTrimmedStyle, splitSymbolLayers, MAPLIBRE_STYLE_URL } from './tile-loader.js';
-import { detectCountryCodeFromURL, fetchEarly } from './data-preload.js';
+import { fetchEarly } from './data-preload.js';
 import { isPhone, isTouch } from './layout-mode.js';
 import {
   initMarkerManager,
@@ -466,32 +466,14 @@ function initializeClustering() {
   }
 }
 
-// ─── Split-Loading Helpers ────────────────────────────────────────────────
-
-// Geografisch benachbarte Länder-Splits → werden nach Stage-1a im Hintergrund prefetched
-const NEIGHBOR_SPLITS = {
-  'de': ['at', 'ch', 'nl', 'be', 'lu'],
-  'at': ['de', 'ch', 'it'],
-  'ch': ['de', 'at', 'fr', 'it'],
-  'fr': ['be', 'ch', 'lu', 'it'],
-  'nl': ['de', 'be'],
-  'be': ['de', 'fr', 'nl', 'lu'],
-  'it': ['at', 'ch', 'fr'],
-  'dk': ['de'],
-  'lu': ['de', 'fr', 'be'],
-};
-
-// (Manuelles Prefetch-Block entfernt, da nun über index.html preload optimiert gesteuert)
-
-// Startdaten (markers.json / spaces-{cc}.json) und Sprachdatei startet das Inline-Skript ganz oben in index.html — siehe data-preload.js (fetchEarly)
+// ─── Daten laden ──────────────────────────────────────────────────────────
 
 /**
  * Indexiert + erstellt Marker für eine Batch neuer Locations (Non-blocking).
- * Überspringt bekannte IDs (Duplikat-Schutz beim Merge).
+ * Überspringt doppelte IDs.
  * @param {MakerSpace[]} newLocs
- * @param {{ idle?: boolean }} [opts] - idle:true → requestIdleCallback (für Stage-2-Hintergrund)
  */
-function processNewLocations(newLocs, { idle = false } = {}) {
+function processNewLocations(newLocs) {
   const idSet = new Set(appContext.locationById.keys());
   let issues = 0;
 
@@ -502,7 +484,6 @@ function processNewLocations(newLocs, { idle = false } = {}) {
       continue;
     }
     if (idSet.has(loc.ID)) {
-      // In-place enrichment occurs in Stage 2, so duplicates here are usually benign
       continue;
     }
     idSet.add(loc.ID);
@@ -530,11 +511,7 @@ function processNewLocations(newLocs, { idle = false } = {}) {
       }
 
       if (index < locationsWithCoords.length) {
-        if (idle && 'requestIdleCallback' in window) {
-          requestIdleCallback(addNextChunk, { timeout: 2000 });
-        } else {
-          requestAnimationFrame(addNextChunk);
-        }
+        requestAnimationFrame(addNextChunk);
       } else {
         resolve();
       }
@@ -544,126 +521,19 @@ function processNewLocations(newLocs, { idle = false } = {}) {
   });
 }
 
-/**
- * Lädt fehlende Spaces aus spaces-all.json nach und mergt sie in die laufende App.
- * Wird im Hintergrund nach dem Laden eines Länder-Splits aufgerufen.
- */
-async function loadAndMergeFullData() {
-  try {
-    const r = await fetch('./data/spaces-all.json');
-    if (!r.ok) return;
-    const allData = await r.json();
-
-    // Bekannte Locations in-place anreichern (ergänzt link, workshops, weekly, street etc.),
-    // unbekannte (andere Länder nach Country-Split) als neue Locations hinzufügen.
-    const newLocs = [];
-    for (const fullLoc of allData) {
-      const existing = appContext.locationById.get(fullLoc.ID);
-      if (existing) {
-        Object.assign(existing, fullLoc);
-      } else {
-        newLocs.push(fullLoc);
-      }
-    }
-
-    if (newLocs.length) {
-      appContext.locations.push(...newLocs);
-      await processNewLocations(newLocs, { idle: true });
-      // Re-apply the current filter so new markers respect country/style filters already active.
-      appContext.searchHeader?.triggerFilterUpdate();
-    }
-
-    appContext.spaceAPI?.enrichLocationData(appContext.locations);
-    appContext.searchFilter?.refreshStyleStats();
-    window.dispatchEvent(new Event('spacesEnriched'));   // favorite-greeting.js: weekly (Termine) liegt erst jetzt vor
-
-    console.log(`✅ Stage 2: ${allData.length} Spaces angereichert, ${newLocs.length} neue hinzugefügt`);
-  } catch { /* Hintergrund-Fehler sind nicht kritisch */ }
-}
-
 // ─── Haupt-Laderoutine ────────────────────────────────────────────────────
 
 async function loadData() {
   try {
-    let rawData = null;
-    let needsEnrichment = false;
-    const countryCode = detectCountryCodeFromURL();
-
-    // Stage 1a: Länderspezifischer Split (URL-Land bekannt → volle Daten, prefetched)
-    if (countryCode) {
-      const splitCacheKey = `ms-split-${countryCode}`;
-      // Sofort aus localStorage zeigen (vor Netzwerk-Roundtrip)
-      try {
-        const cached = localStorage.getItem(splitCacheKey);
-        if (cached) {
-          rawData = JSON.parse(cached);
-          needsEnrichment = true;
-          console.log(`⚡ Stage 1a (Cache): spaces-${countryCode}.json (${rawData.length} Spaces)`);
-        }
-      } catch { localStorage.removeItem(splitCacheKey); }
-
-      // Immer frische Version holen + Cache aktualisieren
-      try {
-        const r = await fetchEarly(`./data/spaces-${countryCode}.json`);
-        if (r.ok) {
-          rawData = await r.json();
-          needsEnrichment = true;
-          try { localStorage.setItem(splitCacheKey, JSON.stringify(rawData)); } catch { /* quota */ }
-          console.log(`⚡ Stage 1a: spaces-${countryCode}.json (${rawData.length} Spaces)`);
-        }
-      } catch (err) {
-        console.warn(`Stage 1a (Country Split) failed for ${countryCode}:`, err.message);
-      }
-
-      // Nachbarländer erst nach App-Start prefetchen (nicht während kritischem Ladepfad)
-      appContext.waitFor('app').then(() => {
-        (NEIGHBOR_SPLITS[countryCode] || []).forEach(code => {
-          fetch(`./data/spaces-${code}.json`, { priority: 'low' }).catch(() => {});
-        });
-      });
-    }
-
-    // Stage 1b: markers.json (alle Spaces, minimal → sofortige Anzeige aller Pins)
-    if (!rawData?.length) {
-      // 1b-i: Check localStorage first for instant pins
-      const cachedMarkers = localStorage.getItem('ms-markers-cache');
-      if (cachedMarkers) {
-        try {
-          rawData = JSON.parse(cachedMarkers);
-          needsEnrichment = true;
-          console.log(`⚡ Stage 1b (Cache): markers.json (${rawData.length} Pins loaded from localStorage)`);
-        } catch (e) {
-          localStorage.removeItem('ms-markers-cache');
-        }
-      }
-
-      // 1b-ii: Fetch network version (always update — SW SWR ensures freshness)
-      try {
-        const r = await fetchEarly('./data/markers.json', { mode: 'cors' });
-        if (r.ok) {
-          rawData = await r.json();
-          try { localStorage.setItem('ms-markers-cache', JSON.stringify(rawData)); } catch { /* quota */ }
-          needsEnrichment = true;
-          console.log(`⚡ Stage 1b (Network): markers.json (${rawData.length} Pins)`);
-        } else if (r.status === 404) {
-          console.error("❌ Critical: data/markers.json missing! Run 'node generate-map-splits.js' if in development.");
-        }
-      } catch (err) {
-        console.error("Stage 1b (Markers) fetch error:", err.message);
-      }
-    }
-
-    // Letzter Fallback: vollständiger Datensatz (alter Server-Stand / kein per-country Split)
-    if (!rawData?.length) {
-      const r = await fetch('./data/spaces-all.json');
-      if (!r.ok) throw new Error(`HTTP ${r.status} — data/spaces-all.json fehlt. 'node generate-map-splits.js' ausführen.`);
-      rawData = await r.json();
-    }
-
-    // Daten in App-Kontext setzen
-    appContext.locations = rawData;
-    window.json = rawData; // backward compat
-    json = rawData;
+    // EIN vollständiger Datensatz (≈ 23 KB gzip): das Inline-Skript in index.html startet den Fetch beim Parsen (fetchEarly).
+    // Nichts wird nachgereicht — Liste, Popups und Filter sind von Anfang an vollständig, nichts springt (ADR-005, Nachtrag 2026-12).
+    const r = await fetchEarly('./data/spaces-all.json');
+    if (!r.ok) throw new Error(`HTTP ${r.status} — data/spaces-all.json fehlt. 'node generate-map-splits.js' ausführen.`);
+    json = await r.json();
+    appContext.locations = json;
+    window.json = json; // backward compat
+    // Zwischenspeicher des früheren zweistufigen Ladens aufräumen (bis ≈ 160 KB)
+    try { Object.keys(localStorage).filter(k => /^ms-(markers-cache$|split-)/.test(k)).forEach(k => localStorage.removeItem(k)); } catch { /* gesperrt */ }
 
     // SpaceAPI setup runs in parallel with marker creation chunks
     const spaceAPI = new StaticSpaceAPI();
@@ -675,7 +545,7 @@ async function loadData() {
     });
 
     // Await all marker chunks so ready('data') fires only when all markers are in allMarkers[]
-    await processNewLocations(rawData);
+    await processNewLocations(json);
 
     appContext.ready('data');
 
@@ -683,17 +553,6 @@ async function loadData() {
       if (appContext.searchFilter?.refreshStyleStats) appContext.searchFilter.refreshStyleStats();
       if (appContext.routingManager?.rerunRouteHandler) appContext.routingManager.rerunRouteHandler();
     });
-
-    // Stage 2: vollständige Daten nachladen + in-place anreichern (nach App-Init)
-    // Mobile-Optimierung: Defer enrichment to prioritize tile loading bandwidth
-    if (needsEnrichment) {
-      appContext.waitFor('app').then(() => {
-        const enrichmentDelay = isPhone() ? 3000 : 800;
-        setTimeout(() => {
-          loadAndMergeFullData();
-        }, enrichmentDelay);
-      });
-    }
 
   } catch (error) {
     console.error("Error fetching or parsing location data:", error);

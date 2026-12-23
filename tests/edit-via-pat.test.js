@@ -56,6 +56,6 @@ test('4: Verdrahtung — Fallback bleibt, ?edit=ID öffnet das Overlay', () => {
   assert.match(read('add-space-form.js'), /const token = adminToken\(\);\s*if \(token\)[\s\S]*?const url_gh = /);   // Token-Pfad vor dem GitHub-Tab-Fallback
   assert.match(read('map.js'), /waitFor\('app'\)\.then\(openEditFromUrl\)/);
   assert.match(read('overlay-loader.js'), /openOverlayTab\('editspace', \{ editId: id \}\)/);
-  assert.match(read('overlay-loader.js'), /locationById\?\.get\(id\)\?\.link/);   // wartet auf die nachgeladenen Details
+  assert.match(read('overlay-loader.js'), /locationById\?\.has\(id\)/);   // wartet auf die Daten
   assert.ok(!read('admin/index.html').includes('sp-edit'), 'Link „Eintrag bearbeiten“ steht nicht mehr im Admin (Stift im Popup genügt)');
 });

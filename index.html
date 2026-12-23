@@ -13,9 +13,6 @@
     (function () {
       try {
         var early = window.__early = {};
-        var slugs = { germany: 'de', austria: 'at', switzerland: 'ch', france: 'fr', netherlands: 'nl', belgium: 'be', italy: 'it', spain: 'es', ukraine: 'ua', denmark: 'dk', luxembourg: 'lu' };
-        var h = location.hash, slug = h.indexOf('#/') === 0 ? h.slice(2).split('/')[0].split('+')[0] : '';
-        var cc = Object.prototype.hasOwnProperty.call(slugs, slug) ? slugs[slug] : null;
         var langs = ['de', 'en', 'fr', 'it', 'nl', 'da', 'uk'], lang = 'en', saved = null, i, b;
         try { saved = localStorage.getItem('preferred_language'); } catch (e) { /* kein localStorage */ }
         var cand = [saved].concat(navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || '']);
@@ -23,7 +20,7 @@
           b = String(cand[i] || '').substring(0, 2).toLowerCase();
           if (i === 0 ? langs.indexOf(cand[i]) > -1 : langs.indexOf(b) > -1) { lang = i === 0 ? cand[i] : b; break; }
         }
-        [cc ? 'data/spaces-' + cc + '.json' : 'data/markers.json', 'data/lang.' + lang + '.json'].forEach(function (u) {
+        ['data/spaces-all.json', 'data/lang.' + lang + '.json'].forEach(function (u) {
           var p = fetch(u, { priority: 'high' });
           p.catch(function () { /* fetchEarly fällt auf einen normalen fetch zurück */ });
           early[u] = p;
