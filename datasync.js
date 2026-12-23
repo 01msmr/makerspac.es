@@ -12,7 +12,8 @@ class ConsentManager {
 // Globale Instanz
 export const consent = new ConsentManager();
 
-// Hash frühzeitig decodieren → localStorage schreiben, bevor BookmarkManager liest
+// Hash frühzeitig decodieren → localStorage schreiben, bevor BookmarkManager liest (Übergabe an ein anderes Gerät, eigenes Lesezeichen):
+// Farbe + Sprache übernehmen, Favoriten ERGÄNZEN — ein älterer Link darf nie neuere Favoriten löschen
 (function applySettingsFromHash() {
   const hash = location.hash;
   if (!hash.startsWith('#s=')) return;
@@ -26,7 +27,9 @@ export const consent = new ConsentManager();
   }
   if (bookmarks) {
     const ids = bookmarks.split('.').map(Number).filter(n => !isNaN(n) && n > 0);
-    if (ids.length) localStorage.setItem('makerspace_bookmarks', JSON.stringify(ids));
+    let own = [];
+    try { own = JSON.parse(localStorage.getItem('makerspace_bookmarks') || '[]'); } catch { /* unlesbar → nur die aus dem Link */ }
+    if (ids.length) localStorage.setItem('makerspace_bookmarks', JSON.stringify([...new Set([...(Array.isArray(own) ? own.map(Number) : []), ...ids])]));
   }
 })();
 

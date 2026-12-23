@@ -778,13 +778,13 @@ class DataStore {
   }
 
   /**
-   * Favoriten in die Adresse schreiben (#s=…), damit ein Lesezeichen sie enthält. Farbe und Sprache allein kommen nicht hinein.
+   * Eigene Wahl (Farbe, Sprache, Favoriten) in die Adresse schreiben (#s=…), damit ein Lesezeichen sie enthält. Ohne eigene Wahl bleibt sie sauber.
    * @param {boolean} [replaceLink] true nach einer Favoriten-Änderung; sonst (Start, Einstellungen) bleibt ein Link wie #/austria stehen
    */
   keepStatusInAddress(replaceLink = false) {
-    const hasFavorites = !!window.bookmarkManager?.getBookmarkedIds?.().length;
-    if (hasFavorites && (replaceLink || /^(#\/?|#s=.*)?$/.test(location.hash))) history.replaceState(null, '', this.encodeSettingsHash());
-    else if (!hasFavorites && location.hash.startsWith('#s=')) history.replaceState(null, '', location.pathname + location.search);
+    const hasStatus = (consent.get('color-scheme') || 'auto') !== 'auto' || !!consent.get('preferred_language') || !!window.bookmarkManager?.getBookmarkedIds?.().length;
+    if (hasStatus && (replaceLink || /^(#\/?|#s=.*)?$/.test(location.hash))) history.replaceState(null, '', this.encodeSettingsHash());
+    else if (!hasStatus && location.hash.startsWith('#s=')) history.replaceState(null, '', location.pathname + location.search);
   }
 
   /** Vollständiger Link mit Farbe, Sprache und Favoriten (QR-Code, Zwischenablage), unabhängig von der aktuellen Adresse */
@@ -792,7 +792,7 @@ class DataStore {
     return new URL(this.encodeSettingsHash(), window.location.href).href;
   }
 
-  /** Settings-Link (Farbe, Sprache, Favoriten) in die Zwischenablage; die Adresse ändern nur Favoriten. */
+  /** Settings-Link (Farbe, Sprache, Favoriten) in die Zwischenablage; einen Link in der Adresse ersetzt nur eine Favoriten-Änderung. */
   updateSettingsHash({ favoritesChanged = false } = {}) {
     clearTimeout(this._hashDebounce);
     this._hashDebounce = setTimeout(async () => {

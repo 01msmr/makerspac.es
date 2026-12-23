@@ -12,11 +12,11 @@ test('Start wendet das Farbschema an, ohne die Adresse zu ändern (sonst wird au
   assert.match(method('setColorScheme'), /updateSettingsHash\(\)/);   // eigene Auswahl → Settings-Link wie bisher
 });
 
-test('Adresse: nur Favoriten kommen hinein, ein Link weicht nur einer Favoriten-Änderung', () => {
-  const run = (hash, favorites, replaceLink) => {
+test('Adresse: eigene Wahl (Farbe, Sprache, Favoriten) kommt hinein, ein Link weicht nur einer Favoriten-Änderung', () => {
+  const run = (hash, favorites, replaceLink, stored = {}) => {
     let out = hash;
     const src = method('keepStatusInAddress').replace(/^  keepStatusInAddress/, 'function f') + '\n  }\nreturn f;';
-    const f = new Function('window', 'location', 'history', src)(
+    const f = new Function('consent', 'window', 'location', 'history', src)({ get: k => stored[k] ?? null },
       { bookmarkManager: { getBookmarkedIds: () => favorites } }, { hash, pathname: '/', search: '' }, { replaceState: (_a, _b, url) => { out = url; } });
     f.call({ encodeSettingsHash: () => '#s=0de-12' }, replaceLink);
     return out;
@@ -26,6 +26,10 @@ test('Adresse: nur Favoriten kommen hinein, ein Link weicht nur einer Favoriten-
   assert.equal(run('#/austria', [12], true), '#s=0de-12');
   assert.equal(run('#s=2de-12', [], true), '/');       // letzter Favorit weg
   assert.equal(run('', []), '');
+  assert.equal(run('', [], false, { 'color-scheme': 'auto' }), '');
+  assert.equal(run('', [], false, { 'color-scheme': 'dark' }), '#s=0de-12');
+  assert.equal(run('', [], false, { preferred_language: 'fr' }), '#s=0de-12');
+  assert.equal(run('#/austria', [], false, { 'color-scheme': 'dark' }), '#/austria');
   assert.match(readFileSync(new URL('../routing.js', import.meta.url), 'utf8'), /setTimeout\(\(\) => window\.dataStore\?\.keepStatusInAddress\(\), 400\)/);
 });
 
@@ -63,4 +67,18 @@ test('QR-Code „an ein anderes Gerät“ enthält immer Einstellungen + Favorit
   const qr = src.slice(src.indexOf('  async showSettingsQRCode() {'), src.indexOf('  showDeleteConfirmation('));
   assert.match(qr, /const url = this\.settingsLink\(\);/);
   assert.doesNotMatch(qr, /= window\.location\.href/);
+});
+
+test('Settings-Link öffnen: Farbe + Sprache übernehmen, Favoriten ergänzen', () => {
+  const sync = readFileSync(new URL('../datasync.js', import.meta.url), 'utf8');
+  const fn = sync.slice(sync.indexOf('(function applySettingsFromHash'), sync.indexOf('})();') + 5);
+  const open = (hash, start) => {
+    const store = { ...start };
+    new Function('location', 'localStorage', fn)({ hash }, { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = v; } });
+    return store;
+  };
+  assert.deepEqual(open('#s=2en-12.40', { makerspace_bookmarks: '[40,77]', 'color-scheme': 'light', preferred_language: 'de' }),
+    { makerspace_bookmarks: '[40,77,12]', 'color-scheme': 'dark', preferred_language: 'en' });
+  assert.equal(open('#s=0de', { makerspace_bookmarks: '[40]' }).makerspace_bookmarks, '[40]');
+  assert.equal(open('#s=0de-12', { makerspace_bookmarks: 'kaputt' }).makerspace_bookmarks, '[12]');
 });
