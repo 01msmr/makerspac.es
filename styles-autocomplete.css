@@ -141,9 +141,7 @@
 /* Einzelne Search Pill */
 .search-pill {
   background: #000;
-  /* !important entfernt */
   color: #fff;
-  /* !important entfernt */
   padding: 4px 8px;
   border-radius: var(--radius-card);
   font-size: 0.75em;
@@ -219,7 +217,7 @@
 
 /* Remove Button (×) */
 .search-pill-remove {
-  display: none !important;
+  display: none;
 }
 
 /* Pill Type Colors */
@@ -333,18 +331,6 @@
    RESPONSIVE ADJUSTMENTS
    ============================================ */
 
-@media (max-width: 599px), (max-width: 767px) and (pointer: fine) {
-  .autocomplete-container {
-    position: fixed !important;
-    top: auto !important;
-    bottom: var(--mobile-ui-height, 50px) !important;
-    left: 8px !important;
-    right: 8px !important;
-    width: auto !important;
-    max-height: 40vh !important;
-  }
-}
-
 @media (max-width: 599px), (max-width: 768px) and (pointer: fine) {
   .autocomplete-container {
     left: 2px;
@@ -390,5 +376,16 @@
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border-width: 0;
+}
+@media (max-width: 599px), (max-width: 767px) and (pointer: fine) {
+  .autocomplete-container {
+    position: fixed;
+    top: auto;
+    bottom: var(--mobile-ui-height, 50px);
+    left: 8px;
+    right: 8px;
+    width: auto;
+    max-height: 40vh;
+  }
 }
 }

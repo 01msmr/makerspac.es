@@ -117,13 +117,6 @@
   pointer-events: none;
 }
 
-/* Connection Line Styling */
-
-.connection-line {
-  pointer-events: none !important;
-  z-index: var(--z-connection-line) !important;
-}
-
 /* ===================================
    LEAFLET MARKERS & ZOOM PERFORMANCE
    =================================== */
@@ -142,17 +135,11 @@
   transition: opacity var(--dur-quick) ease-in-out;
 }
 
-/* Während Zoom: NUR Leaflets Zoom-Animation blockieren, NICHT unsere Scale-Transition */
-
-.leaflet-zoom-animated .leaflet-marker-icon {
-  transition: transform var(--dur-fast) cubic-bezier(0.4, 0, 0.2, 1) !important;
-}
-
 /* Nur wenn Marker versteckt wird */
 
 .leaflet-marker-icon.leaflet-zoom-hide {
-  transition: none !important;
-  animation: none !important;
+  transition: none;
+  animation: none;
 }
 
 /* ===================================
@@ -162,11 +149,7 @@
 /* Popup Animations */
 
 .leaflet-popup {
-  animation: popupFadeIn 0.10s ease-out !important;
-}
-
-.leaflet-popup.leaflet-popup-closing {
-  animation: popupFadeOut 0.02s ease-out !important;
+  animation: popupFadeIn 0.10s ease-out;
 }
 
 .leaflet-popup-content-wrapper,
@@ -270,10 +253,6 @@
   margin-top: 20px; /* Platz für den nach oben gerichteten Pfeil */
 }
 
-.leaflet-popup-fade-animation {
-  animation: none !important;
-}
-
 /* ===================================
    POPUP CONTENT ELEMENTS
    =================================== */
@@ -284,7 +263,7 @@ a#url {
   margin-left: -13px;
   margin-top: 6px;
   padding: 0.2em 1em;
-  color: var(--text-color);
+  color: var(--popup-link-color, var(--text-color));   /* Dark Mode: --popup-link-* in main-responsive.css */
   background: transparent;
   cursor: alias;
   text-align: right;
@@ -292,7 +271,7 @@ a#url {
 }
 
 a#url:hover {
-  color: white;
+  color: var(--popup-link-hover-color, white);
   background: var(--text-color);
   text-decoration: none;
   text-align: left;
@@ -314,7 +293,7 @@ a h3 {
 }
 
 a:hover h3 {
-  color: var(--status-color, blue) !important;
+  color: var(--status-color, blue);
   background-position: 0 100%;
 }
 
@@ -615,7 +594,7 @@ a#titleurl:hover h3.space-unknown .fas {
 
 .popup-street-line:hover {
   background-position: 0 100%;
-  color: white !important;
+  color: white;
 }
 
 .popup-street-line:hover .country {
@@ -626,12 +605,12 @@ a#titleurl:hover h3.space-unknown .fas {
 
 .leaflet-container .navigation-icon {
   text-decoration: none;
-  color: var(--status-color, var(--space-hover)) !important;
+  color: var(--status-color, var(--space-hover));
   transition: color var(--dur-fast);
 }
 
 .leaflet-container .navigation-icon:hover {
-  color: white !important;
+  color: white;
 }
 
 .navigation-icon[role~="tooltip"]::before,
@@ -783,7 +762,7 @@ a#titleurl:hover h3.space-unknown .fas {
 }
 
 .leaflet-container .popup-events-link {
-  color: var(--status-color, var(--space-hover));
+  color: var(--popup-link-color, var(--status-color, var(--space-hover)));
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -792,14 +771,14 @@ a#titleurl:hover h3.space-unknown .fas {
 
 .leaflet-container .popup-events-link:hover {
   background: var(--status-color, var(--space-hover));
-  color: white;
+  color: var(--popup-link-hover-color, white);
   border-radius: 4px;
   padding: 2px 4px;
   margin: -2px -4px;
 }
 
 .leaflet-container .popup-events-line {
-  color: var(--status-color, var(--space-hover));
+  color: var(--popup-link-color, var(--status-color, var(--space-hover)));
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -808,7 +787,7 @@ a#titleurl:hover h3.space-unknown .fas {
 
 .leaflet-container .popup-events-line:hover {
   background: var(--status-color, var(--space-hover));
-  color: white;
+  color: var(--popup-link-hover-color, white);
   border-radius: 4px;
   padding: 2px 4px;
   margin: -2px -4px;
@@ -1179,20 +1158,6 @@ a#titleurl:hover h3.space-unknown .fas {
 
   100% {
     opacity: 1;
-  }
-}
-
-@keyframes popupFadeOut {
-  0% {
-    opacity: 1;
-  }
-
-  50% {
-    opacity: .33;
-  }
-
-  100% {
-    opacity: 0;
   }
 }
 

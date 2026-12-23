@@ -129,15 +129,17 @@
 
   .leaflet-popup-content {
     --popup-title-color: var(--text-color);   /* Popup-Titel (a h3 in main-components.css) */
+    --popup-link-color: #66b3ff;               /* Links im Popup (a#url, Termine) */
+    --popup-link-hover-color: black;
   }
 
   .leaflet-popup-content a {
-    color: #66b3ff !important;
+    color: var(--popup-link-color);
   }
 
   /* URL-Farbe beim Hover auf schwarz im Dark Mode */
   .leaflet-popup-content a:not(.navigation-icon):hover {
-    color: black !important;
+    color: var(--popup-link-hover-color);
   }
 
 }
@@ -332,7 +334,7 @@
 
   /* Language-Switcher unabhängig von search-container */
   .settings-switcher {
-    right: calc(1.5em + 7px) !important;
+    right: calc(1.5em + 7px);
   }
 
   /* Obere UI-Elemente 24px tiefer (unterhalb der Statusbar) */
@@ -376,12 +378,12 @@
 
   /* Space-URL im Marker-Popup ausblenden */
   a#url {
-    display: none !important;
+    display: none;
   }
 
   /* Popup: Breite begrenzen; kein overflow-y (würde microtips clippen) */
   .leaflet-popup-content-wrapper {
-    max-width: calc(100vw - 24px) !important;
+    max-width: calc(100vw - 24px);
     border: none;   /* Phone: kein Rand */
     background-clip: border-box;
   }
@@ -434,18 +436,18 @@
   /* Zahnrad, Glocke, Rezoom: oben RECHTS in der Ecke (Tablet hat keine rechte Suchspalte: die Suche liegt unten im Bottom-UI, die 300 px Spalte
      gibt es hier nicht — sonst stand die Leiste mitten im Bild); Begrüßungskarten setzt favorite-greeting.js darunter (rechtsbündig) */
   .settings-switcher {
-    top: calc(1.2em + 12px) !important;
-    right: calc(1em + 12px) !important;
+    top: calc(1.2em + 12px);
+    right: calc(1em + 12px);
   }
 
   /* Space-URL im Marker-Popup ausblenden */
   a#url {
-    display: none !important;
+    display: none;
   }
 
   /* Popup: Breite begrenzen; kein overflow-y (würde microtips clippen) */
   .leaflet-popup-content-wrapper {
-    max-width: calc(100vw - 24px) !important;
+    max-width: calc(100vw - 24px);
   }
 
   /* Langer Makerspace-Name: mit "…" abschneiden statt Popup aufblasen */

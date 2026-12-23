@@ -269,9 +269,7 @@ export async function initGreeting(ctx) {
   window.addEventListener('settingsPopoverOpened', () => hideAll());
   window.addEventListener('bookmarksChanged', refresh);
   setInterval(refresh, REFRESH_MS);
-  // Beim Start und sobald die vollständigen Daten (Termine, Länder-Split) angereichert sind
   autoGreet();
-  window.addEventListener('spacesEnriched', autoGreet);
 }
 
 /** Aktuell Fälliges bestimmen, Glocke setzen und je Space und Tag einmal automatisch die Karten zeigen */

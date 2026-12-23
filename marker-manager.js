@@ -283,18 +283,8 @@ function updateMarkerIcon(marker, location) {
   marker.setIcon(filtered && !isMatch ? icons.defaultIcon : statusIcon);
 }
 
-/**
- * Formatiert eine PLZ auf die landesspezifische Länge (mit führenden Nullen).
- * @param {string|number} plz
- * @param {string} country - Vollständiger Ländername (z.B. 'Germany')
- * @returns {string}
- */
-export function zfill(plz, country) {
-  const expectedLengths = { Germany: 5, Austria: 4, Belgium: 4, Switzerland: 4, Poland: 5, USA: 5, Italy: 5, Spain: 5, France: 5, Luxemburg: 4, Netherlands: 4, Ukraine: 5 };
-  let plzStr = String(plz);
-  let expectedLength = expectedLengths[country] || plzStr.length;
-  return plzStr.padStart(expectedLength, "0");
-}
+/** PLZ mit führenden Nullen (Regel in config.js) */
+export const zfill = AppConfig.zfill;
 
 // Positioniert das Popup smart:
 // - Horizontal: verschiebt content-wrapper seitlich (Pfeil bleibt am Marker)
@@ -431,7 +421,7 @@ export function createMarkerForLocation(location) {
   };
   marker.on('add', () => syncPinBig(marker));
   // Do NOT add to clusterGroup here — updateMarkers() controls visibility based on active filters.
-  // Adding directly would bypass country/style filters that may already be active (e.g. Stage 2 enrichment).
+  // Adding directly would bypass country/style filters that may already be active.
   marker.locationId = location.ID;
   window.markerById.set(location.ID, marker);
 

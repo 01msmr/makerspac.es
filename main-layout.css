@@ -82,10 +82,9 @@ body {
 }
 
 /* DivIcon: Leaflet-Standard-Hintergrund/-Border entfernen */
-.ms-marker-icon,
-.ms-cluster-canvas {
-  background: none !important;
-  border: none !important;
+.ms-marker-icon {
+  background: none;
+  border: none;
 }
 
 /* Pin-Halo: Kreis mit Radialverlauf im Pin-SVG (config.js createLeafletIcon), fest 220 px, Mitte 70 % Deckung → außen 0 % (Smoothstep, ohne Knick) in 25 % Grau

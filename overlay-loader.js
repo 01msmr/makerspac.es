@@ -63,8 +63,8 @@ export async function openEditFromUrl() {
   url.searchParams.delete('edit');
   history.replaceState(null, '', url.pathname + url.search + url.hash);
   if (!Number.isInteger(id) || id <= 0) return;
-  // Die Karte lädt Link/Straße usw. erst im Hintergrund nach (spaces-all.json, in-place) — das Formular liest sie beim Öffnen
-  for (let i = 0; i < 40 && !window.locationById?.get(id)?.link; i++) await new Promise(r => setTimeout(r, 250));
+  // Auf die Daten warten (Phase „data“) — das Formular liest sie beim Öffnen
+  for (let i = 0; i < 40 && !window.locationById?.has(id); i++) await new Promise(r => setTimeout(r, 250));
   openOverlayTab('editspace', { editId: id });
 }
 

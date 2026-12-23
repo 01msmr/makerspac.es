@@ -20,7 +20,7 @@
   flex-direction: row;
   align-items: flex-start;
   gap: 2px;
-  transition: none !important;
+  transition: none;
   min-height: 70px;
   box-sizing: border-box;
 }
@@ -54,7 +54,7 @@
 .listing-item.active .door-icon-open,
 .listing-item.active .door-icon-closed,
 .listing-item.active .door-icon-unknown {
-  color: white !important;
+  color: white;
 }
 
 
@@ -112,10 +112,6 @@
   white-space: nowrap;
 }
 
-.listing-item.active .listing-item-details {
-  color: var(--hover-text-color-active);
-}
-
 /* ═══════════════════════════════════════════════════════════════════════════
    DISTANCE BADGE (km-Anzeige für Nearby)
    Schwarz auf hellgrau, bleibt beim Hover unverändert
@@ -131,25 +127,15 @@
   white-space: nowrap;
   text-align: center;
   flex-shrink: 0;
-  color: #333 !important;
+  color: #333;
   min-width: 34px;
-}
-
-/* Hover: BLEIBT UNVERÄNDERT - kein Invertieren! */
-.listing-item.active .listing-dist-badge {
-  color: #333 !important;
 }
 
 /* Dark Mode Distance Badge */
 @media (prefers-color-scheme: dark) {
   .listing-dist-badge {
     background: rgba(100, 100, 100, 0.8);
-    color: #eee !important;
-  }
-
-  .listing-item.active .listing-dist-badge {
-    background: rgba(100, 100, 100, 0.8) !important;
-    color: #eee !important;
+    color: #eee;
   }
 }
 
@@ -167,7 +153,7 @@
 
 /* Bookmark invertiert beim Hover wie alle anderen Elemente */
 .listing-item.active .listing-bookmark {
-  color: white !important;
+  color: white;
 }
 
 .listing-bookmark:hover {
@@ -218,7 +204,7 @@
 
 .listing-item.active .listing-meeting-today {
   background: white;
-  color: var(--status-color, var(--text-color)) !important;
+  color: var(--status-color, var(--text-color));
 }
 
 .listing-workshops {
@@ -231,13 +217,13 @@
   white-space: nowrap;
 }
 
-.listing-workshops::after {
-  white-space: pre-line !important;
-  width: 105px !important;
+.listing-workshops[role~="tooltip"]::after {
+  white-space: pre-line;
+  width: 105px;
 }
 
 .listing-item.active .listing-workshops {
-  color: white !important;
+  color: white;
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
