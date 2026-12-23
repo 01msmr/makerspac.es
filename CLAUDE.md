@@ -221,7 +221,7 @@ npm run validate                 # locations.json + loc-enrichment.json prüfen
 
 ## Deployment
 
-- Push auf `main` → GitHub Actions → FTPS → Netcup
+- Push auf `main` → GitHub Actions baut Branch `live` → Webhook → Plesk (Netcup) holt ihn ab (ADR-013). `live` nie von Hand ändern, nie Force-Push. Online-Stand: `https://makerspac.es/version.txt`
 - `status.json` wird per Cron aktualisiert, nicht per git
 - **Kleine Admin-Änderungen direkt auf `main`:** `git pull --rebase origin main`, `node --test 'tests/*.test.js'`, `git push origin main` (bei Ablehnung wiederholen). Keine Feature-Branches. Änderungen an Karte, `sw.js` und Ladepfad über Branch + `npm run validate:ci`.
 - Nächste freie Makerspace-ID: **279** (`max(IDs) + 1`)

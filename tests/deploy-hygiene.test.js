@@ -18,13 +18,10 @@ test('1: kein Workflow schaltet die FTPS-Zertifikatsprüfung fest ab — nur üb
   }
 });
 
-test('2: deploy.yml lädt Dev-Inhalte nicht hoch (Tests, Tools, ADRs, Design-Quellen images/origin, Editor-/KI-Ordner) — admin/ und push/ bleiben', () => {
+test('2: deploy.yml lädt nichts mehr per FTP hoch und prüft, ob der Stand online ist (Inhalt von live: publish-live.test.js)', () => {
   const deploy = read('.github/workflows/deploy.yml');
-  const upload = deploy.slice(deploy.indexOf('Geänderte Dateien ermitteln'));
-  assert.match(upload, /grep -vE '\^\(tests\|tools\|adr\|docs\|images\/origin\|AI logs\|\\\.claude\|\\\.vscode\|_design\)\/'/);
-  assert.match(upload, /grep -vE '\^\(package\(-lock\)\?\\\.json\|jsconfig\\\.json\|globals\\\.d\\\.ts\|\\\.gitignore\)\$'/);
-  const greps = upload.split('\n').filter(l => /^\s*\| grep -/.test(l)).join('\n');
-  assert.ok(!/admin|push/.test(greps), 'admin/ und push/ werden NICHT ausgeschlossen');
+  assert.doesNotMatch(deploy, /ftp:\/\/|NETCUP_FTP|last-deployed/i);
+  assert.ok(deploy.indexOf('run: tools/publish-live.sh') < deploy.indexOf('makerspac.es/version.txt'));
 });
 
 test('3: Änderungen an Design-Quellen/Editor-Ordnern lösen keinen Service-Worker-Bump aus', () => {
@@ -37,11 +34,19 @@ test('4: main.css (alter Sammel-Import, nirgends eingebunden) ist entfernt', () 
   for (const f of ['index.html', 'embed.html', 'sw.js']) assert.ok(!/["'\/]main\.css/.test(read(f)), f);
 });
 
-test('FTPS: FTP_CERT_NAME (Wildcard-Zertifikat *.netcup.net) steuert --connect-to und den URL-Host; Diagnose-Schritt nutzt immer den echten Host', () => {
-  for (const name of ['deploy.yml', 'send-push.yml', 'update-status.yml']) {
+test('FTPS: FTP_CERT_NAME (Wildcard-Zertifikat *.netcup.net) steuert --connect-to und den URL-Host; der Port-Test nutzt den echten Host', () => {
+  for (const name of ['send-push.yml', 'update-status.yml']) {
     const text = readFileSync(new URL(`../.github/workflows/${name}`, import.meta.url), 'utf8');
     assert.match(text, /vars\.FTP_CERT_NAME && format\(' --connect-to \{0\}::\{1\}:', vars\.FTP_CERT_NAME, secrets\.NETCUP_FTP_HOST\)/, `${name}: --connect-to fehlt`);
     const plain = (text.match(/FTP_HOST: \$\{\{ secrets\.NETCUP_FTP_HOST \}\}/g) || []).length;
     assert.equal(plain, name === 'send-push.yml' ? 0 : 1, `${name}: FTP_HOST ohne FTP_CERT_NAME-Vorrang (nur Diagnose-Schritte dürfen den echten Host nutzen)`);
   }
+});
+
+test('App-Manifest: verlinkt, vorhanden, gültig und nicht als .webmanifest (Webspace antwortet darauf mit 404)', () => {
+  const href = read('index.html').match(/rel="manifest" href="([^"]+)"/)[1];
+  assert.match(href, /\.json$/);
+  const m = JSON.parse(read(href));
+  assert.equal(m.display, 'standalone');
+  for (const i of m.icons) assert.ok(existsSync(new URL('.' + i.src, ROOT)), i.src);
 });

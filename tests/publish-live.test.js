@@ -82,9 +82,9 @@ test('fehlende erzeugte Dateien brechen ab', () => {
   assert.throws(() => publish({ DRY_RUN: '1' }));
 });
 
-test('deploy.yml: live nach Generatoren und SW-Bump, vor dem ersten FTP-Schritt; nie Force-Push auf live', () => {
+test('deploy.yml: live nach Generatoren und SW-Bump; nie Force-Push auf live', () => {
   const y = readFileSync(path.join(ROOT, '.github/workflows/deploy.yml'), 'utf8');
   const at = s => { const i = y.indexOf(s); assert.ok(i > 0, s); return i; };
-  assert.ok(at('build-changelog.js') < at('name: SW-Version erhöhen') && at('name: SW-Version erhöhen') < at('run: tools/publish-live.sh') && at('run: tools/publish-live.sh') < at('name: Split-Dateien zu Netcup hochladen'));
+  assert.ok(at('build-changelog.js') < at('name: SW-Version erhöhen') && at('name: SW-Version erhöhen') < at('run: tools/publish-live.sh'));
   assert.doesNotMatch(readFileSync(path.join(ROOT, 'tools/publish-live.sh'), 'utf8'), /git push[^\n]*(--force|-f\b|\+)/);
 });

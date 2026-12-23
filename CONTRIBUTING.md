@@ -183,7 +183,7 @@ Zeigt ein Gerät nach einem Deploy noch den alten Stand: `https://makerspac.es/a
 
 ## Deployment
 
-Push auf `main` → GitHub Actions deployed automatisch auf www via FTPS.
+Push auf `main` → GitHub Actions baut den Branch `live`, der Webspace holt ihn automatisch ab.
 Nur geänderte Dateien werden übertragen (Delta-Sync via `git diff`).
 
 `status.json` ist nicht in git — wird alle 15 Minuten via separatem Workflow (`update-status.yml`, ausgelöst per cron-job.org) aktualisiert. Das Status-Gedächtnis (`status-memory.json`) liegt nur im Actions-Cache und wird weder committet noch hochgeladen.

@@ -2,10 +2,6 @@ name: "🚀 Deploy to Netcup"
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-  # FTPS: Zertifikat wird geprüft (--ssl-reqd). Das Netcup-Zertifikat ist `*.netcup.net` (deckt `hostingNNN.aXXXX.netcup.net` NICHT ab, Wildcard = ein Label): Repository-Variable FTP_CERT_NAME=<Name unter netcup.net, z. B. ftp.netcup.net>
-  # setzen → curl verbindet sich zum Secret-Host (--connect-to), prüft das Zertifikat aber gegen diesen Namen. Notausgang, falls das Zertifikat des Webspace nicht passt (curl-Fehler 60): Repository-Variable FTP_INSECURE=true
-  # setzen (Settings → Variables) — stellt das alte Verhalten (--insecure) wieder her; danach Hostname/Zertifikat klären.
-  FTP_TLS_FLAGS: ${{ vars.FTP_INSECURE == 'true' && '--ssl --insecure' || '--ssl-reqd' }}${{ vars.FTP_CERT_NAME && format(' --connect-to {0}::{1}:', vars.FTP_CERT_NAME, secrets.NETCUP_FTP_HOST) || '' }}
 
 on:
   push:
@@ -14,7 +10,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write   # für git tag --push nach erfolgreichem Deploy, Branch live
+  contents: write   # SW-Bump auf main, Branch live
 
 concurrency:
   group: deploy   # nacheinander: sonst überholen sich zwei Läufe beim Branch live
@@ -30,18 +26,17 @@ jobs:
       - name: Checkout (mit vollständiger History)
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0   # alle Commits + Tags
+          fetch-depth: 0   # alle Commits (Vergleichsbasis, Änderungsprotokoll)
 
-      - name: Basis-SHA ermitteln (last-deployed Tag oder HEAD~1)
+      - name: Basis-SHA ermitteln (Stand von main, der zuletzt in live ging)
         id: base
         run: |
-          if git rev-parse last-deployed >/dev/null 2>&1; then
-            BASE=$(git rev-parse last-deployed)
-            echo "Basis: last-deployed ($BASE)"
-          else
-            BASE=$(git rev-parse HEAD~1)
-            echo "Basis: HEAD~1 ($BASE) — erster Deploy"
+          BASE=""
+          if git fetch --quiet origin live; then
+            BASE=$(git log -1 --format='%(trailers:key=Quelle,valueonly)' FETCH_HEAD | tr -d '[:space:]')
           fi
+          if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then BASE=$(git rev-parse HEAD~1); fi
+          echo "Basis: $BASE"
           echo "sha=$BASE" >> $GITHUB_OUTPUT
 
       - name: Node.js einrichten
@@ -79,96 +74,19 @@ jobs:
             echo "ℹ️ Keine App-Dateien geändert — SW-Version bleibt"
           fi
 
-      # Fertige Website als Branch `live` (ADR-013): Netcup/Plesk holt ihn per Webhook ab. Vor den FTP-Schritten, damit ein FTP-Timeout ihn nicht verhindert.
+      # Fertige Website als Branch `live` (ADR-013): Netcup/Plesk holt ihn per GitHub-Webhook ab, kein Upload von hier.
       - name: Branch live aktualisieren
-        continue-on-error: true   # solange FTP parallel läuft; beim Umstieg entfernen
         run: tools/publish-live.sh
 
-      - name: FTPS-Zertifikat anzeigen (Diagnose, bricht nie ab)
-        continue-on-error: true
-        env:
-          FTP_HOST: ${{ secrets.NETCUP_FTP_HOST }}
+      - name: Prüfen, ob der Stand online ist
         run: |
-          # Zeigt, für welche Namen das Zertifikat des FTP-Servers gilt (curl-Fehler 60 = Name im Secret passt nicht dazu). Gleiche Namen wie das Secret erscheinen als ***.
-          echo | openssl s_client -connect "$FTP_HOST:21" -starttls ftp -servername "$FTP_HOST" 2>/dev/null | openssl x509 -noout -subject -issuer -ext subjectAltName || echo "Zertifikat nicht lesbar"
-
-      - name: Split-Dateien zu Netcup hochladen
-        env:
-          FTP_HOST: ${{ vars.FTP_CERT_NAME || secrets.NETCUP_FTP_HOST }}
-          FTP_USER: ${{ secrets.NETCUP_FTP_USER }}
-          FTP_PASS: ${{ secrets.NETCUP_FTP_PASSWORD }}
-        run: |
-          # data/-Verzeichnis auf Server anlegen
-          curl --ipv4 \
-            -u "$FTP_USER:$FTP_PASS" \
-            "ftp://$FTP_HOST/data/" \
-            --ftp-create-dirs \
-            $FTP_TLS_FLAGS --ftp-pasv \
-            --silent --show-error \
-            -Q "CWD /data" 2>/dev/null || true
-
-          for file in data/markers.json data/spaces-*.json data/lang.*.json data/splits-manifest.json data/changes.json; do
-            [ -f "$file" ] || continue
-            echo "Uploading: $file"
-            curl --ipv4 -T "$file" \
-              -u "$FTP_USER:$FTP_PASS" \
-              "ftp://$FTP_HOST/$file" \
-              --ftp-create-dirs \
-              $FTP_TLS_FLAGS --ftp-pasv \
-              --silent --show-error
+          git fetch --quiet origin live
+          WANT=$(git show FETCH_HEAD:version.txt | head -1)
+          for _ in $(seq 1 24); do
+            GOT=$(curl --silent --max-time 10 "https://makerspac.es/version.txt?$RANDOM" | head -1 || true)
+            if [ "$GOT" = "$WANT" ]; then echo "✅ online: $WANT"; exit 0; fi
+            sleep 5
           done
-
-      - name: Geänderte Dateien ermitteln
-        id: changed
-        run: |
-          # Nicht hochladen: Dev-/Repo-Inhalte, die der Webspace nicht braucht (Design-Quellen images/origin ≈ 7 MB, Tests, Tools, ADRs,
-          # Editor-/KI-Verzeichnisse, Paket-/Typ-Konfiguration). admin/ und push/ gehören zum Betrieb und bleiben.
-          git diff --name-only ${{ steps.base.outputs.sha }} HEAD -- . \
-            | grep -v '^\.github/' \
-            | grep -v '^_OLD/' \
-            | grep -vE '^(tests|tools|adr|docs|images/origin|AI logs|\.claude|\.vscode|_design)/' \
-            | grep -vE '^(package(-lock)?\.json|jsconfig\.json|globals\.d\.ts|\.gitignore)$' \
-            | grep -vE '\.(md|py|afdesign)$' \
-            | grep -v '^sitemap\.xml$' \
-            | grep -v '^locations\.json$' \
-            > changed_files.txt || true
-          cat changed_files.txt
-          echo "count=$(wc -l < changed_files.txt)" >> $GITHUB_OUTPUT
-
-      - name: Dateien zu Netcup hochladen
-        if: steps.changed.outputs.count > 0
-        env:
-          FTP_HOST: ${{ vars.FTP_CERT_NAME || secrets.NETCUP_FTP_HOST }}
-          FTP_USER: ${{ secrets.NETCUP_FTP_USER }}
-          FTP_PASS: ${{ secrets.NETCUP_FTP_PASSWORD }}
-        run: |
-          while IFS= read -r file; do
-            [ -z "$file" ] && continue
-            [ ! -f "$file" ] && echo "Gelöscht (übersprungen): $file" && continue
-
-            # Verzeichnis auf Server anlegen falls nötig
-            dir=$(dirname "$file")
-            if [ "$dir" != "." ]; then
-              curl --ipv4 \
-                -u "$FTP_USER:$FTP_PASS" \
-                "ftp://$FTP_HOST/$dir/" \
-                --ftp-create-dirs \
-                $FTP_TLS_FLAGS --ftp-pasv \
-                --silent --show-error \
-                -Q "CWD /$dir" 2>/dev/null || true
-            fi
-
-            echo "Uploading: $file"
-            curl --ipv4 -T "$file" \
-              -u "$FTP_USER:$FTP_PASS" \
-              "ftp://$FTP_HOST/$file" \
-              --ftp-create-dirs \
-              $FTP_TLS_FLAGS --ftp-pasv \
-              --silent --show-error
-          done < changed_files.txt
-
-      - name: last-deployed Tag aktualisieren
-        if: steps.changed.outputs.count > 0
-        run: |
-          git tag -f last-deployed
-          git push origin -f refs/tags/last-deployed
+          if [ -z "$GOT" ]; then echo "::warning::Server vom Runner aus nicht erreichbar, Auslieferung ungeprüft"; exit 0; fi
+          echo "::error::Nicht online: erwartet $WANT, Server hat $(printf '%.40s' "$GOT"). Webhook (GitHub → Settings → Webhooks) und Plesk → Git prüfen, dort „Jetzt Pull ausführen“."
+          exit 1

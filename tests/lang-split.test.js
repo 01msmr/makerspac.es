@@ -49,10 +49,10 @@ test('4: fehlt ein Text in einer Sprache, bricht der Generator ab', () => {
   assert.throws(() => pickLanguage({ a: { de: 'x', en: 'y' } }, 'fr'), /keinen Text für "fr"/);
 });
 
-test('5: Deploy erzeugt und lädt die Sprachdateien hoch; sie sind nicht eingecheckt; Service Worker/.htaccess: Netz zuerst bzw. no-cache (auch für Bundles)', () => {
+test('5: Deploy erzeugt die Sprachdateien und liefert sie über live aus; sie sind nicht eingecheckt; Service Worker/.htaccess: Netz zuerst bzw. no-cache (auch für Bundles)', () => {
   const deploy = read('.github/workflows/deploy.yml');
   assert.match(deploy, /run: node tools\/split-lang\.js/);
-  assert.match(deploy, /for file in data\/markers\.json data\/spaces-\*\.json data\/lang\.\*\.json /);
+  assert.match(read('tools/publish-live.sh'), /GENERATED=\([^)]*data\/lang\.\*\.json/);
   assert.match(read('.gitignore'), /^data\/lang\.\*\.json$/m);
   assert.match(read('package.json'), /"generate": "node generate-map-splits\.js && node tools\/split-lang\.js"/);
   const re = /^\/data\/(?:spaces-[a-z]+|lang(?:\.[a-z]+){1,2})\.json$/;
