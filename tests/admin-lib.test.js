@@ -434,10 +434,9 @@ test('Treffen: Evidenz (Textstelle der Website) wird aus der Gefunden-Tabelle ge
   assert.equal(parseWeeklyIssue({ number: 1, title: 'Treffen-Daten: X', body }).evidence.length, 2);
 });
 
-test('liveCompareRows: Endpoint zuerst; ohne gemeldeten Wert keine Zeile (sah aus wie „wird gelöscht“)', async () => {
+test('liveCompareRows: nur gemeldete Werte, ohne die Adresse selbst (ein „–“ sah aus wie „wird gelöscht“)', async () => {
   const { liveCompareRows } = await import('../admin/admin-lib.js');
-  const loc = { name: 'A', link: { url: 'https://a.de' }, loc: { lat: 54, long: 12, city: 'Rostock' } }, cur = { endpoint: 'https://alt.de' };
-  assert.deepEqual(liveCompareRows(loc, cur, null, 'https://neu.de').map(r => [r.label, r.ours, r.proposed]), [['Endpoint', 'https://alt.de', 'https://neu.de']]);
-  const rows = liveCompareRows(loc, cur, { space: 'A', url: 'https://a.de' }, 'https://neu.de');
-  assert.deepEqual(rows.map(r => r.label), ['Endpoint', 'Name', 'Website']);
+  const loc = { name: 'A', link: { url: 'https://a.de' }, loc: { lat: 54, long: 12, city: 'Rostock' } };
+  assert.deepEqual(liveCompareRows(loc, undefined, null, 'https://neu.de'), []);
+  assert.deepEqual(liveCompareRows(loc, undefined, { space: 'A', url: 'https://a.de' }, 'https://neu.de').map(r => r.label), ['Name', 'Website']);
 });

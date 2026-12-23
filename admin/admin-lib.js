@@ -111,12 +111,11 @@ export function buildComparison(loc, current, data, endpoint) {
 }
 
 /**
- * Zeilen für den Live-Vergleich im Reiter „Spaces“: zuerst der Endpoint (nur er wird übernommen), danach die Kontrollwerte.
- * Zeilen ohne gemeldeten Wert entfallen — ein „–“ rechts sah aus, als würden unsere Daten gelöscht.
+ * Was die vorgeschlagene SpaceAPI-Adresse über den Space meldet, neben unseren Einträgen (die unverändert bleiben).
+ * Ohne die Adresse selbst (sie ist der Vorschlag) und ohne Zeilen ohne gemeldeten Wert: ein „–“ sah aus wie „wird gelöscht“.
  */
 export function liveCompareRows(loc, current, data, endpoint) {
-  const rows = buildComparison(loc, current, data, endpoint);
-  return [...rows.filter(r => r.label === 'Endpoint'), ...rows.filter(r => r.label !== 'Endpoint' && r.proposed !== '–')];
+  return buildComparison(loc, current, data, endpoint).filter(r => r.label !== 'Endpoint' && r.proposed !== '–');
 }
 
 // ─── Workshop-Daten ([Workshop-Daten]-Issues, Label workshop-data) ───────────
