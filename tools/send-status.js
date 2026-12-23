@@ -1,6 +1,6 @@
 // tools/send-status.js — status.json signiert per HTTPS an status/receive.php senden (ADR-012 C; Aufruf in update-status.yml)
 //
-// Umgebung: STATUS_UPLOAD_KEY (GitHub-Secret, gleich status-key.txt auf dem Webspace), optional STATUS_UPLOAD_URL (Tests).
+// Umgebung: STATUS_UPLOAD_KEY (GitHub-Secret, gleich status/private/key.php auf dem Webspace), optional STATUS_UPLOAD_URL (Tests).
 // Exit 0 = angekommen (auch: Server hat bereits einen neueren Stand), sonst 1 → der Workflow nimmt FTP als Reserve.
 import { createHmac } from 'node:crypto';
 import { readFileSync } from 'node:fs';

@@ -58,7 +58,7 @@ Status „unknown“ ohne Fehler (Quelle liefert `null`) zählt wie geschlossen.
 
 1. Der Workflow sendet `status.json` per HTTPS (Port 443) an `status/receive.php` auf dem Webspace. Kein Zwischenlager, kein CDN-Cache; es bleibt die Laufzeit des Workflows. **FTP entfällt für den Status.**
 2. **Klären im Betrieb:** HTTPS läuft zuerst, FTP nur bei Fehlschlag (Log-Zeile `UPLOAD https=…`). Ein befristeter Schritt in `update-status.yml` prüft je Lauf den Verbindungsaufbau zu Port 443 und 21 (Log-Zeile `PORTTEST`, keine Anmeldung). Scheitert 443 zusammen mit 21, sind ganze Runner-IPs gesperrt. Dann **Plan B:** Ablage auf einem Branch `status-data`, Netcup holt die Datei ab (bis ca. 8 Min mehr Verzögerung).
-3. **Absicherung:** HMAC-SHA-256 über Zeitstempel + Inhalt im Header, `hash_equals`, Zeitfenster ± 5 Min, Größenlimit ca. 200 KB, PHP ≥ 7.1. Schlüssel als GitHub-Secret und in einer von Hand abgelegten Datei (Repo ist öffentlich).
+3. **Absicherung:** HMAC-SHA-256 über Zeitstempel + Inhalt im Header, `hash_equals`, Zeitfenster ± 5 Min, Größenlimit ca. 200 KB, PHP ≥ 7.1. Schlüssel als GitHub-Secret und in einer von Hand abgelegten Datei `status/private/key.php` (Repo ist öffentlich; Ordner gesperrt, PHP gibt nichts aus; außerhalb von `httpdocs` verbietet `open_basedir`).
 4. **Prüfen vor dem Ersetzen:** gültiges JSON, alle erwarteten Spaces vorhanden (umgesetzt: mindestens halb so viele wie im Bestand), `stats.lastUpdate` neuer als der Bestand und nicht > 10 Min in der Zukunft. Dann temporäre Datei im selben Ordner, `flock`, `chmod 0644`, `rename`.
 5. `concurrency` mit `cancel-in-progress: false`, `timeout-minutes: 4`; `X-Accel-Expires "1"` auch für `status.json`.
 

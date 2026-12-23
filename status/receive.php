@@ -3,13 +3,14 @@
 //
 // POST, Inhalt = status.json, Header X-Status-Time (Unix-Sekunden) und X-Status-Signature = HMAC-SHA-256("status\n<Zeit>\n<Inhalt>") als Hex.
 // Schreibt ausschließlich ../status.json, und nur wenn Signatur, Zeitfenster, Aufbau und Alter stimmen; sonst bleibt der Bestand unberührt.
-// Schlüssel: status-key.txt NEBEN httpdocs (nicht über das Web erreichbar), derselbe Wert wie das GitHub-Secret STATUS_UPLOAD_KEY.
+// Schlüssel: status/private/key.php mit dem Inhalt  <?php return '…';  (von Hand abgelegt, nicht in Git), derselbe Wert wie das GitHub-Secret
+// STATUS_UPLOAD_KEY. Doppelt geschützt: Ordner per .htaccess gesperrt, und die Datei gäbe beim Aufruf nichts aus. Außerhalb von httpdocs geht nicht (open_basedir).
 
 declare(strict_types=1);
 
 // PHP-Mindestversion 7.1 (Webspace), wie push/subscribe.php — Wächter: tests/status-receive-php.test.js
 
-define('KEY_FILE', dirname(__DIR__, 2) . '/status-key.txt');
+const KEY_FILE   = __DIR__ . '/private/key.php';
 define('TARGET', dirname(__DIR__) . '/status.json');
 const MAX_BODY   = 200000;
 const MAX_SKEW   = 300;   // Sekunden zwischen Senden und Empfang
@@ -47,9 +48,10 @@ set_error_handler(function (int $no, string $msg, string $file, int $line): bool
 function handle(): void {
     if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') reply(405, ['error' => 'POST only']);
     if (!is_file(KEY_FILE)) reply(503, ['error' => 'no key']);
-    $lock = fopen(KEY_FILE, 'r');
-    $key = trim((string)stream_get_contents($lock));
-    if (strlen($key) < 32) reply(503, ['error' => 'key too short']);
+    ob_start();   // fehlt in der Datei das <?php, darf ihr Text nie in der Antwort landen
+    try { $key = require KEY_FILE; } finally { ob_end_clean(); }
+    $key = is_string($key) ? trim($key) : '';
+    if (strlen($key) < 32) reply(503, ['error' => 'key invalid']);
 
     $raw = file_get_contents('php://input', false, null, 0, MAX_BODY + 1);
     if ($raw === false || strlen($raw) > MAX_BODY) reply(413, ['error' => 'too large']);
@@ -63,6 +65,7 @@ function handle(): void {
     $stamp = stamp($new);
     if ($stamp === null || !validSpaces($new)) reply(422, ['error' => 'content']);
 
+    $lock = fopen(KEY_FILE, 'r');
     flock($lock, LOCK_EX);   // Sperre auf der Schlüsseldatei: keine zusätzliche Datei nötig; endet mit dem Skript
     $oldRaw = is_file(TARGET) ? (string)file_get_contents(TARGET) : '';
     if ($oldRaw === $raw) reply(200, ['ok' => true, 'written' => false]);   // Wiederholung nach verlorener Antwort

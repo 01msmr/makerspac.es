@@ -19,6 +19,7 @@ const make = (sec = 0, n = 4, over = {}) => JSON.stringify({ stats: { lastUpdate
 const send = (body, o = {}) => sendStatus({ body, key: KEY, url, attempts: 1, log: () => {}, ...o });
 const now = () => String(Math.floor(Date.now() / 1000));
 const raw = (body, time = now(), sig = sign(KEY, time, body)) => fetch(url, { method: 'POST', body, headers: { 'X-Status-Time': time, 'X-Status-Signature': sig } });
+const setKey = text => writeFileSync(join(web, 'status/private/key.php'), text);
 const target = () => join(web, 'status.json');
 const stored = () => readFileSync(target(), 'utf8');
 
@@ -26,12 +27,12 @@ before(async () => {
   if (!hasPhp) return;
   dir = mkdtempSync(join(tmpdir(), 'statusphp-'));
   web = join(dir, 'httpdocs');
-  mkdirSync(join(web, 'status'), { recursive: true });
+  mkdirSync(join(web, 'status/private'), { recursive: true });
   copyFileSync(new URL('status/receive.php', ROOT), join(web, 'status/receive.php'));
   server = spawn('php', ['-S', `127.0.0.1:${PORT}`, '-t', web], { stdio: 'ignore' });
   for (let i = 0; i < 50; i++) { try { await fetch(url); break; } catch { await new Promise(r => setTimeout(r, 100)); } }
 });
-beforeEach(() => { if (!hasPhp) return; writeFileSync(join(dir, 'status-key.txt'), KEY + '\n'); rmSync(target(), { recursive: true, force: true }); });
+beforeEach(() => { if (!hasPhp) return; setKey(`<?php return '${KEY}';\n`); rmSync(target(), { recursive: true, force: true }); });
 after(() => { server?.kill(); if (dir) rmSync(dir, { recursive: true, force: true }); });
 
 test('gültiger Stand wird unverändert geschrieben (lesbar für den Webserver), keine Reste; Wiederholung ist unschädlich', { skip: !hasPhp }, async () => {
@@ -55,10 +56,14 @@ test('falsche Signatur, veränderter Inhalt, abgelaufene Zeit, fehlende Header, 
 });
 
 test('ohne oder mit zu kurzem Schlüssel → 503, nie offen für alle', { skip: !hasPhp }, async () => {
-  writeFileSync(join(dir, 'status-key.txt'), '\n');
   const body = make(), t = now();
-  assert.equal((await raw(body, t, sign('', t, body))).status, 503);
-  rmSync(join(dir, 'status-key.txt'));
+  for (const [text, key] of [["<?php return '';", ''], ['', '1'], [KEY, KEY], ['<?php', '1']]) {   // [KEY] = „<?php return“ vergessen: Schlüssel darf nicht in der Antwort stehen
+    setKey(text);
+    const r = await raw(body, t, sign(key, t, body));
+    assert.equal(r.status, 503, text);
+    assert.ok(!(await r.text()).includes(KEY));
+  }
+  rmSync(join(web, 'status/private/key.php'));
   assert.equal((await raw(body)).status, 503);
   assert.equal(existsSync(target()), false);
 });
@@ -104,11 +109,11 @@ test('Sender: wiederholt bei Netzfehlern, nicht bei abgelehnter Signatur', async
   assert.equal(n, 1);
 });
 
-test('PHP nur bis 7.1; Schlüssel liegt außerhalb von httpdocs und wird nirgends eingecheckt', () => {
+test('PHP nur bis 7.1; Schlüssel-Ordner gesperrt, Schlüssel nicht im Git und nicht in live', () => {
   const code = readFileSync(new URL('status/receive.php', ROOT), 'utf8').replace(/\/\/.*$/gm, '');
   for (const re of [/:\s*(mixed|never|static)\b/, /\bmixed\s+\$/, /\bmatch\s*\(/, /\bstr_(contains|starts_with|ends_with)\s*\(/, /\?->/, /#\[/, /\b(int|string|array|bool|float)\s*\|\s*\w+\s+\$/, /fn\s*\(/]) assert.ok(!re.test(code), `PHP-8-Syntax gefunden: ${re}`);
-  assert.match(code, /KEY_FILE', dirname\(__DIR__, 2\)/);
-  assert.match(readFileSync(new URL('.gitignore', ROOT), 'utf8'), /^status-key\.txt$/m);
+  assert.match(readFileSync(new URL('status/private/.htaccess', ROOT), 'utf8'), /Require all denied[\s\S]*Deny from all/);
+  assert.match(readFileSync(new URL('.gitignore', ROOT), 'utf8'), /^status\/private\/key\.php$/m);
 });
 
 test('update-status.yml: HTTPS zuerst, FTP nur als Reserve; Läufe überholen sich nicht', () => {
