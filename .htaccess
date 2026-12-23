@@ -88,7 +88,7 @@
         Header set Cache-Control "max-age=604800"
     </FilesMatch>
 
-    # App-Manifest: 1 Tag (als .json, weil der Webspace „.webmanifest“ mit 404 beantwortet)
+    # App-Manifest: 1 Tag (liegt im Hauptverzeichnis: unter /icons/ antwortet der Webspace mit 404, vermutlich Apaches Standard-Alias; nur Bilder liefert nginx dort direkt aus)
     <FilesMatch "^manifest\.json$">
         Header set Cache-Control "max-age=86400"
     </FilesMatch>

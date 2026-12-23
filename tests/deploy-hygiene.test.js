@@ -43,9 +43,9 @@ test('FTPS: FTP_CERT_NAME (Wildcard-Zertifikat *.netcup.net) steuert --connect-t
   }
 });
 
-test('App-Manifest: verlinkt, vorhanden, gültig und nicht als .webmanifest (Webspace antwortet darauf mit 404)', () => {
+test('App-Manifest: verlinkt, vorhanden, gültig und nicht unter /icons/ (Webspace antwortet dort mit 404, außer bei Bildern)', () => {
   const href = read('index.html').match(/rel="manifest" href="([^"]+)"/)[1];
-  assert.match(href, /\.json$/);
+  assert.doesNotMatch(href, /^\/?icons\//);
   const m = JSON.parse(read(href));
   assert.equal(m.display, 'standalone');
   for (const i of m.icons) assert.ok(existsSync(new URL('.' + i.src, ROOT)), i.src);
