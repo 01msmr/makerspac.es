@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Admin – Review</title>
+  <link rel="stylesheet" href="/tokens.css">
+  <link rel="stylesheet" href="/main-layout.css">
+  <link rel="stylesheet" href="/main-responsive.css">
+  <link rel="stylesheet" href="/libs/fontawesome/css/subset.min.css">
+  <link rel="stylesheet" href="admin.css">
+  <link rel="stylesheet" href="spaces.css">
+</head>
+<body>
+  <header id="bar">
+    <nav id="tabs" hidden>
+      <button id="tab-spaces" data-spaces title="Ein Space = eine Karte mit allen Eigenschaften">Spaces</button>
+      <button id="tab-spaceapi" data-kind="spaceapi">SpaceAPI</button>
+      <button id="tab-workshops" data-kind="workshops">Workshops</button>
+      <button id="tab-calendar" data-kind="calendar">Kalender</button>
+      <button id="tab-weekly" data-kind="weekly">Weekly</button>
+    </nav>
+    <button id="tab-problems" data-problems hidden title="Fehlgeschlagene Läufe und hängende Vorschläge">Probleme</button>
+    <span id="counter"></span>
+    <span id="me" hidden></span>
+    <span id="data-stand" title="Zeitpunkt und Commit des angezeigten Stands („Aktuell“)"></span>
+    <button id="refresh" hidden title="Aktuellen Stand neu von GitHub laden">↻</button>
+    <span class="grow"></span>
+    <button id="apply" hidden></button>
+    <a class="aux-link aux-header" href="https://github.com/01msmr/makerspac.es/issues?q=is%3Aissue+is%3Aclosed+label%3Adata-update%2Cworkshop-data%2Cweekly-data" target="_blank" rel="noopener noreferrer" title="Geschlossene Vorschläge auf GitHub (übernommen = completed, abgelehnt = not planned)">Erledigt ↗</a><a class="aux-link aux-header" href="/?overlay=changes" target="_blank" rel="noopener noreferrer" title="Letzte Änderungen an den Daten: Reiter „news“ im Overlay der Karte">Änderungen ↗</a>
+    <a id="reset-app" href="reset.html?next=/admin/" title="Service Worker und Zwischenspeicher leeren, dann neu laden — Token bleibt erhalten">App zurücksetzen</a>
+    <button id="logout" hidden title="Meldet dich ab und löscht den Token aus diesem Browser">abmelden</button>
+  </header>
+
+  <section id="login" hidden>
+    <p>Fine-grained PAT (nur <code>01msmr/makerspac.es</code>, Issues R/W + Actions R/W):</p>
+    <!-- Echtes Formular mit sichtbarem, festem Benutzernamen: Der Passwort-Manager (iCloud-Schlüsselbund, 1Password …) kann den Token
+         unter makerspac.es / admin speichern und füllt ihn automatisch ein — auch nach „Websitedaten löschen“ (der Schlüsselbund
+         liegt außerhalb der Websitedaten). Der Benutzername ist nur eine Bezeichnung und wird nirgends hin gesendet. -->
+    <form id="login-form" autocomplete="on">
+      <label for="login-user">Benutzername</label>
+      <input id="login-user" type="text" name="username" autocomplete="username" value="admin" readonly>
+      <label for="token">Token</label>
+      <input id="token" name="password" type="password" autocomplete="current-password" placeholder="github_pat_…">
+      <button id="save-token" type="submit">Speichern</button>
+    </form>
+    <p id="login-hint">Tipp: Beim Speichern fragt das Gerät, ob der Token in den Passwörtern abgelegt werden soll. Dann bleibt er auch nach „Websitedaten löschen“ erhalten und füllt sich beim nächsten Mal von selbst.</p>
+  </section>
+
+  <main id="review" hidden>
+    <section id="left">
+      <h2 id="title"><a id="open-site" target="_blank" rel="noopener noreferrer"></a></h2>
+      <p id="open-links"><a id="open-endpoint" target="_blank" rel="noopener noreferrer" hidden>Endpoint ↗</a></p>
+      <div id="problem" hidden></div>
+      <table id="compare"></table>
+      <p id="hint"></p>
+      <form id="edit">
+        <input id="edit-input" required>
+        <div id="edit-weekly" hidden>
+          <label>Wochentag <select id="wk-day"><option value="">–</option><option value="1">Montag</option><option value="2">Dienstag</option><option value="3">Mittwoch</option><option value="4">Donnerstag</option><option value="5">Freitag</option><option value="6">Samstag</option><option value="0">Sonntag</option></select></label>
+          <label>Uhrzeit <input id="wk-time" type="time"></label>
+          <label>Gegründet <input id="wk-init" type="date" min="1900-01-01"></label>
+        </div>
+        <fieldset id="edit-ws">
+          <legend>Workshops</legend>
+          <div id="edit-checks"></div>
+          <label for="edit-free" id="edit-free-label">Freitext — hier Text einfügen (wird sofort ausgewertet) oder eine URL</label>
+          <textarea id="edit-free" rows="3"></textarea>
+          <button type="button" id="edit-scan" title="Liest die Website des Spaces (oder die oben eingefügte URL) serverseitig per GitHub-Workflow aus, ca. 30–60 s. Der eingefügte Text wird dafür nicht verwendet.">Website auslesen (Server)</button>
+          <small id="scan-target"></small>
+          <p id="edit-detected" data-state="idle"></p>
+        </fieldset>
+        <label id="replace-wrap" hidden><input type="checkbox" id="edit-replace"> <span id="replace-text"></span></label>
+        <label id="remove-wrap" hidden><input type="checkbox" id="edit-remove"> <span id="remove-text"></span></label>
+        <p id="empty-hint" hidden></p>
+        <button>Speichern + ok</button>
+        <small>Änderungen werden erst mit „ok“<span class="keyhint"> (<kbd>y</kbd>)</span> / „Speichern + ok“ ins Issue geschrieben; das Issue bleibt offen, bis übernommen wird (Auto / „Übernehmen“).</small>
+      </form>
+      <div id="actions">
+        <button type="button" id="act-y" data-tone="ok"><kbd>y</kbd> ok</button>
+        <button type="button" id="act-l" data-tone="warn"><kbd>ä</kbd> später</button>
+        <button type="button" id="act-n" data-tone="no"><kbd>n</kbd> ablehnen</button>
+        <button type="button" id="act-z" data-tone="neutral" hidden><kbd>z</kbd> rückgängig</button>
+      </div>
+      <p id="keys"><kbd>Esc</kbd> Änderungen verwerfen · <kbd>j</kbd> Website · <kbd>k</kbd> Endpoint/Kalender</p>
+      <p id="status" role="status"></p>
+      <div id="extra"></div>
+      <div id="foot-in"><a class="aux-link " href="https://github.com/01msmr/makerspac.es/issues?q=is%3Aissue+is%3Aclosed+label%3Adata-update%2Cworkshop-data%2Cweekly-data" target="_blank" rel="noopener noreferrer" title="Geschlossene Vorschläge auf GitHub (übernommen = completed, abgelehnt = not planned)">Erledigt ↗</a><a class="aux-link " href="/?overlay=changes" target="_blank" rel="noopener noreferrer" title="Letzte Änderungen an den Daten: Reiter „news“ im Overlay der Karte">Änderungen ↗</a><a id="reset-app-in" href="reset.html?next=/admin/">App zurücksetzen</a><button id="logout3" type="button" hidden title="Meldet dich ab und löscht den Token aus diesem Browser">abmelden</button></div>
+    </section>
+    <section id="right">
+      <div id="viewbar">
+        <button id="show-site">Website</button>
+        <button id="show-endpoint">Endpoint</button>
+        <button id="open-tab">im Tab öffnen</button>
+      </div>
+      <iframe id="frame" title="Vorschau" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+    </section>
+  </main>
+
+
+  <section id="spaces-view" hidden>
+    <div id="sp-modebar">
+      <h2 id="sp-title" hidden><a id="sp-link" target="_blank" rel="noopener noreferrer" title="Webseite des Space im Seitenfenster öffnen"></a></h2>
+      <fieldset id="sp-mode" title="Bearbeitung auf eine Eigenschaft begrenzen (Pfeiltasten ← →)">   <!-- links, direkt hinter dem Space-Namen -->
+        <legend>Bearbeiten</legend>
+      </fieldset>
+      <div id="sp-meta-slot"></div>   <!-- Zähler, Prüfer, Datenstand, ↻ wandern im Spaces-Reiter hierher (admin.js placeMeta) -->
+    </div>
+    <div id="sp-layout">
+      <div id="sp-main">
+        <main id="sp-card" hidden>
+          <p id="sp-meta"></p>
+          <p id="sp-sources" aria-label="Quellen"></p>
+          <div id="sp-free"></div>
+          <table id="sp-rows"></table>
+          <p id="sp-msg" role="status"></p>
+          <div class="sp-actions">
+            <button type="button" id="sp-act-y" data-tone="ok"><kbd>y</kbd> übernehmen</button>
+            <button type="button" id="sp-act-l" data-tone="warn"><kbd>ä</kbd> später</button>
+            <button type="button" id="sp-act-n" data-tone="no"><kbd>n</kbd> verwerfen</button>
+            <button type="button" id="sp-act-z" data-tone="neutral" hidden><kbd>z</kbd> zurück</button>
+          </div>
+          <p id="sp-keys"><kbd>y</kbd> übernehmen · <kbd>n</kbd> verwerfen · <kbd>ä</kbd> später · <kbd>z</kbd> zurück · <kbd>←</kbd> <kbd>→</kbd> Bearbeiten-Auswahl</p>
+        </main>
+        <p id="sp-done" hidden></p>
+      </div>
+      <div id="sp-split" role="separator" aria-orientation="vertical" aria-label="Breite des Seitenfensters" tabindex="0" title="Ziehen (oder ← → bei Fokus) ändert die Breite des Seitenfensters"><span class="grip"></span></div>
+      <aside id="sp-pane" aria-label="Webseite zum Space">
+        <div id="sp-viewbar"><span id="sp-pane-title"></span><button type="button" id="sp-pane-tab" title="Aktuelle Seite in einem neuen Tab öffnen">im Tab öffnen ↗</button></div>
+        <iframe id="sp-frame" title="Vorschau" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+        <p id="sp-pane-hint">Lässt die Seite sich hier nicht einbetten (leer oder Fehlermeldung), „im Tab öffnen“ nutzen.</p>
+      </aside>
+    </div>
+  </section>
+
+  <section id="inbox" hidden></section>
+
+  <p id="done" hidden></p>
+  <footer id="foot"><a class="aux-link " href="https://github.com/01msmr/makerspac.es/issues?q=is%3Aissue+is%3Aclosed+label%3Adata-update%2Cworkshop-data%2Cweekly-data" target="_blank" rel="noopener noreferrer" title="Geschlossene Vorschläge auf GitHub (übernommen = completed, abgelehnt = not planned)">Erledigt ↗</a><a class="aux-link " href="/?overlay=changes" target="_blank" rel="noopener noreferrer" title="Letzte Änderungen an den Daten: Reiter „news“ im Overlay der Karte">Änderungen ↗</a><a id="reset-app-foot" href="reset.html?next=/admin/">App zurücksetzen</a><button id="logout2" type="button" hidden title="Meldet dich ab und löscht den Token aus diesem Browser">abmelden</button></footer>
+  <div id="toasts" aria-live="polite"></div>
+  <script type="module" src="admin.js"></script>
+</body>
+</html>

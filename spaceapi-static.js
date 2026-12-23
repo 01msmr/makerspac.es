@@ -1,0 +1,68 @@
+// spaceapi-static.js - Lädt Status aus statischer JSON (GitHub Actions generiert)
+
+export class StaticSpaceAPI {
+  constructor() {
+    this.statusData = null;
+    this.listeners = [];
+  }
+
+  // Event-Listener hinzufügen
+  onStatusUpdate(callback) {
+    this.listeners.push(callback);
+  }
+
+  // Event feuern
+  fireStatusUpdate(location) {
+    this.listeners.forEach(callback => {
+      try {
+        callback(location);
+      } catch (error) {
+        console.error("Status update callback error:", error);
+      }
+    });
+  }
+
+  // Lade Status aus statischer JSON
+  async enrichLocationData(locations) {
+
+    try {
+      // Lade status.json (mit Cache-Buster)
+      const response = await fetch('./status.json?' + Date.now());
+
+      if (!response.ok) {
+        console.error('❌ Failed to load status.json:', response.status);
+        return locations;
+      }
+
+      this.statusData = await response.json();
+
+
+      // Mappe Status auf Locations
+      let applied = 0;
+      locations.forEach(location => {
+        if (location.spaceapi?.endpoint) {
+          // O(1)-Lookup per Endpoint-Key
+          const spaceData = this.statusData.spaces[location.spaceapi.endpoint];
+
+          if (spaceData) {
+            location.isOpen = spaceData.status;
+            location.statusMessage = spaceData.message || null;
+            applied++;
+
+            // Feuer Event für Live-Update
+            this.fireStatusUpdate(location);
+          } else {
+            // Endpoint nicht in Status-Daten gefunden
+            location.isOpen = null;
+          }
+        }
+      });
+
+      return locations;
+
+    } catch (error) {
+      console.error('❌ Error loading status.json:', error);
+      return locations;
+    }
+  }
+}

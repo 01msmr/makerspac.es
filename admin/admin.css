@@ -1,0 +1,217 @@
+/* layer:app */
+@layer app {
+/* Admin-Review — nutzt die Variablen aus main-layout.css / main-responsive.css (Dark Mode inklusive).
+   Status-Farben: --space-open (grün) · --space-closed (rot) · --space-unknown (gelb/orange), gesetzt von colours.js (applyCssColours).
+   Seitenhintergrund = --dropdown-alt-bg (hellgrau bzw. dunkelgrau im Dark Mode), Karten = --dropdown-bg. */
+
+/* Autoren-CSS mit display:flex/grid würde sonst das hidden-Attribut aushebeln */
+[hidden] { display: none !important; }
+
+html, body { height: 100%; overflow: auto; }
+body { display: flex; flex-direction: column; font-size: 15px; background: var(--dropdown-alt-bg); }
+
+/* ── Kopfzeile + Reiter ───────────────────────────────────────────── */
+#bar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; flex-wrap: wrap; gap: .5rem .75rem; padding: .5rem 1rem; border-bottom: 1px solid var(--dropdown-border); background: var(--dropdown-bg); }
+.grow { flex: 1; }
+#counter { color: var(--text-color); font-weight: 700; }   /* „x / n“: schwarz (Textfarbe), fett */
+#me { padding: .1rem .55rem; border: 1px solid var(--dropdown-border); border-radius: 999px; font-size: .85em; color: var(--hover-text-color); white-space: nowrap; }
+#tabs { display: flex; flex-wrap: wrap; gap: .25rem; }
+#tabs button { border-radius: 999px; }
+/* Zählerabzeichen am Reiter (statt „Name (n)“): schmaler; leere Reiter blass */
+.badge { display: inline-block; margin-left: .3em; padding: 0 .4em; border-radius: 999px; background: var(--focus-color); color: var(--bg-color); font-size: .75em; font-weight: 700; line-height: 1.55; vertical-align: .1em; }
+.badge.warn { background: var(--space-closed); }
+.badge.dot { width: .6em; height: .6em; padding: 0; margin-left: .35em; vertical-align: .05em; }
+#tabs button[data-empty="true"], #tab-problems[data-empty="true"] { opacity: .6; }
+#tab-spaces[aria-pressed="true"] { display: none; }   /* im Spaces-Reiter überflüssig; nur als Rückweg aus Listen/Probleme sichtbar */
+#tabs button[aria-pressed="true"] { border-color: var(--focus-color); font-weight: 700; box-shadow: inset 0 0 0 1px var(--focus-color); }
+
+button, input { font: inherit; color: var(--text-color); background: var(--dropdown-bg); border: 1px solid var(--dropdown-border); border-radius: 6px; padding: .3rem .75rem; }
+button { cursor: pointer; }
+button:hover:not(:disabled) { background: var(--dropdown-alt-bg); }
+button:disabled { opacity: .5; cursor: default; }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--focus-color); outline-offset: 1px; }
+kbd { border: 1px solid var(--dropdown-border); border-radius: 6px; padding: 0 .3rem; background: var(--dropdown-alt-bg); font-size: .85em; }
+
+/* Übernehmen = grün hervorgehoben */
+#apply { border-color: var(--space-open); background: color-mix(in srgb, var(--space-open) 16%, var(--dropdown-bg)); font-weight: 700; }
+
+#login, #done { margin: 1rem; padding: 1rem; background: var(--dropdown-bg); border: 1px solid var(--dropdown-border); border-radius: 8px; }
+#login input[type="password"], #login input[type="text"] { width: min(32rem, 100%); box-sizing: border-box; }
+#login-form { display: grid; gap: .35rem; max-width: 32rem; }
+#login-form label { font-size: .85em; color: var(--hover-text-color); }
+#login-user { opacity: .7; }   /* fest, nur zur Anzeige */
+#login-form button { justify-self: start; margin-top: .4rem; }
+#login-hint { color: var(--hover-text-color); font-size: .9em; max-width: 36rem; }
+
+/* ── Review-Layout ────────────────────────────────────────────────── */
+#review { flex: 1; display: grid; grid-template-columns: minmax(22rem, 42%) 1fr; gap: .75rem; padding: .75rem; min-height: 0; }
+#left, #right { background: var(--dropdown-bg); border: 1px solid var(--dropdown-border); border-radius: 8px; min-height: 0; }
+#left { padding: 1rem; overflow: auto; }
+#right { display: flex; flex-direction: column; overflow: hidden; }
+#viewbar { display: flex; gap: .5rem; padding: .5rem; border-bottom: 1px solid var(--dropdown-border); }
+#viewbar button[aria-pressed="true"] { border-color: var(--focus-color); font-weight: 700; }
+#frame { flex: 1; width: 100%; border: 0; background: var(--bg-color); }
+
+h2 { margin: 0 0 .75rem; font-size: 1.1rem; }
+
+/* ── Vergleich: rot = bei uns (alt) · grün = Vorschlag (neu) · gelb = verdächtig ── */
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; vertical-align: top; padding: .35rem .5rem; border-bottom: 1px solid var(--dropdown-alt-border); word-break: break-word; }
+th { font-weight: 600; color: var(--hover-text-color); white-space: nowrap; }
+tr.differs td:nth-child(2) { background: color-mix(in srgb, var(--space-closed) 16%, transparent); box-shadow: inset 3px 0 0 var(--space-closed); }
+tr.differs td:nth-child(3) { background: color-mix(in srgb, var(--space-open) 16%, transparent); box-shadow: inset 3px 0 0 var(--space-open); font-weight: 600; }
+tr.warn td:nth-child(2), tr.warn td:nth-child(3) { background: color-mix(in srgb, var(--space-unknown) 20%, transparent); box-shadow: inset 3px 0 0 var(--space-unknown); }
+tr.warn th::after { content: " ⚠"; color: var(--space-unknown); }
+#hint, #status { color: var(--hover-text-color); }
+#hint:not(:empty) { padding: .4rem .6rem; border-radius: 6px; background: color-mix(in srgb, var(--space-unknown) 16%, transparent); }
+
+/* ── Aktionen ─────────────────────────────────────────────────────── */
+#actions { display: flex; flex-wrap: wrap; gap: .4rem; margin: .75rem 0 .25rem; }
+/* Entscheiden-Buttons: Vollfarbe, weiße fette Schrift (Farbe leicht abgedunkelt → Kontrast auch bei Orange und im Dark Mode) */
+#actions button { color: #fff; font-weight: 700; border-color: transparent; }
+#actions button[data-tone="ok"] { background: var(--space-open); }
+#actions button[data-tone="no"] { background: var(--space-closed); }
+#actions button[data-tone="warn"] { background: var(--space-unknown); }
+#actions button[data-tone="neutral"] { background: var(--hover-text-color); }
+#actions button:hover:not(:disabled) { filter: brightness(1.12); }
+#actions button kbd { background: #fff; border-color: #fff; font-weight: 700; }   /* Tasten-Kürzel invertiert: Farbe des Knopfes auf weißem Grund */
+#actions button[data-tone="ok"] kbd { color: var(--space-open); }
+#actions button[data-tone="warn"] kbd { color: var(--space-unknown); }
+#actions button[data-tone="no"] kbd { color: var(--space-closed); }
+#actions button[data-tone="neutral"] kbd { color: var(--hover-text-color); }
+#keys { margin: .25rem 0 .75rem; color: var(--hover-text-color); font-size: .9em; }
+
+/* ── Bearbeiten-Formular ──────────────────────────────────────────── */
+#edit { display: flex; flex-wrap: wrap; gap: .5rem; align-items: flex-start; margin-top: .75rem; }
+#edit > input { flex: 1; }
+#edit small { flex-basis: 100%; color: var(--hover-text-color); }
+#edit-ws { flex: 1 1 100%; margin: 0; padding: .5rem; border: 1px solid var(--dropdown-border); border-radius: 6px; }
+#edit-checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: .25rem .75rem; margin-bottom: .5rem; }
+#edit-checks label { display: flex; align-items: center; gap: .35rem; cursor: pointer; }
+#edit-free { width: 100%; box-sizing: border-box; font: inherit; color: var(--text-color); background: var(--dropdown-bg); border: 1px solid var(--dropdown-border); border-radius: 6px; padding: .3rem .5rem; }
+#edit-detected { margin: .3rem 0 0; color: var(--hover-text-color); min-height: 1.2em; }
+
+/* ── Workshop-Details + Listen-Reiter ─────────────────────────────── */
+#extra { margin-top: 1rem; font-size: .9rem; }
+#extra table td, #extra table th { font-weight: 400; color: var(--text-color); }
+/* Typ („electronics“) und Confidence („high“, „medium“ …) nie mitten im Wort umbrechen — sonst bleibt die Tabelle wie sie war */
+#extra table td:nth-child(1), #extra table td:nth-child(2) { white-space: nowrap; }
+#extra blockquote { margin: .3rem 0 .8rem; padding-left: .6rem; border-left: 3px solid var(--dropdown-border); color: var(--hover-text-color); }
+#inbox { margin: .75rem; padding: 1rem; overflow: auto; background: var(--dropdown-bg); border: 1px solid var(--dropdown-border); border-radius: 8px; }
+#inbox ul { margin: 0; padding-left: 1.2rem; }
+#inbox li { margin: .25rem 0; }
+#inbox .meta { color: var(--hover-text-color); }
+#inbox a { color: var(--focus-color); }
+
+/* ── Toasts: grün = ok · rot = abgelehnt/Fehler · gelb = angepasst/später ── */
+#toasts { position: fixed; right: 1rem; bottom: 1rem; z-index: 100; display: flex; flex-direction: column; gap: .5rem; max-width: min(26rem, calc(100vw - 2rem)); }
+.toast { display: flex; align-items: center; gap: .75rem; justify-content: space-between; padding: .6rem .8rem; border-radius: 8px; background: var(--dropdown-bg); color: var(--text-color); border: 1px solid var(--dropdown-border); border-left: 5px solid var(--focus-color); box-shadow: 0 4px 14px var(--shadow-color); animation: toast-in .18s ease-out; }
+.toast[data-tone="ok"] { border-left-color: var(--space-open); background: color-mix(in srgb, var(--space-open) 12%, var(--dropdown-bg)); }
+.toast[data-tone="no"] { border-left-color: var(--space-closed); background: color-mix(in srgb, var(--space-closed) 12%, var(--dropdown-bg)); }
+.toast[data-tone="warn"] { border-left-color: var(--space-unknown); background: color-mix(in srgb, var(--space-unknown) 14%, var(--dropdown-bg)); }
+.toast button { flex: none; padding: .15rem .6rem; }
+@keyframes toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .toast { animation: none; } }
+
+#foot, #foot-in { display: none; }
+/* Touch (Smartphone + Tablet): keine Tastenbezeichnungen, ok / später / ablehnen in EINER Zeile, Rückgängig nur kurz nach einer Aktion */
+@media (pointer: coarse), (max-width: 767px) {
+  #actions kbd, #keys, .keyhint { display: none; }
+  #actions { display: flex; flex-wrap: wrap; gap: .4rem; }
+  #actions button { flex: 1 1 0; min-height: 44px; }
+  #actions #act-n { flex: .6 1 0; margin-left: 1rem; }  /* schmaler + Abstand zu „später“ (Fehltipp vermeiden: ablehnen schließt das Issue) */
+  /* Rückgängig gibt es auf Touch schon im Toast (8 s) — der zusätzliche mittige Knopf war doppelt */
+  #actions #act-z { display: none; }
+  #tabs button, #logout, #refresh, #viewbar button, #open-tab, #edit button { min-height: 44px; }
+  /* Review-Reiter (SpaceAPI · Workshops · Kalender · Weekly) in EINER Zeile; Listen-Reiter (PRs, Neu …) umbrechen darunter */
+  #tabs { gap: .25rem; }
+  #bar { padding: .5rem .4rem; column-gap: .4rem; }
+  #logout { display: none; }                  /* Abmelden steht am Seitenende (#foot) */
+  /* Abmelden: im Review als LETZTES Element IM scrollbaren Inhalt (#foot-in, über der festen Aktionsleiste, je eine Zeile Abstand);
+     außerhalb des Reviews (Listen, Abschluss) am Seitenende (#foot) */
+  #foot-in { display: flex; justify-content: center; margin-top: auto; padding: 1.5rem 0; }
+  #foot { display: flex; justify-content: center; margin-top: auto; padding: 1.5rem 0; }
+  #review:not([hidden]) ~ #foot { display: none; }
+  #foot button, #foot-in button { min-height: 44px; }
+  #edit > button, #edit small { display: none; } /* „Speichern + ok“ ist überflüssig: ok übernimmt geänderte Eingaben */
+  #counter, #data-stand { display: none; }   /* Detailzeile („1 / 2 · offen“, „Daten: …“) entfällt; Stand steht im Tooltip von ↻ */
+  #tabs { order: 1; flex: 1 1 calc(100% - 44px - .4rem); min-width: 0; }
+  #refresh { order: 2; flex: 0 0 44px; padding: 0; }          /* ↻ in der Reiter-Zeile */
+  #apply, #logout, .grow { order: 3; }
+  #tabs button[data-kind] { flex: 1 1 auto; padding: .3rem .1rem; font-size: 12px; white-space: nowrap; }
+  #edit-input { min-height: 44px; }
+  input, textarea { font-size: 16px; }         /* verhindert den iOS-Zoom beim Fokussieren */
+}
+#title a { color: inherit; text-decoration: none; }
+#title a[href]:hover { text-decoration: underline; }
+#title a[href] { text-decoration: underline dotted; text-underline-offset: 3px; }
+#open-links { display: none; margin: 0 0 .5rem; gap: .5rem; flex-wrap: wrap; }
+#open-links a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .9rem; border: 1px solid var(--dropdown-border); border-radius: 6px; background: var(--dropdown-bg); color: var(--text-color); text-decoration: none; font-weight: 600; }
+#open-links a[hidden] { display: none; }
+
+@media (max-width: 767px) {
+  /* Smartphone: Review wie eine normale Seite (scrollt mit), Aktionen als feste Leiste unten, Vorschau-Rahmen aus */
+  #review { display: block; padding: .5rem; flex: 0 0 auto; min-height: auto; }   /* wächst mit dem Inhalt (sonst schrumpft er auf Viewport-Höhe und der Fuß liegt über dem Inhalt) */
+  #left { display: flex; flex-direction: column; overflow: visible; padding: .75rem; }
+  #extra, #foot-in { order: 1; }               /* Evidenz/Textstelle und Abmelden vor den Aktionen (Abmelden zuletzt im Inhalt) */
+  #actions { order: 2; position: sticky; bottom: 0; z-index: 5; margin: .75rem -.75rem -.75rem; padding: .5rem .75rem; background: var(--dropdown-bg); border-top: 1px solid var(--dropdown-border); }
+  #bar { position: static; }                   /* Kopfzeile scrollt mit (sonst ein Drittel des Bildschirms belegt) */
+  #frame, #right { display: none; }            /* Vorschau-Rahmen aus; Website/Endpoint über #open-links (neuer Tab) */
+  #open-links { display: flex; margin: 0 0 .25rem; }
+  #left h2 { margin: 0 0 .4rem; font-size: 1.05rem; }
+  #compare tr[data-row="Name"], #compare tr[data-row="Website"] { display: none; }   /* Name steht im Titel, Website als Link */
+  #toasts { left: 1rem; right: 1rem; max-width: none; bottom: 5rem; }  /* über der Aktionsleiste */
+}
+
+/* Statusanzeige Freitext / Scan: grün = ausgewertet · gelb = nichts erkannt · rot = Fehler */
+#scan-target { flex-basis: 100%; color: var(--hover-text-color); margin-left: .5rem; }
+#edit-detected { padding: 0; }
+#edit-detected[data-state="ok"] { color: var(--space-open); font-weight: 600; }
+#edit-detected[data-state="none"] { color: var(--space-unknown); font-weight: 600; }
+#edit-detected[data-state="error"] { color: var(--space-closed); font-weight: 600; }
+#edit-detected[data-state="working"] { animation: pulse 1.2s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .55; } }
+@media (prefers-reduced-motion: reduce) { #edit-detected[data-state="working"] { animation: none; } }
+
+#edit-weekly { display: flex; flex-wrap: wrap; gap: .5rem; align-items: flex-end; }
+#edit-weekly label { display: flex; flex: 1 1 8rem; min-width: 0; flex-direction: column; gap: .15rem; font-size: .85em; color: var(--hover-text-color); }
+#edit-weekly select, #edit-weekly input { width: 100%; box-sizing: border-box; font: inherit; color: var(--text-color); background: var(--dropdown-bg); border: 1px solid var(--dropdown-border); border-radius: 6px; padding: .3rem .5rem; min-height: 2.2rem; }
+
+#edit-free-label { display: block; margin-bottom: .25rem; font-weight: 600; }
+
+/* Ergebnis der Text-Auswertung / des Scans: deutlich sichtbar (Box + Chips), Treffer in der Liste grün markiert */
+#edit-detected[data-state="ok"], #edit-detected[data-state="none"], #edit-detected[data-state="error"], #edit-detected[data-state="info"], #edit-detected[data-state="working"] {
+  margin: .5rem 0 0; padding: .6rem .75rem; border-radius: 8px; border: 1px solid var(--dropdown-border); font-size: 1.05rem; font-weight: 600; color: var(--text-color); min-height: 0;
+}
+#edit-detected[data-state="ok"] { border-color: var(--space-open); background: color-mix(in srgb, var(--space-open) 16%, var(--dropdown-bg)); }
+#edit-detected[data-state="none"] { border-color: var(--space-unknown); background: color-mix(in srgb, var(--space-unknown) 16%, var(--dropdown-bg)); }
+#edit-detected[data-state="error"] { border-color: var(--space-closed); background: color-mix(in srgb, var(--space-closed) 14%, var(--dropdown-bg)); }
+#edit-detected .chip { display: inline-block; margin: .35rem .4rem 0 0; padding: .15rem .8rem; border-radius: 999px; background: var(--space-open); color: var(--bg-color); font-size: 1.1rem; font-weight: 700; }
+#edit-checks label.auto { padding: 0 .4rem; border-radius: 6px; font-weight: 700; background: color-mix(in srgb, var(--space-open) 24%, transparent); box-shadow: inset 3px 0 0 var(--space-open); }
+#edit-checks label.auto::after { content: "✓"; margin-left: auto; color: var(--space-open); }
+
+/* Probleme: rot, nur sichtbar wenn etwas offen ist */
+#tab-problems { border-color: var(--space-closed); background: color-mix(in srgb, var(--space-closed) 14%, var(--dropdown-bg)); font-weight: 700; }
+#problem { margin: 0 0 .75rem; padding: .6rem .75rem; border-radius: 8px; border: 1px solid var(--space-closed); background: color-mix(in srgb, var(--space-closed) 12%, var(--dropdown-bg)); white-space: pre-wrap; }
+#inbox h3 { margin: 1rem 0 .3rem; }
+#inbox .hint { color: var(--hover-text-color); margin: 0 0 .4rem; }
+
+#empty-hint { margin: .5rem 0 0; padding: .5rem .75rem; border-radius: 8px; border: 1px solid var(--space-unknown); background: color-mix(in srgb, var(--space-unknown) 16%, var(--dropdown-bg)); }
+
+#replace-wrap { display: flex; align-items: center; gap: .5rem; margin: .25rem 0 .5rem; padding: .4rem .6rem; border-radius: 6px; border: 1px dashed var(--space-closed); font-weight: 600; cursor: pointer; }
+#empty-hint[data-tone="danger"] { border-color: var(--space-closed); background: color-mix(in srgb, var(--space-closed) 14%, var(--dropdown-bg)); font-weight: 700; }
+
+#data-stand { color: var(--hover-text-color); font-size: .85em; }
+#refresh { padding: .15rem .5rem; }
+
+#replace-wrap, #remove-wrap, #empty-hint { flex: 1 1 100%; box-sizing: border-box; }
+#remove-wrap { display: flex; align-items: center; gap: .5rem; margin: .25rem 0; padding: .4rem .6rem; border-radius: 6px; border: 1px dashed var(--space-closed); cursor: pointer; }
+
+/* „App zurücksetzen“ (reset.html): Kopfzeile am Desktop, Fuß auf Touch */
+#reset-app, #reset-app-foot, #reset-app-in, .aux-link { color: var(--hover-text-color); font-size: .9em; text-decoration: underline dotted; text-underline-offset: 3px; }
+#reset-app-foot, #reset-app-in, #foot .aux-link, #foot-in .aux-link { margin-right: 1rem; align-self: center; }
+@media (pointer: coarse), (max-width: 767px) { #reset-app, .aux-header { display: none; } }
+
+/* Alt-Reiter ausgeblendet (ersetzt durch „Spaces“); Code bleibt vorerst, siehe admin.js „ALT-REITER-ABLAUF“ */
+#tab-spaceapi, #tab-workshops, #tab-calendar, #tab-weekly { display: none !important; }
+}

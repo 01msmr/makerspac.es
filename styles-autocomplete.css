@@ -1,0 +1,394 @@
+/* layer:app */
+@layer app {
+/*============================================AUTOCOMPLETE PILLS - Enhanced Search============================================*/
+
+/* Autocomplete Container - oberhalb der Searchbar */
+.autocomplete-container {
+  position: absolute;
+  /* KORREKTUR: Positionierung UNTERHALB der Searchbar */
+  top: 48px;
+  /* Ca. 36px (Searchbar Höhe) + 12px Abstand */
+  transform: none;
+  /* Transformation entfernen */
+  margin-bottom: 0;
+  /* Margin entfernen */
+
+  left: 5px;
+  right: 5px;
+  /* 10px schmäler als Searchbar */
+  z-index: var(--z-notice);
+  /* Über Searchbar (1001), unter Modals */
+  background: rgba(0, 0, 0, 0.08);
+  backdrop-filter: blur(10px);
+  border-radius: var(--radius-card);
+  padding: 8px;
+  display: none;
+
+  /* ✨ FIX: Flex-Eigenschaften für Pill-Anzeige in der Reihe */
+  flex-direction: row; /* Spalte -> Zeile */
+  flex-wrap: wrap; /* Umbruch, wenn kein Platz */
+
+  gap: 4px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.2);
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.autocomplete-container.is-active {
+  display: flex;
+}
+
+/* Autocomplete Pills - Vorschläge. Zustand über Variablen (--pill-bg/--pill-fg), keine Gegenregeln pro Modus.
+   (Die früheren Dark-Mode-Regeln für Container/Pille/Hover waren wirkungslos — von !important überdeckt — und sind entfernt; sichtbar war und ist: schwarze Pille, weißer Text.) */
+.autocomplete-pill {
+  --pill-bg: #000;
+  --pill-fg: #fff;
+  background: var(--pill-bg);
+  color: var(--pill-fg);
+  padding: 4px 8px;
+  border-radius: var(--radius-card);
+  font-size: 0.75em;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--dur-fast) ease;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  font-family: var(--font-family);
+  user-select: none;
+}
+
+.autocomplete-pill:hover {
+  transform: scale(1.02);
+}
+
+.autocomplete-pill.focused {
+  --pill-bg: #fff;
+  --pill-fg: var(--focus-color);
+  outline: none;
+  outline-offset: 2px;
+}
+
+@media (prefers-color-scheme: dark) {
+  .autocomplete-pill.focused {
+    --pill-fg: #000;
+    font-weight: 700;
+    outline: 2px solid var(--focus-color);
+    outline-offset: 2px;
+  }
+}
+
+/* Autocomplete Type Badges (optional: zur Unterscheidung) */
+.autocomplete-pill .type-badge {
+  font-size: 0.7em;
+  opacity: 0.6;
+  margin-left: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Autocomplete Count (Anzahl Makerspaces) */
+.autocomplete-pill .count-badge {
+  margin-left: 4px;
+  margin-right: 0px;
+  padding: 2px;
+  text-align: center;
+  width: 11px;
+  height: 11px;
+  font-size: 0.9em;
+  /* opacity: 0.85; */
+  color: black;
+  background-color: white;
+  border-radius: 100%;
+}
+
+.autocomplete-pill:focus .count-badge {
+  color: white;
+  background-color: black;
+}
+
+
+/* ============================================
+   SEARCH PILLS - In Searchbar
+   ============================================ */
+
+/* Container für Pills innerhalb der Searchbar */
+/* Spezifität erhöhen, um !important zu vermeiden */
+.search-input-wrapper .search-pills-container {
+  /* NEU: Spezifität erhöht */
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  z-index: 3;
+  max-width: calc(100% - 80px);
+  /* Platz für Counter + Padding */
+  overflow-x: auto;
+  scrollbar-width: none;
+  /* Firefox */
+  pointer-events: none;
+  /* Pills haben eigene pointer-events */
+}
+
+.search-pills-container::-webkit-scrollbar {
+  display: none;
+  /* Chrome/Safari */
+}
+
+/* Einzelne Search Pill */
+.search-pill {
+  background: #000;
+  /* !important entfernt */
+  color: #fff;
+  /* !important entfernt */
+  padding: 4px 8px;
+  border-radius: var(--radius-card);
+  font-size: 0.75em;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: default;
+  transition: all var(--dur-quick) ease;
+  pointer-events: auto;
+  /* Pills sind klickbar */
+  user-select: none;
+  position: relative; /* Wichtig für ::after-Positionierung */
+  overflow: hidden; /* Verhindert, dass Text/X bei der Transformation überläuft */
+}
+
+/* Werkzeug-Pill „/zoom N“ (kein Filter): abgesetzt vom schwarzen Standard, Hover/Tippen entfernt sie wie jede Pill */
+.search-pill[data-type="tool"]:not(:hover) {
+  background: #1f4d7a;
+  font-family: monospace;
+}
+
+/* ✨ KORREKTUR: Roter Hover-Effekt (Löschen) */
+.search-pill:hover {
+  background: #dd4444;
+  /* Rot für Löschen */
+  /* color: white; - Entfernt, da wir jetzt .search-pill-text verwenden */
+}
+
+/* ✨ NEU: Verbirgt den Pill-Text beim Hover */
+.search-pill:hover .search-pill-text {
+  opacity: 0;
+  /* ✨ NEU: Text verschieben, damit er nicht über dem X liegt (Optional, da opacity=0) */
+  transform: translateX(-10px);
+  transition: opacity 0.1s ease-out, transform 0.1s ease-out;
+}
+
+/* ✨ NEU: Das rote "X" beim Hover einfügen (ersetzt den Text visuell) */
+.search-pill::after {
+  content: "X"; /* Inhalt ist das X */
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) scale(0); /* Standardmäßig in der Mitte, unsichtbar */
+  font-size: 1.2em;
+  font-weight: bold;
+  opacity: 0;
+  color: #fff;
+  transition: transform var(--dur-quick) ease-out, opacity var(--dur-quick) ease-out;
+}
+
+.search-pill:hover::after {
+  transform: translate(-50%, -50%) scale(1);
+  /* Sichtbar machen */
+  opacity: 1;
+}
+
+
+
+/* Dark Mode */
+@media (prefers-color-scheme: dark) {
+  .search-pill {
+    background: #fff;
+    color: #000;
+  }
+  
+  .search-pill:hover {
+    background: #ddd;
+  }
+}
+
+/* Remove Button (×) */
+.search-pill-remove {
+  display: none !important;
+}
+
+/* Pill Type Colors */
+.search-input-wrapper .search-pill[data-type="city"] {
+  background-color: #000;
+  color: #fff;
+}
+
+.search-input-wrapper .search-pill[data-type="city"]:hover {
+  background-color: #dd4444;
+}
+
+.search-pill[data-type="zip"] {
+  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+  color: #fff;
+}
+
+.search-pill[data-type="zip"]:hover {
+  background: linear-gradient(135deg, #d97fe0 0%, #db4a5d 100%);
+}
+
+.search-pill[data-type="country"] {
+  background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+  color: #fff;
+}
+
+.search-pill[data-type="country"]:hover {
+  background: linear-gradient(135deg, #3d8fd8 0%, #00d4e0 100%);
+}
+
+/* Searchbar mit Pills - Text-Offset */
+#search-bar.has-pills {
+  padding-left: var(--dynamic-pill-padding, 1em);
+  transition: padding-left var(--dur-quick) ease;
+}
+
+/* Placeholder ausblenden wenn Pills aktiv */
+#search-bar.has-pills::placeholder {
+  opacity: 0;
+}
+
+
+/* ============================================
+   PILL ANIMATIONS
+   ============================================ */
+
+@keyframes pillSlideIn {
+  from {
+    opacity: 0;
+    transform: scale(0.8) translateX(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateX(0);
+  }
+}
+
+@keyframes pillSlideOut {
+  from {
+    opacity: 1;
+    transform: scale(1) translateX(0);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.8) translateX(-10px);
+  }
+}
+
+.search-pill {
+  animation: pillSlideIn var(--dur-quick) ease;
+}
+
+.search-pill.removing {
+  animation: pillSlideOut var(--dur-fast) ease;
+}
+
+
+/* ============================================
+   AUTOCOMPLETE SCROLLBAR (nur wenn nötig)
+   ============================================ */
+
+.autocomplete-container::-webkit-scrollbar {
+  width: 6px;
+}
+
+.autocomplete-container::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.autocomplete-container::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 3px;
+}
+
+.autocomplete-container::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 0, 0, 0.5);
+}
+
+@media (prefers-color-scheme: dark) {
+  .autocomplete-container::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.3);
+  }
+  
+  .autocomplete-container::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.5);
+  }
+}
+
+
+/* ============================================
+   RESPONSIVE ADJUSTMENTS
+   ============================================ */
+
+@media (max-width: 599px), (max-width: 767px) and (pointer: fine) {
+  .autocomplete-container {
+    position: fixed !important;
+    top: auto !important;
+    bottom: var(--mobile-ui-height, 50px) !important;
+    left: 8px !important;
+    right: 8px !important;
+    width: auto !important;
+    max-height: 40vh !important;
+  }
+}
+
+@media (max-width: 599px), (max-width: 768px) and (pointer: fine) {
+  .autocomplete-container {
+    left: 2px;
+    right: 2px;
+  }
+  
+  .search-pills-container {
+    max-width: calc(100% - 60px);
+  }
+  
+  .search-pill {
+    font-size: 0.7em;
+    padding: 3px 6px;
+  }
+  
+  /* (frühere Phone-Größe der Pille — 0.8em / 5px 10px — war von !important überdeckt, also wirkungslos, und ist entfernt) */
+}
+
+
+/* ============================================
+   ACCESSIBILITY
+   ============================================ */
+
+/* Focus-Visible für Keyboard-Navigation */
+.autocomplete-pill:focus-visible {
+  outline: 3px solid var(--focus-color);
+  outline-offset: 2px;
+}
+
+.search-pill:focus-visible {
+  outline: 2px solid var(--focus-color);
+  outline-offset: 1px;
+}
+
+/* Screen Reader Only Text */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+}

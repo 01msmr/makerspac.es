@@ -1,0 +1,2301 @@
+{
+  "1": {
+    "workshops": [
+      "wood",
+      "3d",
+      "electronics",
+      "laser",
+      "textile",
+      "screenprint",
+      "music",
+      "coding",
+      "vr"
+    ],
+    "events": "https://cloud.toolbox-bodensee.de/apps/calendar/p/GfaBRnztCqmqBpnK/dayGridMonth/now",
+    "spaceapi": {
+      "endpoint": "https://spacestatus.toolbox-bodensee.de"
+    },
+    "weekly": {
+      "weekday": 4,
+      "time": 1900
+    }
+  },
+  "2": {
+    "events": "https://www.slub-dresden.de/besuchen/veranstaltungen/kurse-workshops",
+    "workshops": [
+      "3d",
+      "laser",
+      "electronics",
+      "vr",
+      "music",
+      "photo",
+      "wood",
+      "textile"
+    ]
+  },
+  "3": {
+    "spaceapi": {
+      "endpoint": "http://www.turmlabor.de/spaces.api"
+    },
+    "weekly": {
+      "weekday": 3,
+      "time": 1700
+    },
+    "workshops": [
+      "3d",
+      "laser",
+      "cnc",
+      "electronics",
+      "coding"
+    ]
+  },
+  "4": {
+    "events": "https://c3d2.de/calendar.html",
+    "spaceapi": {
+      "endpoint": "https://www.c3d2.de/spaceapi.json"
+    },
+    "workshops": [
+      "3d",
+      "electronics",
+      "textile"
+    ]
+  },
+  "5": {
+    "events": "https://konglomerat.org/kalender",
+    "workshops": [
+      "3d",
+      "laser",
+      "cnc",
+      "electronics",
+      "photo",
+      "wood",
+      "metal",
+      "textile",
+      "screenprint",
+      "ceramics"
+    ]
+  },
+  "6": {
+    "events": "https://makerspace.loebaulebt.de/events/",
+    "weekly": {
+      "weekday": 3,
+      "time": 1330
+    },
+    "workshops": [
+      "3d",
+      "laser",
+      "coding",
+      "vr",
+      "wood",
+      "textile"
+    ]
+  },
+  "7": {
+    "events": "https://oberlausitz.vonunten.org/@werkraum_zittau/events",
+    "spaceapi": {
+      "endpoint": "https://www.werkraum.space/spaceapi/current/"
+    }
+  },
+  "8": {
+    "events": "https://www.makerspace-leipzig.de/veranstaltungen/aktuelle-termine",
+    "workshops": [
+      "3d",
+      "photo",
+      "wood",
+      "metal",
+      "bike",
+      "textile",
+      "screenprint",
+      "ceramics"
+    ]
+  },
+  "9": {
+    "events": "https://offene-werkstaetten.org/werkstatt/makerspace-gruenau",
+    "workshops": [
+      "3d",
+      "electronics",
+      "wood",
+      "repair"
+    ],
+    "weekly": {
+      "weekday": 3,
+      "time": 1000
+    }
+  },
+  "10": {
+    "events": "https://www.meetup.com/dezentrale/",
+    "spaceapi": {
+      "endpoint": "https://api.dezentrale.cloud/spaceapi/v14"
+    },
+    "weekly": {
+      "weekday": 5,
+      "time": 1900
+    },
+    "workshops": [
+      "3d",
+      "cnc",
+      "electronics"
+    ]
+  },
+  "12": {
+    "events": "https://eigenbaukombinat.de/unsere-veranstaltungen/",
+    "spaceapi": {
+      "endpoint": "https://spaceapi.eigenbaukombinat.de/status_ebk.json"
+    },
+    "weekly": {
+      "weekday": 2,
+      "time": 1900
+    },
+    "workshops": [
+      "3d",
+      "laser",
+      "cnc",
+      "electronics",
+      "coding",
+      "vr",
+      "music",
+      "photo",
+      "wood",
+      "metal",
+      "bike",
+      "textile",
+      "screenprint",
+      "ceramics"
+    ]
+  },
+  "13": {
+    "events": "https://gutziegenberg.de/werkstattangebote",
+    "workshops": [
+      "3d",
+      "laser",
+      "electronics",
+      "wood",
+      "textile"
+    ],
+    "weekly": {
+      "weekday": 5,
+      "time": 1530
+    }
+  },
+  "14": {
+    "events": "https://kraut.space/krautspace.ics",
+    "spaceapi": {
+      "endpoint": "https://status.kraut.space/api"
+    }
+  },
+  "15": {
+    "workshops": [
+      "3d",
+      "laser",
+      "cnc",
+      "electronics",
+      "coding",
+      "vr",
+      "music",
+      "wood",
+      "metal",
+      "bike",
+      "textile"
+    ]
+  },
+  "16": {
+    "spaceapi": {
+      "endpoint": "https://chaoschemnitz.de/chch.json"
+    },
+    "weekly": {
+      "weekday": 6,
+      "time": 1900
+    },
+    "workshops": [
+      "3d",
+      "electronics",
+      "repair"
+    ]
+  },
+  "17": {
+    "events": "https://www.c-base.org/calendar/",
+    "spaceapi": {
+      "endpoint": "https://www.c-base.org/status.json"
+    },
+    "weekly": {
+      "weekday": 4,
+      "time": 2000
+    }
+  },
+  "18": {
+    "events": "https://www.cadus.org/aktuelles/veranstaltungen/"
+  },
+  "19": {
+    "spaceapi": {
+      "endpoint": "https://spaceapi.afra-berlin.de/v1/status.json"
+    }
+  },
+  "20": {
+    "events": "https://www.meetup.com/de-de/elab-makerspace/events/",
+    "weekly": {
+      "weekday": 5,
+      "time": 1800
+    }
+  },
+  "22": {
+    "events": "https://tueftellab.de/alle-termine/",
+    "weekly": {
+      "weekday": 3,
+      "time": 1600
+    }
+  },
+  "23": {
+    "events": "https://www.happylab.de/de_ber/workshops#einschulungen"
+  },
+  "24": {
+    "events": "https://www.trial-error.org/kalender/"
+  },
+  "25": {
+    "events": "https://workish.berlin/events"
+  },
+  "26": {
+    "events": "https://motionlab.berlin/events-in-berlin/"
+  },
+  "27": {
+    "events": "https://www.fluktus-werkstaetten.de/calendar"
+  },
+  "28": {
+    "events": "https://tjp-ev.de/kalender",
+    "weekly": {
+      "weekday": 4,
+      "time": 1400
+    }
+  },
+  "29": {
+    "events": "https://www.berlin.de/stadtbibliothek-mitte/angebote/makerspace/schiller-bibliothek-mit-hugo-jugendmedienetage/unsere-angebote-im-makerspace-845942.php",
+    "weekly": {
+      "weekday": 6,
+      "time": 1000
+    }
+  },
+  "30": {
+    "events": "https://machbar-potsdam.de/termine/",
+    "spaceapi": {
+      "endpoint": "https://spaceapi.ccc-p.org"
+    },
+    "weekly": {
+      "weekday": 4,
+      "time": 1800
+    }
+  },
+  "31": {
+    "events": "https://www.studio114.de/workshops/",
+    "workshops": [
+      "screenprint"
+    ],
+    "weekly": {
+      "weekday": 4,
+      "time": 1600
+    }
+  },
+  "32": {
+    "events": "https://offene-werkstatt.th-brandenburg.de/termine",
+    "weekly": {
+      "weekday": 3,
+      "time": 1600
+    }
+  },
+  "33": {
+    "events": "https://cocolab.coconat-space.com/community-events/"
+  },
+  "35": {
+    "events": "https://entitaet.org/termine",
+    "weekly": {
+      "weekday": 5,
+      "time": 1600
+    }
+  },
+  "36": {
+    "events": "https://greifswald.space/termine/",
+    "weekly": {
+      "weekday": 6,
+      "time": 1400
+    }
+  },
+  "37": {
+    "weekly": {
+      "weekday": 3,
+      "time": 1900
+    },
+    "spaceapi": {
+      "endpoint": "https://spaceapi.hack-hro.de/"
+    }
+  },
+  "38": {
+    "events": "https://makerport.de/events",
+    "weekly": {
+      "weekday": 2,
+      "time": 1800
+    }
+  },
+  "39": {
+    "events": "https://project-bay.de/events"
+  },
+  "40": {
+    "events": "https://hacklabor.de/termine/",
+    "spaceapi": {
+      "endpoint": "https://hacklabor.de/api/space/v1"
+    },
+    "weekly": {
+      "weekday": 6,
+      "time": 1900
+    }
+  },
+  "41": {
+    "events": "https://tueftellab.de/alle-termine/",
+    "weekly": {
+      "weekday": 3,
+      "time": 1600
+    }
+  },
+  "42": {
+    "events": "https://hofalab.de/de/kalender/",
+    "weekly": {
+      "weekday": 2,
+      "time": 1800
+    }
+  },
+  "43": {
+    "events": "https://www.fablab-hamburg.org/kalender/",
+    "weekly": {
+      "weekday": 4,
+      "time": 1630
+    },
+    "spaceapi": {
+      "endpoint": "https://www.fablab-hamburg.org/sesame",
+      "adapter": "html-style"
+    },
+    "workshops": [
+      "3d",
+      "laser",
+      "cnc",
+      "electronics",
+      "coding",
+      "wood",
+      "metal"
+    ]
+  },
+  "44": {
+    "events": "https://www.tuhh.de/workinglab/termine-veranstaltungen"
+  },
+  "45": {
+    "events": "https://stuebi-makerspace.de/anfahrt/",
+    "weekly": {
+      "weekday": 4,
+      "time": 1400
+    }
+  },
+  "46": {
+    "events": "https://openlab-hamburg.de/termine/",
+    "weekly": {
+      "weekday": 2,
+      "time": 1400
+    }
+  },
+  "48": {
+    "events": "https://hamburg.ccc.de/calendar",
+    "spaceapi": {
+      "endpoint": "https://spaceapi.hamburg.ccc.de"
+    },
+    "weekly": {
+      "weekday": 2,
+      "time": 1900
+    },
+    "workshops": [
+      "3d",
+      "laser",
+      "cnc",
+      "electronics",
+      "wood"
+    ]
+  },
+  "49": {
+    "spaceapi": {
+      "endpoint": "http://blog.attraktor.org/spaceapi/spaceapi.json"
+    },
+    "weekly": {
+      "weekday": 4,
+      "time": 1800
+    }
+  },
+  "50": {
+    "events": "https://www.hs-wismar.de/vernetzung/institutionen-hochschulunternehmen/rsi/idee-und-gruendung/veranstaltungen/",
+    "weekly": {
+      "weekday": 4,
+      "time": 900
+    }
+  },
+  "51": {
+    "weekly": {
+      "weekday": 4,
+      "time": 1100
+    }
+  },
+  "52": {
+    "weekly": {
+      "weekday": 1,
+      "time": 2000
+    }
+  },
+  "53": {
+    "events": "https://www.diz.digital/kurse-events",
+    "weekly": {
+      "weekday": 3,
+      "time": 1700
+    }
+  },
+  "54": {
+    "spaceapi": {
+      "endpoint": "http://spaceapi.nordlab-ev.de"
+    },
+    "weekly": {
+      "weekday": 5,
+      "time": 1800
+    }
+  },
+  "55": {
+    "events": "https://chaostreff-flensburg.de",
+    "spaceapi": {
+      "endpoint": "https://api.chaostreff-flensburg.de"
+    },
+    "weekly": {
+      "weekday": 2,
+      "time": 1900
+    }
+  },
+  "56": {
+    "events": "https://hs-flensburg.de/hochschule/organisation/einrichtungen/fablab-ideenreich/veranstaltungen",
+    "weekly": {
+      "weekday": 3,
+      "time": 1500
+    }
+  },
+  "57": {
+    "events": "https://www.mainframe.io/calendar/",
+    "spaceapi": {
+      "endpoint": "https://status.mainframe.io/api/spaceInfo"
+    }
+  },
+  "58": {
+    "events": "https://kreativkellerei.de/termine/"
+  },
+  "59": {
+    "events": "https://makerspace-aurich.de/series/workshops/",
+    "spaceapi": {
+      "endpoint": "https://api.thingspeak.com/channels/1222682/fields/1/last"
+    }
+  },
+  "60": {
+    "events": "https://www.landkreis-leer.de/Aktuelles/Termine/index.php?ModID=11&object=tx%2C3399.4.1&La=1&NavID=3399.86&text=Maker&kat=3399.502%2C3399.209%2C3399.505%2C3399.210%2C3399.522%2C2667.5%2C3399.507%2C3399.517%2C2667.11%2C3399.503%2C3399.571%2C3399.506%2C2667.6%2C2667.529%2C2667.4%2C2667.528%2C3399.547%2C2667.7%2C3399.570&dat_tv=&dat_tb=&kuo=1&sfvort=1&sfreg=1&sfort=1&max=12"
+  },
+  "61": {
+    "weekly": {
+      "weekday": 3,
+      "time": 1830
+    }
+  },
+  "62": {
+    "events": "https://fablab-bremen.org/category/workshops/",
+    "weekly": {
+      "weekday": 1,
+      "time": 1800
+    }
+  },
+  "63": {
+    "events": "https://www.hackerspace-bremen.de/kalender/",
+    "spaceapi": {
+      "endpoint": "https://spacemanager.hackerspace-bremen.de/api/v1/spaceapi"
+    },
+    "weekly": {
+      "weekday": 3,
+      "time": 1900
+    }
+  },
+  "64": {
+    "events": "https://leinelab.org/veranstaltungen",
+    "spaceapi": {
+      "endpoint": "https://leinelab.org/api/spaceapi.json"
+    },
+    "weekly": {
+      "weekday": 5,
+      "time": 19
+    }
+  },
+  "66": {
+    "events": "https://hannover.ccc.de/calendar.ics",
+    "spaceapi": {
+      "endpoint": "https://hannover.ccc.de/spaceapi.json"
+    },
+    "weekly": {
+      "weekday": 3,
+      "time": 19
+    }
+  },
+  "67": {
+    "weekly": {
+      "weekday": 3,
+      "time": 1800
+    }
+  },
+  "68": {
+    "spaceapi": {
+      "endpoint": "https://freieslabor.org/api/info"
+    },
+    "weekly": {
+      "weekday": 5,
+      "time": 1900
+    }
+  },
+  "70": {
+    "weekly": {
+      "weekday": 4,
+      "time": 1700
+    }
+  },
+  "71": {
+    "events": "https://c3pb.de/termine",
+    "spaceapi": {
+      "endpoint": "https://c3pb.de/uptime.json"
+    }
+  },
+  "72": {
+    "events": "https://www.tecup.de/events/"
+  },
+  "73": {
+    "events": "https://makerspace-gt.de/termine/",
+    "spaceapi": {
+      "endpoint": "https://makerspace-gt.de/space-api/space-api.json"
+    },
+    "workshops": [
+      "3d",
+      "laser",
+      "cnc",
+      "electronics",
+      "vr",
+      "wood",
+      "textile"
+    ],
+    "weekly": {
+      "weekday": 3,
+      "time": 1730
+    }
+  },
+  "75": {
+    "events": "https://hackerspace-bielefeld.de/veranstaltungen",
+    "spaceapi": {
+      "endpoint": "https://status.space.bi/status.json"
+    }
+  },
+  "76": {
+    "events": "https://open-web-calendar.hosted.quelltext.eu/calendar.html?url=https%3A%2F%2Fmail.flipdot.org%2FSOGo%2Fdav%2Fpublic%2Fcom%40flipdot.org%2FCalendar%2F41-64A05800-5-1B5BE560.ics",
+    "spaceapi": {
+      "endpoint": "https://api.flipdot.org"
+    }
+  },
+  "77": {
+    "events": "https://www.makerspace-giessen.de/programm"
+  },
+  "78": {
+    "events": "https://maglab.space/de/events/",
+    "spaceapi": {
+      "endpoint": "https://state.maglab.space/spaceapi.json"
+    }
+  },
+  "79": {
+    "events": "https://olaf.one/events/",
+    "workshops": [
+      "3d",
+      "electronics",
+      "coding"
+    ]
+  },
+  "80": {
+    "events": "https://www.makerspace-bs.de/programm",
+    "workshops": [
+      "3d",
+      "laser",
+      "electronics",
+      "wood",
+      "metal"
+    ]
+  },
+  "81": {
+    "events": "https://stratum0.org/wiki/Kalender",
+    "spaceapi": {
+      "endpoint": "https://status.stratum0.org/status.json"
+    },
+    "workshops": [
+      "3d",
+      "cnc",
+      "laser",
+      "metal",
+      "textile",
+      "wood"
+    ]
+  },
+  "82": {
+    "events": "https://macherburg.de/workshops/"
+  },
+  "83": {
+    "events": "https://www.netz39.de/events",
+    "spaceapi": {
+      "endpoint": "https://spaceapi.n39.eu/json"
+    },
+    "workshops": [
+      "3d",
+      "cnc",
+      "electronics",
+      "coding",
+      "wood",
+      "textile",
+      "screenprint"
+    ]
+  },
+  "84": {
+    "workshops": [
+      "3d",
+      "electronics",
+      "vr"
+    ]
+  },
+  "85": {
+    "events": "https://www.werkundkultur.de/tag/veranstaltungen/",
+    "workshops": [
+      "3d",
+      "cnc",
+      "electronics",
+      "music",
+      "wood",
+      "metal",
+      "screenprint"
+    ]
+  },
+  "86": {
+    "events": "https://chaosdorf.de/termine/",
+    "spaceapi": {
+      "endpoint": "https://chaosdorf.de/space_api.json"
+    },
+    "weekly": {
+      "weekday": 5,
+      "time": 1800
+    },
+    "workshops": [
+      "3d",
+      "laser",
+      "cnc",
+      "electronics",
+      "coding",
+      "wood",
+      "metal",
+      "bike",
+      "textile"
+    ]
+  },
+  "87": {
+    "events": "https://garage-lab.de/veranstaltungen/",
+    "workshops": [
+      "3d",
+      "laser",
+      "electronics",
+      "wood",
+      "metal",
+      "bike",
+      "textile",
+      "ceramics"
+    ]
+  },
+  "88": {
+    "events": "https://rausgegangen.de/locations/maschinendorf-1/",
+    "weekly": {
+      "weekday": 5,
+      "time": 1700
+    },
+    "workshops": [
+      "wood",
+      "metal",
+      "textile",
+      "screenprint",
+      "ceramics"
+    ]
+  },
+  "89": {
+    "workshops": [
+      "3d",
+      "laser",
+      "cnc",
+      "electronics",
+      "wood",
+      "textile"
+    ]
+  },
+  "90": {
+    "events": "https://tueftellab.de/alle-termine/",
+    "workshops": [
+      "3d",
+      "laser",
+      "electronics",
+      "coding",
+      "vr",
+      "wood",
+      "metal",
+      "textile",
+      "ceramics"
+    ]
+  },
+  "91": {
+    "events": "https://www.fnordeingang.de/kalender",
+    "spaceapi": {
+      "endpoint": "https://status.fnordeingang.de/spaceapi.json"
+    },
+    "workshops": [
+      "3d",
+      "electronics",
+      "wood"
+    ],
+    "weekly": {
+      "weekday": 3,
+      "time": 1900
+    }
+  },
+  "92": {
+    "events": "https://chaos.social/@devtal",
+    "spaceapi": {
+      "endpoint": "https://devtal.de/api"
+    }
+  },
+  "94": {
+    "events": "https://www.ideenwerk.me/termine/"
+  },
+  "95": {
+    "workshops": [
+      "3d",
+      "ceramics",
+      "screenprint"
+    ]
+  },
+  "96": {
+    "events": "https://www.chaostreff-dortmund.de/veranstaltungen",
+    "spaceapi": {
+      "endpoint": "http://status.ctdo.de/api/spaceapi/v13"
+    }
+  },
+  "97": {
+    "events": "https://wiki.das-labor.org/w/Kalender",
+    "spaceapi": {
+      "endpoint": "https://das-labor.org/status/api"
+    },
+    "workshops": [
+      "3d",
+      "cnc",
+      "laser"
+    ]
+  },
+  "98": {
+    "events": "https://makerspace.ruhr-uni-bochum.de/kalender",
+    "workshops": [
+      "wood",
+      "metal"
+    ]
+  },
+  "99": {
+    "events": "https://chaospott.de/calendar.html",
+    "spaceapi": {
+      "endpoint": "https://status.chaospott.de/status.json"
+    },
+    "workshops": [
+      "3d",
+      "electronics",
+      "wood"
+    ]
+  },
+  "101": {
+    "spaceapi": {
+      "endpoint": "https://spaceapi.c3re.de"
+    },
+    "workshops": [
+      "electronics",
+      "coding"
+    ],
+    "events": "https://klaut.c3re.de/apps/calendar/p/A7sGSxRJdzsHBJea/dayGridMonth/now",
+    "weekly": {
+      "weekday": 3,
+      "time": 1800
+    }
+  },
+  "102": {
+    "events": "https://halle1wh.de/workshops-events/",
+    "workshops": [
+      "3d",
+      "cnc",
+      "electronics",
+      "laser",
+      "metal",
+      "textile",
+      "vr",
+      "wood"
+    ]
+  },
+  "103": {
+    "events": "https://hrw-fablab.de/termine/",
+    "workshops": [
+      "3d",
+      "cnc",
+      "electronics",
+      "laser",
+      "metal",
+      "screenprint",
+      "textile",
+      "wood"
+    ],
+    "weekly": {
+      "weekday": 3,
+      "time": 1530
+    }
+  },
+  "104": {
+    "events": "https://www.vereinonline.org/Makerspace_Bocholt_gUG/?action=events_kalender",
+    "workshops": [
+      "3d",
+      "laser",
+      "cnc",
+      "electronics",
+      "wood",
+      "metal",
+      "textile",
+      "ceramics"
+    ]
+  },
+  "105": {
+    "workshops": [
+      "cnc",
+      "electronics",
+      "metal",
+      "textile",
+      "wood"
+    ]
+  },
+  "107": {
+    "workshops": [
+      "3d",
+      "laser"
+    ]
+  },
+  "108": {
+    "events": "https://www.hs-niederrhein.de/makerspace/aktuelles-veranstaltungen/",
+    "workshops": [
+      "3d",
+      "laser",
+      "electronics"
+    ]
+  },
+  "109": {
+    "events": "https://www.digitalhub.ms/events",
+    "workshops": [
+      "3d",
+      "vr"
+    ]
+  },
+  "110": {
+    "events": "https://artandtech.space/events"
+  },
+  "112": {
+    "spaceapi": {
+      "endpoint": "https://chaostreff-osnabrueck.de/.well-known/space.json"
+    }
+  },
+  "113": {
+    "events": "https://sfz-os.de/index.php/de/aktuelles"
+  },
+  "116": {
+    "spaceapi": {
+      "endpoint": "https://spaceapi.futev.de/spaceapi.json"
+    }
+  },
+  "117": {
+    "events": "https://www.th-koeln.de/forschung/seminare_2946.php",
+    "workshops": [
+      "3d",
+      "laser",
+      "cnc",
+      "electronics",
+      "vr",
+      "wood",
+      "metal",
+      "textile"
+    ]
+  },
+  "118": {
+    "events": "https://klugev.de/kalender/",
+    "workshops": [
+      "bike",
+      "music",
+      "textile"
+    ]
+  },
+  "119": {
+    "events": "https://dingfabrik.de/veranstaltungen",
+    "workshops": [
+      "3d",
+      "laser",
+      "cnc",
+      "electronics",
+      "wood",
+      "metal",
+      "bike",
+      "textile",
+      "screenprint",
+      "ceramics"
+    ]
+  },
+  "120": {
+    "events": "https://koeln.ccc.de/c4/veranstaltungen.xml",
+    "spaceapi": {
+      "endpoint": "https://api.koeln.ccc.de"
+    }
+  },
+  "121": {
+    "events": "https://probierwerk.com/events/",
+    "workshops": [
+      "3d"
+    ]
+  },
+  "122": {
+    "events": "https://werkraum47.de/veranstaltungen",
+    "workshops": [
+      "3d",
+      "electronics",
+      "laser",
+      "textile"
+    ]
+  },
+  "123": {},
+  "124": {
+    "events": "https://aachen.ccc.de",
+    "spaceapi": {
+      "endpoint": "https://status.aachen.ccc.de/spaceapi"
+    },
+    "workshops": [
+      "electronics",
+      "coding",
+      "music"
+    ]
+  },
+  "125": {
+    "events": "https://digitac.cc/veranstaltungen/"
+  },
+  "126": {
+    "weekly": {
+      "weekday": 4,
+      "time": 1900
+    },
+    "workshops": [
+      "3d",
+      "laser",
+      "electronics"
+    ]
+  },
+  "127": {
+    "events": "https://hci.rwth-aachen.de/#news"
+  },
+  "128": {
+    "events": "https://www.roboscope.rwth-aachen.de/cms/roboscope/Ueber-Uns/~binzux/Veranstaltungen",
+    "workshops": [
+      "3d",
+      "laser",
+      "metal"
+    ]
+  },
+  "129": {
+    "weekly": {
+      "weekday": 2,
+      "time": 2000
+    },
+    "workshops": [
+      "3d",
+      "laser",
+      "electronics",
+      "coding"
+    ]
+  },
+  "130": {
+    "spaceapi": {
+      "endpoint": "https://datenburg.org/spaceapi.json"
+    },
+    "workshops": [
+      "3d",
+      "laser",
+      "electronics"
+    ]
+  },
+  "131": {
+    "events": "https://www.meetup.com/scrumtisch-bonn/",
+    "spaceapi": {
+      "endpoint": "https://status.makerspacebonn.de/api/spaceapi"
+    },
+    "workshops": [
+      "3d",
+      "laser",
+      "cnc",
+      "electronics",
+      "wood",
+      "metal",
+      "textile"
+    ],
+    "weekly": {
+      "weekday": 2,
+      "time": 1800
+    }
+  },
+  "133": {
+    "events": "https://nextcloud.maschinendeck.org/index.php/apps/calendar/p/tCy8jLHHdX3oRWQG/listMonth/now",
+    "spaceapi": {
+      "endpoint": "https://maschinenstate.42dots.de"
+    },
+    "workshops": [
+      "3d",
+      "laser",
+      "cnc",
+      "electronics",
+      "coding"
+    ],
+    "weekly": {
+      "weekday": 2,
+      "time": 2000
+    }
+  },
+  "135": {
+    "events": "https://offenewerkstattmainz.de/kalender/",
+    "workshops": [
+      "3d",
+      "laser",
+      "cnc",
+      "electronics",
+      "wood",
+      "metal",
+      "textile",
+      "screenprint",
+      "ceramics"
+    ]
+  },
+  "136": {
+    "events": "https://www.umwelt-campus.de/campus/aktuelles/termine-veranstaltungen",
+    "workshops": [
+      "3d",
+      "laser",
+      "cnc",
+      "electronics",
+      "coding",
+      "vr"
+    ]
+  },
+  "137": {
+    "events": "https://kreativ-werkstatt.yooco.de/events/index.html",
+    "workshops": [
+      "metal"
+    ]
+  },
+  "138": {
+    "events": "https://www.makerspace-myk.de/events",
+    "workshops": [
+      "3d",
+      "electronics",
+      "coding",
+      "wood",
+      "metal",
+      "textile"
+    ]
+  },
+  "139": {
+    "events": "https://haxko.space/veranstaltungen",
+    "spaceapi": {
+      "endpoint": "https://api.haxko.space"
+    }
+  },
+  "140": {
+    "events": "https://fablab-siegen.de/aktivitaeten/kalender/",
+    "workshops": [
+      "3d",
+      "laser",
+      "cnc",
+      "electronics",
+      "vr",
+      "wood",
+      "textile"
+    ]
+  },
+  "141": {
+    "events": "https://ha.si/calendar/",
+    "spaceapi": {
+      "endpoint": "https://status.ha.si"
+    }
+  },
+  "142": {
+    "events": "https://infotastic.academy/programm",
+    "workshops": [
+      "3d",
+      "laser",
+      "cnc",
+      "electronics",
+      "coding",
+      "vr",
+      "music"
+    ]
+  },
+  "143": {
+    "events": "https://fablab-hamm.de/workshop",
+    "workshops": [
+      "3d",
+      "laser",
+      "cnc",
+      "coding",
+      "ceramics"
+    ]
+  },
+  "144": {
+    "events": "https://www.kreativwerkstatt-ffm.de/kunsthandwerk",
+    "workshops": [
+      "wood",
+      "ceramics"
+    ]
+  },
+  "145": {
+    "events": "https://www.uni-frankfurt.de/f7/events-147202943"
+  },
+  "146": {
+    "events": "https://ccc-ffm.de",
+    "spaceapi": {
+      "endpoint": "https://status.ccc-ffm.de/spaceapi.json"
+    },
+    "workshops": [
+      "3d",
+      "laser",
+      "electronics",
+      "vr"
+    ]
+  },
+  "147": {
+    "events": "https://www.hackerspace-ffm.de/wiki/index.php?title=Termine",
+    "workshops": [
+      "3d",
+      "laser",
+      "cnc",
+      "electronics",
+      "wood",
+      "metal",
+      "textile"
+    ]
+  },
+  "148": {
+    "workshops": [
+      "cnc",
+      "electronics",
+      "coding",
+      "wood",
+      "metal"
+    ]
+  },
+  "149": {
+    "events": "https://www.kulturforum-hanau.de/kulturforum.de/veranstaltungen/60979/index.html",
+    "workshops": [
+      "3d",
+      "laser"
+    ]
+  },
+  "150": {
+    "events": "https://www.jukuz.de/veranstaltungen",
+    "workshops": [
+      "wood",
+      "textile",
+      "ceramics"
+    ]
+  },
+  "151": {
+    "spaceapi": {
+      "endpoint": "https://status.schaffenburg.org/spaceapi.php"
+    },
+    "workshops": [
+      "3d",
+      "photo"
+    ]
+  },
+  "152": {
+    "events": "https://www.chaos-darmstadt.de/termine/",
+    "spaceapi": {
+      "endpoint": "https://api.chaos-darmstadt.de"
+    }
+  },
+  "154": {
+    "events": "https://www.makerspace-wi.de/kalender",
+    "workshops": [
+      "3d",
+      "cnc",
+      "electronics",
+      "laser",
+      "metal",
+      "photo",
+      "textile",
+      "wood"
+    ]
+  },
+  "155": {
+    "events": "https://www.hacksaar.de/termin/",
+    "spaceapi": {
+      "endpoint": "http://spaceapi.hacksaar.de/status.json"
+    }
+  },
+  "156": {
+    "spaceapi": {
+      "endpoint": "https://lugsaar.de/spaceapi/api.json"
+    }
+  },
+  "157": {
+    "events": "https://www.ideenw3rk.de/workshops/",
+    "workshops": [
+      "3d",
+      "laser",
+      "photo",
+      "textile"
+    ]
+  },
+  "158": {
+    "events": "https://makerspace-rheinneckar.de/events.html",
+    "workshops": [
+      "3d",
+      "cnc",
+      "electronics",
+      "laser",
+      "metal",
+      "photo",
+      "textile",
+      "wood"
+    ]
+  },
+  "159": {
+    "workshops": [
+      "3d",
+      "cnc"
+    ]
+  },
+  "160": {
+    "spaceapi": {
+      "endpoint": "https://www.ccc-mannheim.de/spaceapi/spaceapi.json"
+    },
+    "workshops": [
+      "3d",
+      "cnc",
+      "electronics",
+      "coding",
+      "metal"
+    ]
+  },
+  "161": {
+    "events": "https://raumzeitlabor.de/events",
+    "spaceapi": {
+      "endpoint": "https://status.raumzeitlabor.de/api/spaceapi.json"
+    }
+  },
+  "162": {
+    "events": "https://www.comakingspace.org/kalender/",
+    "workshops": [
+      "3d",
+      "cnc",
+      "electronics",
+      "laser",
+      "metal",
+      "wood"
+    ]
+  },
+  "163": {
+    "workshops": [
+      "3d",
+      "laser",
+      "electronics",
+      "coding",
+      "textile"
+    ]
+  },
+  "164": {
+    "events": "https://events.shackspace.de/calendar",
+    "spaceapi": {
+      "endpoint": "https://api.shackspace.de/v1/spaceapi"
+    },
+    "workshops": [
+      "3d",
+      "electronics",
+      "coding",
+      "metal",
+      "bike",
+      "textile"
+    ]
+  },
+  "165": {
+    "events": "https://hobbyhimmel.de/termine",
+    "workshops": [
+      "3d",
+      "laser",
+      "electronics",
+      "wood",
+      "metal",
+      "bike",
+      "textile"
+    ]
+  },
+  "166": {
+    "events": "https://hdm-stuttgart.de/makerspace/terminkalender"
+  },
+  "167": {
+    "workshops": [
+      "3d",
+      "electronics",
+      "coding"
+    ]
+  },
+  "168": {
+    "events": "https://chaostreff-backnang.de/#termine",
+    "spaceapi": {
+      "endpoint": "https://spaceapi.ctbk.de"
+    },
+    "workshops": [
+      "3d",
+      "electronics",
+      "coding"
+    ]
+  },
+  "169": {
+    "events": "https://www.maked-digital.de/workshops/",
+    "workshops": [
+      "3d",
+      "coding",
+      "laser"
+    ]
+  },
+  "170": {
+    "events": "https://www.tinkertank.de/termine",
+    "workshops": [
+      "3d",
+      "electronics",
+      "metal",
+      "textile"
+    ]
+  },
+  "171": {
+    "events": "https://www.fablab-neckar-alb.org/?post_type=tribe_events",
+    "workshops": [
+      "3d",
+      "bike",
+      "cnc",
+      "electronics",
+      "metal",
+      "textile",
+      "wood",
+      "coding"
+    ]
+  },
+  "172": {
+    "events": "https://franzwerk-tuebingen.de/veranstaltungen",
+    "workshops": [
+      "3d",
+      "cnc",
+      "music",
+      "metal"
+    ]
+  },
+  "173": {
+    "events": "https://ki-maker.space/kalender",
+    "workshops": [
+      "3d",
+      "electronics",
+      "laser",
+      "music",
+      "photo",
+      "textile",
+      "vr",
+      "wood",
+      "coding"
+    ]
+  },
+  "174": {
+    "workshops": [
+      "bike",
+      "textile",
+      "wood"
+    ]
+  },
+  "175": {
+    "workshops": [
+      "laser",
+      "cnc",
+      "electronics",
+      "coding",
+      "wood",
+      "metal",
+      "bike"
+    ]
+  },
+  "176": {
+    "events": "https://makertreff.com/veranstaltung/",
+    "workshops": [
+      "3d",
+      "cnc",
+      "electronics",
+      "laser",
+      "metal",
+      "wood"
+    ]
+  },
+  "177": {
+    "events": "https://www.tik.uni-stuttgart.de/events",
+    "workshops": [
+      "3d",
+      "laser",
+      "textile"
+    ]
+  },
+  "178": {
+    "events": "https://essembly.de/pages/termine.html",
+    "spaceapi": {
+      "endpoint": "https://essembly.de/spaceapi.json"
+    },
+    "workshops": [
+      "3d",
+      "electronics",
+      "coding"
+    ]
+  },
+  "179": {
+    "events": "https://makerspace.experimenta.science/events",
+    "workshops": [
+      "3d",
+      "cnc",
+      "electronics",
+      "laser",
+      "textile",
+      "wood"
+    ]
+  },
+  "180": {
+    "events": "https://www.fablab-neuenstadt.de/termine/",
+    "workshops": [
+      "3d",
+      "ceramics",
+      "cnc",
+      "metal",
+      "screenprint",
+      "textile",
+      "wood"
+    ]
+  },
+  "181": {
+    "events": "https://c-hack.de/veranstaltungen/",
+    "spaceapi": {
+      "endpoint": "https://spaceapi.c-hack.de"
+    },
+    "workshops": [
+      "3d",
+      "cnc",
+      "laser",
+      "music"
+    ]
+  },
+  "182": {
+    "events": "https://fablab-karlsruhe.de/termine/",
+    "spaceapi": {
+      "endpoint": "https://spaceapi.fablab-karlsruhe.de"
+    },
+    "workshops": [
+      "3d",
+      "cnc",
+      "electronics",
+      "laser",
+      "metal",
+      "textile",
+      "wood"
+    ]
+  },
+  "183": {
+    "events": "https://entropia.de/termine",
+    "spaceapi": {
+      "endpoint": "http://club.entropia.de/spaceapi"
+    },
+    "workshops": [
+      "3d",
+      "cnc",
+      "electronics",
+      "laser",
+      "textile"
+    ]
+  },
+  "184": {
+    "events": "https://zkm.de/de/kalender"
+  },
+  "185": {
+    "events": "https://fablab-bruchsal.de/events",
+    "workshops": [
+      "3d",
+      "electronics",
+      "laser",
+      "textile",
+      "wood"
+    ]
+  },
+  "186": {
+    "workshops": [
+      "3d",
+      "cnc",
+      "electronics",
+      "laser"
+    ]
+  },
+  "187": {
+    "events": "https://wolke.hacknology.de/apps/calendar/p/xBEeiockBriccHxA/dayGridMonth/now",
+    "spaceapi": {
+      "endpoint": "https://www.hacknology.de/spaceapi/status.json"
+    }
+  },
+  "188": {
+    "workshops": [
+      "3d",
+      "cnc",
+      "laser",
+      "metal",
+      "wood"
+    ]
+  },
+  "189": {
+    "events": "https://www.uni-konstanz.de/universitaetsentwicklung-forschung-und-transfer/wissens-und-technologietransfer-wtt/fablab-konstanz/veranstaltungen-termine/"
+  },
+  "190": {
+    "workshops": [
+      "3d",
+      "cnc",
+      "laser",
+      "screenprint"
+    ]
+  },
+  "191": {
+    "workshops": [
+      "screenprint",
+      "wood"
+    ]
+  },
+  "192": {
+    "events": "https://cccfr.de/calendar",
+    "spaceapi": {
+      "endpoint": "http://cccfr.de/status/spaceapi.py"
+    }
+  },
+  "194": {
+    "events": "https://www.fablab-muenchen.de/kalender/",
+    "workshops": [
+      "3d",
+      "cnc",
+      "electronics",
+      "laser",
+      "metal",
+      "screenprint"
+    ]
+  },
+  "195": {
+    "events": "https://www.munichmakerlab.de/events",
+    "spaceapi": {
+      "endpoint": "https://status.munichmakerlab.de/spaceapi.json"
+    }
+  },
+  "196": {
+    "events": "https://www.werkbox3.de/kalender/",
+    "workshops": [
+      "ceramics",
+      "electronics",
+      "metal",
+      "screenprint",
+      "textile",
+      "wood"
+    ]
+  },
+  "197": {
+    "workshops": [
+      "3d",
+      "laser",
+      "metal",
+      "wood"
+    ]
+  },
+  "198": {
+    "events": "https://www.maker-space.de/kurse/?filter-6132%5B%5D=6104",
+    "workshops": [
+      "3d",
+      "electronics",
+      "laser",
+      "textile",
+      "wood"
+    ]
+  },
+  "199": {
+    "workshops": [
+      "3d",
+      "coding"
+    ]
+  },
+  "200": {
+    "events": "https://erfindergarden.de/events"
+  },
+  "201": {
+    "events": "https://nachbarschaftswerkwagnis.org/kalender/"
+  },
+  "202": {
+    "workshops": [
+      "3d",
+      "bike",
+      "cnc",
+      "electronics",
+      "laser",
+      "metal",
+      "textile",
+      "wood"
+    ]
+  },
+  "203": {
+    "events": "https://makerlab-murnau.de/termine.html",
+    "workshops": [
+      "3d",
+      "cnc",
+      "photo",
+      "screenprint",
+      "textile",
+      "electronics",
+      "wood"
+    ]
+  },
+  "205": {
+    "events": "https://oberlab.de/programm",
+    "workshops": [
+      "3d",
+      "electronics",
+      "laser",
+      "wood",
+      "coding",
+      "textile"
+    ]
+  },
+  "206": {
+    "events": "https://www.brigk.digital/events",
+    "workshops": [
+      "3d",
+      "wood",
+      "laser",
+      "metal",
+      "cnc"
+    ]
+  },
+  "207": {
+    "events": "https://makerspace-ebe.de/veranstaltungen",
+    "workshops": [
+      "3d",
+      "electronics",
+      "cnc",
+      "laser",
+      "metal",
+      "wood",
+      "coding"
+    ]
+  },
+  "208": {
+    "workshops": [
+      "3d",
+      "cnc",
+      "laser",
+      "screenprint"
+    ],
+    "spaceapi": {
+      "endpoint": "https://fablab-allgaeu.de/assets/files/spaceapi.json"
+    }
+  },
+  "209": {
+    "events": "https://www.maker-space.de/kurse/?filter-6132%5B%5D=6124",
+    "workshops": [
+      "3d",
+      "bike",
+      "ceramics",
+      "cnc",
+      "electronics",
+      "laser",
+      "metal",
+      "screenprint",
+      "textile",
+      "wood"
+    ]
+  },
+  "210": {
+    "events": "https://www.wiwe-fn.de/aktuelle-termine/"
+  },
+  "212": {
+    "events": "https://creapolis-wangen.de/events/"
+  },
+  "213": {
+    "workshops": [
+      "3d",
+      "textile",
+      "electronics",
+      "wood",
+      "metal",
+      "bike"
+    ]
+  },
+  "214": {
+    "events": "https://frrm.de/events/",
+    "workshops": [
+      "3d",
+      "electronics",
+      "textile"
+    ]
+  },
+  "216": {
+    "workshops": [
+      "3d",
+      "cnc",
+      "electronics",
+      "wood"
+    ]
+  },
+  "217": {
+    "events": "https://temporaerhaus.de/termine-und-oeffnungszeiten/",
+    "spaceapi": {
+      "endpoint": "https://spaceapi.temporaerhaus.de/spaceapi.json"
+    },
+    "workshops": [
+      "3d",
+      "coding",
+      "bike",
+      "electronics",
+      "metal",
+      "photo",
+      "textile",
+      "wood"
+    ]
+  },
+  "218": {
+    "spaceapi": {
+      "endpoint": "https://spaceapi.k4cg.org/spaceapi.json"
+    },
+    "workshops": [
+      "3d",
+      "electronics",
+      "metal",
+      "photo",
+      "screenprint",
+      "bike",
+      "ceramics",
+      "wood"
+    ]
+  },
+  "220": {
+    "events": "https://www.fablab-nuernberg.de/veranstaltungen/kalender",
+    "workshops": [
+      "3d",
+      "textile",
+      "wood",
+      "electronics",
+      "laser"
+    ],
+    "spaceapi": {
+      "endpoint": "http://api.fablab-nuernberg.de/spaceapi.php"
+    }
+  },
+  "222": {
+    "events": "https://fablab.fau.de/termine/",
+    "workshops": [
+      "3d",
+      "electronics",
+      "laser",
+      "wood",
+      "metal",
+      "cnc",
+      "textile",
+      "bike"
+    ],
+    "spaceapi": {
+      "endpoint": "https://fablab.fau.de/spaceapi/"
+    }
+  },
+  "223": {
+    "events": "https://fablab.nueland.de/index.php/termine"
+  },
+  "224": {
+    "events": "https://fablab-rothenburg.de/termine/kalender/",
+    "workshops": [
+      "3d",
+      "electronics",
+      "laser",
+      "metal",
+      "textile"
+    ]
+  },
+  "225": {
+    "events": "https://www.binary-kitchen.de/wiki/kalender:start",
+    "spaceapi": {
+      "endpoint": "https://www.binary-kitchen.de/spaceapi.php"
+    }
+  },
+  "227": {
+    "workshops": [
+      "3d",
+      "electronics",
+      "vr"
+    ]
+  },
+  "228": {
+    "events": "http://planraum.org/kalender/"
+  },
+  "230": {
+    "events": "https://www.hs-coburg.de/veranstaltungen-coburg/",
+    "workshops": [
+      "3d",
+      "cnc",
+      "electronics",
+      "laser",
+      "textile",
+      "wood",
+      "screenprint",
+      "bike"
+    ]
+  },
+  "231": {
+    "events": "https://owncloud.nerd2nerd.org/index.php/apps/calendar/p/Gkj6PZsq35MLdQZF/listMonth/now",
+    "weekly": {
+      "weekday": 6,
+      "time": 1400
+    },
+    "workshops": [
+      "3d",
+      "cnc",
+      "electronics",
+      "laser",
+      "metal",
+      "wood"
+    ],
+    "spaceapi": {
+      "endpoint": "https://api.nerd2nerd.org/status.json"
+    }
+  },
+  "232": {
+    "events": "https://www.tu-ilmenau.de/universitaet/quicklinks/zentralinstitut-fuer-bildung/angebote/unikat/workshops",
+    "workshops": [
+      "3d",
+      "laser",
+      "wood",
+      "electronics"
+    ]
+  },
+  "233": {
+    "events": "https://technikkultur-erfurt.de/kalender/",
+    "spaceapi": {
+      "endpoint": "https://status.makerspace-erfurt.de/status.json"
+    },
+    "workshops": [
+      "3d",
+      "electronics",
+      "metal",
+      "wood",
+      "laser"
+    ]
+  },
+  "234": {
+    "spaceapi": {
+      "endpoint": "https://metalab-spaceapi.melina.jetzt/v15"
+    }
+  },
+  "235": {
+    "events": "https://www.happylab.at/de_vie/workshops",
+    "weekly": {
+      "weekday": 3,
+      "time": 1900
+    }
+  },
+  "236": {
+    "events": "https://www.makeraustria.at/events"
+  },
+  "237": {
+    "events": "https://www.handwerkstadt.org/termine",
+    "workshops": [
+      "3d",
+      "laser",
+      "cnc",
+      "wood",
+      "metal",
+      "textile"
+    ]
+  },
+  "238": {
+    "events": "https://www.usrspace.at/termine",
+    "spaceapi": {
+      "endpoint": "https://www.usrspace.at/spaceapi.json"
+    }
+  },
+  "239": {
+    "events": "https://segvault.space/veranstaltungen/",
+    "spaceapi": {
+      "endpoint": "https://segvault.space/internal/spacecore/opendata/spaceapi"
+    },
+    "weekly": {
+      "weekday": 2,
+      "time": 1800
+    }
+  },
+  "240": {
+    "events": "https://devlol.org/wiki/TitleKalendar",
+    "spaceapi": {
+      "endpoint": "https://devlol.org/status/hackerspaceapi"
+    },
+    "weekly": {
+      "weekday": 4,
+      "time": 1900
+    }
+  },
+  "241": {
+    "events": "https://www.otelolinz.at/veranstaltungen/"
+  },
+  "242": {
+    "events": "https://www.steyr-werke.at/termine",
+    "workshops": [
+      "3d",
+      "cnc",
+      "electronics",
+      "laser",
+      "metal",
+      "wood"
+    ],
+    "weekly": {
+      "weekday": 4,
+      "time": 1900
+    }
+  },
+  "243": {
+    "events": "https://otelo.or.at/kalender/?filter_location=305",
+    "workshops": [
+      "3d",
+      "electronics",
+      "vr",
+      "repair",
+      "textile"
+    ],
+    "weekly": {
+      "weekday": 6,
+      "time": 1400
+    }
+  },
+  "244": {
+    "events": "https://cccsbg.at/events.ics",
+    "spaceapi": {
+      "endpoint": "https://spaceapi.sbg.chaostreff.at/status/json"
+    }
+  },
+  "245": {
+    "events": "https://meta.it-syndikat.org/c/events/7/all",
+    "spaceapi": {
+      "endpoint": "https://spaceapi.it-syndikat.org/api/status.php"
+    }
+  },
+  "246": {
+    "events": "https://htugraz.at/events",
+    "spaceapi": {
+      "endpoint": "https://doorothy.htu.tugraz.at/doorothy/elab/status.spaceapi"
+    }
+  },
+  "247": {
+    "events": "https://www.makerspace-carinthia.com/termine/"
+  },
+  "248": {
+    "events": "https://hsbxl.be/events/",
+    "spaceapi": {
+      "endpoint": "https://api.hsbxl.be/index.php/0.1/spaceapi/"
+    },
+    "weekly": {
+      "weekday": 2,
+      "time": 1900
+    }
+  },
+  "249": {
+    "events": "https://ko-lab.space/events/",
+    "spaceapi": {
+      "endpoint": "https://status.ko-lab.space"
+    },
+    "weekly": {
+      "weekday": 5,
+      "time": 2000
+    }
+  },
+  "250": {
+    "events": "https://hackerspace.gent/events",
+    "spaceapi": {
+      "endpoint": "https://windowserver.0x20.be/spaceapi.json"
+    }
+  },
+  "251": {
+    "events": "https://calendar.google.com/calendar/u/0/embed?src=sruulkb8vh28dim9bcth8emdm4@group.calendar.google.com&ctz=Europe/Zurich",
+    "spaceapi": {
+      "endpoint": "https://fixme.ch/cgi-bin/spaceapi.py"
+    }
+  },
+  "252": {
+    "events": "https://chaosbern.ch/calendar",
+    "spaceapi": {
+      "endpoint": "https://www.chaosbern.ch/spaceapi.json"
+    }
+  },
+  "253": {
+    "events": "https://luxeria.ch/tags#events",
+    "spaceapi": {
+      "endpoint": "https://luxeria.ch/spaceapi.json"
+    }
+  },
+  "254": {
+    "spaceapi": {
+      "endpoint": "https://api.ccczh.space/api/v13"
+    },
+    "workshops": [
+      "electronics",
+      "music"
+    ]
+  },
+  "255": {
+    "events": "https://amiv.ethz.ch/en/events",
+    "spaceapi": {
+      "endpoint": "https://bastli.ethz.ch/spaceapi.json"
+    },
+    "workshops": [
+      "3d",
+      "electronics",
+      "coding"
+    ]
+  },
+  "256": {
+    "events": "https://odenwilusenz.ch/odw/veranstaltungen/",
+    "weekly": {
+      "weekday": 3,
+      "time": 1900
+    },
+    "workshops": [
+      "3d",
+      "coding",
+      "electronics",
+      "laser",
+      "textile"
+    ],
+    "spaceapi": {
+      "endpoint": "https://spaceapi.odenwilusenz.ch/api.json"
+    }
+  },
+  "257": {
+    "events": "https://fablabwinti.ch/kalender/",
+    "workshops": [
+      "3d",
+      "cnc",
+      "electronics",
+      "laser",
+      "metal"
+    ]
+  },
+  "258": {
+    "events": "https://www.coredump.ch/events/",
+    "spaceapi": {
+      "endpoint": "https://status.crdmp.ch"
+    },
+    "workshops": [
+      "3d",
+      "cnc",
+      "electronics",
+      "laser",
+      "metal",
+      "textile",
+      "wood"
+    ]
+  },
+  "259": {
+    "events": "https://zigerschlitzmakers.ch/veranstaltungskalender/",
+    "spaceapi": {
+      "endpoint": "https://api.zigerschlitzmakers.ch/space-api.json"
+    },
+    "workshops": [
+      "3d",
+      "cnc",
+      "electronics",
+      "laser",
+      "screenprint",
+      "wood"
+    ]
+  },
+  "261": {
+    "spaceapi": {
+      "endpoint": "https://acsgateway.hal9k.dk/spaceapi"
+    }
+  },
+  "262": {
+    "events": "https://makerspace.noi.bz.it/courses-events"
+  },
+  "264": {
+    "events": "https://c3l.lu/doku.php?id=events:index",
+    "spaceapi": {
+      "endpoint": "https://spaceapi.c3l.lu/status.json"
+    }
+  },
+  "265": {
+    "events": "https://level2.lu/events",
+    "spaceapi": {
+      "endpoint": "https://level2.lu/spaceapi/"
+    }
+  },
+  "266": {
+    "events": "https://hermithive.nl/events",
+    "spaceapi": {
+      "endpoint": "https://hermithive.nl/state.json"
+    }
+  },
+  "267": {
+    "spaceapi": {
+      "endpoint": "https://hackalot.nl/statejson"
+    },
+    "workshops": [
+      "3d",
+      "laser",
+      "electronics",
+      "wood"
+    ]
+  },
+  "268": {
+    "events": "https://hackerspacenijmegen.nl/events",
+    "spaceapi": {
+      "endpoint": "https://state.hackerspacenijmegen.nl/state.json"
+    },
+    "weekly": {
+      "weekday": 2,
+      "time": 2000
+    },
+    "workshops": [
+      "3d",
+      "laser",
+      "electronics",
+      "music"
+    ]
+  },
+  "269": {
+    "events": "https://hack42.nl/agenda",
+    "spaceapi": {
+      "endpoint": "https://hack42.nl/spacestate/json.php"
+    }
+  },
+  "270": {
+    "events": "https://www.hackerspace-drenthe.nl/kalender/",
+    "spaceapi": {
+      "endpoint": "https://mqtt.hackerspace-drenthe.nl/spaceapi"
+    },
+    "weekly": {
+      "weekday": 3,
+      "time": 1900
+    },
+    "workshops": [
+      "3d",
+      "laser",
+      "cnc",
+      "electronics",
+      "metal",
+      "photo",
+      "coding",
+      "vr"
+    ]
+  },
+  "271": {
+    "events": "https://www.fablabcoevorden.nl/agenda/",
+    "workshops": [
+      "3d",
+      "electronics",
+      "laser",
+      "coding",
+      "vr"
+    ]
+  },
+  "272": {
+    "events": "https://calendar.google.com/calendar/u/0/embed?src=sruulkb8vh28dim9bcth8emdm4@group.calendar.google.com&ctz=Europe/Zurich",
+    "spaceapi": {
+      "endpoint": "https://maakplek.nl/api"
+    }
+  },
+  "273": {
+    "events": "https://hacklab.kyiv.ua/events",
+    "spaceapi": {
+      "endpoint": "https://hacklab.kiev.ua/files/spaceapi.json"
+    },
+    "weekly": {
+      "weekday": 3,
+      "time": 1800
+    },
+    "workshops": [
+      "3d",
+      "cnc",
+      "electronics",
+      "metal",
+      "laser",
+      "wood"
+    ]
+  },
+  "274": {
+    "events": "https://juze-cr.de/calendar/kalender/",
+    "spaceapi": {
+      "endpoint": "https://spaceapi.juze-cr.de"
+    },
+    "workshops": [
+      "3d",
+      "laser",
+      "music",
+      "textile"
+    ]
+  },
+  "275": {
+    "workshops": [
+      "3d",
+      "laser",
+      "cnc",
+      "electronics",
+      "wood"
+    ],
+    "spaceapi": {
+      "endpoint": "https://makerspaceleiden.nl/crm/spaceapi/0.13"
+    }
+  },
+  "276": {
+    "events": "https://x-hain.de/en/calendar",
+    "spaceapi": {
+      "endpoint": "https://x-hain.de/spaceapi/14/status"
+    },
+    "weekly": {
+      "weekday": 1,
+      "time": 1800
+    }
+  },
+  "277": {
+    "workshops": [
+      "3d",
+      "laser",
+      "electronics",
+      "wood",
+      "textile"
+    ],
+    "events": "https://h3cke.de/pages/veranstaltungen-events",
+    "weekly": {
+      "weekday": 9,
+      "time": 1800
+    }
+  },
+  "278": {
+    "workshops": [
+      "3d",
+      "laser",
+      "electronics",
+      "coding"
+    ]
+  }
+}
