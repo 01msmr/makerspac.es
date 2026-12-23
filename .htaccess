@@ -88,8 +88,8 @@
         Header set Cache-Control "max-age=604800"
     </FilesMatch>
 
-    # Webmanifest: 1 Tag
-    <FilesMatch "\.(webmanifest)$">
+    # App-Manifest: 1 Tag (als .json, weil der Webspace „.webmanifest“ mit 404 beantwortet)
+    <FilesMatch "^manifest\.json$">
         Header set Cache-Control "max-age=86400"
     </FilesMatch>
 
