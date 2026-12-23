@@ -10,7 +10,7 @@ import { todayWeekday } from './date-utils.js';
 import { WEEKLY_ANY, STATUS_ANY } from './filter-config.js';
 import { SearchPillsManager } from './search-pills.js';
 import { AutocompleteManager } from './autocomplete-manager.js';
-import { isMobileUI, isPhone, isTouch } from './layout-mode.js';
+import { isMobileUI, isPhone, isTouch, placePopover } from './layout-mode.js';
 import { isAdminCommand, openAdminTab } from './admin-shortcut.js';
 import { isZoomCommand, isZoomCommandPrefix } from './zoom-manager.js';
 
@@ -738,14 +738,13 @@ class SearchHeader {
     document.body.appendChild(popover);
 
     const pillRect = pill.getBoundingClientRect();
-    if (categoryKey === 'country') {
-      popover.style.right = (window.innerWidth - pillRect.right) + 'px';
-      popover.style.left = 'auto';
-    } else {
-      popover.style.left = pillRect.left + 'px';
-    }
-    popover.style.top = (pillRect.bottom + 4) + 'px';
     popover.style.minWidth = pillRect.width + 'px';
+    // Bei left/top 0 messen (CSS), sonst drückt der rechte Rand das Popover zusammen
+    const pos = placePopover(pillRect, { width: popover.offsetWidth, height: popover.offsetHeight },
+      { width: document.documentElement.clientWidth, height: window.innerHeight });
+    popover.style.left = pos.left + 'px';
+    popover.style.top = pos.top + 'px';
+    popover.style.maxHeight = pos.maxHeight + 'px';
 
     setTimeout(() => {
       const closeHandler = (e) => {

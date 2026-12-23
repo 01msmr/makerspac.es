@@ -78,3 +78,14 @@ test('10: die JS-Queries aus layout-mode.js stehen wörtlich in den CSS-Dateien 
     assert.ok(norm(css).includes(`@media ${q}`), `${name} (${q}) kommt in keiner CSS-Datei als @media-Block vor`);
   }
 });
+
+test('11: placePopover — am Pill, aber immer ganz im Viewport; klappt nur nach oben, wenn dort mehr Platz ist', async () => {
+  const { placePopover } = await import('../layout-mode.js');
+  const vp = { width: 360, height: 690 }, size = { width: 150, height: 430 };
+  const pill = (left, top = 66) => ({ left, top, right: left + 28, bottom: top + 20 });
+  assert.deepEqual(placePopover(pill(50), size, vp), { left: 50, top: 94, maxHeight: 588 }, 'genug Platz: linksbündig');
+  assert.equal(placePopover(pill(262), size, vp).left, 202, 'rechter Rand: nach links geschoben statt zusammengedrückt');
+  assert.equal(placePopover(pill(2), size, vp).left, 8, 'linker Rand');
+  assert.equal(placePopover(pill(50), size, { width: 360, height: 300 }).maxHeight, 198, 'niedriges Fenster: scrollt');
+  assert.deepEqual(placePopover(pill(50, 600), size, vp), { left: 50, top: 162, maxHeight: 584 }, 'unten kein Platz: nach oben');
+});

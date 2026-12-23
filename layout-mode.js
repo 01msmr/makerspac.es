@@ -100,3 +100,20 @@ export function workshopArrowShift({ cx, bubbleLeft, bubbleRight, popupLeft, pop
   const x = a <= b ? Math.min(Math.max(cx, a), b) : (bLo + bHi) / 2;                           // Tooltip zu schmal für den Pfeil: Mitte
   return Math.round(x - cx);
 }
+
+/**
+ * Platz eines Filter-Popovers (position: fixed) an seinem Pill: linksbündig; passt es rechts nicht, so weit nach links wie nötig;
+ * darunter, außer der Platz reicht dort nicht und ist darüber größer. `maxHeight` begrenzt auf den freien Platz (Rest scrollt).
+ * @param {{left:number, top:number, right:number, bottom:number}} anchor Pill im Viewport
+ * @param {{width:number, height:number}} size natürliche Größe des Popovers
+ * @param {{width:number, height:number}} viewport
+ * @param {{gap?: number, margin?: number}} [opts]
+ * @returns {{left:number, top:number, maxHeight:number}}
+ */
+export function placePopover(anchor, size, viewport, { gap = 8, margin = 8 } = {}) {
+  const left = Math.max(margin, Math.min(anchor.left, viewport.width - margin - size.width));
+  const below = viewport.height - margin - (anchor.bottom + gap), above = anchor.top - gap - margin;
+  const flip = size.height > below && above > below;
+  const maxHeight = Math.max(0, flip ? above : below);
+  return { left, top: flip ? anchor.top - gap - Math.min(size.height, maxHeight) : anchor.bottom + gap, maxHeight };
+}
