@@ -37,10 +37,12 @@
 #sp-mode { min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: .15rem .6rem; margin: 0; padding: .1rem .6rem .25rem; border: 1px solid var(--dropdown-border); border-radius: 8px; }
 /* Bearbeiten-Auswahl + Zähler/Prüfer/Stand/↻ bleiben beim Scrollen unter der Kopfzeile stehen (Offsets per JS: --bar-h, --sp-top) */
 #sp-modebar { position: sticky; top: var(--bar-h, 3.4rem); z-index: 9; margin: 0; padding: .5rem .75rem .4rem; background: var(--dropdown-alt-bg); display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1rem; }
+#sp-find { flex: 0 1 18rem; min-width: 0; font: inherit; color: var(--text-color); background: var(--dropdown-bg); border: 1px solid var(--dropdown-border); border-radius: 6px; padding: .3rem .5rem; }
 #sp-meta-slot { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .75rem; }
 @media (max-width: 767px) {
   #sp-modebar { position: static; flex-direction: column; align-items: stretch; }   /* Phone: scrollt mit (Kopfzeile ist dort auch nicht fixiert, sonst frisst die Leiste den Platz) */   /* Phone: Bearbeiten-Auswahl, darunter Zähler/Prüfer/Stand */
   #sp-meta-slot { margin-left: 0; }
+  #sp-find { flex: none; min-height: 44px; font-size: 16px; }   /* ab 16 px zoomt iOS beim Tippen nicht */
   #sp-meta-slot #counter { display: inline; }   /* „1 / 104“ bleibt; Datenstand steht (wie bisher auf Phone) im Tooltip von ↻ */
 }
 #sp-mode legend { padding: 0 .3rem; font-size: .8em; color: var(--hover-text-color); }
@@ -70,6 +72,7 @@
 #sp-rows tr[data-off="true"] { display: none !important; }   /* Auswahl ≠ „Alles“: nur die gewählte Eigenschaft zeigen */
 #sp-rows input[type="text"], #sp-rows input[type="url"], #sp-rows input[type="time"], #sp-rows input[type="date"], #sp-rows select { width: 100%; max-width: 30rem; }
 #sp-rows select { font: inherit; color: var(--text-color); background: var(--dropdown-bg); border: 1px solid var(--dropdown-border); border-radius: 6px; padding: .3rem .5rem; width: auto; }
+.off-check { display: inline-flex; align-items: center; gap: .4rem; padding: .1rem .3rem; cursor: pointer; }
 .weekly-in { display: flex; flex-direction: column; gap: .35rem; }
 .weekly-in .line { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
 .weekly-in input { width: auto !important; }

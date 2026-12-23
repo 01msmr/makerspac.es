@@ -5,7 +5,7 @@ import { REPO, formatEditDate, detectFromText, looksLikeUrl, parseScanComment, p
 import { WORKSHOP_TYPES } from '../workshop-types.js';
 import {
   FIELDS, currentValue, proposalValue, displayValue, isEmptyValue, sameValue, isImportantEmpty, fillRates,
-  groupBySpace, buildQueue, planDecision, lockedSpaces, spaceLock, analyzeFreeText, TIME_STEP_MINUTES, clampPaneWidth,
+  groupBySpace, buildQueue, planDecision, lockedSpaces, spaceLock, analyzeFreeText, TIME_STEP_MINUTES, clampPaneWidth, spaceLabel, findSpaceId,
 } from './spaces-lib.js';
 
 const $ = id => document.getElementById(id);
@@ -24,7 +24,8 @@ const audit = (n, type) => ctx.audit?.(n, type);
 const state = {
   rates: {}, bodies: {}, groups: new Map(), queue: [], current: null,
   mode: store.get('spaces-mode', 'all'), later: store.get('spaces-later', []),
-  undo: [], busy: false, active: false, loaded: false, claimed: null, rows: new Map(),
+  undo: [], busy: false, active: false, loaded: false, claimed: null, pinned: null,   // pinned = über die Suche geöffneter Space (auch ohne Vorschlag)
+  rows: new Map(),
 };
 Object.defineProperties(state, {
   locations: { get: () => ctx.data().locations },
@@ -64,7 +65,7 @@ function release() {
 // ─── Laden ───────────────────────────────────────────────────────────────
 async function loadIssues() {
   const [upd, wsd, wkd] = await Promise.all([listIssues('data-update'), listIssues('workshop-data'), listIssues('weekly-data')]);
-  const byKind = { workshops: wsd, calendar: upd, spaceapi: upd, weekly: wkd };
+  const byKind = { workshops: wsd, calendar: upd, spaceapi: upd, weekly: wkd, disabled: upd };
   state.bodies = {};
   for (const i of [...upd, ...wsd, ...wkd]) state.bodies[i.number] = i.body || '';
   state.groups = groupBySpace(byKind);
@@ -72,6 +73,7 @@ async function loadIssues() {
 
 function rebuild(keepId = state.current) {
   state.queue = buildQueue(state.groups, state.later, state.mode, lockedSpaces(state.groups, me()?.login));
+  if (state.pinned != null && !state.queue.includes(state.pinned)) state.queue.unshift(state.pinned);
   state.current = state.queue.includes(keepId) ? keepId : (state.queue[0] ?? null);
 }
 
@@ -82,6 +84,7 @@ async function reload({ quiet = false, rerender = true } = {}) {
   try {
     state.rates = fillRates([...state.locations.values()], state.enrichment);
     await loadIssues();
+    fillFinder();
     state.loaded = true;
     rebuild();
   } catch (err) { toast(`Spaces laden fehlgeschlagen: ${err.message}`, 'no'); }
@@ -94,7 +97,7 @@ async function reload({ quiet = false, rerender = true } = {}) {
 function buildModeBar() {
   const bar = $('sp-mode');
   bar.querySelectorAll('label').forEach(l => l.remove());
-  [{ key: 'all', label: 'Alles' }, ...FIELDS].forEach(f => {
+  [{ key: 'all', label: 'Alles' }, ...FIELDS.filter(f => !f.noMode)].forEach(f => {
     const label = document.createElement('label');
     const input = Object.assign(document.createElement('input'), { type: 'radio', name: 'sp-mode', value: f.key, checked: state.mode === f.key });
     input.addEventListener('change', () => setMode(f.key));
@@ -106,7 +109,7 @@ function buildModeBar() {
 }
 /** ← / →: Alles ⇄ Workshops ⇄ Kalender ⇄ SpaceAPI ⇄ Wöchentliches Treffen ⇄ Gründung — ohne Umbruch (an den Enden passiert nichts) */
 function stepMode(step) {
-  const keys = ['all', ...FIELDS.map(f => f.key)];
+  const keys = ['all', ...FIELDS.filter(f => !f.noMode).map(f => f.key)];
   const next = keys.indexOf(state.mode) + step;
   if (next >= 0 && next < keys.length) setMode(keys[next]);
 }
@@ -114,6 +117,19 @@ function setMode(mode) {
   state.mode = mode; store.set('spaces-mode', mode);
   const r = document.querySelector(`#sp-mode input[value="${mode}"]`); if (r) r.checked = true;
   rebuild(); show();
+}
+
+// ─── Space öffnen (auch ohne offenen Vorschlag) ──────────────────────────
+function fillFinder() {
+  $('sp-find-list').replaceChildren(...[...state.locations.values()].filter(l => l.name !== 'TEMPLATE').map(l => Object.assign(document.createElement('option'), { value: spaceLabel(l) })));
+}
+function openSpace(text) {
+  if (!text.trim() || state.busy || !state.loaded) return;
+  const id = findSpaceId(text, [...state.locations.values()]);
+  if (id == null) { toast('Kein eindeutiger Space — Name aus der Liste wählen oder ID eingeben', 'warn'); return; }
+  $('sp-find').value = ''; $('sp-find').blur();
+  state.pinned = id; state.mode = 'all'; store.set('spaces-mode', 'all'); buildModeBar();
+  rebuild(id); show();
 }
 
 // ─── Anzeige ─────────────────────────────────────────────────────────────
@@ -239,6 +255,7 @@ const dayName = d => WEEKDAYS.find(([v]) => v === d)?.[1] ?? '–';
 function currentText(key, v) {
   if (key === 'workshops') return v.length ? v.join(', ') : '';
   if (key === 'weekly') return v.day !== '' && v.time ? `${dayName(v.day)} ${v.time}` : '';
+  if (key === 'disabled') return v ? 'ja' : 'nein';
   return v;
 }
 
@@ -269,6 +286,10 @@ function buildInputs(key, value) {
     wrap.className = 'weekly-in';
     const init = Object.assign(document.createElement('input'), { type: 'date', value, min: '1900-01-01', max: new Date().toISOString().slice(0, 10) }); init.dataset.f = 'init'; init.ariaLabel = 'Vereinsgründung';
     wrap.append(init);
+  } else if (key === 'disabled') {
+    const label = document.createElement('label'); label.className = 'off-check';
+    label.append(Object.assign(document.createElement('input'), { type: 'checkbox', checked: value }), 'deaktiviert (nicht auf der Karte und in der Liste, Daten bleiben gespeichert)');
+    wrap.append(label);
   } else {
     const input = Object.assign(document.createElement('input'), { type: 'text', value });
     input.inputMode = 'url'; input.autocomplete = 'off'; input.spellcheck = false;
@@ -289,6 +310,7 @@ function readValue(tr) {
   if (key === 'workshops') return [...tr.querySelectorAll('.ws-checks input')].filter(b => b.checked).map(b => b.value);
   if (key === 'weekly') return { day: tr.querySelector('[data-f="day"]').value, time: tr.querySelector('[data-f="time"]').value };
   if (key === 'init') return tr.querySelector('[data-f="init"]').value;
+  if (key === 'disabled') return tr.querySelector('.off-check input').checked;
   return tr.querySelector('input[type="text"]').value.trim();
 }
 function writeValue(tr, v) {
@@ -296,6 +318,7 @@ function writeValue(tr, v) {
   if (key === 'workshops') tr.querySelectorAll('.ws-checks input').forEach(b => { b.checked = v.includes(b.value); });
   else if (key === 'weekly') { tr.querySelector('[data-f="day"]').value = v.day; tr.querySelector('[data-f="time"]').value = v.time; }
   else if (key === 'init') tr.querySelector('[data-f="init"]').value = v;
+  else if (key === 'disabled') tr.querySelector('.off-check input').checked = v;
   else tr.querySelector('input[type="text"]').value = v;
 }
 
@@ -307,6 +330,8 @@ function markChanged(tr, sp) {
     for (const f of ['day', 'time']) mark(tr.querySelector(`[data-f="${f}"]`), v[f] !== cur[f]);
   } else if (key === 'init') {
     mark(tr.querySelector('[data-f="init"]'), v !== cur);
+  } else if (key === 'disabled') {
+    mark(tr.querySelector('.off-check'), v !== cur);
   } else if (key === 'workshops') {
     tr.querySelectorAll('.ws-checks label').forEach(l => {
       const box = l.querySelector('input'), was = cur.includes(box.value);
@@ -332,6 +357,8 @@ function updateRow(tr, sp) {
     const removing = key === 'weekly' && value.day === 'none';
     txt.textContent = !cb.checked ? 'verwerfen' : removing ? 'Weekly wird entfernt' : (key === 'workshops' && !value.length ? 'nichts über\u00ADnehmen' : 'über\u00ADnehmen');   // \u00AD = Trennstelle für die schmale linke Spalte
     label.classList.toggle('rej', !cb.checked || removing);
+  } else if (key === 'disabled') {   // das Häkchen ist selbst die Eingabe → kein zweites „übernehmen“-Häkchen
+    label.hidden = true; cb.checked = changed;
   } else {
     const diff = !sameValue(key, value, sp.current[key]);
     label.hidden = !diff;
@@ -404,7 +431,7 @@ function show(restore = null) {
   $('sp-done').hidden = true; $('sp-card').hidden = false; $('sp-title').hidden = false;
   if (state.claimed && state.claimed.id !== id) release();
   const sp = spaceModel(id);
-  const a = $('sp-link'); a.textContent = `#${id} ${sp.name}`;
+  const a = $('sp-link'); a.textContent = `#${id} ${sp.name}${sp.current.disabled ? ' (deaktiviert)' : ''}`;
   if (isHttp(sp.website)) a.href = sp.website; else a.removeAttribute('href');
   const l = sp.loc;
   $('sp-meta').textContent = [l.loc?.city, l.loc?.country, `Stand ${formatEditDate(l.dates?.['space.edited.latest'])}`].filter(Boolean).join(' · ');
@@ -600,7 +627,7 @@ function buildFreeText(sp) {
 function readRows() {
   return [...state.rows].map(([key, { tr }]) => ({
     key, enabled: tr.dataset.off !== 'true',
-    include: tr.querySelector('.inc input').checked && !(tr.dataset.proposal !== '1' && tr.querySelector('.inc label').hidden),
+    include: tr.querySelector('.inc input').checked && !(key !== 'disabled' && tr.dataset.proposal !== '1' && tr.querySelector('.inc label').hidden),
     value: readValue(tr),
   }));
 }
@@ -650,7 +677,7 @@ async function decide(kind) {
   ctx.bumpOk(done.filter(a => a.type !== 'reject').length);
   const count = t => done.filter(a => a.type === t).length;
   const next = state.queue[state.queue.indexOf(sp.id) + 1];
-  state.busy = false;
+  state.busy = false; state.pinned = null;
   rebuild(next);
   toast(`${sp.name}: ${[count('ok') && `${count('ok')} übernommen`, count('create') && `${count('create')} neu`, count('reject') && `${count('reject')} verworfen`].filter(Boolean).join(', ')}`, 'ok', { withUndo: true, onUndo: undo });
   ctx.onChange?.();
@@ -660,10 +687,11 @@ async function decide(kind) {
 function later() {
   if (state.current == null) return;
   release();
-  state.later = [...state.later.filter(i => i !== state.current), state.current]; store.set('spaces-later', state.later);
+  const known = state.groups.has(state.current); state.pinned = null;
+  if (known) state.later = [...state.later.filter(i => i !== state.current), state.current]; store.set('spaces-later', state.later);
   const next = state.queue[state.queue.indexOf(state.current) + 1];
   rebuild(next); show();
-  toast('Space ans Ende der Warteschlange verschoben', 'info');
+  if (known) toast('Space ans Ende der Warteschlange verschoben', 'info');
 }
 
 async function revert(rec) {
@@ -759,6 +787,7 @@ export function initSpaces(context) {
   $('sp-act-n').addEventListener('click', () => decide('reject'));
   $('sp-act-l').addEventListener('click', later);
   $('sp-act-z').addEventListener('click', undo);
+  $('sp-find').addEventListener('change', e => openSpace(e.target.value));
   document.addEventListener('keydown', onKey);
   initPane();
   trackStickyOffsets();

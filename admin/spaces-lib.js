@@ -1,11 +1,12 @@
 // admin/spaces-lib.js — reine Logik der Space-Review-Seite (ADR-009); kein DOM, kein Netz → testbar mit node --test
 //
 // Formwerte je Eigenschaft: workshops = string[] · calendar/spaceapi = string (leer = keine) ·
+// disabled = boolean (Space ausgeblendet) ·
 // weekly = { day: ''|'0'..'6'|'none', time: ''|'HH:MM' } · init (Gründung) = ''|'YYYY-MM-DD'
 // weekly und init sind getrennte Eigenschaften mit je eigenem Issue (`weekly` bzw. `space.init`; alte kombinierte Issues werden beiden zugeordnet).
 
 import {
-  parseIssue, parseWorkshopIssue, parseCalendarIssue, parseWeeklyIssue,
+  parseIssue, parseWorkshopIssue, parseCalendarIssue, parseWeeklyIssue, parseDisabledIssue, replaceDisabled,
   replaceEndpoint, replaceWorkshops, replaceEvents, replaceWeekly,
   formatWeekly, formatTime, formatEditDate, lockOf, detectFromText, parseWeeklyInput, looksLikeUrl,
 } from './admin-lib.js';
@@ -24,7 +25,10 @@ export const FIELDS = [
   { key: 'spaceapi', label: 'SpaceAPI', parse: parseIssue, title: 'SpaceAPI:', labels: ['data-update'], query: 'data-update' },
   { key: 'weekly', label: 'Wöchentliches Treffen', parse: parseWeeklyIssue, title: 'Treffen-Daten:', labels: ['weekly-data'], query: 'weekly-data' },
   { key: 'init', label: 'Gründung', parse: parseWeeklyIssue, title: 'Treffen-Daten:', suffix: ' (Gründung)', labels: ['weekly-data'], query: 'weekly-data' },   // eigenes Issue mit nur `space.init`
+  { key: 'disabled', label: 'Deaktiviert', parse: parseDisabledIssue, title: 'Deaktiviert:', labels: ['data-update'], query: 'data-update', noMode: true },   // Häkchen je Space; keine eigene Bearbeiten-Auswahl
 ];
+/** Eigenschaften, deren vorhandener Wert im Admin entfernt werden darf (Weekly: eigener Wert „kein weekly“) */
+const REMOVABLE = new Set(['workshops', 'calendar', 'disabled']);
 export const FIELD = Object.fromEntries(FIELDS.map(f => [f.key, f]));
 
 const ymd = n => (n && n !== PLACEHOLDER_INIT ? formatEditDate(n) : '');
@@ -41,6 +45,7 @@ export function currentValue(key, loc, enr) {
       time: m.weekly && m.weekly.time ? formatTime(m.weekly.time) : '',
     };
     case 'init': return ymd(loc?.dates?.['space.init']);
+    case 'disabled': return loc?.disabled === true;
     default: return null;
   }
 }
@@ -56,6 +61,7 @@ export function proposalValue(key, p) {
       time: p.weekly?.time ? formatTime(p.weekly.time) : '',
     };
     case 'init': return p.init !== undefined ? ymd(p.init) : '';
+    case 'disabled': return p.disabled;
     default: return null;
   }
 }
@@ -138,6 +144,19 @@ export function buildQueue(groups, later = [], mode = 'all', locked = new Set())
   return [...fresh, ...late, ...busy].map(g => g.spaceId);
 }
 
+/** Beschriftung eines Space in der Suche „Space öffnen“ */
+export const spaceLabel = l => `#${l.ID} ${l.name}${l.loc?.city ? `, ${l.loc.city}` : ''}${l.disabled ? ' (deaktiviert)' : ''}`;
+
+/** Eingabe der Suche → Space-ID: „23“, „#23 …“ oder ein Name(nsteil), der genau einen Space trifft; sonst null */
+export function findSpaceId(text, locations) {
+  const t = String(text ?? '').trim();
+  const num = t.match(/^#(\d+)\b/) ?? t.match(/^(\d+)$/);
+  if (num) return locations.some(l => l.ID === Number(num[1])) ? Number(num[1]) : null;
+  if (!t) return null;
+  const q = t.toLowerCase(), hits = locations.filter(l => spaceLabel(l).toLowerCase().includes(q)), exact = hits.filter(l => l.name.toLowerCase() === q);
+  return exact.length === 1 ? exact[0].ID : hits.length === 1 ? hits[0].ID : null;
+}
+
 /** Bearbeitet ein anderer Prüfer diesen Space? (irgendein offener Vorschlag zugewiesen + frisch) @returns {{by:string, minutes:number}|null} */
 export function spaceLock(group, me, now = Date.now()) {
   for (const p of Object.values(group?.proposals ?? {})) { const l = lockOf(p, me, now); if (l) return l; }
@@ -178,6 +197,7 @@ export function newIssueBody(key, space, value, replace) {
   if (key === 'workshops') return replaceWorkshops(head + block('"workshops": []'), value, replace);
   if (key === 'weekly') return replaceWeekly(head + block('{}'), weeklyTextOf(value));
   if (key === 'init') return replaceWeekly(head + block('{}'), value);
+  if (key === 'disabled') return replaceDisabled(head + block('{}'), value);
   return null;
 }
 
@@ -188,6 +208,7 @@ export function editedBody(key, body, value, replace) {
   if (key === 'workshops') return replaceWorkshops(body, value, replace);
   if (key === 'weekly') return replaceWeekly(body, weeklyTextOf(value));
   if (key === 'init') return replaceWeekly(body, value);
+  if (key === 'disabled') return replaceDisabled(body, value);
   return null;
 }
 
@@ -229,14 +250,14 @@ export function planDecision(space, rows, bodies = {}) {
       const changed = !sameValue(r.key, r.value, displayValue(r.key, p, cur));
       const replace = !isEmptyValue(r.key, cur);
       if (!changed) { actions.push({ type: 'ok', key: r.key, number: p.number }); continue; }
-      if (r.key !== 'workshops' && r.key !== 'calendar' && removesExisting(r.key, r.value, cur)) { errors.push(`${f.label}: Entfernen nur bei Workshops/Kalender`); continue; }
+      if (!REMOVABLE.has(r.key) && removesExisting(r.key, r.value, cur)) { errors.push(`${f.label}: Entfernen nur bei Workshops/Kalender`); continue; }
       const edited = editedBody(r.key, bodies[p.number] ?? '', r.value, replace);
       const body = edited && markOriginal(edited, bodies[p.number] ?? '');   // ursprünglicher Crawler-Fund bleibt dem Crawler bekannt
       if (!body) { errors.push(`${f.label}: Eingabe konnte nicht in das Issue geschrieben werden`); continue; }
       actions.push({ type: 'ok', key: r.key, number: p.number, body, prevBody: bodies[p.number] ?? '' });
     } else if (r.include && !sameValue(r.key, r.value, cur)) {
       if (err) { errors.push(`${f.label}: ${err}`); continue; }
-      if (r.key !== 'workshops' && r.key !== 'calendar' && removesExisting(r.key, r.value, cur)) { errors.push(`${f.label}: Entfernen nur bei Workshops/Kalender`); continue; }
+      if (!REMOVABLE.has(r.key) && removesExisting(r.key, r.value, cur)) { errors.push(`${f.label}: Entfernen nur bei Workshops/Kalender`); continue; }
       const replace = !isEmptyValue(r.key, cur);
       const body = newIssueBody(r.key, space, r.value, replace);
       if (!body) { errors.push(`${f.label}: neues Issue konnte nicht erzeugt werden`); continue; }
