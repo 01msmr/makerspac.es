@@ -126,6 +126,36 @@ const RE_REPLACE = /\*\*Modus:\*\*\s*ersetzen/i; // vom Admin geschrieben: beste
 const RE_WEBSITE = /\*\*Website:\*\*\s*(\S+)/;
 const RE_ROW = /^\|\s*`([^`]+)`\s*\|\s*(.*?)\s*\|\s*\*\*(\w+)\*\*\s*\|\s*(.*?)\s*\|\s*$/;
 
+const RE_EVENT_PAGE = /vortr[aä]e?g|talks?\b|termin|event|veranstalt|kalender|calendar|blog|news|aktuell|archiv/i;
+const RE_COURSE_PAGE = /kurs|course|workshop|regelm/i;   // laufende Angebote stehen oft auch unter „Veranstaltungen“
+const RE_DATES = /\b(\d{1,2})\.\s?(\d{1,2})\.\s?(20\d\d|\d\d)\b|\b(20\d\d)-(\d\d)-(\d\d)\b/g;
+const OLD_MS = 2 * 365 * 24 * 3600e3;
+
+/**
+ * Schwache Fundstelle? Stichwort nur auf Vortrags-/Termin-/Blogseiten, oder nur EINE Quelle mit altem Datum daneben
+ * (Vortrag über VR ≠ VR-Werkstatt). Solche Typen werden im Admin gezeigt, aber nicht vorab angehakt.
+ * @returns {string} Grund oder ''
+ */
+export function weakEvidence(row, quote, now = Date.now()) {
+  const src = String(row?.sources || '').split(',').map(s => s.trim()).filter(Boolean);
+  if (src.length && src.every(s => RE_EVENT_PAGE.test(s) && !RE_COURSE_PAGE.test(s))) return 'nur auf einer Vortrags-, Termin- oder Blogseite gefunden';
+  const dates = [...String(quote || '').matchAll(RE_DATES)]
+    .map(m => (m[4] ? Date.UTC(+m[4], m[5] - 1, +m[6]) : Date.UTC(m[3].length === 2 ? 2000 + +m[3] : +m[3], m[2] - 1, +m[1])));
+  if (src.length === 1 && dates.length && now - Math.max(...dates) > OLD_MS) return `alter Termin (${new Date(Math.max(...dates)).getUTCFullYear()})`;
+  return '';
+}
+
+/** Quellen einer Fundstelle („/pfad, homepage, wiki.example.org/x“) → Links; nur http(s). @returns {{label:string,url:string}[]} */
+export function sourceLinks(sources, website) {
+  return String(sources || '').split(',').map(s => s.trim()).filter(Boolean).flatMap(label => {
+    try {
+      const url = label === 'homepage' ? new URL(website)
+        : /^https?:/i.test(label) || label.startsWith('/') ? new URL(label, website) : new URL(`https://${label}`);
+      return /^https?:$/.test(url.protocol) ? [{ label: label === 'homepage' ? 'Startseite' : label, url: url.href }] : [];
+    } catch { return []; }
+  });
+}
+
 /** Evidenz-Block („**typ:** "…Textstelle…"“ je Absatz) → Textstelle je Typ. @returns {Record<string,string>} */
 export function evidenceByType(evidence) {
   return Object.fromEntries([...String(evidence || '').matchAll(/\*\*([\w-]+):\*\*\s*([\s\S]*?)(?=\s*\*\*[\w-]+:\*\*|\s*$)/g)]

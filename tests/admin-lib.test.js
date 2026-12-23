@@ -440,3 +440,17 @@ test('liveCompareRows: nur gemeldete Werte, ohne die Adresse selbst (ein „–�
   assert.deepEqual(liveCompareRows(loc, undefined, null, 'https://neu.de'), []);
   assert.deepEqual(liveCompareRows(loc, undefined, { space: 'A', url: 'https://a.de' }, 'https://neu.de').map(r => r.label), ['Name', 'Website']);
 });
+
+test('weakEvidence: Vortragsliste oder alter Einzeltermin ist kein Werkstatt-Beleg; Ausstattungsseiten und Kurse schon', async () => {
+  const { weakEvidence: w, sourceLinks } = await import('../admin/admin-lib.js');
+  const now = Date.UTC(2026, 11, 23);
+  assert.match(w({ sources: '/doku.php?id=vortraege' }, '…Virtual Reality…', now), /Vortrags/);
+  assert.match(w({ sources: 'homepage' }, '…2023-03-09 Do 1830 - repair cafe 2022-03-26…', now), /2023/);
+  assert.match(w({ sources: '/x' }, '…14.05.13 Virtual Reality…', now), /2013/);
+  assert.equal(w({ sources: '/doku.php?id=vortraege, /doku.php?id=infrastruktur:start' }, '…09.01.18 Löten…', now), '');
+  assert.equal(w({ sources: 'homepage' }, '…2026-02-14 Löten…', now), '');
+  assert.equal(w({ sources: '/kurse-veranstaltungen/' }, '…Töpfern…', now), '');
+  assert.equal(w({}, '', now), '');
+  assert.deepEqual(sourceLinks('homepage, /a?id=b:c, wiki.x.de/y', 'https://x.de/z').map(l => l.url), ['https://x.de/z', 'https://x.de/a?id=b:c', 'https://wiki.x.de/y']);
+  assert.deepEqual(sourceLinks('/a', ''), []);
+});

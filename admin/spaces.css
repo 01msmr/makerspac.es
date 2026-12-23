@@ -172,6 +172,8 @@
 #sp-rows .inp blockquote { margin: .3rem 0 .6rem; padding-left: .6rem; border-left: 3px solid var(--dropdown-border); color: var(--hover-text-color); overflow-wrap: anywhere; }
 #sp-rows .inp .ev-table td { padding: .1rem .6rem .1rem 0; vertical-align: top; overflow-wrap: anywhere; }
 #sp-rows .inp .ev-ws td { padding-block: .3rem; }
+#sp-rows .inp .ev-weak { display: block; color: var(--text-color); }
+#sp-rows .inp .ev-src { display: block; font-size: .85em; color: inherit; }
 @media (min-width: 768px) { #sp-rows .inp .ev-ws td:nth-child(1) { width: 6.5rem; } #sp-rows .inp .ev-ws td:nth-child(2) { width: 30%; } }
 #sp-rows .inp .ev-ws td:nth-child(3) { color: var(--hover-text-color); }
 #sp-rows .inp .ev-ws small { display: block; color: var(--hover-text-color); }

@@ -1,7 +1,7 @@
 // admin/spaces.js — Reiter „Spaces“ der Review-Seite: ein Space = eine Karte mit allen Eigenschaften (adr/009).
 // Läuft IM Admin (admin.js: Login/Token, Daten, Toasts, Übernehmen). Schreibt NUR Issues (Label/Body/Status/neu anlegen);
 // Daten schreibt ausschließlich der Apply-Workflow (adr/006).
-import { REPO, formatEditDate, detectFromText, looksLikeUrl, parseScanComment, problemReason, liveCompareRows, evidenceByType } from './admin-lib.js';
+import { REPO, formatEditDate, detectFromText, looksLikeUrl, parseScanComment, problemReason, liveCompareRows, evidenceByType, weakEvidence, sourceLinks } from './admin-lib.js';
 import { WORKSHOP_TYPES } from '../workshop-types.js';
 import {
   FIELDS, currentValue, proposalValue, displayValue, isEmptyValue, sameValue, isImportantEmpty, fillRates,
@@ -136,14 +136,19 @@ function spaceModel(id = state.current) {
   return { id, loc, name: loc.name, website, proposals, current };
 }
 
+/** Link, der im Seitenfenster öffnet (ohne Seitenfenster: neuer Tab) */
+function pageLink(content, url, title, className, guess = false) {
+  const a = Object.assign(document.createElement('a'), { href: url, target: '_blank', rel: 'noopener noreferrer', title: `${title}${guess ? ' (vermutet)' : ''}: ${url} — im Seitenfenster öffnen`, className });
+  a.addEventListener('click', e => { if (paneEnabled()) { e.preventDefault(); loadPane(url, title); } });
+  a.append(content);
+  return a;
+}
+
 function renderSources(sp) {
   const box = $('sp-sources'); box.replaceChildren();
   const add = (content, url, title, guess) => {
     if (!isHttp(url)) return;
-    const a = Object.assign(document.createElement('a'), { href: url, target: '_blank', rel: 'noopener noreferrer', title: `${title}${guess ? ' (vermutet)' : ''}: ${url} — im Seitenfenster öffnen`, className: `src${guess ? ' guess' : ''}` });
-    a.addEventListener('click', e => { if (paneEnabled()) { e.preventDefault(); loadPane(url, title); } });
-    if (typeof content === 'string') a.append(content); else a.append(content);
-    box.append(a);
+    box.append(pageLink(content, url, title, `src${guess ? ' guess' : ''}`, guess));
   };
   add(svgGlobe(), sp.loc.link?.url, 'Website', false);
   const cal = document.createElement('i'); cal.className = 'fas fa-calendar-day';
@@ -176,7 +181,10 @@ function evidenceFor(key, sp) {
         const tr = t.insertRow();
         tr.insertCell().append(el('strong', { textContent: r.type }), el('small', { textContent: r.confidence }));
         tr.insertCell().textContent = r.keywords;
-        tr.insertCell().textContent = quotes[r.type] ?? '';
+        const why = weakEvidence(r, quotes[r.type]), cell = tr.insertCell();
+        if (why) { tr.className = 'warn'; cell.append(el('strong', { className: 'ev-weak', textContent: `⚠ ${why} — bitte prüfen` })); }
+        cell.append(quotes[r.type] ?? '');
+        for (const { label, url } of sourceLinks(r.sources, sp.website)) cell.append(pageLink(`${label} ↗`, url, 'Fundstelle', 'ev-src'));
       }
       kids.push(t);
     }
@@ -336,6 +344,14 @@ function updateRow(tr, sp) {
   }
 }
 
+/** Vorauswahl ohne schwach belegte Workshop-Typen (bereits eingetragene bleiben) */
+function withoutWeak(key, value, sp) {
+  if (key !== 'workshops') return value;
+  const p = sp.proposals.workshops, quotes = evidenceByType(p.evidence);
+  const weak = new Set((p.rows ?? []).filter(r => weakEvidence(r, quotes[r.type])).map(r => r.type));
+  return value.filter(t => !weak.has(t) || sp.current.workshops.includes(t));
+}
+
 function buildRow(f, sp, restore) {
   const tr = document.createElement('tr');
   tr.dataset.key = f.key;
@@ -347,7 +363,7 @@ function buildRow(f, sp, restore) {
   const ct = currentText(f.key, sp.current[f.key]);
   if (ct) cur.textContent = ct; else cur.append(Object.assign(document.createElement('span'), { className: 'none', textContent: '–' }));
   const inp = document.createElement('td'); inp.className = 'inp';
-  const initial = restore?.[f.key]?.value ?? (p ? displayValue(f.key, p) : sp.current[f.key]);
+  const initial = restore?.[f.key]?.value ?? (p ? withoutWeak(f.key, displayValue(f.key, p), sp) : sp.current[f.key]);
   const inputs = buildInputs(f.key, initial);
   if (p) {
     const hint = document.createElement('small'); hint.className = 'row-hint';
