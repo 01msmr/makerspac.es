@@ -477,12 +477,14 @@ export class RoutingManager {
     if (locations.length === 1) setTimeout(() => this.openLocationPopup(locations[0]), 500);
 
     // Meta Update
-    if (locations.length === 1) {
-      const loc = locations[0];
-      const cc = appContext.mapIcons?.getCountryCode(loc.loc?.country).toUpperCase();
-      const plz = loc.loc?.plz ? window.zfill(loc.loc.plz, loc.loc.country) : ''; // zfill: step 5
-      this.updatePageMeta(`makerspac.es > ${cc}-${plz} ${loc.loc?.city} > ${loc.name}`, `View ${loc.name} on the map`, loc);
-    }
+    if (locations.length === 1) this._setLocationMeta(locations[0]);
+  }
+
+  /** Seitentitel/Meta für einen einzelnen Space. */
+  _setLocationMeta(loc) {
+    const cc = appContext.mapIcons?.getCountryCode(loc.loc?.country)?.toUpperCase() || '';
+    const plz = loc.loc?.plz ? window.zfill?.(loc.loc.plz, loc.loc.country) ?? '' : '';
+    this.updatePageMeta(`makerspac.es > ${cc}-${plz} ${loc.loc?.city} > ${loc.name}`, `View ${loc.name} on the map`, loc);
   }
 
   zoomToLocations(locations) {
@@ -518,11 +520,7 @@ export class RoutingManager {
       this._setHash(url);
       if (locationIds.length === 1) {
         const loc = appContext.locationById.get(locationIds[0]);
-        if (loc) {
-          const cc = appContext.mapIcons?.getCountryCode(loc.loc?.country)?.toUpperCase() || '';
-          const plz = loc.loc?.plz ? window.zfill?.(loc.loc.plz, loc.loc.country) ?? '' : '';
-          this.updatePageMeta(`makerspac.es > ${cc}-${plz} ${loc.loc?.city} > ${loc.name}`, `View ${loc.name} on the map`, loc);
-        }
+        if (loc) this._setLocationMeta(loc);
       }
     }
   }

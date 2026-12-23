@@ -223,17 +223,4 @@ const CONFIG = AppConfig;
   // LEGACY-MODUS: Alte Module erstellen falls noch benötigt
   // ═══════════════════════════════════════════════════════════════════════════
 
-  /**
-   * Legacy-Wrapper um initApp — für noch nicht migrierte Aufrufer.
-   * @param {L.Map} map
-   * @param {L.Marker[]} allMarkers
-   * @param {import('./app-context.js').Location[]} json
-   * @param {LeafletIconSet} icons
-   * @param {function(string|number, string): string} zfill
-   * @returns {ReturnType<typeof initApp>}
-   */
-  function initLegacyMode(map, allMarkers, json, icons, zfill) {
-    return initApp({ map, json, allMarkers, zfill });
-  }
-
-export { initApp, initLegacyMode, createLeafletIcon, initializeLeafletIcons };
+export { initApp, createLeafletIcon, initializeLeafletIcons };
