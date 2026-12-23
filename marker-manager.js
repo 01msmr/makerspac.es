@@ -636,7 +636,7 @@ function _applyPopupCloseHandler(marker) {
     // URL zurücksetzen wenn dieser Marker sticky war
     if (marker._hasSetUrl && currentStickyMarker === marker) {
       if (window.routingManager && window.routingManager.clearLocationURL) {
-        window.routingManager.clearLocationURL();
+        window.routingManager.clearLocationURL(marker.locationId);
       }
       marker._hasSetUrl = false;
     }
