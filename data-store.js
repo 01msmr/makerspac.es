@@ -777,21 +777,24 @@ class DataStore {
     return hash;
   }
 
-  /** Nach dem Start (routing.js): Einstellungen + Favoriten in die Adresse, damit ein Lesezeichen sie enthält — nur Abweichungen vom Standard, nie statt eines Links. */
-  keepStatusInAddress() {
-    if (!/^(#\/?|#s=.*)?$/.test(location.hash)) return;
-    const custom = (consent.get('color-scheme') || 'auto') !== 'auto' || consent.get('preferred_language') || window.bookmarkManager?.getBookmarkedIds?.().length;
-    if (custom) history.replaceState(null, '', this.encodeSettingsHash());
+  /**
+   * Favoriten in die Adresse schreiben (#s=…), damit ein Lesezeichen sie enthält. Farbe und Sprache allein kommen nicht hinein.
+   * @param {boolean} [replaceLink] true nach einer Favoriten-Änderung; sonst (Start, Einstellungen) bleibt ein Link wie #/austria stehen
+   */
+  keepStatusInAddress(replaceLink = false) {
+    const hasFavorites = !!window.bookmarkManager?.getBookmarkedIds?.().length;
+    if (hasFavorites && (replaceLink || /^(#\/?|#s=.*)?$/.test(location.hash))) history.replaceState(null, '', this.encodeSettingsHash());
+    else if (!hasFavorites && location.hash.startsWith('#s=')) history.replaceState(null, '', location.pathname + location.search);
   }
 
-  updateSettingsHash() {
+  /** Settings-Link (Farbe, Sprache, Favoriten) in die Zwischenablage; die Adresse ändern nur Favoriten. */
+  updateSettingsHash({ favoritesChanged = false } = {}) {
     clearTimeout(this._hashDebounce);
     this._hashDebounce = setTimeout(async () => {
-      const hash = this.encodeSettingsHash();
-      history.replaceState(null, '', hash);
+      this.keepStatusInAddress(favoritesChanged);
 
       try {
-        await navigator.clipboard.writeText(window.location.href);
+        await navigator.clipboard.writeText(new URL(this.encodeSettingsHash(), window.location.href).href);
 
         const now = Date.now();
         const isRapid = this._lastHashToastTime && (now - this._lastHashToastTime < 10000);

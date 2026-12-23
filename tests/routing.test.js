@@ -213,6 +213,14 @@ test('applyCityFilter: Pills ändern die Adresse nicht zwischendurch (sonst Endl
   rm.searchManager = before;
 });
 
+test('updateURLFromPills: eine Stadt → Link, mehrere → keine Adresse', () => {
+  const city = text => ({ type: 'city', text });
+  rm.updateURLFromPills([city('Berlin')]);
+  assert.match(window.location.hash, /berlin$/);
+  rm.updateURLFromPills([city('Berlin'), city('Wien')]);
+  assert.equal(window.location.hash, '');
+});
+
 test('clearLocationURL(id): lässt den Link eines anderen Space stehen', () => {
   window.location.hash = '#/germany/halle-saale/12/x';
   rm.clearLocationURL(248);

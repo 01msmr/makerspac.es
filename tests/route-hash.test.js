@@ -12,13 +12,27 @@ test('Start wendet das Farbschema an, ohne die Adresse zu ändern (sonst wird au
   assert.match(method('setColorScheme'), /updateSettingsHash\(\)/);   // eigene Auswahl → Settings-Link wie bisher
 });
 
-test('Status kommt erst nach dem Routing in die Adresse und nur, wenn dort kein Link steht', () => {
-  const m = method('keepStatusInAddress');
-  const re = new RegExp(m.match(/if \(!\/(.+)\/\.test\(location\.hash\)\) return;/)[1]);
-  for (const h of ['', '#', '#/', '#s=0de', '#s=2en-12.40']) assert.ok(re.test(h), h);
-  for (const h of ['#/austria', '#/germany/berlin', '#/12', '#/bookmarks/1,2', '#/a+b', '#open']) assert.ok(!re.test(h), h);
-  const routing = readFileSync(new URL('../routing.js', import.meta.url), 'utf8');
-  assert.match(routing, /handleRouteWithPills\(\);\n      \}\n      setTimeout\(\(\) => window\.dataStore\?\.keepStatusInAddress\(\), 400\)/);
+test('Adresse: nur Favoriten kommen hinein, ein Link weicht nur einer Favoriten-Änderung', () => {
+  const run = (hash, favorites, replaceLink) => {
+    let out = hash;
+    const src = method('keepStatusInAddress').replace(/^  keepStatusInAddress/, 'function f') + '\n  }\nreturn f;';
+    const f = new Function('window', 'location', 'history', src)(
+      { bookmarkManager: { getBookmarkedIds: () => favorites } }, { hash, pathname: '/', search: '' }, { replaceState: (_a, _b, url) => { out = url; } });
+    f.call({ encodeSettingsHash: () => '#s=0de-12' }, replaceLink);
+    return out;
+  };
+  for (const h of ['', '#/', '#s=2en']) assert.equal(run(h, [12]), '#s=0de-12', h);
+  for (const h of ['#/austria', '#/germany/berlin', '#/12', '#/bookmarks/1,2', '#open']) { assert.equal(run(h, [12]), h); assert.equal(run(h, []), h); }
+  assert.equal(run('#/austria', [12], true), '#s=0de-12');
+  assert.equal(run('#s=2de-12', [], true), '/');       // letzter Favorit weg
+  assert.equal(run('', []), '');
+  assert.match(readFileSync(new URL('../routing.js', import.meta.url), 'utf8'), /setTimeout\(\(\) => window\.dataStore\?\.keepStatusInAddress\(\), 400\)/);
+});
+
+test('Türstatus: EINE Meldung für alle Spaces (nicht je Space ein Filterlauf)', () => {
+  const api = readFileSync(new URL('../spaceapi-static.js', import.meta.url), 'utf8');
+  assert.equal(api.match(/this\.fireStatusUpdate\(/g).length, 1);
+  assert.match(api, /if \(updated\.length\) this\.fireStatusUpdate\(updated\)/);
 });
 
 test('Kurz-Link #/<ID> zeigt den Space sofort an (nicht erst nach dem Neuladen)', () => {
@@ -33,4 +47,14 @@ test('Space-Link auf der geöffneten Seite: Länderfilter, alte Suche und altes 
   assert.match(show, /searchBar\.value = ''/);
   assert.match(show, /_withoutUrlUpdates\(\(\) => this\.searchManager\.pillsManager\?\.clear\(\)\)/);
   assert.match(readFileSync(new URL('../marker-manager.js', import.meta.url), 'utf8'), /clearLocationURL\(marker\.locationId\)/);
+});
+
+test('Suche: ein neuer Ort ersetzt den alten (zwei Orte zugleich ergeben immer 0 Treffer)', async () => {
+  const { SearchPillsManager } = await import('../search-pills.js');
+  const calls = [];
+  const m = Object.assign(Object.create(SearchPillsManager.prototype), { pills: new Map(), render() {}, updateSearchBarPadding() {}, onChangeCallback: p => calls.push(p.map(x => x.text)) });
+  m.addPill({ type: 'city', text: 'Berlin' });
+  m.addPill({ type: 'city', text: 'Wien' });
+  m.addPill({ type: 'zip', text: '1020' });
+  assert.deepEqual(calls, [['Berlin'], ['Wien'], ['1020']]);
 });
