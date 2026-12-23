@@ -34,12 +34,12 @@ test('4: main.css (alter Sammel-Import, nirgends eingebunden) ist entfernt', () 
   for (const f of ['index.html', 'embed.html', 'sw.js']) assert.ok(!/["'\/]main\.css/.test(read(f)), f);
 });
 
-test('FTPS: FTP_CERT_NAME (Wildcard-Zertifikat *.netcup.net) steuert --connect-to und den URL-Host; der Port-Test nutzt den echten Host', () => {
+test('FTPS: FTP_CERT_NAME (Wildcard-Zertifikat *.netcup.net) steuert --connect-to und den URL-Host', () => {
   for (const name of ['send-push.yml', 'update-status.yml']) {
     const text = readFileSync(new URL(`../.github/workflows/${name}`, import.meta.url), 'utf8');
     assert.match(text, /vars\.FTP_CERT_NAME && format\(' --connect-to \{0\}::\{1\}:', vars\.FTP_CERT_NAME, secrets\.NETCUP_FTP_HOST\)/, `${name}: --connect-to fehlt`);
     const plain = (text.match(/FTP_HOST: \$\{\{ secrets\.NETCUP_FTP_HOST \}\}/g) || []).length;
-    assert.equal(plain, name === 'send-push.yml' ? 0 : 1, `${name}: FTP_HOST ohne FTP_CERT_NAME-Vorrang (nur Diagnose-Schritte dürfen den echten Host nutzen)`);
+    assert.equal(plain, 0, `${name}: FTP_HOST ohne FTP_CERT_NAME-Vorrang `);
   }
 });
 

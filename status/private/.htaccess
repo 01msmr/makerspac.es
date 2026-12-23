@@ -1,4 +1,4 @@
-# Schlüssel für status/receive.php (key.php, nicht in Git): nie über das Web lesbar
+# Zustand von status/pull.php (pull.json): nie über das Web lesbar
 <IfModule mod_authz_core.c>
     Require all denied
 </IfModule>

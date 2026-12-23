@@ -1,6 +1,6 @@
-# ADR-012: Status-Abruf — Takt nach Status und Tageszeit, HTTPS-Upload statt FTP
+# ADR-012: Status-Abruf — Takt nach Status und Tageszeit, Abholen statt Hochladen
 
-**Status:** Entwurf, 3. Fassung (vereinfacht). Schritt 1 umgesetzt, HTTPS-Upload gebaut (FTP als Reserve), Port-Test läuft
+**Status:** Entwurf, 3. Fassung (vereinfacht). Schritte 1 und 2 umgesetzt (Abholen durch den Webspace; FTP noch im Übergang)
 **Datum:** 2026-12-23
 
 ---
@@ -54,17 +54,18 @@ Status „unknown“ ohne Fehler (Quelle liefert `null`) zählt wie geschlossen.
 - **Ausnahme:** Ein „offen“ ohne neue Bestätigung bleibt zwischen 19 und 4 Uhr (wahrscheinliche Schließzeit) nicht stehen: Scheitert die Abfrage samt Wiederholung im nächsten Lauf, wird es „unknown“. Sonst gilt es höchstens 30 Min, „geschlossen“ höchstens 24 Std. weiter.
 - **Alters-Regel (ADR-010):** unverändert, aber in jedem Lauf auf den gespeicherten Stand angewendet, nicht nur nach einer Abfrage.
 
-### C. Transport: HTTPS-POST vom Runner
+### C. Transport: Der Webspace holt ab
 
-1. Der Workflow sendet `status.json` per HTTPS (Port 443) an `status/receive.php` auf dem Webspace. Kein Zwischenlager, kein CDN-Cache; es bleibt die Laufzeit des Workflows. **FTP entfällt für den Status.**
-2. **Klären im Betrieb:** HTTPS läuft zuerst, FTP nur bei Fehlschlag (Log-Zeile `UPLOAD https=…`). Ein befristeter Schritt in `update-status.yml` prüft je Lauf den Verbindungsaufbau zu Port 443 und 21 (Log-Zeile `PORTTEST`, keine Anmeldung). Scheitert 443 zusammen mit 21, sind ganze Runner-IPs gesperrt. Dann **Plan B:** Ablage auf einem Branch `status-data`, Netcup holt die Datei ab (bis ca. 8 Min mehr Verzögerung).
-3. **Absicherung:** HMAC-SHA-256 über Zeitstempel + Inhalt im Header, `hash_equals`, Zeitfenster ± 5 Min, Größenlimit ca. 200 KB, PHP ≥ 7.1. Schlüssel als GitHub-Secret und in einer von Hand abgelegten Datei `status/private/key.php` (Repo ist öffentlich; Ordner gesperrt, PHP gibt nichts aus; außerhalb von `httpdocs` verbietet `open_basedir`).
-4. **Prüfen vor dem Ersetzen:** gültiges JSON, alle erwarteten Spaces vorhanden (umgesetzt: mindestens halb so viele wie im Bestand), `stats.lastUpdate` neuer als der Bestand und nicht > 10 Min in der Zukunft. Dann temporäre Datei im selben Ordner, `flock`, `chmod 0644`, `rename`.
-5. `concurrency` mit `cancel-in-progress: false`, `timeout-minutes: 4`; `X-Accel-Expires "1"` auch für `status.json`.
+- **Messung (23.12., 15:32 Uhr):** Beim ersten Ausfall mit Port-Test war vom Runner aus weder Port 21 noch 443 erreichbar, auch nicht `makerspac.es:443`. Es sind also ganze Runner-IPs gesperrt; jeder Upload vom Runner (auch der kurz erprobte HTTPS-POST) scheitert dann.
+1. `update-status.yml` legt `status.json` als Anhang am Release `status-data` ab: keine Historie, kein Branch, kein Webhook, kein Deploy, kein CDN-Cache unter fester Adresse.
+2. `status/pull.php` holt sie alle 5 Min (Plesk „Geplante Aufgaben“). Mehr Verzögerung: im Mittel 2–3, höchstens gut 5 Min.
+3. **Prüfen vor dem Ersetzen:** Größe, Aufbau, mindestens halb so viele Spaces wie bisher, `stats.lastUpdate` neuer als der Bestand und nicht > 10 Min in der Zukunft. Dann temporäre Datei im selben Ordner und `rename`.
+4. Kein Geheimnis nötig: Quelle ist das eigene öffentliche Repo über TLS. Per Web aufrufbar (Prüfung von außen), gedrosselt auf einmal je Minute.
+5. `concurrency` mit `cancel-in-progress: false`, `timeout-minutes`; `X-Accel-Expires "1"` auch für `status.json`.
 
 ### D. Speicher für den Zustand
 
-Letzter Status, `message`, Signalzeit, letzte Abfrage, letzter Wechsel, Fehlerzähler je Space. Actions-Caches öffentlicher Repos sind für PRs aus Forks lesbar und verfallen, deshalb: **gesperrter Ordner auf dem Webspace** (wie `push/data/`), Lesen und Schreiben mit derselben HMAC. Zustand nicht lesbar → alle Spaces abfragen.
+Letzter Status, `message`, Signalzeit, letzte Abfrage, letzter Wechsel, Fehlerzähler je Space. Actions-Caches öffentlicher Repos sind für PRs aus Forks lesbar und verfallen, deshalb ebenfalls als **Anhang am Release `status-data`** (nur Angaben, die ohnehin öffentlich beobachtbar sind; die Signaturen aus ADR-010 bleiben im Actions-Cache). Zustand nicht lesbar → alle Spaces abfragen.
 
 ### E. Weniger Last je Lauf (umgesetzt)
 
@@ -72,8 +73,7 @@ Letzter Status, `message`, Signalzeit, letzte Abfrage, letzter Wechsel, Fehlerz�
 
 ### F. Überwachung
 
-- Ein einzelner fehlgeschlagener Upload ist nur eine Warnung, erst der dritte in Folge lässt den Lauf scheitern (Fehlermail).
-- **Wächter als Cron bei Netcup** (läuft ohne GitHub): Daten > 30 Min alt → eine Mail je Ausfall; > 2 Std. alt → alle „offen“ auf „unknown“. Bietet der Tarif keinen Cron, ruft cron-job.org die Datei auf.
+- Wächter in `status/pull.php`, läuft ohne GitHub: Daten > 45 Min alt (bei 15 Min Takt; zwei ausgefallene Läufe) → eine Mail je Ausfall über „Nur Fehler“ in Plesk; > 2 Std. alt → alle „offen“ auf „unknown“.
 
 ## Zurückgestellt
 
@@ -81,7 +81,8 @@ Letzter Status, `message`, Signalzeit, letzte Abfrage, letzter Wechsel, Fehlerz�
 
 ## Verworfen
 
-- **Pull als erste Wahl:** mehr Verzögerung, zweiter Zeitplan, zusätzlicher Branch. Bleibt Plan B.
+- **Hochladen per HTTPS-POST (HMAC):** gebaut und wieder entfernt, siehe Messung in C.
+- **Ablage auf einem Branch:** Historie oder Force-Push, und jeder Push löst den Webhook von Plesk aus.
 - **Berechnung komplett in PHP auf dem Webspace:** doppelte Logik für Adapter und Alters-Regel.
 - **Status im Browser direkt von GitHub laden:** nicht steuerbare Caches.
 - **Auslöser unter 5 Min:** mehr Last, kaum Nutzen.
@@ -95,10 +96,10 @@ Letzter Status, `message`, Signalzeit, letzte Abfrage, letzter Wechsel, Fehlerz�
 ## Reihenfolge
 
 1. ~~Abfrage-Skript härten (E)~~
-2. ~~Transport (C)~~ mit FTP als Reserve; läuft HTTPS 2–3 Tage stabil, Port-Test und FTP-Schritt entfernen. Wächter (F).
+2. ~~Transport und Wächter (C, F)~~, danach FTP-Schritt entfernen.
 3. Zustand, Fortschreiben, Schichten (A, B, D), Auslöser auf 5 Min. Reine Funktion `planSpace(state, now)` mit Tests: Startschwankung, ausgelassener Lauf, leerer Zustand, Zeitumstellung, Kyiv gegen Berlin, kurzes Auf und Zu, Fehler zwischen zwei „offen“.
 
 ## Offen
 
-- Ursache der Port-21-Timeouts (Netcup).
+- Warum Netcup einzelne Runner-IPs sperrt.
 - ~~Cronjobs im Netcup-Tarif?~~ Ja (Plesk „Geplante Aufgaben“, auch PHP-Skripte).

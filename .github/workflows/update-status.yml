@@ -10,6 +10,9 @@ env:
 on:
   workflow_dispatch:          # von cron-job.org und manuell auslösbar
 
+permissions:
+  contents: write   # Release-Anhang ersetzen
+
 concurrency:
   group: update-status   # nacheinander: ein langsamer Lauf darf keinen neueren Stand überschreiben
   cancel-in-progress: false
@@ -45,26 +48,18 @@ jobs:
           path: status-memory.json
           key: status-memory-${{ github.run_id }}
 
-      # Befristet (ADR-012): Scheitert bei einem FTP-Timeout auch HTTPS vom selben Runner (nur Port 21 oder ganze IP gesperrt)?
-      # Nur Verbindungsaufbau, keine Anmeldung (Fehlanmeldungen könnten selbst eine Sperre auslösen). Ergebnis: Zeile „PORTTEST“ im Log.
-      - name: Port-Test 443 gegen 21 (Diagnose, bricht nie ab)
-        continue-on-error: true
+      # ADR-012 C: Der Webspace holt die Datei hier ab (status/pull.php, alle 5 Min). Kein Branch: keine Historie, kein Webhook, kein Deploy.
+      - name: status.json am Release status-data ablegen
         env:
-          FTP_HOST: ${{ secrets.NETCUP_FTP_HOST }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          tcp() { if timeout 15 bash -c 'exec 3<>"/dev/tcp/$0/$1"' "$1" "$2" 2>/dev/null; then echo ok; else echo FEHLER; fi; }
-          echo "PORTTEST web443=$(tcp makerspac.es 443) ftphost443=$(tcp "$FTP_HOST" 443) ftphost21=$(tcp "$FTP_HOST" 21)"
+          gh release view status-data >/dev/null 2>&1 || gh release create status-data --prerelease --title "Status-Daten (automatisch)" \
+            --notes "Kein Release: Ablage für status.json. Der Webspace holt die Datei hier ab (ADR-012). Nicht löschen."
+          for n in 1 2 3; do gh release upload status-data status.json --clobber && exit 0; sleep $((n * 5)); done
+          exit 1
 
-      # ADR-012 C: signiert an status/receive.php. Scheitert das, übernimmt FTP; eine Fehlermail gibt es nur, wenn beide scheitern.
-      - name: status.json per HTTPS senden
-        id: https
-        continue-on-error: true
-        env:
-          STATUS_UPLOAD_KEY: ${{ secrets.STATUS_UPLOAD_KEY }}
-        run: node tools/send-status.js
-
-      - name: status.json hochladen (FTP als Reserve)
-        if: steps.https.outcome == 'failure'
+      # Übergang: entfällt, sobald der Cron auf dem Webspace nachweislich abholt
+      - name: status.json hochladen (FTP, Übergang)
         env:
           FTP_HOST: ${{ vars.FTP_CERT_NAME || secrets.NETCUP_FTP_HOST }}
           FTP_USER: ${{ secrets.NETCUP_FTP_USER }}

@@ -222,7 +222,7 @@ npm run validate                 # locations.json + loc-enrichment.json prüfen
 ## Deployment
 
 - Push auf `main` → GitHub Actions baut Branch `live` → Webhook → Plesk (Netcup) holt ihn ab (ADR-013). `live` nie von Hand ändern, nie Force-Push. Online-Stand: `https://makerspac.es/version.txt`
-- `status.json` wird per Cron aktualisiert, nicht per git (`tools/send-status.js` → `status/receive.php`, FTP als Reserve; Schlüssel: Secret `STATUS_UPLOAD_KEY` = `status/private/key.php` auf dem Webspace)
+- `status.json` wird per Cron aktualisiert, nicht per git: `update-status.yml` legt sie am Release `status-data` ab, `status/pull.php` (Plesk-Cron, 5 Min) holt sie ab (ADR-012)
 - **Kleine Admin-Änderungen direkt auf `main`:** `git pull --rebase origin main`, `node --test 'tests/*.test.js'`, `git push origin main` (bei Ablehnung wiederholen). Keine Feature-Branches. Änderungen an Karte, `sw.js` und Ladepfad über Branch + `npm run validate:ci`.
 - Nächste freie Makerspace-ID: **279** (`max(IDs) + 1`)
 - **Bot-Änderungen (GITHUB_TOKEN) lösen weder CI noch Deploy aus.** Workflows, die nach `main` pushen/mergen, validieren vorher (`./.github/actions/validate-data`) und starten `deploy.yml` selbst (`gh workflow run deploy.yml`, `actions: write`). Apply-Skripte prüfen jeden Vorschlag vor dem Schreiben (`validateProposal`). Wächter: `tests/workflow-guards.test.js`
