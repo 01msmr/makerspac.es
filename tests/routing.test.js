@@ -193,6 +193,32 @@ test('_setHash: setzt _isNavigating VOR der Hash-Änderung', () => {
   assert.equal(window.location.hash, '#/germany');
 });
 
+test('_setHash: gleiche Adresse setzt _isNavigating nicht (sonst verschluckt es den nächsten Link)', () => {
+  window.location.hash = '#/germany';
+  rm._isNavigating = false;
+  rm._setHash('#/germany');
+  assert.equal(rm._isNavigating, false);
+});
+
+test('applyCityFilter: Pills ändern die Adresse nicht zwischendurch (sonst Endlosschleife über hashchange)', () => {
+  const before = rm.searchManager, flags = [];
+  rm.searchManager = { pillsManager: { clear: () => flags.push(rm._isNavigating), addPill: () => flags.push(rm._isNavigating), getPillsArray: () => [] } };
+  rm._isNavigating = false;
+  const slug = rm.findSlugByPill({ type: 'city', text: 'Berlin' });
+  window.location.hash = `#/${slug}`;
+  rm.applyCityFilter('Berlin');
+  assert.deepEqual(flags, [true, true]);
+  assert.equal(rm._isNavigating, false);
+  assert.equal(window.location.hash, `#/${slug}`);
+  rm.searchManager = before;
+});
+
+test('clearLocationURL(id): lässt den Link eines anderen Space stehen', () => {
+  window.location.hash = '#/germany/halle-saale/12/x';
+  rm.clearLocationURL(248);
+  assert.equal(window.location.hash, '#/germany/halle-saale/12/x');
+});
+
 test('resetRouteState: verlässt Country- und Location-Route und leert den Hash', () => {
   rm._activeCountryFilter = 'Germany';
   rm._isOnLocationRoute = true;

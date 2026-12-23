@@ -156,7 +156,7 @@ export class RoutingManager {
       const slug = singleCountryMatch[1];
       const countryName = this.findCountryBySlug(slug);
       if (countryName) {
-        this.applyCountryFilter(countryName);
+        if (this._activeCountryFilter !== countryName) this.applyCountryFilter(countryName);   // zweiter Aufruf schaltet den Filter aus
         return;
       }
     }
@@ -247,10 +247,12 @@ export class RoutingManager {
       type: 'city',
       count: this.json.filter(loc => loc.loc?.city === cityName).length
     };
-    if (this.searchManager?.pillsManager) {
-      this.searchManager.pillsManager.clear();
-      this.searchManager.pillsManager.addPill(cityPill);
-    }
+    // Adresse nur einmal am Ende setzen: clear() + addPill() schrieben '' und dann wieder den Link — der zweite hashchange
+    // startete den Filter neu, endlos (Liste sprang ~10×/s zwischen Stadt und allen Spaces).
+    this._withoutUrlUpdates(() => {
+      this.searchManager?.pillsManager?.clear();
+      this.searchManager?.pillsManager?.addPill(cityPill);
+    });
     this.updateURLFromPills([cityPill]);
   }
 
@@ -302,6 +304,14 @@ export class RoutingManager {
       // Andere Akzente via Unicode-Normalisierung (é→e, à→a, ç→c, ...)
       .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
       .replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
+  }
+
+  /** Pills ändern, ohne dass ihr onChange die Adresse umschreibt (clear() meldet „keine Pills“ → leere Adresse). */
+  _withoutUrlUpdates(change) {
+    const before = this._isNavigating;
+    this._isNavigating = true;
+    change();
+    this._isNavigating = before;
   }
 
   updateURLFromPills(pills) {
@@ -467,7 +477,14 @@ export class RoutingManager {
     // URL-Routing nicht anwenden – Popup und Filter wurden bereits korrekt gesetzt.
     if (window.app?.searchHeader?._manualSpaceClick) return;
     this._isOnLocationRoute = true;
-    if (this.searchManager.pillsManager) this.searchManager.pillsManager.clear();
+    // Der Link gilt allein: sonst blendet z. B. der automatische Länderfilter Spaces im Ausland aus (kein Pin → kein Popup),
+    // alter Suchtext filtert weiter, und der noch wartende Auto-Zoom fährt vom Space wieder weg.
+    this._activeCountryFilter = null;
+    if (this.searchManager.searchBar) this.searchManager.searchBar.value = '';
+    clearTimeout(this.searchManager.zoomManager?.zoomDebounceTimeout);
+    const ownZoom = locations.length === 1 && !isTouch();   // zoomToLocations() übernimmt
+    if (ownZoom) this.searchManager._skipAutoZoom = true;
+    this._withoutUrlUpdates(() => this.searchManager.pillsManager?.clear());
     if (this.styleFilterManager) {
       this.styleFilterManager.selectedStyles.clear();
       this.styleFilterManager.applyPreFilters(locations);
@@ -475,6 +492,7 @@ export class RoutingManager {
     this.searchManager.createSuggestionItems(locations);
     this.searchManager.updateSearchCounter(locations.length);
     this.searchManager.updateDropdownUI(true);
+    if (ownZoom) this.searchManager._skipAutoZoom = false;
     this.zoomToLocations(locations);
     if (locations.length === 1) setTimeout(() => this.openLocationPopup(locations[0]), 500);
 
@@ -503,7 +521,12 @@ export class RoutingManager {
 
   openLocationPopup(location) {
     const marker = appContext.markerById.get(location.ID);
-    if (marker) marker.openPopup();
+    if (!marker) return;
+    if (appContext.map?.hasLayer(marker)) { marker.openPopup(); return; }
+    // Pin noch außerhalb des Bildes (Touch: der Auto-Zoom läuft erst an) → nach der Kartenbewegung, sofern der Link noch gilt
+    appContext.map?.once('moveend', () => setTimeout(() => {
+      if (window.location.hash.includes(`/${location.ID}/`)) marker.openPopup();
+    }, 50));
   }
 
   createLocationURL(locationIds, includeNames = true) {
@@ -527,7 +550,9 @@ export class RoutingManager {
     }
   }
 
-  clearLocationURL() {
+  /** @param {number|string} [closedId] Space des geschlossenen Popups: steht in der Adresse schon ein anderer Link, bleibt er stehen. */
+  clearLocationURL(closedId) {
+    if (closedId !== undefined && !window.location.hash.includes(`/${closedId}/`)) return;
     const isBookmarkFilterActive = this.styleFilterManager?.selectedStyles?.has('bookmarked');
     if (isBookmarkFilterActive && appContext.bookmarks) {
       const ids = appContext.bookmarks.getBookmarkedIds();
@@ -546,6 +571,7 @@ export class RoutingManager {
    * @param {string} hash
    */
   _setHash(hash) {
+    if (window.location.hash === hash) return;   // kein hashchange → das Flag bliebe stehen und verschluckte den nächsten Link
     this._isNavigating = true;
     window.location.hash = hash;
   }

@@ -25,3 +25,12 @@ test('Kurz-Link #/<ID> zeigt den Space sofort an (nicht erst nach dem Neuladen)'
   const routing = readFileSync(new URL('../routing.js', import.meta.url), 'utf8');
   assert.match(routing, /this\.navigateToLocations\(\[id\]\);.*\n\s+this\.showLocations\(\[location\], \[id\]\);/);
 });
+
+test('Space-Link auf der geöffneten Seite: Länderfilter, alte Suche und altes Popup stören ihn nicht', () => {
+  const routing = readFileSync(new URL('../routing.js', import.meta.url), 'utf8');
+  const show = routing.slice(routing.indexOf('  showLocations('), routing.indexOf('  zoomToLocations('));
+  assert.match(show, /_activeCountryFilter = null/);
+  assert.match(show, /searchBar\.value = ''/);
+  assert.match(show, /_withoutUrlUpdates\(\(\) => this\.searchManager\.pillsManager\?\.clear\(\)\)/);
+  assert.match(readFileSync(new URL('../marker-manager.js', import.meta.url), 'utf8'), /clearLocationURL\(marker\.locationId\)/);
+});
