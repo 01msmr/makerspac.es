@@ -25,4 +25,5 @@ package-lock.json
 .claude/
 # Laufzeitdaten der Push-Abos (nie committen); .htaccess bleibt
 push/data/*.json
+status-key.txt
 push/data/*.tmp*

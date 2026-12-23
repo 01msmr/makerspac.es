@@ -10,9 +10,14 @@ env:
 on:
   workflow_dispatch:          # von cron-job.org und manuell auslösbar
 
+concurrency:
+  group: update-status   # nacheinander: ein langsamer Lauf darf keinen neueren Stand überschreiben
+  cancel-in-progress: false
+
 jobs:
   update:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
       - name: Checkout
@@ -50,7 +55,16 @@ jobs:
           tcp() { if timeout 15 bash -c 'exec 3<>"/dev/tcp/$0/$1"' "$1" "$2" 2>/dev/null; then echo ok; else echo FEHLER; fi; }
           echo "PORTTEST web443=$(tcp makerspac.es 443) ftphost443=$(tcp "$FTP_HOST" 443) ftphost21=$(tcp "$FTP_HOST" 21)"
 
-      - name: status.json zu Netcup hochladen (FTP via curl)
+      # ADR-012 C: signiert an status/receive.php. Scheitert das, übernimmt FTP; eine Fehlermail gibt es nur, wenn beide scheitern.
+      - name: status.json per HTTPS senden
+        id: https
+        continue-on-error: true
+        env:
+          STATUS_UPLOAD_KEY: ${{ secrets.STATUS_UPLOAD_KEY }}
+        run: node tools/send-status.js
+
+      - name: status.json hochladen (FTP als Reserve)
+        if: steps.https.outcome == 'failure'
         env:
           FTP_HOST: ${{ vars.FTP_CERT_NAME || secrets.NETCUP_FTP_HOST }}
           FTP_USER: ${{ secrets.NETCUP_FTP_USER }}
@@ -60,4 +74,4 @@ jobs:
             -u "$FTP_USER:$FTP_PASS" \
             "ftp://$FTP_HOST/status.json" \
             $FTP_TLS_FLAGS --ftp-pasv \
-            --silent --show-error --retry 3 --retry-delay 10
+            --silent --show-error --connect-timeout 30 --retry 3 --retry-delay 10

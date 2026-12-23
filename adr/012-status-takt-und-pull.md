@@ -1,6 +1,6 @@
 # ADR-012: Status-Abruf — Takt nach Status und Tageszeit, HTTPS-Upload statt FTP
 
-**Status:** Entwurf, 3. Fassung (vereinfacht). Schritt 1 umgesetzt, Port-Test läuft
+**Status:** Entwurf, 3. Fassung (vereinfacht). Schritt 1 umgesetzt, HTTPS-Upload gebaut (FTP als Reserve), Port-Test läuft
 **Datum:** 2026-12-23
 
 ---
@@ -57,9 +57,9 @@ Status „unknown“ ohne Fehler (Quelle liefert `null`) zählt wie geschlossen.
 ### C. Transport: HTTPS-POST vom Runner
 
 1. Der Workflow sendet `status.json` per HTTPS (Port 443) an `status/receive.php` auf dem Webspace. Kein Zwischenlager, kein CDN-Cache; es bleibt die Laufzeit des Workflows. **FTP entfällt für den Status.**
-2. **Vorher klären:** Ein befristeter Schritt in `update-status.yml` prüft je Lauf den Verbindungsaufbau zu Port 443 und 21 (Log-Zeile `PORTTEST`, keine Anmeldung). Scheitert 443 zusammen mit 21, sind ganze Runner-IPs gesperrt. Dann **Plan B:** Ablage auf einem Branch `status-data`, Netcup holt die Datei ab (bis ca. 8 Min mehr Verzögerung).
+2. **Klären im Betrieb:** HTTPS läuft zuerst, FTP nur bei Fehlschlag (Log-Zeile `UPLOAD https=…`). Ein befristeter Schritt in `update-status.yml` prüft je Lauf den Verbindungsaufbau zu Port 443 und 21 (Log-Zeile `PORTTEST`, keine Anmeldung). Scheitert 443 zusammen mit 21, sind ganze Runner-IPs gesperrt. Dann **Plan B:** Ablage auf einem Branch `status-data`, Netcup holt die Datei ab (bis ca. 8 Min mehr Verzögerung).
 3. **Absicherung:** HMAC-SHA-256 über Zeitstempel + Inhalt im Header, `hash_equals`, Zeitfenster ± 5 Min, Größenlimit ca. 200 KB, PHP ≥ 7.1. Schlüssel als GitHub-Secret und in einer von Hand abgelegten Datei (Repo ist öffentlich).
-4. **Prüfen vor dem Ersetzen:** gültiges JSON, alle erwarteten Spaces vorhanden, `stats.lastUpdate` neuer als der Bestand und nicht > 10 Min in der Zukunft. Dann temporäre Datei im selben Ordner, `flock`, `chmod 0644`, `rename`.
+4. **Prüfen vor dem Ersetzen:** gültiges JSON, alle erwarteten Spaces vorhanden (umgesetzt: mindestens halb so viele wie im Bestand), `stats.lastUpdate` neuer als der Bestand und nicht > 10 Min in der Zukunft. Dann temporäre Datei im selben Ordner, `flock`, `chmod 0644`, `rename`.
 5. `concurrency` mit `cancel-in-progress: false`, `timeout-minutes: 4`; `X-Accel-Expires "1"` auch für `status.json`.
 
 ### D. Speicher für den Zustand
@@ -90,15 +90,15 @@ Letzter Status, `message`, Signalzeit, letzte Abfrage, letzter Wechsel, Fehlerz�
 
 - Schließungen erscheinen im Mittel nach rund 5 statt 9 Min (einschließlich ca. 1,5 Min Laufzeit), Öffnungen unverändert nach knapp 10 Min, bei etwa gleicher Last.
 - 288 statt 96 Läufe am Tag; das Repo ist öffentlich, Actions-Minuten kosten nichts.
-- `deploy.yml` und `send-push.yml` nutzen weiter FTPS; `send-push.yml` verschluckt Fehler beim Auflisten der Abos (`|| true`), ein Timeout fällt dort nicht auf.
+- `send-push.yml` nutzt weiter FTPS (`deploy.yml` nicht mehr, ADR-013) und verschluckt Fehler beim Auflisten der Abos (`|| true`), ein Timeout fällt dort nicht auf.
 
 ## Reihenfolge
 
-1. ~~Abfrage-Skript härten (E)~~, Port-Test 2–3 Tage laufen lassen.
-2. Transport und Überwachung (C, F), danach Port-Test und FTP-Schritt entfernen.
+1. ~~Abfrage-Skript härten (E)~~
+2. ~~Transport (C)~~ mit FTP als Reserve; läuft HTTPS 2–3 Tage stabil, Port-Test und FTP-Schritt entfernen. Wächter (F).
 3. Zustand, Fortschreiben, Schichten (A, B, D), Auslöser auf 5 Min. Reine Funktion `planSpace(state, now)` mit Tests: Startschwankung, ausgelassener Lauf, leerer Zustand, Zeitumstellung, Kyiv gegen Berlin, kurzes Auf und Zu, Fehler zwischen zwei „offen“.
 
 ## Offen
 
 - Ursache der Port-21-Timeouts (Netcup).
-- Cronjobs im Netcup-Tarif?
+- ~~Cronjobs im Netcup-Tarif?~~ Ja (Plesk „Geplante Aufgaben“, auch PHP-Skripte).
