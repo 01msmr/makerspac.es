@@ -228,7 +228,11 @@
   "19": {
     "spaceapi": {
       "endpoint": "https://spaceapi.afra-berlin.de/v1/status.json"
-    }
+    },
+    "workshops": [
+      "3d",
+      "electronics"
+    ]
   },
   "20": {
     "events": "https://www.meetup.com/de-de/elab-makerspace/events/",
@@ -421,7 +425,17 @@
     "weekly": {
       "weekday": 4,
       "time": 1800
-    }
+    },
+    "workshops": [
+      "3d",
+      "cnc",
+      "electronics",
+      "laser",
+      "metal",
+      "repair",
+      "textile",
+      "wood"
+    ]
   },
   "50": {
     "events": "https://www.hs-wismar.de/vernetzung/institutionen-hochschulunternehmen/rsi/idee-und-gruendung/veranstaltungen/",
@@ -1000,7 +1014,18 @@
     ]
   },
   "127": {
-    "events": "https://hci.rwth-aachen.de/#news"
+    "events": "https://hci.rwth-aachen.de/#news",
+    "workshops": [
+      "3d",
+      "laser",
+      "cnc",
+      "electronics",
+      "repair"
+    ],
+    "weekly": {
+      "weekday": 2,
+      "time": 1300
+    }
   },
   "128": {
     "events": "https://www.roboscope.rwth-aachen.de/cms/roboscope/Ueber-Uns/~binzux/Veranstaltungen",
@@ -1839,6 +1864,20 @@
     "events": "https://www.binary-kitchen.de/wiki/kalender:start",
     "spaceapi": {
       "endpoint": "https://www.binary-kitchen.de/spaceapi.php"
+    },
+    "workshops": [
+      "3d",
+      "ceramics",
+      "cnc",
+      "electronics",
+      "laser",
+      "photo",
+      "screenprint",
+      "wood"
+    ],
+    "weekly": {
+      "weekday": 1,
+      "time": 1900
     }
   },
   "227": {
