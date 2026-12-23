@@ -85,9 +85,12 @@ jobs:
         run: |
           git fetch --quiet origin live
           WANT=$(git show FETCH_HEAD:version.txt | head -1)
+          MISS=0   # Netcup antwortet manchen Runnern gar nicht: nach 3 leeren Antworten in Folge aufhören (≤ 45 s statt 6 min)
           for _ in $(seq 1 24); do
             GOT=$(curl --silent --max-time 10 "https://makerspac.es/version.txt?$RANDOM" | head -1 || true)
             if [ "$GOT" = "$WANT" ]; then echo "✅ online: $WANT"; exit 0; fi
+            if [ -z "$GOT" ]; then MISS=$((MISS + 1)); else MISS=0; fi
+            if [ "$MISS" -ge 3 ]; then break; fi
             sleep 5
           done
           if [ -z "$GOT" ]; then echo "::warning::Server vom Runner aus nicht erreichbar, Auslieferung ungeprüft"; exit 0; fi
