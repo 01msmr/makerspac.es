@@ -8,6 +8,9 @@
     RewriteRule ^about\.html$ / [R=301,L]
 </IfModule>
 
+# ─── Fehlerseite: unbekannte Adressen (/germany) führen zur Karte, siehe 404.html ─
+ErrorDocument 404 /404.html
+
 # ─── Brotli-Komprimierung (bevorzugt, ~15% besser als gzip) ──────────────────
 <IfModule mod_brotli.c>
     AddOutputFilterByType BROTLI_COMPRESS \

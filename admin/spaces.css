@@ -92,7 +92,7 @@
 /* wichtige leere Eigenschaft: leicht gelb */
 #sp-rows tr.gap td, #sp-rows tr.gap th { background: color-mix(in srgb, var(--space-unknown) 14%, transparent); }
 #sp-rows tr.gap th::after { content: " ○"; color: var(--space-unknown); }
-/* geändert: rot = alt · grün = neu (wie die Reiter-Ansicht) */
+/* geändert: rot = alt · grün = neu */
 #sp-rows tr.differs td.inp { box-shadow: inset 3px 0 0 var(--space-open); background: color-mix(in srgb, var(--space-open) 5.4%, transparent); font-weight: 400; }   /* Vorschlagsbereich: 66 % blasser (vorher 16 %) */
 /* verschachtelte Beleg-Tabellen: nicht von den Alt-Regeln `tr.differs td:nth-child(2/3)` (rot/grün, fett) einfärben lassen */
 #sp-rows .inp .ev-table td { background: transparent; box-shadow: none; font-weight: 400; }

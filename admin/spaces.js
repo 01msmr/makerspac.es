@@ -736,6 +736,7 @@ async function undo() {
   if (!state.queue.includes(entry.spaceId)) state.queue.unshift(entry.spaceId);
   state.current = entry.spaceId;
   show(entry.form);
+  ctx.onChange();   // Zahl am Knopf „Übernehmen“ sofort zurücknehmen
   toast(warnings.length ? `Rückgängig mit Hinweis: ${warnings.join('; ')}` : `${entry.name ?? '#' + entry.spaceId}: zurückgesetzt — Eingaben wiederhergestellt`, warnings.length ? 'warn' : 'info');
 }
 

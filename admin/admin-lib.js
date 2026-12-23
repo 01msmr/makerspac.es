@@ -234,21 +234,6 @@ export function setModeMarker(body, replace) {
   return replace ? out.replace(RE_ID, m => `${m}\n**Modus:** ersetzen`) : out;
 }
 
-// ▼ ALT-REITER (ausgeblendet, Löschkandidat): nur vom alten Reiter genutzt
-/** Vergleichszeilen für Workshop-Vorschläge. */
-export function buildWorkshopComparison(loc, currentWorkshops, proposed) {
-  const dash = '–';
-  const cur = Array.isArray(currentWorkshops) ? currentWorkshops : [];
-  const same = cur.length === proposed.length && cur.every(w => proposed.includes(w));
-  return [
-    { label: 'Name', ours: loc?.name ?? dash, proposed: dash, differs: false },
-    { label: 'Stadt', ours: loc?.loc?.city ?? dash, proposed: dash, differs: false },
-    { label: 'Website', ours: loc?.link?.url ?? dash, proposed: dash, differs: false },
-    editedRow(loc),
-    { label: 'Workshops', ours: cur.length ? cur.join(', ') : dash, proposed: proposed.length ? proposed.join(', ') : '(entfernen)', differs: !same, warn: proposed.length === 0 && cur.length > 0 },
-  ];
-}
-
 // ─── URL-Scan (Workflow scan-workshop-url.yml → Kommentar am Issue) ───────────
 
 /** true, wenn der Text nur aus einer http(s)-URL besteht */
@@ -310,19 +295,6 @@ export function replaceEvents(body, url, replace = false) {
   return setModeMarker(body.replace(RE_EVENTS, () => '```json\n{\n  "events": "' + url + '"\n}\n```'), replace);
 }
 
-// ▼ ALT-REITER (ausgeblendet, Löschkandidat): nur vom alten Reiter genutzt
-export function buildCalendarComparison(loc, currentEvents, proposed, confidence) {
-  const dash = '–';
-  return [
-    { label: 'Name', ours: loc?.name ?? dash, proposed: dash, differs: false },
-    { label: 'Stadt', ours: loc?.loc?.city ?? dash, proposed: dash, differs: false },
-    { label: 'Website', ours: loc?.link?.url ?? dash, proposed: dash, differs: false },
-    editedRow(loc),
-    { label: 'Kalender', ours: currentEvents || dash, proposed: proposed || '(entfernen)', differs: (currentEvents || '') !== (proposed || ''), warn: !proposed && !!currentEvents },
-    { label: 'Confidence', ours: dash, proposed: confidence || dash, differs: confidence === 'low', warn: confidence === 'low' },
-  ];
-}
-
 // ─── Treffen (Weekly + Gründung) ─────────────────────────────────────────
 
 const WEEKDAY_SHORT = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];   // Index = Wochentag (0 = Sonntag, wie date-utils.js)
@@ -330,9 +302,6 @@ const RE_WEEKLY_BLOCK = /```json\s*(\{[\s\S]*?\})\s*```/;
 
 /** 1900 → "19:00" */
 export const formatTime = t => String(t).padStart(4, '0').replace(/(\d\d)(\d\d)/, '$1:$2');
-
-/** 20150501 → "2015-05-01"; Platzhalter/leer → "–" (wie formatEditDate) */
-export const formatInit = n => (n && n !== 20010000 ? formatEditDate(n) : '–');
 
 /** Weekly als Text: "Di 19:00" (kein Wert / Platzhalter → "–") */
 export function formatWeekly(w) {
@@ -365,9 +334,6 @@ export function weeklyEvidence(body) {
   return String(body).split('\n').map(l => l.match(/^\|\s*(Weekly|Gründung)\s*\|\s*(.*?)\s*\|\s*(high|medium|low)\s*\|\s*(.*?)\s*\|\s*$/))
     .filter(Boolean).map(m => ({ what: m[1], value: m[2], confidence: m[3], source: m[4] }));
 }
-
-/** Eingabefeld-Text des Vorschlags: "Di 19:00, 2015-05-01" */
-export const weeklyText = p => [p.weekly === null ? 'kein Weekly' : (p.weekly ? formatWeekly(p.weekly) : ''), p.init !== undefined ? formatInit(p.init) : ''].filter(x => x && x !== '–').join(', ');
 
 /**
  * "Di 19:00, 2015" → {weekly?, init?}; null bei Unlesbarem. Wochentag: So/Mo/…/Sa bzw. ausgeschrieben;
@@ -403,21 +369,6 @@ export function replaceWeekly(body, text) {
   if (v.weekly !== undefined) block.weekly = v.weekly;   // null = Treffen entfernen
   if (v.init !== undefined) block['space.init'] = v.init;
   return body.replace(RE_WEEKLY_BLOCK, () => '```json\n' + JSON.stringify(block, null, 2) + '\n```');
-}
-
-// ▼ ALT-REITER (ausgeblendet, Löschkandidat): nur vom alten Reiter genutzt
-export function buildWeeklyComparison(loc, current, p) {
-  const dash = '–';
-  const curW = formatWeekly(current?.weekly), curI = formatInit(current?.dates?.['space.init']);
-  const propW = p.weekly ? formatWeekly(p.weekly) : dash, propI = p.init !== undefined ? formatInit(p.init) : dash;
-  return [
-    { label: 'Name', ours: loc?.name ?? dash, proposed: dash, differs: false },
-    { label: 'Stadt', ours: loc?.loc?.city ?? dash, proposed: dash, differs: false },
-    { label: 'Website', ours: loc?.link?.url ?? dash, proposed: dash, differs: false },
-    editedRow(loc),
-    { label: 'Treffen', ours: curW, proposed: propW, differs: !!p.weekly && curW !== propW },
-    { label: 'Gründung', ours: curI, proposed: propI, differs: p.init !== undefined && curI !== propI },
-  ];
 }
 
 // ─── Listen-Reiter (alles ohne eigenen Review-Ablauf; nur Anzeige + Link zu GitHub) ─
@@ -495,26 +446,6 @@ export function problemReason(comments) {
   const hit = [...bot].reverse().find(c => /^(Nicht übernommen|Endpoint nicht erreichbar)/.test(c.body || ''));
   return hit ? hit.body.trim().slice(0, 600) : '';
 }
-
-// ─── Warteschlange aktuell halten (Tab lange offen) ──────────────────────────
-
-/**
- * Warteschlange mit der frischen Issue-Liste abgleichen: Was inzwischen geschlossen/freigegeben wurde, fällt heraus;
- * bereits durchgegangene, noch offene Einträge („später“) kommen ans Ende; das aktuell angezeigte bleibt vorn.
- * @param {{number:number}[]} oldQueue
- * @param {number} idx            Position des aktuellen Eintrags in oldQueue
- * @param {{number:number}[]} fresh frische, noch nicht freigegebene Issues
- * @param {number|null} currentNumber angezeigtes Issue (null = keins angezeigt)
- * @returns {{queue: object[], gone: boolean}} gone = das angezeigte Issue ist nicht mehr offen/unfreigegeben
- */
-export function mergeQueue(oldQueue, idx, fresh, currentNumber = null) {
-  const seen = new Set(oldQueue.slice(0, idx).map(p => p.number));
-  const cur = currentNumber == null ? undefined : fresh.find(p => p.number === currentNumber);
-  const unseen = fresh.filter(p => !seen.has(p.number) && p.number !== currentNumber);
-  const later = fresh.filter(p => seen.has(p.number));
-  return { queue: [...(cur ? [cur] : []), ...unseen, ...later], gone: currentNumber != null && !cur };
-}
-
 
 // ─── Prüfer (Identität, Rolle, Sperre, Prüfpfad) ─────────────────────────────────
 

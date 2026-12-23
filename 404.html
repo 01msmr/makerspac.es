@@ -1,43 +1,28 @@
 <!DOCTYPE html>
 <html lang="de">
-
 <head>
-    <meta charset="UTF-8">
-    <title>Redirecting...</title>
-    <!-- 
-      GitHub Pages 404 Handler für Client-Side Routing (Hash-Fragment-Hack).
-      Dies ist notwendig, da GitHub Pages den History-Mode von SPAs nicht unterstützt.
-      Es leitet von /germany zu /#/germany um, damit die index.html geladen wird
-      und der SPA-Router das Routing übernehmen kann.
-    -->
-    <script>
-        (function () {
-            // Hole den angefragten Pfad (z.B. /germany)
-            const path = window.location.pathname;
-
-            // Basis-Pfad: Für Custom Domains (makerspac.es) ist das '/'.
-            // Für Projektseiten (user.github.io/repo) müsste es '/repo/' sein.
-            const base = '/';
-
-            // WICHTIG: Redirect zur index.html mit dem Pfad als Hash-Fragment.
-            // window.location.origin + base ist normalerweise die index.html
-            // Beispiel: makerspac.es/germany  wird zu  makerspac.es/#/germany
-            window.location.replace(window.location.origin + base + '#' + path);
-        })();
-    </script>
-    <style>
-        body {
-            font-family: sans-serif;
-            text-align: center;
-            padding-top: 50px;
-        }
-    </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Seite nicht gefunden – makerspac.es</title>
+  <!-- Fehlerseite (.htaccess ErrorDocument; auch GitHub Pages nimmt 404.html). Adressen ohne Dateiendung (/germany, /germany/berlin)
+       führen zur Karte (/#/germany); fehlende Dateien und interne Ordner zeigen nur die Meldung. Der Status bleibt 404. -->
+  <script>
+    (function () {
+      var parts = location.pathname.split('/').filter(Boolean);
+      var last = parts[parts.length - 1] || '';
+      if (!parts.length || last.indexOf('.') !== -1 || /^(admin|data|push|status|tools)$/.test(parts[0])) return;
+      location.replace('/#/' + parts.join('/').toLowerCase());
+    })();
+  </script>
+  <style>
+    :root { color-scheme: light dark; }
+    body { font-family: system-ui, sans-serif; text-align: center; padding: 3rem 1rem; }
+  </style>
 </head>
-
 <body>
-    <h1>Seite nicht gefunden (404)</h1>
-    <p>Wir leiten Sie zur korrekten Seite weiter...</p>
-    <p><a href="./">Zur Startseite</a></p>
+  <h1>Seite nicht gefunden</h1>
+  <p>Diese Adresse gibt es nicht. / This page does not exist.</p>
+  <p><a href="/">Zur Karte / Open the map</a></p>
 </body>
-
 </html>
