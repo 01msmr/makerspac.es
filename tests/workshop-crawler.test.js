@@ -1,0 +1,22 @@
+// tests/workshop-crawler.test.js — Werkstatt-Crawler: Links der Startseite, Umlaute, Bindestriche
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { equipmentLinks, htmlToText, detectWorkshops } from '../tools/workshop-crawler.js';
+
+test('equipmentLinks: folgt Ausstattungs-Links derselben Website (Adresse oder Linktext), sonst nichts', () => {
+  const html = `<a href="/wiki/Holzwerkstatt">Holz</a> <a class="x" href='seite-7'>Unsere <b>Maschinen</b></a> <a href="https://www.lab.de/infra/laser#oben">L</a>
+    <a href="https://lab.de/infra/laser">nochmal</a> <a href="https://andere.de/werkstatt">fremd</a> <a href="/kontakt">Kontakt</a> <a href="/laser.pdf">Laser</a>
+    <a href="mailto:x@lab.de">Werkstatt</a> <a href="/ausstattung/">fester Pfad</a> <a href="http://[kaputt">Labor</a> <a href="/start">Labor</a> <a href="/2024/05/laserkurs">Laser</a> <a href="/news/laser">Laser</a>`;
+  assert.deepEqual(equipmentLinks(html, 'https://lab.de/start'), ['https://lab.de/wiki/Holzwerkstatt', 'https://lab.de/seite-7', 'https://www.lab.de/infra/laser', 'https://lab.de/infra/laser']);
+  assert.deepEqual(equipmentLinks('<a href="/ueber-uns-x">Über uns</a><a href="/geraete-x">G</a>', 'https://lab.de'), ['https://lab.de/geraete-x', 'https://lab.de/ueber-uns-x'], 'deutliche Hinweise zuerst');
+  assert.equal(equipmentLinks(Array.from({ length: 40 }, (_, i) => `<a href="/werkstatt/${i}">x</a>`).join(''), 'https://lab.de').length, 12, 'höchstens 12 Seiten je Space');
+});
+
+test('Umlaute als HTML-Entity und Bindestrich-Schreibweisen werden erkannt', () => {
+  const text = htmlToText('<p>N&auml;hmaschine, CNC-Fr&#228;se und Holz-Werkstatt</p>');
+  assert.equal(text, 'Nähmaschine, CNC-Fräse und Holz-Werkstatt');
+  const found = detectWorkshops(text, '/raum');
+  assert.deepEqual(Object.keys(found).sort(), ['cnc', 'textile', 'wood']);
+  assert.match(found.wood.snippets[0], /Holz-Werkstatt/);
+  assert.deepEqual(found.cnc.matches, ['cnc-fräse'], 'gleiche Schreibweise mit/ohne Bindestrich zählt einmal');
+});

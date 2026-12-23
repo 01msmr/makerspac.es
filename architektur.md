@@ -184,6 +184,7 @@ Die Felder überschneiden sich nicht: `locations.json` enthält nur Grunddaten, 
 **Workflow für neue Crawler-Daten:**
 ```
 node tools/workshop-crawler.js --dry-json   → schreibt loc-enrichment.json
+node tools/workshop-crawler.js --missing    → nur Spaces ohne Werkstätten und ohne offenen Vorschlag; folgt Ausstattungs-Links der Startseite (8 Websites parallel)
 node generate-map-splits.js                 → baut data/ neu (Merge findet hier statt)
 git add loc-enrichment.json && git commit       → Commit
 git push                                    → Deploy (CI baut data/ automatisch neu)

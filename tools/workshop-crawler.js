@@ -10,6 +10,7 @@
 //   node tools/workshop-crawler.js --create-issues     # GitHub Issues erstellen
 //   node tools/workshop-crawler.js --limit 5           # Nur N Spaces
 //   node tools/workshop-crawler.js --id 42             # Nur Space mit ID 42
+//   node tools/workshop-crawler.js --missing          # Nur Spaces ohne Werkstätten und ohne offenen Vorschlag
 //   node tools/workshop-crawler.js --force             # Auch Spaces mit vorhandenen workshops
 
 import fs from 'fs';
@@ -17,6 +18,7 @@ import path from 'path';
 import { execSync } from 'child_process';
 import { fileURLToPath, pathToFileURL } from 'url';
 import { WORKSHOP_KEYWORDS } from '../workshop-keywords.js';
+import { mapLimit } from './lib/fetch-pool.js';
 import { loadMergedLocations, loadSpaceIssues, decideProposal, closeSuperseded } from './lib/crawl-selection.js';
 
 // Enrichment-Datei
@@ -30,7 +32,9 @@ const __dirname = path.dirname(__filename);
 const TIMEOUT_MS = 15000;
 const MAX_RETRIES = 2;
 const RETRY_DELAY_MS = 2000;
-const DELAY_BETWEEN_SPACES_MS = 800;
+const PARALLEL_SPACES = 8;          // verschiedene Websites gleichzeitig; je Website bleibt es bei einer Anfrage nach der anderen
+const MAX_LINKED_PAGES = 12;        // von der Startseite verlinkte Ausstattungs-Seiten je Space
+const MAX_NET_ERRORS = 3;           // so viele Netzfehler in Folge → Website nicht weiter abfragen
 const DELAY_BETWEEN_SUBPAGES_MS = 300;
 const ISSUE_LABEL = 'workshop-data';
 
@@ -41,6 +45,12 @@ const EQUIPMENT_PATHS = [
   '/mitmachen', '/about', '/ueber-uns', '/ueber', '/about-us',
   '/raeume', '/raum', '/spaces', '/facilities',
 ];
+
+// Links der Startseite, die zu Ausstattung/Werkstätten führen (Adresse oder Linktext)
+const EQUIPMENT_LINK = /ausstattung|equipment|maschine|machine|werkzeug|werkst[aä]tt|werkstaett|workshop|\btools?\b|ger[aä]te|geraete|infrastruktur|infrastructure|technik|hardware|r[aä]um(e|lichkeiten)|raeume|facilit|labor|\blabs?\b|\bwiki\b|3d.?druck|laser|holz|metall|elektronik|textil|inventar|apparatuur|werkplaats|machinepark/i;
+// schwächere Hinweise: nur, wenn noch Platz ist
+const MAYBE_LINK = /makerspace|fablab|[üu]ber.uns|ueber.uns|about|angebot/i;
+const NO_PAGE = /\.(pdf|jpe?g|png|gif|svg|webp|zip|ics|mp[34]|docx?|xlsx?)$|\/(impressum|datenschutz|privacy|login|wp-admin|feed|tags?|category|events?|veranstaltung(en)?|termine?|kalender|calendar|blog|news|aktuelles)\b|\/20\d\d\//i;
 
 // Stichwörter je Workshop-Typ: SSOT in workshop-keywords.js (auch von /admin/ genutzt)
 
@@ -133,6 +143,7 @@ const args = process.argv.slice(2);
 const researchMode = args.includes('--research');
 const createIssues = args.includes('--create-issues');
 const dryJson = args.includes('--dry-json');
+const missingOnly = args.includes('--missing');
 const force = args.includes('--force');
 const limitIndex = args.indexOf('--limit');
 const limit = limitIndex !== -1 ? parseInt(args[limitIndex + 1], 10) : 0;
@@ -176,7 +187,9 @@ async function fetchWithRetry(url, retries = MAX_RETRIES) {
   }
 }
 
-function htmlToText(html) {
+const UMLAUTS = { auml: 'ä', ouml: 'ö', uuml: 'ü', Auml: 'Ä', Ouml: 'Ö', Uuml: 'Ü', szlig: 'ß', eacute: 'é' };
+
+export function htmlToText(html) {
   let text = html;
   text = text.replace(/<script[\s\S]*?<\/script>/gi, ' ');
   text = text.replace(/<style[\s\S]*?<\/style>/gi, ' ');
@@ -187,23 +200,44 @@ function htmlToText(html) {
   text = text.replace(/<[^>]+>/g, ' ');
   text = text.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
              .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&nbsp;/g, ' ')
-             .replace(/&#\d+;/g, '').replace(/&\w+;/g, '');
+             .replace(/&(auml|ouml|uuml|Auml|Ouml|Uuml|szlig|eacute);/g, (_, n) => UMLAUTS[n]).replace(/&shy;/g, '')
+             .replace(/&#(\d+);/g, (_, n) => (+n >= 192 && +n <= 591 ? String.fromCharCode(+n) : '')).replace(/&\w+;/g, '');
   text = text.replace(/[ \t]+/g, ' ').replace(/\n\s*\n/g, '\n').trim();
   return text;
 }
 
+/** Ausstattungs-Seiten, die die Startseite selbst verlinkt (gleiche Website, ohne Doppelte und feste Pfade) */
+export function equipmentLinks(html, pageUrl, max = MAX_LINKED_PAGES) {
+  const host = u => u.hostname.replace(/^www\./, '');
+  const page = new URL(pageUrl), strong = new Set(), maybe = new Set();
+  for (const [, , href, label] of html.matchAll(/<a\s[^>]*?href\s*=\s*(["'])(.*?)\1[^>]*>([\s\S]*?)<\/a>/gi)) {
+    let url;
+    try { url = new URL(href.replace(/&amp;/g, '&'), page); } catch { continue; }
+    url.hash = '';
+    if (!/^https?:$/.test(url.protocol) || host(url) !== host(page) || url.href === page.href || NO_PAGE.test(url.pathname)) continue;
+    if (EQUIPMENT_PATHS.includes(url.pathname.replace(/\/$/, '')) && !url.search) continue;
+    const hit = re => re.test(url.pathname + url.search) || re.test(htmlToText(label));
+    if (hit(EQUIPMENT_LINK)) strong.add(url.href);
+    else if (hit(MAYBE_LINK)) maybe.add(url.href);
+  }
+  return [...strong, ...maybe].slice(0, max);
+}
+
+// Bindestrich = Leerzeichen („Holz-Werkstatt“ trifft „holz werkstatt“); gleiche Länge, damit die Fundstelle stimmt
+const flat = s => s.toLowerCase().replace(/[-‐‑–]/g, ' ');
+
 // Keyword-Matching mit Evidenz-Sammlung
-function detectWorkshops(text, sourceLabel) {
-  const lower = text.toLowerCase();
+export function detectWorkshops(text, sourceLabel) {
+  const lower = flat(text);
   const results = {};
 
   for (const [type, keywords] of Object.entries(WORKSHOP_KEYWORDS)) {
     const matched = [];
     for (const kw of keywords) {
-      if (lower.includes(kw)) matched.push(kw);
+      if (lower.includes(flat(kw)) && !matched.some(m => flat(m) === flat(kw))) matched.push(kw);
     }
     if (matched.length > 0) {
-      const idx = lower.indexOf(matched[0]);
+      const idx = lower.indexOf(flat(matched[0]));
       const start = Math.max(0, idx - 60);
       const end = Math.min(text.length, idx + matched[0].length + 60);
       const snippet = text.slice(start, end).replace(/\n/g, ' ').trim();
@@ -362,14 +396,22 @@ export async function crawlSpace(space) {
   }
 
   // 3. Sub-Seiten
-  for (const p of EQUIPMENT_PATHS) {
+  let links = [];
+  try { links = equipmentLinks(homepageHtml, res.url || space.link.url); } catch { /* kaputte Adresse: nur feste Pfade */ }
+  const pages = [...links.map(u => [u, new URL(u).pathname + new URL(u).search]), ...EQUIPMENT_PATHS.map(p => [baseUrl + p, p])];
+  const seen = new Set([homepageText]);
+  let netErrors = 0;
+  for (const [url, p] of pages) {
+    if (netErrors >= MAX_NET_ERRORS) break;
     await sleep(DELAY_BETWEEN_SUBPAGES_MS);
     try {
-      const r = await fetchWithTimeout(baseUrl + p, 8000);
-      if (r.ok) {
+      const r = await fetchWithTimeout(url, 8000);
+      netErrors = 0;
+      if (r.ok && /html|text\/plain/.test(r.headers.get('content-type') || 'html')) {
         const html = await r.text();
         const text = htmlToText(html);
-        if (text.length > 200) {
+        if (text.length > 200 && !seen.has(text)) {
+          seen.add(text);
           pagesChecked++;
           mergeDetections(allDetections, detectWorkshops(text, p));
           if (researchMode) {
@@ -383,7 +425,7 @@ export async function crawlSpace(space) {
           }
         }
       }
-    } catch { /* silent */ }
+    } catch { netErrors++; }
   }
 
   return { detections: allDetections, candidates: allCandidates, rawTerms: allRawTerms, pagesChecked };
@@ -396,6 +438,7 @@ async function main() {
   console.log('=== Makerspace Workshop Crawler ===');
   console.log(`Modus: ${mode}`);
   if (force) console.log('--force aktiv');
+  if (missingOnly) console.log('--missing: nur Spaces ohne Werkstätten und ohne offenen Vorschlag');
   if (limit) console.log(`Limit: ${limit}`);
   if (targetId) console.log(`Ziel-ID: ${targetId}`);
   console.log('');
@@ -411,6 +454,12 @@ async function main() {
   }
   // Alle Spaces werden gecrawlt; ob ein Fund vorgeschlagen wird, entscheidet der INHALT (decideProposal), nicht die Existenz von Issues
   const issuesBySpace = loadSpaceIssues({ label: ISSUE_LABEL, prefix: '[Workshop-Daten]', required: createIssues, root });
+  if (missingOnly) {
+    const open = s => (issuesBySpace.get(s.ID) || []).some(i => String(i.state).toUpperCase() === 'OPEN');
+    // zuerst, was in „offen“ und beim Wochentag am häufigsten erscheint: SpaceAPI + Termin, dann eins davon, dann der Rest
+    const rank = s => (s.spaceapi ? 2 : 0) + (s.weekly ? 1 : 0);
+    spaces = spaces.filter(s => !s.workshops?.length && !open(s)).sort((a, b) => rank(b) - rank(a));
+  }
   if (limit && limit < spaces.length) spaces = spaces.slice(0, limit);
 
   console.log(`${spaces.length} Spaces zu prüfen\n`);
@@ -422,16 +471,17 @@ async function main() {
   const candidateFreq = {};   // label → count of spaces that matched
   const rawTermFreq = {};     // term → count
 
+  const results = await mapLimit(spaces, PARALLEL_SPACES, s => crawlSpace(s).catch(err => ({ error: err.message })));
+
   for (let i = 0; i < spaces.length; i++) {
     const space = spaces[i];
     process.stdout.write(`[${i + 1}/${spaces.length}] ${space.name} … `);
 
-    const result = await crawlSpace(space);
+    const result = results[i];
 
     if (result.error) {
       console.log(`SKIP: ${result.error}`);
       stats.errors++;
-      await sleep(DELAY_BETWEEN_SPACES_MS);
       continue;
     }
 
@@ -446,6 +496,7 @@ async function main() {
       const summary = foundTypes.map(t => `${t}(${calcConfidence(detections[t])})`).join(', ');
       console.log(`${summary} [${pagesChecked} Seiten]`);
 
+      for (const t of foundTypes) console.log(`     ${t}: ${detections[t].matches.slice(0, 3).join(', ')} [${detections[t].sources.slice(0, 2).join(' ')}] ${detections[t].snippets[0]}`);
       jsonDiff.push({
         id: space.ID,
         name: space.name,
@@ -485,7 +536,6 @@ async function main() {
       }
     }
 
-    await sleep(DELAY_BETWEEN_SPACES_MS);
   }
 
   // === Zusammenfassung ===
