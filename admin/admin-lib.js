@@ -110,6 +110,15 @@ export function buildComparison(loc, current, data, endpoint) {
   return rows.map(r => ['Name', 'Website', 'Koordinaten'].includes(r.label) ? { ...r, warn: r.differs } : r);
 }
 
+/**
+ * Zeilen für den Live-Vergleich im Reiter „Spaces“: zuerst der Endpoint (nur er wird übernommen), danach die Kontrollwerte.
+ * Zeilen ohne gemeldeten Wert entfallen — ein „–“ rechts sah aus, als würden unsere Daten gelöscht.
+ */
+export function liveCompareRows(loc, current, data, endpoint) {
+  const rows = buildComparison(loc, current, data, endpoint);
+  return [...rows.filter(r => r.label === 'Endpoint'), ...rows.filter(r => r.label !== 'Endpoint' && r.proposed !== '–')];
+}
+
 // ─── Workshop-Daten ([Workshop-Daten]-Issues, Label workshop-data) ───────────
 
 const RE_WORKSHOPS = /```json\s*"workshops":\s*(\[[^\]]*\])\s*```/s;

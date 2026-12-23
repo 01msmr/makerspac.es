@@ -1,7 +1,7 @@
 // admin/spaces.js — Reiter „Spaces“ der Review-Seite: ein Space = eine Karte mit allen Eigenschaften (adr/009).
 // Läuft IM Admin (admin.js: Login/Token, Daten, Toasts, Übernehmen). Schreibt NUR Issues (Label/Body/Status/neu anlegen);
 // Daten schreibt ausschließlich der Apply-Workflow (adr/006).
-import { REPO, formatEditDate, detectFromText, looksLikeUrl, parseScanComment, problemReason, buildComparison, evidenceByType } from './admin-lib.js';
+import { REPO, formatEditDate, detectFromText, looksLikeUrl, parseScanComment, problemReason, liveCompareRows, evidenceByType } from './admin-lib.js';
 import { WORKSHOP_TYPES } from '../workshop-types.js';
 import {
   FIELDS, currentValue, proposalValue, displayValue, isEmptyValue, sameValue, isImportantEmpty, fillRates,
@@ -197,18 +197,20 @@ function evidenceFor(key, sp) {
     const t = el('table', { className: 'ev-table' }), hint = el('p', { className: 'ev-hint', textContent: 'Endpoint wird geladen …' });
     const draw = data => {
       t.replaceChildren();
-      for (const r of buildComparison(sp.loc, sp.current.spaceapi ? { endpoint: sp.current.spaceapi } : undefined, data, p.endpoint)) {
+      const head = t.insertRow(); head.className = 'ev-head';
+      for (const v of ['', 'Aktuell', 'Vorschlag']) head.insertCell().textContent = v;
+      for (const r of liveCompareRows(sp.loc, sp.current.spaceapi ? { endpoint: sp.current.spaceapi } : undefined, data, p.endpoint)) {
         const tr = t.insertRow(); if (r.warn) tr.className = 'warn';
         for (const v of [r.label, r.ours, r.proposed]) tr.insertCell().textContent = v;
       }
     };
     draw(null);
-    out.push(evBox('Live-Vergleich', t, hint));
+    out.push(evBox('Live-Vergleich', t, hint, el('p', { className: 'ev-hint', textContent: 'Übernommen wird nur der Endpoint. Name, Adresse usw. bleiben unverändert; weitere Zeilen dienen nur der Kontrolle.' })));
     fetch(p.endpoint, { signal: AbortSignal.timeout(8000) }).then(r => r.json()).then(data => {
       if (!still()) return;
       draw(data);
       hint.textContent = typeof data.space === 'string' ? '' : '⚠ Kein gültiges SpaceAPI-JSON (space fehlt)';
-    }).catch(() => { if (still()) hint.textContent = 'Endpoint nicht direkt ladbar (CORS/Timeout/Fehler) — Link oben („Tür“-Symbol) prüfen.'; });
+    }).catch(() => { if (still()) hint.textContent = '⚠ Neuer Endpoint im Browser nicht ladbar (CORS/Timeout/Fehler), daher keine Kontrollwerte. Zum Prüfen den Link oben („Tür“-Symbol) öffnen.'; });
   }
   return out;
 }

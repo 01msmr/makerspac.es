@@ -173,6 +173,7 @@
 @media (min-width: 768px) { #sp-rows .inp .ev-ws td:nth-child(1) { width: 6.5rem; } #sp-rows .inp .ev-ws td:nth-child(2) { width: 30%; } }
 #sp-rows .inp .ev-ws td:nth-child(3) { color: var(--hover-text-color); }
 #sp-rows .inp .ev-ws small { display: block; color: var(--hover-text-color); }
+#sp-rows .inp .ev-table .ev-head td { font-size: .85em; font-weight: 600; color: var(--hover-text-color); }
 #sp-rows .inp .ev-table tr.warn td { background: rgba(255, 200, 0, .25); }
 #sp-rows .inp .ev-problem { margin: .4rem 0; padding: .4rem .6rem; border-left: 3px solid var(--space-closed); background: var(--dropdown-bg); }
 #sp-rows .inp .ev-hint { margin: .3rem 0 0; font-size: .85em; color: var(--hover-text-color); }
