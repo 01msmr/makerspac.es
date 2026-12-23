@@ -31,3 +31,12 @@ PWA-Nutzer sollen eine Meldung bekommen, wenn ein Favorit (Space mit Wochentermi
 - **Manueller Test:** `send-push.yml` per `workflow_dispatch` mit `force_space` (Space-ID) und `dry_run` (Standard `true`). Erst Probelauf (zählt Abos, sendet nichts), echter Versand nur nach ausdrücklicher Freigabe, weil er an echte Abonnenten geht. Der Test-Tag ist eindeutig, damit iOS Wiederholungen nicht verschluckt.
 - **Gerätehinweise:** Die Apple Watch zeigt eine Meldung nur, wenn das iPhone gesperrt ist. Favoriten liegen je Gerät (localStorage): eine neue Homescreen-Installation startet ohne Favoriten und braucht neues Aktivieren.
 - **Deploy/FTPS:** Das Netcup-Zertifikat gilt für `*.netcup.net`, nicht für den Webspace-Host. Deshalb setzt `FTP_TLS_FLAGS` bei gesetzter Variable `FTP_CERT_NAME` ein `--connect-to`; der echte Host bleibt Secret `NETCUP_FTP_HOST`.
+
+## Nachtrag 2026-12-23: Versand direkt vom Webspace
+
+- **Anlass:** Der Versand über GitHub holt die Abos per FTPS. Netcup sperrt einzelne GitHub-Runner ganz (ADR-012), und der Workflow bemerkt das nicht (`|| true` beim Auflisten). Dazu startete GitHubs Zeitplan nur 4–6 von 96 Läufen am Tag.
+- **Entscheidung:** `push/send.php` verschickt als Netcup-Cron alle 5 Min selbst. Die Abo-Dateien verlassen den Webspace damit nur noch verschlüsselt in Richtung Push-Dienst; GitHub ist zur Laufzeit nicht beteiligt.
+- **Eine Quelle für Regel und Texte:** `tools/build-push-plan.js` erzeugt im Deploy `data/push-plan.json` (Termine, Zeitzonen, fertige Texte je Sprache, Konstanten). PHP rechnet nur „ist es fällig?“; ein Test vergleicht das über vier Wochenabschnitte samt Zeitumstellung mit `push-due.js`.
+- **Ohne Bibliothek:** Verschlüsselung (RFC 8291) und Absender-Nachweis (RFC 8292) in rund 60 Zeilen mit `openssl`; geprüft mit dem Beispiel aus Anhang A der Norm und durch Entschlüsseln im Test. Composer gibt es auf dem Webspace nicht.
+- **Schlüssel:** `push/data/vapid.php` (gesperrter Ordner, gibt beim Aufruf nichts aus, nicht in Git). Passt er nicht zum öffentlichen Schlüssel, wird nichts gesendet.
+- **Umstieg:** Beide Versandwege nutzen dieselbe Merkliste (`<id>.sent.json`). Sobald `send.php` läuft, entfallen `send-push.yml`, `tools/send-push.js` und der Aufruf in `status/trigger.php`.

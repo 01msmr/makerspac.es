@@ -53,6 +53,9 @@ jobs:
       - name: Änderungsprotokoll erzeugen (Reiter „new“)
         run: node tools/build-changelog.js
 
+      - name: Termine und Texte für den Push-Versand erzeugen (push/send.php)
+        run: node tools/build-push-plan.js
+
       - name: SW-Version erhöhen (bei jedem Deploy mit geänderten App-Dateien)
         run: |
           # Jedes neue sw.js (Byte-Unterschied) löst auf den Geräten Install + Precache + „Veraltet“-Hinweis aus (Standard-SW-Update).

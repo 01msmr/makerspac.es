@@ -29,7 +29,7 @@ before(() => {
   git('config', 'user.name', 't'); git('config', 'user.email', 't@example.org'); git('config', 'commit.gpgsign', 'false');
   git('remote', 'add', 'origin', remote);
   commit('erster');
-  for (const f of ['markers', 'splits-manifest', 'changes', 'spaces-de', 'lang.de']) write(`data/${f}.json`, '{}');
+  for (const f of ['markers', 'splits-manifest', 'changes', 'push-plan', 'spaces-de', 'lang.de']) write(`data/${f}.json`, '{}');
   files = new Set(publish({ DRY_RUN: '1' }).trim().split('\n'));
 });
 after(() => rmSync(tmp, { recursive: true, force: true }));
