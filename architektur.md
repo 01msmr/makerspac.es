@@ -169,7 +169,7 @@
 |-------|--------|---------------|--------|
 | `locations.json` | **Nur Grunddaten**: `name, ID, loc, style, link, dates` (`dates`: `space.init`, `space.edited.latest`, je YYYYMMDD; strikt validiert) | Mensch | ✅ |
 | `loc-enrichment.json` | Crawler-pflegbare Felder (workshops, events, spaceapi, weekly) — keine Datumsfelder | Crawler-Tools | ✅ |
-| `status.json` | Live Open/Closed-Status | Cron (alle 15 Min) | ❌ |
+| `status.json` | Live Open/Closed-Status | Cron (alle 5 Min, nur fällige Spaces) | ❌ |
 
 **Merge-Regel:** `generate-map-splits.js` kombiniert beide JSON-Dateien zur Build-Zeit.
 Die Felder überschneiden sich nicht: `locations.json` enthält nur Grunddaten, `loc-enrichment.json` nur Ergänzungen (Validator lehnt Enrichment-Felder in `locations.json` ab, siehe ADR-008).
@@ -332,13 +332,12 @@ git push main
      │        └── GitHub-Webhook → Plesk (Netcup) holt `live` nach httpdocs
      └── prüft https://makerspac.es/version.txt  (Stand von main, der online ist)
 
-.github/workflows/update-status.yml  (nur workflow_dispatch: cron-job.org alle 15 Min)
+.github/workflows/update-status.yml  (nur workflow_dispatch: Netcup-Cron status/trigger.php alle 5 Min)
      ├── actions/cache/restore  status-memory.json  (nicht öffentlich; nur letzte zwei Signaturen je „offen“-Space ohne Zeitstempel)
      ├── node fetch-spaceapi-status.js  (SpaceAPI-/Adapter-Endpunkte abfragen; Alters-Regel: „offen“ nur < 24 h, „geschlossen“ bleibt; Sensor-Lebenszeichen — ADR-010)
      ├── actions/cache/save  status-memory.json
      ├── status.json → Release-Anhang `status-data`  (nur status.json; Gedächtnis/Zeitstempel nie öffentlich)
      │        └── Plesk-Cron (5 Min) → status/pull.php holt sie ab
-     ├── Übergang: curl FTPS (entfällt, sobald der Cron läuft)
      └── kein git commit (status.json und status-memory.json in .gitignore)
 
 .github/workflows/spaceapi-directory-sync.yml  (cron Mo 06:00 UTC)

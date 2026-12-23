@@ -75,7 +75,7 @@ test('6: Gedächtnis ist NICHT öffentlich — nie in status.json, nie hochgelad
   const wf = readFileSync(new URL('../.github/workflows/update-status.yml', import.meta.url), 'utf8');
   assert.match(wf, /actions\/cache\/restore@v4[\s\S]*?status-memory\.json/);
   assert.match(wf, /actions\/cache\/save@v4[\s\S]*?status-memory\.json/);
-  assert.ok(!/-T status-memory|status-memory\.json"/.test(wf.split('FTP')[1] ?? ''), 'Gedächtnis wird nicht per FTP hochgeladen');
+  assert.deepEqual(wf.match(/gh release upload .*/g).map(l => l.split('--clobber')[0].trim()), ['gh release upload status-data status.json'], 'nur status.json wird abgelegt, nie das Gedächtnis');
   assert.match(readFileSync(new URL('../.gitignore', import.meta.url), 'utf8'), /^status-memory\.json$/m);
 });
 

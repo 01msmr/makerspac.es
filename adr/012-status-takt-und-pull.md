@@ -1,6 +1,6 @@
 # ADR-012: Status-Abruf — Takt nach Status und Tageszeit, Abholen statt Hochladen
 
-**Status:** Entwurf, 3. Fassung (vereinfacht). umgesetzt; offen: Netcup-Crons anlegen, danach FTP-Schritt entfernen
+**Status:** Akzeptiert (3. Fassung), umgesetzt (Netcup-Crons aktiv seit 2026-12-23, FTP für den Status entfernt)
 **Datum:** 2026-12-23
 
 ---
@@ -48,7 +48,7 @@ Auslöser alle **5 Min**. Gerechnet wird in Zeitschlitzen (`floor(Laufbeginn / 5
 
 Status „unknown“ ohne Fehler (Quelle liefert `null`) zählt wie geschlossen. Ortszeit über `tzForCountry`/`localParts` aus `push-due.js`, Intervalle in UTC.
 
-**Auslöser:** `status/trigger.php` als Netcup-Cron alle 5 Min statt cron-job.org (ein externer Dienst weniger; fällt Netcup aus, ist auch die Website weg). Bis dahin cron-job.org alle 15 Min; der Takt funktioniert auch damit. Startet zusätzlich `send-push.yml` jede Viertelstunde. Dafür liegt ein GitHub-Token auf dem Webspace, der nur Läufe dieses Repos starten darf. `status/pull.php` läuft um 3 Min versetzt, damit es den Lauf desselben Schlitzes holt.
+**Auslöser:** `status/trigger.php` als Netcup-Cron alle 5 Min statt cron-job.org (ein externer Dienst weniger; fällt Netcup aus, ist auch die Website weg). Der Takt funktioniert auch mit einem Auslöser alle 15 Min. Startet zusätzlich `send-push.yml` jede Viertelstunde. Dafür liegt ein GitHub-Token auf dem Webspace, der nur Läufe dieses Repos starten darf. `status/pull.php` läuft um 3 Min versetzt, damit es den Lauf desselben Schlitzes holt.
 
 ### B. Status fortschreiben
 
@@ -98,7 +98,7 @@ Letzter Status, `message`, Signalzeit, letzte Abfrage, letzter Wechsel, Fehlerz�
 ## Reihenfolge
 
 1. ~~Abfrage-Skript härten (E)~~
-2. ~~Transport und Wächter (C, F)~~, danach FTP-Schritt entfernen.
+2. ~~Transport und Wächter (C, F)~~, FTP-Schritt entfernt.
 3. ~~Zustand, Fortschreiben, Schichten (A, B, D)~~ (`tools/lib/status-plan.js`), Auslöser auf 5 Min (Netcup-Cron).
 
 ## Offen

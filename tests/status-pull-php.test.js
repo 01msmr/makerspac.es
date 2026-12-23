@@ -116,5 +116,6 @@ test('Repo: PHP nur bis 7.1, Ordner gesperrt, Zustand nicht im Git; Workflow leg
   assert.match(y, /gh release upload status-data status\.json --clobber/);
   assert.match(y, /concurrency:\n\s+group: update-status[^\n]*\n\s+cancel-in-progress: false/);
   assert.ok(!/status-memory\.json --clobber/.test(y), 'Gedächtnis bleibt privat');
+  assert.doesNotMatch(y, /ftp/i);
   assert.ok(!existsSync(new URL('status/receive.php', ROOT)));
 });

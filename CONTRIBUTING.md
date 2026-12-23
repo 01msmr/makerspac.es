@@ -186,4 +186,4 @@ Zeigt ein Gerät nach einem Deploy noch den alten Stand: `https://makerspac.es/a
 Push auf `main` → GitHub Actions baut den Branch `live`, der Webspace holt ihn automatisch ab.
 Nur geänderte Dateien werden übertragen (Delta-Sync via `git diff`).
 
-`status.json` ist nicht in git — wird alle 15 Minuten via separatem Workflow (`update-status.yml`, ausgelöst per cron-job.org) aktualisiert. Das Status-Gedächtnis (`status-memory.json`) liegt nur im Actions-Cache und wird weder committet noch hochgeladen.
+`status.json` ist nicht in git — wird per `update-status.yml` aktualisiert (alle 5 Minuten durch einen Netcup-Cron ausgelöst, nur fällige Spaces) und vom Webspace abgeholt (ADR-012). Das Status-Gedächtnis (`status-memory.json`) liegt nur im Actions-Cache und wird weder committet noch hochgeladen.

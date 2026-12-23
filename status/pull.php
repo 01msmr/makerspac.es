@@ -112,7 +112,7 @@ function run(bool $cli): array {
     $stale = $age === null || $age > ALERT_MIN;
     if ($cli) {   // nur der Cron meldet und merkt sich die Meldung
         if ($stale && empty($state['alerted'])) {
-            fwrite(STDERR, 'makerspac.es: status.json ist ' . ($age === null ? 'unlesbar' : "$age Min alt") . ". Letztes Abholen: {$state['result']}.\nPrüfen: GitHub Actions „push status.json 2 srv“ und cron-job.org. Bis zur Behebung kommt keine weitere Mail.\n");
+            fwrite(STDERR, 'makerspac.es: status.json ist ' . ($age === null ? 'unlesbar' : "$age Min alt") . ". Letztes Abholen: {$state['result']}.\nPrüfen: GitHub Actions „push status.json 2 srv“ und den Plesk-Cron status/trigger.php. Bis zur Behebung kommt keine weitere Mail.\n");
         }
         $state['alerted'] = $stale;
     }

@@ -2,13 +2,9 @@ name: "🔄 push status.json 2 srv"
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-  # FTPS: Zertifikat wird geprüft (--ssl-reqd). Das Netcup-Zertifikat ist `*.netcup.net` (deckt `hostingNNN.aXXXX.netcup.net` NICHT ab, Wildcard = ein Label): Repository-Variable FTP_CERT_NAME=<Name unter netcup.net, z. B. ftp.netcup.net>
-  # setzen → curl verbindet sich zum Secret-Host (--connect-to), prüft das Zertifikat aber gegen diesen Namen. Notausgang, falls das Zertifikat des Webspace nicht passt (curl-Fehler 60): Repository-Variable FTP_INSECURE=true
-  # setzen (Settings → Variables) — stellt das alte Verhalten (--insecure) wieder her; danach Hostname/Zertifikat klären.
-  FTP_TLS_FLAGS: ${{ vars.FTP_INSECURE == 'true' && '--ssl --insecure' || '--ssl-reqd' }}${{ vars.FTP_CERT_NAME && format(' --connect-to {0}::{1}:', vars.FTP_CERT_NAME, secrets.NETCUP_FTP_HOST) || '' }}
 
 on:
-  workflow_dispatch:          # Auslöser: Netcup-Cron (status/trigger.php) bzw. cron-job.org
+  workflow_dispatch:          # Auslöser: Netcup-Cron (status/trigger.php)
 
 permissions:
   contents: write   # Release-Anhang ersetzen
@@ -57,16 +53,3 @@ jobs:
             --notes "Kein Release: Ablage für status.json. Der Webspace holt die Datei hier ab (ADR-012). Nicht löschen."
           for n in 1 2 3; do gh release upload status-data status.json --clobber && exit 0; sleep $((n * 5)); done
           exit 1
-
-      # Übergang: entfällt, sobald der Cron auf dem Webspace nachweislich abholt
-      - name: status.json hochladen (FTP, Übergang)
-        env:
-          FTP_HOST: ${{ vars.FTP_CERT_NAME || secrets.NETCUP_FTP_HOST }}
-          FTP_USER: ${{ secrets.NETCUP_FTP_USER }}
-          FTP_PASS: ${{ secrets.NETCUP_FTP_PASSWORD }}
-        run: |
-          curl --ipv4 -T status.json \
-            -u "$FTP_USER:$FTP_PASS" \
-            "ftp://$FTP_HOST/status.json" \
-            $FTP_TLS_FLAGS --ftp-pasv \
-            --silent --show-error --connect-timeout 30 --retry 3 --retry-delay 10

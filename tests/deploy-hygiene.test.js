@@ -35,7 +35,7 @@ test('4: main.css (alter Sammel-Import, nirgends eingebunden) ist entfernt', () 
 });
 
 test('FTPS: FTP_CERT_NAME (Wildcard-Zertifikat *.netcup.net) steuert --connect-to und den URL-Host', () => {
-  for (const name of ['send-push.yml', 'update-status.yml']) {
+  for (const name of ['send-push.yml']) {
     const text = readFileSync(new URL(`../.github/workflows/${name}`, import.meta.url), 'utf8');
     assert.match(text, /vars\.FTP_CERT_NAME && format\(' --connect-to \{0\}::\{1\}:', vars\.FTP_CERT_NAME, secrets\.NETCUP_FTP_HOST\)/, `${name}: --connect-to fehlt`);
     const plain = (text.match(/FTP_HOST: \$\{\{ secrets\.NETCUP_FTP_HOST \}\}/g) || []).length;
