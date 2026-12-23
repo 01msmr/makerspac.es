@@ -8,7 +8,7 @@ env:
   FTP_TLS_FLAGS: ${{ vars.FTP_INSECURE == 'true' && '--ssl --insecure' || '--ssl-reqd' }}${{ vars.FTP_CERT_NAME && format(' --connect-to {0}::{1}:', vars.FTP_CERT_NAME, secrets.NETCUP_FTP_HOST) || '' }}
 
 on:
-  workflow_dispatch:          # von cron-job.org und manuell auslösbar
+  workflow_dispatch:          # Auslöser: Netcup-Cron (status/trigger.php) bzw. cron-job.org
 
 permissions:
   contents: write   # Release-Anhang ersetzen

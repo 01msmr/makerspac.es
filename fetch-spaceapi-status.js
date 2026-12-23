@@ -5,6 +5,8 @@ import { fileURLToPath } from 'url';
 import { adapterFor } from './tools/lib/status-adapters.js';
 import { decideFreshness } from './tools/lib/status-freshness.js';
 import { mapLimit, fetchText, errorText } from './tools/lib/fetch-pool.js';
+import { afterQuery, isDue, shownStatus } from './tools/lib/status-plan.js';
+import { tzForCountry } from './push-due.js';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 // ✨ KEINE DOPPELTE PFLEGE MEHR!
@@ -15,6 +17,9 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const MEMORY_FILE = process.env.STATUS_MEMORY_FILE || path.join(__dirname, 'status-memory.json');
 let MEMORY = {};
 try { MEMORY = JSON.parse(fs.readFileSync(MEMORY_FILE, 'utf8')); } catch { MEMORY = {}; }
+// Zustand für den Takt (ADR-012, tools/lib/status-plan.js) liegt in derselben Datei; fehlt er, werden alle Spaces abgefragt
+const STATE = MEMORY['#state'] || {};
+delete MEMORY['#state'];
 
 // Konfiguration
 const TIMEOUT_MS = 15000;      // je Versuch, einschließlich Antworttext
@@ -63,6 +68,7 @@ async function fetchSpaceStatus(space, budget) {
         endpoint: space.endpoint,
         status: null,
         error: `HTTP ${response.status}`,
+        failed: true,
         lastUpdate: new Date().toISOString()
       };
     }
@@ -105,6 +111,7 @@ async function fetchSpaceStatus(space, budget) {
       endpoint: space.endpoint,
       status: null,
       error: errorText(error),
+      failed: true,
       unreachable: true,
       lastUpdate: new Date().toISOString()
     };
@@ -135,7 +142,7 @@ function loadSpaceAPIsFromLocations() {
       .map(loc => {
         const api = enrichment[String(loc.ID)]?.spaceapi;
         const endpoint = api?.endpoint || '';
-        return endpoint.trim() ? { name: loc.name, endpoint: endpoint.trim(), adapter: api.adapter } : null;
+        return endpoint.trim() ? { name: loc.name, endpoint: endpoint.trim(), adapter: api.adapter, tz: tzForCountry(loc.loc?.country) } : null;
       })
       .filter(Boolean);
 
@@ -171,16 +178,26 @@ async function main() {
   const startTime = Date.now();
 
   const budget = AbortSignal.timeout(BUDGET_MS);
-  const results = await mapLimit(SPACE_APIS, MAX_PARALLEL, space => fetchSpaceStatus(space, budget));
+  const due = SPACE_APIS.filter(s => isDue(STATE[s.endpoint], startTime, s.tz));
+  console.log(`⏰ Fällig: ${due.length} von ${SPACE_APIS.length}\n`);
+  const queried = await mapLimit(due, MAX_PARALLEL, space => fetchSpaceStatus(space, budget));
 
   // Kein einziger Server erreichbar → der Runner hat kein Netz: letzte gute status.json auf dem Server stehen lassen
-  if (results.length > 0 && results.every(r => r.unreachable)) throw new Error('Kein Space erreichbar, status.json wird nicht geschrieben');
+  // (nur bei genügend Abfragen aussagekräftig; bei wenigen gelten sie als einzelne Fehler)
+  if (queried.length >= 10 && queried.every(r => r.unreachable)) throw new Error('Kein Space erreichbar, status.json wird nicht geschrieben');
+
+  for (const r of queried) STATE[r.endpoint] = afterQuery(STATE[r.endpoint], r, startTime);   // Laufbeginn, damit die 5-Min-Schlitze stimmen
+  const results = SPACE_APIS.map(s => {
+    const e = STATE[s.endpoint], status = shownStatus(e, startTime, s.tz);
+    return { name: s.name, endpoint: s.endpoint, status, ...(status === null && e.m ? { message: e.m } : {}) };
+  });
 
   const duration = ((Date.now() - startTime) / 1000).toFixed(1);
 
   // Statistiken
   const stats = {
     total: results.length,
+    checked: queried.length,
     open: results.filter(r => r.status === true).length,
     closed: results.filter(r => r.status === false).length,
     unknown: results.filter(r => r.status === null).length,
@@ -203,7 +220,8 @@ async function main() {
   // Gedächtnis fortschreiben (nur aktuelle Endpoints; nicht öffentlich, nie in status.json)
   const keep = new Set(SPACE_APIS.map(s => s.endpoint));
   for (const k of Object.keys(MEMORY)) if (!keep.has(k)) delete MEMORY[k];
-  try { fs.writeFileSync(MEMORY_FILE, JSON.stringify(MEMORY)); } catch (e) { console.warn('⚠️ Gedächtnis nicht gespeichert:', e.message); }
+  for (const k of Object.keys(STATE)) if (!keep.has(k)) delete STATE[k];
+  try { fs.writeFileSync(MEMORY_FILE, JSON.stringify({ ...MEMORY, '#state': STATE })); } catch (e) { console.warn('⚠️ Gedächtnis nicht gespeichert:', e.message); }
 
   // Schreibe JSON File
   const outputPath = path.join(__dirname, 'status.json');
@@ -221,7 +239,7 @@ async function main() {
   console.log(`   ✅ Success Rate: ${((stats.open + stats.closed) / stats.total * 100).toFixed(1)}%`);
 
   // Liste der fehlgeschlagenen APIs
-  const failed = results.filter(r => r.status === null);
+  const failed = queried.filter(r => r.status === null);
   if (failed.length > 0) {
     console.log('\n❌ Failed APIs:');
     failed.forEach(space => {

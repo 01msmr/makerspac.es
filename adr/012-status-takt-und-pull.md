@@ -1,6 +1,6 @@
 # ADR-012: Status-Abruf — Takt nach Status und Tageszeit, Abholen statt Hochladen
 
-**Status:** Entwurf, 3. Fassung (vereinfacht). Schritte 1 und 2 umgesetzt (Abholen durch den Webspace; FTP noch im Übergang)
+**Status:** Entwurf, 3. Fassung (vereinfacht). umgesetzt; offen: Netcup-Crons anlegen, danach FTP-Schritt entfernen
 **Datum:** 2026-12-23
 
 ---
@@ -48,11 +48,13 @@ Auslöser alle **5 Min**. Gerechnet wird in Zeitschlitzen (`floor(Laufbeginn / 5
 
 Status „unknown“ ohne Fehler (Quelle liefert `null`) zählt wie geschlossen. Ortszeit über `tzForCountry`/`localParts` aus `push-due.js`, Intervalle in UTC.
 
+**Auslöser:** `status/trigger.php` als Netcup-Cron alle 5 Min statt cron-job.org (ein externer Dienst weniger; fällt Netcup aus, ist auch die Website weg). Bis dahin cron-job.org alle 15 Min; der Takt funktioniert auch damit. Startet zusätzlich `send-push.yml` jede Viertelstunde. Dafür liegt ein GitHub-Token auf dem Webspace, der nur Läufe dieses Repos starten darf. `status/pull.php` läuft um 3 Min versetzt, damit es den Lauf desselben Schlitzes holt.
+
 ### B. Status fortschreiben
 
 - `status.json` enthält **immer alle Spaces**; nicht fällige behalten ihren letzten bestätigten Status.
 - **Ausnahme:** Ein „offen“ ohne neue Bestätigung bleibt zwischen 19 und 4 Uhr (wahrscheinliche Schließzeit) nicht stehen: Scheitert die Abfrage samt Wiederholung im nächsten Lauf, wird es „unknown“. Sonst gilt es höchstens 30 Min, „geschlossen“ höchstens 24 Std. weiter.
-- **Alters-Regel (ADR-010):** unverändert, aber in jedem Lauf auf den gespeicherten Stand angewendet, nicht nur nach einer Abfrage.
+- **Alters-Regel (ADR-010):** unverändert bei jeder Abfrage; ein „offen“ wird spätestens nach 15 Min neu abgefragt.
 
 ### C. Transport: Der Webspace holt ab
 
@@ -65,7 +67,7 @@ Status „unknown“ ohne Fehler (Quelle liefert `null`) zählt wie geschlossen.
 
 ### D. Speicher für den Zustand
 
-Letzter Status, `message`, Signalzeit, letzte Abfrage, letzter Wechsel, Fehlerzähler je Space. Actions-Caches öffentlicher Repos sind für PRs aus Forks lesbar und verfallen, deshalb ebenfalls als **Anhang am Release `status-data`** (nur Angaben, die ohnehin öffentlich beobachtbar sind; die Signaturen aus ADR-010 bleiben im Actions-Cache). Zustand nicht lesbar → alle Spaces abfragen.
+Letzter Status, `message`, Signalzeit, letzte Abfrage, letzter Wechsel, Fehlerzähler je Space. Actions-Caches öffentlicher Repos sind für PRs aus Forks lesbar und verfallen, trotzdem dort, unter `#state` in `status-memory.json`: kein Geheimnis, keine zweite Ablage, bei Verlust reicht eine volle Abfrage. Zustand nicht lesbar → alle Spaces abfragen.
 
 ### E. Weniger Last je Lauf (umgesetzt)
 
@@ -97,7 +99,7 @@ Letzter Status, `message`, Signalzeit, letzte Abfrage, letzter Wechsel, Fehlerz�
 
 1. ~~Abfrage-Skript härten (E)~~
 2. ~~Transport und Wächter (C, F)~~, danach FTP-Schritt entfernen.
-3. Zustand, Fortschreiben, Schichten (A, B, D), Auslöser auf 5 Min. Reine Funktion `planSpace(state, now)` mit Tests: Startschwankung, ausgelassener Lauf, leerer Zustand, Zeitumstellung, Kyiv gegen Berlin, kurzes Auf und Zu, Fehler zwischen zwei „offen“.
+3. ~~Zustand, Fortschreiben, Schichten (A, B, D)~~ (`tools/lib/status-plan.js`), Auslöser auf 5 Min (Netcup-Cron).
 
 ## Offen
 

@@ -71,8 +71,8 @@ test('errorText nennt die Ursache hinter „fetch failed“', () => {
 
 test('fetch-spaceapi-status.js: nutzt das Limit und bricht den Workflow bei Fehlern vor dem Upload ab', () => {
   const js = readFileSync(new URL('../fetch-spaceapi-status.js', import.meta.url), 'utf8');
-  assert.match(js, /mapLimit\(SPACE_APIS, MAX_PARALLEL,/);
+  assert.match(js, /mapLimit\(due, MAX_PARALLEL,/);
   assert.match(js, /process\.exitCode = 1/);
-  const guard = js.indexOf('results.every(r => r.unreachable)) throw');
+  const guard = js.indexOf('queried.every(r => r.unreachable)) throw');
   assert.ok(guard > 0 && guard < js.indexOf("'status.json')"), 'Prüfung steht vor dem Schreiben');
 });
