@@ -4,7 +4,7 @@ import { WEEKDAY_NAMES } from './date-utils.js';
 import AppConfig from './config.js';
 import { appContext } from './app-context.js';
 import { changesText, renderChanges } from './changes-panel.js';
-import { fetchEnrichment, searchSpaces, initLocationMap, initStreetAutocomplete, handleSubmit, WORKSHOPS } from './add-space-form.js';
+import { fetchEnrichment, plzText, searchSpaces, initLocationMap, initStreetAutocomplete, handleSubmit, WORKSHOPS } from './add-space-form.js';
 
 const COUNTRIES    = ['Germany', 'Austria', 'Switzerland', 'Netherlands', 'Belgium', 'Denmark', 'Ukraine', 'other'];
 const STYLES       = ['for all', 'for youth', 'for students', 'commercial'];
@@ -227,7 +227,7 @@ function showOverlay(initialTab = 'addspace', { editId = null } = {}) {
             <div class="addspace-lookup" hidden>
               <div class="addspace-lookup-field">
                 <input type="text" class="addspace-input addspace-lookup-input"
-                       placeholder="${t('lookupPlaceholder', 'Name or ID')}"
+                       placeholder="${t('lookupPlaceholder', 'Name, city, postal code or ID')}"
                        autocomplete="off" spellcheck="false">
                 <div class="addspace-lookup-results" hidden></div>
               </div>
@@ -247,7 +247,7 @@ function showOverlay(initialTab = 'addspace', { editId = null } = {}) {
             <input type="text" name="name" class="addspace-input" required placeholder="${t('namePlaceholder', 'Your Makerspace Name')}">
 
             <label class="addspace-label">${ti('filter.style', 'Style')} <span class="embed-pill embed-pill-required">${t('required', 'required')}</span></label>
-            <select name="style" class="addspace-input">${opt([
+            <select name="style" class="addspace-input" required><option value="" disabled selected hidden>${t('stylePlaceholder', '— please choose —')}</option>${opt([
               ['for all',      ti('style.forAll',      'for all')],
               ['for youth',    ti('style.forYouth',    'for youth')],
               ['for students', ti('style.forStudents', 'for students')],
@@ -508,7 +508,7 @@ function showOverlay(initialTab = 'addspace', { editId = null } = {}) {
       const item = document.createElement('button');
       item.type = 'button';
       item.className = 'addspace-lookup-item';
-      item.textContent = `ID ${loc.ID} - ${loc.name} - ${loc.loc?.plz ? loc.loc.plz + ' ' : ''}${loc.loc?.city || ''}`;
+      item.textContent = `ID ${loc.ID} - ${loc.name} - ${loc.loc?.plz ? plzText(loc.loc) + ' ' : ''}${loc.loc?.city || ''}`;
       item._loc = loc;
       item.addEventListener('mousedown', (e) => { e.preventDefault(); chooseSpace(loc, { refocus: true }); });
       lookupResults.appendChild(item);
@@ -518,7 +518,7 @@ function showOverlay(initialTab = 'addspace', { editId = null } = {}) {
 
   function selectSpace(loc) {
     selectedSpace = loc;
-    lookupInput.value    = `ID ${loc.ID} - ${loc.name} - ${loc.loc?.plz ? loc.loc.plz + ' ' : ''}${loc.loc?.city || ''}`;
+    lookupInput.value    = `ID ${loc.ID} - ${loc.name} - ${loc.loc?.plz ? plzText(loc.loc) + ' ' : ''}${loc.loc?.city || ''}`;
     lookupResults.hidden = true;
   }
 
@@ -552,7 +552,7 @@ function showOverlay(initialTab = 'addspace', { editId = null } = {}) {
     };
     set('name',          loc.name);
     set('city',          loc.loc?.city);
-    set('plz',           loc.loc?.plz);
+    set('plz',           plzText(loc.loc));
     set('street_name',   loc.loc?.street?.name);
     set('street_number', loc.loc?.street?.number);
     set('street_ext',    loc.loc?.street?.ext);
