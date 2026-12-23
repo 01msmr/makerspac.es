@@ -950,50 +950,6 @@ a#titleurl:hover h3.space-unknown .fas {
   color: var(--microtip-background-color);
 }
 
-/* Notifications */
-
-.sync-notification {
-  position: fixed;
-  bottom: 30px;
-  right: 30px;
-  padding: 16px 24px;
-  border-radius: var(--radius-small);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-  font-weight: 600;
-  z-index: var(--z-overlay-top);
-  opacity: 0;
-  transform: translateY(8px);
-  transition: opacity 0.09s ease-out, transform 0.11s ease-out;
-  pointer-events: none;   /* nie klickbar */
-  -webkit-user-select: none;
-  user-select: none;
-}
-
-.sync-notification.show {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-.sync-notification-success {
-  background: var(--space-open);
-  color: white;
-}
-
-.sync-notification-error {
-  background: var(--space-closed);
-  color: white;
-}
-
-.sync-notification-warning {
-  background: var(--space-unknown);
-  color: white;
-}
-
-.sync-notification-info {
-  background: var(--space-hover);
-  color: white;
-}
-
 /* ===================================
    ZOOM INDICATOR
    =================================== */

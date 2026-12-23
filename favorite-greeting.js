@@ -56,7 +56,7 @@ export function splitCards(due, max) {
 
 // ── DOM ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-/** @typedef {{ locationById: Map<number, any>, bookmarks?: { getBookmarkedIds(): number[] } }} GreetCtx */
+/** @typedef {{ locationById: Map<number, any>, bookmarks?: { getBookmarkedIds(): number[] }, routingManager?: any }} GreetCtx */
 
 /** @type {{ ctx: GreetCtx|null, due: any[], stack: HTMLElement|null, bell: HTMLElement|null, timer: ReturnType<typeof setTimeout>|null, left: number, startedAt: number, open: boolean, swipeY: number|null }} */
 const S = { ctx: null, due: [], stack: null, bell: null, timer: null, left: 0, startedAt: 0, open: false, swipeY: null };
@@ -158,8 +158,7 @@ function showCards() {
     m.className = 'greeting-more';
     m.textContent = `+${more} ${textFor(lang()).more}`;
     m.addEventListener('click', () => {
-      const ids = S.ctx?.bookmarks?.getBookmarkedIds?.() || [];
-      if (ids.length) window.location.hash = `#/bookmarks/${ids.join(',')}`;
+      S.ctx?.routingManager?.showFavorites();
       hideAll();
     });
     st.appendChild(m);

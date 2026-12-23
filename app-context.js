@@ -36,7 +36,6 @@ class AppContext extends EventTarget {
   /** @type {any} */ consent       = null;
   /** @type {any} */ dataStore     = null;
   /** @type {any} */ zoomManager   = null;
-  /** @type {any} */ bookmarkSync  = null;
 
   // ─── Phase 2: Karte + Daten (nach Leaflet-Init + fetch) ──────────────────
   /** @type {MakerSpace[]} */

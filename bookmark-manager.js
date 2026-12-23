@@ -1,4 +1,4 @@
-import { consent } from './datasync.js';
+import { consent, REMOVED_KEY } from './datasync.js';
 import AppConfig from './config.js';
 
 // bookmark-manager.js - Favoriten-Verwaltung mit LocalStorage
@@ -7,6 +7,8 @@ export class BookmarkManager {
   constructor() {
     this.storageKey = 'makerspace_bookmarks';
     this.bookmarks = new Set();
+    /** Hier gelöschte Favoriten: ein Umzugslink (#s=…) bringt sie nicht zurück (datasync.js), nur ein Klick auf das Lesezeichen-Symbol */
+    this.removed = new Set();
     this._saveTimer = null;
     this.loadBookmarks();
     // Flush any pending debounced save before page unload
@@ -21,6 +23,7 @@ export class BookmarkManager {
 
   // Lade Bookmarks aus LocalStorage
   loadBookmarks() {
+    try { this.removed = new Set(JSON.parse(consent.get(REMOVED_KEY) || '[]')); } catch { /* unlesbar → leer; die Favoriten selbst sind davon unberührt */ }
     try {
       const stored = consent.get(this.storageKey);
       if (stored) {
@@ -37,6 +40,8 @@ export class BookmarkManager {
   _flushSave() {
     try {
       consent.set(this.storageKey, JSON.stringify(Array.from(this.bookmarks)));
+      if (this.removed.size) consent.set(REMOVED_KEY, JSON.stringify(Array.from(this.removed)));
+      else consent.remove(REMOVED_KEY);
     } catch (error) {
       console.error('❌ Error saving bookmarks:', error);
     }
@@ -68,8 +73,10 @@ export class BookmarkManager {
   toggleBookmark(locationId) {
     if (this.bookmarks.has(locationId)) {
       this.bookmarks.delete(locationId);
+      this.removed.add(locationId);
     } else {
       this.bookmarks.add(locationId);
+      this.removed.delete(locationId);
     }
     this.saveBookmarks();
     return this.isBookmarked(locationId);
@@ -138,10 +145,7 @@ export class BookmarkManager {
     this.toggleBookmark(locationId);
     this.updateBookmarkIcon(iconElement, locationId);
 
-    // Settings-Hash aktualisieren
-    if (window.dataStore?.updateSettingsHash) {
-      window.dataStore.updateSettingsHash({ favoritesChanged: true });
-    }
+    window.dataStore?.copySettingsLink();
 
     // Trigger Event für andere Komponenten (z.B. Filter-Update)
     window.dispatchEvent(new CustomEvent('bookmarksChanged', {
@@ -153,9 +157,10 @@ export class BookmarkManager {
     }));
   }
 
-  // Löscht alle Bookmarks
+  // Löscht alle Bookmarks („Einstellungen löschen“ = Gerät wie neu: auch das Gedächtnis der gelöschten, ein Umzugslink stellt danach alles wieder her)
   clearAllBookmarks() {
     this.bookmarks.clear();
+    this.removed.clear();
     this.saveBookmarks(true); // sofort schreiben
 
     // Aktualisiere alle Bookmark-Icons im DOM
@@ -176,10 +181,7 @@ export class BookmarkManager {
       }
     }));
 
-    // Settings-Hash aktualisieren
-    if (window.dataStore?.updateSettingsHash) {
-      window.dataStore.updateSettingsHash({ favoritesChanged: true });
-    }
+    window.dataStore?.copySettingsLink();
 
   }
 

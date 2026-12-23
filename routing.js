@@ -12,13 +12,12 @@ export class RoutingManager {
     this.json = json?.length ? json : appContext.locations;
 
     this._countries = null;
-    this._routes = null;
-    this._citiesWithMultipleSpaces = null;
-    this._cityRoutes = null;
     this._cityCountMap = null;
-    this._styleCountMap = null;
 
-    this._isNavigating = false;
+    /** Adresse gerade nicht nachführen (mehrere Änderungen gehören zusammen, oder die Start-Adresse ist noch nicht gelesen) */
+    this._addressLocked = true;
+    /** Zuletzt selbst geschriebene Adresse: ihr hashchange ist kein neuer Link */
+    this._ownHash = null;
     this._isOnLocationRoute = false;
     this._activeCountryFilter = null;
 
@@ -37,21 +36,11 @@ export class RoutingManager {
     if (!this.json || this.json.length === 0) return;
 
     this._countries = this._findAllCountries();
-    this._citiesWithMultipleSpaces = this._findCitiesWithMultipleSpaces();
-    this._routes = this._createRoutes();
-    this._cityRoutes = this._createCityRoutes();
-
     // Cache city counts (static — never changes)
     this._cityCountMap = new Map();
     for (const loc of this.json) {
       const city = loc.loc?.city;
       if (city) this._cityCountMap.set(city, (this._cityCountMap.get(city) || 0) + 1);
-    }
-
-    // Cache style counts for non-status styles (static)
-    this._styleCountMap = new Map();
-    for (const loc of this.json) {
-      if (loc.style) this._styleCountMap.set(loc.style, (this._styleCountMap.get(loc.style) || 0) + 1);
     }
   }
 
@@ -80,14 +69,13 @@ export class RoutingManager {
     }
 
     if (detectedCountry) {
-      this.applyCountryFilter(detectedCountry);
+      this._showPlace({ country: detectedCountry });
       const i18n = appContext.i18n;
       const countryLabel = i18n?.t(`countries.${detectedCountry}`) || detectedCountry;
       const message = i18n?.t('filter.autoDetected').replace('{country}', countryLabel) || countryLabel;
       showToast(message);
     } else {
-      // Fallback falls nichts erkannt wurde
-      this.handleRouteWithPills();
+      this._showPlace();
     }
   }
 
@@ -96,104 +84,67 @@ export class RoutingManager {
   // ========================================
 
   initRoutingListeners() {
-    window.addEventListener('hashchange', () => this.handleRouteWithPills());
+    window.addEventListener('hashchange', () => this.handleRoute());
 
-    const hash = window.location.hash;
     // Warten bis appContext.ready('app') — stellt sicher dass searchHeader/searchFilter bereit sind
     appContext.waitFor('app').then(() => {
       // Sync mit aktuellsten Referenzen (könnten sich nach Konstruktor-Aufruf geändert haben)
       if (!this.styleFilterManager) this.styleFilterManager = appContext.searchFilter;
       if (!this.searchManager) this.searchManager = appContext.searchHeader;
       if (!this.json?.length) this.json = appContext.locations;
-
-      if (!hash || hash === '#' || hash === '#/') {
-        this.autoDetectAndApplyCountry();
-      } else {
-        this.handleRouteWithPills();
-      }
-      setTimeout(() => window.dataStore?.keepStatusInAddress(), 400);   // Routing hat Vorrang: erst nach _afterNavigation (≤ 200 ms)
+      this._ownHash = null;
+      this.handleRoute();
     });
   }
 
-  handleRouteWithPills() {
-    this._ensureDataLoaded();
-
-    if (this._isNavigating) {
-      this._isNavigating = false;
-      return;
-    }
-
+  /**
+   * Adresse → Anzeige. `#/` = alle Länder (bewusst), ganz ohne Adresse = Land automatisch erkennen.
+   * Danach steht in der Adresse, was man sieht (ohne neuen Verlaufseintrag: „Zurück“ führt sonst im Kreis).
+   */
+  handleRoute() {
     const hash = window.location.hash;
-
-    // Short-ID Match
-    const shortIdMatch = hash.match(/^#\/(\d+)$/);
-    if (shortIdMatch) {
-      const id = parseInt(shortIdMatch[1], 10);
-      const location = appContext.locationById.get(id);
-      if (location) {
-        this.navigateToLocations([id]);          // Adresse → #/land/stadt/id/name (löst keine Anzeige aus)
-        this.showLocations([location], [id]);
-        return;
-      }
-    }
-
-    if (hash.startsWith('#/bookmarks/')) {
-      this.handleBookmarkRoute(hash);
-      return;
-    }
-
-    const hierarchicalMatch = hash.match(/^#\/([^/]+)\/([^/]+)\/(\d+(?:,\d+)*)/);
-    if (hierarchicalMatch) {
-      this.handleLocationRoute(hash);
-      return;
-    }
-
-    this._isOnLocationRoute = false;
-
-    // Country-Filter Match
-    const singleCountryMatch = hash.match(/^#\/([^/+]+)\/?$/);
-    if (singleCountryMatch) {
-      const slug = singleCountryMatch[1];
-      const countryName = this.findCountryBySlug(slug);
-      if (countryName) {
-        if (this._activeCountryFilter !== countryName) this.applyCountryFilter(countryName);   // zweiter Aufruf schaltet den Filter aus
-        return;
-      }
-    }
-
-    // City-Filter Match
-    const countryCityMatch = hash.match(/^#\/([^/+]+)\/([^/+]+)\/?$/);
-    if (countryCityMatch) {
-      const countrySlug = countryCityMatch[1];
-      const citySlug = countryCityMatch[2];
-      const countryName = this.findCountryBySlug(countrySlug);
-      const cityName = this.findCityBySlug(citySlug);
-      if (countryName && cityName) {
-        this.applyCityFilter(cityName);
-        return;
-      }
-    }
-
-    const pills = this.loadPillsFromURL();
-    if (!pills.length) {
-      this.clearAllPillsAndFilters();
-      if (!this._isOnLocationRoute) {
-        this.updatePageMeta('Makerspace Map', 'Find makerspaces, fablabs and hackerspaces...');
-      }
-      return;
-    }
-
-    if (this.searchManager?.pillsManager) {
-      this._activeCountryFilter = null;
-      this.searchManager.pillsManager.loadPills(pills);
-      this.updatePageMeta(
-        `Makerspaces in ${pills.map(p => p.text).join(', ')}`,
-        `Find makerspaces in ${pills.map(p => p.text).join(', ')}`
-      );
-    }
+    if (hash === this._ownHash) return;
+    if (hash.startsWith('#s=')) { window.location.reload(); return; }   // Umzugslink auf der offenen Seite: datasync.js liest ihn beim Laden
+    this._ensureDataLoaded();
+    this._addressLocked = true;
+    const spaceId = this._showRoute(hash);
+    this._addressLocked = false;
+    if (spaceId) this.navigateToLocations([spaceId], true);
+    else if (hash.startsWith('#/bookmarks/')) this._ownHash = hash;   // bleibt stehen, bis gesucht oder gefiltert wird
+    else this.updateAddress(true);
   }
 
-  // --- Helfer Methoden (gekürzt für Übersicht, müssen in deiner Datei bleiben) ---
+  /** @returns {number|undefined} ID, wenn der Link genau einen Space zeigt */
+  _showRoute(hash) {
+    if (hash === '' || hash === '#') { this.autoDetectAndApplyCountry(); return; }
+    const [, path, query = ''] = hash.match(/^#\/?([^?]*)(?:\?(.*))?$/) || [null, ''];
+    const parts = path.split('/').filter(Boolean);
+
+    // Spaces: #/12 · #/land/stadt/12/name · #/bookmarks/12,234 (alte Links)
+    const list = /^\d+$/.test(parts[0]) ? parts[0] : parts[0] === 'bookmarks' ? parts[1] : parts[2];
+    const locations = (list || '').split(',').map(id => appContext.locationById.get(parseInt(id, 10))).filter(Boolean);
+    if (locations.length) {
+      this.showLocations(locations);
+      return locations.length === 1 ? locations[0].ID : undefined;
+    }
+
+    const country = this.findCountryBySlug(parts[0] || '');
+    const city = this.findCityBySlug((country ? parts[1] : parts[0]) || '');   // #/berlin geht auch ohne Land
+    const fav = /(^|&)fav\b/.test(query) && !!appContext.bookmarks?.getCount();   // ohne eigene Favoriten wäre die Liste leer
+    this._showPlace({ country: city ? null : country, city, fav });
+  }
+
+  /**
+   * Zeigt einen Ort (oder alles), verbunden per UND mit dem Favoriten-Filter.
+   * @param {{ country?: string|null, city?: string|null, fav?: boolean }} [view] `fav` weggelassen = Favoriten-Filter bleibt, wie er ist
+   */
+  _showPlace({ country = null, city = null, fav } = {}) {
+    this._isOnLocationRoute = false;
+    this._activeCountryFilter = country;
+    if (fav !== undefined) this.styleFilterManager?.setStyleFilter('bookmarked', fav);
+    this.searchManager?.pillsManager?.loadPills(city ? [{ text: city, type: 'city', count: this._countLocationsByCity(city) }] : []);   // onChange startet den Filterlauf
+    if (!country) this.updatePageMeta(city ? `Makerspaces in ${city}` : 'Makerspace Map', city ? `Find makerspaces in ${city}` : 'Find makerspaces, fablabs and hackerspaces...');
+  }
 
   findCountryBySlug(slug) {
     this._ensureDataLoaded();
@@ -206,6 +157,7 @@ export class RoutingManager {
 
   findCityBySlug(slug) {
     this._ensureDataLoaded();
+    if (!slug) return null;
     for (const location of this.json) {
       const city = location.loc?.city;
       if (city && city !== 'CITY_CITY') {
@@ -216,44 +168,14 @@ export class RoutingManager {
   }
 
   applyCountryFilter(countryName) {
-    const bar = this.searchManager.searchBar;
-    const SearchTerm = bar.value;
-    // Flag schon VOR pillsManager.clear() setzen (nicht erst in _setHash):
-    // der onChange-Callback der Pills würde sonst die URL überschreiben.
-    this._isNavigating = true;
-
-    if (this._activeCountryFilter === countryName) {
-      this.clearAllPillsAndFilters();
-      return;
-    }
-
-    this._activeCountryFilter = countryName;
-    this._isOnLocationRoute = false; // country filter overrides any prior location route
-    if (this.searchManager?.pillsManager) this.searchManager.pillsManager.clear();
-    this._setHash(`#/${this.countryToSlug(countryName)}`);
-
-    this._afterNavigation(() => {
-      bar.value = SearchTerm;
-      // Use triggerFilterUpdate directly — applyPillFilters would call loadPills([])
-      // which fires onChangeCallback → updateURLFromPills([]) → clears hash → undoes filter.
-      if (this.searchManager) this.searchManager.triggerFilterUpdate();
-    });
+    if (this._activeCountryFilter === countryName) { this.clearAllPillsAndFilters(); return; }
+    this._withoutAddress(() => this._showPlace({ country: countryName }));
   }
 
-  applyCityFilter(cityName) {
-    this._activeCountryFilter = null;
-    const cityPill = {
-      text: cityName,
-      type: 'city',
-      count: this.json.filter(loc => loc.loc?.city === cityName).length
-    };
-    // Adresse nur einmal am Ende setzen: clear() + addPill() schrieben '' und dann wieder den Link — der zweite hashchange
-    // startete den Filter neu, endlos (Liste sprang ~10×/s zwischen Stadt und allen Spaces).
-    this._withoutUrlUpdates(() => {
-      this.searchManager?.pillsManager?.clear();
-      this.searchManager?.pillsManager?.addPill(cityPill);
-    });
-    this.updateURLFromPills([cityPill]);
+  /** Favoriten-Filter einschalten; Land und Stadt bleiben (UND). */
+  showFavorites() {
+    const city = this._cityPill()?.text;
+    this._withoutAddress(() => this._showPlace({ country: this._activeCountryFilter, city, fav: true }));
   }
 
   _findAllCountries() {
@@ -263,36 +185,6 @@ export class RoutingManager {
       if (c && c !== 'COUNTRY_COUNTRY') countries.add(c);
     });
     return Array.from(countries).sort();
-  }
-
-  _findCitiesWithMultipleSpaces() {
-    const counts = new Map();
-    this.json.forEach(loc => {
-      const city = loc.loc?.city;
-      if (city && city !== 'CITY_CITY') counts.set(city, (counts.get(city) || 0) + 1);
-    });
-    const result = new Map();
-    counts.forEach((count, city) => { if (count >= 2) result.set(city, count); });
-    return result;
-  }
-
-  _createRoutes() {
-    const routes = {};
-    this._countries.forEach(country => {
-      routes[this.countryToSlug(country)] = { type: 'country', value: country };
-    });
-    const styles = ['for all', 'for students', 'for youth', 'commercial', 'open', 'closed'];
-    styles.forEach(s => routes[s.replace(/\s+/g, '-')] = { type: 'style', value: s });
-    return routes;
-  }
-
-  _createCityRoutes() {
-    const cityRoutes = new Map();
-    this._citiesWithMultipleSpaces.forEach((_, city) => {
-      const slug = this.cityToSlug(city);
-      cityRoutes.set(this._routes[slug] ? `city-${slug}` : slug, city);
-    });
-    return cityRoutes;
   }
 
   countryToSlug(str) { return this.normalizeSlug(str); }
@@ -306,75 +198,47 @@ export class RoutingManager {
       .replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
   }
 
-  /** Pills ändern, ohne dass ihr onChange die Adresse umschreibt (clear() meldet „keine Pills“ → leere Adresse). */
-  _withoutUrlUpdates(change) {
-    const before = this._isNavigating;
-    this._isNavigating = true;
+  /** Mehrere Änderungen auf einmal: die Adresse erst danach nachführen (ein Verlaufseintrag statt mehrerer). */
+  _withoutAddress(change) {
+    const before = this._addressLocked;
+    this._addressLocked = true;
     change();
-    this._isNavigating = before;
+    this._addressLocked = before;
+    this.updateAddress();
   }
 
-  updateURLFromPills(pills) {
-    this._ensureDataLoaded();
-    // Nur ein einzelner Filter (z. B. eine Stadt) ist ein Link; Kombinationen stehen nicht in der Adresse
-    const slug = pills.length === 1 ? this.findSlugByPill(pills[0]) : null;
-    const newHash = slug ? `#/${slug}` : '';
-    if (newHash !== window.location.hash) {
-      this._setHash(newHash);
-    }
+  _cityPill() {
+    return this.searchManager?.pillsManager?.getPillsArray().find(p => p.type === 'city');
+  }
+
+  /** Was man sieht, als Adresse: #/land, #/land/stadt oder #/ (alle Länder), dazu ?fav bei aktivem Favoriten-Filter. Favoriten selbst stehen nie darin. */
+  viewHash() {
+    const city = this._cityPill();
+    const place = city ? this.findSlugByPill(city) : this._activeCountryFilter ? this.countryToSlug(this._activeCountryFilter) : '';
+    return `#/${place}${this.styleFilterManager?.selectedStyles?.has('bookmarked') ? '?fav' : ''}`;
+  }
+
+  /** @param {boolean} [replace] ohne neuen Verlaufseintrag */
+  updateAddress(replace = false) {
+    if (!this._addressLocked) this._setHash(this.viewHash(), replace);
+  }
+
+  /** Nach jedem Filterlauf: Adresse nachführen — nicht, solange ein einzelner Space (auch als offenes Popup) oder eine alte Favoriten-Liste gezeigt wird. */
+  onFiltersApplied() {
+    const [, spaceId] = window.location.hash.match(/^#\/[^/]+\/[^/]+\/(\d+)/) || [];
+    const isSpaceView = spaceId || window.location.hash.startsWith('#/bookmarks/');
+    if (isSpaceView && (this._isOnLocationRoute || appContext.markerById?.get(Number(spaceId))?.isPopupOpen())) return;
+    this.updateAddress();
   }
 
   findSlugByPill(pill) {
-    if (pill.type === 'city') {
-      const location = this.json.find(loc => loc.loc?.city === pill.text);
-      if (location?.loc?.country) {
-        return `${this.countryToSlug(location.loc.country)}/${this.cityToSlug(pill.text)}`;
-      }
-      return this.cityToSlug(pill.text);
-    }
-    if (pill.type === 'style') {
-      return Object.keys(this._routes).find(key => this._routes[key].value === pill.text);
-    }
-    return null;
-  }
-
-  loadPillsFromURL() {
-    this._ensureDataLoaded();
-    const hash = window.location.hash;
-    if (!hash || !hash.startsWith('#/')) return [];
-    let path = hash.slice(2).replace(/\/$/, '');
-    if (!path || path.includes('/')) return [];
-    const pill = this.findPillBySlug(path);
-    return pill ? [pill] : [];
-  }
-
-  findPillBySlug(slug) {
-    this._ensureDataLoaded();
-    const cityRoutes = this._cityRoutes || new Map();
-    for (const [routeSlug, city] of cityRoutes) {
-      if (routeSlug === slug) return { text: city, type: 'city', count: this._countLocationsByCity(city) };
-    }
-    for (const loc of this.json) {
-      if (loc.loc?.city && this.cityToSlug(loc.loc.city) === slug) {
-        return { text: loc.loc.city, type: 'city', count: this._countLocationsByCity(loc.loc.city) };
-      }
-    }
-    if (this._routes[slug]?.type === 'style') {
-      const style = this._routes[slug].value;
-      return { text: style, type: 'style', filterKey: style, count: this._countLocationsByStyle(style) };
-    }
-    return null;
+    const location = this.json.find(loc => loc.loc?.city === pill.text);
+    const city = this.cityToSlug(pill.text);
+    return location?.loc?.country ? `${this.countryToSlug(location.loc.country)}/${city}` : city;
   }
 
   _countLocationsByCity(c) {
     return this._cityCountMap?.get(c) ?? this.json.filter(l => l.loc?.city === c).length;
-  }
-  _countLocationsByStyle(style) {
-    // open/closed depend on runtime status — cannot be pre-cached
-    if (style === 'open')   return this.json.filter(l => l.isOpen === true).length;
-    if (style === 'closed') return this.json.filter(l => l.isOpen === false).length;
-    if (style === 'status-any') return this.json.filter(l => typeof l.isOpen === 'boolean').length;
-    return this._styleCountMap?.get(style) ?? this.json.filter(l => l.style === style).length;
   }
 
   updatePageMeta(title, desc, loc = null) {
@@ -416,67 +280,19 @@ export class RoutingManager {
     }
   }
 
-  // Führt callback aus nachdem der durch uns ausgelöste hashchange verarbeitet wurde.
-  // Robuster als setTimeout(fn, 50): wartet auf das tatsächliche Event statt auf einen
-  // festen Timeout. Fallback nach 200ms falls kein hashchange feuert (z.B. Hash bereits leer).
-  _afterNavigation(callback) {
-    let fired = false;
-    const handler = () => {
-      if (fired) return;
-      fired = true;
-      window.removeEventListener('hashchange', handler);
-      this._isNavigating = false;
-      callback();
-    };
-    window.addEventListener('hashchange', handler);
-    setTimeout(handler, 200);
-  }
-
+  /** Hebt nur den Länderfilter auf; Suchtext, Stadt/PLZ und übrige Filter bleiben. */
   clearAllPillsAndFilters() {
-    this._activeCountryFilter = null;
-    const bar = this.searchManager?.searchBar;
-    const rescuedText = bar ? bar.value : '';
-    // Flag schon VOR den folgenden Aufrufen setzen (nicht erst in _setHash):
-    // Pill-/Filter-Callbacks würden sonst die URL überschreiben.
-    this._isNavigating = true;
-
-    const currentPills = this.searchManager?.pillsManager?.getPillsArray() || [];
-    const hasBookmarkFilter = this.styleFilterManager?.selectedStyles?.has('bookmarked');
-
-    if (hasBookmarkFilter && appContext.bookmarks) {
-      const ids = appContext.bookmarks.getBookmarkedIds();
-      ids.length > 0 ? this.navigateToLocations(ids) : this._setHash('');
-    } else if (currentPills.length > 0) {
-      this.updateURLFromPills(currentPills);
-    } else {
-      this._setHash('');
-    }
-
-    this._afterNavigation(() => {
-      if (bar) bar.value = rescuedText;
-      if (this.searchManager) this.searchManager.applyPillFilters(currentPills);
+    this._withoutAddress(() => {
+      this._activeCountryFilter = null;
+      this._isOnLocationRoute = false;
+      const pills = this.searchManager?.pillsManager;
+      pills?.loadPills(pills.getPillsArray());   // onChange startet den Filterlauf
     });
   }
 
-  handleBookmarkRoute(hash) {
-    const ids = hash.replace('#/bookmarks/', '').split(',').map(id => parseInt(id.trim(), 10)).filter(id => !isNaN(id));
-    if (ids.length === 0) return;
-    const locations = ids.map(id => appContext.locationById.get(id)).filter(Boolean);
-    if (locations.length > 0) this.showLocations(locations, ids);
-  }
-
-  handleLocationRoute(hash) {
-    const parts = hash.substring(2).split('/');
-    const ids = parts[2].split(',').map(id => parseInt(id.trim(), 10)).filter(id => !isNaN(id) && id > 0);
-    const locations = ids.map(id => appContext.locationById.get(id)).filter(Boolean);
-    locations.length > 0 ? this.showLocations(locations, ids) : this.clearAllPillsAndFilters();
-  }
-
-  showLocations(locations, ids) {
+  showLocations(locations) {
     if (!this.searchManager) return;
-    // Race-Condition: _isNavigating kann durch ältere Timer zurückgesetzt werden,
-    // bevor hashchange feuert. Wenn der User gerade manuell ein Item angeklickt hat,
-    // URL-Routing nicht anwenden – Popup und Filter wurden bereits korrekt gesetzt.
+    // Gerade ein Item angeklickt: Popup und Filter stehen schon richtig
     if (window.app?.searchHeader?._manualSpaceClick) return;
     this._isOnLocationRoute = true;
     // Der Link gilt allein: sonst blendet z. B. der automatische Länderfilter Spaces im Ausland aus (kein Pin → kein Popup),
@@ -486,7 +302,7 @@ export class RoutingManager {
     clearTimeout(this.searchManager.zoomManager?.zoomDebounceTimeout);
     const ownZoom = locations.length === 1 && !isTouch();   // zoomToLocations() übernimmt
     if (ownZoom) this.searchManager._skipAutoZoom = true;
-    this._withoutUrlUpdates(() => this.searchManager.pillsManager?.clear());
+    this.searchManager.pillsManager?.clear();
     if (this.styleFilterManager) {
       this.styleFilterManager.selectedStyles.clear();
       this.styleFilterManager.applyPreFilters(locations);
@@ -531,61 +347,39 @@ export class RoutingManager {
     }, 50));
   }
 
-  createLocationURL(locationIds, includeNames = true) {
-    if (!locationIds.length) return '';
-    if (locationIds.length > 1) return `#/bookmarks/${locationIds.join(',')}`;
-    const loc = appContext.locationById.get(locationIds[0]);
-    if (!loc) return '';
-    const slug = `${this.normalizeSlug(loc.loc.country)}/${this.normalizeSlug(loc.loc.city)}/${loc.ID}`;
-    return includeNames ? `#/${slug}/${this.normalizeSlug(loc.name)}` : `#/${slug}`;
+  createLocationURL(id) {
+    const loc = appContext.locationById.get(id);
+    return loc ? `#/${this.normalizeSlug(loc.loc.country)}/${this.normalizeSlug(loc.loc.city)}/${loc.ID}/${this.normalizeSlug(loc.name)}` : '';
   }
 
-  navigateToLocations(locationIds) {
-    const url = this.createLocationURL(locationIds, true);
-    if (url) {
-      this._isOnLocationRoute = true;
-      this._setHash(url);
-      if (locationIds.length === 1) {
-        const loc = appContext.locationById.get(locationIds[0]);
-        if (loc) this._setLocationMeta(loc);
-      }
-    }
+  /** Adresse eines einzelnen Space (Popup offen). */
+  navigateToLocations([id], replace = false) {
+    const url = this.createLocationURL(id);
+    if (!url) return;
+    this._isOnLocationRoute = true;
+    this._setHash(url, replace);
+    this._setLocationMeta(appContext.locationById.get(id));
   }
 
-  /** @param {number|string} [closedId] Space des geschlossenen Popups: steht in der Adresse schon ein anderer Link, bleibt er stehen. */
+  /** Popup zu: wieder die Ansicht in die Adresse. @param {number|string} closedId steht schon ein anderer Link darin, bleibt er */
   clearLocationURL(closedId) {
-    if (closedId !== undefined && !window.location.hash.includes(`/${closedId}/`)) return;
-    const isBookmarkFilterActive = this.styleFilterManager?.selectedStyles?.has('bookmarked');
-    if (isBookmarkFilterActive && appContext.bookmarks) {
-      const ids = appContext.bookmarks.getBookmarkedIds();
-      if (ids.length > 0) { this.navigateToLocations(ids); return; }
-    }
-    const pills = this.searchManager?.pillsManager?.getPillsArray() || [];
-    pills.length > 0 ? this.updateURLFromPills(pills) : this._setHash('');
+    if (window.location.hash.includes(`/${closedId}/`)) this.updateAddress();
   }
 
-  /**
-   * Programmatische Hash-Änderung — _isNavigating unterdrückt den dadurch
-   * ausgelösten eigenen hashchange-Handler (handleRouteWithPills).
-   * Achtung: Wo VOR der Hash-Änderung noch Pill-Callbacks laufen
-   * (applyCountryFilter, clearAllPillsAndFilters), muss das Flag zusätzlich
-   * schon früher gesetzt werden — siehe Kommentare dort.
-   * @param {string} hash
-   */
-  _setHash(hash) {
-    if (window.location.hash === hash) return;   // kein hashchange → das Flag bliebe stehen und verschluckte den nächsten Link
-    this._isNavigating = true;
-    window.location.hash = hash;
+  /** Eigene Änderung der Adresse; handleRoute() erkennt sie an `_ownHash`. */
+  _setHash(hash, replace = false) {
+    this._ownHash = hash;
+    if (window.location.hash === hash) return;
+    if (replace) window.history.replaceState(null, '', hash);
+    else window.location.hash = hash;
   }
 
-  /**
-   * Verlässt Country- und Location-Route und leert den URL-Hash.
-   * Für User-Clear-Aktionen (Suchbegriff gelöscht, Escape, Alle-Filter-löschen).
-   */
+  /** „Alles löschen“: kein Ort mehr (Land, Stadt/PLZ, Space) → alle Länder. */
   resetRouteState() {
-    this._activeCountryFilter = null;
-    this._isOnLocationRoute = false;
-    this._setHash('');
-    this._afterNavigation(() => {});
+    this._withoutAddress(() => {
+      this._activeCountryFilter = null;
+      this._isOnLocationRoute = false;
+      this.searchManager?.pillsManager?.clear();
+    });
   }
 }

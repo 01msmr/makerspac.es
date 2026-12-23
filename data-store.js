@@ -455,9 +455,9 @@ class DataStore {
       // ESC-Handler hinzufügen
       this.escHandler = (e) => {
         if (e.key === 'Escape') {
-          // Falls ein Bookmark-Sync-Dialog offen ist, diesen schließen
-          if (document.querySelector('.sync-dialog-overlay')) {
-            if (window.bookmarkSync) window.bookmarkSync.closeDialog();
+          const dialog = document.querySelector('.sync-dialog-overlay');   // QR-Code offen: zuerst nur ihn schließen
+          if (dialog) {
+            dialog.remove();
           } else {
             this.closeSettingsPopover();
           }
@@ -574,8 +574,6 @@ class DataStore {
       // localStorage-Settings zurücksetzen
       localStorage.removeItem('color-scheme');
       localStorage.removeItem('preferred_language');
-      // Hash entfernen
-      history.replaceState(null, '', window.location.pathname);
       // UI auf Defaults zurücksetzen
       this.setColorScheme('auto');
       this.changeLanguage('de');
@@ -595,7 +593,7 @@ class DataStore {
   // Color Scheme
   setColorScheme(mode) {
     this.applyColorScheme(mode);
-    this.updateSettingsHash();
+    this.copySettingsLink();
   }
 
   applyColorScheme(mode) {
@@ -606,13 +604,6 @@ class DataStore {
       document.documentElement.setAttribute('data-color-scheme', mode);
     }
     this.updateMapColorScheme(mode);
-
-    if (window.bookmarkSync && typeof window.bookmarkSync.syncSettings === 'function') {
-      window.bookmarkSync.syncSettings({
-        colorScheme: mode,
-        language: this.currentLanguage
-      });
-    }
   }
 
   updateMapColorScheme(mode) {
@@ -635,7 +626,7 @@ class DataStore {
   }
 
   loadColorScheme() {
-    // Nicht setColorScheme: Es schriebe #s=… in die Adresse, bevor das Routing Links wie #/austria gelesen hat (→ keepStatusInAddress)
+    // Nicht setColorScheme: das kopierte bei jedem Start den Umzugslink
     this.applyColorScheme(consent.get('color-scheme') || 'auto');
   }
 
@@ -649,19 +640,12 @@ class DataStore {
       await window.i18n.setLanguage(langCode);   // lädt die Sprachdatei bei Bedarf nach; danach erst UI aktualisieren
     }
 
-    if (window.bookmarkSync && typeof window.bookmarkSync.syncSettings === 'function') {
-      window.bookmarkSync.syncSettings({
-        colorScheme: consent.get('color-scheme') || 'auto',
-        language: langCode
-      });
-    }
-
     this.refreshUI();
     document.dispatchEvent(new CustomEvent('languageChanged', {
       detail: { language: langCode }
     }));
 
-    this.updateSettingsHash();
+    this.copySettingsLink();
   }
 
   refreshUI() {
@@ -759,7 +743,8 @@ class DataStore {
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // SETTINGS HASH — URL-basierte Settings-Persistenz (#s=...)
+  // UMZUGSLINK (#s=…): Farbe, Sprache und Favoriten für ein anderes Gerät oder als Sicherung.
+  // Steht nie in der Adresse (dort nur, was man sieht → routing.js viewHash); datasync.js übernimmt ihn beim Öffnen.
   // ═══════════════════════════════════════════════════════════════════════════
 
   encodeSettingsHash() {
@@ -777,27 +762,15 @@ class DataStore {
     return hash;
   }
 
-  /**
-   * Eigene Wahl (Farbe, Sprache, Favoriten) in die Adresse schreiben (#s=…), damit ein Lesezeichen sie enthält. Ohne eigene Wahl bleibt sie sauber.
-   * @param {boolean} [replaceLink] true nach einer Favoriten-Änderung; sonst (Start, Einstellungen) bleibt ein Link wie #/austria stehen
-   */
-  keepStatusInAddress(replaceLink = false) {
-    const hasStatus = (consent.get('color-scheme') || 'auto') !== 'auto' || !!consent.get('preferred_language') || !!window.bookmarkManager?.getBookmarkedIds?.().length;
-    if (hasStatus && (replaceLink || /^(#\/?|#s=.*)?$/.test(location.hash))) history.replaceState(null, '', this.encodeSettingsHash());
-    else if (!hasStatus && location.hash.startsWith('#s=')) history.replaceState(null, '', location.pathname + location.search);
-  }
-
-  /** Vollständiger Link mit Farbe, Sprache und Favoriten (QR-Code, Zwischenablage), unabhängig von der aktuellen Adresse */
+  /** Vollständiger Umzugslink (QR-Code, Zwischenablage), unabhängig von der aktuellen Adresse */
   settingsLink() {
     return new URL(this.encodeSettingsHash(), window.location.href).href;
   }
 
-  /** Settings-Link (Farbe, Sprache, Favoriten) in die Zwischenablage; einen Link in der Adresse ersetzt nur eine Favoriten-Änderung. */
-  updateSettingsHash({ favoritesChanged = false } = {}) {
-    clearTimeout(this._hashDebounce);
-    this._hashDebounce = setTimeout(async () => {
-      this.keepStatusInAddress(favoritesChanged);
-
+  /** Nach jeder eigenen Änderung: aktueller Umzugslink in die Zwischenablage (als Lesezeichen = Sicherung) */
+  copySettingsLink() {
+    clearTimeout(this._copyDebounce);
+    this._copyDebounce = setTimeout(async () => {
       try {
         await navigator.clipboard.writeText(this.settingsLink());
 
