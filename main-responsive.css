@@ -215,16 +215,6 @@
   .sync-dialog h2 {
     font-size: 1.2em;
   }
-
-  .sync-url-input {
-    font-size: 0.75em;
-  }
-
-  .sync-notification {
-    bottom: 20px;
-    right: 20px;
-    left: 20px;
-  }
 }
 
 @media (max-width: 599px), (max-width: 767px) and (pointer: fine) {

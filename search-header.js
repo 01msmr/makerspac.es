@@ -339,11 +339,6 @@ class SearchHeader {
     this.searchFilter.applyPreFilters(filtered);
   }
 
-  applyPillFilters(pillsArray) {
-    this.pillsManager?.loadPills(pillsArray);
-    this.triggerFilterUpdate();
-  }
-
   handleEnterKey() {
     const items = this.suggestionsDropdown.querySelectorAll('.listing-item');
     const keyboardIndex = this.listingCore?.keyboardIndex ?? -1;
@@ -370,12 +365,10 @@ class SearchHeader {
   initializeAutocompleteAndPills() {
     this.pillsManager = new SearchPillsManager(this.searchBar);
 
-    this.pillsManager.onChange((pills) => {
+    this.pillsManager.onChange(() => {
       this.triggerFilterUpdate();
 
-      if (window.routingManager && !window.routingManager._isNavigating) {
-        window.routingManager.updateURLFromPills(pills);
-      }
+      window.routingManager?.updateAddress();
 
       this.createActiveFiltersSection();
     });
@@ -837,11 +830,8 @@ class SearchHeader {
   clearAllFilters(silent = false) {
 
     this.searchBar.value = '';
-    this.pillsManager?.clear();
-
-    window.routingManager?.resetRouteState();
-
     this.searchFilter?.clearAllStyleFilters();
+    window.routingManager?.resetRouteState();   // leert auch die Pills
 
     if (!silent) {
       this.triggerFilterUpdate();
@@ -1187,9 +1177,7 @@ class SearchHeader {
       this.focusSearchBarIfDesktop();
     }
 
-    window.routingManager?.resetRouteState();
-
-    this.pillsManager?.clear();
+    window.routingManager?.resetRouteState();   // leert auch die Pills
 
     if (!silent) {
       this.triggerFilterUpdate();

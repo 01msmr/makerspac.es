@@ -57,7 +57,7 @@ end
 subgraph SUPPORT["Support / Services"]
     DS["data-store.js\nDataStore"]
     BM["bookmark-manager.js\nbookmarkManager"]
-    DSYNC["datasync.js\nBookmarkSync + ConsentManager"]
+    DSYNC["datasync.js\nConsentManager + settings link import"]
     ERR["error-monitor.js"]
     DPRE["data-preload.js\nfetchEarly"]
     TOAST["toast.js\nshowToast"]
@@ -284,7 +284,7 @@ subgraph CONSUMERS["Event Consumers"]
     NH_C["nearby-header.js\nupdate hint text"]
     SH_C["search-header.js\nupdate tooltips"]
     DS_C["data-store.js\nrebuild UI labels"]
-    RT_C["routing.js\nhandleRouteWithPills()"]
+    RT_C["routing.js\nhandleRoute()"]
     MOD_C["all modules\nwaitFor(phase)"]
 end
 
@@ -433,7 +433,7 @@ sequenceDiagram
     main->>AC: ready('app') ← phase 4
 
     AC-->>RT: waitFor('app') resolves
-    RT->>RT: autoDetectCountry()\nor handleRouteWithPills()
+    RT->>RT: autoDetectCountry()\nor handleRoute()
     RT->>main: triggerFilterUpdate() → filterByText()\n→ applyFilters() → updateMarkers()\n(first clusterGroup population)
 ```
 
@@ -644,35 +644,36 @@ flowchart TD
 
 HASH["window.location.hash"]
 
-P1{"#/NNN\npure digits?"}
-P2{"#/bookmarks/...\nbookmark route?"}
-P3{"#/country/city/id\nhierarchical route?"}
-P4{"matches a\ncountry slug?"}
-P5{"matches\ncountry/city slugs?"}
-P6{"contains + separator?\npill route?"}
-P7["no hash or empty"]
+P0{"#s=…\n(link pasted into open page)"}
+P1{"names spaces?\n#/12 · #/country/city/12/name\n#/bookmarks/12,234 (old links)"}
+P2{"#/country/city or #/city?"}
+P3{"#/country?"}
+P4{"empty hash?"}
+P5["#/ or unknown"]
 
-A1["navigateToLocations([ID])\nflyTo + openPopup"]
-A2["handleBookmarkRoute()\nload bookmark IDs"]
-A3["handleLocationRoute()\nzoom to location(s)"]
-A4["applyCountryFilter(name)\nsets _activeCountryFilter\nresets _isOnLocationRoute = false\nclears pills\n→ triggerFilterUpdate() via filterByText()\n(applyFilters reads it directly)"]
-A5["applyCityFilter(name)\ntogglePill(city)"]
-A6["pillsManager.loadPills(pills)\nparse + apply each pill"]
-A7["autoDetectAndApplyCountry()\nnavigator.languages → code → country"]
+A0["location.reload()\ndatasync.js imports it before start"]
+A1["showLocations()\nonly these spaces, one → popup"]
+A2["_showPlace({ city })"]
+A3["_showPlace({ country })"]
+A4["autoDetectAndApplyCountry()\nnavigator.languages → country"]
+A5["_showPlace()\nall countries (chosen on purpose)"]
+FAV["?fav → favourites filter on\n(AND place; ignored without own favourites)"]
+OUT["updateAddress(replace)\naddress = viewHash() = what is shown"]
 
-HASH --> P1
+HASH --> P0
+P0 -->|yes| A0
+P0 -->|no| P4
+P4 -->|yes| A4
+P4 -->|no| P1
 P1 -->|yes| A1
 P1 -->|no| P2
 P2 -->|yes| A2
 P2 -->|no| P3
 P3 -->|yes| A3
-P3 -->|no| P4
-P4 -->|yes| A4
-P4 -->|no| P5
-P5 -->|yes| A5
-P5 -->|no| P6
-P6 -->|yes| A6
-P7 --> A7
+P3 -->|no| P5
+P5 --> A5
+FAV -.-> A2 & A3 & A5
+A2 & A3 & A4 & A5 --> OUT
 ```
 
 ### 6b. Slug Normalization — normalizeSlug()
@@ -798,7 +799,7 @@ subgraph EVENTS["Events dispatched (window)"]
 end
 
 subgraph DIRECT["Direct calls from handleBookmarkClick()"]
-    DS2["window.dataStore.updateSettingsHash()\n(updates URL hash with bookmark IDs)"]
+    DS2["window.dataStore.copySettingsLink()\n(copies #s=… link, address stays)"]
     IC2["bookmarkManager.updateBookmarkIcon()\n(updates icon in any open popup via DOM)"]
 end
 

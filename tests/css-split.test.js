@@ -16,9 +16,9 @@ test('1: Kern/Settings/Overlay enthalten je ihre Klassen und nicht die der ander
   assert.ok(!/\.consent-/.test(core + settings + overlay), 'tote Consent-Regeln sind entfernt');
 });
 
-test('2: Toast-Knopf (.settings-confirm-yes) und .sync-notification bleiben im Kern (toast.js / datasync.js brauchen sie ohne Lazy-CSS)', () => {
+test('2: Toast-Knopf (.settings-confirm-yes) bleibt im Kern (toast.js braucht ihn ohne Lazy-CSS)', () => {
   const core = read('main-components.css');
-  assert.ok(/\.settings-confirm-yes/.test(core) && /\.sync-notification/.test(core));
+  assert.ok(/\.settings-confirm-yes/.test(core));
 });
 
 test('3: Lazy-Stylesheets: ensureCss fügt das <link> VOR main-responsive.css ein; Overlay, Einstellungen und Sync-Dialoge warten darauf; map.js lädt im Leerlauf vor', () => {
@@ -29,8 +29,6 @@ test('3: Lazy-Stylesheets: ensureCss fügt das <link> VOR main-responsive.css ei
   assert.match(loader, /ensureCss\('overlay\.css'\)/);
   assert.match(read('data-store.js'), /async toggleSettingsPopover\(\) \{\s*await ensureCss\('settings\.css'\)/);
   assert.match(read('data-store.js'), /async showSettingsQRCode\(\) \{\s*await ensureCss\('settings\.css'\)/);
-  assert.match(read('datasync.js'), /async showExportDialog\(\) \{\s*await ensureCss\('settings\.css'\)/);
-  assert.match(read('datasync.js'), /async showImportDialog\(\) \{\s*await ensureCss\('settings\.css'\)/);
   assert.match(read('map.js'), /requestIdleCallback\(\(\) => preloadStyles\(\)/);
 });
 

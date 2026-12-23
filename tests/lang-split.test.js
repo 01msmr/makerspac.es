@@ -31,7 +31,7 @@ test('2: Kern + Bundles enthalten zusammen jedes Blatt von lang.json (außer SER
         } else walk(v, got[k]);
       }
     })(Object.fromEntries(Object.entries(source).filter(([k]) => !SERVER_ONLY.includes(k))), merged);
-    assert.ok(leaves > 200, 'es gibt gut 200 Blätter');
+    assert.ok(leaves > 170, 'es gibt gut 170 Blätter');
   }
 });
 

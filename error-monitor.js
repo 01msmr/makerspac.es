@@ -39,7 +39,7 @@ class ErrorMonitor {
     return {
       hash:         location.hash,
       viewport:     `${window.innerWidth}x${window.innerHeight}`,
-      isNavigating: appContext.routingManager?._isNavigating ?? null,
+      addressLocked: appContext.routingManager?._addressLocked ?? null,
       manualClick:  appContext.searchHeader?._manualSpaceClick ?? null,
     };
   }

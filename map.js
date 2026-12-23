@@ -11,7 +11,7 @@ import AppConfig from './config.js';
 import { I18n } from './i18n.js';
 import { StaticSpaceAPI } from './spaceapi-static.js';
 import { bookmarkManager } from './bookmark-manager.js';
-import { BookmarkSync, consent } from './datasync.js';
+import { consent } from './datasync.js';
 import { dataStore } from './data-store.js';
 import { zoomManager } from './zoom-manager.js';
 import { initApp } from './main.js';
@@ -43,14 +43,10 @@ window.i18n = i18n; // backward compat
 appContext.config = AppConfig;
 window.AppConfig = AppConfig; // backward compat
 
-// BookmarkSync (ersetzt Auto-Init in datasync.js)
-const bookmarkSync = new BookmarkSync(bookmarkManager);
-appContext.bookmarkSync = bookmarkSync;
 appContext.bookmarks = bookmarkManager;
 appContext.consent = consent;
 appContext.dataStore = dataStore;
 appContext.zoomManager = zoomManager;
-window.bookmarkSync = bookmarkSync; // backward compat
 window.consent = consent;           // backward compat
 window.dataStore = dataStore;       // backward compat
 window.languageSwitcher = dataStore; // backward compat
@@ -839,7 +835,6 @@ const init = async () => {
     await Promise.all([i18nPromise, loadData()]);
     // Nicht-blockierendes CSS (index.html) muss angewendet sein, bevor UI-Module Layout messen (Auto-Zoom-Rects)
     await window.__cssReady;
-    bookmarkSync.init(window.translations);
 
     setupSearch();
     setupStyleFilter();

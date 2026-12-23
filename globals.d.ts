@@ -20,7 +20,6 @@ declare global {
     translations?:      any;
     currentLanguage?:   string;
     MapIcons?:          any;
-    bookmarkSync?:      any;
     dataStore?:         any;
     consent?:           any;
     styleFilterManager?: any;

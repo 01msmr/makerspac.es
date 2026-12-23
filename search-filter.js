@@ -210,6 +210,7 @@ class SearchFilter {
     // Keine Filter aktiv → alle zeigen
     if (!hasStyleFilters && !hasPillFilters) {
       this.updateMarkers(this.json);
+      appContext.routingManager?.onFiltersApplied();
       this._notifyResultsChange(this.json, this.json);
       return;
     }
@@ -328,32 +329,10 @@ class SearchFilter {
     // Marker aktualisieren
     this.updateMarkers(locationsForDisplay);
 
-    // URL-Update Logik
-    this._handleURLUpdate(bookmarkFilterActive, finalFiltered);
 
+    appContext.routingManager?.onFiltersApplied();
     // Callback aufrufen
     this._notifyResultsChange(finalFiltered, locationsForZoom);
-  }
-
-  /**
-   * Handhabt URL-Updates basierend auf Filter-Status
-   */
-  _handleURLUpdate(bookmarkFilterActive, finalFiltered) {
-    const hasActiveCountry = appContext.routingManager?._activeCountryFilter;
-    const isNavigating = appContext.routingManager?._isNavigating;
-
-    if (!hasActiveCountry && !isNavigating) {
-      if (bookmarkFilterActive && bookmarkManager) {
-        const allBookmarkedIds = bookmarkManager.getBookmarkedIds();
-        if (allBookmarkedIds.length > 0 && appContext.routingManager?.navigateToLocations) {
-          appContext.routingManager.navigateToLocations(allBookmarkedIds);
-        }
-      } else if (!bookmarkFilterActive && this.selectedStyles.size === 0 && finalFiltered.length === this.json.length) {
-        if (appContext.routingManager?.clearLocationURL) {
-          appContext.routingManager.clearLocationURL();
-        }
-      }
-    }
   }
 
   /**

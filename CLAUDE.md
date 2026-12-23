@@ -152,7 +152,7 @@ data-preload.js     → fetchEarly(): übernimmt die vom Inline-Skript in index.
 push-notify.js      → Web-Push-Abo (Einstellungen → „Meldungen: Favoriten“; Leaf, lazy; Server: push/subscribe.php (PHP), Versand: push/send.php als Netcup-Cron, Termine/Texte aus data/push-plan.json; ADR-011)
 favorite-greeting.js → Begrüßungskarten + Glocke (.settings-bell) für Favoriten mit Termin in ≤ 3 Std. (Leaf, lazy aus map.js; Regel: push-due.js, gleiche wie Push)
 push-due.js         → Regel „fällige Favoriten“ (pure; Browser + Server, tools/lib/push-due.js re-exportiert)
-toast.js            → Info-Toast unter dem Logo (Leaf; Optionen center/sticky/action; Schweregrad-Meldungen: datasync.showNotification)
+toast.js            → Info-Toast unter dem Logo (Leaf; Optionen center/sticky/action)
 update-notice.js    → „Veraltet“-Hinweis (neue SW-Version) als mittiger, bleibender Toast mit „Neu laden“ (lazy aus index.html; Knopf = normales Neuladen; Notausgang admin/reset.html)
 marker-manager.js   → Marker/Popup/Sticky/Connection-Line-Logik
 
@@ -174,11 +174,11 @@ layout-mode.js      → isMobileUI()/isTablet()/isPhone() + Grid-Maße (SSOT der
 dropdown-pager.js   → Blättern/Snap-Grid/Nummern im Dropdown (Phone/Tablet)
 mobile-filter.js    → Mobile Filter-Sheet
 nearby-header.js    → Nearby-Popover (Rechtsklick / Long-Press)
-routing.js          → URL-Hash → Filter, _cityCountMap, _styleCountMap
+routing.js          → Adresse ↔ Ansicht: Ort + ?fav (viewHash/handleRoute); Favoriten/Farbe/Sprache stehen NIE in der Adresse, nur im Umzugslink #s=…
 zoom-manager.js     → Auto-Zoom, Three-Frame-Zoom, _isAutoZooming/_userMoved
 
 data-store.js       → Settings-Popover, Language-Switcher, Rezoom-Button (Desktop)
-datasync.js         → QR-Code-Sync, ConsentManager, Bookmarks-Sync
+datasync.js         → ConsentManager, Umzugslink #s=… beim Laden übernehmen
 bookmark-manager.js → Bookmark-State, debounced saveBookmarks()
 spaceapi-static.js  → SpaceAPI-Status-Verarbeitung
 popup-builder.js    → Leaflet-Popup HTML

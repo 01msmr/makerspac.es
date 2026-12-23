@@ -1,7 +1,6 @@
 // @ts-check
 // toast.js — kurzer Info-Toast unter dem Logo (gelb/schwarz, Microtip-Optik)
-// Leaf-Modul ohne Abhängigkeiten. Genutzt für Kopier-Bestätigungen und Info-Meldungen;
-// Meldungen mit Schweregrad (Fehler/Warnung) laufen weiter über datasync.showNotification.
+// Leaf-Modul ohne Abhängigkeiten. Genutzt für Kopier-Bestätigungen und Info-Meldungen.
 
 const TOAST_CLASS = 'settings-hash-toast';
 const HIDE_AFTER_MS = 3000;

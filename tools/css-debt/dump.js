@@ -87,7 +87,7 @@ async function indexSession(b, scheme, dev) {
     await p.evaluate(() => window.map.closePopup());
     await p.click('.settings-gear-button-solo:not(.desktop-rezoom-btn)').catch(() => {}); await sleep(p, 900); await snap('settings');
     await p.keyboard.press('Escape'); await sleep(p);
-    await p.evaluate(() => window.bookmarkSync && window.bookmarkSync.showExportDialog()); await sleep(p, 1200); await snap('sync');
+    await p.evaluate(() => window.dataStore.showSettingsQRCode()); await sleep(p, 1200); await snap('sync');
     await p.evaluate(() => document.querySelector('.sync-dialog-overlay')?.remove());
     for (const tab of ['addspace', 'embed', 'about', 'changes']) {
       await p.evaluate(async (tab) => { const m = await import('/overlay-loader.js'); await m.openOverlayTab(tab); }, tab); await sleep(p, 900); await snap(`overlay-${tab}`);

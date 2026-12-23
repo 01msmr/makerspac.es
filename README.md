@@ -54,7 +54,7 @@ Programmed and curated by Ulrich Maasmeier & AI.
 | Phase      | Was passiert |
 |------------|-------------|
 | `idle`     | Modul-Start |
-| `services` | i18n, BookmarkSync, ErrorMonitor initialisiert |
+| `services` | i18n, ErrorMonitor initialisiert |
 | `map`      | Leaflet-Karte geladen, Marker gesetzt |
 | `data`     | locations.json geladen, `locationById`-Map befüllt |
 | `app`      | Such- und Filter-UI bereit |

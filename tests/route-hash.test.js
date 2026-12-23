@@ -1,4 +1,4 @@
-// tests/route-hash.test.js — Links wie #/austria überleben Start und Neuladen: #s=… (Einstellungen, Favoriten) ersetzt nie einen Link
+// tests/route-hash.test.js — Adresse = was man sieht; Einstellungen + Favoriten bleiben auf dem Gerät, Übergabe nur per Umzugslink #s=…
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -6,31 +6,16 @@ import { readFileSync } from 'node:fs';
 const src = readFileSync(new URL('../data-store.js', import.meta.url), 'utf8');
 const method = name => { const a = src.search(new RegExp(`^  ${name}\\(.*\\) \\{$`, 'm')); assert.ok(a > 0, name); return src.slice(a, src.indexOf('\n  }\n', a)); };
 
-test('Start wendet das Farbschema an, ohne die Adresse zu ändern (sonst wird aus #/austria #s=0de und die Liste zeigt alles)', () => {
+test('Start wendet das Farbschema an, ohne den Umzugslink zu kopieren', () => {
   assert.match(method('loadColorScheme'), /this\.applyColorScheme\(/);
-  for (const m of ['loadColorScheme', 'applyColorScheme']) assert.doesNotMatch(method(m).replace(/\/\/.*/g, ''), /setColorScheme|updateSettingsHash|replaceState|location\.hash/);
-  assert.match(method('setColorScheme'), /updateSettingsHash\(\)/);   // eigene Auswahl → Settings-Link wie bisher
+  for (const m of ['loadColorScheme', 'applyColorScheme']) assert.doesNotMatch(method(m).replace(/\/\/.*/g, ''), /setColorScheme|copySettingsLink/);
+  assert.match(method('setColorScheme'), /copySettingsLink\(\)/);   // eigene Auswahl → Umzugslink in die Zwischenablage
 });
 
-test('Adresse: eigene Wahl (Farbe, Sprache, Favoriten) kommt hinein, ein Link weicht nur einer Favoriten-Änderung', () => {
-  const run = (hash, favorites, replaceLink, stored = {}) => {
-    let out = hash;
-    const src = method('keepStatusInAddress').replace(/^  keepStatusInAddress/, 'function f') + '\n  }\nreturn f;';
-    const f = new Function('consent', 'window', 'location', 'history', src)({ get: k => stored[k] ?? null },
-      { bookmarkManager: { getBookmarkedIds: () => favorites } }, { hash, pathname: '/', search: '' }, { replaceState: (_a, _b, url) => { out = url; } });
-    f.call({ encodeSettingsHash: () => '#s=0de-12' }, replaceLink);
-    return out;
-  };
-  for (const h of ['', '#/', '#s=2en']) assert.equal(run(h, [12]), '#s=0de-12', h);
-  for (const h of ['#/austria', '#/germany/berlin', '#/12', '#/bookmarks/1,2', '#open']) { assert.equal(run(h, [12]), h); assert.equal(run(h, []), h); }
-  assert.equal(run('#/austria', [12], true), '#s=0de-12');
-  assert.equal(run('#s=2de-12', [], true), '/');       // letzter Favorit weg
-  assert.equal(run('', []), '');
-  assert.equal(run('', [], false, { 'color-scheme': 'auto' }), '');
-  assert.equal(run('', [], false, { 'color-scheme': 'dark' }), '#s=0de-12');
-  assert.equal(run('', [], false, { preferred_language: 'fr' }), '#s=0de-12');
-  assert.equal(run('#/austria', [], false, { 'color-scheme': 'dark' }), '#/austria');
-  assert.match(readFileSync(new URL('../routing.js', import.meta.url), 'utf8'), /setTimeout\(\(\) => window\.dataStore\?\.keepStatusInAddress\(\), 400\)/);
+test('Adresse enthält nie Einstellungen oder Favoriten: nur routing.js schreibt sie', () => {
+  assert.doesNotMatch(src.replace(/\/\/.*/g, ''), /replaceState|location\.hash/);
+  const mgr = readFileSync(new URL('../bookmark-manager.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(mgr, /replaceState|location\.hash/);
 });
 
 test('Türstatus: EINE Meldung für alle Spaces (nicht je Space ein Filterlauf)', () => {
@@ -39,17 +24,12 @@ test('Türstatus: EINE Meldung für alle Spaces (nicht je Space ein Filterlauf)'
   assert.match(api, /if \(updated\.length\) this\.fireStatusUpdate\(updated\)/);
 });
 
-test('Kurz-Link #/<ID> zeigt den Space sofort an (nicht erst nach dem Neuladen)', () => {
-  const routing = readFileSync(new URL('../routing.js', import.meta.url), 'utf8');
-  assert.match(routing, /this\.navigateToLocations\(\[id\]\);.*\n\s+this\.showLocations\(\[location\], \[id\]\);/);
-});
-
 test('Space-Link auf der geöffneten Seite: Länderfilter, alte Suche und altes Popup stören ihn nicht', () => {
   const routing = readFileSync(new URL('../routing.js', import.meta.url), 'utf8');
   const show = routing.slice(routing.indexOf('  showLocations('), routing.indexOf('  zoomToLocations('));
   assert.match(show, /_activeCountryFilter = null/);
   assert.match(show, /searchBar\.value = ''/);
-  assert.match(show, /_withoutUrlUpdates\(\(\) => this\.searchManager\.pillsManager\?\.clear\(\)\)/);
+  assert.match(show, /pillsManager\?\.clear\(\)/);
   assert.match(readFileSync(new URL('../marker-manager.js', import.meta.url), 'utf8'), /clearLocationURL\(marker\.locationId\)/);
 });
 
@@ -69,16 +49,38 @@ test('QR-Code „an ein anderes Gerät“ enthält immer Einstellungen + Favorit
   assert.doesNotMatch(qr, /= window\.location\.href/);
 });
 
-test('Settings-Link öffnen: Farbe + Sprache übernehmen, Favoriten ergänzen', () => {
-  const sync = readFileSync(new URL('../datasync.js', import.meta.url), 'utf8');
-  const fn = sync.slice(sync.indexOf('(function applySettingsFromHash'), sync.indexOf('})();') + 5);
-  const open = (hash, start) => {
-    const store = { ...start };
-    new Function('location', 'localStorage', fn)({ hash }, { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = v; } });
-    return store;
-  };
-  assert.deepEqual(open('#s=2en-12.40', { makerspace_bookmarks: '[40,77]', 'color-scheme': 'light', preferred_language: 'de' }),
-    { makerspace_bookmarks: '[40,77,12]', 'color-scheme': 'dark', preferred_language: 'en' });
-  assert.equal(open('#s=0de', { makerspace_bookmarks: '[40]' }).makerspace_bookmarks, '[40]');
-  assert.equal(open('#s=0de-12', { makerspace_bookmarks: 'kaputt' }).makerspace_bookmarks, '[12]');
+const sync = readFileSync(new URL('../datasync.js', import.meta.url), 'utf8');
+/** Öffnet einen Link mit den gespeicherten Daten `start`; liefert Speicher + Adresse danach */
+const openLink = (hash, start = {}, search = '') => {
+  const store = { ...start };
+  let address = '/' + search + hash;
+  const fn = sync.slice(sync.indexOf('(function applySettingsLink'), sync.indexOf('})();') + 5);
+  new Function('location', 'localStorage', 'history', 'REMOVED_KEY', fn)({ hash, search, pathname: '/' },
+    { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = v; } }, { replaceState: (_a, _b, url) => { address = url; } }, 'makerspace_bookmarks_removed');
+  return { store, address };
+};
+
+test('Umzugslink öffnen: Farbe + Sprache übernehmen, Favoriten ergänzen, danach ist die Adresse leer', () => {
+  const r = openLink('#s=2en-12.40', { makerspace_bookmarks: '[40,77]', 'color-scheme': 'light', preferred_language: 'de' });
+  assert.deepEqual(r, { store: { makerspace_bookmarks: '[40,77,12]', 'color-scheme': 'dark', preferred_language: 'en' }, address: '/' });
+  assert.equal(openLink('#s=0de', { makerspace_bookmarks: '[40]' }).store.makerspace_bookmarks, '[40]');
+  assert.equal(openLink('#s=0de-12', { makerspace_bookmarks: 'kaputt' }).store.makerspace_bookmarks, '[12]');
+  assert.deepEqual(openLink('#/germany?fav', {}), { store: {}, address: '/#/germany?fav' });
+  assert.deepEqual(openLink('#/austria', { makerspace_bookmarks: '[40]' }, '?bookmarks=12,234'), { store: { makerspace_bookmarks: '[40,12,234]' }, address: '/#/austria' });
+});
+
+test('Gelöschte Favoriten bringt ein Umzugslink nicht zurück; das Lesezeichen-Symbol schon', async () => {
+  const store = { makerspace_bookmarks: '[12,234]' };
+  global.localStorage = { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = v; }, removeItem: k => { delete store[k]; } };
+  global.location ??= { hash: '', search: '', pathname: '/' };
+  global.window ??= { addEventListener() {}, matchMedia: () => ({ matches: false, addEventListener() {} }), dispatchEvent() {} };
+  global.document ??= { querySelectorAll: () => [], documentElement: { style: { setProperty() {} } }, addEventListener() {} };
+  const { BookmarkManager } = await import('../bookmark-manager.js');
+  const m = new BookmarkManager();
+  m.toggleBookmark(12); m.saveBookmarks(true);
+  assert.equal(openLink('#s=0de-12.234.7', store).store.makerspace_bookmarks, '[234,7]');
+  m.toggleBookmark(12); m.saveBookmarks(true);
+  assert.equal(store.makerspace_bookmarks_removed, undefined);
+  m.toggleBookmark(12); m.clearAllBookmarks();   // „Einstellungen löschen“ = Gerät wie neu
+  assert.equal(openLink('#s=0de-12.234', store).store.makerspace_bookmarks, '[12,234]');
 });

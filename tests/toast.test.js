@@ -119,5 +119,4 @@ test('6: Hinweise sind nicht klickbar, Einblenden ist kurz', async () => {
   assert.match(toast, /pointer-events: none;/);
   assert.match(toast, /transition: opacity 0\.09s ease-out, transform 0\.11s ease-out;/);
   assert.match(css, /\.settings-hash-toast--instant \{ transition: none !important; \}/);
-  assert.match(css, /\.sync-notification \{[^}]*pointer-events: none;/s);
 });

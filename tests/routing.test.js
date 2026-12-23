@@ -14,7 +14,7 @@ global.window = {
   matchMedia:     () => ({ matches: false, addEventListener: noop }),
 };
 global.document = {
-  createElement:      () => ({ style: {}, classList: { add: noop }, remove: noop }),
+  createElement:      () => ({ style: {}, classList: { add: noop, remove: noop }, remove: noop }),
   getElementById:     () => null,
   querySelector:      () => null,
   querySelectorAll:   () => [],
@@ -44,13 +44,15 @@ const MOCK_LOCATIONS = [
 // ─── Imports ──────────────────────────────────────────────────────────────
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 
-let RoutingManager;
+let RoutingManager, appContext;
 let rm;
 
 before(async () => {
   const m = await import('../routing.js');
   RoutingManager = m.RoutingManager;
+  ({ appContext } = await import('../app-context.js'));
   // styleFilterManager=null, searchManager=null → werden durch appContext ersetzt
   // json=MOCK_LOCATIONS → wird verwendet statt appContext.locations
   rm = new RoutingManager(null, null, MOCK_LOCATIONS);
@@ -129,30 +131,6 @@ test('_findAllCountries: alphabetisch sortiert', () => {
   assert.deepEqual(countries, sorted);
 });
 
-// ─── _findCitiesWithMultipleSpaces ────────────────────────────────────────
-
-test('_findCitiesWithMultipleSpaces: Berlin und Wien haben ≥2 Spaces', () => {
-  const cities = rm._findCitiesWithMultipleSpaces();
-  assert.ok(cities.has('Berlin'));
-  assert.ok(cities.has('Wien'));
-});
-
-test('_findCitiesWithMultipleSpaces: Zürich hat nur 1 Space → nicht enthalten', () => {
-  const cities = rm._findCitiesWithMultipleSpaces();
-  assert.ok(!cities.has('Zürich'));
-});
-
-test('_findCitiesWithMultipleSpaces: CITY_CITY wird gefiltert', () => {
-  const cities = rm._findCitiesWithMultipleSpaces();
-  assert.ok(!cities.has('CITY_CITY'));
-});
-
-test('_findCitiesWithMultipleSpaces: korrekte Zählung', () => {
-  const cities = rm._findCitiesWithMultipleSpaces();
-  assert.equal(cities.get('Berlin'), 2);
-  assert.equal(cities.get('Wien'), 2);
-});
-
 // ─── findCountryBySlug ────────────────────────────────────────────────────
 
 test('findCountryBySlug: germany → Germany', () => {
@@ -167,76 +145,111 @@ test('findCountryBySlug: unbekannter Slug → null', () => {
   assert.equal(rm.findCountryBySlug('xyzland'), null);
 });
 
-// ─── _createRoutes ────────────────────────────────────────────────────────
+// ─── Adresse = was man sieht ──────────────────────────────────────────────
 
-test('_createRoutes: enthält alle Länder als Routen', () => {
-  rm._ensureDataLoaded();
-  const routes = rm._routes;
-  assert.ok(routes['germany']?.type === 'country');
-  assert.ok(routes['austria']?.type === 'country');
-  assert.ok(routes['switzerland']?.type === 'country');
+/** Oberfläche ohne DOM: Pills + Style-Filter; jede Änderung meldet sich wie im Browser (onChange → Filterlauf → Adresse) */
+function ui({ favorites = [] } = {}) {
+  const pills = [], runs = [], written = [];
+  const changed = () => { runs.push(1); rm.onFiltersApplied(); rm.updateAddress(); };
+  const styles = new Set();
+  rm.styleFilterManager = { selectedStyles: styles, setStyleFilter: (s, on) => (on ? styles.add(s) : styles.delete(s)), applyPreFilters: noop };
+  rm.searchManager = {
+    searchBar: { value: '' }, createSuggestionItems: noop, updateSearchCounter: noop, updateDropdownUI: noop,
+    pillsManager: { getPillsArray: () => pills, loadPills: p => { pills.splice(0, pills.length, ...p); changed(); }, clear: () => { pills.length = 0; changed(); } },
+  };
+  appContext.bookmarks = { getCount: () => favorites.length, getBookmarkedIds: () => favorites };
+  appContext.locationById = new Map(MOCK_LOCATIONS.map(l => [l.ID, l]));
+  let hash = '';
+  global.document.head = { appendChild: noop };   // updatePageMeta
+  Object.defineProperty(global.location, 'hash', { configurable: true, get: () => hash, set: v => { hash = v; written.push(['neu', v]); } });
+  window.history.replaceState = (_a, _b, url) => { hash = url; written.push(['ersetzt', url]); };
+  Object.assign(rm, { _addressLocked: false, _ownHash: null, _activeCountryFilter: null, _isOnLocationRoute: false });
+  return { pills, runs, written, styles, open: h => { hash = h; written.length = 0; runs.length = 0; rm.handleRoute(); }, hash: () => hash };
+}
+
+test('Links stellen Ort und Favoriten-Filter her; die Adresse bleibt, wie sie war', () => {
+  const u = ui({ favorites: [2] });
+  for (const [link, country, city, fav] of [
+    ['#/germany', 'Germany', undefined, false], ['#/germany?fav', 'Germany', undefined, true],
+    ['#/germany/berlin', null, 'Berlin', false], ['#/austria/vienna?fav', null, 'Wien', true],
+    ['#/', null, undefined, false], ['#/?fav', null, undefined, true],
+  ]) {
+    u.open(link);
+    assert.deepEqual([rm._activeCountryFilter, u.pills[0]?.text, u.styles.has('bookmarked'), u.hash()], [country, city, fav, link], link);
+    assert.equal(u.runs.length, 1, `${link}: ein Filterlauf`);
+    assert.deepEqual(u.written, [], `${link}: Adresse unberührt`);
+  }
 });
 
-test('_createRoutes: enthält Style-Routen', () => {
-  rm._ensureDataLoaded();
-  const routes = rm._routes;
-  assert.ok(routes['for-all']?.type === 'style');
-  assert.ok(routes['commercial']?.type === 'style');
-});
-
-// ─── _setHash / resetRouteState ───────────────────────────────────────────
-
-test('_setHash: setzt _isNavigating VOR der Hash-Änderung', () => {
-  rm._isNavigating = false;
-  rm._setHash('#/germany');
-  assert.equal(rm._isNavigating, true);
-  assert.equal(window.location.hash, '#/germany');
-});
-
-test('_setHash: gleiche Adresse setzt _isNavigating nicht (sonst verschluckt es den nächsten Link)', () => {
-  window.location.hash = '#/germany';
-  rm._isNavigating = false;
-  rm._setHash('#/germany');
-  assert.equal(rm._isNavigating, false);
-});
-
-test('applyCityFilter: Pills ändern die Adresse nicht zwischendurch (sonst Endlosschleife über hashchange)', () => {
-  const before = rm.searchManager, flags = [];
-  rm.searchManager = { pillsManager: { clear: () => flags.push(rm._isNavigating), addPill: () => flags.push(rm._isNavigating), getPillsArray: () => [] } };
-  rm._isNavigating = false;
-  const slug = rm.findSlugByPill({ type: 'city', text: 'Berlin' });
-  window.location.hash = `#/${slug}`;
-  rm.applyCityFilter('Berlin');
-  assert.deepEqual(flags, [true, true]);
-  assert.equal(rm._isNavigating, false);
-  assert.equal(window.location.hash, `#/${slug}`);
-  rm.searchManager = before;
-});
-
-test('updateURLFromPills: eine Stadt → Link, mehrere → keine Adresse', () => {
-  const city = text => ({ type: 'city', text });
-  rm.updateURLFromPills([city('Berlin')]);
-  assert.match(window.location.hash, /berlin$/);
-  rm.updateURLFromPills([city('Berlin'), city('Wien')]);
-  assert.equal(window.location.hash, '');
-});
-
-test('clearLocationURL(id): lässt den Link eines anderen Space stehen', () => {
-  window.location.hash = '#/germany/halle-saale/12/x';
-  rm.clearLocationURL(248);
-  assert.equal(window.location.hash, '#/germany/halle-saale/12/x');
-});
-
-test('resetRouteState: verlässt Country- und Location-Route und leert den Hash', () => {
-  rm._activeCountryFilter = 'Germany';
-  rm._isOnLocationRoute = true;
-  window.location.hash = '#/germany';
-
-  rm.resetRouteState();
-
+test('Ohne Adresse: Land automatisch (ohne Verlaufseintrag); #/ = bewusst alle Länder', () => {
+  const u = ui();
+  u.open('');
+  assert.equal(rm._activeCountryFilter, 'Germany');
+  assert.deepEqual(u.written, [['ersetzt', '#/germany']]);
+  rm.applyCountryFilter('Germany');   // abwählen
+  assert.deepEqual([rm._activeCountryFilter, u.hash()], [null, '#/']);
+  u.open('#/');
   assert.equal(rm._activeCountryFilter, null);
-  assert.equal(rm._isOnLocationRoute, false);
-  assert.equal(window.location.hash, '');
-  assert.equal(rm._isNavigating, true,
-    'hashchange-Handler muss für den eigenen Hash-Clear unterdrückt werden');
+});
+
+test('Alte und unbekannte Links: Kurzformen werden vervollständigt, Unbekanntes zeigt alles, ?fav ohne Favoriten filtert nicht', () => {
+  const u = ui();
+  for (const [link, result] of [['#/berlin', '#/germany/berlin'], ['#/germany/', '#/germany'], ['#/open', '#/'], ['#/germany/berlin+austria/wien', '#/germany'], ['#/austria?fav', '#/austria']]) {
+    u.open(link); assert.equal(u.hash(), result, link); assert.ok(u.written.every(w => w[0] === 'ersetzt'), link);
+  }
+  u.open('#/4'); assert.equal(u.hash(), '#/austria/wien/4/metalab-wien');
+  u.open('#/bookmarks/1,4'); assert.equal(u.hash(), '#/bookmarks/1,4');
+  rm.onFiltersApplied(); assert.equal(u.hash(), '#/bookmarks/1,4', 'Statusmeldungen lassen die Liste stehen');
+  u.open('#/austria'); assert.equal(rm._activeCountryFilter, 'Austria');
+});
+
+test('Eigene Änderungen: genau ein Verlaufseintrag, ihr hashchange startet nichts (keine Endlosschleife)', () => {
+  const u = ui({ favorites: [2] });
+  u.open('#/germany/berlin'); u.runs.length = 0;
+  rm.applyCountryFilter('Austria');
+  assert.deepEqual(u.written, [['neu', '#/austria']]);
+  const n = u.runs.length;
+  rm.handleRoute();
+  assert.equal(u.runs.length, n);
+  u.open('#/germany/berlin');   // „Zurück“
+  assert.equal(u.pills[0].text, 'Berlin');
+});
+
+test('Favoriten-Filter: UND mit dem Ort, beim Aus- und Einschalten bleibt der Ort', () => {
+  const u = ui({ favorites: [2] });
+  u.open('#/germany/berlin');
+  rm.showFavorites();
+  assert.equal(u.hash(), '#/germany/berlin?fav');
+  u.styles.delete('bookmarked'); rm.onFiltersApplied();
+  assert.equal(u.hash(), '#/germany/berlin');
+  u.open('#/austria'); rm.showFavorites();
+  assert.deepEqual([rm._activeCountryFilter, u.hash()], ['Austria', '#/austria?fav']);
+});
+
+test('Popup: Adresse des Space, danach wieder die Ansicht; ein anderer Link bleibt stehen', () => {
+  const u = ui({ favorites: [2] });
+  u.open('#/germany?fav');
+  rm.navigateToLocations([2]);
+  assert.equal(u.hash(), '#/germany/berlin/2/hackerspace-berlin');
+  rm.onFiltersApplied(); assert.match(u.hash(), /\/2\//);
+  rm._isOnLocationRoute = false;   // Suchtext getippt, Popup noch offen
+  appContext.markerById = new Map([[2, { isPopupOpen: () => true }]]);
+  rm.onFiltersApplied(); assert.match(u.hash(), /\/2\//);
+  rm.clearLocationURL(5); assert.match(u.hash(), /\/2\//);
+  rm.clearLocationURL(2); assert.equal(u.hash(), '#/germany?fav');
+  rm.navigateToLocations([2]); rm._isOnLocationRoute = false; appContext.markerById = new Map();   // Listen-Klick ohne Popup, dann Suche geleert
+  rm.onFiltersApplied(); assert.equal(u.hash(), '#/germany?fav');
+});
+
+test('resetRouteState: alle Länder', () => {
+  const u = ui();
+  u.open('#/germany'); rm.resetRouteState();
+  assert.deepEqual([rm._activeCountryFilter, rm._isOnLocationRoute, u.hash()], [null, false, '#/']);
+});
+
+test('Vor dem Lesen der Start-Adresse schreibt niemand hinein', () => {
+  const u = ui(); u.open('#/austria'); rm._addressLocked = true; rm._activeCountryFilter = null;
+  rm.onFiltersApplied();
+  assert.equal(u.hash(), '#/austria');
+  assert.match(readFileSync(new URL('../routing.js', import.meta.url), 'utf8'), /this\._addressLocked = true;\n[^\n]*\n    this\._ownHash = null;\n    this\._isOnLocationRoute/);
 });
