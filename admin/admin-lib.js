@@ -41,6 +41,23 @@ export function parseIssue(issue) {
   };
 }
 
+/** „Deaktiviert:“-Issue (Admin, Häkchen je Space): JSON-Block {"disabled": true|false}. SSOT, auch für tools/apply-disabled-issues.js */
+export function parseDisabledIssue(issue) {
+  if (!issue?.title?.startsWith('Deaktiviert:') || issue.pull_request) return null;
+  const id = (issue.body || '').match(RE_ID), js = (issue.body || '').match(RE_JSON);
+  if (!id || !js) return null;
+  let disabled;
+  try { ({ disabled } = JSON.parse(js[1])); } catch { return null; }
+  if (typeof disabled !== 'boolean') return null;
+  const has = n => (issue.labels || []).some(l => (typeof l === 'string' ? l : l?.name) === n);
+  return {
+    number: issue.number, title: issue.title, spaceId: parseInt(id[1], 10), disabled,
+    ok: has(OK_LABEL), problem: has(PROBLEM_LABEL), url: issue.html_url, assignees: assigneesOf(issue), updated: Date.parse(issue.updated_at) || 0,
+  };
+}
+/** Setzt den Wert im JSON-Block; null = kein Block */
+export const replaceDisabled = (body, value) => (RE_JSON.test(body) ? body.replace(RE_JSON, () => '```json\n' + JSON.stringify({ disabled: value }) + '\n```') : null);
+
 export const AUTO_APPLY_COUNT = 10;          // so viele ok-Vorschläge → sofort übernehmen
 export const AUTO_APPLY_IDLE_MS = 60 * 60 * 1000; // oder 1 h ohne neuen ok-Vorschlag
 
@@ -422,6 +439,7 @@ export function classifyItem(item) {
   const title = item?.title || '';
   if (item.pull_request) return 'pr';
   if (title.startsWith('SpaceAPI:') || title.startsWith('[Workshop-Daten]')) return null;
+  if (title.startsWith('Deaktiviert:')) return parseDisabledIssue(item) ? null : 'data';
   if (title.startsWith('Kalenderlink:')) return parseCalendarIssue(item) ? null : 'calendar0';
   if (title.startsWith('Treffen-Daten:')) return parseWeeklyIssue(item) ? null : 'data';
   if (title.startsWith('Datenvorschlag:')) return 'data';

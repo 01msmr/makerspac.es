@@ -36,7 +36,7 @@ export function buildFromGit() {
     const prev = snapshot(parent), next = snapshot(sha);
     if (prev && next) steps.push({ date: berlinDay(iso), prev, next });
   }
-  const known = new Set(JSON.parse(fs.readFileSync(path.join(ROOT, 'locations.json'), 'utf8')).map(l => l.ID));
+  const known = new Set(JSON.parse(fs.readFileSync(path.join(ROOT, 'locations.json'), 'utf8')).filter(l => !l.disabled).map(l => l.ID));
   return buildEntries(steps, known);
 }
 

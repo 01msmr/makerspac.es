@@ -11,7 +11,7 @@
 import fs from 'fs';
 import path from 'path';
 import { execFileSync } from 'child_process';
-import { applyEnrichment, normalizeUrl } from '../../enrichment-merge.js';
+import { applyEnrichment, isActive, normalizeUrl } from '../../enrichment-merge.js';
 import { deltaKey } from './weekly-extract.js';
 import { originalOf } from './crawl-original.js';
 export { normalizeUrl }; // Re-Export: Single Source of Truth liegt in enrichment-merge.js
@@ -22,12 +22,12 @@ const RE_WORKSHOPS = /```json\s*"workshops":\s*(\[[^\]]*\])\s*```/s;
 const RE_WEEKLY = /```json\s*(\{[\s\S]*?\})\s*```/;
 const RE_EVENTS = /```json\s*\{\s*"events":\s*"([^"]+)"\s*\}\s*```/s;
 
-/** locations.json mit angewendetem Enrichment (== Karten-Daten) */
+/** locations.json mit angewendetem Enrichment (== Karten-Daten; ohne deaktivierte Spaces) */
 export function loadMergedLocations(root) {
   const locations = JSON.parse(fs.readFileSync(path.join(root, 'locations.json'), 'utf8'));
   const enrichmentPath = path.join(root, 'loc-enrichment.json');
   const enrichment = fs.existsSync(enrichmentPath) ? JSON.parse(fs.readFileSync(enrichmentPath, 'utf8')) : {};
-  return locations.map(loc => applyEnrichment(loc, enrichment[String(loc.ID)]));
+  return locations.filter(isActive).map(loc => applyEnrichment(loc, enrichment[String(loc.ID)]));
 }
 
 /** Space-ID eines Bot-Issues (Body „**ID:** N“ oder Titel „… (#N)“ / „… (ID N)“) */

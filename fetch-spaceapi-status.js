@@ -138,7 +138,8 @@ function loadSpaceAPIsFromLocations() {
 
     // spaceapi-Endpoint pro Location aus enrichment holen (locations.json enthält keine Endpoints)
     const spacesWithAPI = locations
-      .filter(loc => loc.name !== 'TEMPLATE')
+      .filter(loc => loc.name !== 'TEMPLATE' && !loc.disabled)   // deaktivierte Spaces nicht abfragen
+     
       .map(loc => {
         const api = enrichment[String(loc.ID)]?.spaceapi;
         const endpoint = api?.endpoint || '';

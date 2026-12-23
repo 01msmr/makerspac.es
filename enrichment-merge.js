@@ -23,3 +23,6 @@ export function applyEnrichment(loc, e) {
 export function normalizeUrl(u) {
   return String(u).trim().toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/#.*$/, '').replace(/\/+$/, '');
 }
+
+/** Wird der Space gezeigt? (`disabled: true` in locations.json = im Admin deaktiviert) */
+export const isActive = loc => loc?.disabled !== true;

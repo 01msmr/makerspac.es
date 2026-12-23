@@ -220,7 +220,9 @@ async function main() {
   const reachable = entries.filter(e => isValidSpaceApi(e.data)).length;
   console.log(`📡 Directory: ${entries.length} Endpoints, ${reachable} liefern gueltiges SpaceAPI-JSON\n`);
 
-  let proposals = buildProposals(entries, locations, enrichment);
+  // erst zuordnen, dann deaktivierte weglassen (sonst würde ihr Endpoint evtl. einem Nachbar-Space zugeordnet)
+  const off = new Set(locations.filter(l => l.disabled).map(l => l.ID));
+  let proposals = buildProposals(entries, locations, enrichment).filter(p => !off.has(p.id));
   if (targetId) proposals = proposals.filter(p => p.id === targetId);
 
   let existing = [];

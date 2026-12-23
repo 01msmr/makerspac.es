@@ -2,7 +2,7 @@
 // (Label/Body/Status) und löst die Apply-Workflows aus; Daten schreibt ausschließlich der GitHub-Workflow (adr/006).
 import {
   REPO, OK_LABEL, AUTO_APPLY_COUNT, autoApplyDelay,
-  parseIssue, replaceEndpoint, buildComparison,
+  parseIssue, parseDisabledIssue, replaceEndpoint, buildComparison,
   parseWorkshopIssue, replaceWorkshops, buildWorkshopComparison, detectFromText, looksLikeUrl, parseScanComment,
   parseCalendarIssue, replaceEvents, buildCalendarComparison, parseWeeklyIssue, replaceWeekly, buildWeeklyComparison, weeklyText, formatWeekly, formatTime, formatEditDate, INBOX_GROUPS, groupInbox,
   roleFromPermissions, auditComment,
@@ -33,6 +33,8 @@ const KINDS = {
   // Treffen: ein Textfeld „Di 19:00, 2015“ (Weekly + Gründung); kein Endpoint-Frame (kein urlOf)
   weekly: { label: 'Weekly', query: 'weekly-data', parse: parseWeeklyIssue,
     edit: 'url', textOf: weeklyText, replaceUrl: replaceWeekly },
+  // „Deaktiviert“ hat keinen eigenen Reiter: hier zählen nur freigegebene (ok) für „Übernehmen“, entschieden wird im Reiter „Spaces“
+  disabled: { label: 'Deaktiviert', query: 'data-update', parse: i => { const p = parseDisabledIssue(i); return p?.ok ? p : null; } },
 };
 for (const [name, k] of Object.entries(KINDS)) Object.assign(k, { name, queue: [], idx: 0, okCount: 0, lastOkAt: 0 });
 const APPLY_WORKFLOW = 'apply-all-issues.yml'; // übernimmt ALLE Arten in einem Lauf (1 Commit, 1 Deploy)
@@ -224,7 +226,7 @@ async function start() {
   await loadMe();
   try {
     await Promise.all([
-      loadKind(KINDS.spaceapi), loadKind(KINDS.workshops), loadKind(KINDS.calendar), loadKind(KINDS.weekly),
+      ...Object.values(KINDS).map(loadKind),
       loadInbox().catch(() => {}),
       loadData(),
     ]);
@@ -393,6 +395,7 @@ function setTab(b, label, n, warn = 0, showNumber = true) {
 function updateBar() {
   for (const [name, k] of Object.entries(KINDS)) {
     const b = $(`tab-${name}`);
+    if (!b) { scheduleAutoApply(k); continue; }
     const pc = k.queue.slice(k.idx).filter(q => q.problem).length;
     setTab(b, k.label, openCount(k), pc, !state.list && name === state.tab);
     b.setAttribute('aria-pressed', String(!state.list && name === state.tab));

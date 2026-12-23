@@ -10,7 +10,7 @@ import re
 def load_makerspaces(json_file='locations.json'):
     """Lädt die Makerspace-Daten aus JSON"""
     with open(json_file, 'r', encoding='utf-8') as f:
-        return json.load(f)
+        return [l for l in json.load(f) if not l.get('disabled')]  # ohne deaktivierte Spaces
 
 def find_all_countries(data):
     """Findet alle einzigartigen Länder in den Daten"""

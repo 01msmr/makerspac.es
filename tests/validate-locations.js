@@ -21,7 +21,7 @@ const VALID_STYLES = new Set([
 ]);
 
 // Erlaubte Top-Level-Felder (alles andere gehört ins Enrichment bzw. ist unbekannt)
-const ALLOWED_FIELDS = new Set(['name', 'ID', 'loc', 'style', 'link', 'dates']);
+const ALLOWED_FIELDS = new Set(['name', 'ID', 'loc', 'style', 'link', 'dates', 'disabled']);
 const ENRICHMENT_FIELDS = new Set(['workshops', 'events', 'spaceapi', 'weekly']);
 // dates: space.init (Gründung, optional, 20010000 = unbekannt) · space.edited.latest (zuletzt bearbeitet, Pflicht), beide YYYYMMDD
 const PLACEHOLDER_INIT = 20010000;
@@ -120,6 +120,9 @@ export function validateEntry(entry, index) {
         : `${loc}: unbekannter Schlüssel "dates.${k}"`);
     }
   }
+
+  // disabled (optional): nur `true`; aktive Spaces haben das Feld nicht
+  if (entry.disabled !== undefined && entry.disabled !== true) errors.push(`${loc}: "disabled" darf nur true sein (aktiv = Feld weglassen)`);
 
   // Zusatzdaten gehören ins Enrichment, unbekannte Felder sind Fehler
   for (const k of Object.keys(entry)) {

@@ -45,9 +45,9 @@ test('3: decideAll zählt alle Arten zusammen (10 verteilt → sofort), fremde T
 test('4: Workflow: Arten mit continue-on-error, dann Validate → Commit → Deploy → Schließen → Fehlermeldung', () => {
   const t = read('.github/workflows/apply-all-issues.yml');
   const pos = s => { const i = t.indexOf(s); assert.ok(i >= 0, `fehlt: ${s}`); return i; };
-  const order = ['name: SpaceAPI', 'name: Workshops', 'name: Kalender', 'name: Treffen', 'name: Validate', 'name: Commit data', 'name: Trigger Deploy', 'name: Issues schließen', 'name: Fehler einzelner Arten melden'];
+  const order = ['name: SpaceAPI', 'name: Workshops', 'name: Kalender', 'name: Treffen', 'name: Deaktiviert', 'name: Validate', 'name: Commit data', 'name: Trigger Deploy', 'name: Issues schließen', 'name: Fehler einzelner Arten melden'];
   order.reduce((prev, s) => { const i = pos(s); assert.ok(i > prev, `Reihenfolge: ${s}`); return i; }, -1);
-  assert.equal((t.match(/continue-on-error: true/g) || []).length, 4);
+  assert.equal((t.match(/continue-on-error: true/g) || []).length, 5);
   assert.match(t, /group:\s*data-apply/);
   assert.match(t, /ref:\s*main/);
   assert.match(t, /DEFERRED_CLOSE_FILE=\$RUNNER_TEMP/);
@@ -56,7 +56,7 @@ test('4: Workflow: Arten mit continue-on-error, dann Validate → Commit → Dep
 });
 
 test('5: Apply-Skripte schließen nie direkt, sondern über closeOrDefer', () => {
-  for (const f of ['spaceapi', 'workshop', 'calendar', 'weekly']) {
+  for (const f of ['spaceapi', 'workshop', 'calendar', 'weekly', 'disabled']) {
     const s = read(`tools/apply-${f}-issues.js`);
     assert.match(s, /closeOrDefer/, `${f}: closeOrDefer fehlt`);
     assert.ok(!/gh\('issue', 'close'/.test(s) && !/gh issue close/.test(s), `${f}: direkter gh issue close`);

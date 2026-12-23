@@ -12,7 +12,7 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'fs';
 import { fileURLToPath } from 'url';
 import path from 'path';
-import { applyEnrichment } from './enrichment-merge.js';
+import { applyEnrichment, isActive } from './enrichment-merge.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -47,9 +47,10 @@ const enrichment = existsSync(enrichmentPath)
 // Locations laden + anreichern
 const locationsPath = path.join(__dirname, 'locations.json');
 const rawLocations  = JSON.parse(readFileSync(locationsPath, 'utf8'));
-const locations     = rawLocations.map(loc => applyEnrichment(loc, enrichment[String(loc.ID)]));
+const activeRaw     = rawLocations.filter(isActive);   // deaktivierte Spaces (Admin) erscheinen nirgends auf der Seite
+const locations     = activeRaw.map(loc => applyEnrichment(loc, enrichment[String(loc.ID)]));
 
-const enrichedCount = locations.filter((loc, i) => loc !== rawLocations[i]).length;
+const enrichedCount = locations.filter((loc, i) => loc !== activeRaw[i]).length;
 if (enrichedCount > 0) {
   console.log(`ℹ️  loc-enrichment.json: ${enrichedCount} Spaces angereichert`);
 }

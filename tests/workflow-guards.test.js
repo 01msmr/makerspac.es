@@ -48,7 +48,7 @@ test('Validate-Action wird erst nach actions/checkout verwendet', () => {
 });
 
 test('Apply-Skripte prüfen loc-enrichment.json vor dem Schreiben/Schließen', () => {
-  const tools = readdirSync(new URL('tools/', ROOT)).filter(f => /^apply-.*\.js$/.test(f));
+  const tools = readdirSync(new URL('tools/', ROOT)).filter(f => /^apply-.*\.js$/.test(f) && read(`tools/${f}`).includes('loc-enrichment.json'));
   assert.ok(tools.length >= 3);
   for (const f of tools) {
     assert.match(read(`tools/${f}`), /validate(Enrichment|AfterPatch|Proposal)/, `tools/${f}: keine Validierung vor dem Schreiben`);
