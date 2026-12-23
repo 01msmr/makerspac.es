@@ -58,3 +58,9 @@ test('Suche: ein neuer Ort ersetzt den alten (zwei Orte zugleich ergeben immer 0
   m.addPill({ type: 'zip', text: '1020' });
   assert.deepEqual(calls, [['Berlin'], ['Wien'], ['1020']]);
 });
+
+test('QR-Code „an ein anderes Gerät“ enthält immer Einstellungen + Favoriten, nie die aktuelle Adresse (#/germany)', () => {
+  const qr = src.slice(src.indexOf('  async showSettingsQRCode() {'), src.indexOf('  showDeleteConfirmation('));
+  assert.match(qr, /const url = this\.settingsLink\(\);/);
+  assert.doesNotMatch(qr, /= window\.location\.href/);
+});

@@ -500,7 +500,7 @@ class DataStore {
   // Bookmark Actions
   async showSettingsQRCode() {
     await ensureCss('settings.css');
-    const url = window.location.href;
+    const url = this.settingsLink();   // nicht location.href: dort steht oft ein Link wie #/germany
     const currentLang = window.currentLanguage || 'de';
     const t = window.translations || {};
 
@@ -787,6 +787,11 @@ class DataStore {
     else if (!hasFavorites && location.hash.startsWith('#s=')) history.replaceState(null, '', location.pathname + location.search);
   }
 
+  /** Vollständiger Link mit Farbe, Sprache und Favoriten (QR-Code, Zwischenablage), unabhängig von der aktuellen Adresse */
+  settingsLink() {
+    return new URL(this.encodeSettingsHash(), window.location.href).href;
+  }
+
   /** Settings-Link (Farbe, Sprache, Favoriten) in die Zwischenablage; die Adresse ändern nur Favoriten. */
   updateSettingsHash({ favoritesChanged = false } = {}) {
     clearTimeout(this._hashDebounce);
@@ -794,7 +799,7 @@ class DataStore {
       this.keepStatusInAddress(favoritesChanged);
 
       try {
-        await navigator.clipboard.writeText(new URL(this.encodeSettingsHash(), window.location.href).href);
+        await navigator.clipboard.writeText(this.settingsLink());
 
         const now = Date.now();
         const isRapid = this._lastHashToastTime && (now - this._lastHashToastTime < 10000);
