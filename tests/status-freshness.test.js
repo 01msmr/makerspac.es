@@ -69,7 +69,7 @@ test('5: signatureOf — Last-Modified bevorzugt, sonst Prüfsumme', () => {
 });
 
 test('6: Gedächtnis ist NICHT öffentlich — nie in status.json, nie hochgeladen/committet; Cache im Workflow', () => {
-  const fetchJs = readFileSync(new URL('../fetch-spaceapi-status.js', import.meta.url), 'utf8');
+  const fetchJs = readFileSync(new URL('../tools/fetch-spaceapi-status.js', import.meta.url), 'utf8');
   const out = fetchJs.slice(fetchJs.indexOf('const output = {'), fetchJs.indexOf('// Gedächtnis fortschreiben'));
   assert.ok(!/MEMORY|seenAt|signal/i.test(out), 'status.json darf kein Gedächtnis/Zeitstempel enthalten');
   const wf = readFileSync(new URL('../.github/workflows/update-status.yml', import.meta.url), 'utf8');

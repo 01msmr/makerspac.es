@@ -176,46 +176,6 @@
 }
 
 
-/* ===================================
-   DARK MODE – Consent Overlay
-   =================================== */
-
-@media (prefers-color-scheme: dark) {
-  .consent-overlay.visible {
-    background: rgba(0, 0, 0, 0.45);
-  }
-
-  .consent-sun {
-    background:
-      radial-gradient(circle at 25% 20%, rgba(255, 240, 150, 0.5) 0%, transparent 15%),
-      radial-gradient(circle at 70% 60%, rgba(255, 200, 50, 0.4) 0%, transparent 20%),
-      radial-gradient(circle at 55% 30%, rgba(255, 220, 80, 0.45) 0%, transparent 10%),
-      radial-gradient(circle at 40% 40%, #ffe082, #ffb300 60%, #e65100);
-    box-shadow:
-      0 0 60px rgba(255, 160, 0, 0.6),
-      0 0 120px rgba(255, 140, 0, 0.2);
-  }
-
-  .consent-sun-text {
-    color: #3e1a00;
-  }
-
-  .consent-earth {
-    background:
-      radial-gradient(ellipse at 25% 20%, rgba(60, 140, 60, 0.5) 0%, transparent 22%),
-      radial-gradient(ellipse at 60% 40%, rgba(50, 120, 50, 0.4) 0%, transparent 28%),
-      radial-gradient(ellipse at 40% 70%, rgba(60, 130, 60, 0.35) 0%, transparent 18%),
-      radial-gradient(ellipse at 50% 15%, rgba(180, 200, 220, 0.3) 0%, transparent 18%),
-      radial-gradient(circle at 45% 50%, #1a5a8a, #134d78 50%, #0c4068);
-    box-shadow:
-      inset -50px -5px 70px rgba(255, 190, 40, 0.2),
-      0 0 50px rgba(20, 80, 150, 0.65),
-      0 0 100px rgba(20, 80, 150, 0.3),
-      0 0 160px rgba(20, 80, 150, 0.15);
-  }
-}
-
-
 /* ═════════════════════════════════════════════════════════
    RESPONSIVE – Mobile (max-width: 768px)
    ═════════════════════════════════════════════════════════ */
@@ -265,53 +225,6 @@
     right: 20px;
     left: 20px;
   }
-
-  /* Consent Overlay */
-  .consent-container {
-    width: 288px;
-    height: 288px;
-  }
-
-  .consent-sun {
-    width: 288px;
-    height: 288px;
-    padding: 40px;
-  }
-
-  .consent-sun-text {
-    font-size: 0.78em;
-  }
-
-  .consent-earth {
-    width: 320px;
-    height: 320px;
-    box-sizing: border-box;
-    top: -60px;
-    left: -190px;
-    padding: 45px 150px 45px 45px;
-  }
-
-  .consent-earth-text {
-    font-size: 0.7em;
-  }
-
-  .consent-moon {
-    width: 120px;
-    height: 120px;
-    bottom: -95px;
-    right: -55px;
-  }
-
-  .consent-moon-decline {
-    width: 173px;
-    height: 173px;
-    left: -129px;
-    top: -27px;
-  }
-
-  .consent-moon-label {
-    font-size: 0.88em;
-  }
 }
 
 @media (max-width: 599px), (max-width: 767px) and (pointer: fine) {
@@ -359,21 +272,6 @@
   /* Home-Link: auf 140px verkleinert (proportional) */
   .title {
     font-size: 0.945em;
-  }
-
-  /* Tool-Icons: je ein Quadrat mit der Höhe der .title, nebeneinander */
-  .title-tools {
-    flex-direction: row;
-    align-self: stretch;
-    gap: 0.2em;
-  }
-
-  .title-tools a {
-    font-size: 2em;
-    flex: none;
-    aspect-ratio: 1;
-    align-self: stretch;
-    padding: 0;
   }
 
   /* Space-URL im Marker-Popup ausblenden */

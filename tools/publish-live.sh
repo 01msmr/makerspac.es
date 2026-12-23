@@ -3,13 +3,13 @@
 #
 # Inhalt = HEAD ohne Dev-/Repo-Dateien + erzeugte Dateien in data/ (nicht in main eingecheckt). Netcup (Plesk) holt `live` per git-pull ab.
 # Immer ein normaler Folge-Commit, nie Force-Push: sonst scheitert das Abholen. Arbeitsverzeichnis und Index bleiben unberührt.
-# Aufruf: tools/publish-live.sh            Voraussetzung: generate-map-splits.js, split-lang.js, build-changelog.js, build-push-plan.js sind gelaufen
+# Aufruf: tools/publish-live.sh            Voraussetzung: npm run generate, build-changelog.js, build-push-plan.js sind gelaufen
 #         DRY_RUN=1 tools/publish-live.sh  baut nur und listet die Dateien, ohne Push
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
 # Nicht auf den Webspace. locations.json (SW-Precache) und sitemap.xml gehören dazu und bleiben!
-EXCLUDE='^(\.github|_OLD|tests|tools|adr|docs|images/origin|AI logs|\.claude|\.vscode|_design)/|^(package(-lock)?\.json|jsconfig\.json|globals\.d\.ts|fetch-spaceapi-status\.js|generate-map-splits\.js|status(-memory)?\.json)$|(^|/)(\.gitignore|\.DS_Store)$|\.(md|py|afdesign)$'
+EXCLUDE='^(\.github|_OLD|tests|tools|adr|docs|images/origin|AI logs|\.claude|\.vscode|_design)/|^(package(-lock)?\.json|jsconfig\.json|globals\.d\.ts|status(-memory)?\.json)$|(^|/)(\.gitignore|\.DS_Store)$|\.(md|py|afdesign)$'
 # Ausnahmen aus tools/: Module, die die Admin-Seite im Browser importiert (Wächter: tests/publish-live.test.js)
 BROWSER_TOOLS=(tools/lib/weekly-extract.js tools/lib/crawl-original.js)
 GENERATED=(data/spaces-all.json data/changes.json data/push-plan.json data/lang.*.json)

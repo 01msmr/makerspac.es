@@ -52,7 +52,7 @@ jobs:
       - name: Generate sitemap.xml
         if: github.event_name == 'workflow_dispatch' || steps.relevance.outputs.relevant == 'true'
         run: |
-          python3 generate_sitemap.py
+          python3 tools/generate_sitemap.py
           echo "Sitemap generated successfully"
         working-directory: ${{ github.workspace }}
 

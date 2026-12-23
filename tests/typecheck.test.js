@@ -6,7 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 
 const TSC = new URL('../node_modules/.bin/tsc', import.meta.url).pathname;
-const MAX_TOTAL = 262;                       // Stand 2026-11-29; sinkt der Wert, hier senken
+const MAX_TOTAL = 257;                       // Stand 2026-12-23; sinkt der Wert, hier senken
 const MAX_SIGNAL = { TS2304: 0, TS2552: 0, TS2307: 0, TS2724: 0, TS2305: 0, TS2551: 2, TS2694: 5 };   // 2551: search-filter addLayers/removeLayers (MarkerCluster-Typen fehlen); 2694: demo-mode AppContext-Typedef
 
 test('tsc --checkJs: Meldungen steigen nicht, Signal-Codes sind (fast) null', { skip: !existsSync(TSC) && 'typescript nicht installiert (npm install)' }, () => {

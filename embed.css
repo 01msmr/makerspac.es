@@ -263,21 +263,6 @@ a {
    POPUP & LOADING
    ======================================== */
 
-.back-to-target {
-  color: var(--space-hover);
-  font-size: 0.9em;
-}
-
-.back-to-target:hover {
-  color: var(--text-color);
-}
-
-@media (prefers-color-scheme: dark) {
-  .back-to-target {
-    color: #66b3ff;
-  }
-}
-
 .loading,
 .error {
   position: absolute;

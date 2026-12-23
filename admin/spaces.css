@@ -54,8 +54,6 @@
 #sp-title { margin: 0; font-size: 1.2rem; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem; }
 #sp-title[hidden] { display: none; }
 #bar > #sp-title { flex: 0 1 auto; }
-#sp-id { color: var(--hover-text-color); text-decoration: underline dotted; text-underline-offset: 3px; }
-#sp-name { font-weight: 700; }
 #sp-meta { margin: 0 0 .5rem; color: var(--hover-text-color); }
 @media (min-width: 768px) { #sp-meta { float: left; margin: .3rem 1rem 0 0; line-height: 2.1rem; } #sp-free { clear: both; } }   /* Ort/Stand und Quell-Icons in einer Zeile */
 

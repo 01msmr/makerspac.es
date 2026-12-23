@@ -181,7 +181,6 @@ data-store.js       → Settings-Popover, Language-Switcher, Rezoom-Button (Desk
 datasync.js         → QR-Code-Sync, ConsentManager, Bookmarks-Sync
 bookmark-manager.js → Bookmark-State, debounced saveBookmarks()
 spaceapi-static.js  → SpaceAPI-Status-Verarbeitung
-fetch-spaceapi-status.js → Liest SpaceAPI-Endpunkte aus enrichment.json, aktualisiert status.json
 popup-builder.js    → Leaflet-Popup HTML
 i18n.js             → Internationalisierung: EIN Mechanismus (lang.json → data/lang.<L>.json + Bundle overlay; t()/get()/loadBundle()); Texte NIE als Tabellen im Code
 embed.js            → Embed-Modus (iframe)
@@ -199,7 +198,8 @@ tools/              → Crawler, Apply-Skripte (`apply-*-issues.js`, gemeinsamer
                        `tools/lib/status-adapters.js` + `status-freshness.js` = Status ohne SpaceAPI + Alters-Regel (ADR-010);
                        `tools/lib/crawl-original.js` = ursprünglicher Crawler-Fund eines im Admin geänderten Vorschlags (kein erneuter Vorschlag)
 docs/               → `architektur.md` (Pflichtlektüre), `architecture-diagram.md`, `CONTRIBUTING.md`, `readability-plan.md`, Vorlagen (`spaceapi-anfrage.md`, `add-makerspace.md`)
-generate-map-splits.js → Dev-Tool: erzeugt `data/spaces-all.json` = alle Daten der Karte in einer Datei, keine zweite Stufe (`npm run generate`; ADR-005 Nachtrag 2026-12)
+tools/build-spaces.js → erzeugt `data/spaces-all.json` = alle Daten der Karte in einer Datei, keine zweite Stufe (`npm run generate`; ADR-005 Nachtrag 2026-12)
+tools/fetch-spaceapi-status.js → fragt die Türstatus-Endpunkte aus loc-enrichment.json ab, schreibt status.json (update-status.yml); tools/generate_sitemap.py → sitemap.xml
 ```
 
 CSS-Ebenen: jede CSS-Datei liegt in `@layer vendor` (libs/) oder `@layer app` (eigene Dateien); Reihenfolge in `tokens.css`, Zuordnung `tools/wrap-css-layers.js` (neue CSS-Datei dort eintragen + ausführen; Wächter `tests/css-layers.test.js`). Kein neues `!important` (Ratsche `tests/css-debt.test.js`) — Dark-Mode-Unterschiede per Token, nicht per Gegen-Regel.
@@ -229,4 +229,4 @@ npm run validate                 # locations.json + loc-enrichment.json prüfen
 - **Bot-Änderungen (GITHUB_TOKEN) lösen weder CI noch Deploy aus.** Workflows, die nach `main` pushen/mergen, validieren vorher (`./.github/actions/validate-data`) und starten `deploy.yml` selbst (`gh workflow run deploy.yml`, `actions: write`). Apply-Skripte prüfen jeden Vorschlag vor dem Schreiben (`validateProposal`). Wächter: `tests/workflow-guards.test.js`
 - Übernahme der Vorschläge: `apply-all-issues.yml` (alle Arten, 1 Commit, Issues erst nach dem Push geschlossen; Admin „Übernehmen“/Cron).
 - **Status (ADR-010):** „offen“ nur bei Zeitstempel < 24 h (`STATUS_MAX_AGE_HOURS`, global), „geschlossen“ bleibt; Gedächtnis (`status-memory.json`) nur im Actions-Cache, nie in `status.json`/git. Unbekannt heißt überall „unknown“.
-- Prüfen: `npm run validate` (locations + enrichment) · `npm run validate:ci` (wie CI: + Unit-Tests + Wächter)
+- Prüfen: `npm run validate` (locations + enrichment) · `npm run validate:ci` (wie CI: + erzeugen + ALLE Unit-Tests). `deploy.yml` führt es **vor** dem Veröffentlichen aus (rot = nichts geht online); `validate.yml` läuft nur für PRs

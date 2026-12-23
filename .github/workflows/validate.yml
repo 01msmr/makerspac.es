@@ -3,10 +3,9 @@ name: "✅ Validate & Test"
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
+# Nur Pull Requests: auf main prüft deploy.yml selbst, bevor etwas online geht.
 on:
   pull_request:
-    branches: [main]
-  push:
     branches: [main]
   workflow_dispatch:
 
@@ -16,12 +15,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Daten + Tests prüfen (npm run validate:ci)
-        uses: ./.github/actions/validate-data
-
-      # ALLE Unit-Tests (validate:ci oben ist die kuratierte Teilmenge für Daten-Workflows): erzeugt vorher Karten-Splits + Sprachdateien (gitignored)
       - name: Dev-Abhängigkeiten (typescript, @types/*) für den Typ-Check
-        run: npm install --no-audit --no-fund
+        run: npm install --no-audit --no-fund --no-package-lock
 
-      - name: Alle Unit-Tests (npm run test:ci)
-        run: npm run test:ci
+      - name: Daten + alle Tests prüfen (npm run validate:ci)
+        uses: ./.github/actions/validate-data

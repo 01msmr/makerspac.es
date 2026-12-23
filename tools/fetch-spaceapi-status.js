@@ -1,20 +1,20 @@
-// scripts/fetch-spaceapi-status.js - OPTIMIERT + liest Endpoints aus loc-enrichment.json
+// tools/fetch-spaceapi-status.js — fragt die Türstatus-Endpunkte aus loc-enrichment.json ab und schreibt status.json (Repo-Wurzel)
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { adapterFor } from './tools/lib/status-adapters.js';
-import { decideFreshness } from './tools/lib/status-freshness.js';
-import { mapLimit, fetchText, errorText } from './tools/lib/fetch-pool.js';
-import { afterQuery, isDue, shownStatus } from './tools/lib/status-plan.js';
-import { tzForCountry } from './push-due.js';
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
+import { adapterFor } from './lib/status-adapters.js';
+import { decideFreshness } from './lib/status-freshness.js';
+import { mapLimit, fetchText, errorText } from './lib/fetch-pool.js';
+import { afterQuery, isDue, shownStatus } from './lib/status-plan.js';
+import { tzForCountry } from '../push-due.js';
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 // ✨ KEINE DOPPELTE PFLEGE MEHR!
 // SpaceAPI Endpoints werden aus loc-enrichment.json gelesen (spaceapi.endpoint, per ID), Namen aus locations.json
 
 // Gedächtnis (NICHT öffentlich): nur die letzten zwei Signaturen je Space, nur wo ein „offen“ keinen Zeitstempel liefert.
-// Liegt neben dem Skript, wird per Actions-Cache zwischen den Läufen gehalten (update-status.yml) und weder hochgeladen noch committet.
-const MEMORY_FILE = process.env.STATUS_MEMORY_FILE || path.join(__dirname, 'status-memory.json');
+// Liegt in der Repo-Wurzel, wird per Actions-Cache zwischen den Läufen gehalten (update-status.yml) und weder hochgeladen noch committet.
+const MEMORY_FILE = process.env.STATUS_MEMORY_FILE || path.join(ROOT, 'status-memory.json');
 let MEMORY = {};
 try { MEMORY = JSON.parse(fs.readFileSync(MEMORY_FILE, 'utf8')); } catch { MEMORY = {}; }
 // Zustand für den Takt (ADR-012, tools/lib/status-plan.js) liegt in derselben Datei; fehlt er, werden alle Spaces abgefragt
@@ -121,7 +121,7 @@ async function fetchSpaceStatus(space, budget) {
 // Lade SpaceAPI Endpoints aus locations.json + loc-enrichment.json
 function loadSpaceAPIsFromLocations() {
   try {
-    const locationsPath = path.join(__dirname, 'locations.json');
+    const locationsPath = path.join(ROOT, 'locations.json');
 
     if (!fs.existsSync(locationsPath)) {
       console.error('❌ Error: locations.json not found at:', locationsPath);
@@ -131,7 +131,7 @@ function loadSpaceAPIsFromLocations() {
     const locations = JSON.parse(fs.readFileSync(locationsPath, 'utf8'));
 
     // loc-enrichment.json laden (optional)
-    const enrichmentPath = path.join(__dirname, 'loc-enrichment.json');
+    const enrichmentPath = path.join(ROOT, 'loc-enrichment.json');
     const enrichment = fs.existsSync(enrichmentPath)
       ? JSON.parse(fs.readFileSync(enrichmentPath, 'utf8'))
       : {};
@@ -226,7 +226,7 @@ async function main() {
   try { fs.writeFileSync(MEMORY_FILE, JSON.stringify({ ...MEMORY, '#state': STATE })); } catch (e) { console.warn('⚠️ Gedächtnis nicht gespeichert:', e.message); }
 
   // Schreibe JSON File
-  const outputPath = path.join(__dirname, 'status.json');
+  const outputPath = path.join(ROOT, 'status.json');
   fs.writeFileSync(outputPath, JSON.stringify(output, null, 2));
 
   // Detaillierte Statistiken

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# generate_sitemap.py - Generiert sitemap.xml für makerspac.es
+# tools/generate_sitemap.py (Aufruf aus der Repo-Wurzel) - Generiert sitemap.xml für makerspac.es
 
 import json
 import xml.etree.ElementTree as ET

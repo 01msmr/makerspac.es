@@ -51,10 +51,10 @@ test('4: fehlt ein Text in einer Sprache, bricht der Generator ab', () => {
 
 test('5: Deploy erzeugt die Sprachdateien und liefert sie über live aus; sie sind nicht eingecheckt; Service Worker/.htaccess: Netz zuerst bzw. no-cache (auch für Bundles)', () => {
   const deploy = read('.github/workflows/deploy.yml');
-  assert.match(deploy, /run: node tools\/split-lang\.js/);
+  assert.match(deploy, /validate-data/);   // erzeugt sie über npm run validate:ci → npm run generate
   assert.match(read('tools/publish-live.sh'), /GENERATED=\([^)]*data\/lang\.\*\.json/);
   assert.match(read('.gitignore'), /^data\/lang\.\*\.json$/m);
-  assert.match(read('package.json'), /"generate": "node generate-map-splits\.js && node tools\/split-lang\.js"/);
+  assert.match(read('package.json'), /"generate": "node tools\/build-spaces\.js && node tools\/split-lang\.js"/);
   const re = /^\/data\/lang(?:\.[a-z]+){1,2}\.json$/;
   assert.ok(read('sw.js').includes(re.source.replace(/\\\//g, '\\/')) || /lang\(\?:\\\.\[a-z\]\+\)\{1,2\}/.test(read('sw.js')));
   for (const p of ['/data/lang.de.json', '/data/lang.de.overlay.json']) assert.ok(re.test(p), p);

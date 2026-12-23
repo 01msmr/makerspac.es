@@ -1,4 +1,4 @@
-// tools/lib/fetch-pool.js — Abfragen mit begrenzter Parallelität und echtem Abbruch (Node, ohne Abhängigkeiten; Nutzer: fetch-spaceapi-status.js)
+// tools/lib/fetch-pool.js — Abfragen mit begrenzter Parallelität und echtem Abbruch (Node, ohne Abhängigkeiten; Nutzer: tools/fetch-spaceapi-status.js)
 //
 // Hintergrund (12/2026): 102 gleichzeitige Verbindungen ließen je Lauf rund 55 erste Versuche nach 10 s scheitern, und ein nie gelöschter
 // 45-s-Timer hielt den Prozess nach der letzten Antwort weiter offen (ADR-012).

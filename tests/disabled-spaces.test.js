@@ -69,6 +69,6 @@ test('Suche „Space öffnen“: ID, Listeneintrag, eindeutiger Name', () => {
 test('Cron zählt „Deaktiviert“ mit; Karten-Daten und Status lassen deaktivierte weg', () => {
   assert.equal(decideAll([{ ...issue(1, 5, ''), updatedAt: '2026-01-01T00:00:00Z' }]).count, 1);
   const read = f => fs.readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
-  assert.match(read('generate-map-splits.js'), /rawLocations\.filter\(isActive\)/);
-  assert.match(read('fetch-spaceapi-status.js'), /!loc\.disabled/);
+  assert.match(read('tools/build-spaces.js'), /rawLocations\.filter\(isActive\)/);
+  assert.match(read('tools/fetch-spaceapi-status.js'), /!loc\.disabled/);
 });

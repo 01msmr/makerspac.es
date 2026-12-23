@@ -3,7 +3,7 @@
 # fail-on-error=true (Standard): Schritt schlägt fehl. false: nur ok=true/false ausgeben, der Workflow entscheidet.
 
 name: "Validate data"
-description: "locations.json + loc-enrichment.json + Unit-Tests prüfen (npm run validate:ci)"
+description: "locations.json + loc-enrichment.json + alle Unit-Tests prüfen (npm run validate:ci)"
 
 inputs:
   fail-on-error:

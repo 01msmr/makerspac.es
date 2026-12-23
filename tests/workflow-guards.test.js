@@ -55,12 +55,20 @@ test('Apply-Skripte prüfen loc-enrichment.json vor dem Schreiben/Schließen', (
   }
 });
 
-test('CI (validate.yml) nutzt die gemeinsame Prüfung und npm run validate:ci deckt alles ab', () => {
+test('Online geht nur Geprüftes: deploy.yml prüft vor SW-Bump und Veröffentlichung; PRs prüft validate.yml', () => {
   assert.ok(existsSync(new URL('.github/actions/validate-data/action.yml', ROOT)));
-  assert.ok(workflows.find(w => w.name === 'validate.yml').text.includes(VALIDATE_ACTION));
-  const ci = JSON.parse(read('package.json')).scripts['validate:ci'];
-  for (const part of ['npm run validate', 'validate-enrichment.test.js', 'workflow-guards.test.js']) assert.ok(ci.includes(part), `validate:ci fehlt: ${part}`);
-  assert.ok(JSON.parse(read('package.json')).scripts.validate.includes('validate-enrichment.js'));
+  const text = n => workflows.find(w => w.name === n).text;
+  const deploy = text('deploy.yml'), at = s => { const i = deploy.indexOf(s); assert.ok(i > 0, s); return i; };
+  assert.ok(at(VALIDATE_ACTION) < at('name: SW-Version erhöhen') && at(VALIDATE_ACTION) < at('run: tools/publish-live.sh'));
+  assert.doesNotMatch(deploy, /fail-on-error|continue-on-error/);
+  assert.ok(text('validate.yml').includes(VALIDATE_ACTION));
+  assert.match(text('validate.yml'), /pull_request:/);
+});
+
+test('npm run validate:ci = Daten + ALLE Unit-Tests (keine kuratierte Liste, an der neue Tests vorbeilaufen)', () => {
+  const { scripts } = JSON.parse(read('package.json'));
+  for (const part of ['npm run validate ', 'npm run generate', "'tests/*.test.js'"]) assert.ok(scripts['validate:ci'].includes(part), `validate:ci fehlt: ${part}`);
+  assert.ok(scripts.validate.includes('validate-enrichment.js'));
 });
 
 test('Feedback-Texte versprechen keinen Deploy, den der Workflow nicht startet', () => {
@@ -76,12 +84,6 @@ test('Workflows der Concurrency-Gruppe data-apply holen main zum Ausführungszei
     if (!/group:\s*data-apply/.test(text)) continue;
     assert.match(text, /actions\/checkout@v4\s*\n\s*with:\s*\n\s*ref:\s*main/, `${name}: actions/checkout braucht "with: ref: main"`);
   }
-});
-
-test('CI (validate.yml) führt zusätzlich ALLE Unit-Tests aus (npm run test:ci), damit neue Tests nicht an der kuratierten validate:ci-Liste vorbeilaufen', () => {
-  assert.match(read('.github/workflows/validate.yml'), /npm run test:ci/);
-  const ci = JSON.parse(read('package.json')).scripts['test:ci'];
-  assert.ok(ci.includes('npm run generate') && ci.includes("tests/*.test.js"), 'test:ci muss generieren und alle Tests laufen lassen');
 });
 
 test('alle Workflows nutzen dieselbe aktuelle Node-Version (22, wie lokal getestet; 18/20 sind End-of-Life, Node < 21 kennt kein --test mit Glob)', async () => {

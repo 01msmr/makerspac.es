@@ -78,15 +78,6 @@
   }
 }
 
-/* Autocomplete Type Badges (optional: zur Unterscheidung) */
-.autocomplete-pill .type-badge {
-  font-size: 0.7em;
-  opacity: 0.6;
-  margin-left: 6px;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
 /* Autocomplete Count (Anzahl Makerspaces) */
 .autocomplete-pill .count-badge {
   margin-left: 4px;
@@ -363,19 +354,6 @@
 .search-pill:focus-visible {
   outline: 2px solid var(--focus-color);
   outline-offset: 1px;
-}
-
-/* Screen Reader Only Text */
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border-width: 0;
 }
 @media (max-width: 599px), (max-width: 767px) and (pointer: fine) {
   .autocomplete-container {

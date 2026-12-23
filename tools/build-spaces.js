@@ -1,4 +1,4 @@
-// generate-map-splits.js
+// tools/build-spaces.js
 // Erzeugt data/spaces-all.json (alle aktiven Spaces, angereichert) aus locations.json + loc-enrichment.json.
 // Läuft in CI (deploy.yml) und lokal via: npm run generate — die Datei ist nicht eingecheckt.
 // Karte, Embed und Push-Plan lesen nur diese eine Datei (früher zusätzlich markers.json und Länder-Splits, ADR-005 Nachtrag 2026-12).
@@ -6,21 +6,21 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'fs';
 import { fileURLToPath } from 'url';
 import path from 'path';
-import { applyEnrichment, isActive } from './enrichment-merge.js';
+import { applyEnrichment, isActive } from '../enrichment-merge.js';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 // loc-enrichment.json einlesen (optional — Defaults für crawler-pflegbare Felder)
 // Hinweis: Schlüssel in loc-enrichment.json sind Strings (JSON-Pflicht), IDs in locations.json
 // sind Zahlen — String(loc.ID) ist die kanonische Konvertierung.
-const enrichmentPath = path.join(__dirname, 'loc-enrichment.json');
+const enrichmentPath = path.join(ROOT, 'loc-enrichment.json');
 const enrichment = existsSync(enrichmentPath)
   ? JSON.parse(readFileSync(enrichmentPath, 'utf8'))
   : {};
 
 
 // Locations laden + anreichern
-const locationsPath = path.join(__dirname, 'locations.json');
+const locationsPath = path.join(ROOT, 'locations.json');
 const rawLocations  = JSON.parse(readFileSync(locationsPath, 'utf8'));
 const activeRaw     = rawLocations.filter(isActive);   // deaktivierte Spaces (Admin) erscheinen nirgends auf der Seite
 const locations     = activeRaw.map(loc => applyEnrichment(loc, enrichment[String(loc.ID)]));
@@ -31,7 +31,7 @@ if (enrichedCount > 0) {
 }
 
 // Output-Verzeichnis anlegen
-const outDir = path.join(__dirname, 'data');
+const outDir = path.join(ROOT, 'data');
 mkdirSync(outDir, { recursive: true });
 
 writeFileSync(path.join(outDir, 'spaces-all.json'), JSON.stringify(locations));

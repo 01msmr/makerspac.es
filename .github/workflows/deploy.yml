@@ -39,16 +39,13 @@ jobs:
           echo "Basis: $BASE"
           echo "sha=$BASE" >> $GITHUB_OUTPUT
 
-      - name: Node.js einrichten
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
+      - name: Dev-Abhängigkeiten (typescript, @types/*) für den Typ-Check
+        run: npm install --no-audit --no-fund --no-package-lock
 
-      - name: JSON-Splits generieren
-        run: node generate-map-splits.js
-
-      - name: Sprachdateien erzeugen (data/lang.<L>.json aus lang.json)
-        run: node tools/split-lang.js
+      # Erst prüfen, dann veröffentlichen: schlägt ein Test fehl, bleibt online alles, wie es ist (gilt auch für Bot-Änderungen).
+      # Richtet Node ein und erzeugt dabei data/spaces-all.json und data/lang.<L>.json (npm run generate).
+      - name: Daten + alle Tests prüfen (npm run validate:ci)
+        uses: ./.github/actions/validate-data
 
       - name: Änderungsprotokoll erzeugen (Reiter „new“)
         run: node tools/build-changelog.js

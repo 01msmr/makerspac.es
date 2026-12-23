@@ -37,7 +37,7 @@ jobs:
           restore-keys: status-memory-
 
       - name: SpaceAPI Status abrufen
-        run: node fetch-spaceapi-status.js
+        run: node tools/fetch-spaceapi-status.js
 
       - name: Status-Gedächtnis speichern
         uses: actions/cache/save@v4

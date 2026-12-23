@@ -33,3 +33,8 @@ Vorfall: Der Workflow `update-makerspace-pr.yml` (Formular-Issue → PR) mergte 
 - Update-Änderungen aus dem Formular werden **direkt nach `main` committet** (kein Bot-PR mehr, Nachtrag 2026-11-22): Der PR-Check lief bei sofort gemergten Bot-PRs ohne Jobs (roter Haken, vermutlich wegen des Merges in derselben Sekunde); die Prüfung passiert ohnehin vorher im Workflow. Nachweis: Commit + Kommentar am Issue; Zurückdrehen per Revert. Add-PRs bleiben PRs (Mensch mergt).
 - Alle Datei-Schreiber (Update/Add/Apply) checken `main` zum Ausführungszeitpunkt aus (`ref: main`); sonst arbeitet ein in der Concurrency-Gruppe wartender Lauf auf veraltetem Stand und kollidiert.
 - Neue Datei-Schreiber müssen die Wächter-Regeln erfüllen oder begründet in `NO_DEPLOY_NEEDED` stehen.
+
+## Nachtrag 2026-12-23: Prüfung vor jedem Deploy, überall dieselbe
+- `deploy.yml` führt `validate-data` **vor** SW-Bump und Veröffentlichung aus. Vorher liefen Deploy und CI bei einem Push nebeneinander: Ein roter Test hielt den fehlerhaften Stand nicht auf.
+- `npm run validate:ci` enthält jetzt **alle** Unit-Tests statt einer Auswahl von 15 Dateien (ganze Suite ≈ 10 s). Anlass: Eine Admin-Änderung (Space deaktiviert) ließ einen Test außerhalb der Auswahl scheitern; aufgefallen erst beim nächsten Push.
+- `validate.yml` läuft nur noch für Pull Requests (auf `main` prüft der Deploy selbst).

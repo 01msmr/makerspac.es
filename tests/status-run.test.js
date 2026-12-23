@@ -1,4 +1,4 @@
-// tests/status-run.test.js — fetch-spaceapi-status.js als Ganzes gegen lokale Server: nur Fälliges abfragen, Rest fortschreiben
+// tests/status-run.test.js — tools/fetch-spaceapi-status.js als Ganzes gegen lokale Server: nur Fälliges abfragen, Rest fortschreiben
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
@@ -14,11 +14,11 @@ test('zwei Läufe: erst alle, dann nur Fälliges; Fehler behält den Stand; Zust
   await new Promise(r => srv.listen(0, '127.0.0.1', r));
   const url = k => `http://127.0.0.1:${srv.address().port}/${k}`;
   try {
-    for (const f of ['fetch-spaceapi-status.js', 'push-due.js', 'tools/lib']) cpSync(new URL(`../${f}`, import.meta.url), join(dir, f), { recursive: true });
+    for (const f of ['tools/fetch-spaceapi-status.js', 'push-due.js', 'tools/lib']) cpSync(new URL(`../${f}`, import.meta.url), join(dir, f), { recursive: true });
     writeFileSync(join(dir, 'package.json'), '{"type":"module"}');
     writeFileSync(join(dir, 'locations.json'), JSON.stringify(['a', 'b', 'c'].map((name, i) => ({ ID: i + 1, name, loc: { country: 'Germany' } }))));
     writeFileSync(join(dir, 'loc-enrichment.json'), JSON.stringify(Object.fromEntries(['a', 'b', 'c'].map((k, i) => [i + 1, { spaceapi: { endpoint: url(k) } }]))));
-    const run = () => new Promise((ok, no) => { const p = spawn(process.execPath, ['fetch-spaceapi-status.js'], { cwd: dir, env: { ...process.env, NODE_USE_ENV_PROXY: '' } }); let o = ''; p.stdout.on('data', d => o += d); p.stderr.on('data', d => o += d); p.on('close', c => c ? no(new Error(o)) : ok(JSON.parse(readFileSync(join(dir, 'status.json'), 'utf8')))); });
+    const run = () => new Promise((ok, no) => { const p = spawn(process.execPath, ['tools/fetch-spaceapi-status.js'], { cwd: dir, env: { ...process.env, NODE_USE_ENV_PROXY: '' } }); let o = ''; p.stdout.on('data', d => o += d); p.stderr.on('data', d => o += d); p.on('close', c => c ? no(new Error(o)) : ok(JSON.parse(readFileSync(join(dir, 'status.json'), 'utf8')))); });
     const memFile = join(dir, 'status-memory.json'), statuses = d => ['a', 'b', 'c'].map(k => d.spaces[url(k)].status);
 
     let d = await run();

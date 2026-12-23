@@ -1,5 +1,5 @@
 // tools/build-push-plan.js — data/push-plan.json für push/send.php: alle Spaces mit Wochentermin, fertige Meldungstexte je Sprache, Regel-Konstanten.
-// Läuft im Deploy nach generate-map-splits.js. So bleiben Texte (lang.json → push), Uhr-Emoji und Zeitzonen an einer Stelle; PHP rechnet nur „ist es fällig?“.
+// Läuft im Deploy nach tools/build-spaces.js. So bleiben Texte (lang.json → push), Uhr-Emoji und Zeitzonen an einer Stelle; PHP rechnet nur „ist es fällig?“.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { buildPayload, tzForCountry, weeklyStartMinutes, LEAD_MINUTES, QUIET_BEFORE_HOUR, QUIET_FROM_HOUR } from './lib/push-due.js';
 import { PUSH_PUBLIC_KEY } from '../push-notify.js';

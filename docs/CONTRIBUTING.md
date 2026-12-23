@@ -51,7 +51,7 @@ npm test
 npm run validate
 
 # Beides zusammen
-npm run test:all
+npm run validate:ci
 ```
 
 Tests liegen in [tests/](../tests/):
@@ -130,7 +130,7 @@ node -e "
 
 ## loc-enrichment.json — Datenformat
 
-Objekt, Schlüssel = Makerspace-ID als String. Alle Felder optional; `generate-map-splits.js` merged sie zur Build-Zeit, `fetch-spaceapi-status.js` liest die SpaceAPI-Endpoints von hier.
+Objekt, Schlüssel = Makerspace-ID als String. Alle Felder optional; `tools/build-spaces.js` merged sie zur Build-Zeit, `tools/fetch-spaceapi-status.js` liest die SpaceAPI-Endpoints von hier.
 
 ```jsonc
 {

@@ -22,8 +22,8 @@ test('ohne Enrichment-Eintrag oder mit leeren Workshops bleibt alles beim Alten'
   assert.equal(applyEnrichment(loc, { workshops: [] }).workshops, undefined);
 });
 
-test('Karte (generate-map-splits.js) nutzt dieselbe Funktion — kein zweiter Merge-Code', () => {
-  const src = readFileSync(new URL('../generate-map-splits.js', import.meta.url), 'utf8');
-  assert.match(src, /from '\.\/enrichment-merge\.js'/);
+test('Karte (tools/build-spaces.js) nutzt dieselbe Funktion — kein zweiter Merge-Code', () => {
+  const src = readFileSync(new URL('../tools/build-spaces.js', import.meta.url), 'utf8');
+  assert.match(src, /from '\.\.\/enrichment-merge\.js'/);
   assert.doesNotMatch(src, /function applyEnrichment/);
 });

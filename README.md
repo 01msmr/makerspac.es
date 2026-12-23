@@ -67,7 +67,7 @@ Programmed and curated by Ulrich Maasmeier & AI.
 | `config.js` | Zentrale Konfiguration (Farben, Workshop-Typen, Filter, Settings) |
 | `locations.json` | Makerspace-Kerndaten: Name, Adresse, Coords, Style, Link (278 Einträge) |
 | `loc-enrichment.json` | Ergänzungen pro ID: SpaceAPI-Endpoint (optional `adapter`), weekly, workshops, events |
-| `data/*.json` | Build-Output von `generate-map-splits.js` (beide Dateien gemerged, nicht in git) |
+| `data/*.json` | Build-Output von `tools/build-spaces.js` (beide Dateien gemerged, nicht in git) |
 | `status.json` | Status je Endpoint (generiert, nicht in git; Cron `update-status.yml`) |
 | `admin/` | Review-Seite (statisch): `index.html`, `admin.js`, `spaces.js`, `spaces-lib.js`, `admin-lib.js`, CSS — ADR-006/009 |
 | `tools/` | Crawler, Apply-Skripte, Status-Adapter (`tools/lib/status-adapters.js`, `status-freshness.js`), Changelog-Bau |
@@ -80,9 +80,9 @@ Programmed and curated by Ulrich Maasmeier & AI.
 ### Data Flow
 
 ```
-locations.json + loc-enrichment.json ──► generate-map-splits.js ──► data/*.json
+locations.json + loc-enrichment.json ──► tools/build-spaces.js ──► data/*.json
 data/*.json    ──► map.js ──► Leaflet-Marker + appContext.locationById
-loc-enrichment.json (spaceapi.endpoint [+ adapter]) ──► fetch-spaceapi-status.js (Cron) ──► status.json
+loc-enrichment.json (spaceapi.endpoint [+ adapter]) ──► tools/fetch-spaceapi-status.js (Cron) ──► status.json
         └─ Alters-Regel: „offen“ nur bei Zeitstempel < 24 h (tools/lib/status-freshness.js), Gedächtnis nur im Actions-Cache
 status.json    ──► StaticSpaceAPI ──► isOpen-Flag pro Space
 Crawler ──► GitHub Issues ──► /admin/ (Spaces-Reiter, ok/verwerfen/korrigieren) ──► apply-all-issues.yml ──► Commit + Deploy
@@ -106,9 +106,6 @@ npm test
 
 # locations.json validieren
 npm run validate
-
-# Alles zusammen
-npm run test:all
 
 # Daten prüfen (locations.json + loc-enrichment.json) bzw. wie die CI (+ Unit-Tests + Wächter)
 npm run validate
