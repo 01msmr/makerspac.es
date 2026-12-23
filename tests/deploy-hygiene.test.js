@@ -42,6 +42,6 @@ test('FTPS: FTP_CERT_NAME (Wildcard-Zertifikat *.netcup.net) steuert --connect-t
     const text = readFileSync(new URL(`../.github/workflows/${name}`, import.meta.url), 'utf8');
     assert.match(text, /vars\.FTP_CERT_NAME && format\(' --connect-to \{0\}::\{1\}:', vars\.FTP_CERT_NAME, secrets\.NETCUP_FTP_HOST\)/, `${name}: --connect-to fehlt`);
     const plain = (text.match(/FTP_HOST: \$\{\{ secrets\.NETCUP_FTP_HOST \}\}/g) || []).length;
-    assert.equal(plain, name === 'deploy.yml' ? 1 : 0, `${name}: FTP_HOST ohne FTP_CERT_NAME-Vorrang (nur der Diagnose-Schritt darf den echten Host nutzen)`);
+    assert.equal(plain, name === 'send-push.yml' ? 0 : 1, `${name}: FTP_HOST ohne FTP_CERT_NAME-Vorrang (nur Diagnose-Schritte dürfen den echten Host nutzen)`);
   }
 });

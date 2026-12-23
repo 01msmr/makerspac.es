@@ -40,6 +40,16 @@ jobs:
           path: status-memory.json
           key: status-memory-${{ github.run_id }}
 
+      # Befristet (ADR-012): Scheitert bei einem FTP-Timeout auch HTTPS vom selben Runner (nur Port 21 oder ganze IP gesperrt)?
+      # Nur Verbindungsaufbau, keine Anmeldung (Fehlanmeldungen könnten selbst eine Sperre auslösen). Ergebnis: Zeile „PORTTEST“ im Log.
+      - name: Port-Test 443 gegen 21 (Diagnose, bricht nie ab)
+        continue-on-error: true
+        env:
+          FTP_HOST: ${{ secrets.NETCUP_FTP_HOST }}
+        run: |
+          tcp() { if timeout 15 bash -c 'exec 3<>"/dev/tcp/$0/$1"' "$1" "$2" 2>/dev/null; then echo ok; else echo FEHLER; fi; }
+          echo "PORTTEST web443=$(tcp makerspac.es 443) ftphost443=$(tcp "$FTP_HOST" 443) ftphost21=$(tcp "$FTP_HOST" 21)"
+
       - name: status.json zu Netcup hochladen (FTP via curl)
         env:
           FTP_HOST: ${{ vars.FTP_CERT_NAME || secrets.NETCUP_FTP_HOST }}

@@ -4,6 +4,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { adapterFor } from './tools/lib/status-adapters.js';
 import { decideFreshness } from './tools/lib/status-freshness.js';
+import { mapLimit, fetchText, errorText } from './tools/lib/fetch-pool.js';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 // ✨ KEINE DOPPELTE PFLEGE MEHR!
@@ -16,9 +17,11 @@ let MEMORY = {};
 try { MEMORY = JSON.parse(fs.readFileSync(MEMORY_FILE, 'utf8')); } catch { MEMORY = {}; }
 
 // Konfiguration
-const TIMEOUT_MS = 45000; // 45 Sekunden
-const MAX_RETRIES = 3; // 3 Versuche
-const RETRY_DELAY_MS = 5000; // 5 Sekunden zwischen Versuchen
+const TIMEOUT_MS = 15000;      // je Versuch, einschließlich Antworttext
+const MAX_ATTEMPTS = 2;
+const RETRY_DELAY_MS = 3000;
+const MAX_PARALLEL = 15;       // nicht alle 102 auf einmal: sonst scheitert rund die Hälfte der ersten Versuche (tools/lib/fetch-pool.js)
+const BUDGET_MS = 90000;       // ganzer Lauf; danach gelten offene Abfragen als fehlgeschlagen
 
 // Helper: Parst SpaceAPI-JSON, Plaintext "0"/"1", ThingSpeak-JSON
 // Gibt { status, message } zurück
@@ -43,46 +46,15 @@ function parseOpenStatus(text) {
   return { status: null };
 }
 
-// Helper: Sleep
-function sleep(ms) {
-  return new Promise(resolve => setTimeout(resolve, ms));
-}
-
-// Helper: Fetch mit Timeout
-function fetchWithTimeout(url, timeout = TIMEOUT_MS) {
-  return Promise.race([
-    fetch(url),
-    new Promise((_, reject) =>
-      setTimeout(() => reject(new Error('Timeout')), timeout)
-    )
-  ]);
-}
-
-// Fetch mit Retry-Logik
-async function fetchWithRetry(url, retries = MAX_RETRIES) {
-  for (let attempt = 1; attempt <= retries; attempt++) {
-    try {
-      const response = await fetchWithTimeout(url, TIMEOUT_MS);
-      return response; // Erfolg!
-    } catch (error) {
-      console.log(`   ⚠️ Attempt ${attempt}/${retries} failed: ${error.message}`);
-
-      if (attempt < retries) {
-        console.log(`   ⏳ Waiting ${RETRY_DELAY_MS / 1000}s before retry...`);
-        await sleep(RETRY_DELAY_MS);
-      } else {
-        throw error; // Alle Versuche fehlgeschlagen
-      }
-    }
-  }
-}
-
 // Fetch einen einzelnen Space Status
-async function fetchSpaceStatus(space) {
+async function fetchSpaceStatus(space, budget) {
   try {
     console.log(`📡 Fetching: ${space.name}`);
 
-    const response = await fetchWithRetry(space.endpoint);
+    const response = await fetchText(space.endpoint, {
+      timeoutMs: TIMEOUT_MS, attempts: MAX_ATTEMPTS, retryDelayMs: RETRY_DELAY_MS, budget,
+      onRetry: (attempt, reason) => console.log(`   ⚠️ ${space.name}: Versuch ${attempt}/${MAX_ATTEMPTS} fehlgeschlagen: ${reason}`),
+    });
 
     if (!response.ok) {
       console.log(`❌ ${space.name}: HTTP ${response.status}`);
@@ -95,7 +67,7 @@ async function fetchSpaceStatus(space) {
       };
     }
 
-    const text = await response.text();
+    const { text } = response;
     // Spaces ohne SpaceAPI: Adapter aus loc-enrichment.json (spaceapi.adapter, z. B. „html-style“) — nur der aktuelle Stand,
     // zu alt/unlesbar → unbekannt (nie raten). Ohne Adapter: SpaceAPI/0-1/ThingSpeak wie bisher.
     const adapter = space.adapter && adapterFor(space.adapter);
@@ -127,12 +99,13 @@ async function fetchSpaceStatus(space) {
     };
 
   } catch (error) {
-    console.log(`❌ ${space.name}: ${error.message}`);
+    console.log(`❌ ${space.name}: ${errorText(error)}`);
     return {
       name: space.name,
       endpoint: space.endpoint,
       status: null,
-      error: error.message,
+      error: errorText(error),
+      unreachable: true,
       lastUpdate: new Date().toISOString()
     };
   }
@@ -189,7 +162,7 @@ function loadSpaceAPIsFromLocations() {
 // Main Function
 async function main() {
   console.log('🚀 Starting SpaceAPI status fetch...');
-  console.log(`⚙️ Config: Timeout=${TIMEOUT_MS / 1000}s, Retries=${MAX_RETRIES}`);
+  console.log(`⚙️ Config: Timeout=${TIMEOUT_MS / 1000}s, Versuche=${MAX_ATTEMPTS}, parallel=${MAX_PARALLEL}`);
   console.log('='.repeat(50) + '\n');
 
   // ✨ Lade Endpoints aus loc-enrichment.json (Namen aus locations.json)
@@ -197,10 +170,11 @@ async function main() {
 
   const startTime = Date.now();
 
-  // Fetch alle Spaces parallel
-  const results = await Promise.all(
-    SPACE_APIS.map(space => fetchSpaceStatus(space))
-  );
+  const budget = AbortSignal.timeout(BUDGET_MS);
+  const results = await mapLimit(SPACE_APIS, MAX_PARALLEL, space => fetchSpaceStatus(space, budget));
+
+  // Kein einziger Server erreichbar → der Runner hat kein Netz: letzte gute status.json auf dem Server stehen lassen
+  if (results.length > 0 && results.every(r => r.unreachable)) throw new Error('Kein Space erreichbar, status.json wird nicht geschrieben');
 
   const duration = ((Date.now() - startTime) / 1000).toFixed(1);
 
@@ -259,4 +233,7 @@ async function main() {
 }
 
 // Run
-main().catch(console.error);
+main().catch(error => {
+  console.error(error);
+  process.exitCode = 1;   // Workflow bricht vor dem Upload ab
+});

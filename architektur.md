@@ -118,7 +118,8 @@
 | `spaceapi-static.js` | SpaceAPI-Status-Verarbeitung | `StaticSpaceAPI` (export) |
 | `add-space-form.js` | Add-Space-Formular (Geocoding, Autocomplete). **Submit:** mit Admin-Token (`localStorage['admin-pat']`, FGT/PAT aus `/admin/`; Issues-Write genügt) wird das Issue direkt per REST angelegt (`createIssueWithToken`), sonst öffnet sich der vorbefüllte GitHub-Issue-Tab; schlägt der Token-Weg fehl → Fallback auf den Tab | `handleSubmit`, `adminToken`, `createIssueWithToken`, `initStreetAutocomplete` u.a. (export) |
 | `sw.js` | Service Worker: Cache-First (Libs/CSS/JS), SWR (HTML), **Netz zuerst mit Cache-Rückfall `networkFirstFresh`** für Daten-JSON (`markers`, `spaces-*`, `splits-manifest`, `locations`; Timeout 4 s, `cache: 'no-cache'`) und `status.json`. `.htaccess`: Daten-Splits `no-cache` (ETag/304) statt 10 Min. **Push:** `push`/`notificationclick` zeigen/öffnen die Meldungen (ADR-011). **Update-Kette:** `deploy.yml` erhöht `VERSION` bei JEDEM Deploy mit geänderten App-Dateien (nicht nur 1× täglich) → neues `sw.js` → Install/Precache + „Veraltet“-Toast, „Neu laden“ genügt (PWA nie neu installieren). Kachel-Cache hat eigene `TILES_VERSION` (bleibt bei Deploys erhalten). | `networkFirstFresh` |
-| `fetch-spaceapi-status.js` | **Node.js** Cron-Script — SpaceAPI-Endpunkte abfragen → status.json | — |
+| `fetch-spaceapi-status.js` | **Node.js** Cron-Script — SpaceAPI-Endpunkte abfragen → status.json (höchstens 15 gleichzeitig, 15 s je Versuch, 2 Versuche, 90 s je Lauf; kein Space erreichbar → Exit 1, kein Upload) | — |
+| `tools/lib/fetch-pool.js` | **Node.js** — Abfragen mit begrenzter Parallelität, Zeitlimit inkl. Antworttext, echtem Abbruch (Nutzer: `fetch-spaceapi-status.js`; ADR-012) | `mapLimit`, `fetchText`, `errorText` (export) |
 | `generate-map-splits.js` | **Node.js** Build-Script — locations.json + loc-enrichment.json → data/*.json | — |
 | `tools/spaceapi-directory-sync.js` | **Node.js** Cron-Script (wöchentlich) — directory.spaceapi.io mit loc-enrichment.json abgleichen → Issues `SpaceAPI: <Name>` (Label `data-update`) | `normalizeUrl`, `matchSpace`, `buildProposals`, `isAlreadyProposed`, `buildIssueBody` (export) |
 | `tools/lib/crawl-original.js` | **Ursprünglicher Crawler-Fund (pure, Admin + Crawler):** ändert der Admin einen Vorschlag, merkt `markOriginal` den Originalblock einmalig als Zeile `**Crawler-Fund:** "…"` im Issue; `decideProposal` vergleicht neue Funde auch damit (`originalOf`) → derselbe Fund wird nach einer Änderung nicht erneut vorgeschlagen | `markOriginal`, `originalOf` |
@@ -327,10 +328,11 @@ git push main
      ├── curl FTPS → Netcup (hosting189417.ae8d9.netcup.net)
      └── Tag "last-deployed" aktualisieren
 
-.github/workflows/update-status.yml  (cron */30 + cron-job.de alle 15 Min)
+.github/workflows/update-status.yml  (nur workflow_dispatch: cron-job.org alle 15 Min)
      ├── actions/cache/restore  status-memory.json  (nicht öffentlich; nur letzte zwei Signaturen je „offen“-Space ohne Zeitstempel)
      ├── node fetch-spaceapi-status.js  (SpaceAPI-/Adapter-Endpunkte abfragen; Alters-Regel: „offen“ nur < 24 h, „geschlossen“ bleibt; Sensor-Lebenszeichen — ADR-010)
      ├── actions/cache/save  status-memory.json
+     ├── Port-Test 443 gegen 21  (befristete Diagnose, ADR-012; Log-Zeile „PORTTEST“)
      ├── curl FTPS → status.json hochladen  (nur status.json; Gedächtnis/Zeitstempel nie öffentlich)
      └── kein git commit (status.json und status-memory.json in .gitignore)
 
