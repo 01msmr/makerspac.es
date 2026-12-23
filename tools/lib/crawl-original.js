@@ -1,4 +1,5 @@
 // tools/lib/crawl-original.js — „ursprünglicher Crawler-Fund“ eines Vorschlags merken (pure; läuft im Admin UND in den Crawlern)
+// Browser-Modul der Admin-Seite: liegt deshalb auch im Branch `live` (tools/publish-live.sh, BROWSER_TOOLS)
 //
 // Ändert der Admin einen Vorschlag (andere Uhrzeit, anderer Workshop …), wird der JSON-Block des Issues überschrieben. Damit der
 // Crawler seinen ursprünglichen Fund danach nicht erneut vorschlägt, steht der Originalblock einmalig als Zeile
