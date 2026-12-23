@@ -594,6 +594,11 @@ class DataStore {
 
   // Color Scheme
   setColorScheme(mode) {
+    this.applyColorScheme(mode);
+    this.updateSettingsHash();
+  }
+
+  applyColorScheme(mode) {
     consent.set('color-scheme', mode);
     if (mode === 'auto') {
       document.documentElement.removeAttribute('data-color-scheme');
@@ -608,8 +613,6 @@ class DataStore {
         language: this.currentLanguage
       });
     }
-
-    this.updateSettingsHash();
   }
 
   updateMapColorScheme(mode) {
@@ -632,8 +635,8 @@ class DataStore {
   }
 
   loadColorScheme() {
-    const mode = consent.get('color-scheme') || 'auto';
-    this.setColorScheme(mode);
+    // Nicht setColorScheme: Die Adresse ändert sich nur, wenn jemand selbst etwas einstellt. Beim Start ersetzte #s=… sonst Links wie #/austria.
+    this.applyColorScheme(consent.get('color-scheme') || 'auto');
   }
 
   // Language
