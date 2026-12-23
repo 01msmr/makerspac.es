@@ -263,7 +263,7 @@ class EmbedMapExtended {
     const workshopsCount = space.workshops ? space.workshops.length : 0;
     const workshopColor = AppConfig.getDynamicSpaceColor(space);
     const workshopsHtml = workshopsCount > 0 ? `
-      <span class="listing-workshops" style="color: ${workshopColor}; font-weight: bold; margin-left: 8px; font-size: 0.8em; opacity: 1;">
+      <span class="listing-workshops" style="--status-color: ${workshopColor}; font-weight: bold; margin-left: 8px; font-size: 0.8em; opacity: 1;">
         <i class="fas fa-wrench"></i> ${workshopsCount}
       </span>` : '';
 

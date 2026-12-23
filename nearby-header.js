@@ -930,7 +930,6 @@ const CONFIG = AppConfig;
 
     attachPopoverEventListeners() {
       // Close Button
-      this.popoverElement.querySelector('.nearby-close-btn')?.addEventListener('click', () => this.hide());
 
       // Drag
       this.setupPopoverDrag();
@@ -991,7 +990,7 @@ const CONFIG = AppConfig;
       let savedDragState = null;
 
       this.popoverElement.addEventListener('pointerdown', (e) => {
-        if (e.target.closest('.nearby-radius-track, .nearby-radius-pill, .nearby-radius-clickarea, .nearby-close-btn, .listing-item, .nearby-resize-handle')) {
+        if (e.target.closest('.nearby-radius-track, .nearby-radius-pill, .nearby-radius-clickarea, .listing-item, .nearby-resize-handle')) {
           return;
         }
 

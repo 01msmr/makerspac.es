@@ -157,7 +157,7 @@
   background: var(--bg-color);
   color: var(--text-color);
   border-radius: 16px 16px 0 0;
-  padding-top: 20px !important;
+  padding-top: 20px;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.65);
   clip-path: inset(-20px -20px 0 -20px);
 }

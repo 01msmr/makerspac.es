@@ -17,11 +17,6 @@ body {
   z-index: 0;
 }
 
-.search-container,
-.add-makerspace {
-  display: none !important;
-}
-
 :root { --embed-pad: 32px; }   /* Schatten-Polster rund um das Logo/die Dropdowns in #embed-sidebar (embed.js showLogo) */
 
 /* Das transparente Polster darf die Karte nicht blockieren: nur die eigentlichen Elemente fangen Klicks */
@@ -139,7 +134,7 @@ a {
 /* 3. OPTIONAL: Text-Details (Adresse) bei Highlight ebenfalls weiß machen */
 .embed-dropdown .space-item.active .listing-item-details,
 .embed-dropdown .space-item:not(.active):hover .listing-item-details {
-  color: rgba(255, 255, 255, 0.9) !important;
+  color: rgba(255, 255, 255, 0.9);
 }
 
 
@@ -205,31 +200,31 @@ a {
    SPACE-API FARBEN
    ======================================== */
 
-/* Normal: Name & Icons in SpaceAPI-Farbe */
-.embed-dropdown .space-item.space-open .listing-item-name,
-.embed-dropdown .space-item.space-open .door-icon-open,
-.embed-dropdown .space-item.space-open .style-icon {
+/* Normal: Name & Icons in SpaceAPI-Farbe (:where: ohne Gewicht, damit „aktiv/Hover = weiß“ gewinnt) */
+.embed-dropdown :where(.space-item.space-open) .listing-item-name,
+.embed-dropdown :where(.space-item.space-open) .door-icon-open,
+.embed-dropdown :where(.space-item.space-open) .style-icon {
   color: var(--space-open);
   font-weight: 600;
 }
 
-.embed-dropdown .space-item.space-closed .listing-item-name,
-.embed-dropdown .space-item.space-closed .door-icon-closed,
-.embed-dropdown .space-item.space-closed .style-icon {
+.embed-dropdown :where(.space-item.space-closed) .listing-item-name,
+.embed-dropdown :where(.space-item.space-closed) .door-icon-closed,
+.embed-dropdown :where(.space-item.space-closed) .style-icon {
   color: var(--space-closed);
   font-weight: 600;
 }
 
-.embed-dropdown .space-item.space-unknown .listing-item-name,
-.embed-dropdown .space-item.space-unknown .door-icon-unknown,
-.embed-dropdown .space-item.space-unknown .style-icon {
+.embed-dropdown :where(.space-item.space-unknown) .listing-item-name,
+.embed-dropdown :where(.space-item.space-unknown) .door-icon-unknown,
+.embed-dropdown :where(.space-item.space-unknown) .style-icon {
   color: var(--space-unknown);
   font-weight: 600;
 }
 
 /* Default (kein API): Blau */
-.embed-dropdown .space-item.space-default .listing-item-name,
-.embed-dropdown .space-item.space-default .style-icon {
+.embed-dropdown :where(.space-item.space-default) .listing-item-name,
+.embed-dropdown :where(.space-item.space-default) .style-icon {
   color: var(--space-hover);
   font-weight: 600;
 }

@@ -241,11 +241,6 @@
   opacity: 1;
 }
 
-#suggestions-dropdown.overlap-reduced {
-  opacity: 0.33 !important;
-  transition: opacity var(--dur-base) ease-in-out;
-}
-
 #suggestions-dropdown.is-zooming {
   pointer-events: auto;
 }
@@ -358,12 +353,12 @@
   background-color: var(--space-closed);
 }
 
-.filter-pill-clear-all {
+.filter-pill.filter-pill-clear-all {
   background-color: #cccccc;
   color: #666666;
   width: 20px;
   height: 20px;
-  padding: 0 !important;
+  padding: 0;
   justify-content: center;
   cursor: pointer;
 }
@@ -529,7 +524,7 @@
 .country-filter-button.country-filter-active .filter-icon-in-header,
 .country-filter-button:hover .country-filter-name,
 .country-filter-button.country-filter-active .country-filter-name {
-  color: white !important;
+  color: white;
 }
 
 .country-group-header .country-count {
@@ -941,13 +936,13 @@
 
   /* Länderflagge im Chip: exakter Kreis, konzentrisch links */
   .mf-country-flag {
-    width: 24px !important;
-    height: 24px !important;
+    width: 24px;
+    height: 24px;
     border-radius: 50%;
     overflow: hidden;
     flex-shrink: 0;
-    background-size: cover !important;
-    background-position: center !important;
+    background-size: cover;
+    background-position: center;
     margin-left: -8px;
     margin-right: 4px;
   }
@@ -1005,23 +1000,24 @@
 
   /* Clear-All-Button: exakter Kreis */
   .mobile-active-filters .filter-pill-clear-all {
-    width: 24px !important;
-    height: 24px !important;
-    min-width: 24px !important;
-    padding: 0 !important;
-    border-radius: 50% !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
+    width: 24px;
+    height: 24px;
+    min-width: 24px;
+    padding: 0;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
 
   .mobile-active-filters .filter-pill-clear-all i {
-    font-size: 17px !important;
+    font-size: 17px;
   }
 
   /* === DESKTOP FILTER-BAR VERSTECKEN === */
-  .active-filters-section {
-    display: none !important;
+  .active-filters-section,
+  .active-filters-section:has(+ #suggestions-dropdown.is-active) {
+    display: none;
   }
 
   /* === DROPDOWN-WRAP: unsichtbar wenn leer (0px Platz über Searchbar) === */
@@ -1068,7 +1064,7 @@
 
   /* SVG-Objekte im Dropdown ausblenden */
   #suggestions-dropdown svg {
-    display: none !important;
+    display: none;
   }
 
   /* Country-Header: ausblenden (kein Platz in Grid) */
@@ -1091,7 +1087,7 @@
     border-radius: 0;
     border: none;
     background: var(--status-color, var(--space-hover));
-    color: white !important;
+    color: white;
     overflow: hidden;
     align-items: flex-start;
     scroll-snap-align: none; /* Snap nur auf 2-Row-Grenzen (s.u.) */
@@ -1124,11 +1120,10 @@
   /* Tap-Feedback: nur per .active-Klasse (kein :active-Flash beim Scrollen) */
   #suggestions-dropdown .listing-item.active {
     background: var(--bg-color);
-    color: var(--status-color, var(--space-hover));
   }
 
   #suggestions-dropdown .listing-item.active * {
-    color: var(--status-color, var(--space-hover)) !important;
+    color: var(--status-color, var(--space-hover));
   }
 
   #suggestions-dropdown .listing-dist-badge { display: none; }
@@ -1221,12 +1216,12 @@
     padding: 2px 7px 3px;
     border-radius: var(--radius-small);
     background: white;
-    color: var(--status-color, var(--space-hover)) !important;
+    color: var(--status-color, var(--space-hover));
   }
 
   #suggestions-dropdown .listing-item.active .listing-dist-pill {
     background: var(--status-color, var(--space-hover));
-    color: white !important;
+    color: white;
   }
 
   /* === SCROLL-NAV-BUTTONS (links vom Dropdown, weiß auf schwarz) === */
@@ -1348,34 +1343,6 @@
   .search-counter {
     transition: opacity var(--dur-base) ease-in-out, height var(--dur-quick) ease, padding var(--dur-quick) ease, font-size var(--dur-quick) ease, border-radius var(--dur-quick) ease;
   }
-
-  /* TODO (iPhone): searchbar collapse disabled — keep full height at all times */
-  /*
-  .search-container:not(.bar-focused) #search-bar {
-    height: 22px;
-    padding-top: 2px;
-    padding-bottom: 2px;
-    line-height: 1;
-  }
-
-  .search-container:not(.bar-focused) #filter-toggle-btn {
-    width: 22px;
-    height: 22px;
-  }
-
-  .search-container:not(.bar-focused) .search-counter {
-    height: 14px;
-    width: auto;
-    padding: 0 5px;
-    border-radius: 999px;
-    font-size: 0.68em;
-    right: 3px;
-  }
-
-  .search-container:not(.bar-focused) .search-counter .counter-x {
-    font-size: 22px;
-  }
-  */
 }
 
 /* ═══════════════════════════════════════════════════════
@@ -1386,14 +1353,14 @@
 
   /* Search-Container ganz an den unteren Rand rücken */
   .search-container {
-    bottom: 0 !important;
+    bottom: 0;
     /* Entfernt den "Schwebe-Effekt" */
-    margin-bottom: 0 !important;
+    margin-bottom: 0;
     /* Kein zusätzlicher Außenabstand */
 
     /* Nutzt nur den technisch notwendigen Platz für den Home-Indicator */
     /* Die 8px sind ein optionaler optischer Puffer - auf 0 setzen für absolute Kante */
-    padding-bottom: calc(env(safe-area-inset-bottom) + 8px) !important;
+    padding-bottom: calc(env(safe-area-inset-bottom) + 8px);
 
     transition: bottom var(--dur-base) ease;
   }
@@ -1428,42 +1395,29 @@
 
   /* Searchbar: immer volle Höhe, kein Höhen-Transition */
   #search-bar {
-    height: 36px !important;
-    padding-top: 6px !important;
-    padding-bottom: 6px !important;
+    height: 36px;
+    padding-top: 6px;
+    padding-bottom: 6px;
     transition: opacity var(--dur-slow) ease-in-out, border-color var(--dur-slow), box-shadow var(--dur-slow);
-  }
-
-  .search-container:not(.bar-focused) #search-bar {
-    height: 36px !important;
-    padding-top: 6px !important;
-    padding-bottom: 6px !important;
   }
 
   #filter-toggle-btn {
     transition: none;
-    width: 28px !important;
-    height: 28px !important;
+    width: 28px;
+    height: 28px;
   }
 
   /* Pill-Darstellung: zentriert im rechten Border-Radius der Searchbar */
   .search-counter {
     transition: opacity var(--dur-base) ease-in-out;
-    border-radius: 999px !important;
-    width: auto !important;
-    height: 30px !important;
-    padding: 0 8px !important;
-    font-size: 0.94em !important;
-    right: 3px !important;
+    width: auto;
+    height: 30px;
+    padding: 0 8px;
+    font-size: 0.94em;
+    right: 3px;
   }
-
-  .search-container:not(.bar-focused) .search-counter {
-    height: 30px !important;
-    font-size: 0.94em !important;
-    border-radius: 999px !important;
-    padding: 0 8px !important;
-    right: 3px !important;
-  }
+  .search-counter,
+  .search-counter.is-pill { border-radius: 999px; }
 }
 
 /* ═══════════════════════════════════════════════════════
@@ -1553,10 +1507,10 @@
   /* Stadt-/PLZ-Vorschläge direkt über der Eingabezeile im Pane (statt fixed über dem Container → viel zu hoch) */
   .mf-overlay > .search-input-row { position: relative; }
   .mf-overlay .autocomplete-container {
-    position: absolute !important;
-    bottom: 100% !important;
-    left: 8px !important;
-    right: 8px !important;
+    position: absolute;
+    bottom: 100%;
+    left: 8px;
+    right: 8px;
   }
 
   /* Nav-Spalte bündig zu den 3 Listenzeilen (die Chip-Leiste darüber gehört nur zur Liste) */

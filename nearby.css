@@ -45,7 +45,7 @@
 
 .nearby-cursor-hint.icon-only {
   max-width: 28px;
-  padding-right: 0 !important;
+  padding-right: 0;
   transition:
     opacity var(--dur-fast) ease-in-out,
     max-width var(--dur-fast) ease-in-out,
@@ -149,20 +149,6 @@
   justify-content: flex-start;
   align-items: center;
   padding-top: 5px;
-}
-
-.nearby-close-btn {
-  font-size: 0.55em;
-  color: var(--text-color);
-  background-color: transparent;
-  border: none;
-  width: 18px !important;
-  height: 18px !important;
-}
-
-.nearby-close-btn:hover {
-  color: white;
-  background-color: var(--text-color) !important;
 }
 
 /* =================================================================
@@ -319,7 +305,7 @@
 
 .nearby-radius-pill.dragging {
   cursor: grabbing;
-  transition: none !important;
+  transition: none;
   transform: translate(-50%, -50%) scale(1.1);
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
   background: var(--space-hover);
@@ -411,15 +397,15 @@
 
 @media (max-width: 599px), (max-width: 768px) and (pointer: fine) {
   .nearby-popover {
-    position: fixed !important;
-    bottom: 0 !important;
-    left: 0 !important;
-    right: 0 !important;
+    position: fixed;
+    bottom: 0;
+    left: 0 !important;   /* gegen die Position aus nearby-header.js (style.left/top) */
+    right: 0;
     top: auto !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    border-radius: var(--radius-panel) var(--radius-panel) 0 0 !important;
-    max-height: 70vh !important;
+    width: 100%;
+    max-width: 100%;
+    border-radius: var(--radius-panel) var(--radius-panel) 0 0;
+    max-height: 70vh;
     animation: nearbySlideUp var(--dur-base) ease-out;
   }
 
@@ -437,7 +423,7 @@
   }
 
   .nearby-resize-handle {
-    display: none !important;
+    display: none;
   }
 }
 }

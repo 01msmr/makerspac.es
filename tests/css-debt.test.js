@@ -1,21 +1,21 @@
 // tests/css-debt.test.js — Ratsche gegen wachsende CSS-Schulden: `!important` und Hex-Farben je Datei dürfen NICHT mehr werden.
 // Sinkt ein Wert, den Eintrag hier senken (Ratsche nach unten). Neue Farben → CSS-Variable (main-layout.css :root / colours.js), neue Regeln → Spezifität
-// statt !important. Stand 2026-11-29 (nach der CSS-Aufteilung).
+// statt !important. Stand 2026-12-23: übrig sind nur !important gegen Inline-Stile aus JS und Hilfsklassen (.is-hidden).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 
 const BASELINE = {
-  'embed.css': { important: 3, hex: 4 },
-  'listing-core.css': { important: 12, hex: 4 },
-  'main-components.css': { important: 15, hex: 6 },
-  'main-layout.css': { important: 3, hex: 2 },
-  'main-responsive.css': { important: 10, hex: 14 },
-  'nearby.css': { important: 17, hex: 5 },
-  'overlay.css': { important: 1, hex: 0 },
-  'search.css': { important: 48, hex: 16 },
-  'settings.css': { important: 16, hex: 7 },
-  'styles-autocomplete.css': { important: 8, hex: 21 },
+  'embed.css': { important: 1, hex: 4 },
+  'listing-core.css': { important: 0, hex: 2 },
+  'main-components.css': { important: 3, hex: 6 },
+  'main-layout.css': { important: 1, hex: 2 },
+  'main-responsive.css': { important: 0, hex: 13 },
+  'nearby.css': { important: 4, hex: 5 },
+  'overlay.css': { important: 0, hex: 0 },
+  'search.css': { important: 0, hex: 16 },
+  'settings.css': { important: 0, hex: 7 },
+  'styles-autocomplete.css': { important: 0, hex: 21 },
 };
 // Variablen-Definitionen (`--x: #hex`) sind die Single Source und zählen nicht als Schuld
 const strip = s => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/--[\w-]+\s*:[^;{}]*;?/g, '');
