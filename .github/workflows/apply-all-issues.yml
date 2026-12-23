@@ -2,7 +2,7 @@
 #         1 Validierung, 1 Commit, 1 Deploy. Issues werden erst NACH erfolgreichem Push geschlossen
 #         (Skripte merken sie nur vor: DEFERRED_CLOSE_FILE) → bei einem Fehler bleiben sie offen, nichts geht verloren.
 # Auslöser: /admin/ „Übernehmen“, Cron auto-apply-spaceapi.yml (tools/auto-apply-check.js), manuell.
-# Die vier Einzel-Workflows (apply-*-issues.yml) bleiben für manuelle Läufe / Notfälle.
+# Einziger Übernahme-Workflow; von Hand: „Run workflow“ (mode dry-run oder apply).
 
 name: "✅ Apply All Issues"
 

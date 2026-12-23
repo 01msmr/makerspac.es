@@ -42,7 +42,7 @@ MediaQueryList cachen (Scroll-Handler).
 ## 5. Kleinkram
 - `nearby-header.js`: Klasse um 2 Leerzeichen zu weit eingerückt, `const CONFIG = AppConfig` Alias.
 - `.search-container`-Regeln in `search.css` (1500+ Zeilen) nach Verantwortung gliedern (Kommentar-Register oben).
-- `architektur.md`/`CLAUDE.md` nach jedem Schnitt aktualisieren (Modulliste, Abhängigkeiten, `sw.js` + `modulepreload`).
+- `docs/architektur.md`/`CLAUDE.md` nach jedem Schnitt aktualisieren (Modulliste, Abhängigkeiten, `sw.js` + `modulepreload`).
 
 ## Nicht tun
 Bündeln/Build-Step (ADR-002/005) oder Dateien aus Prinzip zusammenlegen — Nutzen gering, kostet SSOT/Lesbarkeit.

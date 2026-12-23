@@ -34,3 +34,7 @@ Die wöchentlichen `SpaceAPI:`-Issues (Directory Sync) sollen schnell und von je
 
 - Ein geleakter PAT kann Issues ändern und Workflows starten, aber keine Dateien schreiben → kurzer Ablauf setzen.
 - Preview per `<iframe>` scheitert bei Seiten mit `X-Frame-Options`/CSP → Fallback „im Tab öffnen“.
+
+## Nachtrag 2026-12-23
+
+- Die Reiter je Art sind entfernt (ersetzt durch „Spaces“, ADR-009), ebenso die vier Einzel-Workflows `apply-{spaceapi,workshop,calendar,weekly}-issues.yml`. Übernommen wird nur noch über `apply-all-issues.yml`; die Skripte `tools/apply-*-issues.js` bleiben.

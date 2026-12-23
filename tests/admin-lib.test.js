@@ -68,7 +68,7 @@ test('autoApplyDelay: sonst 1 h nach dem letzten ok-Vorschlag', () => {
   assert.equal(autoApplyDelay(3, 1000, 1000 + AUTO_APPLY_IDLE_MS + 5), 0);
 });
 
-import { parseWorkshopIssue, parseWorkshopList, replaceWorkshops, buildWorkshopComparison } from '../admin/admin-lib.js';
+import { parseWorkshopIssue, parseWorkshopList, replaceWorkshops } from '../admin/admin-lib.js';
 import { parseIssue as parseWorkshopForApply, isApproved } from '../tools/apply-workshop-issues.js';
 
 const WBODY = (ws, checked = ' ') => `## Workshop-Daten für: X\n\n**ID:** 122\n**Website:** https://x.de\n\n### Gefundene Workshop-Typen\n\n| Typ | Keywords | Confidence | Quelle(n) |\n|-----|----------|------------|----------|\n| \`3d\` | 3d-druck | **high** | homepage |\n\n### Evidenz\n\n**3d:** "…Drucker…"\n\n### Vorgeschlagene Änderung in locations.json\n\n\`\`\`json\n"workshops": ${JSON.stringify(ws)}\n\`\`\`\n\n- [${checked}] Freigegeben zur Integration\n`;
@@ -107,12 +107,6 @@ test('Apply-Skript: Label ok gilt als freigegeben, sonst nur Checkbox', () => {
   assert.equal(isApproved(wissue(['3d'], [], 'x')), true);
   assert.equal(isApproved(wissue(['3d'])), false);
   assert.equal(parseWorkshopForApply(wissue(['3d'])), null);
-});
-
-test('buildWorkshopComparison markiert Abweichung', () => {
-  const rows = buildWorkshopComparison({ name: 'X' }, ['3d'], ['3d', 'laser']);
-  assert.equal(rows.find(r => r.label === 'Workshops').differs, true);
-  assert.equal(buildWorkshopComparison({ name: 'X' }, ['laser', '3d'], ['3d', 'laser']).find(r => r.label === 'Workshops').differs, false);
 });
 
 import { detectFromText } from '../admin/admin-lib.js';
@@ -161,7 +155,7 @@ test('summarize: Reihenfolge wie WORKSHOP_TYPES, Fehler durchgereicht', () => {
   assert.deepEqual(summarize({ error: 'HTTP 500' }), { error: 'HTTP 500' });
 });
 
-import { parseCalendarIssue, replaceEvents, buildCalendarComparison, classifyItem, groupInbox } from '../admin/admin-lib.js';
+import { parseCalendarIssue, replaceEvents, classifyItem, groupInbox } from '../admin/admin-lib.js';
 
 const CBODY = (url, conf = 'high') => `## Kalenderlink-Vorschlag: X\n\n**ID:** 235\n**Website:** https://x.de\n\n| URL | Confidence | Grund |\n|-----|------------|-------|\n| ${url} | ${conf} | Allgemeine Seite |\n\n### Vorgeschlagener Wert\n\`\`\`json\n{\n  "events": "${url}"\n}\n\`\`\`\n`;
 const cissue = (url, labels = []) => ({ number: 235, title: 'Kalenderlink: X', body: CBODY(url), labels: labels.map(name => ({ name })), html_url: 'https://github.com/o/r/issues/235' });
@@ -178,11 +172,6 @@ test('replaceEvents: Roundtrip, ungültige URL → null', () => {
   assert.equal(parseCalendarIssue({ ...cissue('x'), body: nb }).events, 'https://neu.de/kalender');
   assert.equal(replaceEvents(CBODY('https://alt.de'), 'javascript:alert(1)'), null);
   assert.equal(replaceEvents(CBODY('https://alt.de'), 'https://a.de/"x'), null);
-});
-
-test('buildCalendarComparison: Abweichung + niedrige Confidence markiert', () => {
-  const rows = Object.fromEntries(buildCalendarComparison({ name: 'X' }, undefined, 'https://x.de/e', 'low').map(r => [r.label, r]));
-  assert.equal(rows.Kalender.differs, true); assert.equal(rows.Confidence.differs, true);
 });
 
 test('classifyItem/groupInbox: eigene Reiter ausgenommen, Rest nach Art', () => {
@@ -300,11 +289,6 @@ test('replaceWorkshops: Modus „ersetzen“ — leere Liste (entfernen) nur mit
   assert.equal(parseWorkshopIssue({ ...wissue(['3d']), body: WBODY([]) }), null);        // leer ohne Modus bleibt ungültig
 });
 
-test('buildWorkshopComparison: Entfernen wird als solches angezeigt und gelb markiert', () => {
-  const row = buildWorkshopComparison({ name: 'X' }, ['wood'], []).find(r => r.label === 'Workshops');
-  assert.equal(row.proposed, '(entfernen)'); assert.equal(row.differs, true); assert.equal(row.warn, true);
-});
-
 test('Apply-Skript: Modus „ersetzen“ erlaubt leere Liste (entfernen), sonst nicht', () => {
   const body = WBODY([]);
   assert.equal(parseWorkshopForApply({ ...wissue([], ['ok']), body }), null);
@@ -335,11 +319,6 @@ test('Kalender: Modus „ersetzen“ — gleiche Marker-Logik wie bei Workshops,
   assert.equal(setModeMarker(setModeMarker(body, true), true).match(/Modus/g).length, 1); // idempotent
 });
 
-test('buildCalendarComparison: Entfernen als solches angezeigt und gelb markiert', () => {
-  const row = buildCalendarComparison({ name: 'X' }, 'https://alt.de', '', 'high').find(r => r.label === 'Kalender');
-  assert.deepEqual([row.proposed, row.differs, row.warn], ['(entfernen)', true, true]);
-});
-
 test('Apply-Skript Kalender: Modus „ersetzen“ erlaubt leere URL (entfernen), sonst nicht', () => {
   assert.equal(parseCalendarForApply({ ...cissue('x'), body: CBODY('') }), null);
   const rm = parseCalendarForApply({ ...cissue('x'), body: replaceEvents(CBODY('https://alt.de'), '', true) });
@@ -358,35 +337,15 @@ test('formatEditDate: YYYYMMDD → YYYY-MM-DD, sonst „–“', () => {
   assert.equal(formatEditDate(2025111), '–');
 });
 
-test('alle drei Vergleiche zeigen „Zuletzt bearbeitet“ aus dates.space.edited.latest (bei uns)', () => {
+test('Vergleich zeigt „Zuletzt bearbeitet“ aus dates.space.edited.latest (bei uns)', () => {
   const loc = { name: 'X', link: { url: 'https://x.de' }, loc: { lat: 1, long: 1, city: 'Z' }, dates: { 'space.edited.latest': 20251115 } };
   const find = rows => rows.find(r => r.label === 'Zuletzt bearbeitet');
-  for (const rows of [buildComparison(loc, undefined, null, 'https://e.de'), buildWorkshopComparison(loc, [], ['3d']), buildCalendarComparison(loc, undefined, 'https://k.de', 'high')]) {
-    assert.deepEqual([find(rows).ours, find(rows).differs], ['2025-11-15', false]);
-  }
-  assert.equal(find(buildWorkshopComparison(undefined, [], ['3d'])).ours, '–');   // Space unbekannt
+  const rows = buildComparison(loc, undefined, null, 'https://e.de');
+  assert.deepEqual([find(rows).ours, find(rows).differs], ['2025-11-15', false]);
+  assert.equal(find(buildComparison(undefined, undefined, null, 'https://e.de')).ours, '–');   // Space unbekannt
 });
 
-import { mergeQueue } from '../admin/admin-lib.js';
-
-test('mergeQueue: Geschlossenes fällt raus, Aktuelles bleibt vorn, „später“ kommt ans Ende', () => {
-  const q = n => ({ number: n });
-  const old = [q(1), q(2), q(3), q(4)];           // 1 erledigt, 2 übersprungen, 3 angezeigt, 4 offen
-  const fresh = [q(2), q(3), q(4), q(5)];         // 1 ist weg (übernommen), 5 ist neu
-  const r = mergeQueue(old, 2, fresh, 3);
-  assert.deepEqual(r.queue.map(p => p.number), [3, 4, 5, 2]);
-  assert.equal(r.gone, false);
-});
-
-test('mergeQueue: angezeigtes Issue inzwischen geschlossen → gone, Rest nachrücken', () => {
-  const q = n => ({ number: n });
-  const r = mergeQueue([q(10), q(11), q(12)], 0, [q(11), q(12)], 10);
-  assert.deepEqual(r.queue.map(p => p.number), [11, 12]);
-  assert.equal(r.gone, true);
-  assert.equal(mergeQueue([], 0, [q(1)], null).gone, false);   // nichts angezeigt → nichts „weg“
-});
-
-import { parseWeeklyIssue, parseWeeklyInput, weeklyEvidence, replaceWeekly, weeklyText, formatWeekly, buildWeeklyComparison } from '../admin/admin-lib.js';
+import { parseWeeklyIssue, parseWeeklyInput, weeklyEvidence, replaceWeekly, formatWeekly } from '../admin/admin-lib.js';
 
 const WKBODY = d => `## Treffen-Vorschlag: X\n\n**ID:** 7\n**Website:** https://x.de\n\n\`\`\`json\n${JSON.stringify(d, null, 2)}\n\`\`\``;
 const wkissue = (d, labels = []) => ({ number: 4, title: 'Treffen-Daten: X', body: WKBODY(d), labels: labels.map(name => ({ name })), html_url: 'u', updated_at: '2026-01-01T00:00:00Z' });
@@ -394,7 +353,8 @@ const wkissue = (d, labels = []) => ({ number: 4, title: 'Treffen-Daten: X', bod
 test('Treffen: parseWeeklyIssue liest weekly + space.init, ok-Label, Website', () => {
   const p = parseWeeklyIssue(wkissue({ weekly: { weekday: 2, time: 1900 }, 'space.init': 20150501 }, ['ok']));
   assert.deepEqual([p.spaceId, p.weekly, p.init, p.ok, p.website], [7, { weekday: 2, time: 1900 }, 20150501, true, 'https://x.de']);
-  assert.equal(weeklyText(p), 'Di 19:00, 2015-05-01');
+  assert.equal(formatWeekly(p.weekly), 'Di 19:00');
+  assert.equal(formatWeekly({ weekday: 9, time: 0 }), '–');
   assert.equal(parseWeeklyIssue(wkissue({})), null);
   assert.equal(parseWeeklyIssue({ ...wkissue({ weekly: { weekday: 2, time: 1900 } }), title: 'Andere' }), null);
 });
@@ -412,15 +372,6 @@ test('Treffen: replaceWeekly schreibt den JSON-Block neu (Apply liest ihn wieder
   const p = parseWeeklyIssue({ ...wkissue({}), body: nb });
   assert.deepEqual([p.weekly, p.init], [{ weekday: 3, time: 1830 }, 20160625]);
   assert.equal(replaceWeekly(WKBODY({ weekly: { weekday: 2, time: 1900 } }), 'kaputt'), null);
-});
-
-test('Treffen: Vergleich zeigt Treffen + Gründung (bei uns / Vorschlag) und Zuletzt bearbeitet', () => {
-  const rows = buildWeeklyComparison({ name: 'X', dates: { 'space.edited.latest': 20250101 } }, { weekly: { weekday: 9, time: 0 }, dates: { 'space.init': 20010000 } }, { weekly: { weekday: 2, time: 1900 }, init: 20150501 });
-  const by = l => rows.find(r => r.label === l);
-  assert.deepEqual([by('Treffen').ours, by('Treffen').proposed, by('Treffen').differs], ['–', 'Di 19:00', true]);
-  assert.deepEqual([by('Gründung').ours, by('Gründung').proposed], ['–', '2015-05-01']);
-  assert.equal(by('Zuletzt bearbeitet').ours, '2025-01-01');
-  assert.equal(formatWeekly({ weekday: 9, time: 0 }), '–');
 });
 
 test('classifyItem: Treffen-Daten hat eigenen Reiter (parsebar), sonst Liste „data“', () => {

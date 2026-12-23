@@ -66,7 +66,8 @@ test('Kalender: URL-Vergleich normalisiert; kein Fund; Änderung', () => {
 test('loadMergedLocations = Karten-Stand (Workshops aus loc-enrichment.json enthalten)', () => {
   const merged = loadMergedLocations(new URL('..', import.meta.url).pathname);
   const enrichment = JSON.parse(readFileSync(new URL('../loc-enrichment.json', import.meta.url), 'utf8'));
-  const withWs = Object.entries(enrichment).filter(([, v]) => v.workshops?.length);
+  const shown = new Set(merged.map(l => l.ID));   // deaktivierte Spaces fehlen im Karten-Stand
+  const withWs = Object.entries(enrichment).filter(([id, v]) => v.workshops?.length && shown.has(Number(id)));
   assert.ok(withWs.length > 50);
   for (const [id, v] of withWs.slice(0, 20)) assert.deepEqual(merged.find(l => l.ID === Number(id)).workshops, v.workshops);
 });

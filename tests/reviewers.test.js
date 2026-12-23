@@ -65,7 +65,8 @@ test('6: Verdrahtung — Reviewer ohne Übernehmen/Probleme, Prüfpfad in Admin 
   assert.match(admin, /!n \|\| state\.busy \|\| !canApply\(\)/);                                  // applyNow
   assert.match(admin, /btn\.hidden = !canApply\(\)/);
   assert.match(admin, /\$\('tab-problems'\)\.hidden = !canApply\(\)/);
-  for (const t of ["'ok'", "'adjust'", "'reject'", "'undo'"]) assert.ok(admin.includes(`audit(`) && admin.includes(t));
+  for (const t of ["'ok'", "'adjust'", "'reject'", "'undo'"]) assert.ok(new RegExp(`audit\\(.*${t}`).test(spaces), t);
+  assert.match(admin, /initSpaces\(\{[\s\S]*?\n  audit,/);
   assert.match(spaces, /audit\(res\.number, 'create'\)/);
   assert.match(spaces, /spaceLock\(g, m\.login\)\) return;/);                                   // claim nur ohne fremde Sperre
   assert.match(spaces, /deactivate\(\) \{ state\.active = false; release\(\)/);

@@ -3,7 +3,7 @@
 
 ## Pflichtlektüre vor Dateiänderungen
 
-**Immer zuerst `architektur.md` lesen**, bevor du:
+**Immer zuerst `docs/architektur.md` lesen**, bevor du:
 - eine neue Datei erstellst
 - eine bestehende Klasse oder Funktion umbenennst
 - Abhängigkeiten zwischen Modulen änderst
@@ -11,7 +11,7 @@
 
 ## Pflicht nach strukturellen Änderungen
 
-`architektur.md` aktualisieren wenn:
+`docs/architektur.md` aktualisieren wenn:
 - eine neue JS-Datei / Klasse / globale Variable hinzukommt
 - eine Datei umbenannt oder gelöscht wird
 - sich Abhängigkeiten zwischen Modulen ändern
@@ -104,12 +104,12 @@ _isAutoZooming      → true während executeZoom() + executeThreeFrameZoom() (D
 die Seite skalieren → schwarzer Streifen rechts nach Tastatur auf/zu. Der „+"-Tooltip ist deshalb im
 im Phone-Block ausgeblendet. Karte: `#map` folgt `--mobile-ui-height`, `updateMapBottom()`
 (mobile-filter.js) ruft danach `map.invalidateSize()` — nicht an anderer Stelle duplizieren.
-Details + Schnellprüfung: `architektur.md` → „Mobile-Layout-Invarianten".
+Details + Schnellprüfung: `docs/architektur.md` → „Mobile-Layout-Invarianten".
 
 ### Phone-Suche — Eingabezeile nur im Filter-Pane
 Auf Phone (Touch ≤599px) liegt die Eingabezeile nur im geöffneten Filter-Pane (wird dorthin verschoben); die Lupe sitzt in der
 Nav-Spalte, das Pane liegt per z-index über der Liste, Chip-Leiste über der Liste, kein Auto-Fokus, `fitBounds` ohne `--mobile-ui-height`-Padding
-(`#map` endet bereits über der Bottom-UI). Details: `architektur.md` → „Phone-Suche".
+(`#map` endet bereits über der Bottom-UI). Details: `docs/architektur.md` → „Phone-Suche".
 
 ### Ladepfad (ADR-005)
 `index.html` hält `modulepreload`-Liste (= Import-Graph von `map.js`, mit `sw.js` `STATIC_ASSETS` abgleichen),
@@ -194,11 +194,11 @@ add-space-form.js   → Add-Space-Formular (GitHub-Issue-Submit, Geocoding)
 sw.js               → Service Worker (Cache-First / SWR; Daten-JSON Netz zuerst; `/admin/` ausgenommen)
 admin/              → Review-Seite für SpaceAPI-Issues (index.html, admin.js, admin-lib.js, admin.css; ADR-006)
                        + Reiter „Spaces“ (Standard): spaces.js/css/spaces-lib.js, läuft in index.html (ein Space = eine Karte, je Eigenschaft eine Zeile; ADR-009);
-                       Alt-Reiter (SpaceAPI/Workshops/Kalender/Weekly) per CSS ausgeblendet, Code in admin.js/admin-lib.js als „ALT-REITER“ markiert (Löschkandidat)
+                       admin.js = Rahmen (Anmeldung, Datenstand, Listen/Probleme, „Übernehmen“); 404.html = Fehlerseite → Karte
 tools/              → Crawler, Apply-Skripte (`apply-*-issues.js`, gemeinsamer Lauf `.github/workflows/apply-all-issues.yml`), Changelog-Bau;
                        `tools/lib/status-adapters.js` + `status-freshness.js` = Status ohne SpaceAPI + Alters-Regel (ADR-010);
                        `tools/lib/crawl-original.js` = ursprünglicher Crawler-Fund eines im Admin geänderten Vorschlags (kein erneuter Vorschlag)
-docs/               → Vorlagen (z. B. `spaceapi-anfrage.md`: Mail an Spaces)
+docs/               → `architektur.md` (Pflichtlektüre), `architecture-diagram.md`, `CONTRIBUTING.md`, `readability-plan.md`, Vorlagen (`spaceapi-anfrage.md`, `add-makerspace.md`)
 generate-map-splits.js → Dev-Tool: erzeugt Karten-Splits (`npm run generate`)
 ```
 
@@ -206,7 +206,7 @@ CSS-Ebenen: jede CSS-Datei liegt in `@layer vendor` (libs/) oder `@layer app` (e
 
 CSS-Tokens (Radien `--radius-*`, Ebenen `--z-*`, Dauern `--dur-*`, Breakpoint-Übersicht): **`tokens.css`** (blockierend zuerst; Wächter `tests/design-tokens.test.js`: z-index ≥ 100, Radien 8/12/20/30 px und Dauern .15/.2/.3/.5 s nur dort) · Farb-Vars: `main-layout.css` · Kern-Komponenten: `main-components.css` · lazy: `settings.css` (Einstellungen/Sync-Dialoge), `overlay.css` („+“-Overlay) via `ensureCss()` · Responsive: `main-responsive.css`
 Mobile/Search: `search.css` · Listing: `listing-core.css` · Nearby: `nearby.css`
-Vollständige Referenz: **`architektur.md`** · Designentscheidungen: **`adr/`**
+Vollständige Referenz: **`docs/architektur.md`** · Designentscheidungen: **`adr/`**
 
 ---
 

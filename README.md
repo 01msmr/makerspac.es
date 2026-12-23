@@ -72,7 +72,7 @@ Programmed and curated by Ulrich Maasmeier & AI.
 | `admin/` | Review-Seite (statisch): `index.html`, `admin.js`, `spaces.js`, `spaces-lib.js`, `admin-lib.js`, CSS — ADR-006/009 |
 | `tools/` | Crawler, Apply-Skripte, Status-Adapter (`tools/lib/status-adapters.js`, `status-freshness.js`), Changelog-Bau |
 | `.github/workflows/` | Deploy, Status, Crawler, Apply (`apply-all-issues.yml`), Validierung |
-| `architektur.md` · `adr/` | Vollständige Referenz und Designentscheidungen (ADR-001 …) |
+| `docs/architektur.md` · `adr/` | Vollständige Referenz und Designentscheidungen (ADR-001 …) |
 | `lang.json` | Übersetzungen (de, en, fr, it, nl, da, uk) |
 | `sw.js` | Service Worker (Cache-First Assets, SWR Data, Push-Anzeige) |
 | `push/` · `push-notify.js` · `push-due.js` | Web-Push: Abo-Verwaltung (PHP), Client, Fälligkeitsregel — ADR-011 |
@@ -137,4 +137,4 @@ Spaces mit eigener Statusseite bitten wir gern um einen kleinen SpaceAPI-Endpoin
 
 ## Contributing
 
-→ Siehe [CONTRIBUTING.md](CONTRIBUTING.md)
+→ Siehe [CONTRIBUTING.md](docs/CONTRIBUTING.md)

@@ -2,7 +2,7 @@
 // Läuft mit: node --test tests/weekly-remove.test.js
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseWeeklyIssue, parseWeeklyInput, replaceWeekly, weeklyText } from '../admin/admin-lib.js';
+import { parseWeeklyIssue, parseWeeklyInput, replaceWeekly } from '../admin/admin-lib.js';
 import { parseIssue as applyParse, applyWeeklyChanges, validateWeekly } from '../tools/apply-weekly-issues.js';
 import { validateValue, weeklyTextOf, proposalValue, displayValue, planDecision, groupBySpace } from '../admin/spaces-lib.js';
 import { diffSpaces } from '../tools/lib/changelog.js';
@@ -12,7 +12,6 @@ const issue = (json, extra = {}) => ({ number: 5, title: 'Treffen-Daten: A', lab
 test('1: Admin-Parser — "weekly": null ist ein gültiger Vorschlag (Treffen entfernen); Text „kein Weekly“', () => {
   const p = parseWeeklyIssue(issue('{"weekly": null}'));
   assert.equal(p.weekly, null);
-  assert.equal(weeklyText(p), 'kein Weekly');
   assert.deepEqual(parseWeeklyInput('kein weekly'), { weekly: null });
   assert.equal(parseWeeklyInput('kein weekly mehr'), null);   // nur „kein weekly“ (ohne „mehr“)
   assert.deepEqual(parseWeeklyInput('Kein Weekly, 2015'), { weekly: null, init: 20150101 });

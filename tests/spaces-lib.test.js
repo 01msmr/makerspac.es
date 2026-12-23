@@ -159,15 +159,15 @@ test('11: Tasten — nie e l w a s d (Vivaldi), keine Ziffern; y n ä z und ← 
 
 test('12: Reiter „Spaces“ ist der erste Reiter und Standard; externe Links nur mit rel=noopener', () => {
   const html = read('admin/index.html');
-  assert.ok(html.indexOf('id="tab-spaces"') > 0 && html.indexOf('id="tab-spaces"') < html.indexOf('id="tab-spaceapi"'), 'Spaces vor SpaceAPI');
-  assert.match(read('admin/admin.js'), /state\.tab = [^\n]*\n\s*showSpaces\(\);/);   // Start → Spaces (Standard)
+  assert.match(html, /<nav id="tabs"[^>]*>\s*<button id="tab-spaces"/);
+  assert.match(read('admin/admin.js'), /await loadProblems\(\)[\s\S]{0,250}?\n  showSpaces\(\);\n\}/);   // Start → Spaces (Standard)
   for (const [f, text] of [['admin/index.html', html], ['admin/spaces.js', read('admin/spaces.js')]]) {
     for (const m of text.matchAll(/target="_blank"[^>]*>/g)) assert.match(m[0], /noopener/, `${f}: ${m[0]}`);
   }
   assert.ok(!existsSync(new URL('../admin/spaces.html', import.meta.url)), 'keine eigene Seite mehr');
 });
 
-test('13: keine doppelten IDs in der Admin-Seite (Spaces-Ansicht teilt die Seite mit der Reiter-Ansicht)', () => {
+test('13: keine doppelten IDs in der Admin-Seite (Spaces-Ansicht teilt die Seite mit Listen und Problemen)', () => {
   const ids = [...read('admin/index.html').matchAll(/\sid="([^"]+)"/g)].map(m => m[1]);
   const dup = ids.filter((id, i) => ids.indexOf(id) !== i);
   assert.deepEqual(dup, []);
