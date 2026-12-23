@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# tools/publish-live.sh — baut den Branch `live`: die fertige Website, wie sie auf den Webspace gehört (ADR-013).
+#
+# Inhalt = HEAD ohne Dev-/Repo-Dateien + erzeugte Dateien in data/ (nicht in main eingecheckt). Netcup (Plesk) holt `live` per git-pull ab.
+# Immer ein normaler Folge-Commit, nie Force-Push: sonst scheitert das Abholen. Arbeitsverzeichnis und Index bleiben unberührt.
+# Aufruf: tools/publish-live.sh            Voraussetzung: generate-map-splits.js, split-lang.js, build-changelog.js sind gelaufen
+#         DRY_RUN=1 tools/publish-live.sh  baut nur und listet die Dateien, ohne Push
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+
+# Nicht auf den Webspace. locations.json (SW-Precache) und sitemap.xml gehören dazu und bleiben!
+EXCLUDE='^(\.github|_OLD|tests|tools|adr|docs|images/origin|AI logs|\.claude|\.vscode|_design)/|^(package(-lock)?\.json|jsconfig\.json|globals\.d\.ts|fetch-spaceapi-status\.js|generate-map-splits\.js|status(-memory)?\.json)$|(^|/)(\.gitignore|\.DS_Store)$|\.(md|py|afdesign)$'
+# Ausnahmen aus tools/: Module, die die Admin-Seite im Browser importiert (Wächter: tests/publish-live.test.js)
+BROWSER_TOOLS=(tools/lib/weekly-extract.js tools/lib/crawl-original.js)
+GENERATED=(data/markers.json data/splits-manifest.json data/changes.json data/spaces-*.json data/lang.*.json)
+
+for f in "${GENERATED[@]}"; do
+  [ -s "$f" ] || { echo "❌ $f fehlt oder ist leer: erst die Generatoren ausführen"; exit 1; }
+done
+
+SOURCE=$(git rev-parse HEAD)
+GIT_INDEX_FILE=$(mktemp -u); export GIT_INDEX_FILE
+trap 'rm -f -- "$GIT_INDEX_FILE"' EXIT
+git read-tree HEAD
+git -c core.quotePath=false ls-files | { grep -E "$EXCLUDE" || true; } | git update-index --force-remove --stdin
+git add -f -- "${GENERATED[@]}" "${BROWSER_TOOLS[@]}"
+TREE=$(git write-tree)
+
+if [ -n "${DRY_RUN:-}" ]; then git ls-tree -r --name-only "$TREE"; exit 0; fi
+
+PARENT=()
+if git ls-remote --exit-code --heads origin live >/dev/null; then
+  git fetch --quiet origin live
+  LIVE=$(git rev-parse FETCH_HEAD)
+  if [ "$(git rev-parse "$LIVE^{tree}")" = "$TREE" ]; then echo "ℹ️ live ist schon aktuell"; exit 0; fi
+  # Neustart eines alten Laufs: nie einen neueren Stand überschreiben
+  PUBLISHED=$(git log -1 --format='%(trailers:key=Quelle,valueonly)' "$LIVE" | tr -d '[:space:]')
+  if [ -n "$PUBLISHED" ] && [ "$PUBLISHED" != "$SOURCE" ] && git merge-base --is-ancestor "$SOURCE" "$PUBLISHED" 2>/dev/null; then
+    echo "ℹ️ live enthält bereits den neueren Stand $PUBLISHED"; exit 0
+  fi
+  PARENT=(-p "$LIVE")
+fi
+
+export GIT_AUTHOR_NAME='github-actions[bot]' GIT_AUTHOR_EMAIL='github-actions[bot]@users.noreply.github.com'
+export GIT_COMMITTER_NAME="$GIT_AUTHOR_NAME" GIT_COMMITTER_EMAIL="$GIT_AUTHOR_EMAIL"
+COMMIT=$(printf '%s\n\nQuelle: %s\n' "$(git log -1 --format=%s HEAD)" "$SOURCE" | git commit-tree "$TREE" "${PARENT[@]}")
+git push --quiet origin "$COMMIT:refs/heads/live"
+echo "✅ live aktualisiert: $COMMIT ($(git ls-tree -r --name-only "$TREE" | wc -l) Dateien)"

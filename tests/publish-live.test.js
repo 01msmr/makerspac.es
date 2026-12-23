@@ -1,0 +1,86 @@
+// tests/publish-live.test.js — Branch `live` (tools/publish-live.sh, ADR-013): alles, was die Website braucht, nichts Internes
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = fileURLToPath(new URL('../', import.meta.url));
+const tmp = mkdtempSync(path.join(tmpdir(), 'live-'));
+const work = path.join(tmp, 'work'), remote = path.join(tmp, 'remote.git');
+const git = (...a) => execFileSync('git', a, { cwd: work, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+const publish = (env = {}) => execFileSync('bash', ['tools/publish-live.sh'], { cwd: work, encoding: 'utf8', env: { ...process.env, ...env }, stdio: ['ignore', 'pipe', 'pipe'] });
+const write = (f, text) => { mkdirSync(path.dirname(path.join(work, f)), { recursive: true }); writeFileSync(path.join(work, f), text); };
+const commit = msg => { git('add', '-A'); git('commit', '-qm', msg); };
+let files;
+
+before(() => {
+  // Kopie der getrackten Dateien als eigenes Repo: der Test berührt weder Index noch Remote des echten Repos
+  const tracked = execFileSync('git', ['-c', 'core.quotePath=false', 'ls-files', '-co', '--exclude-standard'], { cwd: ROOT, encoding: 'utf8' }).trim().split('\n');
+  for (const f of tracked) {
+    if (/^(images|libs|fonts|icons|_OLD)\//.test(f) || !existsSync(path.join(ROOT, f))) continue;
+    mkdirSync(path.dirname(path.join(work, f)), { recursive: true });
+    cpSync(path.join(ROOT, f), path.join(work, f));
+  }
+  execFileSync('git', ['init', '-q', '--bare', remote]);
+  git('init', '-q', '-b', 'main');
+  git('config', 'user.name', 't'); git('config', 'user.email', 't@example.org'); git('config', 'commit.gpgsign', 'false');
+  git('remote', 'add', 'origin', remote);
+  commit('erster');
+  for (const f of ['markers', 'splits-manifest', 'changes', 'spaces-de', 'lang.de']) write(`data/${f}.json`, '{}');
+  files = new Set(publish({ DRY_RUN: '1' }).trim().split('\n'));
+});
+after(() => rmSync(tmp, { recursive: true, force: true }));
+
+test('live enthält erzeugte Daten, SW-Precache und alle Module, die Browser-Code importiert', () => {
+  for (const f of ['index.html', '.htaccess', 'push/data/.htaccess', 'push/subscribe.php', 'locations.json', 'sitemap.xml', 'data/markers.json', 'data/spaces-de.json', 'data/lang.de.json', 'data/changes.json']) assert.ok(files.has(f), `${f} fehlt`);
+  for (const [, f] of readFileSync(path.join(ROOT, 'sw.js'), 'utf8').matchAll(/^\s*'\/([^']+)'/gm)) {
+    if (f === 'status.json' || /^(images|libs|fonts|icons|data)\//.test(f)) continue;
+    assert.ok(files.has(f), `sw.js braucht ${f}`);
+  }
+  for (const f of files) {
+    if (!f.endsWith('.js')) continue;
+    for (const [, dep] of readFileSync(path.join(ROOT, f), 'utf8').matchAll(/(?:from|import\()\s*['"](\.[^'"?]+)/g)) {
+      const p = path.posix.join(path.posix.dirname(f), dep);
+      if (!/^libs\//.test(p)) assert.ok(files.has(p), `${f} importiert ${p}, das in live fehlt (BROWSER_TOOLS ergänzen?)`);
+    }
+  }
+});
+
+test('live enthält nichts Internes und keine Serverdateien', () => {
+  const allowed = new Set(['tools/lib/weekly-extract.js', 'tools/lib/crawl-original.js']);
+  const bad = [...files].filter(f => (/^(tests|tools|adr|docs|\.github|AI logs)\//.test(f) || /\.(md|py)$/.test(f) || /^(status|status-memory|package)\.json$/.test(f)) && !allowed.has(f));
+  assert.deepEqual(bad, []);
+});
+
+test('Veröffentlichen: Folge-Commit ohne Force-Push, unverändert → kein Commit, alter Lauf überschreibt nichts, Arbeitskopie bleibt sauber', () => {
+  const live = () => execFileSync('git', ['--git-dir', remote, 'rev-parse', 'live'], { encoding: 'utf8' }).trim();
+  const old = git('rev-parse', 'HEAD');
+  publish();
+  const first = live();
+  assert.match(publish(), /schon aktuell/);
+  assert.equal(live(), first);
+  write('index.html', 'neu'); commit('zweiter');
+  publish();
+  const second = live();
+  assert.equal(git('rev-parse', `${second}^`), first);
+  assert.equal(git('show', `${second}:index.html`), 'neu');
+  git('checkout', '-q', old);
+  assert.match(publish(), /neueren Stand/);
+  assert.equal(live(), second);
+  assert.equal(git('status', '--porcelain'), '');
+});
+
+test('fehlende erzeugte Dateien brechen ab', () => {
+  rmSync(path.join(work, 'data/markers.json'));
+  assert.throws(() => publish({ DRY_RUN: '1' }));
+});
+
+test('deploy.yml: live nach Generatoren und SW-Bump, vor dem ersten FTP-Schritt; nie Force-Push auf live', () => {
+  const y = readFileSync(path.join(ROOT, '.github/workflows/deploy.yml'), 'utf8');
+  const at = s => { const i = y.indexOf(s); assert.ok(i > 0, s); return i; };
+  assert.ok(at('build-changelog.js') < at('name: SW-Version erhöhen') && at('name: SW-Version erhöhen') < at('run: tools/publish-live.sh') && at('run: tools/publish-live.sh') < at('name: Split-Dateien zu Netcup hochladen'));
+  assert.doesNotMatch(readFileSync(path.join(ROOT, 'tools/publish-live.sh'), 'utf8'), /git push[^\n]*(--force|-f\b|\+)/);
+});

@@ -14,7 +14,11 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write   # für git tag --push nach erfolgreichem Deploy
+  contents: write   # für git tag --push nach erfolgreichem Deploy, Branch live
+
+concurrency:
+  group: deploy   # nacheinander: sonst überholen sich zwei Läufe beim Branch live
+  cancel-in-progress: false
 
 jobs:
   deploy:
@@ -54,6 +58,32 @@ jobs:
       - name: Änderungsprotokoll erzeugen (Reiter „new“)
         run: node tools/build-changelog.js
 
+      - name: SW-Version erhöhen (bei jedem Deploy mit geänderten App-Dateien)
+        run: |
+          # Jedes neue sw.js (Byte-Unterschied) löst auf den Geräten Install + Precache + „Veraltet“-Hinweis aus (Standard-SW-Update).
+          # Nur wenn sich Dateien änderten, die der Service Worker ausliefert — reine Daten-/Doku-/Tool-/Admin-Änderungen brauchen keinen neuen SW.
+          APP=$(git diff --name-only ${{ steps.base.outputs.sha }} HEAD -- . \
+            | grep -vE '^(\.github/|_OLD/|data/|tools/|tests/|docs/|admin/|adr/|AI logs/|images/origin/|\.claude/|\.vscode/|_design/)' \
+            | grep -vE '\.(md|py|afdesign)$|^(sw\.js|sitemap\.xml|locations\.json|loc-enrichment\.json|enrichment\.json|status\.json|package(-lock)?\.json)$' || true)
+          if [ -n "$APP" ]; then
+            CURRENT=$(sed -n "s/const VERSION = 'v\([0-9]*\)'.*/\1/p" sw.js)
+            NEW=$((CURRENT + 1))
+            sed -i "s/const VERSION = 'v${CURRENT}'/const VERSION = 'v${NEW}'/" sw.js
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add sw.js
+            git commit -m "bump SW version v${CURRENT} → v${NEW} [skip ci]"
+            git push
+            echo "✅ SW version bumped: v${CURRENT} → v${NEW}"
+          else
+            echo "ℹ️ Keine App-Dateien geändert — SW-Version bleibt"
+          fi
+
+      # Fertige Website als Branch `live` (ADR-013): Netcup/Plesk holt ihn per Webhook ab. Vor den FTP-Schritten, damit ein FTP-Timeout ihn nicht verhindert.
+      - name: Branch live aktualisieren
+        continue-on-error: true   # solange FTP parallel läuft; beim Umstieg entfernen
+        run: tools/publish-live.sh
+
       - name: FTPS-Zertifikat anzeigen (Diagnose, bricht nie ab)
         continue-on-error: true
         env:
@@ -87,27 +117,6 @@ jobs:
               $FTP_TLS_FLAGS --ftp-pasv \
               --silent --show-error
           done
-
-      - name: SW-Version erhöhen (bei jedem Deploy mit geänderten App-Dateien)
-        run: |
-          # Jedes neue sw.js (Byte-Unterschied) löst auf den Geräten Install + Precache + „Veraltet“-Hinweis aus (Standard-SW-Update).
-          # Nur wenn sich Dateien änderten, die der Service Worker ausliefert — reine Daten-/Doku-/Tool-/Admin-Änderungen brauchen keinen neuen SW.
-          APP=$(git diff --name-only ${{ steps.base.outputs.sha }} HEAD -- . \
-            | grep -vE '^(\.github/|_OLD/|data/|tools/|tests/|docs/|admin/|adr/|AI logs/|images/origin/|\.claude/|\.vscode/|_design/)' \
-            | grep -vE '\.(md|py|afdesign)$|^(sw\.js|sitemap\.xml|locations\.json|loc-enrichment\.json|enrichment\.json|status\.json|package(-lock)?\.json)$' || true)
-          if [ -n "$APP" ]; then
-            CURRENT=$(sed -n "s/const VERSION = 'v\([0-9]*\)'.*/\1/p" sw.js)
-            NEW=$((CURRENT + 1))
-            sed -i "s/const VERSION = 'v${CURRENT}'/const VERSION = 'v${NEW}'/" sw.js
-            git config user.name "github-actions[bot]"
-            git config user.email "github-actions[bot]@users.noreply.github.com"
-            git add sw.js
-            git commit -m "bump SW version v${CURRENT} → v${NEW} [skip ci]"
-            git push
-            echo "✅ SW version bumped: v${CURRENT} → v${NEW}"
-          else
-            echo "ℹ️ Keine App-Dateien geändert — SW-Version bleibt"
-          fi
 
       - name: Geänderte Dateien ermitteln
         id: changed

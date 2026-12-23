@@ -324,6 +324,7 @@ git push main
      │
      ▼
 .github/workflows/deploy.yml
+     ├── tools/publish-live.sh → Branch `live`  (fertige Website inkl. data/, ohne Tests/Tools/Doku; Plesk holt ihn per Webhook ab — ADR-013, Umstieg läuft, FTPS parallel)
      ├── git diff gegen Tag "last-deployed"  (nur geänderte Dateien)
      ├── curl FTPS → Netcup (hosting189417.ae8d9.netcup.net)
      └── Tag "last-deployed" aktualisieren
