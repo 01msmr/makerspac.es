@@ -23,7 +23,6 @@ declare global {
     _tooltipDirection?: (e: any) => void;
     _tapHandlers?: Record<string, any>;
   }
-  interface SVGSVGElement { _schweif?: Record<string, any> }   // Verbindungslinie, config.js
 
   /** Selektoren treffen hier praktisch immer HTML-Elemente; bei anderen (SVG, input …) `@type`-Umwandlung an der Stelle */
   interface ParentNode {
