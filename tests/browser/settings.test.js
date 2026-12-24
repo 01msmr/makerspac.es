@@ -36,7 +36,7 @@ test('Einstellungs-Menü', { concurrency: 4 }, async t => {
         await page.locator(MENU).waitFor();
         await close();
         await page.locator(MENU).waitFor({ state: 'hidden' });
-        assert.ok(await page.locator(GEAR).isVisible(), 'Zahnrad wieder da');
+        await page.locator(GEAR).waitFor();   // Zahnrad wieder da (blendet mit kurzem Übergang ein)
       }
     }),
 
