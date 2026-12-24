@@ -71,7 +71,7 @@ function updateNavigationIconAppearance(navLinkElement, location) {
   const colorMap = {
     'status-open': 'var(--space-open)',
     'status-closed': 'var(--space-closed)',
-    'status-unknown': 'var(--space-unknown-text)',
+    'status-unknown': 'var(--space-unknown)',
     'status-default': 'var(--space-hover)'
   };
   const popupRoot = navLinkElement.closest('.leaflet-popup-content')?.firstElementChild;

@@ -3,7 +3,7 @@
 // als kleine Karten oben + Glocke in der Leiste (.settings-switcher). Lazy (map.js, nach dem Start in Leerlaufzeit).
 //   Karten:  Desktop bis 3, Touch bis 2 (kompakt); darüber „+x weitere“ → Favoriten-Filter. Einfahren von oben, Schließen = „Genie“-Einschrumpfen
 //            in die Glocke (nur transform/opacity, WAAPI — billig auch auf schwachen Geräten). Gemeinsamer Lesezeit-Timer, pausiert bei Hover/Halten.
-//   Glocke:  nur solange etwas ansteht; Farbe = ECHTER Türstatus des nächsten Favoriten (offen/geschlossen), ohne Status neutral.
+//   Glocke:  nur solange etwas ansteht; zeigt die Anzahl, Farben wie das Zahnrad daneben.
 //            Klick = Karten zeigen/schließen (umgekehrt dasselbe); Einstellungen öffnen (Event 'settingsPopoverOpened') schließt sie.
 //   Nicht in Embed/Demo (eigene Einstiege), nicht mit ?noui. Die System-Push-Meldung bleibt davon unberührt (sw.js).
 import { appContext } from '../shared/app-context.js';
@@ -20,7 +20,7 @@ const READ_BASE_MS = 6000, READ_PER_CHAR_MS = 60, READ_MIN_MS = 8000, READ_MAX_M
 /** Englischer Rückfall, falls die Sprachdatei fehlt (Texte je Sprache: lang.json → greeting) */
 const FALLBACK = { in: 'in', now: 'now', more: 'more', close: 'Close', h: 'h', min: 'min', bell: { one: 'Today: 1 reminder', other: 'Today: {n} reminders' } };
 const textFor = (/** @type {string|undefined} */ lang) => /** @type {typeof FALLBACK} */ (appContext.i18n?.get('greeting', lang) || FALLBACK);
-/** Tooltip der Glocke: „Heute 3 Meldungen“ */
+/** Beschriftung der Glocke für Vorleseprogramme: „Heute 3 Meldungen“ */
 const bellText = (t, n) => (n === 1 ? t.bell.one : t.bell.other).replace('{n}', String(n));
 
 // ── reine Helfer (getestet) ──────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -83,15 +83,12 @@ function syncBell() {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'settings-bell';
-    b.setAttribute('role', 'tooltip');
-    b.setAttribute('data-microtip-position', 'bottom');
-    b.innerHTML = '<i class="fas fa-bell" aria-hidden="true"></i>';
+    b.innerHTML = '<i class="fas fa-bell" aria-hidden="true"></i><span aria-hidden="true"></span>';
     b.addEventListener('click', e => { e.stopPropagation(); S.open ? hideAll() : showCards(); });
     tb.insertBefore(b, tb.querySelector('.settings-gear-button-solo:not(.desktop-rezoom-btn)'));
     S.bell = b;
   }
-  const first = S.ctx?.locationById.get(S.due[0].id);
-  S.bell.dataset.door = doorStatus(first);
+  /** @type {HTMLElement} */ (S.bell.querySelector('span')).textContent = String(S.due.length);
   S.bell.setAttribute('aria-label', bellText(textFor(lang()), S.due.length));
 }
 

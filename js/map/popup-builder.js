@@ -41,7 +41,7 @@ export function buildPopupHTML(location, opts = {}) {
     statusIconHtml = `<span aria-label="${t('tooltips.spaceClosed')}" role="tooltip" data-microtip-position="bottom"><i class="fas fa-lock"></i></span> `;
     nameClass = 'space-closed';
   } else if (location.spaceapi && location.spaceapi.endpoint) {
-    statusColor = 'var(--space-unknown-text)';   // Fläche hinter dem Namen: popup.css h3.space-unknown
+    statusColor = 'var(--space-unknown)';
     const tipLabel = location.statusMessage || t('tooltips.spaceUnknown');
     const tipPos   = location.statusMessage ? 'top-right' : 'bottom';
     statusIconHtml = `<span aria-label="${tipLabel}" role="tooltip" data-microtip-position="${tipPos}"><i class="fas fa-question-circle"></i></span> `;

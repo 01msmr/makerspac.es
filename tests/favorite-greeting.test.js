@@ -56,10 +56,14 @@ test('Wiring: lazy aus map.js, im SW-Precache, NICHT in modulepreload; Server im
   assert.match(read('js/settings/settings-menu.js'), /dispatchEvent\(new Event\('settingsPopoverOpened'\)\)/);
 });
 
-test('Glocke/Karten: Stil-Regeln (Türstatus-Farben, Logo-Abdimmen, Zoom-Reset aus dem Layout)', () => {
+test('Glocke/Karten: Stil-Regeln (Farben, Anzahl, Logo-Abdimmen, Zoom-Reset aus dem Layout)', () => {
   const css = componentsCss();
-  assert.match(css, /\.settings-bell\[data-door="open"\]\s*\{ color: var\(--space-open\); \}/);
-  assert.match(css, /\.settings-bell\[data-door="closed"\]\s*\{ color: var\(--space-closed\); \}/);
+  // Glocke: Farben wie das Zahnrad daneben, Anzahl steht darin; kein Hinweis-Popup
+  assert.match(css, /\.settings-bell i \{[^}]*color: var\(--dropdown-bg\);/s);
+  assert.match(css, /\.settings-bell span \{[^}]*color: var\(--text-color\);/s);
+  const bell = read('js/extras/favorite-greeting.js').match(/function syncBell\(\) \{.*?\n\}/s)?.[0] || '';
+  assert.match(bell, /textContent = String\(S\.due\.length\)/);
+  assert.ok(!/microtip/.test(bell));
   // Karten: Hintergrund = Statusfarbe (--status-color, vom Skript je Space gesetzt), Text/Symbole weiß; Rückfall gelb
   assert.match(css, /\.greeting-card \{[^}]*background: var\(--status-color, var\(--microtip-background-color\)\);[^}]*color: white;/s);
   assert.match(css, /\.greeting-pin \{[^}]*color: white;/s);

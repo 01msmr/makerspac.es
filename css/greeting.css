@@ -6,7 +6,7 @@
    ================================================================= */
 
 /* ═══ Glocke ═══ */
-/* Glocke in der Leiste (.settings-switcher) zwischen Zoom-Reset und Zahnrad: nur das Symbol, Farbe = echter Türstatus des nächsten Favoriten */
+/* Glocke in der Leiste (.settings-switcher) zwischen Zoom-Reset und Zahnrad: freistehend, Fläche wie deren Kreise, Zahl wie deren Symbole */
 .settings-bell {
   width: 40px;
   height: 40px;
@@ -14,24 +14,19 @@
   margin: 0;
   border: 0;
   background: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-items: center;
   cursor: pointer;
-  color: var(--hover-text-color);        /* ohne Türstatus neutral — nie „grün“ aus dem Termin */
+  opacity: 0.5;
+  filter: drop-shadow(0 2px 4px var(--shadow-color));
+  transition: opacity var(--dur-quick) ease;
   -webkit-tap-highlight-color: transparent;
 }
 
-.settings-bell[data-door="open"]   { color: var(--space-open); }
-.settings-bell[data-door="closed"] { color: var(--space-closed); }
-
-.settings-bell i {
-  font-size: 24px;
-  -webkit-text-stroke: .8px var(--text-color);   /* dünner Rand: lesbar auf heller und dunkler Karte */
-  transition: transform var(--dur-fast) ease;
-}
-
-.settings-bell:hover i { transform: scale(1.15); }
+.settings-bell > * { grid-area: 1 / 1; }
+.settings-bell i { font-size: 36px; color: var(--dropdown-bg); }
+.settings-bell span { font: 700 16px/1 var(--font-family); color: var(--text-color); }
+.settings-bell:hover { opacity: 0.9; }
 
 /* ── Handy, Tablet und schmales Fenster (Mobile-UI) ── */
 @media (max-width: 1024px), (min-width: 600px) and (pointer: coarse) {

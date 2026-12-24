@@ -46,7 +46,7 @@ Kann ein Browser etwas nicht, fehlt dort die Verzierung, die Funktion bleibt. Au
 
 ### Farben — Single Source of Truth
 `colours.js` definiert alle Status-/Marker-Farben (`COLOURS`).
-`applyCssColours()` setzt daraus CSS-Vars (`--space-open`, `--space-closed`, `--space-hover`, `--space-unknown`, `--space-unknown-text`, `--nearby-title`) — reagiert auf Dark Mode.
+`applyCssColours()` setzt daraus CSS-Vars (`--space-open`, `--space-closed`, `--space-hover`, `--space-unknown`, `--nearby-title`) — reagiert auf Dark Mode.
 
 UI-Farben (`--bg-color`, `--dropdown-bg`, `--text-color`, etc.) sind in `main-layout.css` `:root` definiert (CSS-only, kein `@media (prefers-color-scheme)` in main-layout.css — Dark-Mode-Overrides liegen in main-responsive.css, search.css, nearby.css u.a.).
 
