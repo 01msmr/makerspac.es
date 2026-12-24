@@ -165,25 +165,25 @@
 }
 
 /* ═══ Inhalt: Links, Name, Raster ═══ */
+/* Fußleiste: reicht bis an die Seiten und die runde Unterkante des Popups (13 px = Außenabstand des Inhalts 12 + Leaflets Innenabstand 1) */
 a#url {
   display: block;
-  width: 100%;
-  margin-left: -13px;
-  margin-top: 6px;
-  padding: 0.2em 1em;
+  margin: 0 -13px -13px;
+  padding: 4px 13px 6px;
+  border-radius: 0 0 calc(var(--radius-panel) - 1px) calc(var(--radius-panel) - 1px);   /* konzentrisch zum 1-px-Rand */
   color: var(--popup-text);
-  background: transparent;
   cursor: alias;
   text-align: right;
   text-decoration: none;
 }
 
 a#url:hover {
-  color: var(--popup-bg);
+  color: var(--bg-color);
   background: var(--popup-text);
-  text-decoration: none;
   text-align: left;
 }
+/* … und die Spitze darunter färbt sich mit */
+.leaflet-popup:not(.popup-flipped):has(#url:hover) .leaflet-popup-tip { background-color: var(--popup-text); }
 
 a h3 {
   padding: 0.2em 0.5em;
@@ -407,6 +407,7 @@ a.popup-visit-row:active > i { color: white; }
 }
 
 /* Zu wenig Platz über UND unter dem Pin (viele Werkstätten, kleines Fenster): enger setzen (marker-manager.js adjustPopupPosition) */
+.popup-tight a#url { margin-bottom: -8px; }
 .popup-tight .leaflet-popup-content { margin-block: 7px; }   /* das größte Popup passt so auch in das kleine Fenster eines Handy-Browsers */
 .popup-tight .popup-workshops { row-gap: 0; margin: 4px 0; font-size: 12px; line-height: 13px; }
 .popup-tight .popup-visit { line-height: 1.35; }
