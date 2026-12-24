@@ -420,6 +420,8 @@
   padding: 0 20px;   /* unten kein eigenes Polster mehr: den Abstand unter dem Senden-Knopf macht allein der Scroll-Bereich (28 px) */
 }
 
+.addspace-form[hidden] { display: none; }   /* display: flex oben überstimmt sonst das hidden-Attribut („edit“ vor der Auswahl) */
+
 .addspace-form .embed-h3:first-of-type { margin-top: 1em; scroll-margin-top: 1em; }
 
 .addspace-label {
