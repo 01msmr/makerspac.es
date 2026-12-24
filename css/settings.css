@@ -22,7 +22,7 @@
   border-radius: var(--popover-radius);
   border: 1px solid var(--outline-color);   /* dünner Rand: schwarz, im Dark Mode gedämpft grau (--outline-color); wie Dropdown und Pin-Popup */
   box-shadow: 0 4px 12px 2px var(--shadow-color);
-  min-width: 280px;
+  min-width: min(280px, 100vw - 24px);
   overflow: visible;
   animation: fadeIn var(--dur-fast) ease-out;
   /* Kein eigener z-index → kein Stacking-Context → Microtips können das Popover überdecken.
@@ -280,7 +280,7 @@
 .sync-dialog {
   background: var(--bg-color);
   border-radius: var(--radius-card);
-  padding: 30px;
+  padding: 24px;
   max-width: 500px;
   width: 90%;
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
@@ -289,8 +289,8 @@
 }
 
 .sync-dialog h2 {
-  margin: 0 0 25px 0;
-  font-size: 1.5em;
+  margin: 0 0 20px 0;
+  font-size: 1.3em;
   color: var(--text-color);
 }
 

@@ -192,11 +192,6 @@
     background: var(--map-water);
   }
 
-  /* Namensfeld im Popup: Überstand der Fläche abschneiden */
-  .leaflet-popup-content a#titleurl {
-    overflow: hidden;
-  }
-
   /* Website-Zeile im Popup: hier führt der Name zur Website */
   a#url {
     display: none;
@@ -213,20 +208,8 @@
     touch-action: manipulation;
   }
 
-  .settings-popover {
-    min-width: 240px;
-  }
-
+  /* Adresse im Popup: am Handy größer, unterwegs besser lesbar */
   .navigation-icon {
-    font-size: 1.2em;
-  }
-
-  .sync-dialog {
-    max-width: 95%;
-    padding: 20px;
-  }
-
-  .sync-dialog h2 {
     font-size: 1.2em;
   }
 
