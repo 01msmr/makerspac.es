@@ -2,6 +2,7 @@
 import { appContext } from './app-context.js';
 import { showToast } from './toast.js';
 import { isTouch } from './layout-mode.js';
+import { FILTER_LINKS, filtersFromLink } from './filter-config.js';
 
 export class RoutingManager {
   constructor(styleFilterManager, searchManager, json) {
@@ -93,7 +94,9 @@ export class RoutingManager {
       if (!this.searchManager) this.searchManager = appContext.searchHeader;
       if (!this.json?.length) this.json = appContext.locations;
       this._ownHash = null;
+      const linked = /^#\/./.test(window.location.hash);
       this.handleRoute();
+      if (linked) this._announceFilters();   // ohne Link meldet sich die Länder-Erkennung selbst
     });
   }
 
@@ -114,11 +117,25 @@ export class RoutingManager {
     else this.updateAddress(true);
   }
 
+  /** Beim Laden eines Links kurz nennen, was gefiltert ist („Aktive Filter: Deutschland · offen · Laser“) — sonst wirkt eine kurze Liste wie die ganze Karte. */
+  _announceFilters() {
+    if (this._isOnLocationRoute) return;   // einzelner Space oder alte Favoriten-Liste
+    const label = (category, value) => this.searchManager?.translateFilterValue(category, value) || value;
+    const selected = this.styleFilterManager?.selectedStyles;
+    const names = [
+      this._activeCountryFilter && label('country', this._activeCountryFilter),
+      this._cityPill()?.text,
+      ...[...FILTER_LINKS.values()].filter(f => selected?.has(f.value)).map(f => label(f.category, f.value)),
+    ].filter(Boolean);
+    if (names.length) showToast((appContext.i18n?.t('filter.active') || '{filters}').replace('{filters}', names.join(' · ')));
+  }
+
   /** @returns {number|undefined} ID, wenn der Link genau einen Space zeigt */
   _showRoute(hash) {
     if (hash === '' || hash === '#') { this.autoDetectAndApplyCountry(); return; }
-    const [, path, query = ''] = hash.match(/^#\/?([^?]*)(?:\?(.*))?$/) || [null, ''];
-    const parts = path.split('/').filter(Boolean);
+    const [path, query = ''] = hash.replace(/^#\/?/, '').toLowerCase().split('?');
+    const isFilter = name => FILTER_LINKS.has(name);
+    const parts = path.split('/').filter(p => p && !isFilter(p));
 
     // Spaces: #/12 · #/land/stadt/12/name · #/bookmarks/12,234 (alte Links)
     const list = /^\d+$/.test(parts[0]) ? parts[0] : parts[0] === 'bookmarks' ? parts[1] : parts[2];
@@ -130,18 +147,23 @@ export class RoutingManager {
 
     const country = this.findCountryBySlug(parts[0] || '');
     const city = this.findCityBySlug((country ? parts[1] : parts[0]) || '');   // #/berlin geht auch ohne Land
-    const fav = /(^|&)fav\b/.test(query) && !!appContext.bookmarks?.getCount();   // ohne eigene Favoriten wäre die Liste leer
-    this._showPlace({ country: city ? null : country, city, fav });
+    // Filter: #/germany?open&laser, kurz auch #/open oder #/germany/laser (makerspac.es/open → 404.html → #/open)
+    const filters = filtersFromLink([...path.split('/').filter(isFilter), ...query.split('&').map(q => q.split('=')[0])])
+      .filter(f => f !== 'bookmarked' || appContext.bookmarks?.getCount());   // ohne eigene Favoriten wäre die Liste leer
+    this._showPlace({ country: city ? null : country, city, filters });
   }
 
   /**
-   * Zeigt einen Ort (oder alles), verbunden per UND mit dem Favoriten-Filter.
-   * @param {{ country?: string|null, city?: string|null, fav?: boolean }} [view] `fav` weggelassen = Favoriten-Filter bleibt, wie er ist
+   * Zeigt einen Ort (oder alles), verbunden per UND mit den Filtern.
+   * @param {{ country?: string|null, city?: string|null, filters?: string[] }} [view] `filters` weggelassen = Filter bleiben, wie sie sind
    */
-  _showPlace({ country = null, city = null, fav } = {}) {
+  _showPlace({ country = null, city = null, filters } = {}) {
     this._isOnLocationRoute = false;
     this._activeCountryFilter = country;
-    if (fav !== undefined) this.styleFilterManager?.setStyleFilter('bookmarked', fav);
+    if (filters) {
+      this.styleFilterManager?.clearAllStyleFilters();
+      filters.forEach(f => this.styleFilterManager?.setStyleFilter(f, true));
+    }
     this.searchManager?.pillsManager?.loadPills(city ? [{ text: city, type: 'city', count: this._countLocationsByCity(city) }] : []);   // onChange startet den Filterlauf
     if (!country) this.updatePageMeta(city ? `Makerspaces in ${city}` : 'Makerspace Map', city ? `Find makerspaces in ${city}` : 'Find makerspaces, fablabs and hackerspaces...');
   }
@@ -175,7 +197,8 @@ export class RoutingManager {
   /** Favoriten-Filter einschalten; Land und Stadt bleiben (UND). */
   showFavorites() {
     const city = this._cityPill()?.text;
-    this._withoutAddress(() => this._showPlace({ country: this._activeCountryFilter, city, fav: true }));
+    this.styleFilterManager?.setStyleFilter('bookmarked', true);
+    this._withoutAddress(() => this._showPlace({ country: this._activeCountryFilter, city }));
   }
 
   _findAllCountries() {
@@ -211,11 +234,13 @@ export class RoutingManager {
     return this.searchManager?.pillsManager?.getPillsArray().find(p => p.type === 'city');
   }
 
-  /** Was man sieht, als Adresse: #/land, #/land/stadt oder #/ (alle Länder), dazu ?fav bei aktivem Favoriten-Filter. Favoriten selbst stehen nie darin. */
+  /** Was man sieht, als Adresse: #/land, #/land/stadt oder #/ (alle Länder), dazu die aktiven Filter (?open&laser&fav). Favoriten selbst stehen nie darin. */
   viewHash() {
     const city = this._cityPill();
     const place = city ? this.findSlugByPill(city) : this._activeCountryFilter ? this.countryToSlug(this._activeCountryFilter) : '';
-    return `#/${place}${this.styleFilterManager?.selectedStyles?.has('bookmarked') ? '?fav' : ''}`;
+    const selected = this.styleFilterManager?.selectedStyles;
+    const filters = [...FILTER_LINKS].filter(([, f]) => selected?.has(f.value)).map(([name]) => name).join('&');
+    return `#/${place}${filters && '?' + filters}`;
   }
 
   /** @param {boolean} [replace] ohne neuen Verlaufseintrag */

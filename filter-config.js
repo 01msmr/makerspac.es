@@ -41,6 +41,33 @@ export const FILTER_CATEGORIES = {
   },
 };
 
+/** Namen in der Adresse, wo der Filterwert selbst nicht taugt (Werkstätten heißen wie ihr Schlüssel: laser, 3d, …) */
+const LINK_NAMES = {
+  'for all': 'for-all', 'for youth': 'for-youth', 'for students': 'for-students',
+  [STATUS_ANY]: 'status', [WEEKLY_ANY]: 'weekly', bookmarked: 'fav',
+  1: 'mon', 2: 'tue', 3: 'wed', 4: 'thu', 5: 'fri', 6: 'sat', 0: 'sun',
+};
+
+/** Alle Filter, die in der Adresse stehen können (#/germany?open&laser): Name → Wert + Kategorie, in der Reihenfolge der Adresse.
+ *  @type {Map<string, { value: string, category: string }>} */
+export const FILTER_LINKS = new Map(['doorState', 'workshops', 'weekly', 'style', 'bookmarks'].flatMap(category =>
+  [...FILTER_CATEGORIES[category].options, ...(category === 'weekly' ? [WEEKLY_ANY] : [])]
+    .map(value => /** @type {[string, { value: string, category: string }]} */ ([LINK_NAMES[value] || value, { value, category }]))));
+
+/**
+ * Filternamen aus einem Link → Filterwerte. Unbekannte fallen weg; Kategorien mit Einzelauswahl nehmen den ersten.
+ * @param {string[]} names
+ * @returns {string[]}
+ */
+export function filtersFromLink(names) {
+  const taken = new Set();
+  return names.map(n => FILTER_LINKS.get(n)).filter(f => {
+    if (!f || (taken.has(f.category) && !FILTER_CATEGORIES[f.category].multiSelect)) return false;
+    taken.add(f.category);
+    return true;
+  }).map(f => f.value);
+}
+
 /** Styles die nicht in Filtern angezeigt werden. */
 export const IGNORED_STYLES = [
   'unknown',

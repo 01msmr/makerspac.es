@@ -12,7 +12,7 @@
       var parts = location.pathname.split('/').filter(Boolean);
       var last = parts[parts.length - 1] || '';
       if (!parts.length || last.indexOf('.') !== -1 || /^(admin|data|push|status|tools)$/.test(parts[0])) return;
-      location.replace('/#/' + parts.join('/').toLowerCase());
+      location.replace('/#/' + parts.join('/').toLowerCase() + (location.search || ''));   // /germany?open → #/germany?open
     })();
   </script>
   <style>

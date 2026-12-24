@@ -68,6 +68,7 @@ class _DemoBase {
     _runningDemo?.stop();
     _runningDemo  = this;
     this._running = true;
+    if (window.routingManager) window.routingManager._addressLocked = true;   // sonst je Schritt ein Verlaufseintrag (?open, Städte …)
     this._showIndicator();
     this._showStartToast();
     this._attachStop();
@@ -82,6 +83,7 @@ class _DemoBase {
     this._timers = [];
     this._detachStop();
     this._hideIndicator();
+    if (window.routingManager) window.routingManager._addressLocked = false;
     this._resetToGermany();
   }
 
