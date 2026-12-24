@@ -1,7 +1,7 @@
 # Architektur — makerspac.es
-*Living Documentation · bei Änderungen aktualisieren · Stand: 2026-07*
+*Living Documentation · bei Änderungen aktualisieren · Stand: 2026-12*
 
-> **Visuelle Diagramme** (Modul-Abhängigkeiten, Datenfluss, Event Bus, Boot-Sequenz, Runtime-Flows):
+> **Abläufe als Diagramm** (Start, Suche → Zoom, Popup, Adresse, Service Worker):
 > → **[architecture-diagram.md](architecture-diagram.md)**
 
 ---
@@ -93,7 +93,7 @@
 | `status/pull.php` | **PHP (Netcup, Plesk-Cron alle 5 Min):** holt `status.json` vom Release `status-data` ab (Aufbau- und Altersprüfung, atomares Ersetzen) und überwacht sie: > 45 Min alt oder > 90 Min kein Space erreichbar → eine Mail je Ausfall, > 2 Std. → „offen“ wird „unbekannt“. Zustand in `status/private/` (gesperrt). Tests: `tests/status-pull-php.test.js` (ADR-012) | — |
 | `push/subscribe.php` | **PHP (Netcup):** Abo-Verwaltung für Web Push — POST anlegen/aktualisieren/abmelden, speichert `push/data/<sha256>.json` (Endpoint, Schlüssel, Favoriten, Sprache), nur Push-Dienst-Endpoints und eigene Origin; `push/data/` per `.htaccess` gesperrt, gitignored. Tests: `tests/push-subscribe-php.test.js` (eingebauter PHP-Server) | – |
 | `tools/build-push-plan.js` + `tools/lib/push-due.js` + `tools/push-keygen.js` | **Node.js:** erzeugt im Deploy `data/push-plan.json` (Wochentermine, Zeitzonen, Meldungstexte je Sprache aus `lang.json`, Regel-Konstanten) für `push/send.php`; Schlüsselerzeugung. Tests: `tests/push-due.test.js`, `tests/push-send-php.test.js` | `push-due.js` |
-| `libs/fontawesome/` | Font-Awesome-**Subset** (`css/subset.min.css` + `webfonts/fa-solid-900.woff2`, nur die benutzten Glyphen; Original in `originals-backup/`). Neues Icon: Glyphe per `fonttools` (`fontTools.subset`, Unicodes des aktuellen Subsets + neuer Codepoint, Quelle `originals-backup/fa-solid-900.woff2`, `flavor='woff2'`) neu erzeugen **und** die Regel `.fa-<name>{--fa:"\f…"}` (Codepoint aus `originals-backup/all.min.css`) in `subset.min.css` ergänzen | – |
+| `libs/fontawesome/` | Font-Awesome-**Subset** (`css/subset.min.css` + `webfonts/fa-solid-900.woff2`, nur die benutzten Glyphen; Originale in `tools/fontawesome-originals/`, nicht online). Neues Icon: Glyphe per `fonttools` (`fontTools.subset`, Unicodes des aktuellen Subsets + neuer Codepoint, Quelle `tools/fontawesome-originals/fa-solid-900.woff2`, `flavor='woff2'`) neu erzeugen **und** die Regel `.fa-<name>{--fa:"\f…"}` (Codepoint aus `tools/fontawesome-originals/all.min.css`) in `subset.min.css` ergänzen | – |
 | `date-utils.js` | Weekday-SSOT: `WEEKDAY_NAMES`, `todayWeekday`, `isWeeklyToday` (pure, keine Browser-Deps) | exports |
 | `search-filter.js` | Filter-Logik (kein DOM) | `SearchFilter` class |
 | `search-header.js` | Such-UI, Dropdown, Item-Clicks, Orchestrierung. Suchfeld-Befehle: `/admin` (Admin-Tab), `/demo` (Demo-Modus), **`/zoom`** (Zoom-Anzeige ein/aus; beim Tippen `/`…`/zoom` und beim Absenden bleibt die Suche unberührt — `isZoomCommandPrefix`, kein Filter, kein Auto-Zoom; Phone: Filter-Pane wird geschlossen, damit die Karte sichtbar ist; `syncZoomChip`/`renderMapTerms` zeigen den Chip „zoom“ solange die Anzeige an ist) | `SearchHeader` (export) |

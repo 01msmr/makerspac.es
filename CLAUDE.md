@@ -197,7 +197,7 @@ admin/              → Review-Seite für SpaceAPI-Issues (index.html, admin.js,
 tools/              → Crawler, Apply-Skripte (`apply-*-issues.js`, gemeinsamer Lauf `.github/workflows/apply-all-issues.yml`), Changelog-Bau;
                        `tools/lib/status-adapters.js` + `status-freshness.js` = Status ohne SpaceAPI + Alters-Regel (ADR-010);
                        `tools/lib/crawl-original.js` = ursprünglicher Crawler-Fund eines im Admin geänderten Vorschlags (kein erneuter Vorschlag)
-docs/               → `architektur.md` (Pflichtlektüre), `architecture-diagram.md`, `CONTRIBUTING.md`, `readability-plan.md`, Vorlagen (`spaceapi-anfrage.md`, `add-makerspace.md`)
+docs/               → `architektur.md` (Pflichtlektüre), `architecture-diagram.md` (nur Abläufe), `CONTRIBUTING.md`, `readability-plan.md`, Vorlagen (`spaceapi-anfrage.md`, `add-makerspace.md`)
 tools/build-spaces.js → erzeugt `data/spaces-all.json` = alle Daten der Karte in einer Datei, keine zweite Stufe (`npm run generate`; ADR-005 Nachtrag 2026-12)
 tools/fetch-spaceapi-status.js → fragt die Türstatus-Endpunkte aus loc-enrichment.json ab, schreibt status.json (update-status.yml); tools/generate_sitemap.py → sitemap.xml
 ```
