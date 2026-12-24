@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { DAYS_NEEDED, buildIssue, checkSite, countDay, judge, outdated } from '../tools/dead-site-crawler.js';
+import { DAYS_NEEDED, buildIssue, checkSite, countDay, judge, judgeDns, outdated } from '../tools/dead-site-crawler.js';
 import { collectDisabled } from '../tools/apply-disabled-issues.js';
 import { decideProposal } from '../tools/lib/crawl-selection.js';
 import { groupBySpace } from '../admin/spaces-lib.js';
@@ -16,6 +16,12 @@ test('Antwort einer Website: weg, geparkt, lebt oder unklar', () => {
   assert.equal(res(200, '<title>x</title><p>This domain is for sale</p>'), 'parked');
   assert.equal(res(200, '', 'https://www.sedo.com/search/?domain=space.example'), 'parked');
   assert.equal(res(200, `<p>${'Wir reparieren und bauen. '.repeat(200)} Diese Domain ist reserviert</p>`), 'ok', 'langer Text eines Space ist keine Platzhalterseite');
+});
+
+test('Namensserver: beide müssen es sagen, eine Zeitüberschreitung zählt nie', () => {
+  const both = (a, b = a) => judgeDns([a, b]);
+  assert.deepEqual([both('ENOTFOUND'), both('ESERVFAIL'), both('ENOTFOUND', 'ENODATA')], ['domain', 'noaddress', 'noaddress']);
+  assert.deepEqual([both('da'), both('ENOTFOUND', 'da'), both('ENOTFOUND', 'ETIMEOUT'), both('ESERVFAIL', 'ETIMEOUT')], ['', '', '', '']);
 });
 
 test('Vor dem Urteil: Schreibweise mit/ohne www und Hauptseite prüfen', async () => {

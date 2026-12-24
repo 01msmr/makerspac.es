@@ -31,6 +31,7 @@ const SIGNATURE = 'tools/dead-site-crawler.js';
 /** Ergebnis je Website → Text für Bericht und Admin */
 export const TEXT = {
   domain: 'Die Domain gibt es nicht mehr',
+  noaddress: 'Zur Domain gehört keine Website mehr (kein Namensserver findet eine Adresse)',
   parked: 'Die Domain steht zum Verkauf oder zeigt nur eine Platzhalterseite',
   missing: 'Die Website zeigt nur noch „Seite nicht gefunden“',
   page: 'Diese Unterseite gibt es nicht mehr, die Hauptseite antwortet noch (vielleicht nur umgezogen)',
@@ -38,7 +39,7 @@ export const TEXT = {
   unsure: 'Antwortet nicht richtig (Störung möglich)',
 };
 /** Eindeutig weg: nur diese Ergebnisse zählen einen Tag */
-export const GONE = new Set(['domain', 'parked', 'missing', 'page']);
+export const GONE = new Set(['domain', 'noaddress', 'parked', 'missing', 'page']);
 
 const PARKING_HOST = /(^|\.)(sedo|sedoparking|dan|afternic|hugedomains|parkingcrew|bodis|undeveloped|domainmarket|nicsell|above)\.(com|net|de)$/i;
 const PARKING_TEXT = /domain (is |may be |ist |steht )?(for sale|zum verkauf|zu verkaufen)|buy this domain|domain kaufen|diese domain (wurde|ist) (registriert|reserviert|geparkt)|this domain (is|has been) (parked|registered)|hier entsteht (eine|in kürze)/i;
@@ -54,14 +55,19 @@ export function judge({ status, url, html }) {
   return text.length < SHORT_PAGE && PARKING_TEXT.test(text) ? 'parked' : 'ok';
 }
 
-/** Gibt es die Domain wirklich nicht? Zwei unabhängige Namensserver müssen es sagen (ENOTFOUND = NXDOMAIN; Störungen zählen nicht) */
+/** Urteil aus den Antworten zweier unabhängiger Namensserver: 'domain' = gibt es nicht, 'noaddress' = eingetragen, aber beide finden keine Adresse, '' = da oder Störung */
+export function judgeDns(answers) {
+  if (answers.every(a => a === 'ENOTFOUND')) return 'domain';
+  return answers.every(a => ['ENOTFOUND', 'ENODATA', 'ESERVFAIL', 'EREFUSED'].includes(a)) ? 'noaddress' : '';
+}
+
 async function domainGone(hostname) {
   const answers = await Promise.all(['1.1.1.1', '8.8.8.8'].map(async server => {
     const resolver = new Resolver({ timeout: 5000, tries: 2 });
     resolver.setServers([server]);
-    return resolver.resolve4(hostname).then(() => 'da', e => e.code);
+    return resolver.resolve4(hostname).catch(() => resolver.resolve6(hostname)).then(() => 'da', e => e.code);
   }));
-  return answers.every(a => a === 'ENOTFOUND');
+  return judgeDns(answers);
 }
 
 /** @returns {Promise<{state:string, detail:string}>} */
@@ -71,7 +77,7 @@ async function probe(url) {
     return { state: judge({ status: res.status, url: res.url, html: await res.text() }), detail: `HTTP ${res.status}${res.url !== url ? ` → ${res.url}` : ''}` };
   } catch (error) {
     const gone = await domainGone(new URL(url).hostname);
-    return { state: gone ? 'domain' : 'unsure', detail: errorText(error) };
+    return { state: gone || 'unsure', detail: errorText(error) };
   }
 }
 
