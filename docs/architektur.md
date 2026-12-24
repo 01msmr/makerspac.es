@@ -71,7 +71,13 @@
 
 | Datei | Verantwortung | Exportiert / Globale |
 |-------|--------------|----------------------|
-| `map.js` | Einstiegspunkt, Bootstrap, AppContext-Lifecycle | `window.app`, `window.locationById`, `window.markerById`, `window.i18n` |
+| `map.js` | Einstiegspunkt: Dienste bereitstellen (Phase `services`), Karte, Daten und Texte parallel laden, dann `initApp()`; Nebensachen (Demo, Begrüßung, Lazy-Stylesheets) im Leerlauf | `window.app`, `window.locationById`, `window.markerById`, `window.i18n` |
+| `map-view.js` | Leaflet-Karte anlegen: Bedienung je Gerät, Startausschnitt, feste Karte als eingebetteter Hintergrund (iFrame) | `createMap` |
+| `map-tiles.js` | Kachel-Ebene: Vektor nach den Pins, Raster als Rückfall, Neuaufbau bei Hell/Dunkel, Beschriftungen nach `idle` | `initTiles`, `updateMapTiles` |
+| `map-clusters.js` | Pins bündeln; Touch: Auffächern statt Zoomen; Bündelung ein/aus (Einstellungen) | `initClusters`, `toggleClustering`, `isClusteringEnabled` |
+| `map-gestures.js` | Klick/Rechtsklick ins Leere schließt das Popup; Touch: Doppeltippen (1 Finger hinein, 2 heraus) | `initGestures` |
+| `map-buttons.js` | „Zurück zum Ausschnitt“ (Phone, Desktop), Logo-Klick setzt alles zurück | `initMapButtons` |
+| `marker-state.js` | Leaf: Zustand je Pin (Hover am Pin/Listeneintrag, Timer); `onChange` → Pin-Größe | `markerStateManager` |
 | `app-context.js` | Lifecycle-Phasen, Shared State | `appContext` (import) |
 | `main.js` | Orchestrierung, Leaflet-Icons, Module verknüpfen | `initApp()`, `window.mobileFilterUI`, `window.nearbySpacesManager` |
 | `tile-loader.js` | Tile-Mode-Erkennung, lazy MapLibre-Loader; genutzt von map.js + embed.js | `detectTileMode`, `getTileMode`, `loadMaplibreIfNeeded` (idempotent, memoisiert; früh aus index.html angestoßen, lädt auch Style-JSON per Preload), `MAPLIBRE_STYLE_URL` (export); `detectTileMode()` wählt **Raster** auch bei langsamer Verbindung/Datensparmodus (`isSlowConnection`: Network Information API, nur Chromium/Android — Safari/iOS liefert sie nicht); `?tiles=raster\|vector` erzwingt einen Modus |

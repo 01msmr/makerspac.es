@@ -78,7 +78,7 @@ test('Genie: nur transform/opacity (WAAPI), Reduced Motion nur Fade; Namen nie a
 
 test('Farbschema: Umschalten ohne wirksame Änderung (auto ↔ hell/dunkel) baut den Kartenstil nicht neu auf', () => {
   assert.match(read('js/data-store.js'), /if \(window\.__appliedMapDark === isDarkMode\) return;/);
-  assert.match(read('js/map.js'), /window\.__appliedMapDark = isDarkMode;/);
+  assert.match(read('js/map-tiles.js'), /window\.__appliedMapDark = dark;/);
 });
 
 test('Radien/Ränder: Pin-Popup, Einstellungen, Dropdown 20 px + 1 px Rand (--outline-color: schwarz, im Dark Mode #777); Overlay 30 px; Phone ohne Rand', () => {

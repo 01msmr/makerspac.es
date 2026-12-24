@@ -22,7 +22,7 @@ Der Ladepfad wird **ohne Build-Step** optimiert (ADR-002 bleibt gültig):
 2. **Früher klassischer Inline-Script mit `import()`** (läuft sofort beim Parsen; ein Module-Script wäre deferred und startete erst nach CSS: gemessen ~5,7 s statt ~2,4 s bei Slow-4G) importiert nur dependency-freie Leaf-Module:
    `data-preload.js` (Länder-Erkennung, Preload von `markers.json`/`spaces-{cc}.json`/`lang.json`) und
    `tile-loader.js` (`loadMaplibreIfNeeded()`, idempotent, preloadet zusätzlich das Style-JSON).
-3. **Karte entkoppelt von MapLibre:** `setupMap()` läuft sofort; `updateMapTiles()` hängt den Vector-Layer an,
+3. **Karte entkoppelt von MapLibre:** `createMap()` (map-view.js) läuft sofort; `updateMapTiles()` (map-tiles.js) hängt den Vector-Layer an,
    sobald das Plugin geladen ist (Fehler → Raster-Fallback). Marker, Liste, Suche warten nicht darauf.
 4. **Statisches Loading-Skeleton** in `index.html` samt Inline-Script zum Entfernen (Markup und Dismissal
    in derselben Datei → versionsgleich, auch wenn der Service Worker noch ein älteres `map.js` liefert).

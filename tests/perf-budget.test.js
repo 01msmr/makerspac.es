@@ -1,31 +1,42 @@
-// tests/perf-budget.test.js — Leistungs-Grenze für den Startpfad: wächst der Import-Graph (modulepreload), das blockierende CSS oder index.html unbemerkt, schlägt der Test an.
+// tests/perf-budget.test.js — Leistungs-Grenze für den Startpfad: wächst das gebaute JavaScript, das blockierende CSS oder index.html unbemerkt, schlägt der Test an.
 // Grenzen = Stand 2026-11-29 + ~7 % Luft. Wer sie bewusst anhebt, begründet es im Commit (und prüft, ob Neues nicht lazy per import()/ensureCss geladen werden kann).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import zlib from 'node:zlib';
+import { fileURLToPath } from 'node:url';
+import { build } from 'esbuild';
 
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url));
 const html = read('index.html').toString('utf8');
 const visible = html.replace(/<noscript>[\s\S]*?<\/noscript>/g, '');     // <noscript> doppelt die Stylesheets ohne media=print
 
 const BUDGET = {
-  // Keine Grenze für die ANZAHL der Module: Online ist der Startpfad ein einziges Paket (ADR-016), kleine Module kosten keine Anfragen.
-  preloadRaw: 390_000,         // Stand 366 944 B
-  preloadBrotli: 110_000,      // Stand 104 661 B (Summe je Quelldatei; das Paket online ist kleiner)
+  startRaw: 162_000,           // Stand 151 558 B (alle Skripte, die der Start der Karte online lädt)
+  startBrotli: 45_500,         // Stand ~42 500 B (so überträgt es der Server)
   blockingCssRaw: 102_000,     // Stand ~94 600 B: nur <link rel=stylesheet> OHNE media=print (rendert-blockierend)
   indexHtml: 20_000,           // Stand 17 569 B
 };
 
-const preload = [...visible.matchAll(/<link rel="modulepreload" href="([^"]+)"/g)].map((m) => m[1]);
 const blocking = [...visible.matchAll(/<link rel="stylesheet" href="([^"]+\.css)"([^>]*)>/g)].filter((m) => !/media="print"/.test(m[2])).map((m) => m[1]);
 
-test('Startpfad: Größe der vorgeladenen Module bleiben unter der Grenze', () => {
-  const sizes = preload.map((f) => { const b = read(f); return { f, raw: b.length, br: zlib.brotliCompressSync(b).length }; });
-  const raw = sizes.reduce((a, s) => a + s.raw, 0), br = sizes.reduce((a, s) => a + s.br, 0);
-  const top = [...sizes].sort((a, b) => b.raw - a.raw).slice(0, 3).map((s) => `${s.f} ${s.raw}`).join(', ');
-  assert.ok(raw <= BUDGET.preloadRaw, `modulepreload ${raw} B > ${BUDGET.preloadRaw} (größte: ${top})`);
-  assert.ok(br <= BUDGET.preloadBrotli, `modulepreload brotli ${br} B > ${BUDGET.preloadBrotli}`);
+/** Was der Start der Karte online wirklich überträgt: gebaut wie tools/build-site.js, ohne die per import() nachgeladenen Teile */
+async function startBundle() {
+  const { outputFiles, metafile } = await build({
+    entryPoints: ['js/map.js'], absWorkingDir: fileURLToPath(new URL('../', import.meta.url)), outdir: 'out',
+    bundle: true, minify: true, splitting: true, format: 'esm', target: 'es2022', write: false, metafile: true, logLevel: 'error',
+  });
+  const needed = new Set([Object.keys(metafile.outputs).find(f => metafile.outputs[f].entryPoint === 'js/map.js')]);
+  for (const f of needed) for (const i of metafile.outputs[f].imports) if (i.kind === 'import-statement') needed.add(i.path);
+  const files = outputFiles.filter(o => [...needed].some(f => o.path.endsWith(`/${f}`)));
+  assert.equal(files.length, needed.size);
+  return { raw: files.reduce((a, o) => a + o.contents.length, 0), brotli: files.reduce((a, o) => a + zlib.brotliCompressSync(o.contents).length, 0) };
+}
+
+test('Startpfad: das ausgelieferte JavaScript bleibt unter der Grenze', async () => {
+  const { raw, brotli } = await startBundle();
+  assert.ok(raw <= BUDGET.startRaw, `Startpaket ${raw} B > ${BUDGET.startRaw}`);
+  assert.ok(brotli <= BUDGET.startBrotli, `Startpaket brotli ${brotli} B > ${BUDGET.startBrotli}`);
 });
 
 test('Startpfad: blockierendes CSS (ohne media=print) bleibt unter der Grenze', () => {

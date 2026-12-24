@@ -1,0 +1,142 @@
+// tests/browser/map.test.js — die Karte selbst im echten Browser: Kacheln, Cluster, Gesten, Knöpfe, Klick ins Leere, Einbettung als Hintergrund
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { launch, openPage, ready, serve, DESKTOP, PHONE } from './_site.js';
+
+let browser, site;
+before(async () => { [browser, site] = await Promise.all([launch(), serve()]); });
+after(async () => { await browser?.close(); site?.close(); });
+
+const zoom = page => page.evaluate(() => window.map.getZoom());
+const layers = page => page.evaluate(() => ({ cluster: document.querySelectorAll('.marker-cluster').length, pins: document.querySelectorAll('.leaflet-marker-icon:not(.marker-cluster)').length }));
+async function until(check, ms = 8000) {
+  for (const end = Date.now() + ms; ;) {
+    try { return await check(); } catch (e) { if (Date.now() > end) throw e; await new Promise(r => setTimeout(r, 100)); }
+  }
+}
+/** Zoomstufe, sobald der Start-Zoom fertig ist (dreimal gleich) */
+async function settledZoom(page) {
+  for (let last = NaN, same = 0; ;) {
+    const now = await zoom(page);
+    same = now === last ? same + 1 : 0;
+    if (same === 3) return now;
+    last = now;
+    await page.waitForTimeout(250);
+  }
+}
+/** Tippen mit einem oder zwei Fingern in der Kartenmitte (die Test-Uhr steht: zweimal Tippen ist immer ein Doppeltippen) */
+const tap = (page, fingers, { move = false } = {}) => page.evaluate(({ fingers, move }) => {
+  const el = window.map.getContainer(), pane = el.querySelector('.leaflet-map-pane'), r = el.getBoundingClientRect();
+  const touches = [...Array(fingers)].map((_, i) => new Touch({ identifier: i, target: pane, clientX: r.left + r.width / 2 + i * 60, clientY: r.top + 40 }));
+  const fire = (type, list) => pane.dispatchEvent(new TouchEvent(type, { bubbles: true, cancelable: true, touches: list, targetTouches: list, changedTouches: touches }));
+  fire('touchstart', touches);
+  if (move) fire('touchmove', touches);
+  fire('touchend', []);
+}, { fingers, move });
+
+test('Karte', { concurrency: 4 }, async t => {
+  const flow = (name, device, run, opts = {}) => t.test(name, { timeout: 60000 }, async () => {
+    const page = await openPage(browser, site.url, device, opts);
+    try { await ready(page); await page.waitForTimeout(500); await run(page); assert.deepEqual(page.problems, []); } finally { await page.context().close(); }
+  });
+
+  await Promise.all([
+    flow('Vektor-Kacheln: Ebene hängt an der Karte; Farbschema umschalten baut sie genau einmal neu', DESKTOP, async page => {
+      await page.waitForSelector('#map .maplibregl-map', { state: 'attached' });
+      assert.equal(await page.locator('#map.dark-mode-map').count(), 0);
+      await page.emulateMedia({ colorScheme: 'dark' });
+      await until(async () => assert.equal(await page.locator('#map.dark-mode-map').count(), 1));
+      assert.equal(await page.locator('#map .maplibregl-map').count(), 1);
+      await page.emulateMedia({ colorScheme: 'light' });
+      await until(async () => assert.equal(await page.locator('#map.dark-mode-map').count(), 0));
+      assert.equal(await page.locator('#map .maplibregl-map').count(), 1);
+    }, { hash: '?tiles=vector' }),
+
+    flow('Raster-Kacheln: OpenStreetMap statt MapLibre', DESKTOP, async page => {
+      assert.equal(await page.locator('#map .maplibregl-map').count(), 0);
+      assert.match(await page.locator('.leaflet-control-attribution').innerText(), /OpenStreetMap/);
+      assert.equal(await page.evaluate(() => Object.values(window.map._layers).filter(l => /tile\.openstreetmap\.org/.test(l._url ?? '')).length), 1);
+    }, { hash: '?tiles=raster' }),
+
+    flow('Cluster aus und wieder an: alle Pins einzeln, danach wieder gebündelt; der Ausschnitt bleibt', DESKTOP, async page => {
+      await until(async () => assert.ok((await layers(page)).cluster > 0));
+      const start = await zoom(page), pins = (await layers(page)).pins;
+      await page.evaluate(() => window.mapUtils.toggleClustering(false));
+      await until(async () => { const l = await layers(page); assert.equal(l.cluster, 0); assert.ok(l.pins > pins); });
+      assert.equal(await page.evaluate(() => window.mapUtils.isClusteringEnabled()), false);
+      await page.evaluate(() => window.mapUtils.toggleClustering(true));
+      await until(async () => assert.ok((await layers(page)).cluster > 0));
+      assert.equal(await zoom(page), start);
+    }),
+
+    flow('Verschieben zeigt den Knopf „zurück zum Ausschnitt“, Klick darauf blendet ihn wieder aus', DESKTOP, async page => {
+      const button = page.locator('#desktop-rezoom-btn');
+      await page.clock.setSystemTime(new Date('2026-12-02T15:00:00Z'));   // Uhr läuft: sonst endet der Flug der Karte nie
+      await page.fill('#search-bar', 'hamburg');   // erst nach einem Auto-Zoom gibt es einen Ausschnitt, zu dem es zurückgeht
+      await page.waitForFunction(() => !!window.zoomManager.previousZoomBounds && window.map.getZoom() > 8);
+      await settledZoom(page);   // Flug zu Ende
+      assert.doesNotMatch(await button.getAttribute('class'), /visible/);
+      await page.mouse.move(500, 500);
+      await page.mouse.down();
+      await page.mouse.move(300, 350, { steps: 6 });
+      await page.mouse.up();
+      await until(async () => assert.match(await button.getAttribute('class'), /visible/));
+      await button.click();
+      await until(async () => assert.doesNotMatch(await button.getAttribute('class'), /visible/));
+    }),
+
+    flow('Klick auf die Karte und Rechtsklick schließen das Popup; Klick auf das Logo löscht Suche und Filter', DESKTOP, async page => {
+      const items = page.locator('#suggestions-dropdown .listing-item[data-location-id]');
+      const all = await items.count();
+      const popup = page.locator('.leaflet-popup');
+      for (const mouse of ['left', 'right']) {
+        await items.first().click();
+        await popup.first().waitFor();
+        await page.mouse.click(60, 700, { button: mouse });
+        await until(async () => assert.equal(await popup.count(), 0));
+        await page.keyboard.press('Escape');
+      }
+      await page.fill('#search-bar', 'berlin');
+      await until(async () => assert.ok(await items.count() < all));
+      await page.click('.title-bar a');
+      await until(async () => { assert.equal(await page.inputValue('#search-bar'), ''); assert.ok(await items.count() >= all); });
+    }),
+
+    flow('Phone: Doppeltippen zoomt hinein, mit zwei Fingern heraus; einmal tippen und Wischen nicht', PHONE, async page => {
+      const start = await settledZoom(page);
+      await tap(page, 1, { move: true });
+      await tap(page, 1);
+      await page.waitForTimeout(400);
+      assert.equal(await zoom(page), start);
+      await tap(page, 1);
+      await until(async () => assert.ok(Math.abs(await zoom(page) - start - 2 / 3) < 0.01, 'hinein'));
+      await page.waitForTimeout(400);   // Zoom-Animation zu Ende: bis dahin nimmt Leaflet keinen neuen Zoom an
+      await tap(page, 2);
+      await tap(page, 2);
+      await until(async () => assert.ok(Math.abs(await zoom(page) - start) < 0.01, 'heraus'));
+    }),
+
+    flow('Phone: Tippen auf einen Cluster fächert ihn auf, statt zu zoomen', PHONE, async page => {
+      const start = await settledZoom(page);
+      await page.evaluate(() => {
+        const found = [];
+        window.clusterGroup._featureGroup.eachLayer(l => { if (l.getChildCount?.() > 1) found.push(l); });
+        found.sort((a, b) => a.getChildCount() - b.getChildCount())[0].fire('click', {}, true);
+      });
+      await until(async () => assert.ok(await page.evaluate(() => !!window.clusterGroup._spiderfied)));
+      assert.equal(await zoom(page), start);
+    }),
+
+    t.test('Als Hintergrund eingebettet (iFrame): Karte fest, Klick auf einen Eintrag öffnet die Karte im ganzen Fenster', { timeout: 60000 }, async () => {
+      const page = await openPage(browser, site.url, DESKTOP, { hash: '404.html' });
+      try {
+        await page.setContent(`<iframe id="bg" src="${site.url}/" style="width:1200px;height:760px;border:0"></iframe>`);
+        const frame = await (await page.waitForSelector('#bg')).contentFrame();
+        await frame.waitForSelector('#suggestions-dropdown .listing-item[data-location-id]', { timeout: 20000 });
+        assert.deepEqual(await frame.evaluate(() => ['dragging', 'scrollWheelZoom', 'doubleClickZoom', 'boxZoom', 'keyboard'].filter(k => window.map[k].enabled())), []);
+        await frame.locator('#suggestions-dropdown .listing-item[data-location-id]').first().click();
+        await page.waitForFunction(() => !!document.querySelector('#map') && !document.querySelector('#bg'), null, { timeout: 10000 });
+      } finally { await page.context().close(); }
+    }),
+  ]);
+});

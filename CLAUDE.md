@@ -159,7 +159,9 @@ Konfiguration (Wächter `tests/structure.test.js`). Pfade in JS-Strings gelten a
 `url(…)` in `css/` mit `../`. `/embed-loader.js` steht auf fremden Seiten: Name und `.htaccess`-Regel nicht ändern.
 
 ```
-map.js              → Einstieg, Bootstrap, AppContext-Lifecycle, Marker-Setup
+map.js              → Einstieg: Dienste, Karte + Daten + Texte parallel laden, Oberfläche starten (AppContext-Lifecycle)
+map-view.js         → legt die Leaflet-Karte an; map-tiles.js = Kacheln (Vektor/Raster, Hell/Dunkel), map-clusters.js = Pins bündeln,
+                       map-gestures.js = Klick ins Leere, Doppeltippen; map-buttons.js = „zurück zum Ausschnitt“, Logo; marker-state.js = Zustand je Pin (Leaf)
 main.js             → Orchestrierung, Module verknüpfen
 app-context.js      → Shared State, Phase-Barrieren
 tile-loader.js      → Tile-Mode-Erkennung, lazy MapLibre-Loader (map.js + embed.js)

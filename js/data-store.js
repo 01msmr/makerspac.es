@@ -141,7 +141,7 @@ class DataStore {
       else mapContainer.classList.remove('dark-mode-map');
     }
     // Wirksames Schema unverändert (z. B. auto → hell bei hellem System und zurück): Kartenstil nicht neu aufbauen (kein Aufblitzen)
-    if (window.__appliedMapDark === isDarkMode) return;   // map.js attachVectorLayer merkt, welches Schema die Kacheln wirklich haben
+    if (window.__appliedMapDark === isDarkMode) return;   // map-tiles.js merkt, welches Schema die Kacheln wirklich haben
     if (window.updateMapTiles && typeof window.updateMapTiles === 'function') {
       window.updateMapTiles();
     }

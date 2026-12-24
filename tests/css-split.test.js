@@ -29,7 +29,7 @@ test('3: Lazy-Stylesheets: ensureCss fügt das <link> VOR main-responsive.css ei
   assert.match(loader, /ensureCss\('css\/overlay\.css'\)/);
   assert.match(read('js/data-store.js'), /await Promise\.all\(\[import\('\.\/settings-menu\.js'\), ensureCss\('css\/settings\.css'\)\]\)/);
   assert.match(read('js/settings-dialogs.js'), /async function showQrDialog\(url\) \{\s*await ensureCss\('css\/settings\.css'\)/);
-  assert.match(read('js/map.js'), /requestIdleCallback\(\(\) => preloadStyles\(\)/);
+  assert.match(read('js/map.js'), /whenIdle\(\(\) => preloadStyles\(\)/);
 });
 
 test('4: settings.css und overlay.css stehen nicht als <link> in index.html/embed.html (lazy), aber im SW-Precache', () => {

@@ -29,7 +29,7 @@ test('2: ein Ort entscheidet: syncPinBig (Hover am Pin ∨ Hover am Listeneintra
   const mm = read('js/marker-manager.js');
   assert.match(mm, /const big = !!\(st\.isHovering \|\| st\.isDropdownHovering \|\| marker\._popupShown\);/);
   assert.match(mm, /window\.markerStateManager\.onChange = \(id\) => syncPinBig\(getMarkerByLocationId\(id\)\);/);
-  assert.match(read('js/map.js'), /this\.onChange\?\.\(locationId\);/);
+  assert.match(read('js/marker-state.js'), /this\.onChange\?\.\(locationId\);/);
   assert.match(mm, /marker\._popupShown = true;\s*syncPinBig\(marker\);/);
   assert.match(mm, /marker\._popupShown = false;\s*syncPinBig\(marker\);/);
   assert.match(mm, /marker\.on\('add', \(\) => syncPinBig\(marker\)\);/);

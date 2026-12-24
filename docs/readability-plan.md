@@ -7,13 +7,12 @@ Duplikate. Reihenfolge = Nutzen/Risiko. Jeder Schritt für sich: erst ein Test f
 **Erledigt:** `layout-mode.js` als einzige Quelle für Touch/Phone/Tablet (Wächter `layout-mode.test.js`), `isDarkMode()` nur in `colours.js`,
 `dropdown-pager.js` aus `mobile-filter.js`, Event-Bindung im Such-Header zerlegt, Nachladen seltener Module, Adresse = Ansicht (ADR-014),
 Doku gestrafft, Quelltext in `js/` und `css/` (ADR-015), ausgeliefert wird gebaut (ADR-016), „+“-Fenster samt Formular in 9 Module geteilt, Einstellungs-Menü (3 Module, lazy),
-„In der Nähe“ (7 Module, 1367 → 244 Zeilen im Ablauf), Such-Kopf (5 Module, 1268 → 455 Zeilen).
+„In der Nähe“ (7 Module, 1367 → 244 Zeilen im Ablauf), Such-Kopf (5 Module, 1268 → 455 Zeilen), `map.js` (7 Module, 876 → 166 Zeilen).
 
 ## 1. Sehr lange Funktionen (kapseln schon einen Bereich, also leicht zu teilen)
 
 | Funktion | Zeilen | Schnitt |
 |---|---|---|
-| `map.js` `setupMap` | 167 | Karte, Kacheln, Farbwechsel |
 
 Danach, wenn man ohnehin dran ist: `listing-core.setupItemListeners` (138), `mobile-filter.renderSection` (135), `search-filter.applyFilters` (133).
 

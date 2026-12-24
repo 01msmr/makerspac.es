@@ -35,5 +35,5 @@ test('3: Skeleton-Regeln liegen in der blockierenden main-layout.css (nicht in m
 
 test('4: map.js wartet vor dem UI-Aufbau auf window.__cssReady', () => {
   const map = read('js/map.js');
-  assert.ok(map.indexOf('await window.__cssReady') > 0 && map.indexOf('await window.__cssReady') < map.indexOf('setupSearch();\n    setupStyleFilter'));
+  assert.ok(map.indexOf('await window.__cssReady') > 0 && map.indexOf('await window.__cssReady') < map.indexOf('    initApp({'));
 });

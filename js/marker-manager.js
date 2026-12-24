@@ -3,7 +3,7 @@
  * marker-manager.js — Marker-/Popup-/Connection-Line-Logik.
  *
  * Aus map.js extrahiert (reine Code-Verschiebung, keine Logik-Änderung).
- * map.js bleibt Entry-Point und ruft initMarkerManager() nach setupMap() auf.
+ * map.js bleibt Entry-Point und ruft initMarkerManager() nach createMap() auf.
  *
  * Modul-Ebene ist import-sicher: nur Deklarationen. Alle aktive Verdrahtung
  * (window-Bridges, mapUtils-Registrierung, injizierte Abhängigkeiten) läuft in
@@ -447,7 +447,7 @@ function _applyMarkerClickHandler(marker) {
       setTimeout(() => { window.app.searchHeader._manualSpaceClick = false; }, 1000);
     }
     if (isTouch()) {
-      _lastMarkerTapTime = Date.now(); // map-click kommt nach marker-click → guard in setupMapClickHandler
+      _lastMarkerTapTime = Date.now(); // map-click kommt nach marker-click → guard in map-gestures.js
       // Gespiderfied: _suppressUnspiderify setzen damit unser gepatchter map-click-Handler
       // _unspiderfyWrapper überspringt. Das Flag wird im selben Tick gesetzt und im nächsten
       // Tick (nach dem synthetischen map-click) durch setTimeout zurückgesetzt.
@@ -770,7 +770,7 @@ function setStickyPopup(marker) {
 /**
  * Verdrahtet die injizierten Abhängigkeiten und registriert die window-/mapUtils-
  * Bridges. Muss VOR dem ersten Marker-Nutzer aufgerufen werden (in map.js direkt
- * nach setupMap(), vor loadData()).
+ * nach createMap(), vor loadData()).
  * @param {{ map: import('leaflet').Map, icons: any }} deps
  */
 /** Workshop-Tooltip (microtip) seitlich verschieben, wo er sonst unter Logo/Einstellungen/Suchspalte verschwände — nur so weit wie nötig (CSS: --tip-dx) */
@@ -815,7 +815,7 @@ export function initMarkerManager({ map: mapInstance, icons: iconsRef }) {
   window.zfill = zfill;
 
   // Marker-bezogene Einträge in das bestehende mapUtils-Objekt (aus map.js) mergen.
-  // toggleClustering/isClusteringEnabled bleiben in map.js registriert.
+  // toggleClustering/isClusteringEnabled registriert map.js.
   Object.assign(appContext.mapUtils, {
     createConnectionLine: createConnectionLine,
     removeConnectionLine: removeConnectionLine,
