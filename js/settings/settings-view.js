@@ -38,7 +38,7 @@ const heading = (t, icon, key) => `
  *   data = Attribut wie `data-mode="dark"`; key = übersetzter Tooltip, name = fester (Eigenname)
  */
 const iconButton = (t, { data, icon, key, name, pos = 'bottom-left', large, danger }) =>
-  `<span class="settings-icon-btn${danger ? ' settings-icon-danger' : ''}" ${data} aria-label="${key ? t(key) : name}"${key ? ` data-aria="${key}"` : ''} role="tooltip" data-microtip-position="${pos}"${large ? ' data-microtip-size="large"' : ''}><i class="${icon}"></i></span>`;
+  `<span class="settings-icon-btn${danger ? ' settings-icon-danger' : ''}" ${data} aria-label="${key ? t(key) : name}"${key ? ` data-aria="${key}"` : ''} role="button tooltip" tabindex="0" data-microtip-position="${pos}"${large ? ' data-microtip-size="large"' : ''}><i class="${icon}"></i></span>`;
 
 /** Zeile: links Symbol + Text, rechts Knöpfe @param {Translate} t @param {string} icon @param {string} key @param {Parameters<typeof iconButton>[1][]} buttons */
 const row = (t, icon, key, buttons) => `
@@ -51,7 +51,7 @@ const row = (t, icon, key, buttons) => `
 const titleRow = t => `
   <div class="settings-header settings-title-header">
     ${heading(t, 'fa-gear', 'title')}
-    <button class="settings-close-btn"><i class="fas fa-xmark"></i></button>
+    <button class="settings-close-btn" aria-label="${t('close')}" data-aria="close"><i class="fas fa-xmark"></i></button>
   </div>`;
 
 /** @param {Translate} t */
@@ -62,7 +62,7 @@ const languageRow = t => `
       <div class="settings-header-icons settings-language-icons">
         ${LANGUAGES.map(({ code, flag, name }, i) => {
           const pos = i >= LANGUAGES.length - 2 ? 'bottom-left' : 'bottom';   // die letzten zwei: Tooltip bliebe sonst nicht im Menü
-          return `<span class="fi fi-${flag} settings-icon-btn settings-flag-btn" data-lang="${code}" aria-label="${name}" role="tooltip" data-microtip-position="${pos}"></span>`;
+          return `<span class="fi fi-${flag} settings-icon-btn settings-flag-btn" data-lang="${code}" aria-label="${name}" role="button tooltip" tabindex="0" data-microtip-position="${pos}"></span>`;
         }).join('')}
       </div>
     </div>

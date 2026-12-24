@@ -98,7 +98,7 @@ export class ResultList {
     header.innerHTML = `
         <div class="country-title-content">
           <span class="fi fi-${AppConfig.getCountryCode(country)} flag-in-header"></span>
-          <div class="country-filter-button ${isFiltered ? 'country-filter-active' : ''}" data-country="${country}">
+          <div class="country-filter-button ${isFiltered ? 'country-filter-active' : ''}" data-country="${country}" role="button" tabindex="0" aria-pressed="${isFiltered}">
             <i class="${ICONS.filter} filter-icon-in-header"></i>
             <span class="country-filter-name">${appContext.i18n?.t(`countries.${country}`) || country}</span>
           </div>

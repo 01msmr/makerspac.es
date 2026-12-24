@@ -196,6 +196,7 @@ dropdown-pager.js   → Blättern/Snap-Grid/Nummern im Dropdown (Phone/Tablet)
 mobile-filter.js    → Mobile Filter-Sheet
 nearby-header.js    → „In der Nähe“ (Rechtsklick / langes Tippen): Ablauf + Zustand; nearby-popover.js = Desktop/Tablet, nearby-panel.js = Handy,
                        nearby-circle.js = Kreis, nearby-radius.js = Regler, nearby-hint.js = Hinweis am Mauszeiger, long-press.js (Leaf)
+keyboard.js         → Knöpfe ohne Maus bedienbar: asButton() für jedes klickbare <div>/<span> (Wächter tests/browser/keyboard.test.js)
 place.js            → reine Regeln: Adress-Kürzel (slug), PLZ, Entfernung, escapeHtml (Karte UND tools/build-pages.js)
 routing.js          → Adresse ↔ Ansicht: Ort + Filter #/germany?open&laser&fav (viewHash/handleRoute; Namen: FILTER_LINKS); Favoriten/Farbe/Sprache stehen NIE in der Adresse, nur im Umzugslink #s=…
 zoom-manager.js     → Auto-Zoom, Three-Frame-Zoom, _isAutoZooming/_userMoved
@@ -223,7 +224,7 @@ admin/              → Review-Seite für SpaceAPI-Issues (index.html, admin.js,
 tools/              → Crawler, Apply-Skripte (`apply-*-issues.js`, gemeinsamer Lauf `.github/workflows/apply-all-issues.yml`), Changelog-Bau;
                        `tools/lib/status-adapters.js` + `status-freshness.js` = Status ohne SpaceAPI + Alters-Regel (ADR-010);
                        `tools/lib/crawl-original.js` = ursprünglicher Crawler-Fund eines im Admin geänderten Vorschlags (kein erneuter Vorschlag)
-docs/               → `architektur.md` (Pflichtlektüre), `architecture-diagram.md` (nur Abläufe), `CONTRIBUTING.md`, `readability-plan.md`, Vorlagen (`spaceapi-anfrage.md`, `add-makerspace.md`)
+docs/               → `architektur.md` (Pflichtlektüre), `architecture-diagram.md` (nur Abläufe), `CONTRIBUTING.md`, `so-aendere-ich.md` (kurze Wege für häufige Änderungen), `readability-plan.md`, Vorlagen (`spaceapi-anfrage.md`, `add-makerspace.md`)
 tools/build-spaces.js → erzeugt `data/spaces-all.json` = alle Daten der Karte in einer Datei, keine zweite Stufe (`npm run generate`; ADR-005 Nachtrag 2026-12)
 tools/fetch-spaceapi-status.js → fragt die Türstatus-Endpunkte aus loc-enrichment.json ab, schreibt status.json (update-status.yml); tools/build-pages.js + tools/pages/ → erzeugte Seiten /de|en/… (Land, Stadt, Werkstatt, Space; de/en) + sitemap.xml, nur beim Veröffentlichen, nie eingecheckt (ADR-017)
 ```

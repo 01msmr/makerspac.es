@@ -6,6 +6,11 @@
    ================================================================= */
 
 /* ═══ Sprechblasen (Microtip) ═══ */
+/* Nach einem Mausklick behält ein Knopf den Fokus: die Sprechblase soll dann nicht stehen bleiben (mit der Tastatur schon) */
+[aria-label][role~="tooltip"]:focus:not(:focus-visible, :hover)::before,
+[aria-label][role~="tooltip"]:focus:not(:focus-visible, :hover)::after {
+  opacity: 0;
+}
 /* Microtip Farben (zentral ueberschrieben) */
 [aria-label][role~="tooltip"]::after {
   font-family: var(--font-family);

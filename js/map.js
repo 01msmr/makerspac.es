@@ -10,6 +10,7 @@ import AppConfig from './shared/config.js';
 import { fetchEarly } from './data/data-preload.js';
 import { dataStore } from './settings/data-store.js';
 import { consent } from './settings/datasync.js';
+import { initKeyboard } from './shared/keyboard.js';
 import { errorMonitor } from './shared/error-monitor.js';
 import { I18n } from './shared/i18n.js';
 import { initApp, initializeLeafletIcons } from './main.js';
@@ -29,6 +30,7 @@ import { zoomManager } from './map/zoom-manager.js';
 const MARKERS_PER_FRAME = 50;
 
 errorMonitor.init();
+initKeyboard();
 
 // ── Dienste (Phase „services“) ────────────────────────────────────────────
 window.app = appContext;   // einzige globale Variable: für die Konsole, die Browser-Tests und das Inline-Skript an der Lupe (index.html)

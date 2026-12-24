@@ -3,6 +3,7 @@ import { appContext } from '../shared/app-context.js';
 import { todayWeekday } from '../data/date-utils.js';
 import { WEEKLY_ANY, STATUS_ANY } from './filter-config.js';
 import { isMobileUI, isTablet, isPhone, isTouch } from '../shared/layout-mode.js';
+import { asButton } from '../shared/keyboard.js';
 import { DropdownPager } from './dropdown-pager.js';
 
 class MobileFilterUI {
@@ -347,6 +348,8 @@ class MobileFilterUI {
         + (isDoorOpen    ? ' mf-opt-door-open'    : '')
         + (isDoorClosed  ? ' mf-opt-door-closed'  : '');
 
+      asButton(item, { pressed: isActive });
+
       // Check icon (always first, visible only when active via CSS)
       const checkIcon = document.createElement('i');
       checkIcon.className = 'fas fa-check mf-opt-check';
@@ -416,7 +419,7 @@ class MobileFilterUI {
         const sheetEl = this.sheet.querySelector('.mf-sheet');
         if (sheetEl) {
           const r = sheetEl.getBoundingClientRect();
-          if (e.clientY > r.bottom || e.clientY < r.top) return;
+          if (e.detail && (e.clientY > r.bottom || e.clientY < r.top)) return;   // detail 0 = Tastatur/Vorlese-Programm: ohne Koordinaten
         }
         this._hasInteracted = true;
         const isCurrentlyActive = item.classList.contains('mf-opt-active');
@@ -425,14 +428,16 @@ class MobileFilterUI {
           if (isMulti) appContext.searchHeader?.filters.deselect(key, opt);
           else appContext.searchHeader?.filters.clear(key);
           item.classList.remove('mf-opt-active');
+          item.setAttribute('aria-pressed', 'false');
           if (!section.querySelector('.mf-opt-active')) {
             title.classList.remove('mf-has-value');
           }
         } else {
           appContext.searchHeader?.filters.select(key, opt);
           // Einzelauswahl: übrige Optionen abwählen; Mehrfachauswahl: bisherige bleiben aktiv
-          if (!isMulti) section.querySelectorAll('.mf-opt-item').forEach(el => el.classList.remove('mf-opt-active'));
+          if (!isMulti) section.querySelectorAll('.mf-opt-item').forEach(el => { el.classList.remove('mf-opt-active'); el.setAttribute('aria-pressed', 'false'); });
           item.classList.add('mf-opt-active');
+          item.setAttribute('aria-pressed', 'true');
           title.classList.add('mf-has-value');
         }
         this._resetAutoClose();
@@ -580,8 +585,9 @@ class MobileFilterUI {
         chip.dataset.key = key;
         // Land: Kürzel (DE, AT, CH …) statt Name — die Chip-Leiste ist schmal; die Flagge steht davor
         const chipLabel = countryCode ? countryCode.toUpperCase() : this.translateValue(key, val);
-        chip.innerHTML = `${iconHtml} <span class="mf-chip-label">${chipLabel}</span><span class="mf-chip-remove" aria-label="Filter entfernen"><i class="fas fa-xmark"></i></span>`;
+        chip.innerHTML = `${iconHtml} <span class="mf-chip-label">${chipLabel}</span><span class="mf-chip-remove"><i class="fas fa-xmark"></i></span>`;
 
+        asButton(chip.querySelector('.mf-chip-remove'), { name: `${appContext.i18n?.t('searchResults.clearFilters') || 'Clear filter'}: ${this.translateValue(key, val)}` });
         chip.querySelector('.mf-chip-remove').addEventListener('click', e => {
           e.stopPropagation();
           if (appContext.searchHeader?.filters.isMulti(key)) appContext.searchHeader.filters.deselect(key, val);
@@ -599,6 +605,7 @@ class MobileFilterUI {
         clearAll.setAttribute('role', 'tooltip');
         clearAll.setAttribute('data-microtip-position', 'top-left');
         clearAll.setAttribute('aria-label', appContext.i18n?.t('filter.clearAll') || 'clear all filters');
+        asButton(clearAll);
         clearAll.innerHTML = `<i class="${AppConfig.icons.ui.close}"></i>`;
         clearAll.addEventListener('click', e => {
           e.stopPropagation();

@@ -422,7 +422,7 @@ export function createMarkerForLocation(location) {
     syncPinBig(marker);
     return r;
   };
-  marker.on('add', () => syncPinBig(marker));
+  marker.on('add', () => { syncPinBig(marker); marker.getElement()?.setAttribute('aria-label', location.name); });
   // Do NOT add to clusterGroup here — updateMarkers() controls visibility based on active filters.
   // Adding directly would bypass country/style filters that may already be active.
   marker.locationId = location.ID;

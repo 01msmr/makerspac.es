@@ -17,6 +17,8 @@ export class SettingsMenu {
     this.push = null;
     this.el = document.createElement('div');
     this.el.className = 'settings-popover is-hidden';
+    this.el.setAttribute('role', 'dialog');
+    this.el.setAttribute('aria-label', store.t('title'));
     this.el.innerHTML = menuHtml(key => store.t(key));
     this.connectRows();
     if (isTouch()) this.makeMoreCollapsible();
@@ -30,11 +32,13 @@ export class SettingsMenu {
   toggle() { if (this.isOpen) this.close(); else this.open(); }
 
   open() {
+    const byKeyboard = this.store.gearButton.matches(':focus-visible');
     this.el.classList.remove('is-hidden');
     hideToast();   // läge auf dem Handy über den ersten Zeilen
     window.dispatchEvent(new Event('settingsPopoverOpened'));   // favorite-greeting.js: Begrüßungskarten schließen
     this.store.gearButton.style.visibility = 'hidden';
     this.refresh();
+    if (byKeyboard) this.el.querySelector('.settings-close-btn').focus();
 
     this.onKeydown = (e) => {
       if (e.key !== 'Escape') return;
@@ -51,8 +55,15 @@ export class SettingsMenu {
   }
 
   close() {
+    const byKeyboard = this.el.contains(document.activeElement?.closest(':focus-visible') ?? null);
     this.el.classList.add('is-hidden');
     this.store.gearButton.style.visibility = '';
+    if (byKeyboard) {
+      const { gearButton } = this.store;
+      gearButton.style.transition = 'none';   // solange das Zahnrad noch einblendet, nimmt es keinen Fokus an
+      gearButton.focus();
+      gearButton.style.transition = '';
+    }
     clearTimeout(this.outsideTimer);
     document.removeEventListener('click', this.onOutsideClick);
     document.removeEventListener('keydown', this.onKeydown);
@@ -74,7 +85,11 @@ export class SettingsMenu {
 
   /** Von den Knöpfen mit data-<name> genau den mit diesem Wert hervorheben @param {string} name @param {string} value */
   markActive(name, value) {
-    this.el.querySelectorAll(`[data-${name}]`).forEach(b => b.classList.toggle('active', b.dataset[name] === value));
+    this.el.querySelectorAll(`[data-${name}]`).forEach(b => {
+      const isActive = b.dataset[name] === value;
+      b.classList.toggle('active', isActive);
+      b.setAttribute('aria-pressed', String(isActive));
+    });
   }
 
   // ── Zeilen ──────────────────────────────────────────────────────────────

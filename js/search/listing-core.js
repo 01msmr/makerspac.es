@@ -4,6 +4,7 @@ import { bookmarkManager } from '../data/bookmark-manager.js';
 import { appContext } from '../shared/app-context.js';
 import { isWeeklyToday } from '../data/date-utils.js';
 import { isPhone, isTouch } from '../shared/layout-mode.js';
+import { announce } from '../shared/keyboard.js';
 
 // listing-core.js - Gemeinsame Item-Darstellung, Navigation und Hover-Effekte
 // Wird von search-header.js und nearby-header.js genutzt
@@ -398,6 +399,7 @@ class ListingCore {
     // 3. Neues Item: Alle visuellen Effekte anwenden - GLEICHE Methode wie Maus!
     if (newLocation) {
       this.applyHoverEffects(newItem, newLocation);
+      announce(`${newLocation.name}, ${newLocation.loc.city}`);   // der Cursor bleibt im Suchfeld: Vorlese-Programme bekommen die Auswahl sonst nicht mit
 
       // SVG-Position nach Scroll-Animation aktualisieren
       setTimeout(() => this.updateHoverSVGPosition(), 150);

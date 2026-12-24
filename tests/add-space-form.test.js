@@ -32,6 +32,6 @@ test('Suche: Wörter in Name, Stadt oder PLZ, auch gemischt; leer = alle nach Na
 });
 
 test('Stil: Pflichtfeld ohne Vorauswahl; ohne Auswahl wird ein neuer Space nicht abgeschickt', () => {
-  assert.match(spacePanel(), /<select name="style"[^>]*required><option value="" disabled selected hidden>/);
+  assert.match(spacePanel(), /<select id="space-style" name="style"[^>]*required><option value="" disabled selected hidden>/);
   assert.match(readFileSync(new URL('../js/overlay/space-submit.js', import.meta.url), 'utf8'), /\.\.\.\(isUpdate \? \[\] : \['style'\]\)/);
 });

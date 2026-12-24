@@ -167,7 +167,8 @@ body {
   clip-path: inset(50%);
   white-space: nowrap;
 }
-.skip-links a:focus {
+.skip-links a:focus,
+.skip-links button:focus {
   position: absolute;
   z-index: var(--z-toast);
   left: 1em;

@@ -20,7 +20,7 @@ const clusterRadius = zoom => (zoom <= 9 ? 50 : zoom <= 11 ? 30 : zoom <= 13 ? 2
 function clusterIcon(cluster) {
   const count = cluster.getChildCount();
   const [name, size] = count > 19 ? ['large', 48] : count > 9 ? ['medium', 32] : ['small', 24];
-  return new L.DivIcon({ html: `<div>${count}</div>`, className: `marker-cluster marker-cluster-${name}`, iconSize: new L.Point(size, size) });
+  return new L.DivIcon({ html: `<div>${count}<span class="visually-hidden"> ${appContext.i18n?.t('nearbySpaces.makerspaces') || 'makerspaces'}</span></div>`, className: `marker-cluster marker-cluster-${name}`, iconSize: new L.Point(size, size) });
 }
 
 /** @param {any} leafletMap */

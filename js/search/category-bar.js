@@ -6,6 +6,7 @@ import AppConfig from '../shared/config.js';
 import { todayWeekday } from '../data/date-utils.js';
 import { WEEKLY_ANY, STATUS_ANY } from './filter-config.js';
 import { placePopover } from '../shared/layout-mode.js';
+import { arrowKeys, asButton } from '../shared/keyboard.js';
 
 const { ui: ICONS } = AppConfig.icons;
 
@@ -52,6 +53,7 @@ export class CategoryBar {
     if (BAR.some(({ key }) => filters.active(key).length)) {
       const clearAll = element('div', 'filter-pill filter-pill-clear-all', onClearAll);
       setTooltip(clearAll, appContext.i18n?.t('filter.clearAll') || 'Clear all filters', 'top-left');
+      asButton(clearAll);
       clearAll.innerHTML = `<i class="${ICONS.close}"></i>`;
       bar.appendChild(clearAll);
     }
@@ -69,6 +71,7 @@ export class CategoryBar {
       () => { if (isBookmarks) filters.select('bookmarks', 'bookmarked'); else this.togglePopover(pill, key); });
     pill.dataset.category = key;
     setTooltip(pill, isBookmarks ? `${name} (${appContext.bookmarks?.getCount() || 0})` : name, tooltipPosition);
+    asButton(pill, { pressed: active.length > 0 });
     pill.innerHTML = active.length && !isBookmarks ? this.activeHtml(key, active, icon) : `<i class="${icon}"></i>`;   // ohne Auswahl: Name nur im Tooltip
     if (!active.length || isBookmarks) return pill;
 
@@ -102,16 +105,20 @@ export class CategoryBar {
 
     const none = element('div', 'filter-popover-item filter-clear-option', choose(() => filters.clear(key)));
     none.textContent = '—';
+    asButton(none, { name: appContext.i18n?.t('searchResults.clearFilters') || 'Clear filter' });
     popover.appendChild(none);
     const active = filters.active(key);
     filters.options(key).forEach(option => {
       const item = element('div', `filter-popover-item${active.includes(option) ? ' active' : ''}`, choose(() => filters.toggle(key, option)));
       item.innerHTML = this.optionHtml(key, option);
+      asButton(item, { pressed: active.includes(option) });
       popover.appendChild(item);
     });
     document.body.appendChild(popover);
     this.placeAt(popover, pill);
     this.closeOnOutsideClick(popover, pill);
+    arrowKeys(popover, () => { popover.remove(); pill.focus(); });
+    if (pill.matches(':focus-visible')) /** @type {HTMLElement} */ (popover.querySelector('.active') ?? popover.firstElementChild).focus();   // mit der Tastatur geöffnet
   }
 
   /** @param {string} key @param {string} option */

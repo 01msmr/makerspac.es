@@ -123,6 +123,7 @@
   <link rel="modulepreload" href="js/shared/config.js" />
   <link rel="modulepreload" href="js/shared/routing.js" />
   <link rel="modulepreload" href="js/shared/place.js" />
+  <link rel="modulepreload" href="js/shared/keyboard.js" />
   <link rel="modulepreload" href="js/data/bookmark-manager.js" />
   <link rel="modulepreload" href="js/data/spaceapi-static.js" />
   <link rel="modulepreload" href="js/shared/i18n.js" />
@@ -227,6 +228,7 @@
   <!-- Überschrift und Weg zu den Listen-Seiten (ADR-017): für Vorlese-Programme, Tastatur (sichtbar beim Fokus) und Suchmaschinen -->
   <h1 class="visually-hidden">Makerspaces, FabLabs und Hackerspaces auf der Karte</h1>
   <nav class="skip-links" aria-label="Makerspaces">
+    <button type="button" class="visually-hidden" onclick="document.getElementById('search-bar').focus()">Suche / Search</button>
     <a class="visually-hidden" href="/de/" hreflang="de" lang="de">Alle Makerspaces als Liste</a>
     <a class="visually-hidden" href="/en/" hreflang="en" lang="en">All makerspaces as a list</a>
   </nav>
@@ -251,7 +253,7 @@
       }
     }, { once: true });
   </script>
-  <div id="map"></div>
+  <div id="map" role="main"></div>
 
   <div class="title-bar">
     <a href="./">
@@ -270,7 +272,7 @@
   </div>
 
   <!-- search bar container -->
-  <div class="search-container">
+  <div class="search-container" role="search">
     <div class="search-input-row">
       <div class="filter-btn-area">
         <button id="filter-toggle-btn" class="filter-toggle-btn" aria-label="Filter">

@@ -15,24 +15,25 @@ const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Satur
 const required = () => `<span class="embed-pill embed-pill-required">${t('required', 'required')}</span>`;
 const optional = () => `<span class="embed-pill">${t('optional', 'optional')}</span>`;
 const heading = (text, pill = '') => `<h3 class="embed-h3">${text} ${pill}</h3>`;
-const label = (text, pill = '') => `<label class="addspace-label">${text} ${pill}</label>`;
+/** `name` = Feld, das es beschriftet (Klick auf die Beschriftung setzt den Cursor hinein, Vorlese-Programme nennen sie) */
+const label = (text, pill = '', name = '') => `<label class="addspace-label"${name ? ` for="space-${name}"` : ''}>${text} ${pill}</label>`;
 const options = pairs => pairs.map(([value, text]) => `<option value="${value}">${text}</option>`).join('');
 
 /** Pflichtfeld mit Beschriftung */
 const requiredText = (name, text, attrs = '') => `
-  ${label(text, required())}
-  <input type="text" name="${name}" class="addspace-input" required ${attrs}>`;
+  ${label(text, required(), name)}
+  <input type="text" id="space-${name}" name="${name}" class="addspace-input" required ${attrs}>`;
 
 // ─── Abschnitte ───────────────────────────────────────────────────────────────
 
 const spaceInfo = () => `
   ${heading(t('sectionSpaceInfo', 'Space info'))}
   ${requiredText('name', t('labelName', 'Name'), `placeholder="${t('namePlaceholder', 'Your Makerspace Name')}"`)}
-  ${label(ti('filter.style', 'Style'), required())}
-  <select name="style" class="addspace-input" required><option value="" disabled selected hidden>${t('stylePlaceholder', '— please choose —')}</option>${
+  ${label(ti('filter.style', 'Style'), required(), 'style')}
+  <select id="space-style" name="style" class="addspace-input" required><option value="" disabled selected hidden>${t('stylePlaceholder', '— please choose —')}</option>${
     options(Object.entries(STYLES).map(([style, key]) => [style, ti(`style.${key}`, style)]))}</select>
-  ${label(t('labelWebsite', 'Website'), required())}
-  <input type="url" name="url" class="addspace-input" required placeholder="https://">
+  ${label(t('labelWebsite', 'Website'), required(), 'url')}
+  <input type="url" id="space-url" name="url" class="addspace-input" required placeholder="https://">
   ${requiredText('url_text', t('labelLinkText', 'Link display text'))}`;
 
 const location = () => `
@@ -44,8 +45,8 @@ const location = () => `
   <div class="addspace-map-preview"></div>
   <div class="addspace-row">
     <div>
-      ${label(ti('filter.country', 'Country'), required())}
-      <select name="country" class="addspace-input">${options([...COUNTRIES.map(c => [c, ti(`countries.${c}`, c)]), ['other', t('countryOther', 'other')]])}</select>
+      ${label(ti('filter.country', 'Country'), required(), 'country')}
+      <select id="space-country" name="country" class="addspace-input">${options([...COUNTRIES.map(c => [c, ti(`countries.${c}`, c)]), ['other', t('countryOther', 'other')]])}</select>
     </div>
     <div>${requiredText('city', t('labelCity', 'City'), 'autocomplete="off"')}</div>
     <div class="addspace-col-narrow">${requiredText('plz', t('labelPostalCode', 'Postal code'), 'autocomplete="off"')}</div>
@@ -54,8 +55,8 @@ const location = () => `
     <div class="addspace-street-wrap">${requiredText('street_name', t('labelStreet', 'Street'), 'autocomplete="off"')}</div>
     <div class="addspace-col-narrow">${requiredText('street_number', t('labelStreetNo', 'Street no.'), 'autocomplete="off"')}</div>
     <div>
-      ${label(t('labelAddressAddition', 'Address addition'))}
-      <input type="text" name="street_ext" class="addspace-input" autocomplete="off">
+      ${label(t('labelAddressAddition', 'Address addition'), '', 'street_ext')}
+      <input type="text" id="space-street_ext" name="street_ext" class="addspace-input" autocomplete="off">
     </div>
   </div>`;
 
@@ -73,21 +74,21 @@ const meeting = () => `
   ${heading(t('sectionMeeting', 'Regular meeting'), optional())}
   <div class="addspace-row">
     <div>
-      ${label(t('labelWeekday', 'Weekday'))}
-      <select name="weekly_weekday" class="addspace-input">${options([['', t('weekdayNone', '— none —')], ...WEEKDAYS.map(d => [d, t(`weekday${d}`, d)])])}</select>
+      ${label(t('labelWeekday', 'Weekday'), '', 'weekly_weekday')}
+      <select id="space-weekly_weekday" name="weekly_weekday" class="addspace-input">${options([['', t('weekdayNone', '— none —')], ...WEEKDAYS.map(d => [d, t(`weekday${d}`, d)])])}</select>
     </div>
     <div>
-      ${label(t('labelTime', 'Time'))}
-      <input type="text" name="weekly_time" class="addspace-input">
+      ${label(t('labelTime', 'Time'), '', 'weekly_time')}
+      <input type="text" id="space-weekly_time" name="weekly_time" class="addspace-input">
     </div>
   </div>`;
 
 const online = () => `
   ${heading(t('sectionOnline', 'Online presence'), optional())}
-  ${label(t('labelSpaceAPI', 'SpaceAPI Endpoint'))}
-  <input type="url" name="spaceapi" class="addspace-input" placeholder="https://">
-  ${label(t('labelEventsUrl', 'Event calendar URL'))}
-  <input type="url" name="events_url" class="addspace-input" placeholder="https://">`;
+  ${label(t('labelSpaceAPI', 'SpaceAPI Endpoint'), '', 'spaceapi')}
+  <input type="url" id="space-spaceapi" name="spaceapi" class="addspace-input" placeholder="https://">
+  ${label(t('labelEventsUrl', 'Event calendar URL'), '', 'events_url')}
+  <input type="url" id="space-events_url" name="events_url" class="addspace-input" placeholder="https://">`;
 
 /** Bereich für beide Reiter: Suchfeld (nur „edit“) und Formular; das Verhalten liegt in space-editor.js */
 export const spacePanel = () => `
@@ -96,7 +97,7 @@ export const spacePanel = () => `
     <div class="addspace-top-area">
       <div class="addspace-lookup" hidden>
         <div class="addspace-lookup-field">
-          <input type="text" class="addspace-input addspace-lookup-input" placeholder="${t('lookupPlaceholder', 'Name, city, postal code or ID')}" autocomplete="off" spellcheck="false">
+          <input type="text" class="addspace-input addspace-lookup-input" aria-label="${t('lookupPlaceholder', 'Name, city, postal code or ID')}" placeholder="${t('lookupPlaceholder', 'Name, city, postal code or ID')}" autocomplete="off" spellcheck="false">
           <div class="addspace-lookup-results" hidden></div>
         </div>
       </div>

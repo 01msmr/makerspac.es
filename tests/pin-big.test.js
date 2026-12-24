@@ -32,7 +32,7 @@ test('2: ein Ort entscheidet: syncPinBig (Hover am Pin ∨ Hover am Listeneintra
   assert.match(read('js/map/marker-state.js'), /this\.onChange\?\.\(locationId\);/);
   assert.match(mm, /marker\._popupShown = true;\s*syncPinBig\(marker\);/);
   assert.match(mm, /marker\._popupShown = false;\s*syncPinBig\(marker\);/);
-  assert.match(mm, /marker\.on\('add', \(\) => syncPinBig\(marker\)\);/);
+  assert.match(mm, /marker\.on\('add', \(\) => \{ syncPinBig\(marker\);/);
   // setIcon: gleiches Icon → nichts tun (Animation läuft weiter); sonst danach neu ableiten
   assert.match(mm, /if \(marker\.options\.icon === icon && marker\._icon\) return marker;/);
   assert.match(mm, /const r = rawSetIcon\(icon\);\s*syncPinBig\(marker\);/);

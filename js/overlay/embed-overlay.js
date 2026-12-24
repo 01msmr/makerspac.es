@@ -43,6 +43,9 @@ function showOverlay(tab, editId) {
 
   const overlay = document.createElement('div');
   overlay.className = 'embed-overlay';
+  overlay.setAttribute('role', 'dialog');
+  overlay.setAttribute('aria-modal', 'true');
+  overlay.setAttribute('aria-label', ts('moreTitle', 'more on makerspac.es'));
   overlay.innerHTML = `
     <div class="embed-modal">
       <div class="embed-modal-header">
@@ -50,7 +53,7 @@ function showOverlay(tab, editId) {
           <h2>${ts('moreTitle', 'more on makerspac.es')}</h2>
           ${tabBar()}
         </div>
-        <button class="embed-close-btn" aria-label="Close"><i class="fas fa-times"></i></button>
+        <button class="embed-close-btn" aria-label="${ts('close', 'close')}"><i class="fas fa-times"></i></button>
       </div>
       <hr class="embed-modal-divider">
       <div class="embed-modal-scroll">

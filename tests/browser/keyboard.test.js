@@ -1,0 +1,87 @@
+// tests/browser/keyboard.test.js — Bedienung nur mit Tastatur und Vorlese-Programm: jeder Knopf erreichbar, benannt und auslösbar
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { launch, openPage, ready, serve, DESKTOP, PHONE } from './_site.js';
+
+let browser, site;
+before(async () => { [browser, site] = await Promise.all([launch(), serve()]); });
+after(async () => { await browser?.close(); site?.close(); });
+
+async function until(check, ms = 8000) {
+  for (const end = Date.now() + ms; ;) {
+    try { return await check(); } catch (e) { if (Date.now() > end) throw e; await new Promise(r => setTimeout(r, 100)); }
+  }
+}
+/** Sichtbares, das man anklicken, aber nicht per Tabulator erreichen kann, und Bedienelemente ohne Namen (Listeneinträge: ↓ und Enter im Suchfeld) */
+const findings = page => page.evaluate(() => {
+  const isVisible = e => e.checkVisibility({ visibilityProperty: true, opacityProperty: true }), describe = e => `${e.tagName}.${e.className}`;
+  const nameOf = e => (e.getAttribute('aria-label') || e.title || e.innerText || e.textContent || e.placeholder || e.labels?.[0]?.innerText || '').trim();
+  return {
+    unreachable: [...document.querySelectorAll('body *')].filter(e => isVisible(e) && getComputedStyle(e).cursor === 'pointer' && getComputedStyle(e.parentElement).cursor !== 'pointer'
+      && !e.closest('a[href], button, input, select, label, [tabindex="0"], .listing-item, .country-nav-carets')).map(describe),
+    unnamed: [...document.querySelectorAll('a[href], button, input, select, textarea, [tabindex="0"]')].filter(e => isVisible(e) && !e.closest('[aria-hidden]') && !nameOf(e)).map(describe),
+  };
+});
+
+test('Tastatur und Vorlese-Programme', { concurrency: 4 }, async t => {
+  const flow = (name, device, run) => t.test(name, { timeout: 60000 }, async () => {
+    const page = await openPage(browser, site.url, device);
+    try { await ready(page); await page.waitForTimeout(800); await run(page); assert.deepEqual(page.problems, []); } finally { await page.context().close(); }
+  });
+  const steps = {
+    Start: [[DESKTOP, PHONE], async () => {}],
+    Einstellungen: [[DESKTOP, PHONE], page => page.click('.settings-gear-button-solo:has(.fa-gear)')],
+    'Filter-Auswahl': [[DESKTOP], page => page.click('.filter-pill[data-category="workshops"]')],
+    'Filter-Pane': [[PHONE], page => page.click('#search-open-btn')],
+    '„+“-Fenster': [[DESKTOP], page => page.click('.tool-add')],
+  };
+  await Promise.all([
+    ...Object.entries(steps).flatMap(([name, [devices, open]]) => devices.map(device => flow(`${name} (${device === PHONE ? 'Phone' : 'Desktop'}): alles erreichbar und benannt`, device, async page => {
+      await open(page);
+      await page.waitForTimeout(600);
+      assert.deepEqual(await findings(page), { unreachable: [], unnamed: [] });
+    }))),
+
+    flow('Filter nur mit Tastatur: Enter öffnet, Pfeil wandert, Enter wählt; Escape schließt und kehrt zur Pille zurück', DESKTOP, async page => {
+      const pill = page.locator('.filter-pill[data-category="workshops"]'), popover = page.locator('.filter-popover');
+      await pill.press('Enter');
+      await popover.waitFor();
+      await page.keyboard.press('Escape');
+      await until(async () => assert.equal(await popover.count(), 0));
+      assert.equal(await pill.evaluate(e => e === document.activeElement), true);
+      await page.keyboard.press(' ');
+      await popover.waitFor();
+      await page.keyboard.press('ArrowDown');
+      await page.keyboard.press('Enter');
+      await until(async () => assert.equal(await pill.getAttribute('aria-pressed'), 'true'));
+    }),
+
+    flow('Einstellungen nur mit Tastatur: öffnen, Sprache wählen, Escape führt zum Zahnrad zurück', DESKTOP, async page => {
+      const gear = page.locator('.settings-gear-button-solo:has(.fa-gear)');
+      await page.keyboard.press('Tab');
+      await gear.press('Enter');
+      await until(async () => assert.equal(await page.evaluate(() => document.activeElement.className), 'settings-close-btn'));
+      await page.locator('[data-lang="en"]').press('Enter');
+      await until(async () => assert.equal(await page.locator('[data-lang="en"]').getAttribute('aria-pressed'), 'true'));
+      await page.keyboard.press('Escape');
+      await until(async () => assert.equal(await gear.evaluate(e => e === document.activeElement), true));
+    }),
+
+    flow('Phone: Filter-Pane nimmt auch Klicks ohne Koordinaten an (Vorlese-Programm)', PHONE, async page => {
+      await page.click('#search-open-btn');
+      const laser = page.locator('.mf-opt-item', { hasText: 'Laser' });
+      await laser.waitFor();
+      await page.waitForTimeout(600);
+      await laser.evaluate(e => e.click());
+      await until(async () => assert.equal(await laser.getAttribute('aria-pressed'), 'true'));
+      assert.match(page.url(), /laser/);
+    }),
+
+    flow('↓ im Suchfeld sagt den gewählten Eintrag an', DESKTOP, async page => {
+      await page.focus('#search-bar');
+      await page.keyboard.press('ArrowDown');
+      const name = await page.locator('.listing-item.active .listing-name, .listing-item.active').first().innerText();
+      await until(async () => assert.ok(name.trim().startsWith((await page.locator('#announcer').innerText()).trim().split(',')[0])));
+    }),
+  ]);
+});

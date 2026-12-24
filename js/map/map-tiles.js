@@ -75,6 +75,7 @@ function attachVectorLayer(style, dark) {
   try {
     vectorLayer = L.maplibreGL({ style: base, attribution: ATTRIBUTION }).addTo(map);
     const glMap = vectorLayer.getMaplibreMap();
+    glMap.getCanvas().tabIndex = -1;   // kein eigener Tabulator-Halt: bedient wird die Leaflet-Karte darüber
     if (glMap) {
       if (deferred.length) glMap.once('idle', () => addLabels(glMap, deferred));
       glMap.on('error', logTileError);
