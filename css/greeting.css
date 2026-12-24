@@ -5,11 +5,17 @@
    JS: favorite-greeting.js
    ================================================================= */
 
-/* Teil der Leiste (.settings-switcher). Desktop: links neben den Knöpfen; Handy, Tablet, schmales Fenster: darunter */
+/* Teil der Leiste (.settings-switcher), auf allen Geräten unter dem Zahnrad; in der installierten App auch unter dem Logo
+   (es sitzt dort tiefer als das Zahnrad, main-responsive.css). Der Kreis steht mittig unter dem Zahnrad und bleibt immer an
+   derselben Stelle: offen mit × in der Ecke der Karte (Mittelpunkt = Mittelpunkt der runden Ecke), geschlossen rot mit der Anzahl. */
+.greeting {
+  --greeting-top: calc(100% + 6px + min(44px, var(--safe-top, 0px)) - min(18px, var(--safe-top, 0px)));
+  --greeting-circle: 14px;
+}
 .greeting-stack {
   position: absolute;
-  top: 0;
-  right: calc(100% + 10px);
+  top: var(--greeting-top);
+  right: calc(20px - var(--radius-card));      /* 20px = halbes Zahnrad */
   display: flex;
   flex-direction: column;
   align-items: flex-end;                       /* rechtsbündig: jede Karte hat ihre EIGENE Breite (Inhalt), höchstens 16rem */
@@ -25,12 +31,11 @@
 /* Ein offenes Popup liegt an derselben Stelle: Meldung solange weg (marker-manager.js dimCovered) */
 .greeting.popup-active { visibility: hidden; }
 
-/* ═══ Karte ═══ */
+/* ═══ Karte: Text (öffnet den Space) | „+2“ (Stapel), × — volle Flächen, Trennlinie vor „+2“ ═══ */
 .greeting-card {
   display: flex;
-  align-items: center;
   border-radius: var(--radius-card);
-  background: var(--status-color, var(--space-hover));   /* Farbe des Space-Status, wie in der Liste */
+  overflow: hidden;
   color: white;
   font-family: var(--font-family);
   box-sizing: border-box;
@@ -38,6 +43,7 @@
 }
 
 .greeting-card + .greeting-card { margin-top: 4px; }
+.greeting-card > * { background: var(--status-color, var(--space-hover)); }   /* Farbe des Space-Status, wie in der Liste */
 
 .greeting-text {
   flex: 1;
@@ -55,31 +61,50 @@
 .greeting-more,
 .greeting-close {
   flex: none;
+  padding: 0;
   border: 0;
   color: white;
   cursor: pointer;
 }
-
 .greeting-more {
-  padding: 5px 9px;
-  border-radius: 99px;
-  background: rgba(255, 255, 255, 0.25);
-  font: 700 13px/1 var(--font-family);
+  width: 38px;
+  border-left: 2px solid color-mix(in srgb, var(--status-color, var(--space-hover)) 66%, transparent);   /* Trennlinie: Farbe der Karte, halb durchsichtig */
+  background-clip: padding-box;
+  font: 700 14px/1 var(--font-family);
 }
 
+/* Tippfläche über die volle Höhe, der Kreis darin um den Mittelpunkt der runden Ecke */
 .greeting-close {
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  background: none;
-  font-size: 14px;
+  width: 30px;
+  margin-left: -1px;                           /* überlappt den Nachbarn: keine Haarlinie zwischen zwei gleichfarbigen Flächen */
+  padding: calc(var(--radius-card) - var(--greeting-circle) / 2);
+  display: flex;
+  justify-content: flex-end;
+}
+.greeting-close i {
+  box-sizing: border-box;
+  width: var(--greeting-circle);
+  height: var(--greeting-circle);
+  border: 1px solid white;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 9px;
 }
 
-.greeting-card :is(a, button):focus-visible { outline: 2px solid white; outline-offset: -3px; border-radius: var(--radius-card); }
+.greeting-card :is(a, button):focus-visible { outline: 2px solid white; outline-offset: -3px; }
 
-/* ═══ Stapelkanten: weitere Meldungen, je in ihrer Statusfarbe ═══ */
-.greeting-edge {
+/* ═══ Stapelkanten: weitere Meldungen, je in ihrer Statusfarbe; öffnen den Stapel wie „+2“ ═══ */
+.greeting-edges {
   align-self: stretch;
+  display: grid;
+  gap: 2px;
+  padding: 0 0 16px;                           /* Tippfläche reicht unter die Kanten */
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.greeting-edge {
   height: 5px;
   margin-inline: 9px;
   border-radius: 0 0 10px 10px;
@@ -87,36 +112,33 @@
 }
 .greeting-edge + .greeting-edge { margin-inline: 18px; }
 
-/* ═══ Kreis unter dem Zahnrad (nach dem Schließen) ═══ */
-/* Mit und ohne Zahl gleich klein; der Knopf darum ist die Tippfläche (so breit wie das Zahnrad) */
+/* ═══ Kreis nach dem Schließen: immer rot, mit und ohne Zahl gleich klein ═══ */
+/* Der Knopf darum ist die Tippfläche (so breit wie das Zahnrad) */
 .greeting-dot {
   position: absolute;
-  top: 100%;
+  top: calc(var(--greeting-top) + var(--radius-card) - 16px);
   right: 0;
   width: 40px;
-  height: 36px;
-  padding: 3px 0 0;
+  height: 32px;
+  padding: 0;
   border: 0;
   background: none;
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
+  display: grid;
+  place-items: center;
   cursor: pointer;
 }
 .greeting-dot span {
-  width: 15px;
-  height: 15px;
+  width: var(--greeting-circle);
+  height: var(--greeting-circle);
   border-radius: 50%;
   background: var(--space-closed);
   color: white;
-  font: 700 10px/15px var(--font-family);
+  font: 700 10px/var(--greeting-circle) var(--font-family);
   text-align: center;
 }
 
 /* ── Handy, Tablet und schmales Fenster (Mobile-UI) ── */
 @media (max-width: 1024px), (min-width: 600px) and (pointer: coarse) {
-  /* unter der Leiste, in der installierten App auch unter dem Logo (es sitzt dort tiefer als das Zahnrad, main-responsive.css) */
-  .greeting-stack { top: calc(100% + 8px + min(44px, var(--safe-top)) - min(18px, var(--safe-top))); right: 0; }
   /* Kurzer Hinweis (toast.js) an derselben Stelle: erst er, dann die Meldung */
   body:has(> .settings-hash-toast:not(.settings-hash-toast--center)) .greeting-stack { display: none; }
 }

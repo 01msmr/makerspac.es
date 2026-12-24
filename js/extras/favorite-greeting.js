@@ -2,7 +2,8 @@
 // favorite-greeting.js — Meldung beim Seitenbesuch: Favoriten mit Wochentermin, der in ≤ 3 Std. beginnt (Regel = Push, push-due.js).
 // Lazy (map.js, nach dem Start in Leerlaufzeit). Drei Zustände in einem Element (.greeting in der Leiste .settings-switcher, Platz: greeting.css):
 //   Karte:   die nächste Meldung bleibt stehen, bis sie geschlossen wird oder der Termin beginnt; „+2“ und Stapelkanten zeigen weitere an.
-//   Liste:   „+2“ klappt alle auf.
+//   Liste:   „+2“ oder die Kanten klappen alle auf, „−“ klappt sie wieder zu.
+//            Jede Fläche hat genau eine Aufgabe: Text = Space öffnen, „+2“/Kanten = Stapel, × = schließen.
 //   Kreis:   nach dem Schließen (× oder Space geöffnet) ein kleiner roter Kreis unter dem Zahnrad, holt die Meldungen zurück.
 //            Gemerkt je Space und Tag; kommt ein weiterer Favorit dazu, erscheint wieder die Karte.
 //   Nicht in Embed/Demo (eigene Einstiege), nicht mit ?noui. Die System-Push-Meldung bleibt davon unberührt (sw.js).
@@ -95,18 +96,38 @@ function buildStack(due) {
   const stack = document.createElement('div');
   stack.className = 'greeting-stack';
   const cards = (S.expanded ? due : due.slice(0, 1)).map(buildCard);
-  const rest = due.slice(cards.length);
-  if (rest.length) cards[0].append(button('greeting-more', `+${rest.length} ${t.more}`, () => { S.expanded = true; render(); }, `+${rest.length}`));
+  const others = due.length - 1;
+  if (others) {
+    const more = button('greeting-more', `${others} ${t.more}`, toggleStack, S.expanded ? '−' : `+${others}`);
+    more.setAttribute('aria-expanded', String(S.expanded));
+    cards[0].append(more);
+  }
   const x = button('greeting-close', t.close, close);
   x.innerHTML = '<i class="fas fa-xmark" aria-hidden="true"></i>';
   cards[0].append(x);
-  stack.append(...cards, ...rest.slice(0, MAX_EDGES).map(d => {
+  stack.append(...cards);
+  if (others && !S.expanded) stack.append(buildEdges(due.slice(1, 1 + MAX_EDGES)));
+  return stack;
+}
+
+/** Stapelkanten: tun dasselbe wie „+2“, deshalb für Tastatur und Vorleseprogramme nicht noch einmal */
+function buildEdges(due) {
+  const edges = button('greeting-edges', '', toggleStack);
+  edges.tabIndex = -1;
+  edges.setAttribute('aria-hidden', 'true');
+  edges.append(...due.map(d => {
     const edge = document.createElement('i');
     edge.className = 'greeting-edge';
     edge.style.setProperty('--status-color', colorOf(d));
     return edge;
   }));
-  return stack;
+  return edges;
+}
+
+function toggleStack() {
+  S.expanded = !S.expanded;
+  render();
+  /** @type {HTMLElement|null|undefined} */ (S.el?.querySelector('.greeting-more'))?.focus();   // neu gebaut: Tastatur bleibt an derselben Stelle
 }
 
 /** Kleiner Kreis mit Anzahl (ab 2); der Knopf darum ist die größere Tippfläche */

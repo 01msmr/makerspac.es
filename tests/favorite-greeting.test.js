@@ -54,7 +54,7 @@ test('Wiring: lazy aus map.js, im SW-Precache, NICHT in modulepreload; Server im
 test('Stil-Regeln: Karte und Stapelkanten in der Statusfarbe, getrennt durch einen durchsichtigen Spalt; Namen nie als HTML', () => {
   const css = read('css/greeting.css');
   assert.match(css, /\.greeting-stack \{[^}]*gap: 2px;/s);
-  for (const part of ['card', 'edge']) assert.match(css, new RegExp(`\\.greeting-${part} \\{[^}]*background: var\\(--status-color, var\\(--space-hover\\)\\);`, 's'));
+  for (const part of ['card > \\*', 'edge']) assert.match(css, new RegExp(`\\.greeting-${part} \\{[^}]*background: var\\(--status-color, var\\(--space-hover\\)\\);`, 's'));
   assert.match(read('css/main-layout.css'), /\.desktop-rezoom-btn \{[^}]*position: absolute;[^}]*\}\s*\.desktop-rezoom-btn\.visible \{\s*position: static;/s);
   const js = read('js/extras/favorite-greeting.js');
   assert.match(js, /name\.textContent = d\.name/);

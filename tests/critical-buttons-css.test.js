@@ -57,7 +57,7 @@ test('Tablet (Touch ≥ 600 px): Zahnrad-Leiste oben RECHTS in der Ecke (keine 3
   const bar = block.match(/\.settings-switcher \{([^}]*)\}/)[1];
   assert.match(bar, /right: calc\(1em \+ 12px\)/);
   assert.doesNotMatch(bar, /300px/);
-  assert.match(readFileSync(new URL('../css/greeting.css', import.meta.url), 'utf8'), /@media [^{]*\(pointer: coarse\) \{[\s\S]*?\.greeting-stack \{ top: calc\(100% \+ 8px[^}]*right: 0; \}/);
+  assert.match(readFileSync(new URL('../css/greeting.css', import.meta.url), 'utf8'), /--greeting-top: calc\(100% \+ 6px \+ min\(44px, var\(--safe-top, 0px\)\)/);
 });
 
 test('Tablet: Tasten-Spalte links — Trenner auf den Zeilentrennern der Liste, Hoch/Runter je doppelte Zeilenhöhe (Portrait 2+2 Zeilen), Querformat 6×2 Einträge, Hoch 1 + Runter 1 Zeile; Spalte nur neben der Liste (nicht neben der Chip-Leiste)', () => {

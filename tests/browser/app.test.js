@@ -119,12 +119,21 @@ test('Abläufe', { concurrency: 4 }, async t => {
           assert.ok(stack.x >= other.x + other.width || stack.x + stack.width <= other.x || stack.y >= other.y + other.height, `Meldung überlappt: ${JSON.stringify([stack, other])}`);
         }
         assert.ok(stack.x >= 0);
-        await page.click('.greeting-more');
-        assert.equal(await cards.count(), 3);
+        const parts = await page.locator('.greeting-card > *').evaluateAll(l => l.map(e => e.getBoundingClientRect()).map(r => [r.left, r.right, r.height]));
+        assert.ok(parts.every(p => p[2] === parts[0][2]) && parts.slice(1).every((p, i) => p[0] - parts[i][1] < 0.1), `volle Höhe, ohne Lücke: ${JSON.stringify(parts)}`);
+        const ring = await box('.greeting-close i');
+        for (const toggle of ['.greeting-more', '.greeting-edges']) {      // „+2“ und die Kanten öffnen den Stapel, „−“ schließt ihn; der Space öffnet sich dabei nicht
+          await page.click(toggle);
+          assert.deepEqual([await cards.count(), await page.locator('.greeting-edge').count(), await page.locator('.greeting-more').getAttribute('aria-expanded')], [3, 0, 'true']);
+          await page.click('.greeting-more');
+          assert.equal(await cards.count(), 1);
+        }
+        assert.ok(!/\/41(\/|$)/.test(await hash(page)));
         await page.click('.greeting-close');
         assert.deepEqual([await cards.count(), await dot.innerText(), await dot.getAttribute('aria-label')], [0, '3', 'Heute 3 Meldungen']);
         const circle = await box('.greeting-dot span');
         assert.ok(circle.y >= gear.y + gear.height && Math.abs(circle.x + circle.width / 2 - gear.x - gear.width / 2) < 1, 'mittig unter dem Zahnrad');
+        for (const key of ['x', 'y', 'width', 'height']) assert.ok(Math.abs(circle[key] - ring[key]) < 0.5, `Kreis und × an derselben Stelle, gleich groß: ${JSON.stringify([circle, ring])}`);
         await page.reload(); await ready(page);
         await dot.waitFor();
         assert.equal(await cards.count(), 0, 'bleibt nach dem Neuladen geschlossen');
