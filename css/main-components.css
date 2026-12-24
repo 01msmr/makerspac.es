@@ -186,10 +186,14 @@
   clip-path: var(--cone);
 }
 
+.map-label-list {
+  display: grid;
+  gap: 5px;
+}
 .map-label-list i {
   display: inline-block;
-  width: 20px;
-  margin-right: 6px;
+  width: 16px;
+  margin-right: 4px;
   text-align: center;
 }
 
