@@ -1,3 +1,4 @@
+import { appContext } from '../shared/app-context.js';
 import { consent, REMOVED_KEY } from '../settings/datasync.js';
 import AppConfig from '../shared/config.js';
 
@@ -103,8 +104,8 @@ export class BookmarkManager {
       : AppConfig.icons.ui.bookmarkOutline;
 
     const title = isBookmarked ?
-      (window.i18n ? window.i18n.t('tooltips.removeBookmark') : 'Remove bookmark') :
-      (window.i18n ? window.i18n.t('tooltips.addBookmark') : 'Add bookmark');
+      (appContext.i18n ? appContext.i18n.t('tooltips.removeBookmark') : 'Remove bookmark') :
+      (appContext.i18n ? appContext.i18n.t('tooltips.addBookmark') : 'Add bookmark');
 
     return `<i class="${iconClass} bookmark-icon ${className}" 
                data-location-id="${locationId}" 
@@ -118,8 +119,8 @@ export class BookmarkManager {
 
     const isBookmarked = this.isBookmarked(locationId);
     const title = isBookmarked ?
-      (window.i18n ? window.i18n.t('tooltips.removeBookmark') : 'Remove bookmark') :
-      (window.i18n ? window.i18n.t('tooltips.addBookmark') : 'Add bookmark');
+      (appContext.i18n ? appContext.i18n.t('tooltips.removeBookmark') : 'Remove bookmark') :
+      (appContext.i18n ? appContext.i18n.t('tooltips.addBookmark') : 'Add bookmark');
 
     // ✅ REFACTORED: Nutze MapIcons.uiMap
     // Aktualisiere Icon-Klasse
@@ -145,7 +146,7 @@ export class BookmarkManager {
     this.toggleBookmark(locationId);
     this.updateBookmarkIcon(iconElement, locationId);
 
-    window.dataStore?.copySettingsLink();
+    appContext.dataStore?.copySettingsLink();
 
     // Trigger Event für andere Komponenten (z.B. Filter-Update)
     window.dispatchEvent(new CustomEvent('bookmarksChanged', {
@@ -181,7 +182,7 @@ export class BookmarkManager {
       }
     }));
 
-    window.dataStore?.copySettingsLink();
+    appContext.dataStore?.copySettingsLink();
 
   }
 
@@ -204,4 +205,3 @@ export class BookmarkManager {
 
 // Globale Instanz erstellen
 export const bookmarkManager = new BookmarkManager();
-window.bookmarkManager = bookmarkManager; // for backward-compat lazy access

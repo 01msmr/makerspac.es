@@ -119,10 +119,10 @@ test('Such-Kopf', { concurrency: 4 }, async t => {
       const all = await count(page);
       await page.click('#search-bar');
       await page.keyboard.type('/zoom');
-      await until(async () => assert.ok(await page.evaluate(() => window.zoomManager.zoomIndicatorActive)));
+      await until(async () => assert.ok(await page.evaluate(() => window.app.zoomManager.zoomIndicatorActive)));
       assert.equal(await page.locator('#search-bar').inputValue(), '');
       assert.equal(await count(page), all);
-      await page.evaluate(() => window.zoomManager.deactivateZoomIndicator());
+      await page.evaluate(() => window.app.zoomManager.deactivateZoomIndicator());
       await until(async () => assert.equal(await page.locator('.search-pill, .tool-pill').filter({ hasText: 'zoom' }).count(), 0));
     }),
 

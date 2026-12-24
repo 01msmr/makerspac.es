@@ -7,7 +7,8 @@
  * @returns {((...args: A) => void) & { cancel: () => void }}
  */
 export function debounce(fn, ms) {
+  /** @type {ReturnType<typeof setTimeout> | undefined} */
   let timer;
-  const run = (...args) => { clearTimeout(timer); timer = setTimeout(() => fn(...args), ms); };
+  const run = (/** @type {A} */ ...args) => { clearTimeout(timer); timer = setTimeout(() => fn(...args), ms); };
   return Object.assign(run, { cancel: () => clearTimeout(timer) });
 }

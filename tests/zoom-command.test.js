@@ -1,16 +1,17 @@
 // tests/zoom-command.test.js — „/zoom“ im Suchfeld: Zoom-Anzeige + Pseudo-Suchbegriff-Chip (Desktop, Tablet, Phone)
 // Läuft mit: node --test tests/zoom-command.test.js
+import { appContext } from '../js/shared/app-context.js';
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const noop = () => {};
 global.location = { hash: '', hostname: 'localhost', search: '' };
+appContext.i18n = { t: k => `[${k}]` };
 global.window = {
   innerWidth: 1024, location: global.location,
   matchMedia: () => ({ matches: false, addEventListener: noop, removeEventListener: noop }),
   addEventListener: noop, removeEventListener: noop,
-  i18n: { t: k => `[${k}]` },
 };
 global.localStorage = { getItem: () => null, setItem: noop, removeItem: noop };
 Object.defineProperty(global, 'navigator', { value: { languages: ['de-DE'], language: 'de-DE' }, writable: true });
@@ -51,7 +52,7 @@ test('3: Suchfeld: /zoom schaltet die Anzeige um; Tippen und Absenden lassen Suc
   assert.ok(!block.includes('clearSearch'), 'darf Pills/Filter nicht löschen (kein clearSearch)');
   assert.match(block, /if \(isZoomCommandPrefix\(value\)\) return;/);   // beim Tippen: keine Suche → kein Auto-Zoom
   assert.ok(!/isZoomCommand\(value\)\) \{[^}]*handleSearchInput/.test(block), 'nach dem Befehl keine neue Suche (sonst springt die Karte auf die Gesamtansicht)');
-  assert.match(block, /isPhone\(\)\) window\.mobileFilterUI\?\.close\?\.\(\)/);   // Phone: Pane zu, damit die Karte sichtbar ist
+  assert.match(block, /isPhone\(\)\) appContext\.mobileFilterUI\?\.close\?\.\(\)/);   // Phone: Pane zu, damit die Karte sichtbar ist
 });
 
 test('4: Chip: Desktop/Tablet als Werkzeug-Pill, Phone zusätzlich als antippbarer Karten-Chip', () => {

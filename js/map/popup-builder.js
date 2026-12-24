@@ -3,6 +3,7 @@
 
 /** @typedef {import('../shared/types.js').MakerSpace} MakerSpace */
 
+import { appContext } from '../shared/app-context.js';
 import AppConfig from '../shared/config.js';
 import { isRoomyDevice } from '../shared/layout-mode.js';
 import { getWorkshopsTooltipParts, tooltipColumnWidth, tooltipTabSize } from '../data/workshop-types.js';
@@ -28,7 +29,7 @@ const WORKSHOP_TIP_TWO_COLS_FROM = 8;
  */
 export function buildPopupHTML(location, opts = {}) {
   const { bookmarkManager = null, editable = false } = opts;
-  const t = (key) => window.i18n ? window.i18n.t(key) : '';
+  const t = (key) => appContext.i18n ? appContext.i18n.t(key) : '';
 
   let statusIconHtml = '';
   let nameClass = '';
@@ -103,7 +104,7 @@ export function buildPopupHTML(location, opts = {}) {
   const translatedCtry = t(`countries.${countryName}`);
   // Gewählte Karten-App schon beim Aufbau mitgeben: Leaflet baut den Popup-Inhalt bei popup.update() neu auf, der popupopen-Handler
   // (updateNavigationIconAppearance) setzt data-service sonst nur beim Öffnen. Ohne Wert gilt OSM (Karten-Symbol).
-  const savedService   = window.consent?.get?.('mapService');
+  const savedService   = appContext.consent?.get?.('mapService');
   const navService     = ['google', 'apple', 'osm'].includes(savedService) ? savedService : 'osm';
   const bookmarkIcon   = bookmarkManager
     ? bookmarkManager.createBookmarkIcon(location.ID, 'popup-bookmark')

@@ -1,6 +1,8 @@
 // @ts-check
 // search-counter.js - Trefferzahl (Pille im Suchfeld, Handy: in der Karte) und Suchbegriffe als Chips in der Karte
 
+import { appContext } from '../shared/app-context.js';
+
 export class SearchCounter {
   /**
    * @param {{ getTerms: () => string[], onClear: () => void, isZoomShown: () => boolean, hideZoom: () => void }} o
@@ -18,7 +20,7 @@ export class SearchCounter {
 
   /** @param {number} count */
   update(count) {
-    const label = `${count} ${window.i18n?.t('nearbySpaces.makerspaces') || 'makerspaces'}`;
+    const label = `${count} ${appContext.i18n?.t('nearbySpaces.makerspaces') || 'makerspaces'}`;
     const isClearable = this.o.getTerms().length > 0;
     for (const el of [this.bar, this.map]) {
       if (!el) continue;

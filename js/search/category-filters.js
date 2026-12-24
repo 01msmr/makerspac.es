@@ -2,6 +2,7 @@
 // category-filters.js - Filter nach Kategorie (Favoriten, Art, Status, Treffen, Werkstätten, Land): was ist aktiv, wählen, löschen, Name, Symbol.
 // Kein DOM. Genutzt von category-bar.js (Desktop/Tablet) und mobile-filter.js (Handy-Pane, Chips); erreichbar als searchHeader.filters.
 
+import { appContext } from '../shared/app-context.js';
 import AppConfig from '../shared/config.js';
 import { WEEKLY_ANY, STATUS_ANY } from './filter-config.js';
 
@@ -43,7 +44,7 @@ export class CategoryFilters {
   /** Aktive Werte in Optionsreihenfolge (Einzelauswahl: höchstens einer) @param {string} key @returns {string[]} */
   active(key) {
     if (key === 'country') {
-      const country = window.routingManager?._activeCountryFilter;
+      const country = appContext.routingManager?._activeCountryFilter;
       return country ? [country] : [];
     }
     const { selected } = this;
@@ -54,7 +55,7 @@ export class CategoryFilters {
   /** Wert wählen; bei Einzelauswahl ersetzt er den bisherigen, „Favoriten“ schaltet um @param {string} key @param {string} option */
   select(key, option) {
     if (key === 'country') {
-      window.routingManager?.applyCountryFilter(option);
+      appContext.routingManager?.applyCountryFilter(option);
       this.onUserChange();
       return;
     }
@@ -79,7 +80,7 @@ export class CategoryFilters {
   /** Alle Werte der Kategorie abwählen @param {string} key */
   clear(key) {
     if (key === 'country') {
-      window.routingManager?.clearAllPillsAndFilters();
+      appContext.routingManager?.clearAllPillsAndFilters();
       return;
     }
     this.setAll(key, false);
@@ -97,7 +98,7 @@ export class CategoryFilters {
   /** Übersetzter Name eines Werts @param {string} key @param {string} value @returns {string} */
   label(key, value) {
     const path = LABEL_KEYS[value] ?? `${LABEL_SECTIONS[key]}.${value}`;
-    return window.i18n?.t(path) || value;
+    return appContext.i18n?.t(path) || value;
   }
 
   /** Symbol eines Werts (null = das Symbol der Kategorie nehmen) @param {string} key @param {string} value @returns {string | null} */

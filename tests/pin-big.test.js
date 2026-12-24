@@ -28,7 +28,7 @@ test('1: CSS: Skalierung um die Pin-Spitze, 0,15 s, Faktor und Ursprung = config
 test('2: ein Ort entscheidet: syncPinBig (Hover am Pin ∨ Hover am Listeneintrag ∨ Popup offen), aus Zustand, Popup, add und setIcon aufgerufen', () => {
   const mm = read('js/map/marker-manager.js');
   assert.match(mm, /const big = !!\(st\.isHovering \|\| st\.isDropdownHovering \|\| marker\._popupShown\);/);
-  assert.match(mm, /window\.markerStateManager\.onChange = \(id\) => syncPinBig\(getMarkerByLocationId\(id\)\);/);
+  assert.match(mm, /markerStateManager\.onChange = \(id\) => syncPinBig\(getMarkerByLocationId\(id\)\);/);
   assert.match(read('js/map/marker-state.js'), /this\.onChange\?\.\(locationId\);/);
   assert.match(mm, /marker\._popupShown = true;\s*syncPinBig\(marker\);/);
   assert.match(mm, /marker\._popupShown = false;\s*syncPinBig\(marker\);/);

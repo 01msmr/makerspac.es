@@ -1,13 +1,15 @@
 // tests/edit-via-pat.test.js — Bearbeiten-Overlay: Direkt-Submit mit Admin-Token, ?edit=ID, Link aus dem Admin
 // Läuft mit: node --test tests/edit-via-pat.test.js
+import { appContext } from '../js/shared/app-context.js';
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const noop = () => {};
 global.location = { hash: '', hostname: 'localhost', search: '', href: 'https://makerspac.es/?edit=7#x', pathname: '/' };
+appContext.i18n = { t: k => k, currentLang: 'de' };
 global.window = {
-  innerWidth: 1024, location: global.location, i18n: { t: k => k, currentLang: 'de' },
+  innerWidth: 1024, location: global.location,
   matchMedia: () => ({ matches: false, addEventListener: noop, removeEventListener: noop }),
   addEventListener: noop, removeEventListener: noop,
 };

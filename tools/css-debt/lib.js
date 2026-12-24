@@ -26,7 +26,7 @@ export async function ctxFor(browser, opts) {
   return ctx;
 }
 
-export async function boot(p, url = 'index.html?nofocus', ready = () => window.map && window.locationById && document.querySelectorAll('.listing-item').length > 0) {
+export async function boot(p, url = 'index.html?nofocus', ready = () => window.app?.map && document.querySelectorAll('.listing-item').length > 0) {
   await p.clock.setFixedTime(NOON);
   await p.goto(`http://localhost/${url}`, { waitUntil: 'domcontentloaded' });
   await p.waitForFunction(ready, { timeout: 40000 });

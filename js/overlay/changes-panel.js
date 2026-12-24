@@ -7,10 +7,12 @@
 // `more` = Muster „2 weitere Werkstätten“ (zu schon vorhandenen Werkstätten ergänzt; optional `forms` für andere Wortform).
 // `ops` = Verb-Formen; bei Sprachen mit Genus/Numerus (fr, it) nach Form `m | f | mp` getrennt, `gender` ordnet die Art zu.
 
+import { appContext } from '../shared/app-context.js';
+
 /** Reihenfolge der Änderungen an einem Space innerhalb einer Zeile */
 export const KIND_ORDER = ['added', 'name', 'address', 'link', 'style', 'weekly', 'workshops', 'events', 'spaceapi'];
 
-export const changesText = lang => window.i18n?.get('changes', lang) || window.i18n?.get('changes', 'en');
+export const changesText = lang => appContext.i18n?.get('changes', lang) || appContext.i18n?.get('changes', 'en');
 
 /**
  * Eine Angabe als Textstücke: Bei Werkstatt-Zahlen steht „8 Werkstätten“ in einem Stück (`nowrap` → <span class="nowrap">, kein Umbruch

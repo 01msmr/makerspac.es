@@ -1,5 +1,6 @@
 // embed.js - Präzise Zentrierung mit Sidebar-Offset
 
+import { appContext } from './shared/app-context.js';
 import { I18n } from './shared/i18n.js';
 import AppConfig, { createLeafletIcon, POPUP_OFFSET } from './shared/config.js';
 import { buildPopupHTML } from './map/popup-builder.js';
@@ -39,8 +40,8 @@ class EmbedMapExtended {
   async init() {
     try {
       // i18n laden
-      window.i18n = new I18n();
-      await window.i18n.load('./lang.json');   // Embed: alle Sprachen auf einmal (Startsprache = Land des Spaces, Umschalter ohne Nachladen)
+      appContext.i18n = new I18n();
+      await appContext.i18n.load('./lang.json');   // Embed: alle Sprachen auf einmal (Startsprache = Land des Spaces, Umschalter ohne Nachladen)
       await this.loadData();
       await this.createMap();
       this.createMarkers();
@@ -133,7 +134,7 @@ class EmbedMapExtended {
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
       }).addTo(this.map);
     }
-    window.map = this.map;
+    appContext.map = this.map;
   }
 
   createMarkers() {
@@ -252,7 +253,7 @@ class EmbedMapExtended {
     // Weekly Meeting Badge
     let meetingHtml = '';
     if (isWeeklyToday(space)) {
-      const _t = (k) => window.i18n ? window.i18n.t(k) : '';
+      const _t = (k) => appContext.i18n ? appContext.i18n.t(k) : '';
       const todayLabel = _t('weekly.today') || 'heute';
       const weeklyTooltip = _t('weekly.tooltip') || 'wöchentliches Treffen';
       const timeStr = String(space.weekly.time).padStart(4, '0').replace(/(\d{2})(\d{2})/, '$1:$2');
@@ -328,7 +329,7 @@ class EmbedMapExtended {
 
     // Startsprache = Land des Makerspaces
     const startLang = this.getLanguageForCountry(this.targetSpace.loc?.country);
-    if (window.i18n) window.i18n.setLanguage(startLang);
+    if (appContext.i18n) appContext.i18n.setLanguage(startLang);
     this.currentLang = startLang;
 
     const switcher = document.createElement('div');
@@ -367,8 +368,8 @@ class EmbedMapExtended {
   }
 
   switchLanguage(langCode) {
-    if (!window.i18n) return;
-    window.i18n.setLanguage(langCode);
+    if (!appContext.i18n) return;
+    appContext.i18n.setLanguage(langCode);
     this.currentLang = langCode;
 
     // Aktive Flagge aktualisieren
@@ -596,6 +597,6 @@ class EmbedMapExtended {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  window.embedMap = new EmbedMapExtended();
-  if (window.embedMap.targetId) window.embedMap.init();
+  const embedMap = new EmbedMapExtended();
+  if (embedMap.targetId) embedMap.init();
 });

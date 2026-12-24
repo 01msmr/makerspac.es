@@ -7,7 +7,7 @@ let browser, site;
 before(async () => { [browser, site] = await Promise.all([launch(), serve()]); });
 after(async () => { await browser?.close(); site?.close(); });
 
-const zoom = page => page.evaluate(() => window.map.getZoom());
+const zoom = page => page.evaluate(() => window.app.map.getZoom());
 const layers = page => page.evaluate(() => ({ cluster: document.querySelectorAll('.marker-cluster').length, pins: document.querySelectorAll('.leaflet-marker-icon:not(.marker-cluster)').length }));
 async function until(check, ms = 8000) {
   for (const end = Date.now() + ms; ;) {
@@ -26,7 +26,7 @@ async function settledZoom(page) {
 }
 /** Tippen mit einem oder zwei Fingern in der Kartenmitte (die Test-Uhr steht: zweimal Tippen ist immer ein Doppeltippen) */
 const tap = (page, fingers, { move = false } = {}) => page.evaluate(({ fingers, move }) => {
-  const el = window.map.getContainer(), pane = el.querySelector('.leaflet-map-pane'), r = el.getBoundingClientRect();
+  const el = window.app.map.getContainer(), pane = el.querySelector('.leaflet-map-pane'), r = el.getBoundingClientRect();
   const touches = [...Array(fingers)].map((_, i) => new Touch({ identifier: i, target: pane, clientX: r.left + r.width / 2 + i * 60, clientY: r.top + 40 }));
   const fire = (type, list) => pane.dispatchEvent(new TouchEvent(type, { bubbles: true, cancelable: true, touches: list, targetTouches: list, changedTouches: touches }));
   fire('touchstart', touches);
@@ -60,11 +60,11 @@ test('Karte', { concurrency: 4 }, async t => {
       await page.waitForTimeout(1500);
       await settledZoom(page);
       const result = await page.evaluate(async () => {
-        const map = window.map, box = map.getContainer().getBoundingClientRect();
+        const map = window.app.map, box = map.getContainer().getBoundingClientRect();
         const pans = [];
         map.panBy = offset => { pans.push(offset); return map; };
         const pins = [];
-        window.clusterGroup.eachLayer(pin => { if (pin._icon) pins.push({ pin, at: map.latLngToContainerPoint(pin.getLatLng()) }); });
+        window.app.clusterGroup.eachLayer(pin => { if (pin._icon) pins.push({ pin, at: map.latLngToContainerPoint(pin.getLatLng()) }); });
         pins.sort((a, b) => a.at.x - b.at.x);
         const popupTops = [], logo = document.querySelector('.title');
         const overlaps = (a, b, gap = 0) => a.right > b.left - gap && a.left < b.right + gap && a.bottom > b.top - gap && a.top < b.bottom + gap;
@@ -93,16 +93,16 @@ test('Karte', { concurrency: 4 }, async t => {
     flow('Raster-Kacheln: OpenStreetMap statt MapLibre', DESKTOP, async page => {
       assert.equal(await page.locator('#map .maplibregl-map').count(), 0);
       assert.match(await page.locator('.leaflet-control-attribution').innerText(), /OpenStreetMap/);
-      assert.equal(await page.evaluate(() => Object.values(window.map._layers).filter(l => /tile\.openstreetmap\.org/.test(l._url ?? '')).length), 1);
+      assert.equal(await page.evaluate(() => Object.values(window.app.map._layers).filter(l => /tile\.openstreetmap\.org/.test(l._url ?? '')).length), 1);
     }, { hash: '?tiles=raster' }),
 
     flow('Cluster aus und wieder an: alle Pins einzeln, danach wieder gebündelt; der Ausschnitt bleibt', DESKTOP, async page => {
       await until(async () => assert.ok((await layers(page)).cluster > 0));
       const start = await zoom(page), pins = (await layers(page)).pins;
-      await page.evaluate(() => window.mapUtils.toggleClustering(false));
+      await page.evaluate(() => window.app.mapUtils.toggleClustering(false));
       await until(async () => { const l = await layers(page); assert.equal(l.cluster, 0); assert.ok(l.pins > pins); });
-      assert.equal(await page.evaluate(() => window.mapUtils.isClusteringEnabled()), false);
-      await page.evaluate(() => window.mapUtils.toggleClustering(true));
+      assert.equal(await page.evaluate(() => window.app.mapUtils.isClusteringEnabled()), false);
+      await page.evaluate(() => window.app.mapUtils.toggleClustering(true));
       await until(async () => assert.ok((await layers(page)).cluster > 0));
       assert.equal(await zoom(page), start);
     }),
@@ -111,7 +111,7 @@ test('Karte', { concurrency: 4 }, async t => {
       const button = page.locator('#desktop-rezoom-btn');
       await page.clock.setSystemTime(new Date('2026-12-02T15:00:00Z'));   // Uhr läuft: sonst endet der Flug der Karte nie
       await page.fill('#search-bar', 'hamburg');   // erst nach einem Auto-Zoom gibt es einen Ausschnitt, zu dem es zurückgeht
-      await page.waitForFunction(() => !!window.zoomManager.previousZoomBounds && window.map.getZoom() > 8);
+      await page.waitForFunction(() => !!window.app.zoomManager.previousZoomBounds && window.app.map.getZoom() > 8);
       await settledZoom(page);   // Flug zu Ende
       assert.doesNotMatch(await button.getAttribute('class'), /visible/);
       await page.mouse.move(500, 500);
@@ -172,10 +172,10 @@ test('Karte', { concurrency: 4 }, async t => {
       const start = await settledZoom(page);
       await page.evaluate(() => {
         const found = [];
-        window.clusterGroup._featureGroup.eachLayer(l => { if (l.getChildCount?.() > 1) found.push(l); });
+        window.app.clusterGroup._featureGroup.eachLayer(l => { if (l.getChildCount?.() > 1) found.push(l); });
         found.sort((a, b) => a.getChildCount() - b.getChildCount())[0].fire('click', {}, true);
       });
-      await until(async () => assert.ok(await page.evaluate(() => !!window.clusterGroup._spiderfied)));
+      await until(async () => assert.ok(await page.evaluate(() => !!window.app.clusterGroup._spiderfied)));
       assert.equal(await zoom(page), start);
     }),
 
@@ -185,7 +185,7 @@ test('Karte', { concurrency: 4 }, async t => {
         await page.setContent(`<iframe id="bg" src="${site.url}/" style="width:1200px;height:760px;border:0"></iframe>`);
         const frame = await (await page.waitForSelector('#bg')).contentFrame();
         await frame.waitForSelector('#suggestions-dropdown .listing-item[data-location-id]', { timeout: 20000 });
-        assert.deepEqual(await frame.evaluate(() => ['dragging', 'scrollWheelZoom', 'doubleClickZoom', 'boxZoom', 'keyboard'].filter(k => window.map[k].enabled())), []);
+        assert.deepEqual(await frame.evaluate(() => ['dragging', 'scrollWheelZoom', 'doubleClickZoom', 'boxZoom', 'keyboard'].filter(k => window.app.map[k].enabled())), []);
         await frame.locator('#suggestions-dropdown .listing-item[data-location-id]').first().click();
         await page.waitForFunction(() => !!document.querySelector('#map') && !document.querySelector('#bg'), null, { timeout: 10000 });
       } finally { await page.context().close(); }

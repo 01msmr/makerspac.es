@@ -26,6 +26,7 @@ global.localStorage = { getItem: () => null, setItem: noop, removeItem: noop };
 Object.defineProperty(global, 'navigator', { value: { languages: ['de-DE'], language: 'de-DE' }, writable: true });
 
 // ─── Modul-Imports ────────────────────────────────────────────────────────
+import { appContext } from '../js/shared/app-context.js';
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -115,7 +116,7 @@ test('8: Namen aller Filterwerte stehen in lang.json (alle Kategorien, Deutsch)'
   const lang = JSON.parse(readFileSync(new URL('../lang.json', import.meta.url), 'utf8'));
   const { filters } = createFilters();
   const missing = [];
-  window.i18n = { t: path => { const v = path.split('.').reduce((o, k) => o?.[k], lang)?.de; if (!v) missing.push(path); return v; } };
-  try { for (const key of ['bookmarks', 'style', 'doorState', 'weekly', 'workshops']) filters.options(key).forEach(o => filters.label(key, o)); } finally { delete window.i18n; }
+  appContext.i18n = { t: path => { const v = path.split('.').reduce((o, k) => o?.[k], lang)?.de; if (!v) missing.push(path); return v; } };
+  try { for (const key of ['bookmarks', 'style', 'doorState', 'weekly', 'workshops']) filters.options(key).forEach(o => filters.label(key, o)); } finally { appContext.i18n = null; }
   assert.deepEqual(missing, []);
 });

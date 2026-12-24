@@ -5,6 +5,7 @@
 
 /** @typedef {import('../shared/types.js').MakerSpace} MakerSpace */
 
+import { appContext } from '../shared/app-context.js';
 import { AutocompleteManager } from './autocomplete-manager.js';
 import { isAdminCommand, openAdminTab } from './admin-shortcut.js';
 import { CategoryBar } from './category-bar.js';
@@ -13,6 +14,7 @@ import { isMobileUI, isPhone, isTouch } from '../shared/layout-mode.js';
 import { ResultList } from './result-list.js';
 import { SearchCounter } from './search-counter.js';
 import { SearchPillsManager } from './search-pills.js';
+import { markerStateManager } from '../map/marker-state.js';
 import { isZoomCommand, isZoomCommandPrefix } from '../map/zoom-manager.js';
 
 const DOUBLE_TAP_MS = 400;
@@ -56,7 +58,7 @@ export class SearchHeader {
   init(listingCore, searchFilter, zoomManager = null) {
     this.listingCore = listingCore;
     this.searchFilter = searchFilter;
-    this.zoomManager = zoomManager || window.zoomManager;
+    this.zoomManager = zoomManager || appContext.zoomManager;
 
     const focusSearch = () => this.focusSearchBarIfDesktop();
     const countInCountry = (/** @type {string} */ country) =>
@@ -118,7 +120,7 @@ export class SearchHeader {
       this.searchBar.value = this._valueBeforeCommand ?? '';
       this.zoomManager.toggleZoomIndicator();
       // Phone: das Filter-Pane deckt sonst die ganze Karte ab (Pins und Anzeige lägen dahinter)
-      if (isPhone()) window.mobileFilterUI?.close?.();
+      if (isPhone()) appContext.mobileFilterUI?.close?.();
       return;
     }
     if (isZoomCommandPrefix(value)) return;
@@ -176,14 +178,14 @@ export class SearchHeader {
       this.categoryBar?.render();
       if (this.filters.active('bookmarks').length) this.triggerFilterUpdate();
     });
-    window.spaceAPI?.onStatusUpdate(() => this.triggerFilterUpdate());
+    appContext.spaceAPI?.onStatusUpdate(() => this.triggerFilterUpdate());
   }
 
   _createPillsAndAutocomplete() {
     this.pillsManager = new SearchPillsManager(this.searchBar);
     this.pillsManager.onChange(() => {
       this.triggerFilterUpdate();
-      window.routingManager?.updateAddress();
+      appContext.routingManager?.updateAddress();
       this.categoryBar?.render();
     });
 
@@ -191,7 +193,7 @@ export class SearchHeader {
     this.autocompleteManager.onSelect((/** @type {any} */ suggestion) => {
       if (suggestion.type === 'country') {
         const typed = this.searchBar.value;
-        window.routingManager?.applyCountryFilter(suggestion.text);
+        appContext.routingManager?.applyCountryFilter(suggestion.text);
         setTimeout(() => { this.searchBar.value = typed; this.focusSearchBarIfDesktop(); }, 10);   // der Länderwechsel leert das Feld
       } else if (suggestion.type === 'city' || suggestion.type === 'zip') {
         this.pillsManager?.addPill(suggestion);
@@ -276,7 +278,7 @@ export class SearchHeader {
   clearSearch(shouldFocus = true, silent = false) {
     this.searchBar.value = '';
     if (shouldFocus && !silent) this.focusSearchBarIfDesktop();
-    window.routingManager?.resetRouteState();   // leert auch die Pillen
+    appContext.routingManager?.resetRouteState();   // leert auch die Pillen
     if (!silent) this.triggerFilterUpdate();
   }
 
@@ -284,7 +286,7 @@ export class SearchHeader {
   clearAllFilters(silent = false) {
     this.searchBar.value = '';
     this.searchFilter?.clearAllStyleFilters();
-    window.routingManager?.resetRouteState();
+    appContext.routingManager?.resetRouteState();
     if (silent) return;
     this.triggerFilterUpdate();
     this.afterFilterChange();
@@ -297,7 +299,7 @@ export class SearchHeader {
 
   /** Die Eingabe bestimmt ab jetzt die Treffer, nicht mehr der geöffnete Orts-Link (sonst bliebe dessen Vorfilter bei leerer Suche aktiv) */
   _leaveLocationRoute() {
-    if (window.routingManager) window.routingManager._isOnLocationRoute = false;
+    if (appContext.routingManager) appContext.routingManager._isOnLocationRoute = false;
   }
 
   // ── Filter → Anzeige ────────────────────────────────────────────────────
@@ -307,7 +309,7 @@ export class SearchHeader {
     const query = this.searchBar.value.trim();
     // Orts-Link offen und nichts eingegeben: Vorfilter des Links behalten (sonst überschreiben ihn Status-Updates und das Leeren der Pillen).
     // Mit Länderfilter immer über filterByText, damit die Vorauswahl das Land enthält.
-    const routing = window.routingManager;
+    const routing = appContext.routingManager;
     if (routing?._isOnLocationRoute && !routing._activeCountryFilter && !query && !pills.length) {
       this.searchFilter.applyFilters();
       return;
@@ -335,10 +337,10 @@ export class SearchHeader {
     this.categoryBar?.render();
     list.render(locations, idMatch);
     if (locations.length === 1 && this.autocompleteManager?.isActive()) this.autocompleteManager.hide();
-    window.app?.mobileFilterUI?.updateChipBar?.();   // auch bei Änderungen durch einen Link
+    appContext.mobileFilterUI?.updateChipBar?.();   // auch bei Änderungen durch einen Link
     if (hadItems && isPhone()) this.suggestionsDropdown.scrollTop = 0;   // erzwingt ein Layout → beim ersten Aufbau unnötig
     this._showList(locations.length > 0 || this.searchTerms().length > 0
-      || !!window.routingManager?._activeCountryFilter || !!this.searchFilter?.hasActiveFilters());
+      || !!appContext.routingManager?._activeCountryFilter || !!this.searchFilter?.hasActiveFilters());
   }
 
   /** @param {boolean} visible */
@@ -412,23 +414,23 @@ export class SearchHeader {
   /** @param {any} marker */
   _openPopup(marker) {
     marker._openedByHover = false;
-    window.markerStateManager?.clearTimeouts(marker.locationId);
-    window.markerStateManager?.setState(marker.locationId, { isHovering: false, isDropdownHovering: false });
+    markerStateManager.clearTimeouts(marker.locationId);
+    markerStateManager.setState(marker.locationId, { isHovering: false, isDropdownHovering: false });
 
     const wasOpen = marker.isPopupOpen();
     marker._openedByItemClick = true;   // Signal an popupopen: Navigation erledigt dieser Klick
     marker.openPopup();
-    if (wasOpen) window.mapUtils?.setStickyPopup?.(marker);   // sonst übernimmt das der popupopen-Handler
+    if (wasOpen) appContext.mapUtils?.setStickyPopup?.(marker);   // sonst übernimmt das der popupopen-Handler
   }
 
   /** Touch: Pin aus dem Cluster holen, damit Popup + Pin sichtbar werden @param {any} marker */
   _bringMarkerIntoView(marker) {
-    const { clusterGroup, map } = window;
+    const { clusterGroup, map } = appContext;
     // Pin außerhalb des Ausschnitts ist nicht gezeichnet (kein Elternteil) → sein Popup ginge nie auf: Karte zuerst dorthin (gleicher Zoom)
     if (clusterGroup?.hasLayer(marker) && !clusterGroup.getVisibleParent(marker)) {
       map.setView(marker.getLatLng(), map.getZoom(), { animate: false });
     }
-    if (!clusterGroup || !window.mapUtils?.isClusteringEnabled()) return;
+    if (!clusterGroup || !appContext.mapUtils?.isClusteringEnabled()) return;
     const parent = clusterGroup.getVisibleParent(marker);
     if (parent && parent !== marker) {
       marker.addTo(map);
@@ -448,7 +450,7 @@ export class SearchHeader {
   /** Desktop @param {MakerSpace} location @param {any} marker */
   _focusOnLocation(location, marker) {
     if (marker) {
-      window.routingManager?.navigateToLocations([location.ID]);
+      appContext.routingManager?.navigateToLocations([location.ID]);
       this.zoomManager?.map?.flyTo(marker.getLatLng(), ITEM_ZOOM, { duration: 1.0 });
     }
     this.searchFilter.applyPreFilters([location]);

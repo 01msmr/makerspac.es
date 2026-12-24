@@ -16,6 +16,7 @@ import { isPhone, isTouch } from '../shared/layout-mode.js';
  * @typedef {Object} CreateItemOptions
  * @property {boolean} [showDistance]  - Zeige km-Badge (nur nearby)
  * @property {number|null} [distance]  - Entfernung in km
+ * @property {boolean} [distanceLine]  - Entfernung als eigene Zeile unter der Stadt (Handy „In der Nähe“)
  * @property {boolean} [showBookmark]  - Zeige Bookmark-Icon
  * @property {boolean} [showStreet]    - Zeige Straßendetails
  * @property {boolean} [showFlag]      - Zeige Länder-Flagge in Details
@@ -69,8 +70,8 @@ class ListingCore {
    * @returns {{ spaceOpen: string, spaceClosed: string, spaceUnknown: string, weeklyToday: string, weeklyTooltip: string, weeklyTimeSuffix: string, weeklyEventsCalendar: string }}
    */
   _t() {
-    if (!this._i18nCache || !window.i18n) {
-      const t = (k, fb) => window.i18n ? window.i18n.t(k) : fb;
+    if (!this._i18nCache || !appContext.i18n) {
+      const t = (k, fb) => appContext.i18n ? appContext.i18n.t(k) : fb;
       this._i18nCache = {
         spaceOpen:           t('tooltips.spaceOpen', ''),
         spaceClosed:         t('tooltips.spaceClosed', ''),
@@ -107,7 +108,7 @@ class ListingCore {
 
     const item = document.createElement('div');
     item.classList.add('listing-item');
-    item.dataset.locationId = location.ID;
+    item.dataset.locationId = String(location.ID);
 
     // Status-Farbe bestimmen
     const statusColor = this.getStatusColor(location);
@@ -145,7 +146,7 @@ class ListingCore {
     // Street-Details
     // Zeile immer rendern (auch ohne Straße): Die Stadt steht in jedem Eintrag gleich, und das Phone-CSS blendet die erste Adresszeile aus —
     // ohne Straßenzeile wäre das die Stadt
-    const street = location.loc.street || {};
+    const street = /** @type {{ name?: string, number?: string, ext?: string }} */ (location.loc.street || {});
     const streetText = [street.name, street.number, street.ext].map(v => AppConfig.escapeHtml(v || '')).join(' ').trim();
     const streetHtml = showStreet ? `<div class="listing-item-details">${streetText || '&nbsp;'}</div>` : '';
 
@@ -210,7 +211,7 @@ class ListingCore {
    * @returns {string} z.B. "3,2 km" / "17 km"
    */
   formatDistance(distance) {
-    const locale = window.currentLanguage || undefined;
+    const locale = appContext.i18n?.currentLang || undefined;
     const value = distance < 10
       ? distance.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
       : String(Math.round(distance));
@@ -360,7 +361,7 @@ class ListingCore {
   /**
    * Aktualisiert die visuelle Keyboard-Selektion.
    * Verwendet die GLEICHEN Methoden wie Maus-Navigation!
-   * @param {NodeListOf<HTMLElement>} items
+   * @param {ArrayLike<HTMLElement> & Iterable<HTMLElement>} items
    */
   updateKeyboardSelection(items) {
     const newIndex = this.keyboardIndex;

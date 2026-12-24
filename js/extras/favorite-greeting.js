@@ -6,6 +6,7 @@
 //   Glocke:  nur solange etwas ansteht; Farbe = ECHTER Türstatus des nächsten Favoriten (offen/geschlossen), ohne Status neutral.
 //            Klick = Karten zeigen/schließen (umgekehrt dasselbe); Einstellungen öffnen (Event 'settingsPopoverOpened') schließt sie.
 //   Nicht in Embed/Demo (eigene Einstiege), nicht mit ?noui. Die System-Push-Meldung bleibt davon unberührt (sw.js).
+import { appContext } from '../shared/app-context.js';
 import { dueSpaces, markSent } from '../data/push-due.js';
 import { isTouch, isPhone } from '../shared/layout-mode.js';
 
@@ -18,7 +19,7 @@ const READ_BASE_MS = 6000, READ_PER_CHAR_MS = 60, READ_MIN_MS = 8000, READ_MAX_M
 
 /** Englischer Rückfall, falls die Sprachdatei fehlt (Texte je Sprache: lang.json → greeting) */
 const FALLBACK = { in: 'in', now: 'now', more: 'more', close: 'Close', h: 'h', min: 'min', bell: { one: 'Today: 1 reminder', other: 'Today: {n} reminders' } };
-const textFor = (/** @type {string|undefined} */ lang) => /** @type {typeof FALLBACK} */ (window.i18n?.get('greeting', lang) || FALLBACK);
+const textFor = (/** @type {string|undefined} */ lang) => /** @type {typeof FALLBACK} */ (appContext.i18n?.get('greeting', lang) || FALLBACK);
 /** Tooltip der Glocke: „Heute 3 Meldungen“ */
 const bellText = (t, n) => (n === 1 ? t.bell.one : t.bell.other).replace('{n}', String(n));
 
@@ -61,7 +62,7 @@ export function splitCards(due, max) {
 /** @type {{ ctx: GreetCtx|null, due: any[], stack: HTMLElement|null, bell: HTMLElement|null, timer: ReturnType<typeof setTimeout>|null, left: number, startedAt: number, open: boolean, swipeY: number|null }} */
 const S = { ctx: null, due: [], stack: null, bell: null, timer: null, left: 0, startedAt: 0, open: false, swipeY: null };
 
-const lang = () => window.i18n?.currentLang;
+const lang = () => appContext.i18n?.currentLang;
 const reduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
 const toolbar = () => /** @type {HTMLElement|null} */ (document.querySelector('.settings-switcher'));
 

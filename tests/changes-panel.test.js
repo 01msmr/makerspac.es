@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { LANG, installI18n } from './_i18n.js';
 import { KIND_ORDER, changesText, changeLabel, changeSegments, statusOf, groupChanges, rowLabel, monthLabel, dayLabel } from '../js/overlay/changes-panel.js';
 
-installI18n();   // window.i18n mit allen Sprachen aus lang.json (changes)
+installI18n();   // appContext.i18n mit allen Sprachen aus lang.json (changes)
 const CHANGES_TEXT = LANG.changes;
 
 test('alle Sprachen: Arten wie Englisch, Verb-Formen vollständig, Reiter „news“ = en', () => {

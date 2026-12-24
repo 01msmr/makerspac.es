@@ -18,6 +18,7 @@ import AppConfig, { popupFlipGap, POPUP_EDGE_GAP, POPUP_OFFSET, POPUP_TIP_HALF }
 import { appContext } from '../shared/app-context.js';
 import { bookmarkManager } from '../data/bookmark-manager.js';
 import { consent } from '../settings/datasync.js';
+import { markerStateManager } from './marker-state.js';
 import { buildPopupHTML } from './popup-builder.js';
 import { isPhone, isTouch, safeTop, workshopTooltipShift, workshopArrowShift } from '../shared/layout-mode.js';
 import { openOverlayTab } from '../overlay/overlay-loader.js';
@@ -106,7 +107,7 @@ function openMap(service, lat, long) {
 
 // DROPDOWN HOVER MANAGEMENT
 function setMarkerDropdownHover(marker, isHovering) {
-  window.markerStateManager.setState(marker.locationId, { isDropdownHovering: isHovering });   // → syncPinBig via onChange
+  markerStateManager.setState(marker.locationId, { isDropdownHovering: isHovering });   // → syncPinBig via onChange
 }
 
 function clearMarkerDropdownHover(marker) {
@@ -130,7 +131,7 @@ function removeConnectionLine() {
 function createConnectionLine(suggestionItem, targetMarker, color = null, weight = 6) {
   // Wenn keine Farbe übergeben, nutze HOVER-Farbe (Dark Mode aware)
   if (!color) {
-    color = AppConfig.isDarkMode() ? window.MapIcons.colors.HOVER_DARK : window.MapIcons.colors.HOVER_LIGHT;
+    color = AppConfig.isDarkMode() ? AppConfig.colours.hoverDark : AppConfig.colours.hoverLight;
   }
 
   removeConnectionLine();
@@ -254,7 +255,7 @@ function createConnectionLine(suggestionItem, targetMarker, color = null, weight
 function syncPinBig(marker) {
   const el = marker?._icon;
   if (!el) return;
-  const st = window.markerStateManager.getState(marker.locationId);
+  const st = markerStateManager.getState(marker.locationId);
   const big = !!(st.isHovering || st.isDropdownHovering || marker._popupShown);
   // Neues Element (z. B. Marker aus dem Cluster geholt): erst den Ausgangszustand „klein“ rendern, sonst springt der Pin ohne Animation
   if (!el._pinReady) { el._pinReady = true; if (big) el.querySelector('.pin-body')?.getBoundingClientRect(); }
@@ -269,7 +270,7 @@ function syncPinBig(marker) {
 
 // Icon passend zu Status, Suche/Filter und Sticky-Zustand setzen (respektiert Hover: dort ändert sich nichts)
 function updateMarkerIcon(marker, location) {
-  if (window.markerStateManager.isAnyHoverActive(marker.locationId)) return;
+  if (markerStateManager.isAnyHoverActive(marker.locationId)) return;
 
   const statusIcon = icons[AppConfig.statusIconKey(location)];
   if (currentStickyMarker === marker && isPopupSticky) {   // geöffneter (sticky) Pin bleibt farbig, auch wenn er nicht zum Filter passt
@@ -278,7 +279,7 @@ function updateMarkerIcon(marker, location) {
   }
 
   // Bei aktiver Suche/aktivem Filter: nicht passende Pins grau (Standard-Icon), passende in Statusfarbe
-  const filtered = document.querySelector('#search-bar').value.trim() || window.styleFilterManager?.hasActiveFilters();
+  const filtered = document.querySelector('#search-bar').value.trim() || appContext.searchFilter?.hasActiveFilters();
   const isMatch = appContext.searchFilter?.lastFilteredIds?.has(location.ID) ?? true;
   marker.setIcon(filtered && !isMatch ? icons.defaultIcon : statusIcon);
 }
@@ -425,7 +426,7 @@ export function createMarkerForLocation(location) {
   // Do NOT add to clusterGroup here — updateMarkers() controls visibility based on active filters.
   // Adding directly would bypass country/style filters that may already be active.
   marker.locationId = location.ID;
-  window.markerById.set(location.ID, marker);
+  appContext.markerById.set(location.ID, marker);
 
   _applyMarkerClickHandler(marker);
   marker.bindPopup(() => buildPopupHTML(location, { bookmarkManager, editable: true }), { maxWidth: 440, minWidth: 160, autoPan: false, closeButton: false, offset: POPUP_OFFSET });
@@ -443,10 +444,10 @@ export function createMarkerForLocation(location) {
  */
 function _applyMarkerClickHandler(marker) {
   marker.on('click', (e) => {
-    if (window.app?.searchHeader) {
-      window.app.searchHeader._manualSpaceClick = true;
-      clearTimeout(window.app.searchHeader.zoomManager?.zoomDebounceTimeout);
-      setTimeout(() => { window.app.searchHeader._manualSpaceClick = false; }, 1000);
+    if (appContext.searchHeader) {
+      appContext.searchHeader._manualSpaceClick = true;
+      clearTimeout(appContext.searchHeader.zoomManager?.zoomDebounceTimeout);
+      setTimeout(() => { appContext.searchHeader._manualSpaceClick = false; }, 1000);
     }
     if (isTouch()) {
       _lastMarkerTapTime = Date.now(); // map-click kommt nach marker-click → guard in map-gestures.js
@@ -516,8 +517,8 @@ function _applyPopupOpenHandler(marker, location) {
         return;
       }
       if (currentStickyMarker === marker && isPopupSticky) {
-        if (window.routingManager && window.routingManager.navigateToLocations) {
-          window.routingManager.navigateToLocations([location.ID]);
+        if (appContext.routingManager && appContext.routingManager.navigateToLocations) {
+          appContext.routingManager.navigateToLocations([location.ID]);
           marker._hasSetUrl = true;
         }
       }
@@ -531,16 +532,16 @@ function _applyPopupOpenHandler(marker, location) {
     if (popupElement) {
       // handlePopupEnter vor dem Guard definieren — wird im Guard (mouseenter) und im rAF referenziert.
       const handlePopupEnter = () => {
-        const state = window.markerStateManager.getState(marker.locationId);
+        const state = markerStateManager.getState(marker.locationId);
         if (state.closeTimeout) {
           clearTimeout(state.closeTimeout);
-          window.markerStateManager.setState(marker.locationId, { closeTimeout: null });
+          markerStateManager.setState(marker.locationId, { closeTimeout: null });
         }
         if (currentStickyMarker !== marker) {
-          window.markerStateManager.clearTimeouts(marker.locationId);
+          markerStateManager.clearTimeouts(marker.locationId);
           setStickyPopup(marker);
-          if (window.routingManager && window.routingManager.navigateToLocations) {
-            window.routingManager.navigateToLocations([location.ID]);
+          if (appContext.routingManager && appContext.routingManager.navigateToLocations) {
+            appContext.routingManager.navigateToLocations([location.ID]);
             marker._hasSetUrl = true;
           }
         }
@@ -620,8 +621,8 @@ function _applyPopupCloseHandler(marker) {
 
     // URL zurücksetzen wenn dieser Marker sticky war
     if (marker._hasSetUrl && currentStickyMarker === marker) {
-      if (window.routingManager && window.routingManager.clearLocationURL) {
-        window.routingManager.clearLocationURL(marker.locationId);
+      if (appContext.routingManager && appContext.routingManager.clearLocationURL) {
+        appContext.routingManager.clearLocationURL(marker.locationId);
       }
       marker._hasSetUrl = false;
     }
@@ -647,10 +648,10 @@ function _applyMarkerHoverHandlers(marker, location) {
   if (isTouch()) return;
 
   marker.on('mouseover', () => {
-    const state = window.markerStateManager.getState(marker.locationId);
+    const state = markerStateManager.getState(marker.locationId);
     if (state.isHovering) return;
 
-    window.markerStateManager.clearTimeouts(marker.locationId);
+    markerStateManager.clearTimeouts(marker.locationId);
 
     if (currentStickyMarker && currentStickyMarker !== marker) {
       currentStickyMarker.closePopup();
@@ -659,10 +660,10 @@ function _applyMarkerHoverHandlers(marker, location) {
     }
     openPopupMarkers.forEach(m => { if (m !== marker && m.isPopupOpen()) m.closePopup(); });
 
-    window.markerStateManager.setState(marker.locationId, { isHovering: true });   // → syncPinBig via onChange
+    markerStateManager.setState(marker.locationId, { isHovering: true });   // → syncPinBig via onChange
 
     const hoverTimeout = setTimeout(() => {
-      const currentState = window.markerStateManager.getState(marker.locationId);
+      const currentState = markerStateManager.getState(marker.locationId);
       if (currentState.isHovering && !marker.isPopupOpen()) {
         marker._openedByHover = true;
         marker.openPopup();
@@ -670,23 +671,23 @@ function _applyMarkerHoverHandlers(marker, location) {
     }, AppConfig.settings.popupDelayMs);   // wie beim Listeneintrag: Popup ohne Verzögerung
 
     const stickyTimeout = setTimeout(() => {
-      const currentState = window.markerStateManager.getState(marker.locationId);
+      const currentState = markerStateManager.getState(marker.locationId);
       if (currentState.isHovering && marker.isPopupOpen()) {
         setStickyPopup(marker);
-        if (window.routingManager && window.routingManager.navigateToLocations) {
-          window.routingManager.navigateToLocations([location.ID]);
+        if (appContext.routingManager && appContext.routingManager.navigateToLocations) {
+          appContext.routingManager.navigateToLocations([location.ID]);
           marker._hasSetUrl = true;
         }
       }
     }, 1500);
 
-    window.markerStateManager.setState(marker.locationId, { hoverTimeout, stickyTimeout });
+    markerStateManager.setState(marker.locationId, { hoverTimeout, stickyTimeout });
   });
 
   marker.on('mouseout', () => {
-    const state = window.markerStateManager.getState(marker.locationId);
-    window.markerStateManager.setState(marker.locationId, { isHovering: false });
-    window.markerStateManager.clearTimeouts(marker.locationId);
+    const state = markerStateManager.getState(marker.locationId);
+    markerStateManager.setState(marker.locationId, { isHovering: false });
+    markerStateManager.clearTimeouts(marker.locationId);
 
 
     // Hover-Intent: offenes, nicht-stickies Popup bleibt kurz stehen, damit die Maus es erreichen kann
@@ -696,15 +697,15 @@ function _applyMarkerHoverHandlers(marker, location) {
       if (marker.isPopupOpen() && (!isPopupSticky || currentStickyMarker !== marker)) {
         marker.closePopup();
       }
-      window.markerStateManager.setState(marker.locationId, { closeTimeout: null });
+      markerStateManager.setState(marker.locationId, { closeTimeout: null });
       setTimeout(() => {
-        if (!window.markerStateManager.isAnyHoverActive(marker.locationId)) {
+        if (!markerStateManager.isAnyHoverActive(marker.locationId)) {
           updateMarkerIcon(marker, location);
         }
       }, 50);
     }, graceMs);
 
-    window.markerStateManager.setState(marker.locationId, { closeTimeout: closeCheckTimeout });
+    markerStateManager.setState(marker.locationId, { closeTimeout: closeCheckTimeout });
   });
 }
 /**
@@ -713,7 +714,7 @@ function _applyMarkerHoverHandlers(marker, location) {
  * @returns {LeafletMarker|undefined}
  */
 function getMarkerByLocationId(id) {
-  return window.markerById.get(id);
+  return appContext.markerById.get(id);
 }
 
 /**
@@ -724,7 +725,7 @@ export function updateMarkerIconForLocation(location) {
   const marker = getMarkerByLocationId(location.ID);
   if (!marker) return;
 
-  if (window.markerStateManager.isAnyHoverActive(marker.locationId)) return;
+  if (markerStateManager.isAnyHoverActive(marker.locationId)) return;
   marker.setIcon(icons[AppConfig.statusIconKey(location)]);
   if (marker.isPopupOpen()) {
     marker.closePopup();
@@ -794,10 +795,7 @@ export function initMarkerManager({ map: mapInstance, icons: iconsRef }) {
   syncHalo();
 
   // Pin-Größe aus dem Marker-Zustand ableiten (siehe syncPinBig)
-  window.markerStateManager.onChange = (id) => syncPinBig(getMarkerByLocationId(id));
-
-  // window-Bridge (routing.js nutzt window.zfill)
-  window.zfill = zfill;
+  markerStateManager.onChange = (id) => syncPinBig(getMarkerByLocationId(id));
 
   // Marker-bezogene Einträge in das bestehende mapUtils-Objekt (aus map.js) mergen.
   // toggleClustering/isClusteringEnabled registriert map.js.

@@ -174,7 +174,7 @@ test('Abläufe', { concurrency: 4 }, async t => {
     flow('Phone: Eintrag antippen öffnet das Popup — sofort nach dem Start und auch, wenn die Karte woanders steht', PHONE, { hash: `#/germany/${CITY.toLowerCase()}` }, async page => {
       await page.locator(ITEMS).first().tap();
       await page.locator('.leaflet-popup').waitFor();
-      await page.evaluate(() => window.map.setView([41.4, 2.2], 12, { animate: false }));   // Barcelona
+      await page.evaluate(() => window.app.map.setView([41.4, 2.2], 12, { animate: false }));   // Barcelona
       const item = page.locator(ITEMS).nth(1);
       const name = (await item.locator('.listing-item-name > span').first().textContent()).trim();
       await item.tap();

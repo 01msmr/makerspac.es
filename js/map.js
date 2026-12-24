@@ -12,11 +12,11 @@ import { dataStore } from './settings/data-store.js';
 import { consent } from './settings/datasync.js';
 import { errorMonitor } from './shared/error-monitor.js';
 import { I18n } from './shared/i18n.js';
-import { initApp } from './main.js';
+import { initApp, initializeLeafletIcons } from './main.js';
 import { initMapButtons } from './map/map-buttons.js';
 import { initClusters, isClusteringEnabled, toggleClustering } from './map/map-clusters.js';
 import { initGestures } from './map/map-gestures.js';
-import { initTiles, updateMapTiles } from './map/map-tiles.js';
+import { initTiles } from './map/map-tiles.js';
 import { createMap } from './map/map-view.js';
 import { createMarkerForLocation, getAllMarkers, initMarkerManager, updateMarkerIconForLocation, zfill } from './map/marker-manager.js';
 import { markerStateManager } from './map/marker-state.js';
@@ -31,20 +31,16 @@ const MARKERS_PER_FRAME = 50;
 errorMonitor.init();
 
 // ── Dienste (Phase „services“) ────────────────────────────────────────────
-// Die window-Namen daneben sind Altbestand für Module, die noch nicht über Importe/appContext gehen.
+window.app = appContext;   // einzige globale Variable: für die Konsole, die Browser-Tests und das Inline-Skript an der Lupe (index.html)
 const i18n = new I18n();
-window.i18n = appContext.i18n = i18n;
-window.AppConfig = appContext.config = AppConfig;
-window.consent = appContext.consent = consent;
-window.dataStore = window.languageSwitcher = appContext.dataStore = dataStore;
-window.zoomManager = appContext.zoomManager = zoomManager;
+appContext.i18n = i18n;
+appContext.config = AppConfig;
+appContext.consent = consent;
+appContext.dataStore = dataStore;
+appContext.zoomManager = zoomManager;
 appContext.bookmarks = bookmarkManager;
-window.markerStateManager = appContext.markerStateManager = markerStateManager;
-window.locationById = appContext.locationById = new Map();
-window.markerById = appContext.markerById = new Map();
-window.mapUtils = appContext.mapUtils = { toggleClustering, isClusteringEnabled };   // Marker-Funktionen ergänzt initMarkerManager()
-window.updateMapTiles = updateMapTiles;
-window.json = [];
+appContext.markerStateManager = markerStateManager;
+appContext.mapUtils = { toggleClustering, isClusteringEnabled };   // Marker-Funktionen ergänzt initMarkerManager()
 appContext.ready('services');
 
 initOverlayTrigger();
@@ -63,10 +59,10 @@ window.addEventListener('keydown', e => {
 
 function startMap() {
   const map = createMap();
-  window.map = appContext.map = map;
+  appContext.map = map;
   initTiles(map);
   appContext.ready('map');
-  initMarkerManager({ map, icons: window.MapIcons.icons });
+  initMarkerManager({ map, icons: initializeLeafletIcons() });
   initClusters(map);
   return map;
 }
@@ -81,10 +77,10 @@ async function loadData() {
     if (!response.ok) throw new Error(`HTTP ${response.status} — data/spaces-all.json fehlt. 'npm run generate' ausführen.`);
     /** @type {MakerSpace[]} */
     const spaces = await response.json();
-    window.json = appContext.locations = spaces;
+    appContext.locations = spaces;
 
     const spaceAPI = new StaticSpaceAPI();
-    window.spaceAPI = appContext.spaceAPI = spaceAPI;
+    appContext.spaceAPI = spaceAPI;
     spaceAPI.onStatusUpdate((/** @type {MakerSpace[]} */ updated) => updated.forEach(updateMarkerIconForLocation));
 
     indexById(spaces);
@@ -124,8 +120,8 @@ const init = async () => {
     // Nicht-blockierendes CSS (index.html) muss angewendet sein, bevor UI-Module Layout messen (Auto-Zoom-Rects)
     await window.__cssReady;
 
-    initApp({ map, json: window.json, allMarkers: getAllMarkers(), zfill });
-    window.routingManager = new RoutingManager(appContext.searchFilter, appContext.searchHeader, appContext.locations);
+    initApp({ map, json: appContext.locations, allMarkers: getAllMarkers(), zfill });
+    new RoutingManager(appContext.searchFilter, appContext.searchHeader, appContext.locations);
     initGestures(map);
     initMapButtons(map);
     loadExtrasWhenIdle();

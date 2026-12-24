@@ -45,7 +45,7 @@ function favorites() {
   catch { return []; }
 }
 
-const currentLang = () => (window.i18n?.currentLang || localStorage.getItem('preferred_language') || navigator.language || 'en').slice(0, 2);
+const currentLang = () => (localStorage.getItem('preferred_language') || document.documentElement.lang || navigator.language || 'en').slice(0, 2);
 
 /** @param {object} body */
 async function post(body) {

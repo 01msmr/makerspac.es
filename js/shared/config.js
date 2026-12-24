@@ -7,6 +7,7 @@
 //
 // Alle bestehenden Imports (import AppConfig from './config.js') bleiben unverändert.
 
+import { appContext } from './app-context.js';
 import {
   COLOURS,
   isDarkMode,
@@ -383,7 +384,7 @@ function makeConnectorPart(id, viewBox, color) {
  * Schweif anlegen. Rückgabe = rechter Teil (Handle für update/cleanup); der linke Teil hängt in der Karten-Ebene 'connectorPane'
  * (ohne Karte, z. B. in Tests: fester linker Teil im Body, gleiche Optik ohne Popup-Stapelung).
  */
-function createConnectorSVG(itemRect, color, topOffset = 0, map = window.map) {
+function createConnectorSVG(itemRect, color, topOffset = 0, map = appContext.map) {
   const right = makeConnectorPart('current-connector', connectorViewBox(SEAM_X, CONNECTOR_WIDTH), color);
   updateConnectorPosition(right, itemRect, topOffset);
   document.body.appendChild(right);

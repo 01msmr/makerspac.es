@@ -4,6 +4,7 @@
 /** @typedef {import('../shared/types.js').MakerSpace} MakerSpace */
 /** @typedef {import('../shared/types.js').Pill} Pill */
 
+import { appContext } from '../shared/app-context.js';
 import { isMobileUI } from '../shared/layout-mode.js';
 
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -172,7 +173,7 @@ class AutocompleteManager {
     this.styleFilterManager.applyFilters();
     (/** @type {any} */ (this.styleFilterManager)).updateCounter?.();
 
-    window.app?.searchHeader?.categoryBar?.render();
+    appContext.searchHeader?.categoryBar?.render();
   }
 
   show() {

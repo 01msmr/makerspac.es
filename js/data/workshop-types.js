@@ -3,6 +3,8 @@
 // Übersetzungen: lang.json unter workshops.*
 
 /** @typedef {import('../shared/types.js').WorkshopType} WorkshopType */
+import { appContext } from '../shared/app-context.js';
+
 
 /** `label` = englischer Name in Add-/Update-Formular, GitHub-Issue-Vorlage und den PR-Workflows (Übersetzungen der Oberfläche: lang.json).
  *  Aus dieser Liste werden `.github/workshop-labels.json` und die Checkboxen in `.github/ISSUE_TEMPLATE/add-makerspace.yml`
@@ -61,8 +63,8 @@ export function getSortedWorkshops(workshops) {
  * @returns {{heading: string, names: string[]}}
  */
 export function getWorkshopsTooltipParts(workshops) {
-  const header = window.i18n?.t('filter.workshops') || 'Werkstätten';
-  const names  = workshops.map(w => window.i18n?.t('workshops.' + w) || w);
+  const header = appContext.i18n?.t('filter.workshops') || 'Werkstätten';
+  const names  = workshops.map(w => appContext.i18n?.t('workshops.' + w) || w);
   return { heading: `${workshops.length} ${header}`.replace(/ /g, '\u00A0'), names };
 }
 

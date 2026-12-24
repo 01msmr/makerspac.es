@@ -1,6 +1,7 @@
 // @ts-check
 // category-bar.js - Filter-Leiste unter dem Suchfeld (Desktop/Tablet): eine Pille je Kategorie, Klick öffnet die Auswahl. Logik: category-filters.js
 
+import { appContext } from '../shared/app-context.js';
 import AppConfig from '../shared/config.js';
 import { todayWeekday } from '../data/date-utils.js';
 import { WEEKLY_ANY, STATUS_ANY } from './filter-config.js';
@@ -50,7 +51,7 @@ export class CategoryBar {
     BAR.forEach((category, i) => bar.appendChild(this.pill(category, i < BAR.length / 2 ? 'top-right' : 'top-left')));
     if (BAR.some(({ key }) => filters.active(key).length)) {
       const clearAll = element('div', 'filter-pill filter-pill-clear-all', onClearAll);
-      setTooltip(clearAll, window.i18n?.t('filter.clearAll') || 'Clear all filters', 'top-left');
+      setTooltip(clearAll, appContext.i18n?.t('filter.clearAll') || 'Clear all filters', 'top-left');
       clearAll.innerHTML = `<i class="${ICONS.close}"></i>`;
       bar.appendChild(clearAll);
     }
@@ -62,12 +63,12 @@ export class CategoryBar {
     const { filters } = this.o;
     const active = filters.active(key);
     const isBookmarks = key === 'bookmarks';
-    const name = window.i18n?.t(`filter.${label}`) || fallback;
+    const name = appContext.i18n?.t(`filter.${label}`) || fallback;
 
     const pill = element('div', `filter-pill ${active.length ? 'filter-pill-active' : 'filter-pill-passive'}`,
       () => { if (isBookmarks) filters.select('bookmarks', 'bookmarked'); else this.togglePopover(pill, key); });
     pill.dataset.category = key;
-    setTooltip(pill, isBookmarks ? `${name} (${window.bookmarkManager?.getCount() || 0})` : name, tooltipPosition);
+    setTooltip(pill, isBookmarks ? `${name} (${appContext.bookmarks?.getCount() || 0})` : name, tooltipPosition);
     pill.innerHTML = active.length && !isBookmarks ? this.activeHtml(key, active, icon) : `<i class="${icon}"></i>`;   // ohne Auswahl: Name nur im Tooltip
     if (!active.length || isBookmarks) return pill;
 

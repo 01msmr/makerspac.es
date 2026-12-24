@@ -4,6 +4,8 @@
 // `country` ist überall der Ländercode („de“) oder undefined (= nicht eingrenzen). Netzfehler → leeres Ergebnis, nie eine Ausnahme.
 
 /** @typedef {[number, number]} LatLng */
+import { appContext } from '../shared/app-context.js';
+
 /** @typedef {{ geometry: { coordinates: [number, number] }, properties: Record<string, string> }} PhotonFeature */
 
 /** @type {Record<string, { name: string, center: LatLng }>} Länder des Formulars; `center`: Suche von hier aus, solange kein Pin gesetzt ist */
@@ -33,7 +35,7 @@ const same = (a, b) => a?.toLowerCase() === b.toLowerCase();
 
 /** @returns {Promise<PhotonFeature[]>} Treffer, auf das Land eingegrenzt */
 async function photon(params, country) {
-  const lang = window.i18n?.getLanguage?.();
+  const lang = appContext.i18n?.getLanguage?.();
   try {
     const res = await fetch(`https://photon.komoot.io/api/?${new URLSearchParams({ lang: PHOTON_LANGS.includes(lang) ? lang : 'en', ...params })}`);
     const features = res.ok ? (await res.json()).features || [] : [];

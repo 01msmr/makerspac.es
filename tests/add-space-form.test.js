@@ -1,4 +1,5 @@
 // tests/add-space-form.test.js — Add-/Edit-Space: Suche (Name, Stadt, PLZ, ID), Stil ohne Vorauswahl, Zeilen
+import { appContext } from '../js/shared/app-context.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -8,8 +9,9 @@ const spaces = [loc(20, 'Lab Zwanzig', 80331, 'München'), loc(1, 'Fabulous St. 
   loc(5, 'Eigenbaukombinat', 6112, 'Halle (Saale)'), loc(234, 'Metalab', 1010, 'Wien', 'Austria')];
 // Browser-Stubs für config.js (zfill)
 const noop = () => {};
-globalThis.window = { locationById: new Map(spaces.map(s => [s.ID, s])), innerWidth: 1024, addEventListener: noop, matchMedia: () => ({ matches: false, addEventListener: noop }) };
+globalThis.window = { innerWidth: 1024, addEventListener: noop, matchMedia: () => ({ matches: false, addEventListener: noop }) };
 globalThis.document = { documentElement: { style: { setProperty: noop } }, querySelector: () => null, addEventListener: noop };
+spaces.forEach(s => appContext.locationById.set(s.ID, s));
 const { searchSpaces } = await import('../js/overlay/space-editor.js');
 const { spacePanel } = await import('./_overlay.js');
 const ids = q => searchSpaces(q).map(s => s.ID);

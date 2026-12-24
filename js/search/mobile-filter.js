@@ -64,12 +64,12 @@ class MobileFilterUI {
 
   getCategories() {
     return {
-      bookmarks: { icon: 'fas fa-bookmark',           label: window.i18n?.t('filter.bookmarks') || 'Favoriten' },
-      style:     { icon: 'fas fa-people-group',       label: window.i18n?.t('filter.style')     || 'Style' },
-      doorState: { icon: 'fas fa-door-open',          label: window.i18n?.t('filter.status')    || 'Status' },
-      weekly:    { icon: 'fas fa-calendar-day',       label: window.i18n?.t('filter.weekly')    || 'Meeting' },
-      workshops: { icon: 'fas fa-wrench',             label: window.i18n?.t('filter.workshops') || 'Werkstätten' },
-      country:   { icon: 'fas fa-flag',               label: window.i18n?.t('filter.country')   || 'Land' },
+      bookmarks: { icon: 'fas fa-bookmark',           label: appContext.i18n?.t('filter.bookmarks') || 'Favoriten' },
+      style:     { icon: 'fas fa-people-group',       label: appContext.i18n?.t('filter.style')     || 'Style' },
+      doorState: { icon: 'fas fa-door-open',          label: appContext.i18n?.t('filter.status')    || 'Status' },
+      weekly:    { icon: 'fas fa-calendar-day',       label: appContext.i18n?.t('filter.weekly')    || 'Meeting' },
+      workshops: { icon: 'fas fa-wrench',             label: appContext.i18n?.t('filter.workshops') || 'Werkstätten' },
+      country:   { icon: 'fas fa-flag',               label: appContext.i18n?.t('filter.country')   || 'Land' },
     };
   }
 
@@ -496,7 +496,7 @@ class MobileFilterUI {
       const rect = pane.getBoundingClientRect();
       const tip = document.createElement('div');
       tip.className = 'mf-closing-tip';
-      tip.textContent = window.i18n?.t('filter.closingPane') || '… closing filter pane …';
+      tip.textContent = appContext.i18n?.t('filter.closingPane') || '… closing filter pane …';
       tip.style.top = Math.round(rect.top + rect.height / 2) + 'px';
       document.body.appendChild(tip);
       this._closingTip = tip;
@@ -595,7 +595,7 @@ class MobileFilterUI {
   }
 
   translateValue(key, value) {
-    if (key === 'bookmarks') return window.i18n?.t('filter.bookmarks') || 'Favoriten';
+    if (key === 'bookmarks') return appContext.i18n?.t('filter.bookmarks') || 'Favoriten';
     // Delegate to SearchHeader's canonical translation (avoids duplication)
     return appContext.searchHeader?.filters.label(key, value) ?? value;
   }
@@ -646,7 +646,7 @@ class MobileFilterUI {
         clearAll.className = 'filter-pill filter-pill-clear-all mf-clear-all-btn';
         clearAll.setAttribute('role', 'tooltip');
         clearAll.setAttribute('data-microtip-position', 'top-left');
-        clearAll.setAttribute('aria-label', window.i18n?.t('filter.clearAll') || 'clear all filters');
+        clearAll.setAttribute('aria-label', appContext.i18n?.t('filter.clearAll') || 'clear all filters');
         clearAll.innerHTML = `<i class="${AppConfig.icons.ui.close}"></i>`;
         clearAll.addEventListener('click', e => {
           e.stopPropagation();

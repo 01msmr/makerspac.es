@@ -1,12 +1,13 @@
 // @ts-check
 // nearby-hint.js - Hinweis am Mauszeiger („Rechtsklick für lokale Makerspaces“): folgt der Maus, schrumpft zum Symbol, verblasst
 
+import { appContext } from '../shared/app-context.js';
 import AppConfig from '../shared/config.js';
 import { isTouch } from '../shared/layout-mode.js';
 
 const hintText = () => (isTouch()
-  ? window.i18n?.t('nearbySpaces.hintTouch') || 'Lange tippen für lokale Makerspaces'
-  : window.i18n?.t('nearbySpaces.hint') || 'Rechtsklick für lokale Makerspaces');
+  ? appContext.i18n?.t('nearbySpaces.hintTouch') || 'Lange tippen für lokale Makerspaces'
+  : appContext.i18n?.t('nearbySpaces.hint') || 'Rechtsklick für lokale Makerspaces');
 
 export class NearbyHint {
   /** @param {() => boolean} isSuppressed true = gerade nicht zeigen (Popover offen) */

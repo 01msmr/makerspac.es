@@ -2,6 +2,8 @@
 // nearby-radius.js - Umkreis-Regler (Schiene mit Pille) für Popover und Phone-Panel: HTML, Ziehen, Klicken, Pfeile.
 // Kennt weder Karte noch Liste; meldet nur den gewählten Wert.
 
+import { appContext } from '../shared/app-context.js';
+
 /** Abstand der Pillenmitte vom Innenrand der Schiene in px = halbe Pillenbreite (19) + Abstand 2 px — derselbe Abstand wie oben/unten (Innenhöhe 26 − Pille 22 = 2 × 2 px),
  *  damit die Pille an den Enden konzentrisch in der Schiene sitzt. Die äußeren Beschriftungen (.nearby-radius-labels left/right: 6 px) haben denselben Abstand → die Pille sitzt auf allen fünf Werten mittig. */
 const PILL_EDGE = 21;
@@ -17,7 +19,7 @@ export const steppedRadius = (radii, current, delta) => radii[clampIndex(radii.i
 
 /** @param {number[]} radii @param {number} current */
 export function radiusSliderHtml(radii, current) {
-  const t = (/** @type {string} */ k) => window.i18n?.t(`nearbySpaces.${k}`);
+  const t = (/** @type {string} */ k) => appContext.i18n?.t(`nearbySpaces.${k}`);
   const index = radii.indexOf(current), last = radii.length - 1;
   return `
     <div class="nearby-radius-slider-container">

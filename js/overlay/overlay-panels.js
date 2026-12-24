@@ -1,10 +1,11 @@
 // overlay-panels.js — Reiterleiste und die Bereiche „embed“, „über“ und „news“ im „+“-Fenster (nur HTML; das Formular liegt in space-form-view.js)
 
+import { appContext } from '../shared/app-context.js';
 import AppConfig from '../shared/config.js';
 import { changesText } from './changes-panel.js';
 import { aboutText, embedText, ts } from './overlay-texts.js';
 
-const newsText = () => changesText(window.i18n?.currentLang);
+const newsText = () => changesText(appContext.i18n?.currentLang);
 
 /** Fünf feste Reiter; auf dem Handy nur Icons, nur der aktive zeigt sein (kurzes) Wort (CSS). Lange Namen = Einträge in „Mehr zu makerspac.es“ (data-store.js) */
 const tabs = () => [

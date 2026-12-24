@@ -1,19 +1,19 @@
 // settings-dialogs.js - Dialoge aus dem Einstellungs-Menü: QR-Code (Umzugslink) und „Alle löschen“-Rückfrage (lazy über settings-menu.js)
 
+import { appContext } from '../shared/app-context.js';
 import { loadQrCode, ensureCss } from '../overlay/overlay-loader.js';
 import { showToast } from '../shared/toast.js';
 
 /** QR-Code + Kopierknopf für den Umzugslink (Farbe, Sprache, Favoriten → anderes Gerät) @param {string} url */
 export async function showQrDialog(url) {
   await ensureCss('css/settings.css');
-  const lang = window.currentLanguage || 'de';
-  const texts = window.translations || {};
+  const { i18n } = appContext;
 
   const dialog = document.createElement('div');
   dialog.className = 'sync-dialog-overlay';
   dialog.innerHTML = `
     <div class="sync-dialog">
-      <h2>${texts.settings?.qrTitle?.[lang] || 'Übergib Einstellungen und Lesezeichen an ein anderes Gerät'}</h2>
+      <h2>${i18n?.get('settings.qrTitle') || 'Übergib Einstellungen und Lesezeichen an ein anderes Gerät'}</h2>
       <div class="sync-section">
         <div class="sync-qr-container" id="qr-settings-code"></div>
       </div>
@@ -22,7 +22,7 @@ export async function showQrDialog(url) {
           <i class="fas fa-copy"></i> URL kopieren
         </button>
         <button class="sync-btn sync-btn-secondary" id="qr-settings-close">
-          ${texts.sync?.close?.[lang] || 'Schließen'}
+          ${i18n?.get('sync.close') || 'Schließen'}
         </button>
       </div>
     </div>

@@ -82,9 +82,9 @@ test('Einstellungs-Menü', { concurrency: 4 }, async t => {
     }),
 
     flow('Alle löschen: Rückfrage; Klick daneben bricht ab, Ja setzt zurück', DESKTOP, async page => {
-      const bookmarks = () => page.evaluate(() => window.bookmarkManager.getBookmarkedIds().length);
+      const bookmarks = () => page.evaluate(() => window.app.bookmarks.getBookmarkedIds().length);
       await page.locator('#suggestions-dropdown .listing-item .bookmark-icon').first().click();
-      await page.waitForFunction(() => window.bookmarkManager.getBookmarkedIds().length === 1);
+      await page.waitForFunction(() => window.app.bookmarks.getBookmarkedIds().length === 1);
       if (!await page.locator(MENU).isVisible()) await page.locator(GEAR).click();
       await page.click(`${MENU} [data-mode="dark"]`);
       await page.click(`${MENU} [data-action="delete-all"]`);
@@ -96,7 +96,7 @@ test('Einstellungs-Menü', { concurrency: 4 }, async t => {
 
       await page.click(`${MENU} [data-action="delete-all"]`);
       await page.click('.settings-confirm-yes');
-      await page.waitForFunction(() => window.bookmarkManager.getBookmarkedIds().length === 0);
+      await page.waitForFunction(() => window.app.bookmarks.getBookmarkedIds().length === 0);
       await page.waitForFunction(() => !document.documentElement.hasAttribute('data-color-scheme'));
     }),
 

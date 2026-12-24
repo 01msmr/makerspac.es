@@ -703,7 +703,7 @@ class ZoomManager {
     const container = this.map.getContainer();
     container.addEventListener('touchstart', this._touchZoomIndicator, { passive: true, capture: true });
     container.addEventListener('touchmove', this._touchZoomIndicator, { passive: true, capture: true });
-    const nearbyHint = window.nearbySpacesManager?.hintElement;
+    const nearbyHint = appContext.nearbyHeader?.hintElement;
     if (nearbyHint) nearbyHint.style.display = 'none';
     this._announceZoomIndicator();
   }
@@ -721,7 +721,7 @@ class ZoomManager {
       container.removeEventListener('touchstart', this._touchZoomIndicator, { capture: true });
       container.removeEventListener('touchmove', this._touchZoomIndicator, { capture: true });
     }
-    const nearbyHint = window.nearbySpacesManager?.hintElement;
+    const nearbyHint = appContext.nearbyHeader?.hintElement;
     if (nearbyHint) nearbyHint.style.display = '';
     this._announceZoomIndicator();
   }

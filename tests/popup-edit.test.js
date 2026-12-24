@@ -1,16 +1,17 @@
 // tests/popup-edit.test.js — Stift „Eintrag bearbeiten“ im Popup + Hover-Karenz (Quell-Wächter)
 // Läuft mit: node --test tests/popup-edit.test.js
+import { appContext } from '../js/shared/app-context.js';
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const noop = () => {};
 global.location = { hash: '', hostname: 'localhost', search: '' };
+appContext.i18n = { t: k => `[${k}]` };
 global.window = {
   innerWidth: 1024, location: global.location,
   matchMedia: () => ({ matches: false, addEventListener: noop, removeEventListener: noop }),
   addEventListener: noop, removeEventListener: noop,
-  i18n: { t: k => `[${k}]` },
 };
 global.document = {
   documentElement: { style: { setProperty: noop }, classList: { contains: () => false } },
@@ -53,12 +54,12 @@ test('3c: Touch-Trefferfläche des Stifts per Innenabstand, nicht per ::before/:
 });
 
 test('3d: Navigations-Symbol vor der Adresse: data-service ab Aufbau (OSM-Standard, gewählte Karten-App), Standard-Glyph ist das Karten-Symbol', () => {
-  const html = (svc) => { window.consent = svc === undefined ? undefined : { get: () => svc }; return buildPopupHTML(base, {}); };
+  const html = (svc) => { appContext.consent = svc === undefined ? undefined : { get: () => svc }; return buildPopupHTML(base, {}); };
   assert.match(html(undefined), /class="popup-street-line navigation-icon" data-service="osm"/);
   assert.match(html('google'), /navigation-icon" data-service="google"/);
   assert.match(html('apple'), /navigation-icon" data-service="apple"/);
   assert.match(html('evil"><x'), /navigation-icon" data-service="osm"/);   // nur bekannte Werte
-  window.consent = undefined;
+  appContext.consent = null;
   const css = (read('css/main-components.css') + read('css/settings.css') + read('css/overlay.css'));
   assert.match(css, /\.navigation-icon i::before \{\s*content: "\\f279";/);   // Standard = Karte (OSM), im Font-Subset vorhanden
   assert.ok(!/content:\s*"\\f5eb"/.test(css), '\\f5eb fehlt im Font-Subset (zeigte ein leeres Kästchen mit X) — nicht als content verwenden');

@@ -3,13 +3,14 @@
 // Nutzt den vorhandenen Toast (toast.js, Optik wie die anderen Toasts): mittig, bleibt stehen, zeigt wie lange der Tab offen ist, Knopf „Neu laden“.
 // Wird aus index.html nach der SW-Registrierung per import() geladen (nicht im Ladepfad der Karte).
 
+import { appContext } from '../shared/app-context.js';
 import { showToast } from '../shared/toast.js';
 
 /** Englischer Rückfall, falls die Sprachdatei fehlt (Texte je Sprache: lang.json → updateNotice) */
 const FALLBACK = { outdated: 'Outdated', hint: 'new version available', opened: 'opened', reload: 'Reload' };
 
 /** @param {string} [lang] */
-export const updateText = lang => /** @type {typeof FALLBACK} */ (window.i18n?.get('updateNotice', lang) || FALLBACK);
+export const updateText = lang => /** @type {typeof FALLBACK} */ (appContext.i18n?.get('updateNotice', lang) || FALLBACK);
 
 /**
  * Alter des Tabs als Text („vor 3 Std.“); unter einer Minute leer.
@@ -44,7 +45,7 @@ export function initUpdateNotice(reg) {
     // Läuft gerade das Overlay (z. B. Formular „add makerspace“), erst danach anzeigen — Neuladen würde die Eingabe verwerfen
     if (document.querySelector('.embed-overlay')) { setTimeout(show, 2000); return; }
     shown = true;
-    const lang = window.i18n?.currentLang || (navigator.language || 'en').slice(0, 2);
+    const lang = appContext.i18n?.currentLang || (navigator.language || 'en').slice(0, 2);
     const tx = updateText(lang);
     showToast(`<strong>${tx.outdated}</strong><span>${toastSubtitle(Date.now() - openedAt, lang)}</span>`, {
       center: true, sticky: true, // Der neue Service Worker ist installiert und aktiv (skipWaiting) → ein normales Neuladen liefert den neuen Stand; Reset nur noch als Notausgang (Admin)

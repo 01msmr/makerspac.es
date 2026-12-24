@@ -3,7 +3,7 @@ import { installI18n } from './_i18n.js';
 
 const noop = () => {};
 installI18n('de');
-Object.assign(globalThis.window, { innerWidth: 1024, addEventListener: noop, matchMedia: () => ({ matches: false, addEventListener: noop }) }, globalThis.window);
+globalThis.window = Object.assign({}, { innerWidth: 1024, addEventListener: noop, matchMedia: () => ({ matches: false, addEventListener: noop }) }, globalThis.window);
 globalThis.document ??= { documentElement: { style: { setProperty: noop } }, querySelector: () => null, addEventListener: noop };
 
 const panels = await import('../js/overlay/overlay-panels.js');

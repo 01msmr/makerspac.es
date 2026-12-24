@@ -10,6 +10,7 @@ const ATTRIBUTION = '&copy; <a href="https://openfreemap.org/">OpenFreeMap</a> &
 /** @type {any} */ let map;
 /** @type {any} */ let vectorLayer = null;
 /** @type {any} */ let rasterLayer = null;
+/** @type {boolean | null} welches Schema die Vektor-Kacheln gerade haben */ let appliedDark = null;
 let isLibraryLoading = false;
 let latestCall = 0;   // nur der jüngste Aufruf hängt die Vektor-Ebene an
 
@@ -23,8 +24,13 @@ export function initTiles(leafletMap) {
 const colorScheme = () => consent.get('color-scheme') || 'auto';
 const isDark = () => (colorScheme() === 'auto' ? systemIsDark() : colorScheme() === 'dark');
 
+/** Farbschema gewählt: nur neu aufbauen, wenn sich wirklich etwas ändert (auto → hell bei hellem System: kein Aufblitzen) @param {boolean} dark */
+export function refreshTiles(dark) {
+  if (map && appliedDark !== dark) updateMapTiles();
+}
+
 /** Kacheln passend zum Farbschema (neu) aufbauen */
-export function updateMapTiles() {
+function updateMapTiles() {
   if (getTileMode() === 'raster') { addRasterLayer(); return; }   // keine dunkle Variante
   if (typeof L.maplibreGL !== 'function') { loadLibrary(); return; }
 
@@ -62,13 +68,12 @@ function addRasterLayer() {
 
 /** @param {any} style Stil oder dessen Adresse @param {boolean} dark */
 function attachVectorLayer(style, dark) {
-  window.__appliedMapDark = dark;   // data-store.js: Schema-Wechsel mit gleichem Ergebnis (auto ↔ hell/dunkel) baut den Stil nicht neu auf
+  appliedDark = dark;
   if (vectorLayer) map.removeLayer(vectorLayer);
   // Beschriftungen (Symbol-Layer) erst nach den ersten Kacheln: spart im Start ≈ 1,2 MB Glyphen-PBFs (tile-loader.js)
   const { base, deferred } = typeof style === 'string' ? { base: style, deferred: [] } : splitSymbolLayers(style);
   try {
     vectorLayer = L.maplibreGL({ style: base, attribution: ATTRIBUTION }).addTo(map);
-    window.currentMapLibreLayer = vectorLayer;
     const glMap = vectorLayer.getMaplibreMap();
     if (glMap) {
       if (deferred.length) glMap.once('idle', () => addLabels(glMap, deferred));

@@ -15,7 +15,6 @@
 /** @typedef {import('./types.js').Pill} Pill */
 /** @typedef {import('leaflet').Map} LeafletMap */
 /** @typedef {import('leaflet').Marker} LeafletMarker */
-/** @typedef {import('leaflet').LayerGroup} LeafletLayerGroup */
 
 /**
  * Rückwärts-kompatibler Alias — neu: MakerSpace aus types.js verwenden.
@@ -27,15 +26,15 @@
  * @typedef {MakerSpaceAddress} LocationLoc
  */
 
-class AppContext extends EventTarget {
+export class AppContext extends EventTarget {
 
   // ─── Phase 1: Services (synchron beim Start) ──────────────────────────────
-  /** @type {any} */ i18n          = null;
-  /** @type {any} */ config        = null;
-  /** @type {any} */ bookmarks     = null;
-  /** @type {any} */ consent       = null;
-  /** @type {any} */ dataStore     = null;
-  /** @type {any} */ zoomManager   = null;
+  /** @type {import('./i18n.js').I18n | null} */ i18n = null;
+  /** @type {typeof import('./config.js').default | null} */ config = null;
+  /** @type {typeof import('../data/bookmark-manager.js').bookmarkManager | null} */ bookmarks = null;
+  /** @type {typeof import('../settings/datasync.js').consent | null} */ consent = null;
+  /** @type {typeof import('../settings/data-store.js').dataStore | null} */ dataStore = null;
+  /** @type {import('../map/zoom-manager.js').ZoomManager | null} */ zoomManager = null;
 
   // ─── Phase 2: Karte + Daten (nach Leaflet-Init + fetch) ──────────────────
   /** @type {MakerSpace[]} */
@@ -45,19 +44,18 @@ class AppContext extends EventTarget {
   /** @type {Map<number, LeafletMarker>} */
   markerById    = new Map();
   /** @type {LeafletMap|null} */ map           = null;
-  /** @type {LeafletLayerGroup|null} */ clusterGroup  = null;
-  /** @type {any} */ spaceAPI      = null;
-  /** @type {any} */ mapIcons      = null;
-  /** @type {any} */ markerStateManager = null;
+  /** @type {import('leaflet').MarkerClusterGroup | null} */ clusterGroup  = null;
+  /** @type {import('../data/spaceapi-static.js').StaticSpaceAPI | null} */ spaceAPI = null;
+  /** @type {typeof import('../map/marker-state.js').markerStateManager | null} */ markerStateManager = null;
   /** @type {any} */ mapUtils      = null;
 
   // ─── Phase 3: UI-Komponenten (nach initApp()) ─────────────────────────────
-  /** @type {any} */ searchHeader  = null;
-  /** @type {any} */ searchFilter  = null;
-  /** @type {any} */ listingCore   = null;
-  /** @type {any} */ nearbyHeader  = null;
-  /** @type {any} */ mobileFilterUI = null;
-  /** @type {any} */ routingManager = null;
+  /** @type {import('../search/search-header.js').SearchHeader | null} */ searchHeader = null;
+  /** @type {import('../search/search-filter.js').SearchFilter | null} */ searchFilter = null;
+  /** @type {import('../search/listing-core.js').ListingCore | null} */ listingCore = null;
+  /** @type {import('../nearby/nearby-header.js').NearbyHeader | null} */ nearbyHeader = null;
+  /** @type {import('../search/mobile-filter.js').MobileFilterUI | null} */ mobileFilterUI = null;
+  /** @type {import('./routing.js').RoutingManager | null} */ routingManager = null;
 
   // ─── Lifecycle ────────────────────────────────────────────────────────────
   /** @type {AppPhase} */

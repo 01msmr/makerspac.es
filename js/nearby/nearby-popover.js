@@ -126,7 +126,7 @@ export class NearbyPopover {
     return `
       <div class="nearby-header-row-top">
         ${grip}
-        <span class="nearby-header-text"><b>${spaces.length} ${window.i18n?.t('nearbySpaces.makerspaces') || 'Makerspaces'}</b></span>
+        <span class="nearby-header-text"><b>${spaces.length} ${appContext.i18n?.t('nearbySpaces.makerspaces') || 'Makerspaces'}</b></span>
         ${grip}
       </div>
       <div class="nearby-header-row-address">
@@ -141,7 +141,7 @@ export class NearbyPopover {
   /** @param {NearbySpace[]} spaces */
   listHtml(spaces) {
     if (!spaces.length) {
-      return `<div class="nearby-empty">&nbsp;&nbsp;${window.i18n?.t('nearbySpaces.empty') || 'keine makerspaces … Umkreis erweitern'}</div>`;
+      return `<div class="nearby-empty">&nbsp;&nbsp;${appContext.i18n?.t('nearbySpaces.empty') || 'keine makerspaces … Umkreis erweitern'}</div>`;
     }
     return spaces.slice(0, settings.maxListItems).map((space, i) => {
       const item = this.listingCore.createItem(space, { showDistance: true, distance: space.distance, showBookmark: true, showStreet: true, showFlag: true });

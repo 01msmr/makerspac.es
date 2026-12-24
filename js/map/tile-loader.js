@@ -75,7 +75,6 @@ export function getTileMode() {
 /** Vector-Style (SSOT für map.js + embed.js + Preload). */
 export const MAPLIBRE_STYLE_URL = 'https://tiles.openfreemap.org/styles/liberty';
 
-/** @type {Promise<void>|null} */
 // ── Stil-Optimierung ────────────────────────────────────────────────────────
 // Der OpenFreeMap-Stil „liberty“ legt ein Natural-Earth-Relief (PNG-Kacheln, je ≈ 130–190 KB!) unter die Karte, das bei
 // Zoom ≥ 6 nur noch 10 % Deckkraft hat. Im Start-Ausschnitt wären das ≈ 15 Kacheln ≈ 2 MB für kaum sichtbare Pixel.
@@ -126,7 +125,8 @@ export const loadTrimmedStyle = () => fetch(MAPLIBRE_STYLE_URL)
 // MapLibre (≈ 190 KB br) + Style konkurrieren sonst mit Daten und Modulen um die Bandbreite. Die Pins (Marker) sind
 // der eigentliche Inhalt; die Kacheln dürfen nachziehen. Gate = erstes filterResultsChanged (dasselbe Ereignis,
 // das das Loading-Skeleton beendet).
-let resolvePinsShown;
+/** @type {(value?: unknown) => void} */
+let resolvePinsShown = () => {};
 const pinsShown = new Promise(resolve => { resolvePinsShown = resolve; });
 if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
   document.addEventListener('filterResultsChanged', () => resolvePinsShown(), { once: true });

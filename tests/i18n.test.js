@@ -187,12 +187,12 @@ test('load(): lädt nur die Sprachdatei der gewählten Sprache; setLanguage läd
   const i18n = new I18n();
   await i18n.load();
   assert.deepEqual(urls, ['./data/lang.de.json'], 'beim Start nur die eigene Sprache');
-  const ref = window.translations;
+  const ref = i18n.translations;
   assert.equal(i18n.t('filter.style'), 'Stil');
   await i18n.setLanguage('fr');
   assert.deepEqual(urls, ['./data/lang.de.json', './data/lang.fr.json']);
   assert.equal(i18n.t('filter.style'), 'Style');
-  assert.equal(window.translations, ref, 'window.translations bleibt dieselbe Referenz');
+  assert.equal(i18n.translations, ref, 'i18n.translations bleibt dieselbe Referenz');
   assert.equal(ref.filter.style.de, 'Stil', 'bereits geladene Sprache bleibt erhalten');
   await i18n.setLanguage('de');
   assert.equal(urls.length, 2, 'geladene Sprache wird nicht erneut geholt');

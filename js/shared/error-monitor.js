@@ -150,5 +150,4 @@ class ErrorMonitor {
 
 export const errorMonitor = new ErrorMonitor();
 
-// Backward Compat: globaler Zugriff via window.AppErrorMonitor
-window.AppErrorMonitor = errorMonitor;
+

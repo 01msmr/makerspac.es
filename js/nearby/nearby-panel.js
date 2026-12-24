@@ -26,7 +26,7 @@ export class NearbyPanel {
       // column-reverse im .search-container: letztes DOM-Kind = optisch oben (an der Karte)
       document.querySelector('.search-container')?.appendChild(this.el);
     }
-    const t = (/** @type {string} */ k) => window.i18n?.t(`nearbySpaces.${k}`);
+    const t = (/** @type {string} */ k) => appContext.i18n?.t(`nearbySpaces.${k}`);
     this.el.innerHTML = `
       <div class="nearby-mobile-row-top">
         <span class="nearby-mobile-title"><b>${spaces.length} ${t('makerspaces') || 'Makerspaces'}</b>&nbsp;${t('nearLocation') || 'nahe'}&nbsp;<span class="nearby-mobile-place"></span></span>

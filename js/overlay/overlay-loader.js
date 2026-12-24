@@ -5,6 +5,8 @@
 
 // Lazy-Stylesheets (settings.css: Einstellungen + Sync-Dialoge, overlay.css: „+“-Overlay): als <link> VOR main-responsive.css eingefügt, damit die
 // Kaskadenposition der Regeln wie vorher bleibt (vorher standen sie in main-components.css). Idempotent; löst auch bei Ladefehlern auf (nie hängen bleiben).
+import { appContext } from '../shared/app-context.js';
+
 const cssLoads = new Map();
 export function ensureCss(href) {
   if (!cssLoads.has(href)) {
@@ -26,7 +28,7 @@ export const preloadStyles = () => Promise.all([ensureCss('css/settings.css'), e
 let overlayModule = null;
 const loadOverlay = async () => {
   // Modul + Stylesheet + Texte des Overlays (Bundle „overlay“: about, embedGuide, changes) parallel
-  const [mod] = await Promise.all([(overlayModule ??= import('./embed-overlay.js')), ensureCss('css/overlay.css'), window.i18n?.loadBundle?.('overlay')]);
+  const [mod] = await Promise.all([(overlayModule ??= import('./embed-overlay.js')), ensureCss('css/overlay.css'), appContext.i18n?.loadBundle?.('overlay')]);
   return mod;
 };
 
@@ -64,7 +66,7 @@ export async function openEditFromUrl() {
   history.replaceState(null, '', url.pathname + url.search + url.hash);
   if (!Number.isInteger(id) || id <= 0) return;
   // Auf die Daten warten (Phase „data“) — das Formular liest sie beim Öffnen
-  for (let i = 0; i < 40 && !window.locationById?.has(id); i++) await new Promise(r => setTimeout(r, 250));
+  for (let i = 0; i < 40 && !appContext.locationById?.has(id); i++) await new Promise(r => setTimeout(r, 250));
   openOverlayTab('editspace', { editId: id });
 }
 

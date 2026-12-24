@@ -59,57 +59,6 @@ const CONFIG = AppConfig;
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // MAPICONS NAMESPACE (Backward Compatibility)
-  // ═══════════════════════════════════════════════════════════════════════════
-
-  appContext.mapIcons = {
-    // Leaflet Icon Instanzen (Lazy Loading via Getter)
-    get icons() {
-      return initializeLeafletIcons();
-    },
-
-    // Icon Factory
-    createIcon: createLeafletIcon,
-
-    // Farb-Konstanten (Backward Compatibility)
-    colors: {
-      DEFAULT: CONFIG.colours.default,
-      HIGHLIGHT: CONFIG.colours.highlight,
-      OPEN: CONFIG.colours.open,
-      CLOSED: CONFIG.colours.closed,
-      UNKNOWN: CONFIG.colours.unknown,
-      HOVER_LIGHT: CONFIG.colours.hoverLight,
-      HOVER_DARK: CONFIG.colours.hoverDark,
-      DARK_MODE_DEFAULT: CONFIG.colours.darkModeDefault
-    },
-
-    // Icon-Mappings (Backward Compatibility)
-    styleMap: CONFIG.icons.styles,
-    statusMap: CONFIG.icons.status,
-    uiMap: {
-      BOOKMARK_FILLED: CONFIG.icons.ui.bookmarkFilled,
-      BOOKMARK_OUTLINE: CONFIG.icons.ui.bookmarkOutline,
-      CROSSHAIRS: CONFIG.icons.ui.crosshairs,
-      CLOSE: CONFIG.icons.ui.close,
-      SETTINGS: CONFIG.icons.ui.settings,
-      SEARCH: CONFIG.icons.ui.search
-    },
-    countryMap: CONFIG.countryCodes,
-
-    // Helper-Funktionen (Backward Compatibility)
-    getDynamicColor: CONFIG.getDynamicSpaceColor,
-    getStyleIcon: CONFIG.getStyleIcon,
-    getStatusIcon: CONFIG.getStatusIcon,
-    getCountryCode: CONFIG.getCountryCode,
-    getDefaultColor: CONFIG.getDefaultIconColor
-  };
-  window.MapIcons = appContext.mapIcons; // backward compat
-
-  // Weitere Backward Compatibility
-  window.IC = CONFIG.colours;
-  window.getDynamicSpaceColor = CONFIG.getDynamicSpaceColor;
-
-  // ═══════════════════════════════════════════════════════════════════════════
   // APP INITIALISIERUNG
   // ═══════════════════════════════════════════════════════════════════════════
 
@@ -172,7 +121,6 @@ const CONFIG = AppConfig;
         const nearbyHeader = new NearbyHeader();
         nearbyHeader.init(map, listingCore);
         appContext.nearbyHeader = nearbyHeader;
-        window.nearbySpacesManager = nearbyHeader;   // backward compat
       } catch (err) {
         console.warn('Nearby konnte nicht geladen werden:', err);
       }
@@ -194,20 +142,6 @@ const CONFIG = AppConfig;
     mobileFilterUI.init();
     appContext.mobileFilterUI = mobileFilterUI;
 
-    // window.app als Proxy auf appContext (backward compat für noch nicht migrierte Dateien)
-    window.app = {
-      get listingCore()    { return appContext.listingCore; },
-      get searchFilter()   { return appContext.searchFilter; },
-      get searchHeader()   { return appContext.searchHeader; },
-      get nearbyHeader()   { return appContext.nearbyHeader; },
-      get mobileFilterUI() { return appContext.mobileFilterUI; },
-      zoomManager,
-      config: CONFIG,
-      icons
-    };
-    window.mobileFilterUI      = appContext.mobileFilterUI;   // backward compat
-    window.styleFilterManager  = searchFilter;                // backward compat
-
     appContext.ready('app');
 
     return {
@@ -218,9 +152,5 @@ const CONFIG = AppConfig;
       icons
     };
   }
-
-  // ═══════════════════════════════════════════════════════════════════════════
-  // LEGACY-MODUS: Alte Module erstellen falls noch benötigt
-  // ═══════════════════════════════════════════════════════════════════════════
 
 export { initApp, createLeafletIcon, initializeLeafletIcons };

@@ -1,5 +1,6 @@
 // space-editor.js — Verhalten des Formulars: „add“ (leer) oder „edit“ (Space suchen, auswählen, vorbelegt ändern)
 
+import { appContext } from '../shared/app-context.js';
 import AppConfig from '../shared/config.js';
 import { WEEKDAY_NAMES } from '../data/date-utils.js';
 import { initAddressFields } from './address-fields.js';
@@ -15,7 +16,7 @@ const plzText = loc => (loc?.plz ? AppConfig.zfill(loc.plz, loc.country) : '');
 const spaceLabel = ({ ID, name, loc }) => `ID ${ID} - ${name} - ${[plzText(loc), loc?.city].filter(Boolean).join(' ')}`;
 
 export function searchSpaces(query) {
-  const spaces = window.locationById ? [...window.locationById.values()] : [];
+  const spaces = appContext.locationById ? [...appContext.locationById.values()] : [];
   const q = query.trim().toLowerCase();
   if (!q) return spaces.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
   // Nur Ziffern → ID (enthält) oder PLZ (beginnt mit, wie beim Tippen); genaue ID zuerst, dann IDs, dann PLZ

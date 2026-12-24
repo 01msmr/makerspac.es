@@ -1,6 +1,7 @@
 // map-clusters.js — Pins bündeln (Leaflet.markercluster): Gruppe anlegen, Bündelung ein-/ausschalten
 
 import { appContext } from '../shared/app-context.js';
+import AppConfig from '../shared/config.js';
 import { isTouch } from '../shared/layout-mode.js';
 import { clearStickyPopup, getAllMarkers, getSuppressUnspiderify } from './marker-manager.js';
 
@@ -23,7 +24,7 @@ function clusterIcon(cluster) {
 /** @param {any} leafletMap */
 export function initClusters(leafletMap) {
   map = leafletMap;
-  const color = window.MapIcons.colors.HOVER_LIGHT;
+  const color = AppConfig.colours.hoverLight;
   clusterGroup = L.markerClusterGroup({
     maxClusterRadius: clusterRadius,
     disableClusteringAtZoom: 14,
@@ -41,7 +42,6 @@ export function initClusters(leafletMap) {
   });
   map.addLayer(clusterGroup);
   appContext.clusterGroup = clusterGroup;
-  window.clusterGroup = clusterGroup; // backward compat
   if (isTouch()) spiderfyOnTap();
 }
 

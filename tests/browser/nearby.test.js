@@ -22,9 +22,9 @@ async function start(device) {
   await page.route('https://photon.komoot.io/reverse**', r => r.fulfill({ json: { features: [{ properties: { street: 'Testweg', housenumber: '5', postcode: '12345', city: 'Musterstadt' } }] } }));
   await ready(page);
   await page.waitForTimeout(800);
-  await page.waitForFunction(() => !window.map._animatingZoom);   // laufender Startzoom überschriebe den Ausschnitt
+  await page.waitForFunction(() => !window.app.map._animatingZoom);   // laufender Startzoom überschriebe den Ausschnitt
   await page.waitForTimeout(100);
-  await page.evaluate(() => window.map.setView([51.3, 7.2], 9, { animate: false }));   // Ruhrgebiet: viele Spaces in jedem Umkreis
+  await page.evaluate(() => window.app.map.setView([51.3, 7.2], 9, { animate: false }));   // Ruhrgebiet: viele Spaces in jedem Umkreis
   await page.waitForTimeout(300);
   return page;
 }
@@ -105,7 +105,7 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       await page.waitForFunction(([sel, old]) => [...document.querySelectorAll(sel)].map(e => e.dataset.locationId).join() !== old, [`${POP} .listing-item`, before]);
       const now = await circle(page);
       assert.ok(Math.abs(now.x - c.x - 60) < 4 && Math.abs(now.y - c.y + 90) < 4, JSON.stringify([c, now]));
-      assert.ok(await page.evaluate(() => window.map.dragging.enabled()));
+      assert.ok(await page.evaluate(() => window.app.map.dragging.enabled()));
     }),
 
     desktop('Popover verschieben (nie über der Suchspalte) und in der Höhe ändern', async page => {

@@ -28,6 +28,7 @@ global.localStorage = { getItem: () => null, setItem: noop, removeItem: noop };
 Object.defineProperty(global, 'navigator', { value: { languages: ['de-DE'], language: 'de-DE' }, writable: true });
 
 // ─── Modul-Imports ────────────────────────────────────────────────────────
+import { appContext } from '../js/shared/app-context.js';
 import { test, before, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -56,7 +57,7 @@ function createHeader() {
 }
 
 beforeEach(() => {
-  global.window.routingManager = {
+  appContext.routingManager = {
     _isOnLocationRoute: true,
     _activeCountryFilter: null,
     _isNavigating: false,
@@ -79,7 +80,7 @@ test('handleSearchInput: Löschen des Suchbegriffs verlässt die Location-Route 
 
   header.handleSearchInput();
 
-  assert.equal(window.routingManager._isOnLocationRoute, false,
+  assert.equal(appContext.routingManager._isOnLocationRoute, false,
     'User-Eingabe muss _isOnLocationRoute zurücksetzen');
   assert.deepEqual(filterCalls, ['filterByText:', 'applyPreFilters'],
     'Leere Suche muss den Pre-Filter neu setzen (alle Locations), nicht den stalen Route-Pre-Filter behalten');
@@ -92,7 +93,7 @@ test('triggerFilterUpdate: programmatischer Aufruf (SpaceAPI-Update) behält den
 
   header.triggerFilterUpdate();
 
-  assert.equal(window.routingManager._isOnLocationRoute, true,
+  assert.equal(appContext.routingManager._isOnLocationRoute, true,
     'Programmatischer Refresh darf die Route nicht verlassen');
   assert.deepEqual(filterCalls, ['applyFilters'],
     'Route-Pre-Filter muss erhalten bleiben (kein filterByText/applyPreFilters)');
@@ -104,9 +105,9 @@ test('clearSearch: verlässt die Location-Route via resetRouteState()', () => {
 
   header.clearSearch(false, false);
 
-  assert.equal(window.routingManager.resetRouteStateCalled, true,
+  assert.equal(appContext.routingManager.resetRouteStateCalled, true,
     'clearSearch muss an routingManager.resetRouteState() delegieren');
-  assert.equal(window.routingManager._isOnLocationRoute, false);
+  assert.equal(appContext.routingManager._isOnLocationRoute, false);
   assert.equal(header.searchBar.value, '');
 });
 
@@ -116,7 +117,7 @@ test('handleSearchInput: Tippen eines Suchbegriffs auf einer Location-Route nutz
 
   header.handleSearchInput();
 
-  assert.equal(window.routingManager._isOnLocationRoute, false);
+  assert.equal(appContext.routingManager._isOnLocationRoute, false);
   assert.deepEqual(filterCalls, ['filterByText:ber', 'applyPreFilters']);
 });
 

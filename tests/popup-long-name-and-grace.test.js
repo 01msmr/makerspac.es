@@ -1,3 +1,4 @@
+import { appContext } from '../js/shared/app-context.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -106,7 +107,7 @@ test('Workshop-Tooltip: ab 8 Einträgen zweispaltig auf Desktop und iPad (auch H
 });
 
 test('getWorkshopsTooltip: Überschrift + Leerzeile (die Linie zeichnet das CSS); zweispaltig: Zeilen „links ⇥ rechts“, Werkstätten nur unterhalb der Linie', async () => {
-  globalThis.window = Object.assign(globalThis.window || {}, { i18n: { t: (k) => (k === 'filter.workshops' ? 'Werkstätten' : k.replace('workshops.', '')) } });
+  appContext.i18n = { t: (k) => (k === 'filter.workshops' ? 'Werkstätten' : k.replace('workshops.', '')) };
   const { getWorkshopsTooltip, tooltipTabSize } = await import('../js/data/workshop-types.js');
   const ws = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];
   assert.equal(getWorkshopsTooltip(ws), ['7\u00A0Werkstätten', '', ...ws].join('&#10;'));
@@ -153,9 +154,9 @@ test('Werkstatt-Namen kurz in allen 7 Sprachen („Fahrrad“, „Holz“ …) �
     const longest = Math.max(...Object.entries(lang.workshops).filter(([k]) => k !== 'bike' && k !== 'wood').map(([, v]) => v[l].length));
     assert.ok(lang.workshops.bike[l].length <= longest && lang.workshops.wood[l].length <= longest, l);
   }
-  globalThis.window = Object.assign(globalThis.window || {}, { i18n: {
+  appContext.i18n = {
     t: (k) => k === 'filter.workshops' ? 'Werkstätten' : k.split('.').reduce((o, p) => o?.[p], lang)?.de,
-  } });
+  };
   const { getWorkshopsTooltipParts, tooltipColumnWidth } = await import('../js/data/workshop-types.js');
   const parts = getWorkshopsTooltipParts(['bike', 'wood', 'laser']);
   assert.deepEqual(parts.names, ['Fahrrad', 'Holz', 'Laser']);

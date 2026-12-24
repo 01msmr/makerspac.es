@@ -1,11 +1,13 @@
 // data-store.js - Einstellungen: Zustand (Sprache, Farbschema), Knöpfe oben rechts, Umzugslink.
 // Das Menü selbst (viel DOM) liegt in settings-menu.js und wird erst beim ersten Öffnen geladen.
 
+import { appContext } from '../shared/app-context.js';
 import { consent } from './datasync.js';
 import { ensureCss } from '../overlay/overlay-loader.js';
 import { showToast } from '../shared/toast.js';
 import { isTouch } from '../shared/layout-mode.js';
 import { isDarkMode as prefersDark } from '../shared/colours.js';
+import { refreshTiles } from '../map/map-tiles.js';
 
 class DataStore {
   constructor() {
@@ -27,8 +29,8 @@ class DataStore {
 
   // ✅ Hole Übersetzungen aus i18n (lang.json)
   t(key) {
-    if (window.i18n && window.i18n.t) {
-      const translation = window.i18n.t(`settings.${key}`);
+    if (appContext.i18n && appContext.i18n.t) {
+      const translation = appContext.i18n.t(`settings.${key}`);
       if (translation === `settings.${key}`) {
         return this.getFallbackTranslation(key);
       }
@@ -78,7 +80,7 @@ class DataStore {
     settingsButton.addEventListener('contextmenu', (e) => {
       e.preventDefault();
       e.stopPropagation();
-      window.zoomManager?.toggleZoomIndicator();
+      appContext.zoomManager?.toggleZoomIndicator();
     });
 
     // Rezoom button — links vom Gear, nur Desktop, Sichtbarkeit via map.js
@@ -105,7 +107,7 @@ class DataStore {
 
   /** „Alle löschen“: Favoriten weg, Sprache und Farbschema auf Standard */
   resetAll() {
-    window.bookmarkManager?.clearAllBookmarks();
+    appContext.bookmarks?.clearAllBookmarks();
     localStorage.removeItem('color-scheme');
     localStorage.removeItem('preferred_language');
     this.setColorScheme('auto');
@@ -141,10 +143,7 @@ class DataStore {
       else mapContainer.classList.remove('dark-mode-map');
     }
     // Wirksames Schema unverändert (z. B. auto → hell bei hellem System und zurück): Kartenstil nicht neu aufbauen (kein Aufblitzen)
-    if (window.__appliedMapDark === isDarkMode) return;   // map-tiles.js merkt, welches Schema die Kacheln wirklich haben
-    if (window.updateMapTiles && typeof window.updateMapTiles === 'function') {
-      window.updateMapTiles();
-    }
+    refreshTiles(isDarkMode);
   }
 
   loadColorScheme() {
@@ -154,11 +153,10 @@ class DataStore {
 
   // Language
   async changeLanguage(langCode) {
-    window.currentLanguage = langCode;
     consent.set('preferred_language', langCode);
 
-    if (window.i18n) {
-      await window.i18n.setLanguage(langCode);   // lädt die Sprachdatei bei Bedarf nach; danach erst UI aktualisieren
+    if (appContext.i18n) {
+      await appContext.i18n.setLanguage(langCode);   // lädt die Sprachdatei bei Bedarf nach; danach erst UI aktualisieren
     }
 
     this.refreshUI();
@@ -171,8 +169,8 @@ class DataStore {
 
   refreshUI() {
     const searchBar = document.getElementById('search-bar');
-    if (searchBar && window.i18n) {
-      searchBar.placeholder = window.i18n.t('searchPlaceholder');
+    if (searchBar && appContext.i18n) {
+      searchBar.placeholder = appContext.i18n.t('searchPlaceholder');
     }
     this.gearButton?.setAttribute('aria-label', this.t('title'));   // Tooltip auch bei geschlossenem Menü
     if (this.menu?.isOpen) this.menu.refresh();
@@ -186,11 +184,11 @@ class DataStore {
   encodeSettingsHash() {
     const colorSchemes = ['auto', 'light', 'dark'];
     const cs = colorSchemes.indexOf(consent.get('color-scheme') || 'auto');
-    const lang = consent.get('preferred_language') || window.currentLanguage || 'de';   // nicht fest „de“: der Link stellt die Sprache beim Öffnen um
+    const lang = consent.get('preferred_language') || appContext.i18n?.currentLang || 'de';   // nicht fest „de“: der Link stellt die Sprache beim Öffnen um
 
     let hash = `#s=${Math.max(0, cs)}${lang}`;
 
-    const bookmarks = window.bookmarkManager?.getBookmarkedIds?.() || [];
+    const bookmarks = appContext.bookmarks?.getBookmarkedIds?.() || [];
     if (bookmarks.length > 0) {
       hash += '-' + bookmarks.slice().sort((a, b) => a - b).join('.');
     }

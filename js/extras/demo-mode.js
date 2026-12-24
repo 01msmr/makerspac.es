@@ -14,6 +14,8 @@
 // On stop: clears search bar + applies Germany filter.
 
 /** @typedef {import('../shared/types.js').MakerSpace} MakerSpace */
+import { appContext } from '../shared/app-context.js';
+
 
 // ─── Shared constants ─────────────────────────────────────────────────────────
 
@@ -68,7 +70,7 @@ class _DemoBase {
     _runningDemo?.stop();
     _runningDemo  = this;
     this._running = true;
-    if (window.routingManager) window.routingManager._addressLocked = true;   // sonst je Schritt ein Verlaufseintrag (?open, Städte …)
+    if (appContext.routingManager) appContext.routingManager._addressLocked = true;   // sonst je Schritt ein Verlaufseintrag (?open, Städte …)
     this._showIndicator();
     this._showStartToast();
     this._attachStop();
@@ -83,7 +85,7 @@ class _DemoBase {
     this._timers = [];
     this._detachStop();
     this._hideIndicator();
-    if (window.routingManager) window.routingManager._addressLocked = false;
+    if (appContext.routingManager) appContext.routingManager._addressLocked = false;
     this._resetToGermany();
   }
 
@@ -192,7 +194,7 @@ class _DemoBase {
   // ── State cleanup ─────────────────────────────────────────────────────────────
 
   _clearConnectionLine() {
-    const lc = window.app?.searchHeader?.listingCore;
+    const lc = appContext.searchHeader?.listingCore;
     if (!lc) return;
     lc.removeConnectionLine();
     lc.cleanupHoverSVG();
@@ -209,8 +211,8 @@ class _DemoBase {
       bar.value = '';
       bar.dispatchEvent(new Event('input', { bubbles: true }));
     }
-    window.app?.searchHeader?.pillsManager?.clear();
-    window.routingManager?.applyCountryFilter('Germany');
+    appContext.searchHeader?.pillsManager?.clear();
+    appContext.routingManager?.applyCountryFilter('Germany');
   }
 
   // ── Zoom wait ─────────────────────────────────────────────────────────────────
@@ -225,7 +227,7 @@ class _DemoBase {
 
     const check = () => {
       if (!this._running) return;
-      const zooming = !!window.zoomManager?._isAutoZooming;
+      const zooming = !!appContext.zoomManager?._isAutoZooming;
       const elapsed = Date.now() - start;
 
       if (zooming) zoomSeen = true;
@@ -651,8 +653,8 @@ export class TodayDemoMode extends _LiveFilterDemo {
     this._clearConnectionLine();
     const bar = /** @type {HTMLInputElement|null} */ (document.getElementById('search-bar'));
     if (bar) { bar.value = ''; bar.dispatchEvent(new Event('input', { bubbles: true })); }
-    window.app?.searchHeader?.pillsManager?.clear();
-    window.routingManager?.clearAllPillsAndFilters();
+    appContext.searchHeader?.pillsManager?.clear();
+    appContext.routingManager?.clearAllPillsAndFilters();
   }
   _indicatorHtml()  { return '<i class="fas fa-calendar-day"></i><span class="demo-play-triangle"></span>'; }
   _indicatorClass() { return ''; }

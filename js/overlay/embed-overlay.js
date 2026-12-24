@@ -71,7 +71,7 @@ function showOverlay(tab, editId) {
 
   const editor = initSpaceEditor(overlay.querySelector('.embed-tab-panel[data-tab="addspace"]'));
   const switchTab = initTabs(overlay, editor);
-  const space = editId == null ? null : window.locationById?.get(editId);   // Einstieg über den Stift im Popup
+  const space = editId == null ? null : appContext.locationById?.get(editId);   // Einstieg über den Stift im Popup
   if (space) {
     switchTab('editspace', { focus: false });   // kein Fokus → keine Bildschirmtastatur auf Touch
     editor.chooseSpace(space);
@@ -144,7 +144,7 @@ function initCopyButtons(overlay) {
 /** Daten erst beim ersten Anzeigen (data/changes.json, über den Service Worker Netz zuerst) */
 async function loadNews(list) {
   const entries = await fetch('./data/changes.json').then(async res => (res.ok ? (await res.json()).entries : null)).catch(() => null) ?? [];   // offline → leere Liste
-  renderChanges(list, entries, { lang: window.i18n?.currentLang || 'en', locationById: appContext.locationById, onOpen: openSpaceOnMap });
+  renderChanges(list, entries, { lang: appContext.i18n?.currentLang || 'en', locationById: appContext.locationById, onOpen: openSpaceOnMap });
 }
 
 /**
@@ -158,10 +158,10 @@ function openSpaceOnMap(location) {
   if (!marker) return;
   const open = () => {
     if (!marker.isPopupOpen()) { marker._openedByItemClick = true; marker.openPopup(); }
-    window.mapUtils?.setStickyPopup?.(marker);
+    appContext.mapUtils?.setStickyPopup?.(marker);
   };
   setTimeout(() => {
-    const clusters = window.clusterGroup;
+    const clusters = appContext.clusterGroup;
     if (marker._map || marker._icon || !clusters?.zoomToShowLayer) open();
     else clusters.zoomToShowLayer(marker, open);   // Marker steckt in einem Cluster → erst aufdecken
   }, 500);

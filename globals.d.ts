@@ -1,38 +1,56 @@
-// Ambient declarations for window globals used as module bus.
-export {};
+// Typen für die Editor-/Typprüfung (jsconfig.json, tests/typecheck.test.js): eigene window-Variablen und interne Felder von Leaflet samt Plugins.
+import type { AppContext } from './js/shared/app-context.js';
 
 declare global {
   interface Window {
-    app?:               { searchHeader?: any; mobileFilterUI?: any } & Record<string, any>;
-    zoomManager?:       any;
-    mobileFilterUI?:    any;
-    routingManager?:    any;
-    markerStateManager?: any;
-    clusterGroup?:      any;
-    mapUtils?:          any;
-    map?:               any;
-    spaceAPI?:          any;
-    bookmarkManager?:   any;
-    i18n?:              any;
-    json?:              any[];                       // geladene Locations (map.js)
-    locationById?:      Map<number, any>;
-    markerById?:        Map<number, any>;
-    translations?:      any;
-    currentLanguage?:   string;
-    MapIcons?:          any;
-    dataStore?:         any;
-    consent?:           any;
-    styleFilterManager?: any;
-    updateMapTiles?:    any;
+    /** Kontext der App (js/shared/app-context.js) für Konsole, Browser-Tests und das Inline-Skript in index.html; Module importieren `appContext` */
+    app?:        AppContext;
+    /** Inline-Skript in index.html: alle Stylesheets geladen */
+    __cssReady?: Promise<unknown>;
+  }
+  interface Navigator { deviceMemory?: number }
+
+  /** Merker, die listing-core.js an den (bleibenden) Listen-Container hängt, damit Listener nicht doppelt gesetzt werden */
+  interface HTMLElement {
+    _tooltipDirection?: boolean;
+    _tapHandlers?: Record<string, any>;
+  }
+  interface SVGSVGElement { _schweif?: SVGElement }
+
+  /** Selektoren treffen hier praktisch immer HTML-Elemente; bei anderen (SVG, input …) `@type`-Umwandlung an der Stelle */
+  interface ParentNode {
+    querySelector(selectors: string): HTMLElement | null;
+    querySelectorAll(selectors: string): NodeListOf<HTMLElement>;
   }
 }
 
 declare module 'leaflet' {
   interface Marker {
+    _icon?:                      HTMLElement;
+    _spiderLeg?:                 any;
+    _popupShown?:                boolean;
+    _hasSetUrl?:                 boolean;
     _openedByHover?:             boolean;
     _openedByItemClick?:         boolean;
     _isTemporarilyUnclustered?:  boolean;
     _retainPopup?:               boolean;
     locationId?:                 number;
   }
+  interface Popup   { _container?: HTMLElement }
+  interface Path    { _path?: SVGPathElement }
+
+  /** Leaflet.markercluster */
+  interface MarkerClusterGroup extends FeatureGroup {
+    addLayers(layers: Layer[]): this;
+    removeLayers(layers: Layer[]): this;
+    getVisibleParent(marker: Marker): Marker | null;
+    zoomToShowLayer(layer: Layer, callback?: () => void): void;
+    refreshClusters(layers?: any): this;
+    disableClustering(): this;
+    enableClustering(): this;
+  }
+  function markerClusterGroup(options?: Record<string, any>): MarkerClusterGroup;
+
+  /** MapLibre-Ebene in Leaflet */
+  function maplibreGL(options: Record<string, any>): any;
 }

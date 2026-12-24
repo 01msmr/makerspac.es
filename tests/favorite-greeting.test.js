@@ -6,7 +6,7 @@ import { formatIn, formatClock, doorStatus, statusColorVar, readTimeMs, splitCar
 import { dueSpaces } from '../js/data/push-due.js';
 import { installI18n } from './_i18n.js';
 
-installI18n();   // Texte kommen aus lang.json → greeting (window.i18n.get)
+installI18n();   // Texte kommen aus lang.json → greeting (appContext.i18n.get)
 
 const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 
@@ -77,8 +77,8 @@ test('Genie: nur transform/opacity (WAAPI), Reduced Motion nur Fade; Namen nie a
 });
 
 test('Farbschema: Umschalten ohne wirksame Änderung (auto ↔ hell/dunkel) baut den Kartenstil nicht neu auf', () => {
-  assert.match(read('js/settings/data-store.js'), /if \(window\.__appliedMapDark === isDarkMode\) return;/);
-  assert.match(read('js/map/map-tiles.js'), /window\.__appliedMapDark = dark;/);
+  assert.match(read('js/settings/data-store.js'), /refreshTiles\(isDarkMode\);/);
+  assert.match(read('js/map/map-tiles.js'), /if \(map && appliedDark !== dark\) updateMapTiles\(\);/);
 });
 
 test('Radien/Ränder: Pin-Popup, Einstellungen, Dropdown 20 px + 1 px Rand (--outline-color: schwarz, im Dark Mode #777); Overlay 30 px; Phone ohne Rand', () => {

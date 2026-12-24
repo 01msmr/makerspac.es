@@ -281,7 +281,7 @@
           // Phone: Suche reagiert sofort (vor den Modulen): Eingabezeile einblenden (ohne Auto-Fokus/Tastatur).
           // Sobald MobileFilterUI geladen ist, bindet dessen init() den Button selbst (öffnet zusätzlich das Filter-Pane).
           document.getElementById('search-open-btn').addEventListener('click', function () {
-            if (window.mobileFilterUI) return;
+            if (window.app && window.app.mobileFilterUI) return;
             document.querySelector('.search-container').classList.add('search-open');
           });
         </script>

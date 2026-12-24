@@ -40,7 +40,7 @@ export class NearbyHeader {
    * @param {import('../search/listing-core.js').ListingCore} listingCore
    */
   init(map, listingCore) {
-    if (window.embedModeActive || window !== window.top) return;   // in eingebetteten Karten nicht
+    if (window !== window.top) return;   // in eingebetteten Karten nicht
     this.map = map;
     this.listingCore = listingCore;
 
@@ -217,7 +217,7 @@ export class NearbyHeader {
   place() { return this.address?.city || this.coordinates(); }
 
   addressHtml() {
-    const near = window.i18n?.t('nearbySpaces.nearLocation') || 'nahe';
+    const near = appContext.i18n?.t('nearbySpaces.nearLocation') || 'nahe';
     const { street = '', city = '' } = this.address ?? {};
     if (!street && !city) return `${near} &ensp;${this.coordinates()}`;
     const { escapeHtml } = AppConfig;
@@ -228,7 +228,7 @@ export class NearbyHeader {
 
   /** Karte auf den Suchkreis fahren; der Kreis ist auch das Ziel des Rezoom-Knopfs */
   fitCircle() {
-    const { zoomManager } = window;
+    const { zoomManager } = appContext;
     // Das Panel wurde gerade eingehängt → --mobile-ui-height stimmt erst nach dem ResizeObserver
     requestAnimationFrame(() => requestAnimationFrame(() => {
       if (!this.circle.layer || !zoomManager) return;

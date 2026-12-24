@@ -64,30 +64,30 @@ async function indexSession(b, scheme, dev) {
   await p.click('#filter-toggle-btn', { force: true }).catch(() => {}); await snap('filter');
   await p.click('#filter-toggle-btn', { force: true }).catch(() => {});
   // Länderfilter (Chips, Länderkopf aktiv), „In der Nähe“ (Desktop: Popover, Phone: Liste mit Entfernungen), Popup
-  await p.evaluate(() => window.routingManager.applyCountryFilter([...window.locationById.values()][0].loc.country)); await sleep(p, 1200); await snap('country');
+  await p.evaluate(() => window.routingManager.applyCountryFilter([...window.app.locationById.values()][0].loc.country)); await sleep(p, 1200); await snap('country');
   await p.evaluate(() => window.routingManager.clearAllPillsAndFilters()); await sleep(p, 900);
   if (touch) {
-    await p.evaluate(() => { window.map.setView([52.5, 13.4], 9, { animate: false }); window.map.fire('contextmenu', { latlng: window.map.getCenter(), originalEvent: { clientX: 200, clientY: 300 } }); });
+    await p.evaluate(() => { window.app.map.setView([52.5, 13.4], 9, { animate: false }); window.app.map.fire('contextmenu', { latlng: window.app.map.getCenter(), originalEvent: { clientX: 200, clientY: 300 } }); });
     await sleep(p, 2600); await snap('nearby');
     await p.evaluate(() => document.querySelector('#suggestions-dropdown .listing-item')?.classList.add('active')); await snap('nearby-aktiv');
-    await p.evaluate(() => window.nearbySpacesManager?.hide()); await sleep(p, 600);
-    await p.evaluate(() => { const l = [...window.locationById.values()].find((x) => /Amplonius/.test(x.name)); window.__id = l.ID; window.map.setView([l.loc.lat, l.loc.long], 12, { animate: false }); }); await sleep(p, 900);
-    await p.evaluate(() => window.markerById.get(window.__id).openPopup()); await sleep(p, 1200); await snap('popup');
-    await p.evaluate(() => window.map.closePopup());
+    await p.evaluate(() => window.app.nearbyHeader?.hide()); await sleep(p, 600);
+    await p.evaluate(() => { const l = [...window.app.locationById.values()].find((x) => /Amplonius/.test(x.name)); window.__id = l.ID; window.app.map.setView([l.loc.lat, l.loc.long], 12, { animate: false }); }); await sleep(p, 900);
+    await p.evaluate(() => window.app.markerById.get(window.__id).openPopup()); await sleep(p, 1200); await snap('popup');
+    await p.evaluate(() => window.app.map.closePopup());
   }
   if (!touch) {
     // Popup (unten und gespiegelt oben), Einstellungen, Sync-Dialog, Overlay-Reiter, Nearby
     for (const [nmx, py] of [['popup', 520], ['popup-oben', 90]]) {
-      await p.evaluate(() => { window.map.closePopup(); const l = [...window.locationById.values()].find((x) => /Amplonius/.test(x.name)); window.__id = l.ID; window.map.setView([l.loc.lat, l.loc.long], 12, { animate: false }); });
+      await p.evaluate(() => { window.app.map.closePopup(); const l = [...window.app.locationById.values()].find((x) => /Amplonius/.test(x.name)); window.__id = l.ID; window.app.map.setView([l.loc.lat, l.loc.long], 12, { animate: false }); });
       await sleep(p, 500);
-      await p.evaluate((py) => { const m = window.markerById.get(window.__id); const pt = window.map.latLngToContainerPoint(m.getLatLng()); window.map.panBy([pt.x - 400, pt.y - py], { animate: false }); }, py);
+      await p.evaluate((py) => { const m = window.app.markerById.get(window.__id); const pt = window.app.map.latLngToContainerPoint(m.getLatLng()); window.app.map.panBy([pt.x - 400, pt.y - py], { animate: false }); }, py);
       await sleep(p, 400);
-      await p.evaluate(() => window.markerById.get(window.__id).openPopup()); await sleep(p, 500); await snap(nmx);
+      await p.evaluate(() => window.app.markerById.get(window.__id).openPopup()); await sleep(p, 500); await snap(nmx);
     }
-    await p.evaluate(() => window.map.closePopup());
+    await p.evaluate(() => window.app.map.closePopup());
     await p.click('.settings-gear-button-solo:not(.desktop-rezoom-btn)').catch(() => {}); await sleep(p, 900); await snap('settings');
     await p.keyboard.press('Escape'); await sleep(p);
-    await p.evaluate(() => window.dataStore.showSettingsQRCode()); await sleep(p, 1200); await snap('sync');
+    await p.evaluate(() => window.app.dataStore.showSettingsQRCode()); await sleep(p, 1200); await snap('sync');
     await p.evaluate(() => document.querySelector('.sync-dialog-overlay')?.remove());
     for (const tab of ['addspace', 'embed', 'about', 'changes']) {
       await p.evaluate(async (tab) => { const m = await import('/js/overlay/overlay-loader.js'); await m.openOverlayTab(tab); }, tab); await sleep(p, 900); await snap(`overlay-${tab}`);

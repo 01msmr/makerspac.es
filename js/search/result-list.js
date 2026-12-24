@@ -1,6 +1,7 @@
 // @ts-check
 // result-list.js - Trefferliste unter der Suche (#suggestions-dropdown): Einträge nach Ländern gruppiert, Länder-Überschriften, Höhe
 
+import { appContext } from '../shared/app-context.js';
 import AppConfig from '../shared/config.js';
 import { isMobileUI, isPhone } from '../shared/layout-mode.js';
 
@@ -72,7 +73,7 @@ export class ResultList {
 
   /** Flagge + Land (Klick filtert bzw. hebt den Filter auf); ohne Länderfilter dazu „[n von m]“ und Pfeile zum Nachbarland @param {string} country @param {number} count */
   countryHeader(country, count) {
-    const isFiltered = window.routingManager?._activeCountryFilter === country;
+    const isFiltered = appContext.routingManager?._activeCountryFilter === country;
     const header = document.createElement('div');
     header.className = `country-group-header${isFiltered ? ' is-filtered' : ''}`;
     header.dataset.countryName = country;
@@ -81,9 +82,9 @@ export class ResultList {
           <span class="fi fi-${AppConfig.getCountryCode(country)} flag-in-header"></span>
           <div class="country-filter-button ${isFiltered ? 'country-filter-active' : ''}" data-country="${country}">
             <i class="${ICONS.filter} filter-icon-in-header"></i>
-            <span class="country-filter-name">${window.i18n?.t(`countries.${country}`) || country}</span>
+            <span class="country-filter-name">${appContext.i18n?.t(`countries.${country}`) || country}</span>
           </div>
-          ${isFiltered ? '' : `<span class="country-count">[${count} ${window.i18n?.t('searchResults.of') || 'of'} ${this.o.countInCountry(country)}]</span>`}
+          ${isFiltered ? '' : `<span class="country-count">[${count} ${appContext.i18n?.t('searchResults.of') || 'of'} ${this.o.countInCountry(country)}]</span>`}
         </div>
         ${isFiltered ? '' : `<div class="country-nav-carets">
           <i class="${ICONS.caretUp} country-nav-caret" data-direction="prev"></i>
@@ -93,7 +94,7 @@ export class ResultList {
 
     header.querySelector('.country-filter-button')?.addEventListener('click', (e) => {
       e.stopPropagation();
-      const routing = window.routingManager;
+      const routing = appContext.routingManager;
       if (routing?._activeCountryFilter === country) routing.clearAllPillsAndFilters();
       else routing?.applyCountryFilter(country);
       this.o.focusSearch();

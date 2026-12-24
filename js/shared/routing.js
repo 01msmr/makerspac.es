@@ -1,13 +1,14 @@
 // routing.js (ES MODULE)
 import { appContext } from './app-context.js';
+import AppConfig from './config.js';
 import { showToast } from './toast.js';
+import { zfill } from '../map/marker-manager.js';
 import { isTouch } from './layout-mode.js';
 import { FILTER_LINKS, filtersFromLink } from '../search/filter-config.js';
 
 export class RoutingManager {
   constructor(styleFilterManager, searchManager, json) {
     appContext.routingManager = this;
-    window.routingManager = this; // backward compat
     this.styleFilterManager = styleFilterManager ?? appContext.searchFilter;
     this.searchManager = searchManager ?? appContext.searchHeader;
     this.json = json?.length ? json : appContext.locations;
@@ -281,7 +282,7 @@ export class RoutingManager {
         ldScript.type = 'application/ld+json';
         document.head.appendChild(ldScript);
       }
-      const cc = appContext.mapIcons?.getCountryCode(loc.loc?.country)?.toUpperCase() || '';
+      const cc = AppConfig.getCountryCode(loc.loc?.country)?.toUpperCase() || '';
       const street = loc.loc?.street ? `${loc.loc.street.name || ''} ${loc.loc.street.number || ''}${loc.loc.street.ext || ''}`.trim() : '';
       ldScript.textContent = JSON.stringify({
         '@context': 'https://schema.org',
@@ -319,7 +320,7 @@ export class RoutingManager {
   showLocations(locations) {
     if (!this.searchManager) return;
     // Gerade ein Item angeklickt: Popup und Filter stehen schon richtig
-    if (window.app?.searchHeader?._manualSpaceClick) return;
+    if (appContext.searchHeader?._manualSpaceClick) return;
     this._isOnLocationRoute = true;
     // Der Link gilt allein: sonst blendet z. B. der automatische Länderfilter Spaces im Ausland aus (kein Pin → kein Popup),
     // alter Suchtext filtert weiter, und der noch wartende Auto-Zoom fährt vom Space wieder weg.
@@ -344,14 +345,14 @@ export class RoutingManager {
 
   /** Seitentitel/Meta für einen einzelnen Space. */
   _setLocationMeta(loc) {
-    const cc = appContext.mapIcons?.getCountryCode(loc.loc?.country)?.toUpperCase() || '';
-    const plz = loc.loc?.plz ? window.zfill?.(loc.loc.plz, loc.loc.country) ?? '' : '';
+    const cc = AppConfig.getCountryCode(loc.loc?.country)?.toUpperCase() || '';
+    const plz = loc.loc?.plz ? zfill(loc.loc.plz, loc.loc.country) : '';
     this.updatePageMeta(`makerspac.es > ${cc}-${plz} ${loc.loc?.city} > ${loc.name}`, `View ${loc.name} on the map`, loc);
   }
 
   zoomToLocations(locations) {
     if (isTouch()) return; // Touch-Geräte (Phone + Tablet): kein URL-getriggerter Zoom
-    if (window.app?.searchHeader?._manualSpaceClick) return; // Kein Zoom bei direktem Marker-Klick/Tap
+    if (appContext.searchHeader?._manualSpaceClick) return; // Kein Zoom bei direktem Marker-Klick/Tap
     if (!appContext.map || locations.length === 0) return;
     if (locations.length === 1) {
       appContext.map.setView([locations[0].loc.lat, locations[0].loc.long], 15);

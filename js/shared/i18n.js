@@ -2,9 +2,10 @@
 //
 // Ladeweg: pro Sprache EINE Kern-Datei (data/lang.<L>.json, erzeugt aus lang.json per `npm run split:lang`, ≈ 10 KB statt 65 KB; je Blatt nur der Wert
 // der Sprache) plus Bundles bei Bedarf (loadBundle('overlay') → data/lang.<L>.overlay.json: Texte des „+“-Overlays). Weitere Sprachen werden beim
-// Wechsel nachgeladen und in dasselbe translations-Objekt gemischt (window.translations bleibt dieselbe Referenz). Rückfall: die vollständige
+// Wechsel nachgeladen und in dasselbe translations-Objekt gemischt (this.translations bleibt dieselbe Referenz). Rückfall: die vollständige
 // lang.json (alter Server-Stand ohne Sprachdateien). load('./lang.json') lädt wie früher alles (Embed).
 // EIN Mechanismus für alle Texte: t(pfad) für Texte, get(pfad[, sprache]) für strukturierte Werte (Listen/Objekte: about, changes, greeting, updateNotice …).
+import { appContext } from './app-context.js';
 import { fetchEarly } from '../data/data-preload.js';
 
 export const SUPPORTED_LANGS = ['de', 'en', 'fr', 'it', 'nl', 'da', 'uk'];
@@ -53,13 +54,11 @@ export class I18n {
       this.translations = {};
       this._loaded = new Set();
       this._bundles = new Set();
-      window.translations = this.translations; // ✅ Global verfügbar machen (Referenz bleibt bei Nachladen/Mischen erhalten)
 
       // ✅ ZUERST: Prüfe gespeicherte Sprache
-      const savedLang = window.consent ? window.consent.get('preferred_language') : localStorage.getItem('preferred_language');
+      const savedLang = localStorage.getItem('preferred_language');
       const browserLangs = navigator.languages?.length ? navigator.languages : [navigator.language || ''];
       this.currentLang = resolveLanguage(savedLang, browserLangs);
-      window.currentLanguage = this.currentLang;
       document.documentElement.lang = this.currentLang;
 
       if (fullUrl) await this._loadFull(fullUrl);
@@ -76,11 +75,10 @@ export class I18n {
       // ✅ Übersetze UI-Elemente
       this.translateUI();
 
-      window.languageSwitcher?.refreshUI();   // Zahnrad-Tooltip und offenes Einstellungs-Menü (data-store.js)
+      appContext.dataStore?.refreshUI();   // Zahnrad-Tooltip und offenes Einstellungs-Menü (data-store.js)
 
     } catch (error) {
       console.error('Failed to load translations:', error);
-      window.translations = {}; // ✅ Fallback
     }
   }
 
