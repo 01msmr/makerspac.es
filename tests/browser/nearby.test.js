@@ -22,6 +22,8 @@ async function start(device) {
   await page.route('https://photon.komoot.io/reverse**', r => r.fulfill({ json: { features: [{ properties: { street: 'Testweg', housenumber: '5', postcode: '12345', city: 'Musterstadt' } }] } }));
   await ready(page);
   await page.waitForTimeout(800);
+  await page.waitForFunction(() => !window.map._animatingZoom);   // laufender Startzoom überschriebe den Ausschnitt
+  await page.waitForTimeout(100);
   await page.evaluate(() => window.map.setView([51.3, 7.2], 9, { animate: false }));   // Ruhrgebiet: viele Spaces in jedem Umkreis
   await page.waitForTimeout(300);
   return page;
