@@ -14,19 +14,19 @@ export function ensureCss(href) {
       link.rel = 'stylesheet';
       link.href = href;
       link.onload = link.onerror = () => resolve();
-      const anchor = document.querySelector('link[rel="stylesheet"][href="main-responsive.css"]');
+      const anchor = document.querySelector('link[rel="stylesheet"][href="css/main-responsive.css"]');
       if (anchor) anchor.before(link); else document.head.appendChild(link);
     }));
   }
   return cssLoads.get(href);
 }
 /** Beide Lazy-Stylesheets nach dem Start im Leerlauf laden (map.js) — vor dem ersten Gebrauch wartet ensureCss ohnehin darauf */
-export const preloadStyles = () => Promise.all([ensureCss('settings.css'), ensureCss('overlay.css')]);
+export const preloadStyles = () => Promise.all([ensureCss('css/settings.css'), ensureCss('css/overlay.css')]);
 
 let overlayModule = null;
 const loadOverlay = async () => {
   // Modul + Stylesheet + Texte des Overlays (Bundle „overlay“: about, embedGuide, changes) parallel
-  const [mod] = await Promise.all([(overlayModule ??= import('./embed-overlay.js')), ensureCss('overlay.css'), window.i18n?.loadBundle?.('overlay')]);
+  const [mod] = await Promise.all([(overlayModule ??= import('./embed-overlay.js')), ensureCss('css/overlay.css'), window.i18n?.loadBundle?.('overlay')]);
   return mod;
 };
 

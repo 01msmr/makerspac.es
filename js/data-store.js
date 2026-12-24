@@ -433,7 +433,7 @@ class DataStore {
   }
 
   async toggleSettingsPopover() {
-    await ensureCss('settings.css');   // meist schon im Leerlauf geladen (map.js preloadStyles); sonst hier abwarten, damit nichts ungestylt aufblitzt
+    await ensureCss('css/settings.css');   // meist schon im Leerlauf geladen (map.js preloadStyles); sonst hier abwarten, damit nichts ungestylt aufblitzt
     if (!this.settingsPopover) {
       this.createSettingsPopover();
     }
@@ -499,7 +499,7 @@ class DataStore {
 
   // Bookmark Actions
   async showSettingsQRCode() {
-    await ensureCss('settings.css');
+    await ensureCss('css/settings.css');
     const url = this.settingsLink();   // nicht location.href: dort steht oft ein Link wie #/germany
     const currentLang = window.currentLanguage || 'de';
     const t = window.translations || {};

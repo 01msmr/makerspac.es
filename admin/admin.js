@@ -5,7 +5,7 @@ import {
   parseIssue, parseWorkshopIssue, parseCalendarIssue, parseWeeklyIssue, parseDisabledIssue,
   INBOX_GROUPS, groupInbox, roleFromPermissions, auditComment, failedRuns, stuckOk,
 } from './admin-lib.js';
-import { applyCssColours } from '../colours.js';
+import { applyCssColours } from '../js/colours.js';
 import { initSpaces, activate as spacesActivate, deactivate as spacesDeactivate, openCount as spacesOpenCount, reload as spacesReload } from './spaces.js';
 
 // Status-Farben (--space-open/-closed/-unknown) aus colours.js (SSOT), reagiert auf Dark Mode
