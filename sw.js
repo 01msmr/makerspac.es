@@ -5,7 +5,7 @@
 //   Network-First → HTML (immer aktuelle Version)
 
 // Strategie-Update: status.json → Network-First (immer aktuell); Rest s.o.
-const VERSION = 'v236'; // Deploy-Bot erhöht sie bei JEDEM Deploy mit geänderten App-Dateien → neues sw.js → Geräte installieren neu + „Veraltet“-Hinweis
+const VERSION = 'v237'; // Deploy-Bot erhöht sie bei JEDEM Deploy mit geänderten App-Dateien → neues sw.js → Geräte installieren neu + „Veraltet“-Hinweis
 const TILES_VERSION = 'v1'; // Kartenkacheln unabhängig von VERSION: ein Deploy löscht sie NICHT (nur bei geänderter Kachel-Strategie von Hand erhöhen)
 const CACHE_STATIC = `ms-static-${VERSION}`;
 const CACHE_DATA = `ms-data-${VERSION}`;
@@ -19,12 +19,12 @@ const STATIC_ASSETS = [
   '/css/tokens-NUYLZSAC.css',
   '/css/main-layout-KX7GVEDE.css',
   '/css/main-components-YYXM54NW.css',
-  '/css/popup-MJTA3TEN.css',
+  '/css/popup-UXQZPCME.css',
   '/css/greeting-NZTF5ZMX.css',
   '/css/settings-WWL6H5KL.css',
   '/css/overlay-5LC2EUVY.css',
-  '/css/main-responsive-7UYB7ZVI.css',
-  '/css/listing-core-K6BUMBRM.css',
+  '/css/main-responsive-5MV3GRDF.css',
+  '/css/listing-core-TCKIAWXC.css',
   '/css/search-GMZUK76D.css',
   '/css/result-list-FCCZTUPQ.css',
   '/css/category-bar-ZD2JMXGY.css',
@@ -47,20 +47,20 @@ const STATIC_ASSETS = [
   // → not precached here; SW caches them on first fetch via cacheFirst fallback
   '/libs/qrcode.min.js',
   // App JS
-  '/js/favorite-greeting-4U65B2WW.js',
-  '/js/map-HPDZTOBH.js',
+  '/js/favorite-greeting-EQSH2LO2.js',
+  '/js/map-QQV6VLUE.js',
   '/js/map/tile-loader-S5UPQJFU.js',
   '/js/chunk-YRL2P3AG.js',
   '/js/extras/update-notice-56TFPEYG.js',
-  '/js/embed-overlay-PKE4ELYH.js',
+  '/js/embed-overlay-IYRVAP2Z.js',
   '/js/chunk-S5NBMGUI.js',
   '/js/push-notify-IJ4CKNLP.js',
-  '/js/settings-menu-F6XBWGKM.js',
-  '/js/chunk-D6L6DMLX.js',
+  '/js/settings-menu-FW6DIFFI.js',
+  '/js/chunk-AVMTH2X5.js',
   '/js/chunk-QSCKDSZF.js',
-  '/js/nearby-header-KKROGXEU.js',
-  '/js/chunk-SWCGDHOF.js',
-  '/js/chunk-ZISQAPBN.js',
+  '/js/nearby-header-6G3TJBUN.js',
+  '/js/chunk-MFZBSTCO.js',
+  '/js/chunk-KXBV6BPY.js',
   '/js/demo-mode-OGQACJ3M.js',
   '/js/chunk-TDJSPTPS.js',
   '/js/embed-loader.js',
