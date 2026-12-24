@@ -134,6 +134,10 @@ test('Abläufe', { concurrency: 4 }, async t => {
         await dot.waitFor({ state: 'attached' });
         await noSideways(page);
         // Schiebt man das Popup unter die Meldung, macht sie Platz; danach ist sie wieder da
+        await page.evaluate(() => {   // Pin fest auf die Karte: beim Verschieben darf ihn keine Bündelung schließen, und kein Flug läuft mehr
+          const { map, markerById, clusterGroup } = window.app, marker = markerById.get(41);
+          map.stop(); map.removeLayer(clusterGroup); marker.addTo(map); map.setView(marker.getLatLng(), 12, { animate: false }); marker.openPopup();
+        });
         await page.locator('.leaflet-popup-content-wrapper').waitFor();
         const movePopup = down => page.evaluate(down => {
           const popup = document.querySelector('.leaflet-popup-content-wrapper').getBoundingClientRect(), bar = document.querySelector('.settings-switcher').getBoundingClientRect();
