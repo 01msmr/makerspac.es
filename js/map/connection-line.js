@@ -7,7 +7,7 @@ import { isPhone, isTouch } from '../shared/layout-mode.js';
 
 const LINE_PANE = 'linePane';
 const LINE_PANE_Z = 550;
-const TAIL_WIDTH = 80;   // Schweif von der Listenkante bis zur Linie
+const TAIL_WIDTH = 82;   // Schweif von der Listenkante bis zur Linie
 const CORNER = 30;       // Umriss des Rahmens reicht so weit in die Liste (runde Ecke unten; wie viel davon gemalt wird, regelt das CSS)
 const RUN_UP = 24;       // danach läuft die Linie erst gerade weiter: böge sie gleich ab, wirkte der Schweif schief
 const FRAME_LEFT = 14;   // so weit reicht das ::after des Rahmens nach links (= Schattenbreite, main-components.css)
@@ -37,9 +37,9 @@ const xy = (/** @type {number} */ x, /** @type {number} */ y) => `${+x.toFixed(2
  */
 export function tailPath(x, y, h, w, rest = '', right = 0) {
   const p = (/** @type {number} */ dx, /** @type {number} */ dy) => xy(x + dx, y + dy);
-  // Beide Griffe enden fast an derselben Stelle (−27, −25): gleichmäßiger Schwung. Erster näher an 0 = an der Liste enger; TAIL_WIDTH größer = weicherer Auslauf
-  return `M${p(right, -h)}L${p(0, -h)}C${p(-27, -h)} ${p(-25, -w)} ${p(-TAIL_WIDTH, -w)}${rest}` +
-    `L${p(-TAIL_WIDTH, w)}C${p(-25, w)} ${p(-27, h)} ${p(0, h)}L${p(right, h)}Z`;
+  // Beide Griffe enden fast an derselben Stelle (−32, −28): gleichmäßiger Schwung. Erster näher an 0 = an der Liste enger; TAIL_WIDTH größer = weicherer Auslauf
+  return `M${p(right, -h)}L${p(0, -h)}C${p(-32, -h)} ${p(-28, -w)} ${p(-TAIL_WIDTH, -w)}${rest}` +
+    `L${p(-TAIL_WIDTH, w)}C${p(-28, w)} ${p(-32, h)} ${p(0, h)}L${p(right, h)}Z`;
 }
 
 /** Leitpunkte der Linie: waagerecht aus dem Schweif, seitlich an den Pin. Pin rechts vom Schweif: Bogen außen herum @param {Point} from @param {Point} to @returns {Point[]} */
