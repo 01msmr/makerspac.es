@@ -62,7 +62,7 @@ test('Einstellungs-Menü', { concurrency: 4 }, async t => {
       try {
         await ready(page);
         await page.waitForFunction(() => /settings/i.test(document.querySelector('.settings-gear-button-solo:not(.desktop-rezoom-btn)').getAttribute('aria-label')));
-        assert.ok(await page.evaluate(() => Object.keys(window.translations).length > 5), 'Übersetzungen nicht verworfen');
+        assert.ok(await page.evaluate(() => Object.keys(window.app.i18n.translations).length > 5), 'Übersetzungen nicht verworfen');
         await page.locator(GEAR).click();
         await page.locator(MENU).waitFor();
         assert.deepEqual(await active(page, 'lang'), ['en']);

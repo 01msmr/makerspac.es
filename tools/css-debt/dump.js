@@ -64,8 +64,8 @@ async function indexSession(b, scheme, dev) {
   await p.click('#filter-toggle-btn', { force: true }).catch(() => {}); await snap('filter');
   await p.click('#filter-toggle-btn', { force: true }).catch(() => {});
   // Länderfilter (Chips, Länderkopf aktiv), „In der Nähe“ (Desktop: Popover, Phone: Liste mit Entfernungen), Popup
-  await p.evaluate(() => window.routingManager.applyCountryFilter([...window.app.locationById.values()][0].loc.country)); await sleep(p, 1200); await snap('country');
-  await p.evaluate(() => window.routingManager.clearAllPillsAndFilters()); await sleep(p, 900);
+  await p.evaluate(() => window.app.routingManager.applyCountryFilter([...window.app.locationById.values()][0].loc.country)); await sleep(p, 1200); await snap('country');
+  await p.evaluate(() => window.app.routingManager.clearAllPillsAndFilters()); await sleep(p, 900);
   if (touch) {
     await p.evaluate(() => { window.app.map.setView([52.5, 13.4], 9, { animate: false }); window.app.map.fire('contextmenu', { latlng: window.app.map.getCenter(), originalEvent: { clientX: 200, clientY: 300 } }); });
     await sleep(p, 2600); await snap('nearby');
