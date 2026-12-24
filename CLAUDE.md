@@ -63,7 +63,7 @@ Bei Item-Clicks im Desktop-Modus: `listingCore.currentHoverItem = activeItem` se
 
 ### Dropdown — auf Touch-Geräten ABSOLUT NIEMALS schließen
 Auf Mobile + Tablet ist das `#suggestions-dropdown` das primäre Listing-UI. Es wird **niemals** geschlossen.
-- `closeDropdown()` in `search-header.js` enthält eine harte Guard: `if ('ontouchstart' in window) return;`
+- `closeDropdown()` in `search-header.js` kehrt auf **allen** Geräten sofort zurück (`return;`, harte Guard)
 - Dieser Guard darf **niemals** entfernt oder umgangen werden
 - `mobile-filter.js`: `close()` darf **nicht** `bar-focused` entfernen — das würde den Dropdown ausblenden
 - Kein Modul darf `bar-focused` von `.search-container` entfernen außer dem Such-Header selbst

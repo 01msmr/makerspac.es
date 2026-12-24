@@ -155,7 +155,7 @@ function ui({ favorites = [] } = {}) {
   const styles = new Set();
   rm.styleFilterManager = { selectedStyles: styles, setStyleFilter: (s, on) => (on ? styles.add(s) : styles.delete(s)), clearAllStyleFilters: () => styles.clear(), applyPreFilters: noop };
   rm.searchManager = {
-    searchBar: { value: '' }, createSuggestionItems: noop, updateSearchCounter: noop, updateDropdownUI: noop,
+    searchBar: { value: '' }, showOnly: noop,
     pillsManager: { getPillsArray: () => pills, loadPills: p => { pills.splice(0, pills.length, ...p); changed(); }, clear: () => { pills.length = 0; changed(); } },
   };
   appContext.bookmarks = { getCount: () => favorites.length, getBookmarkedIds: () => favorites };
@@ -249,7 +249,7 @@ test('Filter-Links: jeder Filter hat einen Namen; Link → Filter → derselbe L
 
 test('Beim Laden eines Links: kurzer Hinweis auf Ort und aktive Filter; bei einem einzelnen Space keiner', () => {
   const u = ui({ favorites: [2] });
-  rm.searchManager.translateFilterValue = (c, v) => `${c}:${v}`;
+  rm.searchManager.filters = { label: (c, v) => `${c}:${v}` };
   const toasts = [], create = document.createElement;
   document.createElement = () => ({ style: {}, classList: { add: noop, remove: noop }, remove: noop, set innerHTML(v) { toasts.push(v); } });
   const say = link => { toasts.length = 0; u.open(link); toasts.length = 0; rm._announceFilters(); return toasts[0]; };

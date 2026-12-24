@@ -120,7 +120,7 @@ export class RoutingManager {
   /** Beim Laden eines Links kurz nennen, was gefiltert ist („aktive Filter:“, darunter je Filterart eine Zeile: „Deutschland“ / „offen“ / „Laser • Holz“) — sonst wirkt eine kurze Liste wie die ganze Karte. */
   _announceFilters() {
     if (this._isOnLocationRoute) return;   // einzelner Space oder alte Favoriten-Liste
-    const label = (category, value) => this.searchManager?.translateFilterValue(category, value) || value;
+    const label = (category, value) => this.searchManager?.filters?.label(category, value) || value;
     const selected = this.styleFilterManager?.selectedStyles;
     const place = this._activeCountryFilter ? label('country', this._activeCountryFilter) : this._cityPill()?.text;
     const lines = new Map([['place', place ? [place] : []]]);
@@ -333,9 +333,7 @@ export class RoutingManager {
       this.styleFilterManager.selectedStyles.clear();
       this.styleFilterManager.applyPreFilters(locations);
     }
-    this.searchManager.createSuggestionItems(locations);
-    this.searchManager.updateSearchCounter(locations.length);
-    this.searchManager.updateDropdownUI(true);
+    this.searchManager.showOnly(locations);
     if (ownZoom) this.searchManager._skipAutoZoom = false;
     this.zoomToLocations(locations);
     if (locations.length === 1) setTimeout(() => this.openLocationPopup(locations[0]), 500);

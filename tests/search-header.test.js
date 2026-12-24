@@ -119,3 +119,16 @@ test('handleSearchInput: Tippen eines Suchbegriffs auf einer Location-Route nutz
   assert.equal(window.routingManager._isOnLocationRoute, false);
   assert.deepEqual(filterCalls, ['filterByText:ber', 'applyPreFilters']);
 });
+
+test('Wächter: Andere Module benutzen am Such-Kopf nur, was es dort gibt (Umbenennen ohne Anpassen der Aufrufer fällt sonst erst im Browser auf)', async () => {
+  const { readFileSync, readdirSync } = await import('node:fs');
+  const dir = new URL('../js/', import.meta.url);
+  const own = readFileSync(new URL('search-header.js', dir), 'utf8');
+  const missing = [];
+  for (const file of readdirSync(dir).filter(f => f.endsWith('.js') && f !== 'search-header.js')) {
+    for (const [, name] of readFileSync(new URL(file, dir), 'utf8').matchAll(/\b(?:searchHeader|searchManager)\??\.(\w+)/g)) {
+      if (!new RegExp(`(^  (async )?${name}\\(|this\\.${name} = )`, 'm').test(own)) missing.push(`${file}: ${name}`);
+    }
+  }
+  assert.deepEqual(missing, []);
+});

@@ -349,8 +349,14 @@ export class SearchHeader {
 
   /** Sperre: Die Liste ist auf allen Geräten das primäre Listing-UI und wird NIEMALS geschlossen (CLAUDE.md). Nicht entfernen, nicht umgehen. */
   closeDropdown() {
-    if ('ontouchstart' in window) return;
-    // Desktop: ebenfalls offen lassen
+    return;
+  }
+
+  /** Liste und Zähler zeigen genau diese Spaces (Orts-Link, Klick auf einen Eintrag) @param {MakerSpace[]} locations */
+  showOnly(locations) {
+    this.list?.render(locations);
+    this.counter?.update(locations.length);
+    this._showList(true);
   }
 
   /**
@@ -447,9 +453,7 @@ export class SearchHeader {
     }
     this.searchFilter.applyPreFilters([location]);
     this.searchBar.value = location.name;
-    this.list?.render([location]);
-    this.counter?.update(1);
-    this._showList(true);
+    this.showOnly([location]);
     const item = this.list?.items[0];
     if (!item) return;
     item.classList.add('active');

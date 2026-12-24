@@ -279,7 +279,7 @@ Module kommunizieren über `window.xxx` (Legacy-kompatibel). Neue Querverbindung
 
 ### Connection Line (Dropdown ↔ Marker)
 - Wird gezeichnet: `listingCore.createConnectionLine(item, marker, color)`
-- Wird gelöscht: bei `zoomstart`, `mouseleave`, `closeDropdown`
+- Wird gelöscht: bei `zoomstart`, `movestart`, `mouseleave`
 - Wird neu gezeichnet: bei `zoomend` via `updateHoverSVGPosition()` — **nur wenn `currentHoverItem` gesetzt**
 - Nach Item-Click: `listingCore.currentHoverItem = activeItem` setzen, damit Redraw nach flyTo funktioniert
 
