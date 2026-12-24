@@ -25,6 +25,13 @@ test('Kein Bauteil hat eigene Regeln für den Dunkelmodus (sie würden die Einst
   assert.equal(layout.match(/prefers-color-scheme/g).length, 1);
 });
 
+test('„+“-Fenster und Filter-Fenster: Flächen und Schrift nur über Variablen (feste Farben blieben im Dunkeln weiß)', () => {
+  for (const f of ['css/overlay.css', 'css/mobile-filter.css']) {
+    const css = read(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/\.mobile-active-filters\s*{[^}]*}/, '');   // Chip-Leiste: schwarze Fläche in Hell und Dunkel
+    assert.deepEqual(css.match(/\bbackground: (white|black|blue)\b|[^-]\bcolor: (black|blue)\b/g) ?? [], [], f);
+  }
+});
+
 test('Karte, eingebettete Karte und Admin laden diese Farben; die eingebettete folgt dem Gerät', () => {
   for (const page of ['index.html', 'embed.html', 'admin/index.html']) assert.match(read(page), /css\/main-layout\.css/, page);
   assert.doesNotMatch(read('embed.html'), /data-color-scheme/);

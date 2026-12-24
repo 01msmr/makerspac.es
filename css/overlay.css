@@ -114,7 +114,6 @@
   border-radius: 16px 16px 0 0;
   font-size: 1.05em;
   font-weight: 600;
-  color: black;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -236,7 +235,7 @@
 .embed-h3 {
   font-size: 1.1em;
   margin: 3em 0 0;
-  background: blue;
+  background: var(--btn-primary);
   color: white;
   padding: 6px 10px;
   border-radius: var(--radius-card);
@@ -245,7 +244,7 @@
 .embed-cta-link {
   display: inline-block;
   padding: 10px 20px;
-  background: blue;
+  background: var(--btn-primary);
   color: white;
   border-radius: 999px;
   text-decoration: none;
@@ -403,7 +402,7 @@
 .addspace-form {
   display: flex;
   flex-direction: column;
-  background: white;
+  background: var(--bg-color);
   margin: 0 -20px;
   padding: 0 20px;   /* unten kein eigenes Polster mehr: den Abstand unter dem Senden-Knopf macht allein der Scroll-Bereich (28 px) */
 }
@@ -433,7 +432,7 @@
 }
 
 .addspace-input:focus {
-  outline: 2px solid var(--btn-primary);
+  outline: 2px solid var(--space-hover);
   outline-offset: -1px;
 }
 
@@ -500,14 +499,14 @@
 }
 
 .addspace-map-addr-text {
-  background: white;
-  color: blue;
+  background: var(--dropdown-bg);
+  color: var(--space-hover);
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .addspace-map-addr-btn {
-  background: blue;
+  background: var(--btn-primary);
   color: white;
   border: 0;
   cursor: pointer;
@@ -621,7 +620,7 @@
   color: var(--text-muted);
 }
 
-.addspace-status a { color: var(--btn-primary); }
+.addspace-status a { color: var(--space-hover); }
 
 /* ── Lookup widget (edit mode) ── */
 
@@ -663,10 +662,10 @@
   width: 100%;
   padding: 9px 14px;
   text-align: left;
-  background: white;
+  background: var(--dropdown-bg);
   border: none;
   border-bottom: 1px solid var(--dropdown-border);
-  color: var(--space-hover-fill);
+  color: var(--space-hover);
   font-family: var(--font-family);
   font-size: 1.25em;
   line-height: 1.4;
@@ -684,7 +683,7 @@
 .addspace-top-area {
   margin: -20px -20px 0;
   padding: 20px 20px 0.8em;
-  background: var(--dropdown-bg);
+  background: var(--bg-color);
 }
 
 .addspace-lookup-divider {

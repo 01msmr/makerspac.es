@@ -241,9 +241,9 @@
     width: 28px;
     height: 28px;
     border-radius: 50%;
-    border: 1px solid var(--border-color);
-    background-color: var(--text-color);
-    color: var(--search-bg);
+    border: 1px solid var(--grey-80);
+    background-color: black;   /* die Leiste darunter ist in Hell und Dunkel schwarz */
+    color: white;
     align-items: center;
     justify-content: center;
     cursor: pointer;

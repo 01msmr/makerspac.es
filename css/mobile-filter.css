@@ -22,7 +22,7 @@
     flex-direction: row;
     align-items: stretch;
     width: 100%;
-    background: white;
+    background: var(--dropdown-bg);
     border-radius: var(--radius-panel) var(--radius-panel) 0 0;
     overflow: hidden;
     opacity: 0.95;
@@ -59,8 +59,8 @@
     flex: 1;
     overflow-x: auto;
     scrollbar-width: none;
-    /* Table borders: black background + 1px gap = grid lines; padding = outer border */
-    background: var(--grey-87);
+    /* Linien der Tabelle: Hintergrund scheint durch 1 px Abstand; padding = Außenrand */
+    background: var(--filter-grid);
     gap: 1px;
     padding: 1px;
     box-sizing: border-box;
@@ -90,11 +90,11 @@
     height: 21px;   /* −33 % (vorher 32 px): Filter-Pane soll möglichst komplett aufs Gerät passen */
     box-sizing: border-box;
     width: 100%;
-    background: var(--grey-47);
+    background: var(--filter-head-bg);
   }
 
   .mf-section-title.mf-has-value {
-    background: var(--grey-33);
+    background: var(--filter-head-bg-set);
   }
 
   .mf-opt-check {
@@ -126,8 +126,8 @@
     border-radius: 0;
     border: none;
     cursor: pointer;
-    background: white;
-    color: black;
+    background: var(--dropdown-bg);
+    color: var(--text-color);
     font-size: 0.82em;
     white-space: nowrap;
     overflow: hidden;
