@@ -11,20 +11,24 @@ const EDGE_GAP = 8;
 const LEAFLET_GAP = 6;   // so viel Abstand bringt der Leaflet-Stil schon mit
 const CORNER = 8;        // runde Ecken des Schilds (--radius-small)
 const CONE = 40;         // Abstand Kreis ↔ Liste
+const CONE_ANGLE = 15 * Math.PI / 180;
 const CONE_BOX = 80;     // so weit reicht die Zeichenfläche des Kegels über das Schild hinaus (main-components.css)
 
 /** @type {any} */ let tooltip = null;
 
-/** Name, dahinter das Türsymbol — nur wo es einen Türstatus gibt, so entsteht keine Lücke @param {MakerSpace} space */
-export function nameWithDoor(space) {
+/** Türsymbol in der Statusfarbe, nur wo es einen Türstatus gibt @param {MakerSpace} space @returns {HTMLElement | ''} */
+export function doorIcon(space) {
+  if (!space.spaceapi?.endpoint) return '';
+  const icon = document.createElement('i');
+  icon.className = AppConfig.getStatusIcon(space.isOpen);
+  icon.style.color = AppConfig.getDynamicSpaceColor(space);
+  return icon;
+}
+
+/** Zeile der Liste: das Türsymbol hinter dem Namen, so entsteht bei Spaces ohne keine Lücke @param {MakerSpace} space */
+function row(space) {
   const line = document.createElement('div');
-  line.append(space.name);   // Nutzerdaten: nie als HTML
-  if (space.spaceapi?.endpoint) {
-    const icon = document.createElement('i');
-    icon.className = AppConfig.getStatusIcon(space.isOpen);
-    icon.style.color = AppConfig.getDynamicSpaceColor(space);
-    line.append(icon);
-  }
+  line.append(space.name, doorIcon(space));   // Nutzerdaten: nie als HTML
   return line;
 }
 
@@ -37,7 +41,7 @@ export function showNames(map, latlng, spaces, radius) {
   if (spaces.length > MAX_NAMES) return;
   const list = document.createElement('div');
   list.className = 'cluster-names-list';
-  list.append(...[...spaces].sort((a, b) => a.name.localeCompare(b.name)).map(nameWithDoor));
+  list.append(...[...spaces].sort((a, b) => a.name.localeCompare(b.name)).map(row));
 
   const area = map.getContainer().getBoundingClientRect(), panel = document.querySelector('.search-container')?.getBoundingClientRect();
   const center = map.latLngToContainerPoint(latlng);
@@ -66,16 +70,23 @@ export function showNames(map, latlng, spaces, radius) {
 }
 
 /**
- * Kegel als Trichter: läuft waagerecht aus dem Kreis, bleibt schmal und biegt erst an der Liste in deren Kante ein, bis zum Beginn der runden Ecken —
- * auf beiden Seiten ohne Knick. Der Kreis bleibt ausgespart (2 px Überlappung, sonst eine feine Naht).
+ * Kegel: öffnet sich mit 15° tangential aus dem Kreis und biegt in die Kante der Liste ein, bis zum Beginn der runden Ecken — auf beiden Seiten ohne
+ * Knick. Bei kurzen Listen ist der Winkel kleiner. Der Kreis bleibt ausgespart (2 px Überlappung, sonst eine feine Naht).
  * @param {{ x: number, y: number }} center Kreismitte, ab der linken oberen Ecke des Schilds @param {number} radius
  * @param {number} edge x der Listenkante am Kegel @param {number} height des Schilds
  */
 export function conePath({ x, y }, radius, edge, height) {
+  const toList = Math.sign(edge - x), distance = Math.abs(edge - x), inner = radius - 2;
   const at = (/** @type {number} */ px, /** @type {number} */ py) => `${(px + CONE_BOX).toFixed(1)} ${(py + CONE_BOX).toFixed(1)}`;
-  const inner = radius - 2, top = y - radius, bottom = y + radius;
-  return `path("M ${at(x, top)} Q ${at(edge, top)} ${at(edge, Math.min(top, CORNER))} L ${at(edge, Math.max(bottom, height - CORNER))} Q ${at(edge, bottom)} ${at(x, bottom)} ` +
-    `L ${at(x, y + inner)} A ${inner} ${inner} 0 0 ${edge > x ? 0 : 1} ${at(x, y - inner)} Z")`;
+  /** Eine Seite: Winkel, Punkt auf dem Kreis (Radius r) und Knickpunkt der Kurve an der Kante @param {number} up -1 = oben, 1 = unten @param {number} reach bis zur Ecke */
+  const side = (up, reach) => {
+    const angle = Math.min(CONE_ANGLE, Math.acos(radius / Math.hypot(distance, reach)) - Math.atan2(distance, reach));
+    const onCircle = (/** @type {number} */ r) => at(x - toList * r * Math.sin(angle), y + up * r * Math.cos(angle));
+    return { angle, onCircle, bend: at(edge, y + up * (distance * Math.tan(angle) + radius / Math.cos(angle))) };
+  };
+  const top = side(-1, y - CORNER), bottom = side(1, height - CORNER - y);
+  return `path("M ${top.onCircle(radius)} Q ${top.bend} ${at(edge, CORNER)} L ${at(edge, height - CORNER)} Q ${bottom.bend} ${bottom.onCircle(radius)} ` +
+    `L ${bottom.onCircle(inner)} A ${inner} ${inner} 0 ${top.angle + bottom.angle > 0 ? 1 : 0} ${toList > 0 ? 0 : 1} ${top.onCircle(inner)} Z")`;
 }
 
 export function hideNames() {

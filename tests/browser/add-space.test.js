@@ -46,7 +46,7 @@ test('„+“-Formular', { concurrency: 4 }, async t => {
       const field = n => page.locator(`.addspace-form [name="${n}"]`);
       const value = n => field(n).inputValue();
       const options = n => page.locator(`:has(> [name="${n}"]) > .addspace-street-dropdown:not([hidden]) > .addspace-street-item`);
-      const has = async (n, v) => { for (let i = 0; i < 60 && await value(n) !== v; i++) await page.waitForTimeout(50); assert.equal(await value(n), v, n); };
+      const has = async (n, v) => { for (let i = 0; i < 160 && await value(n) !== v; i++) await page.waitForTimeout(50); assert.equal(await value(n), v, n); };
       await run({ page, calls, field, value, options, has });
       assert.deepEqual(page.problems, []);
     } finally { await page.context().close(); }

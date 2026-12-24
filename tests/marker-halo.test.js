@@ -72,10 +72,10 @@ test('1c: Popup-Pfeil im Stamm hergeleitet: Spitze fällt auf den Anker, Anker =
   // Gespiegelt: 20 (margin-top) − 6,065 (Spitze unter der Popup-Oberkante) + 0,25 × scale (großer Pin ragt unter den Marker-Punkt)
   assert.ok(Math.abs(popupFlipGap(1) - 14.185) < 0.001);
   assert.ok(Math.abs(popupFlipGap(1.5) - 14.31) < 0.001);
-  assert.match(read('js/map/marker-manager.js'), /closeButton: false, offset: POPUP_OFFSET \}\);/);
+  assert.match(read('js/map/marker-manager.js'), /POPUP_OPTIONS = \{[^}]*closeButton: false, offset: POPUP_OFFSET \};/);
   assert.match(read('js/embed.js'), /closeButton: false, offset: POPUP_OFFSET \}\);/);
-  assert.match(read('js/map/marker-manager.js'), /const FLIP_GAP = popupFlipGap\(pinHeight \/ 41\);/);
-  assert.match(read('js/map/marker-manager.js'), /flipDy = markerScreenY - popupRect\.top \+ FLIP_GAP;/);
+  assert.match(read('js/map/popup-place.js'), /const FLIP_GAP = popupFlipGap\(pinHeight \/ 41\);/);
+  assert.match(read('js/map/popup-place.js'), /flipDy = markerScreenY - popupRect\.top \+ FLIP_GAP;/);
 });
 
 test('3: Zoom-Schwelle 14 — Klasse .halo-on wird im Marker-Manager am Karten-Container gesetzt', () => {

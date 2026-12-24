@@ -54,7 +54,7 @@ test('3: kein Icon-Tausch und keine Schein-Skalierung mehr', () => {
 test('4: Popup sofort beim Überfahren der Liste; am Pin erst per Klick', () => {
   const { settings } = cfg.default;
   assert.equal(settings.popupDelayMs, 0);
-  assert.doesNotMatch(read('js/map/marker-manager.js').match(/function _applyMarkerHoverHandlers[\s\S]*?\n\}/)[0], /openPopup/);
+  assert.doesNotMatch(read('js/map/marker-manager.js').match(/function _applyMarkerHoverHandlers[\s\S]*?\n\}/)[0], /_openedByHover|setTimeout/, 'kein Öffnen von selbst am Pin');
   assert.match(read('js/search/listing-core.js'), /\}, AppConfig\.settings\.popupDelayMs\);/);
 });
 

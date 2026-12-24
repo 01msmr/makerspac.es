@@ -4,7 +4,7 @@
 /** @typedef {import('../shared/types.js').MakerSpace} MakerSpace */
 
 import AppConfig, { PIN_HOVER_UP, POPUP_OFFSET } from '../shared/config.js';
-import { nameWithDoor } from './cluster-names.js';
+import { doorIcon } from './cluster-names.js';
 import { adjustPopupPosition } from './popup-place.js';
 
 /** So lange nach dem Aufklappen reagieren Links und Knöpfe im Popup nicht: ein Klick, der noch dem flachen galt, träfe sonst, was gerade darunter auftaucht */
@@ -44,8 +44,10 @@ export function showPeek(map, marker, location, { html, options, onOpen, onHide 
 
   const latlng = marker.getLatLng(), [anchorX, anchorY] = marker.options.icon.options.popupAnchor;
   const side = sideOf(map, latlng, html, { ...options, offset: [anchorX + POPUP_OFFSET[0], anchorY + POPUP_OFFSET[1]] });
+  const content = document.createElement('div');
+  content.append(doorIcon(location), location.name);   // Tür vor dem Namen wie im ganzen Popup
   const popup = L.popup({ ...options, minWidth: 0, className: 'popup-peek', offset: [anchorX + POPUP_OFFSET[0], POPUP_OFFSET[1] - PIN_HOVER_UP] })
-    .setLatLng(latlng).setContent(nameWithDoor(location)).addTo(map);
+    .setLatLng(latlng).setContent(content).addTo(map);
   adjustPopupPosition(popup, map, { pan: false, side });
   peek = { marker, popup, onHide };
 
