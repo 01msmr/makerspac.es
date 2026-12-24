@@ -1,6 +1,6 @@
 # Vorlage: Bitte um einen Link
 
-Mailtext zum Anpassen (Platzhalter in `[…]`). Die Adresse der Seite steht in `sitemap.xml` oder in der Übersicht `https://makerspac.es/makerspaces/`.
+Mailtext zum Anpassen (Platzhalter in `[…]`). Die Adresse der Seite steht in `sitemap.xml` oder in der Übersicht `https://makerspac.es/de/`.
 
 **Betreff:** [Space] auf makerspac.es
 

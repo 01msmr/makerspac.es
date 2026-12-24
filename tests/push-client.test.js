@@ -44,8 +44,8 @@ test('Übersetzungen: alle Schlüssel in allen 7 Sprachen', () => {
 test('Einstellungen: Zeile „Meldungen“ liegt vor „Gespeicherte Einstellungen“ und ist versteckt, bis der Browser Push kann', async () => {
   const { menuHtml } = await import('../js/settings/settings-view.js');
   const html = menuHtml(k => k);
-  assert.deepEqual([...html.matchAll(/data-label="(\w+)"/g)].map(m => m[1]).slice(0, 7),
-    ['title', 'language', 'colorScheme', 'clustering', 'mapService', 'notifications', 'savedSettings']);
+  assert.deepEqual([...html.matchAll(/data-label="(\w+)"/g)].map(m => m[1]).slice(0, 12),
+    ['title', 'legend', 'legendOpen', 'legendClosed', 'legendUnknown', 'legendNone', 'language', 'colorScheme', 'clustering', 'mapService', 'notifications', 'savedSettings']);
   assert.match(html, /settings-header-notify is-hidden/);
 });
 

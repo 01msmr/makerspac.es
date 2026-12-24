@@ -48,6 +48,35 @@
   pointer-events: auto;
 }
 
+/* ═══ Kein Treffer ═══ */
+.no-results {
+  grid-column: 1 / -1;   /* Handy/Tablet: Raster */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  font-family: var(--font-family);
+}
+
+.no-results p {
+  flex-basis: 100%;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.no-results-btn {
+  min-height: 44px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 36px;
+  background-color: var(--space-hover);
+  color: white;
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
+}
+
 /* ═══ Länder-Überschriften ═══ */
 .country-group-header {
   font-family: var(--font-family);
@@ -203,6 +232,8 @@
   }
 
   /* SVG-Objekte im Dropdown ausblenden */
+  .no-results { color: white; }   /* schwarze Fläche in Hell und Dunkel */
+
   #suggestions-dropdown svg {
     display: none;
   }

@@ -74,7 +74,7 @@
 | `map.js` | Einstiegspunkt: Dienste bereitstellen (Phase `services`), Karte, Daten und Texte parallel laden, dann `initApp()`; Nebensachen (Demo, Begrüßung, Lazy-Stylesheets) im Leerlauf | `window.app`, `appContext.locationById`, `appContext.markerById`, `appContext.i18n` |
 | `map-view.js` | Leaflet-Karte anlegen: Bedienung je Gerät, Startausschnitt, feste Karte als eingebetteter Hintergrund (iFrame) | `createMap` |
 | `map-tiles.js` | Kachel-Ebene: Vektor nach den Pins, Raster als Rückfall, Neuaufbau bei Hell/Dunkel, Beschriftungen nach `idle` | `initTiles`, `updateMapTiles` |
-| `map-clusters.js` | Pins bündeln; Touch: Auffächern statt Zoomen; Bündelung ein/aus (Einstellungen) | `initClusters`, `toggleClustering`, `isClusteringEnabled` |
+| `map-clusters.js` | Pins bündeln; Touch: Auffächern statt Zoomen, auch bis 22 px neben der Mitte (halbe Fingerbreite, der nächste Kreis gewinnt); Bündelung ein/aus (Einstellungen) | `initClusters`, `toggleClustering`, `isClusteringEnabled` |
 | `map-gestures.js` | Klick/Rechtsklick ins Leere schließt das Popup; Touch: Doppeltippen (1 Finger hinein, 2 heraus) | `initGestures` |
 | `map-buttons.js` | „Zurück zum Ausschnitt“ (Phone, Desktop), Logo-Klick setzt alles zurück | `initMapButtons` |
 | `marker-state.js` | Leaf: Zustand je Pin (Hover am Pin/Listeneintrag, Timer); `onChange` → Pin-Größe | `markerStateManager` |
@@ -108,7 +108,7 @@
 | `search-header.js` | Such-UI, Dropdown, Item-Clicks, Orchestrierung. Suchfeld-Befehle: `/admin` (Admin-Tab), `/demo` (Demo-Modus), **`/zoom`** (Zoom-Anzeige ein/aus; beim Tippen `/`…`/zoom` und beim Absenden bleibt die Suche unberührt — `isZoomCommandPrefix`, kein Filter, kein Auto-Zoom; Phone: Filter-Pane wird geschlossen, damit die Karte sichtbar ist; `syncZoomChip`/`renderMapTerms` zeigen den Chip „zoom“ solange die Anzeige an ist) | `SearchHeader` (export) |
 | `category-filters.js` | Filter je Kategorie ohne DOM (`searchHeader.filters`): `options`, `active`, `select`, `deselect`, `toggle`, `clear`, `label`, `icon`; Einzel-/Mehrfachauswahl laut `filter-config.js`. Genutzt von `category-bar.js` und `mobile-filter.js`. Tests: `category-filters.test.js`, `tests/browser/search.test.js` | `CategoryFilters` |
 | `category-bar.js` | Filter-Leiste (Desktop/Tablet): Pille je Kategorie, Auswahl-Popover, „alles löschen“ | `CategoryBar` |
-| `result-list.js` | Trefferliste `#suggestions-dropdown`: Gruppen nach Land (größtes zuerst, darin Nord → Süd), Länder-Überschriften, Desktop-Höhe | `ResultList`, `groupByCountry` |
+| `result-list.js` | Trefferliste `#suggestions-dropdown`: Gruppen nach Land (größtes zuerst, darin: jetzt offen → heute Treffen → Rest, je Nord → Süd); ohne Treffer: Grund + Knöpfe „Filter löschen“/„Suche löschen“, Länder-Überschriften, Desktop-Höhe | `ResultList`, `groupByCountry` |
 | `search-counter.js` | Trefferzahl im Suchfeld und in der Karte, Suchbegriffe als Chips in der Karte (Handy) | `SearchCounter` |
 | `admin-shortcut.js` | Leaf: „/admin“ (auch „/admin/“) im Suchfeld öffnet das Admin-Review **sofort beim Tippen** in einem neuen Tab (wie `/demo`, ohne Enter; `window.open`, `opener` wird gekappt); `search-header.js` leert das Suchfeld danach. Blockt der Pop-up-Schutz den Tab, bleibt der Text stehen und **Enter** öffnet ihn (Tastendruck = Nutzeraktion). Steht im `modulepreload` und im SW-Precache | `isAdminCommand`, `openAdminTab` |
 | `search-pills.js` | Filter-Pills in der Suchleiste (Stadt, Land, Style). **Werkzeug-Pills** (`setToolPill`/`updateToolPillText`/`removeToolPill`, `data-type="tool"`, z. B. „zoom“): sehen aus wie Pills, sind aber keine Filter — nicht in `pills`, kein `onChange`, überstehen `clear()`, stehen immer hinter den Filter-Pills, Klick entfernt sie | `SearchPillsManager` (export) |
@@ -180,7 +180,7 @@
 
 ### Erzeugte Seiten (ADR-017)
 
-`tools/publish-live.sh` ruft `tools/build-pages.js` auf: aus `data/spaces-all.json` entstehen `/makerspaces/…` (deutsch) und `/en/makerspaces/…` (englisch), je Land, Stadt, Werkstatt und Space,
+`tools/publish-live.sh` ruft `tools/build-pages.js` auf: aus `data/spaces-all.json` entstehen `/de/…` (deutsch) und `/en/…` (englisch), je Land, Stadt, Werkstatt und Space,
 dazu `sitemap.xml`. Texte `tools/pages/texts.js`, HTML `view.js`, Stil `page.css`, Skript für Status und „heute“ `page.js`. Nichts davon liegt im Repo; der Service Worker fasst sie nicht an.
 Adressen, die es nicht mehr gibt, führen über `404.html` zur Karte. Die Startseite verweist per Tastatur-Link (`.skip-links`) und im „+“-Fenster (Über) auf die Übersicht.
 

@@ -1,11 +1,11 @@
-// tools/pages/texts.js — Texte der erzeugten Seiten (/makerspaces/…, /en/makerspaces/…). Werkstätten, Länder, Wochentage kommen aus lang.json.
+// tools/pages/texts.js — Texte der erzeugten Seiten (/de/…, /en/…). Werkstätten, Länder, Wochentage kommen aus lang.json.
 // Neue Sprache: Block ergänzen, sonst nichts (Wächter tests/build-pages.test.js: gleiche Schlüssel in allen Sprachen).
 
 const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
 export const TEXTS = {
   de: {
-    base: '/makerspaces/', other: 'English', locale: 'de_DE',
+    base: '/de/', other: 'English', locale: 'de_DE',
     list: items => items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} und ${items.at(-1)}`,
     inCountry: { Germany: 'in Deutschland', Austria: 'in Österreich', Switzerland: 'in der Schweiz', Netherlands: 'in den Niederlanden', Belgium: 'in Belgien', Luxembourg: 'in Luxemburg', Denmark: 'in Dänemark', Italy: 'in Italien', Ukraine: 'in der Ukraine', France: 'in Frankreich', Spain: 'in Spanien', Poland: 'in Polen' },
     style: { 'for all': 'offen für alle', 'for youth': 'für Kinder und Jugendliche', 'for students': 'für Studierende', 'for students & youth': 'für Studierende und Jugendliche', commercial: 'kommerziell', 'for students // commercial': 'für Studierende, kommerziell' },
@@ -34,7 +34,7 @@ export const TEXTS = {
     homeLead: (n, countries, cities) => `${n} Makerspaces, FabLabs und Hackerspaces in ${countries} Ländern und ${cities} Städten: offene Werkstätten, in denen du selbst bauen, reparieren und lernen kannst.`,
   },
   en: {
-    base: '/en/makerspaces/', other: 'Deutsch', locale: 'en_GB',
+    base: '/en/', other: 'Deutsch', locale: 'en_GB',
     list: items => items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`,
     inCountry: { Germany: 'in Germany', Austria: 'in Austria', Switzerland: 'in Switzerland', Netherlands: 'in the Netherlands', Belgium: 'in Belgium', Luxembourg: 'in Luxembourg', Denmark: 'in Denmark', Italy: 'in Italy', Ukraine: 'in Ukraine', France: 'in France', Spain: 'in Spain', Poland: 'in Poland' },
     style: { 'for all': 'open to everyone', 'for youth': 'for children and teenagers', 'for students': 'for students', 'for students & youth': 'for students and teenagers', commercial: 'commercial', 'for students // commercial': 'for students, commercial' },

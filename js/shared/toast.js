@@ -10,6 +10,11 @@ const INSTANT_CLASS = 'settings-hash-toast--instant';   // Folge-Toast: Übergä
 /** Mittiger, bleibender Toast (z. B. „Veraltet“) — eigene Instanz, damit ein kurzer Toast ihn nicht überschreibt */
 let centerToast = null;
 
+/** Kurzen Toast sofort wegnehmen (z. B. wenn sich das Einstellungs-Menü darunter öffnet) */
+export function hideToast() {
+  document.querySelector(`.${TOAST_CLASS}:not(.${TOAST_CLASS}--center)`)?.remove();
+}
+
 /**
  * Zeigt einen Toast. Standard: unter dem Logo, linksbündig, blendet nach 3 s aus; ein laufender Toast wird wiederverwendet.
  * Optionen: `center` (mittig auf der Seite), `sticky` (kein Ausblenden), `action` (Knopf, invertiert, optional mit führendem Symbol `icon`).

@@ -32,6 +32,9 @@
           p.catch(function () { /* fetchEarly fällt auf einen normalen fetch zurück */ });
           early[u] = p;
         });
+        // Türstatus gleich mit: Die Liste beginnt mit den offenen Spaces und soll nicht umspringen (kleine Datei; Zeitstempel umgeht Zwischenspeicher)
+        early['status.json'] = fetch('status.json?' + Date.now());
+        early['status.json'].catch(function () { /* wie oben */ });
       } catch (e) { /* ohne frühen Fetch läuft alles wie bisher */ }
     })();
   </script>
@@ -227,10 +230,10 @@
   <!-- Überschrift und Weg zu den Listen-Seiten (ADR-017): für Vorlese-Programme, Tastatur (sichtbar beim Fokus) und Suchmaschinen -->
   <h1 class="visually-hidden">Makerspaces, FabLabs und Hackerspaces auf der Karte</h1>
   <nav class="skip-links" aria-label="Makerspaces">
-    <a class="visually-hidden" href="/makerspaces/" hreflang="de" lang="de">Alle Makerspaces als Liste</a>
-    <a class="visually-hidden" href="/en/makerspaces/" hreflang="en" lang="en">All makerspaces as a list</a>
+    <a class="visually-hidden" href="/de/" hreflang="de" lang="de">Alle Makerspaces als Liste</a>
+    <a class="visually-hidden" href="/en/" hreflang="en" lang="en">All makerspaces as a list</a>
   </nav>
-  <noscript><p>Die Karte braucht JavaScript. Ohne geht es hier weiter: <a href="/makerspaces/">Alle Makerspaces als Liste</a></p></noscript>
+  <noscript><p>Die Karte braucht JavaScript. Ohne geht es hier weiter: <a href="/de/">Alle Makerspaces als Liste</a></p></noscript>
   <!-- Loading-Skeleton: statisch, damit er ab dem ersten Paint sichtbar ist (nicht erst nach dem Modul-Graph).
        Entfernt wird er vom Inline-Script darunter beim ersten filterResultsChanged. Texte: bewusst fest (i18n lädt erst später). -->
   <div id="loading-backdrop" class="map-backdrop show" style="--backdrop-opacity:0.3;--backdrop-duration:1s;z-index:9998"></div>

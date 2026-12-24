@@ -5,6 +5,7 @@ import { appContext } from '../shared/app-context.js';
 import { consent } from './datasync.js';
 import { openOverlayTab } from '../overlay/overlay-loader.js';
 import { isTouch } from '../shared/layout-mode.js';
+import { hideToast } from '../shared/toast.js';
 import { menuHtml } from './settings-view.js';
 import { showQrDialog, confirmAt } from './settings-dialogs.js';
 
@@ -30,6 +31,7 @@ export class SettingsMenu {
 
   open() {
     this.el.classList.remove('is-hidden');
+    hideToast();   // läge auf dem Handy über den ersten Zeilen
     window.dispatchEvent(new Event('settingsPopoverOpened'));   // favorite-greeting.js: Begrüßungskarten schließen
     this.store.gearButton.style.visibility = 'hidden';
     this.refresh();

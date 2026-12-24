@@ -3,11 +3,13 @@
 import { appContext } from '../shared/app-context.js';
 import AppConfig from '../shared/config.js';
 import { isTouch } from '../shared/layout-mode.js';
-import { clearStickyPopup, getAllMarkers, getSuppressUnspiderify } from './marker-manager.js';
+import { clearStickyPopup, getAllMarkers, getLastMarkerTapTime, getSuppressUnspiderify } from './marker-manager.js';
 
 /** @type {any} */ let map;
 /** @type {any} */ let clusterGroup = null;
 let isEnabled = true;
+const FINGER_PX = 44;
+const PIN_TAP_MS = 350;   // so lange nach dem Tippen auf einen Pin gehört der map-click noch dazu
 
 export const isClusteringEnabled = () => isEnabled;
 
@@ -47,14 +49,33 @@ export function initClusters(leafletMap) {
 
 /** Touch: Tippen fächert das Bündel auf (Bibliothek wählt Kreis < 9 Pins, sonst Spirale) */
 function spiderfyOnTap() {
-  clusterGroup.on('clusterclick', (/** @type {any} */ e) => {
+  const open = (/** @type {any} */ cluster) => {
     clearStickyPopup();   // offenes Popup schließen, bevor das Bündel aufspringt
-    e.layer.spiderfy();
-  });
+    cluster.spiderfy();
+  };
+  clusterGroup.on('clusterclick', (/** @type {any} */ e) => open(e.layer));
   // Ein Tippen auf einen aufgefächerten Pin löst auch einen map-click aus (Leaflets Tap-Helper, unabhängig vom Pin-Klick); der eingebaute Handler
   // würde dann zusammenfalten und alle Popups schließen. Deshalb ersetzt durch einen, der _suppressUnspiderify prüft.
   map.off('click', clusterGroup._unspiderfyWrapper, clusterGroup);
-  map.on('click', () => { if (!getSuppressUnspiderify()) clusterGroup._unspiderfyWrapper(); });
+  // Die Kreise sind 28–52 px groß, ein Finger braucht 44: knapp daneben zählt auch. Hier statt über größere (unsichtbare) Ränder am Kreis —
+  // die lägen in dichten Gegenden über dem Nachbarn und fingen dessen Tippen ab; so gewinnt immer der nächste.
+  map.on('click', (/** @type {any} */ e) => {
+    if (getSuppressUnspiderify()) return;
+    const isPinTap = Date.now() - getLastMarkerTapTime() < PIN_TAP_MS;
+    const cluster = isPinTap ? null : clusterNear(e.containerPoint);
+    if (cluster && cluster !== clusterGroup._spiderfied) open(cluster);
+    else clusterGroup._unspiderfyWrapper();
+  });
+}
+
+/** Nächste Gruppe, deren Mitte höchstens eine halbe Fingerbreite entfernt ist @param {any} point */
+function clusterNear(point) {
+  let nearest = null, reach = FINGER_PX / 2;
+  clusterGroup._featureGroup.eachLayer((/** @type {any} */ layer) => {
+    const distance = layer.getChildCount ? point.distanceTo(map.latLngToContainerPoint(layer.getLatLng())) : Infinity;
+    if (distance <= reach) [nearest, reach] = [layer, distance];
+  });
+  return nearest;
 }
 
 /** @param {boolean} enable */

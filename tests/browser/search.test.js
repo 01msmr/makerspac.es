@@ -115,6 +115,34 @@ test('Such-Kopf', { concurrency: 4 }, async t => {
       assert.match(await page.evaluate(() => location.hash), /^#\/germany\/.+\/\d+\//);
     }),
 
+    ...[['Desktop', DESKTOP], ['Phone', PHONE]].flatMap(([name, device]) => [
+      flow(`${name}: Offene Spaces stehen oben, dann heutige Treffen, dann von Nord nach Süd`, device, async page => {
+        const ranks = await page.evaluate(() => {
+          const country = document.querySelector('#suggestions-dropdown .country-group-header').dataset.countryName, day = new Date().getDay();
+          return [...document.querySelectorAll('#suggestions-dropdown .listing-item[data-location-id]')].map(el => window.app.locationById.get(Number(el.dataset.locationId)))
+            .filter(l => l.loc.country === country).map(l => [l.isOpen === true ? 0 : l.weekly?.weekday === day && l.weekly.time ? 1 : 2, -l.loc.lat]);
+        });
+        assert.ok(ranks.length > 100 && new Set(ranks.map(r => r[0])).size === 3);
+        assert.deepEqual(ranks, ranks.toSorted((a, b) => a[0] - b[0] || a[1] - b[1]));
+      }),
+      flow(`${name}: Kein Treffer: Grund und Auswege; „Filter löschen“ behält die Suche, „Suche löschen“ zeigt wieder alles`, device, async page => {
+        const message = page.locator('.no-results'), type = text => page.evaluate(text => {
+          const { searchHeader } = window.app; searchHeader.searchBar.value = text; searchHeader.handleSearchInput();
+        }, text);
+        await page.evaluate(() => { location.hash = '#/germany?laser'; });
+        await until(async () => assert.match(page.url(), /laser/));
+        await type('gibtsnicht');
+        await until(async () => assert.match(await message.innerText(), /^Keine Treffer: gibtsnicht/));
+        assert.equal(await message.locator('button').count(), 2);
+        await message.locator('button', { hasText: 'Filter löschen' }).click();
+        await until(async () => assert.equal(await message.locator('button').count(), 1));
+        assert.doesNotMatch(page.url(), /laser|germany/);
+        await message.locator('button', { hasText: 'Suche löschen' }).click();
+        await until(async () => assert.equal(await count(page), spaces().length));
+        assert.equal(await message.count(), 0);
+      }),
+    ]),
+
     flow('/zoom: Chip in der Suchleiste, Suche bleibt unberührt, Chip-× schaltet aus', DESKTOP, async page => {
       const all = await count(page);
       await page.click('#search-bar');

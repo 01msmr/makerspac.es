@@ -62,11 +62,11 @@ test('Über-Reiter: Einleitung in allen 7 Sprachen nennt Öffnungsstatus, Werkst
   assert.match(LANG.about.de.lead, /Öffnungsstatus, vorhandenen Werkstätten und dem Link zum Event-Kalender des jeweiligen Ortes\.<br>Favorisiere Deine Lieblingsorte, um Benachrichtigungen zu deren nächsten regelmäßigen Treffen zu /);
 });
 
-test('Über-Reiter: Abschnitt „Was kann die Karte?“ in allen 7 Sprachen mit 4 Punkten (Umkreissuche, Filter, Heute, Mitmachen) direkt unter der Einleitung', () => {
+test('Über-Reiter: Abschnitt „Was kann die Karte?“ in allen 7 Sprachen mit 5 Punkten (Umkreissuche, Filter, Heute, Farben, Mitmachen) direkt unter der Einleitung', () => {
   for (const lang of ORDER) {
     const a = LANG.about[lang];
     assert.ok(a.featH && Array.isArray(a.feat), lang);
-    assert.equal(a.feat.length, 4, `${lang}: vier Punkte`);
+    assert.equal(a.feat.length, 5, `${lang}: fünf Punkte`);
     assert.ok(a.feat.every(t => t.startsWith('<b>') && t.includes('</b>')), `${lang}: Stichwort fett`);
     assert.ok(a.feat[0].includes('10') && a.feat[0].includes('65'), `${lang}: Umkreis 10–65 km`);
   }

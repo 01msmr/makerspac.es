@@ -1,11 +1,11 @@
 // tools/build-pages.js — echte Seiten für Suchmaschinen und zum Weitergeben, aus den Kartendaten erzeugt (ADR-017).
-// Aufruf: node tools/build-pages.js <Ordner der Website>   liest dort data/spaces-all.json, schreibt makerspaces/…, en/makerspaces/… und sitemap.xml.
+// Aufruf: node tools/build-pages.js <Ordner der Website>   liest dort data/spaces-all.json, schreibt de/…, en/… und sitemap.xml.
 // Läuft beim Veröffentlichen (tools/publish-live.sh); im Repo liegen keine erzeugten Seiten.
-//   /makerspaces/                              Übersicht: Länder, Städte, Werkstätten
-//   /makerspaces/germany/                      Land       (ab MIN_GROUP Spaces)
-//   /makerspaces/germany/berlin/               Stadt      (ab MIN_GROUP Spaces: eine Stadtseite mit nur einem Space wäre doppelt)
-//   /makerspaces/laser-cutting/                Werkstatt
-//   /makerspaces/germany/berlin/12-c-base/     Space
+//   /de/                              Übersicht: Länder, Städte, Werkstätten
+//   /de/germany/                      Land       (ab MIN_GROUP Spaces)
+//   /de/germany/berlin/               Stadt      (ab MIN_GROUP Spaces: eine Stadtseite mit nur einem Space wäre doppelt)
+//   /de/laser-cutting/                Werkstatt
+//   /de/germany/berlin/12-c-base/     Space
 // Adressen, die es nicht (mehr) gibt, führen über 404.html zur Karte.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -64,7 +64,7 @@ export function buildPages(spaces, { now = new Date() } = {}) {
   const hasCity = s => cities.get(cityKey(s)).length >= MIN_GROUP;
   const hasCountry = c => countries.get(c).length >= MIN_GROUP;
 
-  /** Eine Seite in allen Sprachen. `key` = Adresse hinter /makerspaces/, `make(l, t)` = Inhalt */
+  /** Eine Seite in allen Sprachen. `key` = Adresse hinter dem Sprachkürzel, `make(l, t)` = Inhalt */
   function add(key, changed, make) {
     const paths = Object.fromEntries(LANGS.map(l => [l, TEXTS[l].base + key]));
     for (const l of LANGS) {

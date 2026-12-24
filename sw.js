@@ -203,7 +203,7 @@ self.addEventListener('fetch', event => {
   if (path.startsWith('/admin/')) return;
 
   // Erzeugte Seiten (ADR-017): direkt vom Netz, der Browser fragt selbst nach — sonst sammelte der App-Cache Hunderte Seiten an
-  if (/^\/(en\/)?makerspaces\//.test(path)) return;
+  if (/^\/(de|en)\//.test(path)) return;
 
   // Daten zuerst prüfen — VOR dem HTML-Test: Öffnet man eine Daten-URL direkt im Browser-Tab (Navigation, Accept: text/html),
   // darf sie nicht als HTML per SWR aus dem Cache kommen (zeigte den alten Stand).

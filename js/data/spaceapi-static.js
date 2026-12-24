@@ -1,5 +1,7 @@
 // spaceapi-static.js - Lädt Status aus statischer JSON (GitHub Actions generiert)
 
+import { fetchEarly } from './data-preload.js';
+
 export class StaticSpaceAPI {
   constructor() {
     this.statusData = null;
@@ -27,8 +29,8 @@ export class StaticSpaceAPI {
   async enrichLocationData(locations) {
 
     try {
-      // Lade status.json (mit Cache-Buster)
-      const response = await fetch('./status.json?' + Date.now());
+      // Früh gestartet vom Inline-Skript in index.html (dort mit Zeitstempel gegen Zwischenspeicher); ein zweiter Aufruf fragt beim Server nach
+      const response = await fetchEarly('./status.json', { cache: 'no-cache' });
 
       if (!response.ok) {
         console.error('❌ Failed to load status.json:', response.status);

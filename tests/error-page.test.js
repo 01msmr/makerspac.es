@@ -20,8 +20,8 @@ test('Unbekannte Adressen führen zur Karte', () => {
   assert.equal(open('/Germany/Berlin/'), '/#/germany/berlin');
   assert.equal(open('/open'), '/#/open');
   assert.equal(open('/germany', '?open&laser'), '/#/germany?open&laser');
-  assert.equal(open('/makerspaces/germany/berlin/12-alter-name/'), '/#/germany/berlin/12-alter-name');   // erzeugte Seite, die es nicht mehr gibt (ADR-017)
-  assert.equal(open('/en/makerspaces/germany/markdorf/'), '/#/germany/markdorf');
+  assert.equal(open('/de/germany/berlin/12-alter-name/'), '/#/germany/berlin/12-alter-name');   // erzeugte Seite, die es nicht mehr gibt (ADR-017)
+  assert.equal(open('/en/germany/markdorf/'), '/#/germany/markdorf');
   assert.equal(open('//evil.example'), null);
   assert.equal(open('//evil/x'), '/#/evil/x');   // bleibt immer auf der eigenen Seite
 });

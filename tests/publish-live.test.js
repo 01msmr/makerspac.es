@@ -38,7 +38,7 @@ before(() => {
 after(() => rmSync(tmp, { recursive: true, force: true }));
 
 test('live enthält erzeugte Daten, SW-Precache und alle Module, die Browser-Code importiert', () => {
-  for (const f of ['index.html', '.htaccess', 'push/data/.htaccess', 'push/subscribe.php', 'locations.json', 'sitemap.xml', 'makerspaces/index.html', 'en/makerspaces/germany/berlin/1-testlabor/index.html', 'data/spaces-all.json', 'data/lang.de.json', 'data/changes.json']) assert.ok(files.has(f), `${f} fehlt`);
+  for (const f of ['index.html', '.htaccess', 'push/data/.htaccess', 'push/subscribe.php', 'locations.json', 'sitemap.xml', 'de/index.html', 'en/germany/berlin/1-testlabor/index.html', 'data/spaces-all.json', 'data/lang.de.json', 'data/changes.json']) assert.ok(files.has(f), `${f} fehlt`);
   for (const [, f] of readFileSync(path.join(ROOT, 'sw.js'), 'utf8').matchAll(/^\s*'\/([^']+)'/gm)) {
     if (f === 'status.json' || /^(images|libs|fonts|icons|data)\//.test(f)) continue;
     assert.ok(files.has(f), `sw.js braucht ${f}`);

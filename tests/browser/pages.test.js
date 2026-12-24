@@ -17,9 +17,9 @@ describe('Erzeugte Seiten', () => {
   });
   after(async () => { await browser?.close(); site?.close(); rmSync(dir, { recursive: true, force: true }); });
 
-  for (const lang of ['', 'en/']) {
+  for (const lang of ['de/', 'en/']) {
     test(`Land-Seite /${lang}: „jetzt offen“ und „heute“ stehen oben, nichts ragt über den Rand, keine Fehler`, async () => {
-      const page = await openPage(browser, site.url, PHONE, { hash: `${lang}makerspaces/germany/` });
+      const page = await openPage(browser, site.url, PHONE, { hash: `${lang}germany/` });
       await page.locator('#open a').first().waitFor();
       const seen = await page.evaluate(() => ({
         open: document.querySelectorAll('#open a').length, marked: document.querySelectorAll('.space .status.open').length,

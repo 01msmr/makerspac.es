@@ -39,7 +39,7 @@ test('jeder interne Verweis führt auf eine Seite, die es gibt; jeder Karten-Ver
     for (const [, href] of html.replace(/<pre[\s\S]*?<\/pre>/g, '').matchAll(/href="(\/[^"]*)"/g)) {
       if (/^\/(icons\/.*)?$/.test(href) || href === '/#/') continue;
       const map = href.match(/^\/#\/(.+)$/)?.[1];
-      if (map) assert.ok(ids.has(map) || FILTER_LINKS.has(map) || files.has(`makerspaces/${map}/index.html`) || f.includes(map), `${f}: ${href}`);
+      if (map) assert.ok(ids.has(map) || FILTER_LINKS.has(map) || files.has(`de/${map}/index.html`) || f.includes(map), `${f}: ${href}`);
       else assert.ok(files.has(`${href.slice(1)}index.html`), `${f}: ${href}`);
     }
   }
@@ -48,6 +48,8 @@ test('jeder interne Verweis führt auf eine Seite, die es gibt; jeder Karten-Ver
 test('Sitemap: genau die Startseite und alle erzeugten Seiten, keine #-Adressen; robots.txt nennt sie', () => {
   const urls = [...files.get('sitemap.xml').matchAll(/<loc>(.*?)<\/loc>/g)].map(m => m[1]);
   assert.deepEqual([...urls].sort(), [`${SITE}/`, ...pages.map(([f]) => `${SITE}/${f.replace(/index\.html$/, '')}`)].sort());
+  for (const l of Object.keys(TEXTS)) assert.equal(TEXTS[l].base, `/${l}/`);   // jede Sprache gleich; 404.html und sw.js kennen dieselben
+  for (const f of ['404.html', 'sw.js']) assert.ok(read(f).includes(`(${Object.keys(TEXTS).join('|')})`), `${f}: Sprachen nachziehen`);
   assert.match(read('robots.txt'), new RegExp(`^Sitemap: ${SITE}/sitemap\\.xml$`, 'm'));
 });
 
@@ -70,5 +72,5 @@ test('alle Sprachen haben dieselben Texte; jeder Stil ist benannt; ein neues Lan
   for (const t of others) assert.deepEqual(Object.keys(t), Object.keys(first));
   for (const t of Object.values(TEXTS)) for (const style of [...FILTER_CATEGORIES.style.options, 'for students & youth']) assert.ok(t.style[style], `Stil „${style}“ fehlt in tools/pages/texts.js`);
   const moved = spaces.slice(0, 2).map(s => ({ ...s, loc: { ...s.loc, country: 'Portugal' } }));
-  assert.match(buildPages(moved).get('makerspaces/portugal/index.html'), /<h1>Makerspaces in Portugal<\/h1>/);
+  assert.match(buildPages(moved).get('de/portugal/index.html'), /<h1>Makerspaces in Portugal<\/h1>/);
 });

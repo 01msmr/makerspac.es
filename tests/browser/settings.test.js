@@ -40,6 +40,14 @@ test('Einstellungs-Menü', { concurrency: 4 }, async t => {
       }
     }),
 
+    flow('Farben sind erklärt: vier Zeilen, gleiche Farben wie in der Liste; passt ins Bild', PHONE, async page => {
+      const legend = await page.locator(`${MENU} .settings-legend li`).evaluateAll(l => l.map(e => [e.innerText.trim(), getComputedStyle(e.querySelector('i')).color]));
+      assert.deepEqual(legend, [['jetzt offen', 'rgb(14, 144, 0)'], ['geschlossen', 'rgb(221, 0, 0)'], ['Status unklar', 'rgb(246, 123, 0)'], ['ohne Live-Status', 'rgb(0, 0, 255)']]);
+      const box = await page.locator(MENU).boundingBox();
+      assert.ok(box.y >= 0 && box.y + box.height <= 844, `Menü ragt aus dem Bild: ${JSON.stringify(box)}`);
+      await page.screenshot({ path: process.env.SHOT || undefined });
+    }),
+
     flow('Sprache, Clustern und Navigation: Auswahl wird markiert und wirkt', DESKTOP, async page => {
       assert.deepEqual([await active(page, 'lang'), await active(page, 'mode'), await active(page, 'cluster'), await active(page, 'nav')], [['de'], ['auto'], ['on'], ['osm']]);
       await page.click(`${MENU} [data-lang="en"]`);

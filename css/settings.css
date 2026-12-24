@@ -126,6 +126,18 @@
   gap: 4px;
 }
 
+/* Bedeutung der Farben */
+.settings-legend {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85em;
+}
+.settings-legend li { display: flex; align-items: center; gap: 6px; }
+.settings-legend i { width: 1.2em; text-align: center; }
+
 .settings-header-row {
   display: flex;
   justify-content: space-between;

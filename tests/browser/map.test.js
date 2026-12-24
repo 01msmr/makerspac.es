@@ -209,6 +209,32 @@ test('Karte', { concurrency: 4 }, async t => {
       assert.equal(await zoom(page), start);
     }),
 
+    flow('Phone: Auch knapp neben einem kleinen Kreis zählt das Tippen (halbe Fingerbreite); weiter weg nicht; daneben tippen faltet wieder zusammen', PHONE, async page => {
+      await settledZoom(page);
+      // kleiner Kreis mit Platz: je ein Punkt 19 px (noch getroffen) und 30 px (nicht mehr) neben der Mitte, der keinem anderen Kreis oder Pin gehört
+      const spot = await page.evaluate(() => {
+        const { map, clusterGroup } = window.app, box = map.getContainer().getBoundingClientRect(), all = [];
+        clusterGroup._featureGroup.eachLayer(l => all.push({ l, p: map.latLngToContainerPoint(l.getLatLng()) }));
+        const free = (own, distance) => [...Array(16)].map((_, i) => own.p.add([distance * Math.cos(i * Math.PI / 8), distance * Math.sin(i * Math.PI / 8)]))
+          .find(at => all.every(o => o === own || o.p.distanceTo(at) > 40) && !document.elementFromPoint(at.x + box.left, at.y + box.top)?.closest('.leaflet-marker-icon, .search-container, .title-bar, .map-status, button') && at.y > 0 && at.y < box.height);
+        for (const own of all.filter(o => o.l.getChildCount?.() < 10)) {
+          const [near, far] = [free(own, 19), free(own, 30)];
+          if (near && far) return { near: [near.x + box.left, near.y + box.top], far: [far.x + box.left, far.y + box.top], id: own.l._leaflet_id };
+        }
+      });
+      assert.ok(spot, 'kein freistehender Kreis gefunden');
+      // mouse statt touchscreen: Chromium zieht Fingertipps knapp daneben selbst auf den Kreis, geprüft wird hier die eigene Regel (für Browser ohne das)
+      const spread = () => page.evaluate(() => window.app.clusterGroup._spiderfied?._leaflet_id ?? null);
+      await page.mouse.click(...spot.far);
+      assert.equal(await spread(), null);
+      await page.waitForTimeout(500);   // sonst Doppeltippen
+      await page.mouse.click(...spot.near);
+      await until(async () => assert.equal(await spread(), spot.id));
+      await page.waitForTimeout(700);
+      await page.mouse.click(...spot.near);
+      await until(async () => assert.equal(await spread(), null));
+    }),
+
     t.test('Als Hintergrund eingebettet (iFrame): Karte fest, Klick auf einen Eintrag öffnet die Karte im ganzen Fenster', { timeout: 60000 }, async () => {
       const page = await openPage(browser, site.url, DESKTOP, { hash: '404.html' });
       try {

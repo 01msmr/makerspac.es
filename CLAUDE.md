@@ -225,7 +225,7 @@ tools/              → Crawler, Apply-Skripte (`apply-*-issues.js`, gemeinsamer
                        `tools/lib/crawl-original.js` = ursprünglicher Crawler-Fund eines im Admin geänderten Vorschlags (kein erneuter Vorschlag)
 docs/               → `architektur.md` (Pflichtlektüre), `architecture-diagram.md` (nur Abläufe), `CONTRIBUTING.md`, `readability-plan.md`, Vorlagen (`spaceapi-anfrage.md`, `add-makerspace.md`)
 tools/build-spaces.js → erzeugt `data/spaces-all.json` = alle Daten der Karte in einer Datei, keine zweite Stufe (`npm run generate`; ADR-005 Nachtrag 2026-12)
-tools/fetch-spaceapi-status.js → fragt die Türstatus-Endpunkte aus loc-enrichment.json ab, schreibt status.json (update-status.yml); tools/build-pages.js + tools/pages/ → erzeugte Seiten /makerspaces/… (Land, Stadt, Werkstatt, Space; de/en) + sitemap.xml, nur beim Veröffentlichen, nie eingecheckt (ADR-017)
+tools/fetch-spaceapi-status.js → fragt die Türstatus-Endpunkte aus loc-enrichment.json ab, schreibt status.json (update-status.yml); tools/build-pages.js + tools/pages/ → erzeugte Seiten /de|en/… (Land, Stadt, Werkstatt, Space; de/en) + sitemap.xml, nur beim Veröffentlichen, nie eingecheckt (ADR-017)
 ```
 
 CSS-Ebenen: jede CSS-Datei liegt in `@layer vendor` (libs/) oder `@layer app` (eigene Dateien); Reihenfolge in `tokens.css`, Zuordnung `tools/wrap-css-layers.js` (neue CSS-Datei dort eintragen + ausführen; Wächter `tests/css-layers.test.js`). Kein neues `!important` (Ratsche `tests/css-debt.test.js`) — Dark-Mode-Unterschiede per Token, nicht per Gegen-Regel.

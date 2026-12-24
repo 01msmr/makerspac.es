@@ -38,7 +38,7 @@ export function aboutPanel() {
       <h3 class="embed-h3">${a.fablabH}</h3><p>${a.fablabP}</p>
       <h3 class="embed-h3">${a.hackH}</h3><p>${a.hackP}</p>
       <h3 class="embed-h3">${a.diffH}</h3><p>${a.diffP}</p>
-      <p style="margin-top:24px;"><a href="/" class="embed-cta-link">${a.cta}</a> <a href="${appContext.i18n?.currentLang === 'de' ? '' : '/en'}/makerspaces/" class="embed-cta-link">${a.list}</a></p>
+      <p style="margin-top:24px;"><a href="/" class="embed-cta-link">${a.cta}</a> <a href="/${appContext.i18n?.currentLang === 'de' ? 'de' : 'en'}/" class="embed-cta-link">${a.list}</a></p>
     </div>`;
 }
 

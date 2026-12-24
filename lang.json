@@ -389,13 +389,31 @@
       "uk": "з"
     },
     "noResults": {
-      "de": "keine Ergebnisse ",
-      "en": "no results ",
-      "fr": "aucun résultat",
-      "it": "nessun risultato",
-      "nl": "geen resultaten",
-      "da": "ingen resultater",
-      "uk": "немає результатів"
+      "de": "Keine Treffer",
+      "en": "No results",
+      "fr": "Aucun résultat",
+      "it": "Nessun risultato",
+      "nl": "Geen resultaten",
+      "da": "Ingen resultater",
+      "uk": "Немає результатів"
+    },
+    "clearTerms": {
+      "de": "Suche löschen",
+      "en": "clear search",
+      "fr": "effacer la recherche",
+      "it": "cancella ricerca",
+      "nl": "zoekopdracht wissen",
+      "da": "ryd søgning",
+      "uk": "очистити пошук"
+    },
+    "clearFilters": {
+      "de": "Filter löschen",
+      "en": "clear filters",
+      "fr": "effacer les filtres",
+      "it": "cancella filtri",
+      "nl": "filters wissen",
+      "da": "ryd filtre",
+      "uk": "очистити фільтри"
     }
   },
   "addMakerspace": {
@@ -1262,6 +1280,51 @@
       "da": "dine indstillinger",
       "uk": "твої налаштування"
     },
+    "legend": {
+      "de": "Farben",
+      "en": "colours",
+      "fr": "couleurs",
+      "it": "colori",
+      "nl": "kleuren",
+      "da": "farver",
+      "uk": "кольори"
+    },
+    "legendOpen": {
+      "de": "jetzt offen",
+      "en": "open now",
+      "fr": "ouvert",
+      "it": "aperto ora",
+      "nl": "nu open",
+      "da": "åben nu",
+      "uk": "відкрито"
+    },
+    "legendClosed": {
+      "de": "geschlossen",
+      "en": "closed",
+      "fr": "fermé",
+      "it": "chiuso",
+      "nl": "gesloten",
+      "da": "lukket",
+      "uk": "закрито"
+    },
+    "legendUnknown": {
+      "de": "Status unklar",
+      "en": "status unclear",
+      "fr": "statut incertain",
+      "it": "stato incerto",
+      "nl": "status onduidelijk",
+      "da": "status uklar",
+      "uk": "статус неясний"
+    },
+    "legendNone": {
+      "de": "ohne Live-Status",
+      "en": "no live status",
+      "fr": "sans statut en direct",
+      "it": "senza stato live",
+      "nl": "geen live-status",
+      "da": "uden livestatus",
+      "uk": "без живого статусу"
+    },
     "qrSettings": {
       "de": "Einstellungen übertragen",
       "en": "Transfer settings",
@@ -1776,6 +1839,7 @@
         "<b>In der Nähe suchen:</b> Rechtsklick (am Handy: langes Tippen) auf die Karte zeigt alle Spaces im Umkreis von 10 bis 65 km – auch mit den Pfeiltasten einstellbar.",
         "<b>Filtern:</b> nach Werkstatt-Typ, Land, Status und Wochentag.",
         "<b>Heute:</b> Du siehst sofort, welche Spaces heute ein Treffen haben – mit Uhrzeit.",
+        "<b>Farben:</b> Grün heißt jetzt offen, Rot geschlossen. Orange: Der Space meldet seinen Status normalerweise, gerade aber nicht. Alle anderen (Pin grau, Eintrag blau) haben keinen Live-Status.",
         "<b>Mitmachen:</b> Fehlt ein Ort oder stimmt etwas nicht? Trag ihn ein („space hinzufügen“) oder korrigiere ihn („space bearbeiten“)."
       ],
       "makerH": "Was ist ein Makerspace?",
@@ -1796,6 +1860,7 @@
         "<b>Search nearby:</b> right-click (on a phone: long press) on the map to see all spaces within 10 to 65 km – adjustable with the arrow keys, too.",
         "<b>Filter:</b> by workshop type, country, status and weekday.",
         "<b>Today:</b> see at a glance which spaces have a meeting today – with the time.",
+        "<b>Colours:</b> green means open now, red closed. Orange: the space normally reports its status, but not at the moment. All others (grey pin, blue entry) have no live status.",
         "<b>Contribute:</b> a place missing or something wrong? Add it (“add space”) or correct it (“edit space”)."
       ],
       "makerH": "What is a Makerspace?",
@@ -1816,6 +1881,7 @@
         "<b>Chercher à proximité :</b> clic droit (sur mobile : appui long) sur la carte pour voir tous les espaces dans un rayon de 10 à 65 km – réglable aussi avec les flèches du clavier.",
         "<b>Filtrer :</b> par type d'atelier, pays, statut et jour de la semaine.",
         "<b>Aujourd'hui :</b> voyez d'un coup d'œil quels espaces ont une réunion aujourd'hui – avec l'heure.",
+        "<b>Couleurs :</b> vert = ouvert, rouge = fermé. Orange : l'espace communique normalement son statut, mais pas en ce moment. Tous les autres (repère gris, entrée bleue) n'ont pas de statut en direct.",
         "<b>Participer :</b> un lieu manque ou une info est fausse ? Ajoutez-le (« ajouter un space ») ou corrigez-le (« modifier un space »)."
       ],
       "makerH": "Qu'est-ce qu'un Makerspace ?",
@@ -1836,6 +1902,7 @@
         "<b>Cercare nei dintorni:</b> clic destro (su telefono: pressione prolungata) sulla mappa mostra tutti gli spazi entro 10–65 km – regolabile anche con i tasti freccia.",
         "<b>Filtrare:</b> per tipo di laboratorio, paese, stato e giorno della settimana.",
         "<b>Oggi:</b> vedi subito quali spazi hanno un incontro oggi – con l'orario.",
+        "<b>Colori:</b> verde = aperto ora, rosso = chiuso. Arancione: lo spazio di solito comunica il suo stato, ma non in questo momento. Tutti gli altri (segnaposto grigio, voce blu) non hanno uno stato live.",
         "<b>Partecipare:</b> manca un luogo o qualcosa non torna? Aggiungilo («aggiungi space») o correggilo («modifica space»)."
       ],
       "makerH": "Cos'è un Makerspace?",
@@ -1856,6 +1923,7 @@
         "<b>In de buurt zoeken:</b> rechtsklik (op de telefoon: lang indrukken) op de kaart toont alle spaces binnen 10 tot 65 km – ook instelbaar met de pijltoetsen.",
         "<b>Filteren:</b> op type werkplaats, land, status en weekdag.",
         "<b>Vandaag:</b> zie direct welke spaces vandaag een bijeenkomst hebben – met tijd.",
+        "<b>Kleuren:</b> groen is nu open, rood gesloten. Oranje: de space meldt normaal zijn status, maar nu even niet. Alle andere (grijze pin, blauwe regel) hebben geen live-status.",
         "<b>Meedoen:</b> ontbreekt een plek of klopt er iets niet? Voeg hem toe (“space toevoegen”) of corrigeer hem (“space bewerken”)."
       ],
       "makerH": "Wat is een Makerspace?",
@@ -1876,6 +1944,7 @@
         "<b>Søg i nærheden:</b> højreklik (på mobil: langt tryk) på kortet viser alle spaces inden for 10 til 65 km – kan også justeres med piletasterne.",
         "<b>Filtrér:</b> efter værkstedstype, land, status og ugedag.",
         "<b>I dag:</b> se med det samme, hvilke spaces har møde i dag – med klokkeslæt.",
+        "<b>Farver:</b> grøn betyder åben nu, rød lukket. Orange: spacet melder normalt sin status, men ikke lige nu. Alle andre (grå nål, blå linje) har ingen livestatus.",
         "<b>Vær med:</b> mangler et sted, eller er noget forkert? Tilføj det (“tilføj space”) eller ret det (“rediger space”)."
       ],
       "makerH": "Hvad er et Makerspace?",
@@ -1896,6 +1965,7 @@
         "<b>Пошук поруч:</b> клік правою кнопкою (на телефоні — довге натискання) на карті показує всі spaces у радіусі від 10 до 65 км — налаштовується й стрілками на клавіатурі.",
         "<b>Фільтри:</b> за типом майстерні, країною, статусом і днем тижня.",
         "<b>Сьогодні:</b> одразу видно, у яких spaces сьогодні зустріч — із часом.",
+        "<b>Кольори:</b> зелений — зараз відкрито, червоний — закрито. Помаранчевий: простір зазвичай повідомляє статус, але не зараз. Усі інші (сірий маркер, синій запис) не мають живого статусу.",
         "<b>Долучайтеся:</b> бракує місця чи щось не так? Додайте його («додати space») або виправте («редагувати space»)."
       ],
       "makerH": "Що таке Makerspace?",

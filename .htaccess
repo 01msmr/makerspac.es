@@ -7,6 +7,10 @@
     RewriteRule ^ueber/?$ / [R=301,L]
     RewriteRule ^about\.html$ / [R=301,L]
 
+    # Erzeugte Seiten (ADR-017): kurzzeitig benutzte Adressen vom 24.12.2026
+    RewriteRule ^makerspaces/?(.*)$ /de/$1 [R=301,L]
+    RewriteRule ^en/makerspaces/?(.*)$ /en/$1 [R=301,L]
+
     # Einbett-Skript: alte Adresse aus der früheren Anleitung, steht auf fremden Seiten (ADR-015)
     RewriteRule ^embed-loader\.js$ js/embed-loader.js [L]
 </IfModule>

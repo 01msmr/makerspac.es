@@ -11,7 +11,7 @@ import { earlyUrls, fetchEarly } from '../js/data/data-preload.js';
 import { resolveLanguage } from '../js/shared/i18n.js';
 
 test('1: EIN Datensatz, früh gestartet — auch mit Länder-Link; kein Nachladen in map.js', () => {
-  assert.deepEqual(earlyUrls('uk'), ['data/spaces-all.json', 'data/lang.uk.json']);
+  assert.deepEqual(earlyUrls('uk'), ['data/spaces-all.json', 'data/lang.uk.json', 'status.json']);
   const map = readFileSync(new URL('../js/map.js', import.meta.url), 'utf8');
   assert.match(map, /fetchEarly\('\.\/data\/spaces-all\.json'\)/);
   assert.equal(map.match(/data\/(?:spaces|markers)[^']*\.json'/g).length, 1, 'keine zweite Datenstufe (Liste würde springen)');
@@ -65,8 +65,8 @@ test('4: Inline-Skript startet dieselben Dateien wie earlyUrls() — mit hoher P
     const { fetched, early } = runInline(c);
     const lang = resolveLanguage(c.saved, c.languages.length ? c.languages : ['']);
     const expected = earlyUrls(lang);
-    assert.deepEqual(fetched.map(f => f[0]), expected, JSON.stringify(c));
-    assert.ok(fetched.every(f => f[1]?.priority === 'high'));
+    assert.deepEqual(fetched.map(f => f[0].replace(/\?\d+$/, '')), expected, JSON.stringify(c));
+    assert.ok(fetched.every(f => f[1]?.priority === 'high' || /^status\.json\?\d+$/.test(f[0])));   // Türstatus: normale Priorität, nie aus einem Zwischenspeicher
     assert.deepEqual(Object.keys(early), expected);
   }
 });
