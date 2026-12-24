@@ -12,7 +12,7 @@ test('alle in einer Stadt: „in“, ohne Zusatz im Namen', () => {
   assert.deepEqual(groupPlace([at('Leer (Ostfriesland)', 53.23, 7.45)]), { city: 'Leer', isWhole: true });
 });
 
-test('mehrere Städte: die mittendrin, nicht die mit den meisten eigenen am Rand', () => {
+test('mehrere Städte: die größte, wenn sie mindestens halb so viele eigene hat wie der Spitzenreiter', () => {
   const around = [at('Bonn', 50.73, 7.1), at('Leverkusen', 51.03, 6.98), at('Düsseldorf', 51.22, 6.78)];
   assert.deepEqual(groupPlace([...times(5, AACHEN), ...times(4, KOELN), ...around]), { city: 'Köln', isWhole: false });
 });
@@ -26,6 +26,13 @@ test('je Ort nur ein Space: die größere Stadt, nicht zufällig die erste', () 
   assert.deepEqual(groupPlace([BEGGEROW, at('Neubrandenburg', 53.56, 13.26)]), { city: 'Neubrandenburg', isWhole: false });
   assert.equal(groupPlace([at('Schwerin', 53.63, 11.41), at('Rostock', 54.09, 12.14), BEGGEROW]).city, 'Rostock');
   assert.deepEqual(groupPlace([BEGGEROW, BADBELZIG]), { city: '', isWhole: false }, 'keine bekannte Stadt: „in dieser Gegend“');
+});
+
+test('größere Nachbarstadt mit weniger Spaces; ohne bekannte Stadt der Ort mit den meisten', () => {
+  const FUERTH = at('Fürth', 49.48, 10.99), NUERNBERG = at('Nürnberg', 49.45, 11.08), RAHDEN = at('Rahden', 52.43, 8.61);
+  assert.equal(groupPlace([...times(2, FUERTH), NUERNBERG]).city, 'Nürnberg');
+  assert.equal(groupPlace([...times(3, FUERTH), NUERNBERG]).city, 'Fürth');
+  assert.equal(groupPlace([...times(2, RAHDEN), at('Löbau', 51.09, 14.67)]).city, 'Rahden');
 });
 
 test('Stadtteile und Reste der Postleitzahl zählen zur Stadt', () => {

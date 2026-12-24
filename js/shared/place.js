@@ -84,24 +84,20 @@ function shortCity(city) {
 }
 
 /**
- * Kurzer Name für eine Gruppe von Spaces: „in Hamburg“, wenn alle dort liegen, sonst „um“ eine Stadt: Infrage kommen die mit
- * vielen eigenen Spaces (bekannt: München statt Kirchseeon), davon zählt die mit den meisten in der Umgebung (mittendrin: Köln statt Aachen).
- * Hat jede nur einen Space, sagt das nichts: Dann zählt die größere Stadt (Neubrandenburg statt Beggerow); ist keine dabei, bleibt der Name leer.
+ * Kurzer Name für eine Gruppe von Spaces: „in Hamburg“, wenn alle dort liegen, sonst „um“ die größte Stadt, die mindestens halb so viele
+ * eigene Spaces hat wie der Ort mit den meisten (Köln statt Aachen, Nürnberg statt Fürth, Neubrandenburg statt Beggerow).
+ * Ist keine bekannte dabei, der Ort mit den meisten; hat auch dort jeder nur einen, bleibt der Name leer.
  * @param {Pick<import('./types.js').MakerSpace, 'loc'>[]} spaces @returns {{ city: string, isWhole: boolean }}
  */
 export function groupPlace(spaces) {
-  const AROUND_KM = 40;
-  /** @type {Map<string, { own: number, near: number }>} */
+  /** @type {Map<string, number>} */
   const cities = new Map();
   for (const { loc } of spaces) {
-    const near = spaces.filter(({ loc: other }) => calculateDistance(+loc.lat, +loc.long, +other.lat, +other.long) <= AROUND_KM).length;
-    const name = shortCity(loc.city), known = cities.get(name);
-    cities.set(name, { own: (known?.own ?? 0) + 1, near: Math.max(known?.near ?? 0, near) });
+    const name = shortCity(loc.city);
+    cities.set(name, (cities.get(name) ?? 0) + 1);
   }
-  if (cities.size === 1) return { city: [...cities.keys()][0], isWhole: true };
-
-  const most = Math.max(...[...cities.values()].map(({ own }) => own));
-  if (most === 1) return { city: LARGER_CITIES.find(name => cities.has(name)) ?? '', isWhole: false };
-  const [[city]] = [...cities].filter(([, { own }]) => own > most / 2).sort(([, a], [, b]) => b.near - a.near || b.own - a.own);
-  return { city, isWhole: false };
+  const [[first, most]] = [...cities].sort(([, a], [, b]) => b - a);
+  if (cities.size === 1) return { city: first, isWhole: true };
+  const largest = LARGER_CITIES.find(name => (cities.get(name) ?? 0) >= most / 2);
+  return { city: largest ?? (most > 1 ? first : ''), isWhole: false };
 }
