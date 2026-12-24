@@ -27,34 +27,13 @@ export function detectTileMode() {
   // Langsames Netz / Datensparmodus: Raster (spart das Vektor-Paket und die WebGL-Prüfung)
   if (isSlowConnection()) return 'raster';
 
-  const ua = navigator.userAgent;
-
-  // ── Non-iOS path ──────────────────────────────────────────────────────────
-  if (!/iPhone|iPad/i.test(ua)) {
-    // Low RAM (Android/Chrome — not available on iOS)
-    if (navigator.deviceMemory && navigator.deviceMemory <= 2) return 'raster';
-    // WebGL unavailable (e.g. Raspberry Pi Chromium)
-    try {
-      const canvas = document.createElement('canvas');
-      if (!canvas.getContext('webgl2') && !canvas.getContext('webgl')) return 'raster';
-    } catch { return 'raster'; }
-    return 'vector';
-  }
-
-  // ── iOS path ──────────────────────────────────────────────────────────────
-  // iOS version < 15: no WebGL2 in Safari, older Metal backend → raster
-  const iosVersion = parseInt(ua.match(/OS (\d+)_/)?.[1] ?? '0');
-  if (iosVersion < 15) return 'raster';
-
-  // iOS 15+: test WebGL2 as proxy for A12+ GPU (iPhone XR and newer).
-  // A9/A10 devices (iPhone 6s–8) upgraded to iOS 15 return null for webgl2.
-  // CRITICAL: loseContext() immediately — an abandoned WebGL context on iOS
-  // keeps the GPU spinning → device heats up and crashes.
+  // Wenig Arbeitsspeicher (Device Memory API; Browser ohne die Angabe entscheiden allein nach WebGL2)
+  if (/** @type {any} */ (navigator).deviceMemory <= 2) return 'raster';
+  // WebGL2 = Maß für genug Grafikleistung: fehlt bei alten Handys und schwachen Rechnern (Raspberry Pi)
   try {
-    const canvas = document.createElement('canvas');
-    const gl2 = canvas.getContext('webgl2');
-    if (!gl2) return 'raster';
-    gl2.getExtension('WEBGL_lose_context')?.loseContext();
+    const gl = document.createElement('canvas').getContext('webgl2');
+    if (!gl) return 'raster';
+    gl.getExtension('WEBGL_lose_context')?.loseContext();   // sofort freigeben: ein vergessener Kontext hält die Grafikeinheit wach (Handy wird heiß)
     return 'vector';
   } catch { return 'raster'; }
 }

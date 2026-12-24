@@ -7,7 +7,7 @@ const appended = [];
 global.window = { matchMedia: () => ({ matches: false }) };
 global.document = {
   addEventListener: (type, fn) => { handlers[type] = fn; },
-  createElement: tag => (tag === 'canvas' ? { getContext: () => ({}) } : { tag, onload: null, onerror: null }),
+  createElement: tag => (tag === 'canvas' ? { getContext: () => ({ getExtension: () => null }) } : { tag, onload: null, onerror: null }),
   head: { appendChild: el => appended.push(el) },
 };
 Object.defineProperty(global, 'navigator', { value: { userAgent: 'Mozilla/5.0' }, writable: true });

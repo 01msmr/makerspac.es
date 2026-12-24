@@ -20,16 +20,17 @@ export function urlBase64ToUint8Array(b64) {
 
 /**
  * Zustand für die Anzeige:
- *  'unsupported' kein Web Push möglich · 'needs-install' iOS, aber nicht als PWA installiert · 'denied' Erlaubnis verweigert ·
+ *  'unsupported' kein Web Push möglich · 'needs-install' erst als installierte Web-App (Handy/Tablet) · 'denied' Erlaubnis verweigert ·
  *  'off' möglich, aber nicht aktiv · 'on' aktiv
+ * @param {boolean} [touch] Handy/Tablet (isTouch(); als Parameter, weil dieses Modul nichts importiert)
  * @returns {Promise<'unsupported'|'needs-install'|'denied'|'off'|'on'>}
  */
-export async function pushState() {
+export async function pushState(touch = false) {
   if (!PUSH_PUBLIC_KEY || !('serviceWorker' in navigator)) return 'unsupported';
-  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const standalone = window.matchMedia?.('(display-mode: standalone)').matches || /** @type {any} */ (navigator).standalone === true;
-  if (ios && !standalone) return 'needs-install';
-  if (!('PushManager' in window) || !('Notification' in window)) return 'unsupported';
+  if (!('PushManager' in window) || !('Notification' in window)) {
+    // Manche Browser können Meldungen nur in der installierten Web-App: vorher fehlt dort Notification (PushManager kann trotzdem da sein)
+    return touch && !matchMedia('(display-mode: standalone)').matches ? 'needs-install' : 'unsupported';
+  }
   if (Notification.permission === 'denied') return 'denied';
   try {
     const reg = await navigator.serviceWorker.getRegistration();

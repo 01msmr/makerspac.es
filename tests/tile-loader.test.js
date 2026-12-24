@@ -30,9 +30,12 @@ Object.defineProperty(global, 'navigator', {
 // ─── Modul-Imports ────────────────────────────────────────────────────────
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
 import { detectTileMode, loadMaplibreIfNeeded } from '../js/map/tile-loader.js';
 
 // ─── Hilfsfunktionen ─────────────────────────────────────────────────────
+
+const ANY = 'Mozilla/5.0';
 
 function setNavigator(ua, deviceMemory) {
   global.navigator = { userAgent: ua, deviceMemory };
@@ -45,59 +48,33 @@ function resetAll() {
 
 // ─── Tests: detectTileMode() ───────────────────────────────────────────────
 
-test('1: non-iOS + deviceMemory 2 → raster', () => {
-  setNavigator('Mozilla/5.0 (Linux; Android 10; SM-G960F)', 2);
+test('1: wenig Arbeitsspeicher (deviceMemory 2) → raster', () => {
+  setNavigator(ANY, 2);
+  webglContextFactory = () => ({ getExtension: () => null });
   assert.equal(detectTileMode(), 'raster');
 });
 
-test('2: non-iOS + webgl2 und webgl beide null → raster', () => {
-  setNavigator('Mozilla/5.0 (Linux; Android 10; SM-G960F)', undefined);
-  webglContextFactory = (_type) => null;
+test('2: kein WebGL2 → raster, auch wenn WebGL 1 da ist (alte Handys, Raspberry Pi)', () => {
+  setNavigator(ANY, undefined);
+  webglContextFactory = () => null;
+  assert.equal(detectTileMode(), 'raster');
+  webglContextFactory = type => (type === 'webgl' ? {} : null);
   assert.equal(detectTileMode(), 'raster');
 });
 
-test('3: non-iOS + webgl verfügbar → vector', () => {
-  setNavigator('Mozilla/5.0 (Linux; Android 10; SM-G960F)', undefined);
-  webglContextFactory = (type) => {
-    if (type === 'webgl2') return null;
-    if (type === 'webgl') return {}; // WebGL 1 vorhanden
-    return null;
-  };
+test('3: WebGL2 → vector, und der Prüf-Kontext wird sofort freigegeben (Wächter: Handy wurde heiß)', () => {
+  setNavigator(ANY, undefined);
+  let released = false;
+  webglContextFactory = type => (type === 'webgl2' ? { getExtension: name => (name === 'WEBGL_lose_context' ? { loseContext() { released = true; } } : null) } : null);
   assert.equal(detectTileMode(), 'vector');
+  assert.ok(released);
 });
 
-test('4: iPhone OS 14_5 → raster', () => {
-  setNavigator('Mozilla/5.0 (iPhone; CPU iPhone OS 14_5 like Mac OS X) AppleWebKit/605.1.15', undefined);
-  assert.equal(detectTileMode(), 'raster');
-});
-
-test('5: iPhone OS 16_2 + webgl2 null → raster', () => {
-  setNavigator('Mozilla/5.0 (iPhone; CPU iPhone OS 16_2 like Mac OS X) AppleWebKit/605.1.15', undefined);
-  webglContextFactory = (_type) => null;
-  assert.equal(detectTileMode(), 'raster');
-});
-
-test('6: iPhone OS 16_2 + webgl2 vorhanden → vector + loseContext aufgerufen', () => {
-  setNavigator('Mozilla/5.0 (iPhone; CPU iPhone OS 16_2 like Mac OS X) AppleWebKit/605.1.15', undefined);
-  let loseContextCalled = false;
-  webglContextFactory = (type) => {
-    if (type === 'webgl2') {
-      return {
-        getExtension(name) {
-          if (name === 'WEBGL_lose_context') {
-            return {
-              loseContext() { loseContextCalled = true; }
-            };
-          }
-          return null;
-        }
-      };
-    }
-    return null;
-  };
-  const result = detectTileMode();
-  assert.equal(result, 'vector', 'Ergebnis soll vector sein');
-  assert.ok(loseContextCalled, 'loseContext() muss aufgerufen worden sein (Regression-Guard: GPU-Überhitzung)');
+test('4: keine Sonderregel für einzelne Browser: nirgends wird die Browser-Kennung abgefragt', () => {
+  const root = new URL('../js/', import.meta.url);
+  for (const f of readdirSync(root, { recursive: true }).filter(f => f.endsWith('.js'))) {
+    assert.doesNotMatch(readFileSync(new URL(f, root), 'utf8'), /navigator\.(userAgent|platform|vendor|standalone)|userAgentData/, f);
+  }
 });
 
 // ─── Tests: loadMaplibreIfNeeded() ────────────────────────────────────────

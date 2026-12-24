@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 
 Object.defineProperty(globalThis, 'navigator', { value: { userAgent: 'Mozilla/5.0 (Linux; Android 14) Chrome/130', connection: undefined }, writable: true, configurable: true });
 globalThis.location = { search: '' };
-const canvas = { getContext: () => ({}) };
+const canvas = { getContext: () => ({ getExtension: () => null }) };
 globalThis.document = { createElement: () => canvas };
 
 const { isSlowConnection, detectTileMode } = await import('../js/map/tile-loader.js');

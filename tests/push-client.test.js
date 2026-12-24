@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { overlayHtml, tabs } from './_overlay.js';
 import { readFileSync } from 'node:fs';
-import { urlBase64ToUint8Array, PUSH_PUBLIC_KEY, PUSH_ENDPOINT } from '../js/settings/push-notify.js';
+import { pushState, urlBase64ToUint8Array, PUSH_PUBLIC_KEY, PUSH_ENDPOINT } from '../js/settings/push-notify.js';
 import { componentsCss } from './_css.js';
 
 const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
@@ -22,6 +22,26 @@ test('push-notify.js: keine Abhängigkeit zu App-Modulen (Leaf), im SW-Precache,
   assert.match(read('js/settings/data-store.js'), /import\('\.\/push-notify\.js'\)/);
   assert.match(read('js/settings/settings-menu.js'), /import\('\.\/push-notify\.js'\)/);
   assert.ok(!/^\s*import\s[^\n]*push-notify/m.test(read('js/settings/data-store.js')) && !/^\s*import\s[^\n]*push-notify/m.test(read('js/map.js')), 'nicht statisch importieren (nicht im Ladepfad der Karte)');
+});
+
+test('pushState: ohne Schnittstelle am Handy „erst installieren“, in der installierten App oder am Desktop „geht nicht“; mit Schnittstelle „aus“', async () => {
+  const keep = ['window', 'navigator', 'Notification', 'localStorage', 'matchMedia'].map(k => [k, Object.getOwnPropertyDescriptor(globalThis, k)]);
+  const set = (k, value) => Object.defineProperty(globalThis, k, { value, configurable: true, writable: true });
+  const state = ({ push, touch, installed }) => {
+    set('navigator', { serviceWorker: { getRegistration: async () => undefined } });
+    set('Notification', { permission: 'default' });
+    set('localStorage', { getItem: () => null });
+    set('matchMedia', () => ({ matches: !!installed }));
+    set('window', { ...(push && { PushManager: class {}, Notification: class {} }) });
+    return pushState(touch);
+  };
+  try {
+    assert.equal(await state({ touch: true }), 'needs-install');
+    assert.equal(await state({ touch: true, installed: true }), 'unsupported');
+    assert.equal(await state({}), 'unsupported');
+    assert.equal(await state({ push: true, touch: true }), 'off');
+    assert.equal(await state({ push: true, touch: true, installed: true }), 'off');
+  } finally { for (const [k, d] of keep) { if (d) Object.defineProperty(globalThis, k, d); else delete globalThis[k]; } }
 });
 
 test('sw.js: push zeigt die Meldung (tag je Space), notificationclick öffnet nur eigene Adressen und fokussiert vorhandene Tabs', () => {

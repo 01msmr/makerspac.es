@@ -140,7 +140,7 @@ export class SettingsMenu {
   async loadPush() { return this.push ||= await import('./push-notify.js'); }
 
   async refreshNotifications() {
-    const state = await (await this.loadPush()).pushState();
+    const state = await (await this.loadPush()).pushState(isTouch());
     this.el.querySelector('.settings-header-notify').classList.toggle('is-hidden', state === 'unsupported');
     this.markActive('push', state === 'on' ? 'on' : 'off');
     const key = { 'needs-install': 'notificationsInstall', denied: 'notificationsDenied' }[state];
