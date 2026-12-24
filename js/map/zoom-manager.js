@@ -35,6 +35,8 @@ const PIN_UP = -popupAnchorY();
  */
 const FIT_MARGINS = { top: GAP + PIN_UP, right: POPUP_PIN_MARGIN, bottom: 36, left: POPUP_PIN_MARGIN };
 
+/** Zoomstufe, mit der die Suche am Desktop einen einzelnen Space anfährt */
+const SPACE_ZOOM = 13;
 /** Pin-Spitze bis Oberkante des Popups (px): Werkstätten, Name, Termin, dreizeilige Adresse, Link */
 const POPUP_UP = 290;
 
@@ -419,7 +421,7 @@ class ZoomManager {
     this.removeAllZoomFrames();
     this.stopDropdownOverlapDetection();
 
-    const frameInfo = this.createZoomPreviewFrame(bounds);
+    const frameInfo = this.createZoomPreviewFrame(bounds, markersToZoom.length === 1 ? markersToZoom[0] : null);
 
     if (this.shouldActivateTransparency(bounds)) {
       this.startDropdownOverlapDetection(frameInfo.extendedBounds);
@@ -455,7 +457,7 @@ class ZoomManager {
 
     setTimeout(() => {
       if (run !== this._run) return;
-      secondFrameInfo = this.createZoomPreviewFrame(secondBounds);
+      secondFrameInfo = this.createZoomPreviewFrame(secondBounds, markersToZoom.length === 1 ? markersToZoom[0] : null);
       if (this.shouldActivateTransparency(secondBounds)) {
         this.startDropdownOverlapDetection(secondFrameInfo.extendedBounds);
       }
@@ -483,7 +485,7 @@ class ZoomManager {
           markersToZoom.map(mk => mk.getLatLng())
         );
       } else {
-        this.map.flyTo(this.pinCenter(markersToZoom[0], 13), 13, { duration: DURATION_PART_2 });
+        this.map.flyTo(this.pinCenter(markersToZoom[0], SPACE_ZOOM), SPACE_ZOOM, { duration: DURATION_PART_2 });
       }
     });
 
@@ -517,7 +519,7 @@ class ZoomManager {
           markersToZoom.map(mk => mk.getLatLng())
         );
       } else {
-        this.map.flyTo(this.pinCenter(markersToZoom[0], 13), 13, zoomOptions);
+        this.map.flyTo(this.pinCenter(markersToZoom[0], SPACE_ZOOM), SPACE_ZOOM, zoomOptions);
       }
     });
 
@@ -535,15 +537,18 @@ class ZoomManager {
   // ZOOM PREVIEW FRAMES
   // ═══════════════════════════════════════════════════════════════════════════
 
-  createZoomPreviewFrame(bounds) {
+  /**
+   * Umfeld des Zielausschnitts während der Fahrt abdunkeln
+   * @param {import('leaflet').LatLngBounds} bounds @param {any} [marker] einzelner Space: Ausschnitt wie nach der Fahrt (pinCenter)
+   */
+  createZoomPreviewFrame(bounds, marker = null) {
     const mapContainer = document.getElementById('map');
     const viewportWidth = mapContainer.clientWidth;
     const viewportHeight = mapContainer.clientHeight;
 
-    const centerLat = bounds.getCenter().lat;
-    const centerLng = bounds.getCenter().lng;
-    const targetZoom = this.map.getBoundsZoom(bounds);
-    const mapCenter = L.latLng(centerLat, centerLng);
+    const targetZoom = marker ? SPACE_ZOOM : this.map.getBoundsZoom(bounds);
+    const mapCenter = marker ? this.pinCenter(marker, targetZoom) : bounds.getCenter();
+    const { lat: centerLat, lng: centerLng } = mapCenter;
     const centerPoint = this.map.project(mapCenter, targetZoom);
 
     const topLeft = this.map.unproject(
