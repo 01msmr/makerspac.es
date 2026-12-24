@@ -437,7 +437,7 @@ export class SearchHeader {
     const { clusterGroup, map } = appContext;
     // Pin außerhalb des Ausschnitts ist nicht gezeichnet (kein Elternteil) → sein Popup ginge nie auf: Karte zuerst dorthin (gleicher Zoom)
     if (clusterGroup?.hasLayer(marker) && !clusterGroup.getVisibleParent(marker)) {
-      map.setView(this.zoomManager?.pinCenter(marker, map.getZoom()) ?? marker.getLatLng(), map.getZoom(), { animate: false });
+      map.setView(marker.getLatLng(), map.getZoom(), { animate: false });
     }
     if (!clusterGroup || !appContext.mapUtils?.isClusteringEnabled()) return;
     const parent = clusterGroup.getVisibleParent(marker);
@@ -460,7 +460,7 @@ export class SearchHeader {
   _focusOnLocation(location, marker) {
     if (marker) {
       appContext.routingManager?.navigateToLocations([location.ID]);
-      this.zoomManager?.map?.flyTo(this.zoomManager.pinCenter(marker, ITEM_ZOOM), ITEM_ZOOM, { duration: 1.0 });
+      this.zoomManager?.map?.flyTo(marker.getLatLng(), ITEM_ZOOM, { duration: 1.0 });
     }
     this.searchFilter.applyPreFilters([location]);
     this.searchBar.value = location.name;

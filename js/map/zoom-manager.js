@@ -1,7 +1,6 @@
 import AppConfig, { POPUP_PIN_MARGIN, popupAnchorY } from '../shared/config.js';
 import { appContext } from '../shared/app-context.js';
 import { isMobileUI, isTouch, safeTop } from '../shared/layout-mode.js';
-import { getSortedWorkshops, workshopsTooltipHeight } from '../data/workshop-types.js';
 
 /** „/zoom“ im Suchfeld schaltet die Zoom-Anzeige (pure) */
 export const isZoomCommand = value => /^\/zoom$/i.test(String(value ?? '').trim());
@@ -34,21 +33,6 @@ const PIN_UP = -popupAnchorY();
  * Oben kommt die Statusleiste/Dynamic Island dazu (safeTop); unten: halber großer Gruppen-Kreis (48 px, map-clusters.js) + Quellenangabe-Zeile.
  */
 const FIT_MARGINS = { top: GAP + PIN_UP, right: POPUP_PIN_MARGIN, bottom: 36, left: POPUP_PIN_MARGIN };
-
-/** Zoomstufe, mit der die Suche am Desktop einen einzelnen Space anfährt */
-const SPACE_ZOOM = 13;
-/** Pin-Spitze bis Oberkante des Popups (px): Werkstätten, Name, Termin, dreizeilige Adresse, Link */
-const POPUP_UP = 290;
-
-/**
- * Höhe des Pins auf der Karte (px von oben), wenn EIN Space angefahren wird — eine Regel für alle Geräte: Logo, Werkstatt-Liste und Popup haben
- * darüber Platz, damit die Liste nicht nach unten aufklappt und das Popup verdeckt. Nie über der Mitte, nie in der Quellenangabe.
- * @param {{height:number, uiBottom:number, listHeight:number}} o
- */
-export function singlePinY({ height, uiBottom, listHeight }) {
-  const needed = uiBottom + GAP + listHeight + POPUP_UP;
-  return Math.max(height / 2, Math.min(needed, height - FIT_MARGINS.bottom));
-}
 
 /**
  * Sucht eine Verschiebung t, sodass alle (fest skalierten) Punkte im Polygon
@@ -165,7 +149,7 @@ class ZoomManager {
 
     // State
     this.previousZoomBounds = null;
-    /** Handy/Tablet: letzter Auto-Zoom-Ausschnitt samt Pins (showLastArea) @type {{ bounds: import('leaflet').LatLngBounds, latlngs: import('leaflet').LatLng[] | null, marker?: any } | null} */
+    /** Handy/Tablet: letzter Auto-Zoom-Ausschnitt samt Pins (showLastArea) @type {{ bounds: import('leaflet').LatLngBounds, latlngs: import('leaflet').LatLng[] | null } | null} */
     this._area = null;
     this.zoomDebounceTimeout = null;
     this.ZOOM_THRESHOLD = AppConfig?.settings?.zoomThreshold || 2;
@@ -267,7 +251,7 @@ class ZoomManager {
       if (isMobileUI()) {
         if (appContext.searchHeader?._manualSpaceClick) return;
         if (this._userMoved) return;
-        this.showArea(newBounds, markersToZoom.length > 1 ? markersToZoom.map(mk => mk.getLatLng()) : null, markersToZoom.length === 1 ? markersToZoom[0] : null);
+        this.showArea(newBounds, markersToZoom.length > 1 ? markersToZoom.map(mk => mk.getLatLng()) : null);
         return;
       }
 
@@ -304,29 +288,15 @@ class ZoomManager {
    * Handy/Tablet: Ausschnitt ohne Zwischenbilder anfahren und für den Knopf „zurück“ merken.
    * @param {import('leaflet').LatLngBounds} bounds
    * @param {import('leaflet').LatLng[]|null} [latlngs] - Pin-Positionen, sonst zählen die 4 Ecken
-   * @param {any} [marker] einzelner Space: Platz für Popup und Werkstatt-Liste lassen (pinCenter)
    */
-  showArea(bounds, latlngs = null, marker = null) {
+  showArea(bounds, latlngs = null) {
     this.previousZoomBounds = bounds;
-    this._area = { bounds, latlngs, marker };
+    this._area = { bounds, latlngs };
     const { center, zoom } = this.fitView(bounds, latlngs);
     this._run++;
     this._isAutoZooming = true;
     this.map.once('moveend', () => { this._isAutoZooming = false; });
-    this.map.setView(marker ? this.pinCenter(marker, zoom) : center, zoom, { animate: true, duration: 0.35 });
-  }
-
-  /**
-   * Kartenmitte, mit der ein einzelner Space angefahren wird (Lage des Pins: singlePinY)
-   * @param {any} marker @param {number} zoom
-   */
-  pinCenter(marker, zoom) {
-    const height = this.map.getSize().y, mapTop = this.map.getContainer().getBoundingClientRect().top;
-    const logo = document.querySelector('.title-bar')?.getBoundingClientRect();
-    const uiBottom = logo?.height ? logo.bottom - mapTop : safeTop();
-    const listHeight = workshopsTooltipHeight(getSortedWorkshops(appContext.locationById.get(marker.locationId)?.workshops));
-    const pin = this.map.project(marker.getLatLng(), zoom);
-    return this.map.unproject(pin.subtract([0, singlePinY({ height, uiBottom, listHeight }) - height / 2]), zoom);
+    this.map.setView(center, zoom, { animate: true, duration: 0.35 });
   }
 
   /** Wartenden Auto-Zoom verwerfen */
@@ -342,7 +312,7 @@ class ZoomManager {
   showLastArea() {
     if (!this.previousZoomBounds) return;
     const same = this._area?.bounds === this.previousZoomBounds;
-    this.showArea(this.previousZoomBounds, same ? this._area.latlngs : null, same ? this._area.marker : null);
+    this.showArea(this.previousZoomBounds, same ? this._area.latlngs : null);
   }
 
   /**
@@ -421,7 +391,7 @@ class ZoomManager {
     this.removeAllZoomFrames();
     this.stopDropdownOverlapDetection();
 
-    const frameInfo = this.createZoomPreviewFrame(bounds, markersToZoom.length === 1 ? markersToZoom[0] : null);
+    const frameInfo = this.createZoomPreviewFrame(bounds);
 
     if (this.shouldActivateTransparency(bounds)) {
       this.startDropdownOverlapDetection(frameInfo.extendedBounds);
@@ -457,7 +427,7 @@ class ZoomManager {
 
     setTimeout(() => {
       if (run !== this._run) return;
-      secondFrameInfo = this.createZoomPreviewFrame(secondBounds, markersToZoom.length === 1 ? markersToZoom[0] : null);
+      secondFrameInfo = this.createZoomPreviewFrame(secondBounds);
       if (this.shouldActivateTransparency(secondBounds)) {
         this.startDropdownOverlapDetection(secondFrameInfo.extendedBounds);
       }
@@ -485,7 +455,7 @@ class ZoomManager {
           markersToZoom.map(mk => mk.getLatLng())
         );
       } else {
-        this.map.flyTo(this.pinCenter(markersToZoom[0], SPACE_ZOOM), SPACE_ZOOM, { duration: DURATION_PART_2 });
+        this.map.flyTo(markersToZoom[0].getLatLng(), 13, { duration: DURATION_PART_2 });
       }
     });
 
@@ -519,7 +489,7 @@ class ZoomManager {
           markersToZoom.map(mk => mk.getLatLng())
         );
       } else {
-        this.map.flyTo(this.pinCenter(markersToZoom[0], SPACE_ZOOM), SPACE_ZOOM, zoomOptions);
+        this.map.flyTo(markersToZoom[0].getLatLng(), 13, zoomOptions);
       }
     });
 
@@ -537,18 +507,15 @@ class ZoomManager {
   // ZOOM PREVIEW FRAMES
   // ═══════════════════════════════════════════════════════════════════════════
 
-  /**
-   * Umfeld des Zielausschnitts während der Fahrt abdunkeln
-   * @param {import('leaflet').LatLngBounds} bounds @param {any} [marker] einzelner Space: Ausschnitt wie nach der Fahrt (pinCenter)
-   */
-  createZoomPreviewFrame(bounds, marker = null) {
+  createZoomPreviewFrame(bounds) {
     const mapContainer = document.getElementById('map');
     const viewportWidth = mapContainer.clientWidth;
     const viewportHeight = mapContainer.clientHeight;
 
-    const targetZoom = marker ? SPACE_ZOOM : this.map.getBoundsZoom(bounds);
-    const mapCenter = marker ? this.pinCenter(marker, targetZoom) : bounds.getCenter();
-    const { lat: centerLat, lng: centerLng } = mapCenter;
+    const centerLat = bounds.getCenter().lat;
+    const centerLng = bounds.getCenter().lng;
+    const targetZoom = this.map.getBoundsZoom(bounds);
+    const mapCenter = L.latLng(centerLat, centerLng);
     const centerPoint = this.map.project(mapCenter, targetZoom);
 
     const topLeft = this.map.unproject(

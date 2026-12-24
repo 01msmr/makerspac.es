@@ -3,7 +3,7 @@
 import { appContext } from './shared/app-context.js';
 import { I18n } from './shared/i18n.js';
 import AppConfig, { createLeafletIcon, POPUP_OFFSET, useEvenPopupWidth } from './shared/config.js';
-import { buildPopupHTML, fitWorkshopIcons } from './map/popup-builder.js';
+import { buildPopupHTML } from './map/popup-builder.js';
 import { getTileMode, loadMaplibreIfNeeded, loadTrimmedStyle, MAPLIBRE_STYLE_URL } from './map/tile-loader.js';
 import { isWeeklyToday } from './data/date-utils.js';
 
@@ -151,7 +151,7 @@ class EmbedMapExtended {
       icon, riseOnHover: true, interactive: false
     });
     marker.bindPopup(() => buildPopupHTML(space), { maxWidth: 440, minWidth: 160, autoPan: false, closeButton: false, offset: POPUP_OFFSET });
-    marker.on('popupopen', () => { marker._icon?.classList.add('pin-big'); this.handlePopupOpen(marker, space); fitWorkshopIcons(marker.getPopup()?.getElement()); });
+    marker.on('popupopen', () => { marker._icon?.classList.add('pin-big'); this.handlePopupOpen(marker, space); });
     marker.on('popupclose', () => marker._icon?.classList.remove('pin-big'));   // Pin groß, solange das Popup offen ist (Popup-Anker gilt für den großen Pin)
     marker.addTo(this.map);
     this.markers.set(space.ID, marker);
@@ -409,7 +409,6 @@ class EmbedMapExtended {
       if (space) {
         const isTarget = spaceId === this.targetId;
         marker.setPopupContent(buildPopupHTML(space));
-        fitWorkshopIcons(marker.getPopup()?.getElement());
       }
     });
 

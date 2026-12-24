@@ -52,6 +52,20 @@ export function getSortedWorkshops(workshops) {
     .sort((a, b) => WORKSHOP_ORDER_MAP.get(a) - WORKSHOP_ORDER_MAP.get(b));
 }
 
+/** Namen in der eingestellten Sprache @param {string[]} workshops @returns {string[]} */
+export const getWorkshopNames = workshops => workshops.map(w => appContext.i18n?.t('workshops.' + w) || w);
+
+/**
+ * Spalten der Werkstätten im Popup: drei, auf schmalen Bildschirmen und bei langen Namen so viele, wie nebeneinander passen.
+ * @param {string[]} names
+ * @param {number} [viewport] @param {((text: string) => number) | null} [measure] (Parameter für Tests)
+ */
+export function workshopColumns(names, viewport = globalThis.innerWidth, measure = textMeasure()) {
+  if (!measure || !viewport || !names.length) return 3;
+  const column = Math.max(...names.map(measure)) + 18 + 8;                       // Symbol + Abstand (popup.css .popup-workshops)
+  return Math.max(1, Math.min(3, Math.floor((Math.min(viewport, 440) - 66) / column)));   // 66 px = Popup-Abstand zum Rand + Innenabstände
+}
+
 /**
  * Beschriftungen des Workshop-Tooltips: Überschrift („14 Werkstätten“, als EIN unteilbares Wort — NBSP — damit sie nicht umbricht, sondern bei zwei Spalten in die
  * leere erste Zeile der zweiten Spalte hineinragen darf) und die Namen (`workshops.<typ>`; lange Namen sind in lang.json bewusst kurz gehalten: „Fahrrad“, „Holz“ …).
@@ -60,21 +74,17 @@ export function getSortedWorkshops(workshops) {
  */
 export function getWorkshopsTooltipParts(workshops) {
   const header = appContext.i18n?.t('filter.workshops') || 'Werkstätten';
-  const names  = workshops.map(w => appContext.i18n?.t('workshops.' + w) || w);
-  return { heading: `${workshops.length} ${header}`.replace(/ /g, '\u00A0'), names };
+  return { heading: `${workshops.length} ${header}`.replace(/ /g, '\u00A0'), names: getWorkshopNames(workshops) };
 }
 
-/** Ab so vielen Werkstätten zwei Spalten: überall gleich (Popup und Liste, alle Geräte; passt in allen Sprachen auf 320 px) */
+/** Ab so vielen Werkstätten zwei Spalten: Tooltip am Listeneintrag */
 export const WORKSHOP_TIP_TWO_COLS_FROM = 8;
 const tooltipCols = (/** @type {string[]} */ workshops) => (workshops.length >= WORKSHOP_TIP_TWO_COLS_FROM ? 2 : 1);
-
-/** Höhe des Tooltips (px): Überschrift + Leerzeile + Namen je 16 px, dazu 6 px Innenabstand @param {string[]} workshops */
-export const workshopsTooltipHeight = workshops => (workshops.length ? 16 * (2 + Math.ceil(workshops.length / tooltipCols(workshops))) + 6 : 0);
 
 /** @param {string[]} workshops @returns {string} Text für aria-label (HTML) */
 export function getWorkshopsTooltip(workshops, cols = tooltipCols(workshops)) {
   const { heading, names } = getWorkshopsTooltipParts(workshops);
-  // Zeile 2 ist eine Leerzeile: die Unterstreichung zeichnet das CSS (popup.css, .popup-workshops::after) als EINE durchgehende Linie über die ganze Tooltip-Breite.
+  // Zeile 2 ist eine Leerzeile: die Unterstreichung zeichnet das CSS (popup.css, .listing-workshops::after) als EINE durchgehende Linie über die ganze Tooltip-Breite.
   if (cols === 2) {
     // Zweispaltig OHNE Multicol (Safari/WebKit setzte `column-count` auf diesem Pseudo-Element nicht um): je Zeile „Name links ⇥ Name rechts“, die Tabulatorweite (tab-size,
     // --ws-tab) ist Spaltenbreite + Lücke → die rechte Spalte beginnt in jeder Zeile an derselben Stelle. Links ⌈n/2⌉ Namen, rechts der Rest.

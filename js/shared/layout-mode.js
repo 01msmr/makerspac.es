@@ -46,76 +46,6 @@ export function currentGridSpec() {
 }
 
 /**
- * Seitliche Verschiebung (px) des Workshop-Tooltips (microtip ::after, steckt in der Karten-Ebene und liegt daher UNTER Logo/Einstellungen/Suchspalte):
- * so klein wie möglich, damit der Tooltip nichts davon abdeckt. 0, wenn er nichts berührt. Passt er nirgends frei hin (zu wenig Platz zwischen den Hindernissen),
- * gilt die Verschiebung mit der kleinsten verdeckten Fläche (bei Gleichstand die kleinere Verschiebung).
- * Rechtecke im Viewport: { left, top, right, bottom }.
- * @param {{left:number, top:number, right:number, bottom:number}} bubble Tooltip in Ruhelage (mittig über der Zeile)
- * @param {Array<{left:number, top:number, right:number, bottom:number}>} obstacles Elemente, die über der Karte liegen
- * @param {number} viewportW
- * @param {number} [gap] gewünschter Abstand zu Hindernissen/Rand (schrumpft bis 0, wenn der Platz knapp ist)
- * @returns {number}
- */
-export function workshopTooltipShift(bubble, obstacles, viewportW, gap = 8) {
-  const overlap = (dx, o) => {
-    const w = Math.min(bubble.right + dx, o.right) - Math.max(bubble.left + dx, o.left), h = Math.min(bubble.bottom, o.bottom) - Math.max(bubble.top, o.top);
-    return w > 0 && h > 0 ? w * h : 0;
-  };
-  const area = (dx) => obstacles.reduce((a, o) => a + overlap(dx, o), 0);
-  const inView = (dx, g) => bubble.left + dx >= g && bubble.right + dx <= viewportW - g;
-  if (area(0) === 0 && inView(0, 0)) return 0;
-  const cands = (g) => {
-    const c = [g - bubble.left, viewportW - g - bubble.right];   // an den linken/rechten Bildschirmrand
-    for (const o of obstacles) { c.push(o.right + g - bubble.left, -(bubble.right - o.left + g)); }
-    return c;
-  };
-  const byDistance = (a, b) => Math.abs(a) - Math.abs(b);
-  for (const g of [gap, Math.floor(gap / 2), 0]) {
-    const ok = cands(g).filter((dx) => inView(dx, g) && obstacles.every((o) => overlap(dx, o) === 0 && !(bubble.top < o.bottom && bubble.bottom > o.top && bubble.left + dx < o.right + g && bubble.right + dx > o.left - g))).sort(byDistance);
-    if (ok.length) return Math.round(ok[0]);
-  }
-  const best = [0, ...cands(0)].filter((dx) => inView(dx, 0)).sort((a, b) => area(a) - area(b) || byDistance(a, b))[0] ?? 0;
-  return !inView(0, 0) || area(best) < area(0) * 0.9 ? Math.round(best) : 0;   // nur verschieben, wenn es spürbar weniger verdeckt (sonst bleibt er mittig über der Zeile)
-}
-
-/**
- * Klappt der Workshop-Tooltip nach unten auf? Nur wenn er oben nicht ganz frei steht (über den Rand hinaus oder von Logo/Einstellungen verdeckt)
- * und unten mehr von ihm zu sehen ist; sonst wie gewohnt nach oben.
- * @param {{top:number, covered:boolean}} above Oberkante des Tooltips über der Zeile; covered = auch seitlich verschoben noch verdeckt
- * @param {{bottom:number}} below Unterkante des Tooltips unter der Zeile
- * @param {{top:number, bottom:number}} area sichtbarer Bereich der Karte
- * @returns {boolean}
- */
-export function workshopTooltipOpensDown(above, below, area) {
-  const missingAbove = Math.max(0, area.top - above.top), missingBelow = Math.max(0, below.bottom - area.bottom);
-  return missingBelow < missingAbove || (above.covered && missingBelow === 0);
-}
-
-/**
- * Seitlicher Versatz (px) des Tooltip-Pfeils gegenüber seiner Ruhelage (Mitte der Workshop-Zeile): zieht den Pfeil mit, wenn der Tooltip verschoben wurde.
- * Der Pfeil bleibt immer am Tooltip (zwischen dessen Rundungen) und zeigt auf die Oberkante des Popups im geraden Bereich (zwischen den oberen Rundungen);
- * innerhalb dessen so nah wie möglich an der Zeilenmitte. Gibt es keinen gemeinsamen Bereich, hat die Anbindung an den Tooltip Vorrang.
- * Liegt das Popup unter dem Pin, zeigt dessen Spitze (tipX) daneben nach oben: der Pfeil rückt dann so weit zur Seite, dass beide lesbar bleiben (der Tooltip selbst bleibt stehen),
- * möglichst innerhalb der Breite der Symbole (iconsLeft … iconsRight).
- * @param {{cx:number, bubbleLeft:number, bubbleRight:number, popupLeft:number, popupRight:number, popupRadius:number, bubbleRadius?:number, arrowW?:number, tipX?:number|null, tipGap?:number, iconsLeft?:number, iconsRight?:number}} g
- * @returns {number}
- */
-export function workshopArrowShift({ cx, bubbleLeft, bubbleRight, popupLeft, popupRight, popupRadius, bubbleRadius = 6, arrowW = 18, tipX = null, tipGap = 28, iconsLeft = -Infinity, iconsRight = Infinity }) {
-  const half = arrowW / 2;
-  const bLo = bubbleLeft + bubbleRadius + half, bHi = bubbleRight - bubbleRadius - half;       // Pfeilmitte ganz am Tooltip
-  const pLo = popupLeft + popupRadius + half, pHi = popupRight - popupRadius - half;            // … auf der geraden Oberkante des Popups
-  const lo = Math.max(bLo, pLo), hi = Math.min(bHi, pHi);
-  const [a, b] = lo <= hi ? [lo, hi] : [bLo, bHi];
-  let x = a <= b ? Math.min(Math.max(cx, a), b) : (bLo + bHi) / 2;                             // Tooltip zu schmal für den Pfeil: Mitte
-  if (tipX !== null && a <= b && Math.abs(x - tipX) < tipGap) {
-    const outside = (/** @type {number} */ s) => Math.max(0, iconsLeft - s, s - iconsRight);
-    const sides = [tipX - tipGap, tipX + tipGap].filter((s) => s >= a && s <= b).sort((s, t) => outside(s) - outside(t) || Math.abs(s - x) - Math.abs(t - x));
-    x = sides[0] ?? (tipX - a > b - tipX ? a : b);                                             // kein Platz für den vollen Abstand: das fernere Ende
-  }
-  return Math.round(x - cx);
-}
-
-/**
  * Platz eines Filter-Popovers (position: fixed) an seinem Pill: linksbündig; passt es rechts nicht, so weit nach links wie nötig;
  * darunter, außer der Platz reicht dort nicht und ist darüber größer. `maxHeight` begrenzt auf den freien Platz (Rest scrollt).
  * @param {{left:number, top:number, right:number, bottom:number}} anchor Pill im Viewport
@@ -130,16 +60,4 @@ export function placePopover(anchor, size, viewport, { gap = 8, margin = 8 } = {
   const flip = size.height > below && above > below;
   const maxHeight = Math.max(0, flip ? above : below);
   return { left, top: flip ? anchor.top - gap - Math.min(size.height, maxHeight) : anchor.bottom + gap, maxHeight };
-}
-
-/**
- * Wie viele Werkstatt-Symbole passen in die Zeile? Passen nicht alle, muss dahinter noch die Zahl der weiteren („+x“) stehen.
- * @param {number[]} rights rechte Kante je Symbol (px ab Zeilenanfang)
- * @param {number} width Breite der Zeile
- * @param {number} moreWidth Platz für „+x“ samt Abstand
- * @returns {number}
- */
-export function fittingIcons(rights, width, moreWidth) {
-  if (!rights.length || rights[rights.length - 1] <= width) return rights.length;
-  return Math.max(1, rights.filter(r => r + moreWidth <= width).length);
 }

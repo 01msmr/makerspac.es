@@ -56,7 +56,7 @@ test('3c: Touch-Trefferfläche des Stifts per Innenabstand, nicht per ::before/:
 
 test('3d: Navigations-Symbol vor der Adresse: data-service ab Aufbau (OSM-Standard, gewählte Karten-App), Standard-Glyph ist das Karten-Symbol', () => {
   const html = (svc) => { appContext.consent = svc === undefined ? undefined : { get: () => svc }; return buildPopupHTML(base, {}); };
-  assert.match(html(undefined), /class="popup-street-line navigation-icon" data-service="osm"/);
+  assert.match(html(undefined), /class="popup-visit-row popup-street-line navigation-icon" data-service="osm"/);
   assert.match(html('google'), /navigation-icon" data-service="google"/);
   assert.match(html('apple'), /navigation-icon" data-service="apple"/);
   assert.match(html('evil"><x'), /navigation-icon" data-service="osm"/);   // nur bekannte Werte
@@ -98,4 +98,15 @@ test('3g: Titel „Einstellungen“ sitzt höher: Versalienmitte auf der Mitte d
 test('3h: Zahnrad im Titel konzentrisch zur Außenrundung (Mitte R vom linken Rand), Titeltext bleibt an seiner Stelle', () => {
   const css = componentsCss();
   assert.match(css, /\.settings-title-header \.settings-header-content i \{[^}]*margin-left: calc\(var\(--popover-radius\) - 23px\);[^\n]*\n\s*margin-right: calc\(23px - var\(--popover-radius\)\);/);
+});
+
+test('Popup: Name, darunter alle Werkstätten mit Symbol und Name; Termin und Adresse sind zwei eigene Links; keine zweite Ebene', () => {
+  const html = buildPopupHTML(/** @type {any} */ ({ ID: 1, name: 'X', loc: { country: 'germany', city: 'Halle', street: { name: 'Weg', number: '1' } },
+    workshops: ['laser', 'wood', '3d'], weekly: { weekday: 2, time: 1700 }, events: 'https://example.org/kalender' }));
+  const at = part => { const i = html.indexOf(part); assert.ok(i >= 0, part); return i; };
+  assert.ok(at('id="titleurl"') < at('class="popup-workshops"') && at('class="popup-workshops"') < at('popup-weekly') && at('popup-weekly') < at('popup-street-line'));
+  assert.equal(html.match(/<li><i class="fas [^"]+"><\/i>[^<]+<\/li>/g).length, 3);
+  assert.doesNotMatch(html.match(/<ul class="popup-workshops"[^>]*>/)[0], /tooltip|aria-label/);
+  assert.match(html, /<a href="https:\/\/example\.org\/kalender"[^>]*class="popup-visit-row popup-weekly"[\s\S]*?<\/a>\s*<a href="#" class="popup-visit-row popup-street-line navigation-icon"/);
+  assert.doesNotMatch(buildPopupHTML(/** @type {any} */ ({ ID: 2, name: 'Y', loc: { country: 'germany' } })), /popup-workshops|popup-weekly/);
 });

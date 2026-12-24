@@ -70,52 +70,28 @@ test('Karte', { concurrency: 4 }, async t => {
       assert.deepEqual([await top('.title-bar'), await top('.settings-switcher')], [logo, gear]);
     }, { safeTop })),
 
-    // Ab 8 Werkstätten zwei Spalten, auf allen Geräten gleich
-    ...[['Handy', PHONE], ['Tablet', TABLET], ['Desktop', DESKTOP]].map(([name, device]) => flow(`${name}: Werkstätten im Popup zweispaltig und ganz in der Breite`, device, async page => {
-      const row = page.locator('.popup-workshops');
-      await row.dispatchEvent('pointerdown', { bubbles: true });
-      const tip = await row.evaluate(el => { const s = getComputedStyle(el, '::after'), r = el.getBoundingClientRect(); return { text: el.getAttribute('aria-label'), half: (parseFloat(s.width) + 16) / 2, mid: r.left + r.width / 2 + (parseFloat(el.style.getPropertyValue('--tip-dx')) || 0) }; });
-      assert.match(tip.text, /\t/);
-      // Aufnahme vom 24.12.: die kürzende Zeile (overflow) schnitt die Symbole oben ab
-      const cut = await page.locator('.popup-workshops-row').evaluate(el => { const box = el.getBoundingClientRect(), i = el.querySelector('i').getBoundingClientRect(); return i.top < box.top || i.bottom > box.bottom; });
-      assert.equal(cut, false, 'Symbole abgeschnitten');
-      // Symbole + „+x“ = alle Werkstätten, nichts ragt über die Zeile
-      const all = await page.locator('.popup-workshops-row').evaluate(el => { const i = [...el.querySelectorAll('i')], more = el.querySelector('.popup-workshops-more'); return { total: i.length, shown: i.filter(x => !x.hidden).length, more: Number(more?.textContent ?? 0), over: el.scrollWidth - el.clientWidth }; });
-      assert.equal(all.shown + all.more, all.total, JSON.stringify(all));
-      assert.ok(all.over <= 0 && all.shown >= all.total / 2, JSON.stringify(all));
-      const icons = await row.locator('i, .popup-workshops-more').filter({ visible: true }).evaluateAll(els => els.map(e => e.getBoundingClientRect()).map(r => [r.left, r.right]));
-      assert.ok(tip.mid > icons[0][0] && tip.mid < icons.at(-1)[1], 'Liste steht über den Symbolen');
-      assert.ok(tip.mid - tip.half >= 0 && tip.mid + tip.half <= innerWidthOf(page), JSON.stringify(tip));
-      // Die Karte fährt so hin, dass Logo, Liste und Popup über dem Pin Platz haben (zoom-manager.js singlePinY): die Liste verdeckt das Popup nicht
-      assert.equal(await row.getAttribute('data-microtip-position'), 'top');
-      // … und ganz im sichtbaren Teil der Karte: ohne freien Platz über der Zeile klappt die Liste nach unten auf
-      const y = await row.evaluate(el => { const s = getComputedStyle(el, '::after'), r = el.getBoundingClientRect(), h = parseFloat(s.height) + parseFloat(s.paddingTop) + parseFloat(s.paddingBottom), down = el.dataset.microtipPosition === 'bottom'; return { top: down ? r.bottom + 11 : r.top - 16 - h, bottom: down ? r.bottom + 11 + h : r.top - 16, map: document.getElementById('map').getBoundingClientRect().bottom }; });
-      assert.ok(y.top >= (device === PHONE ? SAFE_TOP : 0) && y.bottom <= y.map, JSON.stringify(y));
-    }, { hash: '#/12', safeTop: device === PHONE ? SAFE_TOP : 0 })),
-
-    // Aufnahme vom 24.12.: Popup unter dem Pin → Popup-Spitze und Tooltip-Pfeil lagen unlesbar aneinander
-    ...[['Handy', PHONE], ['Tablet', TABLET], ['Desktop', DESKTOP]].map(([name, device]) => flow(`${name}: liegt das Popup unter dem Pin, hält der Pfeil der Werkstatt-Liste Abstand zur Popup-Spitze`, device, async page => {
-      await page.waitForTimeout(1500);
-      await settledZoom(page);
+    // Alle Werkstätten stehen mit Namen im Popup; das größte (14) passt auch in das kleine Fenster eines Handy-Browsers, ohne Logo oder Zahnrad zu verdecken
+    ...[['Handy', PHONE], ['Handy, kleines Fenster', { ...PHONE, viewport: { width: 390, height: 660 } }], ['Tablet', TABLET], ['Desktop', DESKTOP]].map(([name, device]) => flow(`${name}: Popup zeigt alle Werkstätten, liegt frei und ganz in der Karte`, device, page => until(async () => {
       const seen = await page.evaluate(() => {
-        const map = window.app.map, seen = [], pins = [];
-        window.app.clusterGroup.eachLayer(pin => { if (pin._icon) pins.push(pin); });
-        for (const x of [0.3, 0.5, 0.7]) for (const pin of pins) {
-          const at = map.latLngToContainerPoint(pin.getLatLng());
-          map.panBy([at.x - map.getSize().x * x, at.y - 170], { animate: false });
-          pin.openPopup();
-          const popup = pin.getPopup().getElement(), row = popup?.matches('.popup-flipped') && popup.querySelector('.popup-workshops');   // ältere Popups blenden noch aus
-          if (!row) continue;
-          row.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
-          const r = row.getBoundingClientRect(), t = popup.querySelector('.leaflet-popup-tip').getBoundingClientRect();
-          seen.push({ up: row.dataset.microtipPosition === 'top', dist: Math.round(Math.abs(r.left + r.width / 2 + parseFloat(row.style.getPropertyValue('--tip-arrow-dx')) - (t.left + t.width / 2))) });
-        }
-        return seen;
+        const box = s => document.querySelector(s).getBoundingClientRect(), popup = box('.leaflet-popup-content-wrapper'), map = box('#map');
+        const hit = s => { const r = box(s); return r.right > popup.left && r.left < popup.right && r.bottom > popup.top && r.top < popup.bottom; };
+        const names = [...document.querySelectorAll('.popup-workshops li')].map(e => ({ text: e.textContent.trim(), r: e.getBoundingClientRect(), wide: e.scrollWidth > e.clientWidth + 1 }));
+        return { count: names.length, bad: names.filter(n => !n.text || n.wide || n.r.left < popup.left || n.r.right > popup.right), inside: popup.top >= map.top && popup.bottom <= map.bottom && popup.left >= 0 && popup.right <= innerWidth,
+          covered: ['.title-bar', '.settings-switcher'].filter(hit) };
       });
-      assert.ok(seen.length > 0, 'kein Popup unter dem Pin');
-      assert.deepEqual(seen.filter(s => s.up && s.dist < 21), [], JSON.stringify(seen));   // halbe Pfeilbreite 9 + halbe Spitze 12 px: sie berühren sich nicht; die Liste bleibt stehen, nur ihr Pfeil weicht aus
-      assert.ok(seen.some(s => s.up), 'Liste klappt nur bei Platzmangel nach unten auf')
-    }, { hash: '#/?open' })),
+      assert.deepEqual(seen, { count: 14, bad: [], inside: true, covered: [] });
+    }), { hash: '#/12' })),
+
+    flow('Popup: Termin und Adresse sind getrennte Flächen, jede hebt sich beim Überfahren allein hervor', DESKTOP, async page => {
+      const id = await page.evaluate(() => { const l = window.app.locations.find(x => x.weekly?.time && x.weekly.weekday <= 6 && x.events && (x.workshops || []).length); location.hash = `#/${l.ID}`; return l.ID; });
+      await page.waitForFunction(id => new RegExp(`/${id}\\b`).test(location.hash) && document.querySelectorAll('.popup-visit a.popup-visit-row').length === 2, id);
+      await page.waitForTimeout(1500);
+      const filled = () => page.locator('.popup-visit-row').evaluateAll(rows => rows.map(r => / 100%$/.test(getComputedStyle(r).backgroundPosition)));
+      for (const [n, want] of [[0, [true, false]], [1, [false, true]]]) {
+        await page.locator('.popup-visit-row').nth(n).hover();
+        await until(async () => assert.deepEqual(await filled(), want));
+      }
+    }),
 
     // Aufnahme vom 24.12.: Pins am Rand lagen so dicht an der Displaykante, dass die Karte beim Antippen jedes Mal nach innen rückte
     ...[['Handy', PHONE], ['Tablet', TABLET], ['Desktop', DESKTOP]].map(([name, device]) => flow(`Startzoom ${name}: kein Popup verschiebt die Karte; Statusleiste/Dynamic Island und Logo bleiben frei von Pins und Popups`, device, async page => {

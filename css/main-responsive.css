@@ -133,12 +133,17 @@
     --popup-link-hover-color: black;
   }
 
+  /* Termin und Adresse: das Feld bleibt hell → Statusfarbe abdunkeln, damit sie darauf lesbar ist */
+  .leaflet-container .popup-visit-row {
+    --visit-color: color-mix(in srgb, var(--status-color, var(--space-hover)) 50%, black);
+  }
+
   .leaflet-popup-content a {
     color: var(--popup-link-color);
   }
 
   /* URL-Farbe beim Hover auf schwarz im Dark Mode */
-  .leaflet-popup-content a:not(.navigation-icon):hover {
+  .leaflet-popup-content a:not(.popup-visit-row):hover {
     color: var(--popup-link-hover-color);
   }
 
@@ -208,8 +213,8 @@
     touch-action: manipulation;
   }
 
-  /* Adresse im Popup: am Handy größer, unterwegs besser lesbar */
-  .navigation-icon {
+  /* Termin und Adresse im Popup: am Handy größer, unterwegs besser lesbar */
+  .popup-visit {
     font-size: 1.2em;
   }
 

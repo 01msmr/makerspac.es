@@ -19,8 +19,8 @@ import { appContext } from '../shared/app-context.js';
 import { bookmarkManager } from '../data/bookmark-manager.js';
 import { consent } from '../settings/datasync.js';
 import { markerStateManager } from './marker-state.js';
-import { buildPopupHTML, fitWorkshopIcons } from './popup-builder.js';
-import { isPhone, isTouch, safeTop, workshopTooltipShift, workshopTooltipOpensDown, workshopArrowShift } from '../shared/layout-mode.js';
+import { buildPopupHTML } from './popup-builder.js';
+import { isPhone, isTouch, safeTop } from '../shared/layout-mode.js';
 import { openOverlayTab } from '../overlay/overlay-loader.js';
 
 // ─── Injizierte Abhängigkeiten (in initMarkerManager gesetzt) ───────────────
@@ -292,19 +292,20 @@ export const zfill = AppConfig.zfill;
 //   maxShift = wrapperBreite/2 − borderRadius (Pfeil bleibt auf der flachen Kante)
 // - Vertikal: spiegelt das Popup unter den Marker wenn es oben aus dem Screen ragt
 //   Nutzt CSS `translate`-Property (unabhängig von Leaflet's `transform`) + CSS-Variable
-// pan: Rest per Kartenbewegung ausgleichen (nur beim Öffnen)
-function adjustPopupPosition(popup, map, pan = true) {
+// - pan: Rest per Kartenbewegung ausgleichen (nur beim Öffnen)
+// - tight: passt es weder über noch unter den Pin → noch einmal mit engeren Abständen (.popup-tight)
+function adjustPopupPosition(popup, map, pan = true, tight = false) {
   const el = popup._container;
   if (!el) return;
 
   const wrapper = el.querySelector('.leaflet-popup-content-wrapper');
   if (!wrapper) return;
-  fitWorkshopIcons(el);
 
   // Reset
   wrapper.style.transform = '';
   el.style.removeProperty('--tip-dx');
   el.classList.remove('popup-flipped');
+  el.classList.toggle('popup-tight', tight);
   el.style.removeProperty('--flip-dy');
 
   // Gespiegeltes Popup: Abstand zum Marker-Punkt aus der Pin-Größe hergeleitet (Pfeilspitze genau an der Pin-Spitze), s. config.js popupFlipGap
@@ -359,7 +360,7 @@ function adjustPopupPosition(popup, map, pan = true) {
       flipDy = markerScreenY - popupRect.top + FLIP_GAP;
       el.style.setProperty('--flip-dy', `${flipDy}px`);
       el.classList.add('popup-flipped');
-    }
+    } else if (!tight) return adjustPopupPosition(popup, map, pan, true);
   }
 
   // Horizontal: Popup links/rechts aus dem Container oder hinter UI-Elementen
@@ -767,47 +768,7 @@ function setStickyPopup(marker) {
  * nach createMap(), vor loadData()).
  * @param {{ map: import('leaflet').Map, icons: any }} deps
  */
-/** Workshop-Tooltip (microtip) seitlich verschieben, wo er sonst unter Logo/Einstellungen/Suchspalte verschwände — nur so weit wie nötig (CSS: --tip-dx);
- *  ist über der Zeile trotzdem kein freier Platz, klappt er nach unten auf (data-microtip-position) */
-const TIP_OBSTACLES = '.title-bar, .settings-switcher, .search-container';
-function placeWorkshopTooltip(e) {
-  const row = e.target instanceof Element ? e.target.closest('.popup-workshops') : null;
-  if (!row) return;
-  const cs = getComputedStyle(row, '::after');
-  const w = parseFloat(cs.width) + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
-  const h = parseFloat(cs.height) + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
-  if (!(w > 0 && h > 0)) return;
-  const r = row.getBoundingClientRect();
-  // Mittig über den Symbolen, nicht über der Zeile (die ist so breit wie das ganze Popup, die Symbole stehen links)
-  const shown = row.querySelectorAll('.popup-workshops-row > :not([hidden])');     // Symbole und ggf. „+x“
-  const iconsLeft = shown[0].getBoundingClientRect().left, iconsRight = shown[shown.length - 1].getBoundingClientRect().right;
-  const cx = (iconsLeft + iconsRight) / 2;
-  const offset = cx - (r.left + r.width / 2);                                      // CSS setzt Tooltip und Pfeil in die Zeilenmitte
-  const left = cx - w / 2, right = cx + w / 2;
-  const above = { left, right, top: r.top - 16 - h, bottom: r.top - 16 };          // microtip: 11 px Abstand + 5 px Hover-Versatz
-  const below = { left, right, top: r.bottom + 11, bottom: r.bottom + 11 + h };    // … nach unten ohne Hover-Versatz
-  const obstacles = [...document.querySelectorAll(TIP_OBSTACLES)].map((el) => el.getBoundingClientRect()).filter((o) => o.width > 0 && o.height > 0);
-  const shift = (/** @type {typeof above} */ b) => workshopTooltipShift(b, obstacles, document.documentElement.clientWidth);
-  const dxAbove = shift(above);
-  const covered = obstacles.some((o) => above.left + dxAbove < o.right && above.right + dxAbove > o.left && above.top < o.bottom && above.bottom > o.top);
-  const area = map.getContainer().getBoundingClientRect();
-  const down = workshopTooltipOpensDown({ top: above.top, covered }, below, { top: area.top + safeTop(), bottom: area.bottom });
-  row.setAttribute('data-microtip-position', down ? 'bottom' : 'top');
-  const bubble = down ? below : above, dx = down ? shift(below) : dxAbove;
-  row.style.setProperty('--tip-dx', offset + dx + 'px');
-  // Pfeil mitziehen: am Tooltip angebunden, zeigt auf die gerade Oberkante des Popups (zwischen den oberen Rundungen)
-  const wrap = row.closest('.leaflet-popup-content-wrapper');
-  if (wrap) {
-    const pr = wrap.getBoundingClientRect(), wcs = getComputedStyle(wrap);
-    const radius = Math.max(parseFloat(wcs.borderTopLeftRadius) || 0, parseFloat(wcs.borderTopRightRadius) || 0);
-    const tip = !down && row.closest('.popup-flipped')?.querySelector('.leaflet-popup-tip')?.getBoundingClientRect();   // Popup unter dem Pin: Spitze oben
-    row.style.setProperty('--tip-arrow-dx', offset + workshopArrowShift({ cx, bubbleLeft: bubble.left + dx, bubbleRight: bubble.right + dx, popupLeft: pr.left, popupRight: pr.right, popupRadius: radius, iconsLeft, iconsRight, tipX: tip ? tip.left + tip.width / 2 : null }) + 'px');
-  }
-}
-
 export function initMarkerManager({ map: mapInstance, icons: iconsRef }) {
-  document.addEventListener('pointerover', placeWorkshopTooltip, true);   // Hover (Desktop)
-  document.addEventListener('pointerdown', placeWorkshopTooltip, true);   // Tippen (Touch)
   map = mapInstance;
   icons = iconsRef;
 
