@@ -169,8 +169,8 @@
 a#url {
   display: block;
   margin: 0 -13px -13px;
-  padding: 4px 13px 6px;
-  border-radius: 0 0 calc(var(--radius-panel) - 1px) calc(var(--radius-panel) - 1px);   /* konzentrisch zum 1-px-Rand */
+  padding: 4px 13px 3px;   /* über und unter der Schrift bleibt gleich viel frei */
+  border-radius: 0 0 calc(var(--radius-panel) - 3px) calc(var(--radius-panel) - 3px);   /* enger als der Rand: greift unter die Linie, sonst schimmerte in den Ecken der Hintergrund durch */
   color: var(--popup-text);
   cursor: alias;
   text-align: right;
