@@ -35,8 +35,10 @@ const HORIZONTAL_MARGIN = 25;
 /** Marker-Icon-Ausdehnung um den Ankerpunkt (Icon ~25×41, Anker unten Mitte) */
 const ICON_SIDE = 13;
 const ICON_UP = 41;
-/** Handy/Tablet unten: halber großer Gruppen-Kreis (sitzt mittig auf seinem Punkt) + Quellenangabe-Zeile */
-const AREA_BOTTOM = 36;
+/** Handy/Tablet: halber großer Gruppen-Kreis (48 px, map-clusters.js) — er sitzt mittig auf seinem Punkt und ist breiter als ein Pin */
+const CLUSTER_HALF = 24;
+/** Handy/Tablet unten: Gruppen-Kreis + Quellenangabe-Zeile */
+const AREA_BOTTOM = CLUSTER_HALF + 12;
 
 /**
  * Sucht eine Verschiebung t, sodass alle (fest skalierten) Punkte im Polygon
@@ -382,7 +384,8 @@ class ZoomManager {
     const title = rel(document.querySelector('.title-bar'));
     const mobile = isMobileUI();
     const iconUp = mobile ? FIT_MARGIN - popupAnchorY() : ICON_UP;
-    const leftUI = title ? { right: title.right + ICON_SIDE, bottom: title.bottom + iconUp } : null;
+    const iconSide = mobile ? CLUSTER_HALF + FIT_MARGIN : ICON_SIDE;
+    const leftUI = title ? { right: title.right + iconSide, bottom: title.bottom + iconUp } : null;
 
     // Handy/Tablet: Suche und Liste liegen unter der Karte (#map endet darüber) → oben rechts steht nur die Zahnrad-Leiste
     let ru = mobile ? null : rel(document.querySelector('.search-container'));
@@ -397,7 +400,7 @@ class ZoomManager {
       ? { left: Math.min(ru.left, switcher.left), right: Math.max(ru.right, switcher.right), bottom: Math.max(ru.bottom, switcher.bottom) }
       : switcher;
 
-    const rightUI = ru ? { left: ru.left - ICON_SIDE, bottom: ru.bottom + iconUp } : null;
+    const rightUI = ru ? { left: ru.left - iconSide, bottom: ru.bottom + iconUp } : null;
     return { leftUI, rightUI };
   }
 

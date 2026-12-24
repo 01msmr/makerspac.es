@@ -55,7 +55,7 @@ test('Karte', { concurrency: 4 }, async t => {
     }, { hash: '?tiles=vector' }),
 
     // Aufnahme vom 24.12.: Pins am Rand lagen so dicht an der Displaykante, dass die Karte beim Antippen jedes Mal nach innen rückte
-    ...[['Handy', PHONE], ['Tablet', TABLET]].map(([name, device]) => flow(`Startzoom ${name}: kein Popup verschiebt die Karte; Statusleiste/Dynamic Island bleibt frei von Pins und Popups`, device, async page => {
+    ...[['Handy', PHONE], ['Tablet', TABLET]].map(([name, device]) => flow(`Startzoom ${name}: kein Popup verschiebt die Karte; Statusleiste/Dynamic Island und Logo bleiben frei von Pins und Popups`, device, async page => {
       await settledZoom(page);
       const result = await page.evaluate(async () => {
         const map = window.map, box = map.getContainer().getBoundingClientRect();
@@ -64,17 +64,25 @@ test('Karte', { concurrency: 4 }, async t => {
         const pins = [];
         window.clusterGroup.eachLayer(pin => { if (pin._icon) pins.push({ pin, at: map.latLngToContainerPoint(pin.getLatLng()) }); });
         pins.sort((a, b) => a.at.x - b.at.x);
-        const popupTops = [];
+        const popupTops = [], logo = document.querySelector('.title');
+        const overlaps = (a, b, gap = 0) => a.right > b.left - gap && a.left < b.right + gap && a.bottom > b.top - gap && a.top < b.bottom + gap;
+        const crowding = [...document.querySelectorAll('.leaflet-marker-icon')].filter(e => overlaps(e.getBoundingClientRect(), logo.getBoundingClientRect(), 7)).length;
+        let logoHits = 0, wrongDim = 0;
         for (const { pin } of pins) {
           pin.openPopup();
           await new Promise(r => setTimeout(r, 400));
-          popupTops.push(document.querySelector('.leaflet-popup-content-wrapper').getBoundingClientRect().top);
+          const popup = document.querySelector('.leaflet-popup-content-wrapper').getBoundingClientRect();
+          popupTops.push(popup.top);
+          const covered = overlaps(popup, logo.getBoundingClientRect());
+          if (covered !== logo.classList.contains('popup-active')) wrongDim++;
+          if (covered || overlaps(pin._icon.getBoundingClientRect(), logo.getBoundingClientRect())) logoHits++;
           pin.closePopup();
         }
-        return { pans, popupTops, count: pins.length, pinTop: Math.min(...pins.map(p => p.at.y)) - 41, side: Math.min(pins[0].at.x, box.width - pins.at(-1).at.x) };
+        return { pans, popupTops, logoHits, wrongDim, crowding, count: pins.length, pinTop: Math.min(...pins.map(p => p.at.y)) - 41, side: Math.min(pins[0].at.x, box.width - pins.at(-1).at.x) };
       });
       assert.ok(result.count >= 5, `zu wenige Pins für eine Aussage: ${result.count}`);
       assert.deepEqual(result.pans, []);
+      assert.deepEqual({ logoHits: result.logoHits, wrongDim: result.wrongDim, crowding: result.crowding }, { logoHits: 0, wrongDim: 0, crowding: 0 }, 'Logo bleibt frei und wird nur blass, wenn es verdeckt ist');
       assert.ok(result.side >= 43, `Randabstand ${result.side}`);
       assert.ok(result.pinTop >= SAFE_TOP, `Pin in der Statusleiste: ${result.pinTop}`);
       assert.ok(Math.min(...result.popupTops) >= SAFE_TOP, `Popup in der Statusleiste: ${Math.min(...result.popupTops)}`);

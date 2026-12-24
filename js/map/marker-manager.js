@@ -325,8 +325,9 @@ function adjustPopupPosition(popup, map) {
 
   const midY = mapRect.top + mapRect.height / 2;
 
-  // Horizontale Überlappung mit dem Popup prüfen (nur überlappende Elemente schränken ein)
-  const hOverlap = r => r.right > popupRect.left && r.left < popupRect.right;
+  // Horizontale Überlappung mit dem Popup prüfen (nur überlappende Elemente schränken ein) — dort, wo es nach dem Einrücken vom Rand steht
+  const inset = Math.max(0, mapRect.left + pad - wrapperRect.left) || Math.min(0, mapRect.right - pad - wrapperRect.right);
+  const hOverlap = r => r.right > popupRect.left + inset && r.left < popupRect.right + inset;
 
   // Obere Grenze: Unterkante der oberen UI-Elemente die horizontal mit dem Popup überlappen
   // Handy/Tablet: auch Zahnrad-Leiste und Statusleiste/Dynamic Island sind für Popups gesperrt
@@ -351,7 +352,7 @@ function adjustPopupPosition(popup, map) {
     const markerContainerPt = map.latLngToContainerPoint(latlng);
     const markerScreenY = mapRect.top + markerContainerPt.y;
     const flippedBottom = markerScreenY + FLIP_GAP + popupRect.height;
-    if (flippedBottom <= bottomBoundary) {
+    if (flippedBottom <= bottomBoundary + pad - 2) {   // lieber knapp am unteren Rand als über Logo/Zahnrad
       flipDy = markerScreenY - popupRect.top + FLIP_GAP;
       el.style.setProperty('--flip-dy', `${flipDy}px`);
       el.classList.add('popup-flipped');
@@ -524,16 +525,6 @@ function _applyPopupOpenHandler(marker, location) {
 
     const popup = marker.getPopup();
     const popupElement = popup._container;
-    const logoElement = document.querySelector('.title');
-
-    // Logo ausblenden wenn Popup überlappt — Reads zuerst, dann Write
-    if (popupElement && logoElement) {
-      const popupRect = popupElement.getBoundingClientRect();
-      const logoRect = logoElement.getBoundingClientRect();
-      const isOverlapping = !(popupRect.right < logoRect.left || popupRect.left > logoRect.right ||
-        popupRect.bottom < logoRect.top || popupRect.top > logoRect.bottom);
-      if (isOverlapping) logoElement.classList.add('popup-active');
-    }
 
     // Container-Listener einmalig binden — popup._container ist pro Marker persistent,
     // daher akkumulieren mousedown/click/dblclick/mouseenter ohne diesen Guard bei jedem Open.
@@ -596,7 +587,10 @@ function _applyPopupOpenHandler(marker, location) {
       }, 350);
     }
 
-    requestAnimationFrame(() => adjustPopupPosition(popup, map));
+    requestAnimationFrame(() => {
+      adjustPopupPosition(popup, map);
+      dimCoveredLogo(popup);
+    });
 
     const navLink = e.popup._container.querySelector('.navigation-icon');
     if (navLink) {
@@ -606,6 +600,14 @@ function _applyPopupOpenHandler(marker, location) {
 
     bookmarkManager.initializeBookmarkListeners(e.popup._container);
   });
+}
+
+/** Logo abdimmen, wenn das Popup es verdeckt — erst NACH dem Platzieren messen: umgeklappt liegt das Popup unter dem Pin und das Logo bleibt frei @param {any} popup */
+function dimCoveredLogo(popup) {
+  const logo = document.querySelector('.title'), box = popup._container?.querySelector('.leaflet-popup-content-wrapper');
+  if (!logo || !box || !popup.isOpen()) return;
+  const a = box.getBoundingClientRect(), b = logo.getBoundingClientRect();
+  logo.classList.toggle('popup-active', a.right >= b.left && a.left <= b.right && a.bottom >= b.top && a.top <= b.bottom);
 }
 
 // --- Popup Close: URL zurücksetzen, Sticky-State aufräumen ---
