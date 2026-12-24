@@ -123,6 +123,20 @@ test('Karte', { concurrency: 4 }, async t => {
       await until(async () => assert.doesNotMatch(await button.getAttribute('class'), /visible/));
     }),
 
+    flow('Während des Startflugs suchen: Die Karte landet beim neuen Ziel, kein Knopf „zurück“, das Mausrad rastet wieder ein', DESKTOP, async page => {
+      await page.clock.setSystemTime(NOON);
+      await page.evaluate(() => {
+        const { zoomManager: z, map } = window, to = (lat, lng) => [{ getLatLng: () => L.latLng(lat, lng) }];
+        const around = (lat, lng) => L.latLngBounds([lat - .1, lng - .1], [lat + .1, lng + .1]);
+        z.executeThreeFrameZoom(map.getBounds(), around(48.1, 11.5), to(48.1, 11.5));                       // München …
+        setTimeout(() => z.executeThreeFrameZoom(map.getBounds(), around(53.55, 10), to(53.55, 10)), 300);   // … doch lieber Hamburg
+      });
+      await page.waitForTimeout(4500);
+      const { lat, zoom: end, snap, auto, moved } = await page.evaluate(() => ({ lat: window.map.getCenter().lat, zoom: window.map.getZoom(), snap: window.map.options.zoomSnap, auto: window.zoomManager._isAutoZooming, moved: window.zoomManager._userMoved }));
+      assert.ok(Math.abs(lat - 53.55) < .05 && end === 13, `${lat} / Zoom ${end}`);
+      assert.deepEqual({ snap, auto, moved }, { snap: 1, auto: false, moved: false });
+    }),
+
     flow('Klick auf die Karte und Rechtsklick schließen das Popup; Klick auf das Logo löscht Suche und Filter', DESKTOP, async page => {
       const items = page.locator('#suggestions-dropdown .listing-item[data-location-id]');
       const all = await items.count();

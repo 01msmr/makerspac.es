@@ -158,6 +158,8 @@ class ZoomManager {
     // bis Searchbar fokussiert oder Suchtext geändert wird.
     this._userMoved = false;
     this._isAutoZooming = false;
+    /** Laufende Nummer des Auto-Zooms: Ein neuer löst den alten ab, dessen Rest (zweite Flughälfte, Aufräumen) dann nicht mehr zählt */
+    this._run = 0;
 
     // Overlap Detection
     this.overlapCheckInterval = null;
@@ -175,6 +177,7 @@ class ZoomManager {
    */
   init(map) {
     this.map = map;
+    this._zoomSnap = map.options.zoomSnap;   // Einrasten des Mausrads; Auto-Zoom hebt es kurz auf (nie den aktuellen Wert merken: der ist im Flug 0)
     this.suggestionsDropdown = document.getElementById('suggestions-dropdown');
     this.searchBar = document.getElementById('search-bar');
 
@@ -289,6 +292,7 @@ class ZoomManager {
     this.previousZoomBounds = bounds;
     this._area = { bounds, latlngs };
     const { center, zoom } = this.fitView(bounds, latlngs);
+    this._run++;
     this._isAutoZooming = true;
     this.map.once('moveend', () => { this._isAutoZooming = false; });
     this.map.setView(center, zoom, { animate: true, duration: 0.35 });
@@ -310,11 +314,10 @@ class ZoomManager {
    *        ohne latlngs wird die Bounding-Box (4 Ecken) gefittet
    */
   flyToBoundsTight(bounds, options = {}, latlngs = null) {
-    const origSnap = this.map.options.zoomSnap;
     this.map.options.zoomSnap = 0;
     const { center, zoom } = this.fitView(bounds, latlngs);
     this.map.flyTo(center, zoom, options);
-    this.map.once('moveend', () => { this.map.options.zoomSnap = origSnap; });
+    this.map.once('moveend', () => { this.map.options.zoomSnap = this._zoomSnap; });
   }
 
   /**
@@ -405,12 +408,14 @@ class ZoomManager {
     const mapContainer = document.getElementById('map');
     mapContainer?.classList.add('map-is-zooming');
     this._isAutoZooming = true;
+    const run = ++this._run;
     this.stopDropdownOverlapDetection();
 
     const firstFrameInfo = this.createZoomPreviewFrame(firstBounds);
     let secondFrameInfo = null;
 
     setTimeout(() => {
+      if (run !== this._run) return;
       secondFrameInfo = this.createZoomPreviewFrame(secondBounds);
       if (this.shouldActivateTransparency(secondBounds)) {
         this.startDropdownOverlapDetection(secondFrameInfo.extendedBounds);
@@ -425,6 +430,7 @@ class ZoomManager {
 
     this.removeZoomPreviewFrame(firstFrameInfo.layer);
     await new Promise(resolve => setTimeout(resolve, 500));
+    if (run !== this._run) return this.removeZoomPreviewFrame(secondFrameInfo?.layer);   // inzwischen neu gesucht: nicht mehr zum alten Ziel fliegen
 
     this.stopDropdownOverlapDetection();
 
@@ -442,6 +448,7 @@ class ZoomManager {
       }
     });
 
+    if (run !== this._run) return this.removeZoomPreviewFrame(secondFrameInfo?.layer);
     this._isAutoZooming = false;
     this.suggestionsDropdown?.classList.remove('is-zooming');
     mapContainer?.classList.remove('map-is-zooming');
@@ -460,6 +467,7 @@ class ZoomManager {
     this.stopDropdownOverlapDetection();
 
     this._isAutoZooming = true;
+    const run = ++this._run;
     const zoomOptions = { duration: 1.0 };
     const zoomPromise = new Promise(resolve => {
       this.map.once('zoomend moveend', resolve);
@@ -475,11 +483,11 @@ class ZoomManager {
     });
 
     zoomPromise.then(() => {
+      if (!keepFrame) this.removeZoomPreviewFrame(frameToRemove);
+      if (run !== this._run) return;
       this._isAutoZooming = false;
       this.suggestionsDropdown?.classList.remove('is-zooming');
-      if (!keepFrame) {
-        this.removeZoomPreviewFrame(frameToRemove);
-      }
+      document.getElementById('map')?.classList.remove('map-is-zooming');   // auch von einem abgelösten Flug
       if (!isMobileUI()) this.searchBar?.focus();
     });
   }
