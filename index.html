@@ -73,8 +73,8 @@
 
   <!-- App CSS -->
   <link rel="stylesheet" href="css/tokens-NUYLZSAC.css" />
-  <link rel="stylesheet" href="css/main-layout-Q6HRYXC7.css" />
-  <link rel="stylesheet" href="css/main-components-XMHS37QS.css" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="css/main-layout-APGC7Q7X.css" />
+  <link rel="stylesheet" href="css/main-components-D7GKIAN6.css" media="print" onload="this.media='all'" />
   <link rel="stylesheet" href="css/popup-4YIYELCJ.css" media="print" onload="this.media='all'" />
   <link rel="stylesheet" href="css/greeting-NZTF5ZMX.css" media="print" onload="this.media='all'" />
   <link rel="stylesheet" href="css/main-responsive-35KKYLTH.css" />
@@ -100,7 +100,7 @@
     <link rel="stylesheet" href="libs/leaflet-markercluster/MarkerCluster.Default.css" />
     <link rel="stylesheet" href="libs/microtip.css" />
     <link rel="stylesheet" href="libs/flag-icons/css/flag-icons.min.css" />
-    <link rel="stylesheet" href="css/main-components-XMHS37QS.css" />
+    <link rel="stylesheet" href="css/main-components-D7GKIAN6.css" />
     <link rel="stylesheet" href="css/popup-4YIYELCJ.css" />
     <link rel="stylesheet" href="css/greeting-NZTF5ZMX.css" />
     <link rel="stylesheet" href="css/listing-core-K6BUMBRM.css" />
@@ -130,15 +130,15 @@
   </script>
 
   <!-- App-JS: map.js als ES Module (importiert alle App-Module) -->
-  <link rel="modulepreload" href="js/map-KSPFCD5K.js" />
+  <link rel="modulepreload" href="js/map-427ZPJ5C.js" />
   <link rel="modulepreload" href="js/chunk-RNCJJPVC.js" />
   <link rel="modulepreload" href="js/chunk-S5NBMGUI.js" />
-  <link rel="modulepreload" href="js/chunk-EPMMOGVQ.js" />
+  <link rel="modulepreload" href="js/chunk-2RO72DQJ.js" />
   <link rel="modulepreload" href="js/chunk-QSCKDSZF.js" />
   <link rel="modulepreload" href="js/chunk-U5CBF4B6.js" />
   <link rel="modulepreload" href="js/chunk-ZISQAPBN.js" />
   <link rel="modulepreload" href="js/chunk-TDJSPTPS.js" />
-  <script type="module" src="js/map-KSPFCD5K.js"></script>
+  <script type="module" src="js/map-427ZPJ5C.js"></script>
 
   <!-- JSON-LD: WebApplication -->
   <script type="application/ld+json">
@@ -194,6 +194,7 @@
   <!-- Überschrift und Weg zu den Listen-Seiten (ADR-017): für Vorlese-Programme, Tastatur (sichtbar beim Fokus) und Suchmaschinen -->
   <h1 class="visually-hidden">Makerspaces, FabLabs und Hackerspaces auf der Karte</h1>
   <nav class="skip-links" aria-label="Makerspaces">
+    <button type="button" class="visually-hidden" onclick="document.getElementById('search-bar').focus()">Suche / Search</button>
     <a class="visually-hidden" href="/de/" hreflang="de" lang="de">Alle Makerspaces als Liste</a>
     <a class="visually-hidden" href="/en/" hreflang="en" lang="en">All makerspaces as a list</a>
   </nav>
@@ -218,7 +219,7 @@
       }
     }, { once: true });
   </script>
-  <div id="map"></div>
+  <div id="map" role="main"></div>
 
   <div class="title-bar">
     <a href="./">
@@ -237,7 +238,7 @@
   </div>
 
   <!-- search bar container -->
-  <div class="search-container">
+  <div class="search-container" role="search">
     <div class="search-input-row">
       <div class="filter-btn-area">
         <button id="filter-toggle-btn" class="filter-toggle-btn" aria-label="Filter">
