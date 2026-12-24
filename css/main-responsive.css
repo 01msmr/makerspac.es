@@ -128,7 +128,6 @@
   }
 
   .leaflet-popup-content {
-    --popup-title-color: var(--text-color);   /* Popup-Titel (a h3 in popup.css) */
     --popup-link-color: #66b3ff;               /* Links im Popup (a#url, Termine) */
     --popup-link-hover-color: black;
     --visit-bg: rgba(255, 255, 255, 0.1);      /* Feld für Termin und Adresse (popup.css) */

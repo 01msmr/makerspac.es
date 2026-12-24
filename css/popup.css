@@ -149,7 +149,7 @@ a#url:hover {
 a h3 {
   padding: 0.2em 0.3em 0.2em 2.4em;
   display: inline;
-  color: var(--popup-title-color, white);   /* Dark Mode: --popup-title-color in main-responsive.css (statt konkurrierendem !important) */
+  color: white;
   text-decoration: none;
   border-radius: .36em;
   background-color: white;
