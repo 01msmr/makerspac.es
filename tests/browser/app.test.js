@@ -74,10 +74,12 @@ test('Abläufe', { concurrency: 4 }, async t => {
       await eventually(async () => { assert.equal(await hash(page), '#/germany'); assert.equal(await count(page), all); });
     }),
 
-    flow('Link mit Filtern: Ansicht, Hinweis unter dem Logo', DESKTOP, { hash: '#/open/for-all' }, async page => {
+    flow('Link mit Filtern: Ansicht, Hinweis unter dem Logo', DESKTOP, { hash: '#/open/for-all', wait: false }, async page => {
+      // zuerst: der Hinweis steht nur 3 s, unter Last wäre er nach den anderen Prüfungen schon weg
+      assert.match(await page.locator('.settings-hash-toast').innerText({ timeout: 30000 }), /aktive Filter:\s+offen\s+für alle/);
+      await ready(page);
       await eventually(async () => assert.equal(await hash(page), '#/?open&for-all'));
       await eventually(async () => { const n = await count(page); assert.ok(n > 2 && n < 60, `${n} offene`); });
-      assert.match(await page.locator('.settings-hash-toast').innerText(), /aktive Filter:\s+offen\s+für alle/);
     }),
 
     flow('Link auf einen Space: Popup offen, die Liste zeigt sein Land', DESKTOP, { hash: `#/${one.ID}` }, async page => {
