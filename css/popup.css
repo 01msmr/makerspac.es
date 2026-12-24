@@ -63,7 +63,7 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  border-radius: var(--radius-panel);
+  border-radius: inherit;
   pointer-events: none;
   box-shadow: 0 3px 14px rgba(0, 0, 0, 0.4);
   --tc: calc(50% + 0.5px + var(--tip-dx, 0px));
@@ -86,7 +86,7 @@
   position: absolute;
   inset: -1px;
   border: 1px solid var(--outline-color);   /* dünner Rand: schwarz, im Dark Mode gedämpft grau (--outline-color); auf allen Geräten */
-  border-radius: var(--radius-panel);
+  border-radius: inherit;
   pointer-events: none;
   /* Ausschnitt in der Randlinie an der Spitze (24 px ≈ Außenbreite der Raute an der Popup-Kante, 3 px hoch): unten, beim gespiegelten Popup oben.
      x = Wrapper-Mitte + --tip-dx (marker-manager.js adjustPopupPosition: der Pfeil bleibt am Marker, wenn das Popup am Rand seitlich verschoben wird).
@@ -143,29 +143,12 @@
 }
 .popup-peek i { margin-right: 6px; color: var(--status-color); }
 
-/* s. CLICK_GUARD_MS */
-.popup-unfolding :is(a, button, .bookmark-icon, .popup-bookmark) { pointer-events: none; }
-
-/* fertig aufgeklappt: kein weiteres Einblenden */
-.leaflet-popup.popup-unfolded { animation: none; }
-
-/* Aufklappen: das ganze Popup öffnet sich aus dem Umriss des flachen, von der Spitze weg */
-@media (prefers-reduced-motion: no-preference) {
-  .leaflet-popup.popup-unfolding {
-    --side: calc(50% - var(--peek-width) / 2);
-    --rest: calc(100% - var(--peek-height) - 20px);   /* 20 px = Spitze */
-    animation: popup-unfold 0.14s ease-out;
-  }
-  .leaflet-popup.popup-unfolding.popup-flipped { animation-name: popup-unfold-down; }
-}
-@keyframes popup-unfold {
-  from { clip-path: inset(var(--rest) var(--side) 0 round 17px); }
-  to { clip-path: inset(-20px -120px round 20px); }
-}
-@keyframes popup-unfold-down {
-  from { clip-path: inset(0 var(--side) var(--rest) round 17px); }
-  to { clip-path: inset(-20px -120px round 20px); }
-}
+/* Vom flachen zum ganzen Popup und zurück (popup-peek.js morph): Die Bewegung ersetzt das Ein- und Ausblenden, beides zusammen flackerte */
+.leaflet-popup:is(.popup-growing, .popup-grown, .popup-shrinking) { animation: none; }
+.leaflet-popup:is(.popup-growing, .popup-shrinking) { transition: none; }
+.popup-growing :is(a, button, .bookmark-icon, .popup-bookmark) { pointer-events: none; }   /* s. CLICK_GUARD_MS */
+.popup-shrinking, .popup-shrinking * { pointer-events: none; }
+.popup-peek.is-waiting { visibility: hidden; }
 
 /* ═══ Inhalt: Links, Name, Raster ═══ */
 /* Fußleiste: reicht bis an die Seiten und die runde Unterkante des Popups (Außenabstand des Inhalts + 1 px Innenabstand von Leaflet) */

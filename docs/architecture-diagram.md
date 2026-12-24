@@ -78,7 +78,7 @@ stateDiagram-v2
 ```
 
 - **Nie `marker.openPopup()` im eigenen Klick-Handler:** Er läuft vor Leaflets `_openPopup`; das sähe ein offenes Popup und schlösse es
-  sofort wieder. Leaflets Umschalter ist am Pin abgeschaltet (`_openPopup` in `createMarkerForLocation`): Ein weiterer Klick lässt das Popup unberührt.
+  sofort wieder. Leaflets Umschalter ist am Pin ersetzt (`_openPopup` in `createMarkerForLocation`): Ein weiterer Klick schließt das Popup, in den ersten 0,4 s nicht (Doppelklick).
 - **Hover-Handler gibt es nur ohne Touch** (`isTouch()`): Ein Tap löst `mouseover` aus, aber nie `mouseout` → `isHovering` bliebe hängen.
 
 ---

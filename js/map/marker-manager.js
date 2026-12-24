@@ -21,7 +21,7 @@ import { consent } from '../settings/datasync.js';
 import { markerStateManager } from './marker-state.js';
 import { buildPopupHTML } from './popup-builder.js';
 import { adjustPopupPosition } from './popup-place.js';
-import { hidePeek, hidePeekSoon, showPeek, unfoldFromPeek } from './popup-peek.js';
+import { CLICK_GUARD_MS, growFromPeek, hidePeek, hidePeekSoon, showPeek, shrinkToPeek } from './popup-peek.js';
 import { isPhone, isTouch } from '../shared/layout-mode.js';
 import { openOverlayTab } from '../overlay/overlay-loader.js';
 
@@ -321,9 +321,14 @@ export function createMarkerForLocation(location) {
   appContext.markerById.set(location.ID, marker);
 
   _applyMarkerClickHandler(marker);
-  // Klick auf den Pin eines offenen Popups: Leaflet würde es schließen (Umschalter) → bleibt offen. Zu geht es per Esc, Klick ins Leere, anderen Pin oder Kreis
+  // Klick auf den Pin eines offenen Popups schließt es (am Desktop schrumpft es zum flachen); ein Doppelklick lässt es offen
   const pin = /** @type {any} */ (marker), openOnClick = pin._openPopup;
-  pin._openPopup = function (/** @type {any} */ e) { if (this.isPopupOpen()) L.DomEvent.stop(e); else openOnClick.call(this, e); };
+  pin._openPopup = function (/** @type {any} */ e) {
+    if (!this.isPopupOpen()) { openOnClick.call(this, e); return; }
+    L.DomEvent.stop(e);
+    if (Date.now() - this._openedAt < CLICK_GUARD_MS) return;
+    if (isTouch()) this.closePopup(); else shrinkToPeek(this, () => peekAt(this, location));
+  };
   marker.bindPopup(() => popupContent(location), POPUP_OPTIONS);
   _applyPopupOpenHandler(marker, location);
   _applyPopupCloseHandler(marker);
@@ -374,6 +379,7 @@ function _applyMarkerClickHandler(marker) {
 function _applyPopupOpenHandler(marker, location) {
   marker.on('popupopen', (e) => {
     openPopupMarkers.add(marker);
+    /** @type {any} */ (marker)._openedAt = Date.now();
     marker._popupShown = true;
     syncPinBig(marker);
     const wasOpenedByHover = marker._openedByHover;
@@ -413,7 +419,7 @@ function _applyPopupOpenHandler(marker, location) {
 
     const popup = marker.getPopup();
     const popupElement = popup._container;
-    unfoldFromPeek(popup, map);
+    const isPlaced = growFromPeek(popup, map);
 
     // Container-Listener einmalig binden — popup._container ist pro Marker persistent,
     // daher akkumulieren mousedown/click/dblclick/mouseenter ohne diesen Guard bei jedem Open.
@@ -453,7 +459,7 @@ function _applyPopupOpenHandler(marker, location) {
     }
 
     requestAnimationFrame(() => {
-      adjustPopupPosition(popup, map);
+      if (!isPlaced) adjustPopupPosition(popup, map);
       dimCovered();
     });
 
@@ -518,8 +524,8 @@ function _applyPopupCloseHandler(marker) {
   });
 }
 
-// --- Hover (nur Maus): flaches Popup mit Name und Tür, Pin etwas größer. Aufgeklappt wird per Klick (Pin oder flaches Popup) oder wenn die Maus auf dem
-// flachen Popup verweilt — nicht schon am Pin, sonst klappten beim bloßen Darüberfahren überall Popups auf ---
+// --- Hover (nur Maus): flaches Popup mit Name und Tür, Pin etwas größer. Zum ganzen wächst es per Klick (Pin oder flaches Popup) oder wenn die Maus auf dem
+// flachen Popup verweilt — nicht schon am Pin, sonst gingen beim bloßen Darüberfahren überall Popups auf ---
 
 /**
  * @param {LeafletMarker} marker
@@ -529,21 +535,23 @@ function _applyMarkerHoverHandlers(marker, location) {
   // Touch-Geräte simulieren mouseover/mouseout beim Tippen
   if (isTouch()) return;
 
-  marker.on('mouseover', () => {
-    if (marker.isPopupOpen()) return;
-    markerStateManager.setState(marker.locationId, { isHovering: true });   // → syncPinBig via onChange
-    showPeek(map, marker, location, {
-      html: popupContent(location),
-      options: POPUP_OPTIONS,
-      onOpen: () => marker.openPopup(),
-      onHide: () => {
-        markerStateManager.setState(marker.locationId, { isHovering: false });
-        updateMarkerIcon(marker, location);
-      },
-    });
-  });
+  marker.on('mouseover', () => { if (!marker.isPopupOpen()) peekAt(marker, location); });
   marker.on('mouseout', () => hidePeekSoon());
   marker.on('remove', () => hidePeek(marker));
+}
+
+/** Flaches Popup zeigen, Pin groß @param {LeafletMarker} marker @param {MakerSpace} location */
+function peekAt(marker, location) {
+  markerStateManager.setState(marker.locationId, { isHovering: true });   // → syncPinBig via onChange
+  showPeek(map, marker, location, {
+    html: popupContent(location),
+    options: POPUP_OPTIONS,
+    onOpen: () => marker.openPopup(),
+    onHide: () => {
+      markerStateManager.setState(marker.locationId, { isHovering: false });
+      updateMarkerIcon(marker, location);
+    },
+  });
 }
 
 /**

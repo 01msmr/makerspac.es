@@ -98,6 +98,26 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       await page.locator(POP).waitFor({ state: 'detached' });
     }),
 
+    desktop('Kreis auf eine Gruppe ziehen: er bleibt, die Gruppe zeigt ihre Namen nicht', async page => {
+      const { from, to } = await page.evaluate(() => {
+        const box = document.querySelector('path.nearby-circle-draggable').getBoundingClientRect(), isOn = (x, y, selector) => document.elementFromPoint(x, y)?.closest(selector);
+        const from = Array.from({ length: 40 }, (_, k) => ({ x: box.x + box.width * k / 40, y: box.y + box.height / 2 + 7 })).find(p => isOn(p.x, p.y, '.nearby-circle-draggable'));
+        const middles = [...document.querySelectorAll('.marker-cluster-small')].map(icon => icon.getBoundingClientRect()).map(r => ({ x: r.x + r.width / 2, y: r.y + r.height / 2 }));
+        return { from, to: middles.find(p => isOn(p.x, p.y, '.marker-cluster') && Math.hypot(p.x - from.x, p.y - from.y) > 60) };
+      });
+      const before = await circle(page);
+      await page.mouse.move(from.x, from.y);
+      await page.mouse.down();
+      await page.mouse.move(to.x, to.y, { steps: 8 });
+      await page.waitForTimeout(300);
+      assert.equal(await page.locator('.cluster-names, .popup-peek').count(), 0);
+      await page.mouse.up();
+      await page.waitForTimeout(400);
+      assert.equal(await page.locator(POP).count(), 1);
+      const now = await circle(page);
+      assert.ok(Math.abs(now.x - before.x - (to.x - from.x)) < 3 && Math.abs(now.y - before.y - (to.y - from.y)) < 3, 'liegt, wo er losgelassen wurde');
+    }),
+
     desktop('Kreis ziehen: neue Mitte, neue Treffer', async page => {
       const ids = () => page.locator(`${POP} .listing-item`).evaluateAll(l => l.map(e => e.dataset.locationId).join());
       const before = await ids(), c = await circle(page);

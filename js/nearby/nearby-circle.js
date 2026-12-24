@@ -6,6 +6,13 @@ import AppConfig from '../shared/config.js';
 const GROW_MS = 200;
 const easeInOut = (/** @type {number} */ p) => (p < 0.5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2);
 
+/** Zum Loslassen gehört noch ein Klick. Über einem Pin oder einer Gruppe gälte er der Karte, und die schlösse „In der Nähe“ */
+function swallowClick() {
+  const stop = (/** @type {Event} */ e) => e.stopPropagation();
+  document.addEventListener('click', stop, { capture: true });
+  setTimeout(() => document.removeEventListener('click', stop, { capture: true }));
+}
+
 export class SearchCircle {
   /**
    * @param {any} map Leaflet-Karte
@@ -71,6 +78,10 @@ export class SearchCircle {
     /** @type {any} */ let mouseStart = null;
     /** @type {any} */ let circleStart = null;
 
+    // Alle Mausereignisse bleiben beim Umkreis, auch wenn er über Pins und Gruppen gezogen wird (sonst zeigten die ihre Namen)
+    const path = layer.getElement();
+    path?.addEventListener('pointerdown', (/** @type {PointerEvent} */ e) => path.setPointerCapture(e.pointerId));
+
     layer.on('mouseover', () => { if (!this.isDragging) setCursor('move'); });
     layer.on('mouseout', () => { if (!this.isDragging) setCursor(''); });
     layer.on('mousedown', (/** @type {any} */ e) => {
@@ -93,6 +104,7 @@ export class SearchCircle {
     const onUp = () => {
       if (!this.isDragging) return;
       this.isDragging = false;
+      swallowClick();
       map.dragging.enable();
       const el = layer.getElement();
       if (el) el.style.cursor = '';

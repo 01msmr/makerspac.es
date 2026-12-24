@@ -1,6 +1,6 @@
 /* layer:app */
 @layer app {
-/* Admin-Review — nutzt die Variablen aus main-layout.css / main-responsive.css (Dark Mode inklusive).
+/* Admin-Review — nutzt die Variablen aus main-layout.css (hell und dunkel).
    Status-Farben: --space-open (grün) · --space-closed (rot) · --space-unknown (gelb/orange), gesetzt von colours.js (applyCssColours).
    Seitenhintergrund = --dropdown-alt-bg (hellgrau bzw. dunkelgrau im Dark Mode), Karten = --dropdown-bg. */
 

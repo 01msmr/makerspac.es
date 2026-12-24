@@ -255,7 +255,7 @@ test('Karte', { concurrency: 4 }, async t => {
       assert.ok(await zoom(page) > start);
     }),
 
-    flow('Desktop: Maus auf einem Pin zeigt das flache Popup; Klick auf Pin oder flaches Popup oder Verweilen darauf klappt es auf, ein weiterer Klick schließt es nicht', DESKTOP, async page => {
+    flow('Desktop: Maus auf einem Pin zeigt das flache Popup; Klick auf Pin oder flaches Popup oder Verweilen darauf öffnet das ganze; ein weiterer Klick auf den Pin schrumpft es zurück', DESKTOP, async page => {
       await settledZoom(page);
       const pin = await page.evaluate(() => {
         for (const [id, { _icon: icon }] of window.app.markerById) {
@@ -285,10 +285,11 @@ test('Karte', { concurrency: 4 }, async t => {
         await page.waitForTimeout(450);
         const full = await tip();
         assert.ok(Math.abs(full.x - flat.x) <= 1 && Math.abs(full.y - flat.y) <= 1, `${name}: die Spitze bleibt beim Aufklappen am Pin (${flat.x}/${flat.y} → ${full.x}/${full.y})`);
-        await page.mouse.click(pin.x, pin.y);
-        await page.waitForTimeout(400);
-        assert.deepEqual(await popups(), [0, 1], `${name}: weiterer Klick lässt es offen`);
         assert.equal(await page.evaluate(() => window.fades), 0, `${name}: flackert nicht (kein zweites Einblenden)`);
+        await page.mouse.click(pin.x, pin.y);
+        await until(async () => assert.deepEqual(await popups(), [1, 0], `${name}: weiterer Klick schließt es, das flache steht wieder da`));
+        const back = await tip();
+        assert.ok(Math.abs(back.x - flat.x) <= 1 && Math.abs(back.y - flat.y) <= 1, `${name}: auch beim Schrumpfen bleibt die Spitze am Pin`);
         await page.keyboard.press('Escape');
         await page.mouse.move(1, 300);
         await until(async () => assert.deepEqual(await popups(), [0, 0]));
@@ -297,6 +298,45 @@ test('Karte', { concurrency: 4 }, async t => {
       await until(async () => assert.deepEqual(await popups(), [1, 0]));
       await page.mouse.move(1, 300);
       await until(async () => assert.deepEqual(await popups(), [0, 0], 'Maus weg: flaches Popup weg'));
+    }),
+
+    flow('Desktop: Das Popup wächst ohne Sprung aus dem flachen und schrumpft genauso zurück; ein Doppelklick lässt es offen', DESKTOP, async page => {
+      await settledZoom(page);
+      const pin = await page.evaluate(() => {
+        for (const { _icon: icon } of window.app.markerById.values()) {
+          const box = icon?.getBoundingClientRect(), x = box?.left + box?.width / 2, y = box?.top + 15;
+          if (icon && document.elementFromPoint(x, y)?.closest('.leaflet-marker-icon') === icon) return { x, y };
+        }
+      });
+      /** Bild für Bild: Größe, Lage der Spitze und Deckkraft dessen, was zu sehen ist */
+      const record = act => page.evaluate(async ([x, y, act]) => {
+        const icon = document.elementFromPoint(x, y).closest('.leaflet-marker-icon'), frames = [];
+        const look = () => {
+          const seen = [...document.querySelectorAll('.leaflet-popup')].filter(p => getComputedStyle(p).visibility === 'visible' && getComputedStyle(p).opacity > 0);
+          const box = seen[0]?.querySelector('.leaflet-popup-content-wrapper').getBoundingClientRect(), tip = seen[0]?.querySelector('.leaflet-popup-tip-container').getBoundingClientRect();
+          frames.push({ seen: seen.length, opacity: seen[0] && Number(getComputedStyle(seen[0]).opacity), height: box?.height, tipX: tip?.x, tipY: tip?.y });
+        };
+        look();
+        for (let k = 0; k < act; k++) icon.click();
+        const until = performance.now() + 320;
+        while (performance.now() < until) { await new Promise(requestAnimationFrame); look(); }
+        return frames;
+      }, [pin.x, pin.y, act]);
+      const isSmooth = (frames, name) => {
+        assert.ok(frames.every(f => f.seen === 1 && f.opacity === 1), `${name}: in jedem Bild genau ein Popup, voll deckend: ${JSON.stringify(frames.find(f => f.seen !== 1 || f.opacity !== 1))}`);
+        assert.ok(frames.every(f => Math.abs(f.tipX - frames[0].tipX) <= 1 && Math.abs(f.tipY - frames[0].tipY) <= 1), `${name}: die Spitze steht still: ${JSON.stringify(frames)}`);
+        const heights = frames.map(f => f.height), [low, high] = [Math.min(...heights), Math.max(...heights)];
+        assert.ok(heights.some(h => h > low + 5 && h < high - 5), `${name}: Zwischengrößen: ${heights.map(Math.round)}`);
+      };
+      await page.mouse.move(pin.x, pin.y, { steps: 3 });
+      await page.locator('.popup-peek').waitFor();
+      await page.waitForTimeout(300);
+      isSmooth(await record(1), 'wachsen');
+      await page.waitForTimeout(200);
+      isSmooth(await record(1), 'schrumpfen');
+      assert.equal(await page.locator('.popup-peek').count(), 1);
+      isSmooth(await record(2), 'Doppelklick');
+      assert.equal(await page.locator('.leaflet-popup:not(.popup-peek)').count(), 1);
     }),
 
     flow('Desktop: Schweif und Linie zum Pin haben genau die Farbe des markierten Eintrags, hell und dunkel', DESKTOP, async page => {
