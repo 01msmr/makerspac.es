@@ -51,3 +51,8 @@ test('6: die Ebenen-Leiter ist aufsteigend (Popup < Steuerung < Suchspalte < Hin
   const order = ['map-ui', 'title', 'popup', 'controls', 'panel', 'notice', 'hint', 'toast', 'sheet', 'sheet-top', 'consent', 'overlay', 'overlay-top'];
   for (let i = 1; i < order.length; i++) assert.ok(v(order[i]) > v(order[i - 1]), `${order[i]} muss über ${order[i - 1]} liegen`);
 });
+
+test('Jeder benutzte Grauton ist in tokens.css festgelegt (ein unbekannter macht die ganze Angabe wirkungslos)', () => {
+  const known = new Set(tokens.match(/--grey-\d+(?=:)/g));
+  for (const f of appCss) assert.deepEqual((read(f).match(/(?<=var\()--grey-\d+/g) ?? []).filter(name => !known.has(name)), [], f);
+});
