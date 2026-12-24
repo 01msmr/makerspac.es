@@ -267,6 +267,26 @@ test('Filternamen kollidieren mit keinem Land und keiner Stadt', () => {
   assert.deepEqual([...FILTER_LINKS.keys()].filter(n => places.has(n)), []);
 });
 
+test('Link auf einen Space: die Liste bleibt, wie sie ist; fehlt er darin (oder beim Laden), zeigt sie sein Land — nie nur ihn', () => {
+  const u = ui();
+  const shown = () => [rm._activeCountryFilter, u.pills[0]?.text, u.styles.size, u.hash()];
+  Object.assign(rm, { openLocationPopup: noop, zoomToLocations: noop });
+  try {
+    u.open('#/2');                                                             // beim Laden
+    assert.deepEqual(shown(), ['Germany', undefined, 0, '#/germany/berlin/2/hackerspace-berlin']);
+    rm.clearLocationURL(2); assert.equal(u.hash(), '#/germany');               // Popup zu
+    u.open('#/germany/berlin?laser');
+    rm.styleFilterManager.lastFilteredIds = new Set([2]);
+    u.open('#/2');                                                             // steht in der Liste: Ort und Filter bleiben
+    assert.deepEqual([shown().slice(0, 3), u.runs.length], [[null, 'Berlin', 1], 0]);
+    rm.clearLocationURL(2);
+    rm.styleFilterManager.lastFilteredIds = new Set([5]);
+    rm.searchManager.searchBar.value = 'xyz';
+    u.open('#/2');
+    assert.deepEqual([shown().slice(0, 3), rm.searchManager.searchBar.value], [['Germany', undefined, 0], '']);
+  } finally { delete rm.openLocationPopup; delete rm.zoomToLocations; }
+});
+
 test('Popup: Adresse des Space, danach wieder die Ansicht; ein anderer Link bleibt stehen', () => {
   const u = ui({ favorites: [2] });
   u.open('#/germany?fav');

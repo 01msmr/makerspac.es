@@ -80,10 +80,11 @@ test('Abläufe', { concurrency: 4 }, async t => {
       assert.match(await page.locator('.settings-hash-toast').innerText(), /aktive Filter:\s+offen\s+für alle/);
     }),
 
-    flow('Link auf einen Space: genau dieser Eintrag, Popup offen; Eintrag anklicken öffnet das Popup', DESKTOP, { hash: `#/${one.ID}` }, async page => {
+    flow('Link auf einen Space: Popup offen, die Liste zeigt sein Land', DESKTOP, { hash: `#/${one.ID}` }, async page => {
       await page.locator('.leaflet-popup').waitFor();
-      assert.equal(await page.locator(ITEMS).first().getAttribute('data-location-id'), String(one.ID));
       assert.ok((await page.locator('.leaflet-popup').innerText()).includes(one.name));
+      assert.equal(await page.locator(`${ITEMS}[data-location-id="${one.ID}"]`).count(), 1);
+      assert.equal(await count(page), german.length);
     }),
 
     flow('Eintrag in der Liste anklicken: Popup mit Name und Link zur Website', DESKTOP, { hash: `#/germany/${BIG.toLowerCase()}` }, async page => {
@@ -114,6 +115,7 @@ test('Abläufe', { concurrency: 4 }, async t => {
         const box = selector => page.locator(selector).first().boundingBox();
         await cards.first().waitFor();
         assert.deepEqual([await cards.count(), await page.locator('.greeting-edge').count(), await page.locator('.greeting-more').innerText()], [1, 2, '+2']);
+        await page.waitForFunction(() => document.querySelector('.greeting-stack').getAnimations().length === 0);   // Einblendung zu Ende: vorher sitzt sie 10 px höher
         const [stack, logo, gear] = [await box('.greeting-stack'), await box('.title'), await box('.settings-gear-button-solo:not(.desktop-rezoom-btn)')];
         for (const other of [logo, gear]) {
           assert.ok(stack.x >= other.x + other.width || stack.x + stack.width <= other.x || stack.y >= other.y + other.height, `Meldung überlappt: ${JSON.stringify([stack, other])}`);
@@ -121,7 +123,7 @@ test('Abläufe', { concurrency: 4 }, async t => {
         assert.ok(stack.x >= 0);
         const parts = await page.locator('.greeting-card > *').evaluateAll(l => l.map(e => e.getBoundingClientRect()).map(r => [r.left, r.right, r.height]));
         assert.ok(parts.every(p => p[2] === parts[0][2]) && parts.slice(1).every((p, i) => p[0] - parts[i][1] < 0.1), `volle Höhe, ohne Lücke: ${JSON.stringify(parts)}`);
-        const ring = await box('.greeting-close i');
+        const ring = await box('.greeting-close svg');
         for (const toggle of ['.greeting-more', '.greeting-edges']) {      // „+2“ und die Kanten öffnen den Stapel, „−“ schließt ihn; der Space öffnet sich dabei nicht
           await page.click(toggle);
           assert.deepEqual([await cards.count(), await page.locator('.greeting-edge').count(), await page.locator('.greeting-more').getAttribute('aria-expanded')], [3, 0, 'true']);
@@ -142,6 +144,12 @@ test('Abläufe', { concurrency: 4 }, async t => {
         await eventually(async () => assert.match(await hash(page), /\/41(\/|$)/));
         await dot.waitFor({ state: 'attached' });
         await noSideways(page);
+        // Die Liste ist nicht auf diesen Space eingeschränkt, auch nicht nach dem Neuladen (24.12.: man kam nicht mehr heraus); das × der Filterleiste zeigt wieder alles
+        await page.reload(); await ready(page);
+        await eventually(async () => assert.deepEqual([await page.locator('.leaflet-popup').count(), await page.locator(ITEMS).count() > 100], [1, true]));
+        const inCountry = await page.locator(ITEMS).count();
+        await page.locator('.filter-pill-clear-all:visible').first().click();
+        await eventually(async () => { assert.equal(await hash(page), '#/'); assert.ok(await page.locator(ITEMS).count() > inCountry); });
         // Schiebt man das Popup unter die Meldung, macht sie Platz; danach ist sie wieder da
         await page.evaluate(() => {   // Pin fest auf die Karte: beim Verschieben darf ihn keine Bündelung schließen, und kein Flug läuft mehr
           const { map, markerById, clusterGroup } = window.app, marker = markerById.get(41);

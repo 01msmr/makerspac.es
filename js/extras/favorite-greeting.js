@@ -60,6 +60,9 @@ function computeDue() {
   return dueSpaces(ids, S.ctx?.locationById || new Map(), {}, new Date(), { ignoreQuiet: true });
 }
 
+/** × im Kreis als Grafik: ein Schriftzeichen säße je nach Bildschirm einen halben Punkt neben der Mitte */
+const CLOSE_ICON = '<svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="7"/><path d="M4.5 4.5l5 5m0-5l-5 5"/></svg>';
+
 /** @param {string} className @param {string} label @param {() => void} onClick @param {string} [text] */
 function button(className, label, onClick, text = '') {
   const b = document.createElement('button');
@@ -103,7 +106,7 @@ function buildStack(due) {
     cards[0].append(more);
   }
   const x = button('greeting-close', t.close, close);
-  x.innerHTML = '<i class="fas fa-xmark" aria-hidden="true"></i>';
+  x.innerHTML = CLOSE_ICON;
   cards[0].append(x);
   stack.append(...cards);
   if (others && !S.expanded) stack.append(buildEdges(due.slice(1, 1 + MAX_EDGES)));

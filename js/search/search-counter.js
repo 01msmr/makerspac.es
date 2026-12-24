@@ -6,8 +6,8 @@ import { asButton } from '../shared/keyboard.js';
 
 export class SearchCounter {
   /**
-   * @param {{ getTerms: () => string[], onClear: () => void, isZoomShown: () => boolean, hideZoom: () => void }} o
-   *   getTerms = aktive Suchbegriffe (Pillen + Text); Tippen auf Zahl oder Chips löscht sie, die Filter bleiben
+   * @param {{ getTerms: () => string[], isClearable: () => boolean, onClear: () => void, isZoomShown: () => boolean, hideZoom: () => void }} o
+   *   getTerms = aktive Suchbegriffe (Pillen + Text); Tippen auf Zahl oder Chips löscht sie (oder die Auswahl eines Listen-Links), die Filter bleiben
    */
   constructor(o) {
     this.o = o;
@@ -15,14 +15,14 @@ export class SearchCounter {
     this.map = document.getElementById('map-counter');
     this.mapTerms = document.getElementById('map-terms');
     for (const el of [this.bar, document.getElementById('map-status')]) {
-      el?.addEventListener('click', (e) => { e.stopPropagation(); if (o.getTerms().length) o.onClear(); });
+      el?.addEventListener('click', (e) => { e.stopPropagation(); if (o.isClearable()) o.onClear(); });
     }
   }
 
   /** @param {number} count */
   update(count) {
     const label = `${count} ${appContext.i18n?.t('nearbySpaces.makerspaces') || 'makerspaces'}`;
-    const isClearable = this.o.getTerms().length > 0;
+    const isClearable = this.o.isClearable();
     for (const el of [this.bar, this.map]) {
       if (!el) continue;
       el.classList.add('visible');

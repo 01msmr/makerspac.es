@@ -108,7 +108,7 @@ export class RoutingManager {
     if (hash.startsWith('#s=')) { window.location.reload(); return; }   // Umzugslink auf der offenen Seite: datasync.js liest ihn beim Laden
     this._ensureDataLoaded();
     this._addressLocked = true;
-    const spaceId = this._showRoute(hash);
+    const spaceId = this._showRoute(hash, this._ownHash === null);
     this._addressLocked = false;
     if (spaceId) this.navigateToLocations([spaceId], true);
     else if (hash.startsWith('#/bookmarks/')) this._ownHash = hash;   // bleibt stehen, bis gesucht oder gefiltert wird
@@ -129,8 +129,8 @@ export class RoutingManager {
     if (text.length) showToast([appContext.i18n?.t('filter.active'), ...text].filter(Boolean).join('<br>'));
   }
 
-  /** @returns {number|undefined} ID, wenn der Link genau einen Space zeigt */
-  _showRoute(hash) {
+  /** @param {string} hash @param {boolean} isStart Adresse beim Laden der Seite @returns {number|undefined} ID, wenn der Link genau einen Space zeigt */
+  _showRoute(hash, isStart) {
     if (hash === '' || hash === '#') { this.autoDetectAndApplyCountry(); return; }
     const [path, query = ''] = hash.replace(/^#\/?/, '').toLowerCase().split('?');
     const isFilter = name => FILTER_LINKS.has(name);
@@ -139,10 +139,8 @@ export class RoutingManager {
     // Spaces: #/12 · #/land/stadt/12/name · #/bookmarks/12,234 (alte Links)
     const list = /^\d+$/.test(parts[0]) ? parts[0] : parts[0] === 'bookmarks' ? parts[1] : parts[2];
     const locations = (list || '').split(',').map(id => appContext.locationById.get(parseInt(id, 10))).filter(Boolean);
-    if (locations.length) {
-      this.showLocations(locations);
-      return locations.length === 1 ? locations[0].ID : undefined;
-    }
+    if (locations.length === 1) { this.showSpace(locations[0], isStart); return locations[0].ID; }
+    if (locations.length) { this.showLocations(locations); return; }
 
     const country = this.findCountryBySlug(parts[0] || '');
     const city = this.findCityBySlug((country ? parts[1] : parts[0]) || '');   // #/berlin geht auch ohne Land
@@ -301,6 +299,34 @@ export class RoutingManager {
     });
   }
 
+  /**
+   * Link auf einen Space (Meldung, Push, geteilter Link): wie ein Tipp in der Liste — Karte dorthin, Popup auf. Die Liste wird NICHT auf ihn
+   * eingeschränkt: sonst stünde nur noch er da, ohne erkennbaren Weg zurück, auch nach dem Neuladen.
+   * Kommt er in der aktuellen Liste nicht vor (oder wird die Seite gerade geladen), zeigt sie sein Land — ohne Pin ginge kein Popup auf.
+   */
+  showSpace(location, isStart = false) {
+    const search = this.searchManager;
+    if (!search || search._manualSpaceClick) return;   // gerade ein Item angeklickt: Popup und Filter stehen schon richtig
+    if (isStart || !this.styleFilterManager?.lastFilteredIds?.has(location.ID)) {
+      if (search.searchBar) search.searchBar.value = '';
+      search._skipAutoZoom = true;                     // nicht erst auf das Land zoomen
+      this._showPlace({ country: location.loc.country, filters: [] });
+      search._skipAutoZoom = false;
+    }
+    search.zoomManager?.cancelAutoZoom();
+    if (isTouch()) {
+      search.zoomManager?.resetUserMoved();
+      search.zoomManager?.triggerAutoZoom([location], search._findMarker);
+    } else {
+      this.zoomToLocations([location]);
+    }
+    setTimeout(() => this.openLocationPopup(location), 500);
+  }
+
+  /** Zeigt die Liste gerade nur die Spaces eines solchen Links? Dann hebt das × an der Trefferzahl die Auswahl auf. */
+  get isListLink() { return this._isOnLocationRoute && window.location.hash.startsWith('#/bookmarks/'); }
+
+  /** Alter Link auf mehrere Spaces (#/bookmarks/12,234): Liste und Karte zeigen genau diese. */
   showLocations(locations) {
     if (!this.searchManager) return;
     // Gerade ein Item angeklickt: Popup und Filter stehen schon richtig
@@ -311,20 +337,13 @@ export class RoutingManager {
     this._activeCountryFilter = null;
     if (this.searchManager.searchBar) this.searchManager.searchBar.value = '';
     this.searchManager.zoomManager?.cancelAutoZoom();
-    const ownZoom = locations.length === 1 && !isTouch();   // zoomToLocations() übernimmt
-    if (ownZoom) this.searchManager._skipAutoZoom = true;
     this.searchManager.pillsManager?.clear();
     if (this.styleFilterManager) {
       this.styleFilterManager.selectedStyles.clear();
       this.styleFilterManager.applyPreFilters(locations);
     }
     this.searchManager.showOnly(locations);
-    if (ownZoom) this.searchManager._skipAutoZoom = false;
     this.zoomToLocations(locations);
-    if (locations.length === 1) setTimeout(() => this.openLocationPopup(locations[0]), 500);
-
-    // Meta Update
-    if (locations.length === 1) this._setLocationMeta(locations[0]);
   }
 
   /** Seitentitel/Meta für einen einzelnen Space. */

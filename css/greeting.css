@@ -81,16 +81,9 @@
   display: flex;
   justify-content: flex-end;
 }
-.greeting-close i {
-  box-sizing: border-box;
-  width: var(--greeting-circle);
-  height: var(--greeting-circle);
-  border: 1px solid white;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  font-size: 9px;
-}
+.greeting-close svg { width: var(--greeting-circle); height: var(--greeting-circle); }
+.greeting-close circle { fill: white; }
+.greeting-close path { stroke: var(--status-color, var(--space-hover)); stroke-width: 1.7; stroke-linecap: round; }
 
 .greeting-card :is(a, button):focus-visible { outline: 2px solid white; outline-offset: -3px; }
 

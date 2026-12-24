@@ -73,6 +73,7 @@ export class SearchHeader {
     });
     this.counter = new SearchCounter({
       getTerms: () => this.searchTerms(),
+      isClearable: () => this.searchTerms().length > 0 || !!appContext.routingManager?.isListLink,
       onClear: () => this.clearSearchTerms(),
       isZoomShown: () => this.zoomManager.zoomIndicatorActive,
       hideZoom: () => this.zoomManager.deactivateZoomIndicator(),
@@ -180,7 +181,11 @@ export class SearchHeader {
       this.categoryBar?.render();
       if (this.filters.active('bookmarks').length) this.triggerFilterUpdate();
     });
-    appContext.spaceAPI?.onStatusUpdate(() => this.triggerFilterUpdate());
+    appContext.spaceAPI?.onStatusUpdate(() => {
+      this._skipAutoZoom = !!appContext.routingManager?._isOnLocationRoute;   // ein Space wird gezeigt: neue Farben dürfen die Karte nicht wegfahren
+      this.triggerFilterUpdate();
+      this._skipAutoZoom = false;
+    });
   }
 
   _createPillsAndAutocomplete() {
