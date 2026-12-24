@@ -5,7 +5,7 @@
 //   Network-First → HTML (immer aktuelle Version)
 
 // Strategie-Update: status.json → Network-First (immer aktuell); Rest s.o.
-const VERSION = 'v226'; // Deploy-Bot erhöht sie bei JEDEM Deploy mit geänderten App-Dateien → neues sw.js → Geräte installieren neu + „Veraltet“-Hinweis
+const VERSION = 'v227'; // Deploy-Bot erhöht sie bei JEDEM Deploy mit geänderten App-Dateien → neues sw.js → Geräte installieren neu + „Veraltet“-Hinweis
 const TILES_VERSION = 'v1'; // Kartenkacheln unabhängig von VERSION: ein Deploy löscht sie NICHT (nur bei geänderter Kachel-Strategie von Hand erhöhen)
 const CACHE_STATIC = `ms-static-${VERSION}`;
 const CACHE_DATA = `ms-data-${VERSION}`;
@@ -16,16 +16,21 @@ const STATIC_ASSETS = [
   '/',
   '/index.html',
   // App CSS
-  '/css/tokens-PN7O35WL.css',
-  '/css/main-layout-DDOYOEIF.css',
-  '/css/main-components-2YRJJVTP.css',
-  '/css/settings-TGGF7HAU.css',
-  '/css/overlay-ZJUVZAHQ.css',
-  '/css/main-responsive-SZAJUTLC.css',
-  '/css/listing-core-ER4V24JA.css',
-  '/css/search-XEASSOU6.css',
-  '/css/nearby-MWUEH56E.css',
-  '/css/styles-autocomplete-SRCXMXID.css',
+  '/css/tokens-NUYLZSAC.css',
+  '/css/main-layout-LMWNFFVA.css',
+  '/css/main-components-XMHS37QS.css',
+  '/css/popup-4YIYELCJ.css',
+  '/css/greeting-NZTF5ZMX.css',
+  '/css/settings-576HH65K.css',
+  '/css/overlay-POJBKOPF.css',
+  '/css/main-responsive-35KKYLTH.css',
+  '/css/listing-core-K6BUMBRM.css',
+  '/css/search-EGR63NOP.css',
+  '/css/result-list-KA2HUR2Z.css',
+  '/css/category-bar-N356H2RU.css',
+  '/css/mobile-filter-7BSV5N77.css',
+  '/css/nearby-73UDX5XB.css',
+  '/css/styles-autocomplete-FZPSPLAW.css',
   // Libs CSS
   '/libs/leaflet/leaflet.css',
   '/libs/leaflet-markercluster/MarkerCluster.css',
@@ -42,20 +47,20 @@ const STATIC_ASSETS = [
   // → not precached here; SW caches them on first fetch via cacheFirst fallback
   '/libs/qrcode.min.js',
   // App JS
-  '/js/favorite-greeting-V6A6GHDW.js',
-  '/js/map-4JSMGMIX.js',
+  '/js/favorite-greeting-4U65B2WW.js',
+  '/js/map-MDJNMWAM.js',
   '/js/map/tile-loader-SCVHSZBO.js',
   '/js/chunk-RNCJJPVC.js',
   '/js/extras/update-notice-CRKXQNR5.js',
-  '/js/embed-overlay-RWE75BAO.js',
+  '/js/embed-overlay-IMC3IPNH.js',
   '/js/chunk-S5NBMGUI.js',
   '/js/push-notify-YQR7TCFJ.js',
-  '/js/settings-menu-DO7D5AOJ.js',
-  '/js/chunk-VNWPOLSL.js',
+  '/js/settings-menu-A4F2ZSXJ.js',
+  '/js/chunk-ER5NBV5H.js',
   '/js/chunk-Y5LKJ4IP.js',
-  '/js/nearby-header-X42IL37S.js',
-  '/js/chunk-K2I2VFCB.js',
-  '/js/chunk-N345NF2U.js',
+  '/js/nearby-header-GLQECWZS.js',
+  '/js/chunk-L4WDFP73.js',
+  '/js/chunk-ZISQAPBN.js',
   '/js/demo-mode-OGQACJ3M.js',
   '/js/chunk-TDJSPTPS.js',
   '/js/embed-loader.js',
