@@ -110,18 +110,19 @@
        ~0,2 s bei Slow-4G). tile-loader.js wartet vor dem Plugin selbst auf Leaflet. map.js init() erhält später
        dasselbe Promise (idempotent). -->
   <script>
-    import('./js/map/tile-loader-DBPDM6XP.js').then(m => m.loadMaplibreAfterPins()).catch(() => {}); // erst nach den Pins; Fehler behandelt map.js erneut
+    import('./js/map/tile-loader-SCVHSZBO.js').then(m => m.loadMaplibreAfterPins()).catch(() => {}); // erst nach den Pins; Fehler behandelt map.js erneut
   </script>
 
   <!-- App-JS: map.js als ES Module (importiert alle App-Module) -->
-  <link rel="modulepreload" href="js/map-6CVZS22E.js" />
-  <link rel="modulepreload" href="js/chunk-Q4RR45O3.js" />
+  <link rel="modulepreload" href="js/map-4JSMGMIX.js" />
+  <link rel="modulepreload" href="js/chunk-RNCJJPVC.js" />
   <link rel="modulepreload" href="js/chunk-S5NBMGUI.js" />
-  <link rel="modulepreload" href="js/chunk-ICN2DNSI.js" />
+  <link rel="modulepreload" href="js/chunk-VNWPOLSL.js" />
   <link rel="modulepreload" href="js/chunk-Y5LKJ4IP.js" />
-  <link rel="modulepreload" href="js/chunk-PMZT5REO.js" />
+  <link rel="modulepreload" href="js/chunk-K2I2VFCB.js" />
   <link rel="modulepreload" href="js/chunk-N345NF2U.js" />
-  <script type="module" src="js/map-6CVZS22E.js"></script>
+  <link rel="modulepreload" href="js/chunk-TDJSPTPS.js" />
+  <script type="module" src="js/map-4JSMGMIX.js"></script>
 
   <!-- JSON-LD: WebApplication -->
   <script type="application/ld+json">
@@ -157,7 +158,7 @@
           // Deploy bis zu einem Tag (oder 5 Minuten offene Seite) den alten Stand. Ein bedingter Request, bei Gleichheit 304.
           reg.update().catch(function () {});
           // „Veraltet“-Hinweis mittig, wenn eine neue Version bereitsteht (Modul erst jetzt laden, nicht im Ladepfad der Karte)
-          import('/js/extras/update-notice-VVPEES5M.js').then(function (m) { m.initUpdateNotice(reg); }).catch(function () {});
+          import('/js/extras/update-notice-CRKXQNR5.js').then(function (m) { m.initUpdateNotice(reg); }).catch(function () {});
         });
       };
       var swCheck = function () {
@@ -248,7 +249,7 @@
           // Phone: Suche reagiert sofort (vor den Modulen): Eingabezeile einblenden (ohne Auto-Fokus/Tastatur).
           // Sobald MobileFilterUI geladen ist, bindet dessen init() den Button selbst (öffnet zusätzlich das Filter-Pane).
           document.getElementById('search-open-btn').addEventListener('click', function () {
-            if (window.mobileFilterUI) return;
+            if (window.app && window.app.mobileFilterUI) return;
             document.querySelector('.search-container').classList.add('search-open');
           });
         </script>
