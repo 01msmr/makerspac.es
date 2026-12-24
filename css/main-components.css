@@ -162,7 +162,7 @@
 
 /* ═══ Namensliste beim Überfahren einer Gruppe (cluster-names.js) ═══ */
 .leaflet-tooltip.cluster-names {
-  --edge: color-mix(in srgb, var(--popup-text) 40%, var(--map-placeholder));   /* Rand = Ende des Kegels, deckend: beide fließen ohne Naht ineinander */
+  --edge: color-mix(in srgb, var(--popup-text) 60%, var(--map-placeholder));   /* Rand = Ende des Kegels, deckend: beide fließen ohne Naht ineinander */
   padding: 2.5px 3px;
   border: 3px solid var(--edge);
   border-radius: var(--radius-small);
