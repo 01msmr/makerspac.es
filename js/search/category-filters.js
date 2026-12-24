@@ -105,11 +105,12 @@ export class CategoryFilters {
     return appContext.i18n?.t(path) || value;
   }
 
-  /** „9 in Hamburg“, „7 um Dresden“ */
+  /** „9 in Hamburg“, „7 um Dresden“, ohne bekannte Stadt „2 in dieser Gegend“ */
   circleLabel() {
     const { circle, lastFilteredLocations } = this.getSearchFilter();
     const { city, isWhole } = groupPlace([...circle].map(id => appContext.locationById.get(id)));
-    const place = appContext.i18n?.t(isWhole ? 'filter.circleIn' : 'filter.circleAround') || (isWhole ? 'in {city}' : 'around {city}');
+    const text = isWhole ? 'circleIn' : city ? 'circleAround' : 'circleArea';
+    const place = appContext.i18n?.t(`filter.${text}`) || city;
     return `${lastFilteredLocations.length} ${place.replace('{city}', escapeHtml(city))}`;
   }
 

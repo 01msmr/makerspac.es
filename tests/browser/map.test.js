@@ -284,9 +284,15 @@ test('Karte', { concurrency: 4 }, async t => {
         await until(async () => assert.deepEqual(await popups(), [1, 0], name));
         assert.equal(await page.locator('.popup-peek').innerText(), pin.name);
         await page.evaluate(() => { window.fades = 0; });
+        const tip = () => page.locator('.leaflet-popup-tip-container').first().boundingBox();
+        assert.ok(await page.locator('.pin-big').count(), 'schon unter der Maus groß');
+        await page.waitForTimeout(200);
+        const flat = await tip();
         await act();
         await until(async () => assert.deepEqual(await popups(), [0, 1], name));
         await page.waitForTimeout(450);
+        const full = await tip();
+        assert.ok(Math.abs(full.x - flat.x) <= 1 && Math.abs(full.y - flat.y) <= 1, `${name}: die Spitze bleibt beim Aufklappen am Pin (${flat.x}/${flat.y} → ${full.x}/${full.y})`);
         await page.mouse.click(pin.x, pin.y);
         await page.waitForTimeout(400);
         assert.deepEqual(await popups(), [0, 1], `${name}: weiterer Klick lässt es offen`);
@@ -337,7 +343,16 @@ test('Karte', { concurrency: 4 }, async t => {
       await until(async () => assert.equal(await names.count(), 7));
       const cut = await names.evaluateAll(lines => lines.map(line => line.querySelector('span')).filter(name => name.offsetWidth < name.scrollWidth && name.offsetWidth < 240).length);
       assert.equal(cut, 0, 'nur sehr lange Namen (über 240 px) werden gekürzt');
-      const list = await page.locator('.cluster-names').boundingBox(), edge = list.x > from.x ? list.x : list.x + list.width;
+      const list = await page.locator('.cluster-names').boundingBox();
+      assert.ok(await page.evaluate(({ x, y, width, height }) => {
+        const map = window.app.map, middle = [x + width / 2, y + height / 2];
+        const other = window.L.popup({ autoPan: false }).setLatLng(map.containerPointToLatLng(middle)).setContent('anderes Popup');
+        map._container.querySelector('.leaflet-popup-pane').prepend(other.addTo(map).getElement());   // war schon vor der Liste offen
+        const isListOnTop = !!document.elementFromPoint(middle[0], middle[1] - 10).closest('.cluster-names');
+        other.remove();
+        return isListOnTop;
+      }, list), 'die Liste liegt vor einem offenen Popup');
+      const edge = list.x > from.x ? list.x : list.x + list.width;
       for (let step = 1; step <= 5; step++) {   // langsamer als der Nachlauf (300 ms)
         await page.mouse.move(from.x + (edge - from.x) * step / 5, from.y);
         await page.waitForTimeout(100);

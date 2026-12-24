@@ -248,21 +248,19 @@ function createConnectionLine(suggestionItem, targetMarker, color = null, weight
   return connectionLine;
 }
 
-// PIN-GRÖSSE: ein Pin, Zustand als Klasse (kein Icon-Tausch, daher animierbar). Groß (.pin-big), solange die Maus auf dem Listeneintrag ist
-// ODER das Popup offen ist (auch per Tap auf Touch); nur leicht größer (.pin-hover), solange die Maus auf dem Pin ist. Einziger Ort, der das entscheidet; aufgerufen bei jeder
+// PIN-GRÖSSE: ein Pin, Zustand als Klasse (kein Icon-Tausch, daher animierbar). Groß (.pin-big), solange die Maus auf dem Pin oder dem
+// Listeneintrag ist ODER das Popup offen ist (auch per Tap auf Touch). Einziger Ort, der das entscheidet; aufgerufen bei jeder
 // Zustandsänderung (markerStateManager.onChange), bei popupopen/popupclose, beim Hinzufügen zur Karte und nach jedem setIcon.
 function syncPinBig(marker) {
   const el = marker?._icon;
   if (!el) return;
-  const st = markerStateManager.getState(marker.locationId);
-  const big = !!(st.isDropdownHovering || marker._popupShown), hover = st.isHovering && !big;
+  const big = !!(markerStateManager.isAnyHoverActive(marker.locationId) || marker._popupShown);
   // Neues Element (z. B. Marker aus dem Cluster geholt): erst den Ausgangszustand „klein“ rendern, sonst springt der Pin ohne Animation
-  if (!el._pinReady) { el._pinReady = true; if (big || hover) el.querySelector('.pin-body')?.getBoundingClientRect(); }
+  if (!el._pinReady) { el._pinReady = true; if (big) el.querySelector('.pin-body')?.getBoundingClientRect(); }
   el.classList.toggle('pin-big', big);
-  el.classList.toggle('pin-hover', hover);
   const loc = appContext.locationById?.get(marker.locationId);
   el.classList.toggle('pin-nostatus', !loc?.spaceapi?.endpoint);   // ohne SpaceAPI: Hover-Farbe (blau) statt Statusfarbe
-  const lift = big ? 1000 : hover ? 500 : 0;   // vergrößerter Pin über den Nachbarn
+  const lift = big ? 1000 : 0;   // vergrößerter Pin über den Nachbarn
   if (marker._pinLift !== lift) {
     marker._pinLift = lift;
     marker.setZIndexOffset(lift);

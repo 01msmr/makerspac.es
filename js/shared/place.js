@@ -66,9 +66,27 @@ export function escapeHtml(text) {
 }
 
 /**
+ * Größere Städte, etwa nach Einwohnern (ab rund 50.000): bekannt genug, um eine Gegend zu benennen. Neue Stadt mit einem Space → hier einreihen;
+ * fehlt sie, heißt die Gruppe nur seltener nach ihr. Kurzform wie `shortCity`.
+ */
+const LARGER_CITIES = ('Berlin,Kyiv,Wien,Hamburg,München,Köln,Frankfurt,Stuttgart,Düsseldorf,Leipzig,Dortmund,Essen,Bremen,Dresden,Hannover,Nürnberg,Zürich,Bochum,Wuppertal,'
+  + 'Bielefeld,Bonn,Münster,Mannheim,Karlsruhe,Graz,Wiesbaden,Gent,Gelsenkirchen,Aachen,Braunschweig,Kiel,Chemnitz,Eindhoven,Halle,Magdeburg,Groningen,Freiburg,'
+  + 'Krefeld,Mainz,Erfurt,Linz,Rostock,Kassel,Potsdam,Nijmegen,Saarbrücken,Hamm,Ludwigshafen,Oldenburg,Osnabrück,Arnhem,Leverkusen,Heidelberg,Darmstadt,Solingen,'
+  + 'Salzburg,Regensburg,Paderborn,Neuss,Ingolstadt,Luxembourg,Bern,Fürth,Innsbruck,Heilbronn,Ulm,Würzburg,Leiden,Winterthur,Aalborg,Bottrop,Reutlingen,Erlangen,'
+  + 'Koblenz,Recklinghausen,Trier,Jena,Bolzano-Bozen,Klagenfurt,Siegen,Gütersloh,Hildesheim,Hanau,Schwerin,Flensburg,Esslingen,Ludwigsburg,Gießen,Tübingen,Mechelen,'
+  + 'Konstanz,Worms,Minden,St. Gallen,Rheine,Wilhelmshaven,Brandenburg,Aschaffenburg,Bocholt,Kempten,Fulda,Dinslaken,Rosenheim,Nieuwegein,Neubrandenburg,'
+  + 'Friedrichshafen,Offenburg,Neu-Ulm,Greifswald,Stralsund,St. Pölten,Lingen,Ibbenbüren,Böblingen,Ravensburg').split(',');
+
+/** „Frankfurt am Main“ → „Frankfurt“, „Berlin-Moabit“ → „Berlin“, „JP Nijmegen“ (Rest der Postleitzahl) → „Nijmegen“ @param {string} city */
+function shortCity(city) {
+  const name = city.replace(/^[A-Z]{2} /, '').replace(/ (am|an der|im|ob der|bei|\().*/, ''), [main] = name.split('-');
+  return !LARGER_CITIES.includes(name) && LARGER_CITIES.includes(main) ? main : name;
+}
+
+/**
  * Kurzer Name für eine Gruppe von Spaces: „in Hamburg“, wenn alle dort liegen, sonst „um“ eine Stadt: Infrage kommen die mit
  * vielen eigenen Spaces (bekannt: München statt Kirchseeon), davon zählt die mit den meisten in der Umgebung (mittendrin: Köln statt Aachen).
- * Ohne Zusatz („Frankfurt am Main“ → „Frankfurt“), der Platz ist knapp.
+ * Hat jede nur einen Space, sagt das nichts: Dann zählt die größere Stadt (Neubrandenburg statt Beggerow); ist keine dabei, bleibt der Name leer.
  * @param {Pick<import('./types.js').MakerSpace, 'loc'>[]} spaces @returns {{ city: string, isWhole: boolean }}
  */
 export function groupPlace(spaces) {
@@ -77,10 +95,13 @@ export function groupPlace(spaces) {
   const cities = new Map();
   for (const { loc } of spaces) {
     const near = spaces.filter(({ loc: other }) => calculateDistance(+loc.lat, +loc.long, +other.lat, +other.long) <= AROUND_KM).length;
-    const known = cities.get(loc.city);
-    cities.set(loc.city, { own: (known?.own ?? 0) + 1, near: Math.max(known?.near ?? 0, near) });
+    const name = shortCity(loc.city), known = cities.get(name);
+    cities.set(name, { own: (known?.own ?? 0) + 1, near: Math.max(known?.near ?? 0, near) });
   }
+  if (cities.size === 1) return { city: [...cities.keys()][0], isWhole: true };
+
   const most = Math.max(...[...cities.values()].map(({ own }) => own));
+  if (most === 1) return { city: LARGER_CITIES.find(name => cities.has(name)) ?? '', isWhole: false };
   const [[city]] = [...cities].filter(([, { own }]) => own > most / 2).sort(([, a], [, b]) => b.near - a.near || b.own - a.own);
-  return { city: city.replace(/ (am|an der|im|ob der|bei|\().*/, ''), isWhole: cities.size === 1 };
+  return { city, isWhole: false };
 }

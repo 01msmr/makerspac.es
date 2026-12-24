@@ -17,18 +17,17 @@ const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 
 test('1: CSS: Skalierung um die Pin-Spitze, 0,15 s, Faktor und Ursprung = config.js; Spaces ohne SpaceAPI färben sich in die Hover-Farbe', () => {
   const css = read('css/main-layout.css');
-  const { PIN_BIG_SCALE, PIN_HOVER_SCALE, PIN_GEOMETRY } = cfg;
-  assert.match(css, new RegExp(`\\.ms-marker-icon\\.pin-hover \\.pin-body \\{ transform: scale\\(${PIN_HOVER_SCALE}\\); \\}`));
+  const { PIN_BIG_SCALE, PIN_GEOMETRY } = cfg;
   assert.match(css, new RegExp(`\\.ms-marker-icon \\.pin-body \\{ transform-box: view-box; transform-origin: ${PIN_GEOMETRY.TIP_X}px ${PIN_GEOMETRY.TIP_Y}px; transition: transform var\\(--dur-fast\\) ease-out; \\}`));
   assert.match(css, new RegExp(`\\.ms-marker-icon\\.pin-big \\.pin-body \\{ transform: scale\\(${PIN_BIG_SCALE}\\); \\}`));
   assert.match(css, /\.ms-marker-icon \.pin-fill \{ transition: fill var\(--dur-fast\) ease-out; \}/);
-  assert.match(css, /\.ms-marker-icon:is\(\.pin-big, \.pin-hover\)\.pin-nostatus \.pin-fill \{ fill: var\(--space-hover\); \}/);
+  assert.match(css, /\.ms-marker-icon\.pin-big\.pin-nostatus \.pin-fill \{ fill: var\(--space-hover\); \}/);
   assert.match(css, /prefers-reduced-motion: reduce\) \{\s*\.ms-marker-icon \.pin-body, \.ms-marker-icon \.pin-fill \{ transition: none; \}/);
 });
 
 test('2: ein Ort entscheidet: syncPinBig (Hover am Pin ∨ Hover am Listeneintrag ∨ Popup offen), aus Zustand, Popup, add und setIcon aufgerufen', () => {
   const mm = read('js/map/marker-manager.js');
-  assert.match(mm, /const big = !!\(st\.isDropdownHovering \|\| marker\._popupShown\), hover = st\.isHovering && !big;/);
+  assert.match(mm, /const big = !!\(markerStateManager\.isAnyHoverActive\(marker\.locationId\) \|\| marker\._popupShown\);/);
   assert.match(mm, /markerStateManager\.onChange = \(id\) => syncPinBig\(getMarkerByLocationId\(id\)\);/);
   assert.match(read('js/map/marker-state.js'), /this\.onChange\?\.\(locationId\);/);
   assert.match(mm, /marker\._popupShown = true;\s*syncPinBig\(marker\);/);

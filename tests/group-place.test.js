@@ -20,3 +20,17 @@ test('mehrere Städte: die mittendrin, nicht die mit den meisten eigenen am Rand
 test('… aber nie ein kleiner Nachbarort statt der großen Stadt', () => {
   assert.equal(groupPlace([...times(4, MUENCHEN), KIRCHSEEON, at('Rosenheim', 47.86, 12.12)]).city, 'München');
 });
+
+test('je Ort nur ein Space: die größere Stadt, nicht zufällig die erste', () => {
+  const BEGGEROW = at('Beggerow', 53.86, 12.95), BADBELZIG = at('Bad Belzig', 52.14, 12.6);
+  assert.deepEqual(groupPlace([BEGGEROW, at('Neubrandenburg', 53.56, 13.26)]), { city: 'Neubrandenburg', isWhole: false });
+  assert.equal(groupPlace([at('Schwerin', 53.63, 11.41), at('Rostock', 54.09, 12.14), BEGGEROW]).city, 'Rostock');
+  assert.deepEqual(groupPlace([BEGGEROW, BADBELZIG]), { city: '', isWhole: false }, 'keine bekannte Stadt: „in dieser Gegend“');
+});
+
+test('Stadtteile und Reste der Postleitzahl zählen zur Stadt', () => {
+  assert.deepEqual(groupPlace([at('Berlin', 52.52, 13.4), at('Berlin-Moabit', 52.53, 13.34)]), { city: 'Berlin', isWhole: true });
+  assert.deepEqual(groupPlace([at('Freiburg', 47.99, 7.85), at('Freiburg im Breisgau', 47.99, 7.84)]), { city: 'Freiburg', isWhole: true });
+  assert.equal(groupPlace([at('JP Nijmegen', 51.84, 5.86)]).city, 'Nijmegen');
+  assert.equal(groupPlace([at('Neu-Ulm', 48.39, 10.01)]).city, 'Neu-Ulm');
+});

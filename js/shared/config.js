@@ -180,17 +180,13 @@ const G = POPUP_GEOMETRY;
 const TIP_VERTEX_BELOW_TOP = G.TIP_MARGIN_TOP + G.TIP_BOX / 2 + (G.TIP_BOX / 2) * Math.SQRT2;   // 12,935
 /** Pin im 25 × 41-Raster (createLeafletIcon): Pfad y = 1 … 39 (Spitze bei 39), Außenkontur 1,5 (3-px-Weiß-Unterlage). */
 export const PIN_GEOMETRY = Object.freeze({ VIEW_H: 41, TOP_Y: 1, TIP_Y: 39, OUTLINE: 1.5, TIP_X: 12.5 });
-/** Vergrößerung des ausgewählten Pins: Popup offen oder Maus auf dem Listeneintrag (CSS `.pin-big .pin-body`, um die Pin-Spitze); Pin und Popup-Anker müssen dazu passen */
-export const PIN_BIG_SCALE = 1.5;
-/** Maus auf dem Pin: nur leicht größer („anklickbar“); groß heißt „ausgewählt“ (CSS `.pin-hover .pin-body`) */
-export const PIN_HOVER_SCALE = 1.2;
+/** Zwei Pin-Größen: normal und groß — Maus auf dem Pin oder dem Listeneintrag, Popup offen (CSS `.pin-big .pin-body`, um die Pin-Spitze); der Popup-Anker folgt daraus */
+export const PIN_BIG_SCALE = 1.4;
 const P = PIN_GEOMETRY;
 /** Sichtbare Oberkante des GROSSEN Pins, in Raster-Einheiten ab SVG-Oberkante (Skalierung um die Spitze: Spitze bleibt, Kopf wächst nach oben) */
-const bigTopEdge = P.TIP_Y - (P.TIP_Y - P.TOP_Y) * PIN_BIG_SCALE - P.OUTLINE * PIN_BIG_SCALE;      // −20,25
-/** Sichtbare Oberkante des leicht vergrößerten Pins über dem Kartenpunkt (px): dort beginnt das Namensschild */
-export const PIN_HOVER_UP = Math.round(P.VIEW_H - P.TIP_Y + (P.TIP_Y - P.TOP_Y + P.OUTLINE) * PIN_HOVER_SCALE);
+const bigTopEdge = P.TIP_Y - (P.TIP_Y - P.TOP_Y) * PIN_BIG_SCALE - P.OUTLINE * PIN_BIG_SCALE;      // −16,3
 /** Sichtbare Spitze des GROSSEN Pins (Kontur mitskaliert), ab SVG-Oberkante */
-const bigTipEdge = P.TIP_Y + P.OUTLINE * PIN_BIG_SCALE;                                              // 41,25
+const bigTipEdge = P.TIP_Y + P.OUTLINE * PIN_BIG_SCALE;                                              // 41,1
 
 /**
  * Leaflet-`offset` des Popups (an JEDEM bindPopup mit diesen Pins mitgeben): Die Spitze des Pfeils (Popup über dem Pin) liegt bei
@@ -221,19 +217,19 @@ export function useEvenPopupWidth() {
  * @param {number} scale Icon-Skalierung (Standard 1, Embed-Ziel 1,2)
  */
 export function popupAnchorY(scale = 1) {
-  return Math.round(-(P.VIEW_H - bigTopEdge) * scale);                  // −61 bei scale 1
+  return Math.round(-(P.VIEW_H - bigTopEdge) * scale);                  // −57 bei scale 1
 }
 
 /**
  * Abstand Popup-Oberkante ↔ Marker-Punkt beim gespiegelten Popup (UNTER dem Pin), bei dem die Pfeilspitze genau die Spitze des
  * großen Pins berührt. Container oben (top: 0, 180° gedreht): Spitze liegt TIP_CONTAINER_MARGIN_TOP + (TIP_CONTAINER_H − 12,935) unter
  * der Popup-Oberkante; der zusätzliche margin-top des Inhalts schiebt die Oberkante um FLIPPED_WRAPPER_MARGIN_TOP nach oben.
- * Der große Pin ragt (um die Spitze skaliert) 0,25 × scale unter den Marker-Punkt. Unabhängig vom Popup-`offset`.
+ * Der große Pin ragt (um die Spitze skaliert) 0,1 × scale unter den Marker-Punkt. Unabhängig vom Popup-`offset`.
  * @param {number} scale Icon-Skalierung
  */
 export function popupFlipGap(scale = 1) {
   const tipBelowPopupTop = G.TIP_CONTAINER_MARGIN_TOP + (G.TIP_CONTAINER_H - TIP_VERTEX_BELOW_TOP);   // 6,065
-  return G.FLIPPED_WRAPPER_MARGIN_TOP - tipBelowPopupTop + (bigTipEdge - P.VIEW_H) * scale;              // 14,185 bei scale 1
+  return G.FLIPPED_WRAPPER_MARGIN_TOP - tipBelowPopupTop + (bigTipEdge - P.VIEW_H) * scale;              // 14,035 bei scale 1
 }
 
 /** Popup am Kartenrand: Abstand zum Rand und halbe Basis des Pfeils (px) — der Pfeil muss mit seiner ganzen Basis auf der geraden Popup-Kante bleiben */

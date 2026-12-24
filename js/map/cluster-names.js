@@ -75,9 +75,10 @@ function showNames(map, { icon, latlng, spaces, onPick }) {
 
   const area = map.getContainer().getBoundingClientRect(), panel = document.querySelector('.search-container')?.getBoundingClientRect();
   const center = map.latLngToContainerPoint(latlng);
+  // im Popup-Bereich der Karte: liegt so vor einem noch offenen Popup
   const place = (/** @type {'right' | 'left'} */ direction) => {
     const offset = /** @type {[number, number]} */ ([(radius + CONE - LEAFLET_GAP) * (direction === 'right' ? 1 : -1), 0]);
-    tooltip = L.tooltip({ opacity: 1, direction, offset, className: 'cluster-names' }).setLatLng(latlng).setContent(list).addTo(map);
+    tooltip = L.tooltip({ pane: 'popupPane', opacity: 1, direction, offset, className: 'cluster-names' }).setLatLng(latlng).setContent(list).addTo(map);
     return tooltip.getElement();
   };
   let element = place('right');
