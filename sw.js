@@ -5,7 +5,7 @@
 //   Network-First → HTML (immer aktuelle Version)
 
 // Strategie-Update: status.json → Network-First (immer aktuell); Rest s.o.
-const VERSION = 'v239'; // Deploy-Bot erhöht sie bei JEDEM Deploy mit geänderten App-Dateien → neues sw.js → Geräte installieren neu + „Veraltet“-Hinweis
+const VERSION = 'v240'; // Deploy-Bot erhöht sie bei JEDEM Deploy mit geänderten App-Dateien → neues sw.js → Geräte installieren neu + „Veraltet“-Hinweis
 const TILES_VERSION = 'v1'; // Kartenkacheln unabhängig von VERSION: ein Deploy löscht sie NICHT (nur bei geänderter Kachel-Strategie von Hand erhöhen)
 const CACHE_STATIC = `ms-static-${VERSION}`;
 const CACHE_DATA = `ms-data-${VERSION}`;
@@ -19,11 +19,11 @@ const STATIC_ASSETS = [
   '/css/tokens-NUYLZSAC.css',
   '/css/main-layout-KX7GVEDE.css',
   '/css/main-components-YYXM54NW.css',
-  '/css/popup-3Q6R2R7K.css',
+  '/css/popup-CJIKSCJL.css',
   '/css/greeting-NZTF5ZMX.css',
   '/css/settings-WWL6H5KL.css',
   '/css/overlay-5LC2EUVY.css',
-  '/css/main-responsive-5MV3GRDF.css',
+  '/css/main-responsive-W3ZBEJCD.css',
   '/css/listing-core-TCKIAWXC.css',
   '/css/search-GMZUK76D.css',
   '/css/result-list-FCCZTUPQ.css',
@@ -47,20 +47,20 @@ const STATIC_ASSETS = [
   // → not precached here; SW caches them on first fetch via cacheFirst fallback
   '/libs/qrcode.min.js',
   // App JS
-  '/js/favorite-greeting-3DTMTH34.js',
-  '/js/map-ZY54TBUN.js',
+  '/js/favorite-greeting-5PYGEEWU.js',
+  '/js/map-MKVC4TJY.js',
   '/js/map/tile-loader-S5UPQJFU.js',
   '/js/chunk-YRL2P3AG.js',
   '/js/extras/update-notice-56TFPEYG.js',
-  '/js/embed-overlay-QBF7CV2X.js',
+  '/js/embed-overlay-CXPRC6H5.js',
   '/js/chunk-S5NBMGUI.js',
   '/js/push-notify-IJ4CKNLP.js',
-  '/js/settings-menu-2WNKCKO6.js',
-  '/js/chunk-GMHFWT3N.js',
+  '/js/settings-menu-5YP26TON.js',
+  '/js/chunk-OIOHDH6I.js',
   '/js/chunk-QSCKDSZF.js',
-  '/js/nearby-header-Y7IX5F2F.js',
-  '/js/chunk-D56G3X7N.js',
-  '/js/chunk-O6DU64AT.js',
+  '/js/nearby-header-55DSO4EX.js',
+  '/js/chunk-WCOALN7X.js',
+  '/js/chunk-JRNQC65W.js',
   '/js/demo-mode-OGQACJ3M.js',
   '/js/chunk-TDJSPTPS.js',
   '/js/embed-loader.js',
