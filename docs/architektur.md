@@ -353,7 +353,8 @@ Wenn `_isOnLocationRoute = true` und kein Query/Pill aktiv → Fast-Path: nur `a
   wrap); Status-Icon-Spalte 15px → Text beginnt auf der x-Position des Titeltexts.
 - Filter-Pane (`.mf-overlay`, z-index 10001) liegt **über** der Liste (z-Achse), Unterkante = unterer Rand
   (Phone; Tablet: Oberkante der Eingabezeile, `MobileFilterUI._positionSheet()`). Es schließt nicht beim Tippen ins Feld;
-  `resize` schließt nur bei Breitenänderung (Tastatur ändert nur die Höhe). Auto-Close-Timer ist bei offener Suche aus.
+  `resize` schließt nur bei Breitenänderung (Tastatur ändert nur die Höhe). Von selbst schließt es 8 s nach dem Öffnen bzw. 4 s nach der letzten Auswahl
+  (dann 1,75 s Hinweis); Tippen und Wischen starten die Zeit neu, Cursor im Suchfeld hält sie an (`_resetAutoClose()`).
 - Karten-Status (nur Phone): `#map-status` rechts unten direkt über der Attribution = schwarze Suchbegriff-Chips
   (`.map-term`: Suchtext + Stadt-Pills) vor dem Treffer-Zähler `#map-counter` (`SearchCounter.update` /
   `renderMapTerms`). Tippen löscht die Suchbegriffe (`clearSearchTerms()`), nicht die Filter. Der Zähler in der

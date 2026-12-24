@@ -6,6 +6,11 @@ import { isMobileUI, isTablet, isPhone, isTouch } from '../shared/layout-mode.js
 import { asButton } from '../shared/keyboard.js';
 import { DropdownPager } from './dropdown-pager.js';
 
+// Das Fenster schließt von selbst: so lange nach der letzten Berührung, dann kurz der Hinweis
+const CLOSE_AFTER_MS        = 8000;   // noch nichts gewählt
+const CLOSE_AFTER_CHOICE_MS = 4000;   // nach einer Auswahl
+const CLOSING_TIP_MS        = 1750;
+
 class MobileFilterUI {
   constructor() {
     this.sheet = null;
@@ -31,6 +36,9 @@ class MobileFilterUI {
       document.getElementById(id)
         ?.addEventListener('click', () => this.sheet ? this.close() : this.open());
     }
+
+    // Cursor im Suchfeld hält das Pane offen; danach läuft die Zeit neu
+    for (const type of ['focus', 'blur']) document.getElementById('search-bar')?.addEventListener(type, () => this._resetAutoClose());
 
     // Treffer gewählt → Pane + Tastatur weg, Karte sichtbar
     document.getElementById('suggestions-dropdown')
@@ -126,8 +134,8 @@ class MobileFilterUI {
       if (e.target === this.sheet) this.close();
     });
 
-    // Tippen innerhalb des Panels → Timer zurücksetzen (Panel bleibt offen)
-    this.sheet.querySelector('.mf-sheet')?.addEventListener('click', () => this._resetAutoClose());
+    // Tippen, Wischen oder Weitergehen per Tastatur im Pane → Zeit neu starten
+    for (const type of ['click', 'scroll', 'focusin']) this.sheet.addEventListener(type, () => this._resetAutoClose(), { capture: true, passive: true });
 
     // Außerhalb tippen → schließen (Filter-Button ausgenommen)
     this._outsideHandler = (e) => {
@@ -456,14 +464,13 @@ class MobileFilterUI {
   }
 
   _resetAutoClose() {
-    // Bei geöffneter Suche (Eingabezeile sichtbar) bleibt das Pane offen, bis es geschlossen wird
-    if (document.querySelector('.search-container.search-open')) return;
+    if (!this.sheet) return;
     clearTimeout(this._autoCloseTimer);
     clearTimeout(this._toastTimer);
     this._toastTimer = null;
     this._clearClosingTip();
-    const delay = this._hasInteracted ? 3500 : 7000;
-    this._autoCloseTimer = setTimeout(() => this._startClosing(), delay);
+    if (document.activeElement?.id === 'search-bar') return;   // beim Tippen bleibt es offen
+    this._autoCloseTimer = setTimeout(() => this._startClosing(), this._hasInteracted ? CLOSE_AFTER_CHOICE_MS : CLOSE_AFTER_MS);
   }
 
   _clearClosingTip() {
@@ -483,7 +490,7 @@ class MobileFilterUI {
       document.body.appendChild(tip);
       this._closingTip = tip;
     }
-    this._toastTimer = setTimeout(() => this.close(), 1750);
+    this._toastTimer = setTimeout(() => this.close(), CLOSING_TIP_MS);
   }
 
   // Build a real CSS Grid across all sections so horizontal borders align.

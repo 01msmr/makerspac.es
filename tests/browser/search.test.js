@@ -178,5 +178,19 @@ test('Such-Kopf', { concurrency: 4 }, async t => {
       await chips.first().locator('.mf-chip-remove').evaluate(e => e.click());
       await until(async () => assert.equal(await chips.count(), 1));
     }),
+
+    flow('Phone: Filter-Pane schließt 4 s nach der Auswahl von selbst, mit Cursor im Suchfeld bleibt es offen', PHONE, async page => {
+      const pane = page.locator('.mf-overlay'), tip = page.locator('.mf-closing-tip');
+      await page.tap('#search-open-btn');
+      await page.tap('#search-bar');
+      await page.waitForTimeout(8500);
+      assert.deepEqual([await pane.count(), await tip.count()], [1, 0]);
+      await page.locator('#search-bar').blur();
+      await page.locator('.mf-overlay .mf-section[data-key="workshops"] .mf-opt-item').first().click();
+      const start = Date.now();
+      await tip.waitFor();
+      assert.ok(Date.now() - start > 3500, 'nicht zu früh');
+      await until(async () => assert.equal(await pane.count(), 0));
+    }),
   ]);
 });
