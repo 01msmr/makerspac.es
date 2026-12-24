@@ -27,8 +27,8 @@ test('3: Lazy-Stylesheets: ensureCss fügt das <link> VOR main-responsive.css ei
   assert.match(loader, /anchor\.before\(link\)/);
   assert.match(loader, /link\.onload = link\.onerror = \(\) => resolve\(\)/, 'nie hängen bleiben');
   assert.match(loader, /ensureCss\('css\/overlay\.css'\)/);
-  assert.match(read('js/data-store.js'), /async toggleSettingsPopover\(\) \{\s*await ensureCss\('css\/settings\.css'\)/);
-  assert.match(read('js/data-store.js'), /async showSettingsQRCode\(\) \{\s*await ensureCss\('css\/settings\.css'\)/);
+  assert.match(read('js/data-store.js'), /await Promise\.all\(\[import\('\.\/settings-menu\.js'\), ensureCss\('css\/settings\.css'\)\]\)/);
+  assert.match(read('js/settings-dialogs.js'), /async function showQrDialog\(url\) \{\s*await ensureCss\('css\/settings\.css'\)/);
   assert.match(read('js/map.js'), /requestIdleCallback\(\(\) => preloadStyles\(\)/);
 });
 

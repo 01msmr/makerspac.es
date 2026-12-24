@@ -52,7 +52,7 @@ test('Wiring: lazy aus map.js, im SW-Precache, NICHT in modulepreload; Server im
   assert.match(sw, /'\/js\/push-due\.js'/);
   assert.ok(!/favorite-greeting\.js/.test(read('index.html')), 'lazy: nicht in modulepreload');
   assert.match(read('tools/lib/push-due.js'), /export \* from '\.\.\/\.\.\/js\/push-due\.js'/);
-  assert.match(read('js/data-store.js'), /dispatchEvent\(new Event\('settingsPopoverOpened'\)\)/);
+  assert.match(read('js/settings-menu.js'), /dispatchEvent\(new Event\('settingsPopoverOpened'\)\)/);
 });
 
 test('Glocke/Karten: Stil-Regeln (Türstatus-Farben, Logo-Abdimmen, Zoom-Reset aus dem Layout)', () => {

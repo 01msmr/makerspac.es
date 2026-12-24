@@ -76,12 +76,7 @@ export class I18n {
       // ✅ Übersetze UI-Elemente
       this.translateUI();
 
-      // Update language switcher tooltips
-      if (window.languageSwitcher) {
-        // window.languageSwitcher.updateTooltips(); // <--- ALTE ZEILE ENTFERNEN
-        window.languageSwitcher.updateSettingsLabels(); // ✨ KORREKTUR: Neue Methode aufrufen
-      }
-
+      window.languageSwitcher?.refreshUI();   // Zahnrad-Tooltip und offenes Einstellungs-Menü (data-store.js)
 
     } catch (error) {
       console.error('Failed to load translations:', error);

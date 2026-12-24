@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { tabs as overlayTabs } from './_overlay.js';
 import { readFileSync } from 'node:fs';
 import { LANG } from './_i18n.js';
+import { menuHtml, LANGUAGES } from '../js/settings-view.js';
 const CHANGES_TEXT = LANG.changes;
 
 const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
@@ -20,30 +21,28 @@ test('„news“-Beschriftung in den Einstellungen = Reiter-Name im Overlay (cha
   for (const l of LANGS) assert.equal(settings.moreNews[l], CHANGES_TEXT[l].tab, l);
 });
 
-test('Liste: fünf Einträge in Reiter-Reihenfolge mit den Reiter-Icons; öffnet den jeweiligen Reiter; Popup schließt', () => {
-  const s = read('js/data-store.js');
-  const body = s.slice(s.indexOf('createMoreSection() {'), s.indexOf('/** Einstellungs-Zeile „Meldungen'));
-  const tabs = [...body.matchAll(/\{ tab: '(\w+)',\s+icon: '(fa-[\w-]+)'/g)].map(m => `${m[1]}:${m[2]}`);
-  assert.deepEqual(tabs, ['addspace:fa-square-plus', 'editspace:fa-pen-to-square', 'embed:fa-code', 'about:fa-circle-info', 'changes:fa-newspaper']);
-  assert.match(body, /openOverlayTab\(e\.tab\)/);
-  assert.match(body, /this\.closeSettingsPopover\?\.\(\)/);
-  // Overlay-Reiter und Liste nutzen dieselben Icons
-  assert.deepEqual(overlayTabs().map(t => `${t.id}:${t.icon}`), tabs);
+test('Liste: fünf Einträge in Reiter-Reihenfolge mit den Reiter-Icons (dieselben wie im Overlay)', () => {
+  const links = [...menuHtml(k => settings[k].de).matchAll(/settings-more-link" data-tab="(\w+)">\s*<div[^>]*><i class="fas (fa-[\w-]+)"/g)].map(m => `${m[1]}:${m[2]}`);
+  assert.deepEqual(links, ['addspace:fa-square-plus', 'editspace:fa-pen-to-square', 'embed:fa-code', 'about:fa-circle-info', 'changes:fa-newspaper']);
+  assert.deepEqual(overlayTabs().map(t => `${t.id}:${t.icon}`), links);
+});
+
+test('Menü: jede Beschriftung und jeder Tooltip hat einen Text in allen 7 Sprachen; alle Sprachen wählbar', () => {
+  const keys = [...menuHtml(k => k).matchAll(/data-(?:label|aria)="(\w+)"/g)].map(m => m[1]);
+  assert.ok(keys.length >= 20, `${keys.length} Schlüssel`);
+  for (const k of keys) for (const l of LANGS) assert.ok(settings[k]?.[l], `settings.${k}.${l}`);
+  assert.deepEqual(LANGUAGES.map(l => l.code).sort(), [...LANGS].sort());
 });
 
 test('Reiter-Namen im Overlay = Einträge der Liste (eine Quelle: settings.more*)', () => {
   for (const l of LANGS) assert.deepEqual(overlayTabs(l).map(t => t.name), ['moreAdd', 'moreEdit', 'moreEmbed', 'moreAbout', 'moreNews'].map(k => settings[k][l]), l);
 });
 
-test('Desktop: Überschrift ohne Klapp-Verhalten (nur bei isTouch: role=button, Pfeil, zugeklappt); Zeilen aus vorhandenen Klassen', () => {
-  const s = read('js/data-store.js'), css = (read('css/main-components.css') + read('css/settings.css') + read('css/overlay.css'));
-  const body = s.slice(s.indexOf('createMoreSection() {'), s.indexOf('/** Einstellungs-Zeile „Meldungen'));
-  assert.match(body, /const collapsible = isTouch\(\)/);
-  assert.match(body, /if \(!collapsible\) return;[\s\S]*role', 'button'/, 'Klapp-Logik erst NACH dem frühen Return für Desktop');
-  assert.match(body, /settings-header settings-title-header settings-more-heading/, 'Überschrift = Bauart des Titels „Einstellungen“');
-  assert.match(body, /settings-header settings-more-link/, 'Zeilen = .settings-header');
+test('Zeilen aus vorhandenen Klassen; Klapp-Verhalten nur auf Touch (Verhalten: tests/browser/settings.test.js)', () => {
+  const css = (read('css/main-components.css') + read('css/settings.css') + read('css/overlay.css'));
+  assert.match(read('js/settings-menu.js'), /if \(isTouch\(\)\) this\.makeMoreCollapsible\(\)/);
+  assert.match(menuHtml(k => k), /settings-header settings-title-header settings-more-heading/, 'Überschrift = Bauart des Titels „Einstellungen“');
   assert.match(css, /\.settings-more-link\[hidden\] \{ display: none; \}/);
-  assert.ok(!/settings-links-row|settings-add-link|settings-about-link|settings-more-list|settings-more-title/.test(s + css), 'alte Link-Leiste und eigene Listen-Optik sind entfernt');
 });
 
 test('Schreibweise: alle Beschriftungen der fünf Bereiche klein (alle Sprachen, auch Deutsch); nur die Überschrift „Mehr zu …“ folgt „Einstellungen“ (de groß)', () => {

@@ -6,13 +6,12 @@ Duplikate. Reihenfolge = Nutzen/Risiko. Jeder Schritt für sich: erst ein Test f
 
 **Erledigt:** `layout-mode.js` als einzige Quelle für Touch/Phone/Tablet (Wächter `layout-mode.test.js`), `isDarkMode()` nur in `colours.js`,
 `dropdown-pager.js` aus `mobile-filter.js`, Event-Bindung im Such-Header zerlegt, Nachladen seltener Module, Adresse = Ansicht (ADR-014),
-Doku gestrafft, Quelltext in `js/` und `css/` (ADR-015), ausgeliefert wird gebaut (ADR-016), „+“-Fenster samt Formular in 9 Module geteilt.
+Doku gestrafft, Quelltext in `js/` und `css/` (ADR-015), ausgeliefert wird gebaut (ADR-016), „+“-Fenster samt Formular in 9 Module geteilt, Einstellungs-Menü (3 Module, lazy).
 
 ## 1. Sehr lange Funktionen (kapseln schon einen Bereich, also leicht zu teilen)
 
 | Funktion | Zeilen | Schnitt |
 |---|---|---|
-| `data-store.js` `createSettingsPopover` | 225 | je Abschnitt (Farbe, Sprache, Favoriten, Meldungen) eine Funktion |
 | `map.js` `setupMap` | 167 | Karte, Kacheln, Farbwechsel |
 
 Danach, wenn man ohnehin dran ist: `listing-core.setupItemListeners` (138), `mobile-filter.renderSection` (135), `search-filter.applyFilters` (133).

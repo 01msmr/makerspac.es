@@ -44,9 +44,10 @@ test('Suche: ein neuer Ort ersetzt den alten (zwei Orte zugleich ergeben immer 0
 });
 
 test('QR-Code „an ein anderes Gerät“ enthält immer Einstellungen + Favoriten, nie die aktuelle Adresse (#/germany)', () => {
-  const qr = src.slice(src.indexOf('  async showSettingsQRCode() {'), src.indexOf('  showDeleteConfirmation('));
-  assert.match(qr, /const url = this\.settingsLink\(\);/);
-  assert.doesNotMatch(qr, /= window\.location\.href/);
+  const menu = readFileSync(new URL('../js/settings-menu.js', import.meta.url), 'utf8');
+  assert.match(menu, /showQrDialog\(store\.settingsLink\(\)\)/);
+  const dialogs = readFileSync(new URL('../js/settings-dialogs.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(dialogs, /location\.href/);
 });
 
 const sync = readFileSync(new URL('../js/datasync.js', import.meta.url), 'utf8');

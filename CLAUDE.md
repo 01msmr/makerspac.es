@@ -192,7 +192,8 @@ nearby-header.js    → Nearby-Popover (Rechtsklick / Long-Press)
 routing.js          → Adresse ↔ Ansicht: Ort + Filter #/germany?open&laser&fav (viewHash/handleRoute; Namen: FILTER_LINKS); Favoriten/Farbe/Sprache stehen NIE in der Adresse, nur im Umzugslink #s=…
 zoom-manager.js     → Auto-Zoom, Three-Frame-Zoom, _isAutoZooming/_userMoved
 
-data-store.js       → Settings-Popover, Language-Switcher, Rezoom-Button (Desktop)
+data-store.js       → Einstellungen: Zustand (Sprache, Farbschema), Zahnrad + Rezoom-Button, Umzugslink #s=…
+settings-menu.js    → Einstellungs-Menü (lazy beim ersten Klick): öffnen/schließen, Verhalten; settings-view.js = HTML (neue Zeile nur dort, Texte per data-label/data-aria); settings-dialogs.js = QR-Code, „Alle löschen?“
 datasync.js         → ConsentManager, Umzugslink #s=… beim Laden übernehmen
 bookmark-manager.js → Bookmark-State, debounced saveBookmarks()
 spaceapi-static.js  → SpaceAPI-Status-Verarbeitung
