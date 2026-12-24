@@ -1086,7 +1086,7 @@
     color: white;
     overflow: hidden;
     align-items: flex-start;
-    scroll-snap-align: none; /* Snap nur auf 2-Row-Grenzen (s.u.) */
+    scroll-snap-align: none; /* Seitenanfänge setzt nur dropdown-pager.js: eine zweite Regel hier zählte die Länder-Überschrift mit → Liste startete auf Seite 2 */
     position: relative;
   }
 
@@ -1101,11 +1101,6 @@
     opacity: 0.66;
     pointer-events: none;
     line-height: 1;
-  }
-
-  /* Snap-Punkt alle 2 Rows = jedes 4. Item (2-Spalten-Grid, viewport = 2 Rows) */
-  #suggestions-dropdown .listing-item:nth-child(4n+1) {
-    scroll-snap-align: start;
   }
 
   /* Alle Kind-Elemente: weiß */
@@ -1523,9 +1518,6 @@
     padding: 4px 8px;
     scroll-snap-align: none;
   }
-  /* Snap-Punkt alle 3 Zeilen = jedes 6. Item */
-  #suggestions-dropdown .listing-item:nth-child(4n+1) { scroll-snap-align: none; }
-  #suggestions-dropdown .listing-item:nth-child(6n+1) { scroll-snap-align: start; }
   /* Laufende Nummer in der Stadtzeile (rechts) statt in einer eigenen dritten Zeile */
   #suggestions-dropdown .listing-item .item-number { bottom: 4px; }
 

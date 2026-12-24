@@ -1022,6 +1022,10 @@ class SearchHeader {
       // Mobile: Marker ggf. aus Cluster holen, damit Popup + Pin sichtbar werden
       if (isMobile) {
         const clusterGroup = window.clusterGroup;
+        // Pin außerhalb des Ausschnitts ist nicht gezeichnet (kein Elternteil) → sein Popup ginge nie auf: Karte zuerst dorthin (gleicher Zoom)
+        if (clusterGroup?.hasLayer(targetMarker) && !clusterGroup.getVisibleParent(targetMarker)) {
+          window.map.setView(targetMarker.getLatLng(), window.map.getZoom(), { animate: false });
+        }
         if (clusterGroup && window.mapUtils?.isClusteringEnabled()) {
           const visibleParent = clusterGroup.getVisibleParent(targetMarker);
           if (visibleParent && visibleParent !== targetMarker) {
