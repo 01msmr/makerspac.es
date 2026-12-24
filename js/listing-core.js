@@ -304,43 +304,24 @@ class ListingCore {
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // MEETING-TOOLTIP POSITION (bottom-left / top-left je nach Scroll-Position)
+  // TOOLTIP-RICHTUNG
   // ═══════════════════════════════════════════════════════════════════════════
 
   /**
-   * Registriert Scroll-Listener auf Dropdown-Containern,
-   * um Meeting-Tooltips am unteren Rand nach oben zu klappen.
-   * @param {HTMLElement|null} container
-   */
-  initMeetingTooltipObserver(container) {
-    if (!container) return;
-    const update = () => this.updateMeetingTooltipPositions(container);
-    // Wird bei jedem Dropdown-Rebuild aufgerufen (setupItemListeners) — alten Listener entfernen,
-    // sonst summieren sich die Listener (176 nach dem Laden, +1 je Render) und jedes Scroll-Event
-    // führt die Positionsberechnung hundertfach aus (~43ms pro Event auf gedrosselter CPU).
-    if (container._tooltipScroll) container.removeEventListener('scroll', container._tooltipScroll);
-    container._tooltipScroll = update;
-    container.addEventListener('scroll', update, { passive: true });
-    // Einmal initial ausführen
-    update();
-  }
-
-  /**
-   * Aktualisiert data-microtip-position aller Meeting/Workshop-Badges im Container.
+   * Tooltips der Badges klappen in der unteren Hälfte der Liste nach oben. Entschieden wird erst beim Überfahren und nur für dieses eine Badge
+   * (vorher: alle ≈ 200 Badges nach jedem Aufbau und bei jedem Scroll-Schritt vermessen). Der Container bleibt bestehen → nur ein Listener.
    * @param {HTMLElement} container
    */
-  updateMeetingTooltipPositions(container) {
-    const containerRect = container.getBoundingClientRect();
-    const halfY = containerRect.top + containerRect.height / 2;
-    const els = [...container.querySelectorAll('.listing-meeting-today, .listing-workshops')];
-    // Erst alle Positionen lesen, dann schreiben: Read→Write je Element erzwang pro Badge ein Layout
-    // (~290ms bei voller Liste auf gedrosselter CPU). Nur geänderte Attribute schreiben (kein Style-Invalidate).
-    const positions = els.map(el => el.getBoundingClientRect().top > halfY ? 'top-left' : 'bottom-left');
-    els.forEach((el, i) => {
-      if (el.getAttribute('data-microtip-position') !== positions[i]) {
-        el.setAttribute('data-microtip-position', positions[i]);
-      }
-    });
+  initTooltipDirection(container) {
+    if (container._tooltipDirection) return;
+    container._tooltipDirection = (e) => {
+      const badge = e.target.closest?.('.listing-workshops, .listing-meeting-today [role="tooltip"]');
+      if (!badge) return;
+      const list = container.getBoundingClientRect();
+      const low = badge.getBoundingClientRect().top > list.top + list.height / 2;
+      badge.setAttribute('data-microtip-position', low ? 'top-left' : 'bottom-left');
+    };
+    container.addEventListener('pointerover', container._tooltipDirection, { passive: true });
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
@@ -849,8 +830,7 @@ class ListingCore {
       keepHoverOnLeave = false
     } = options;
 
-    // Meeting-Tooltip Positionierung initialisieren
-    this.initMeetingTooltipObserver(container);
+    this.initTooltipDirection(container);
 
     // Mobile: Scroll vs. Tap – verzögertes visuelles Feedback
     // touchstart → 30ms Timer → active-Klasse (nur wenn kein Scroll erkannt)

@@ -73,23 +73,22 @@ ErrorDocument 404 /404.html
         Header set X-Accel-Expires "1"
     </FilesMatch>
 
-    # App-JS/CSS: 48h (kein Content-Hashing; SW-Versions-Bump erneuert die
-    # Caches ohnehin, sobald der Client den neuen sw.js sieht)
+    # App-JS/CSS: immer nachfragen (304 wenn unverändert). Gleicher Dateiname bei neuem Inhalt → jede feste Dauer mischt nach einem Deploy alte
+    # mit neuen Dateien. (Bisher liefert nginx diese Dateien ohnehin an .htaccess vorbei aus; die Regel muss trotzdem stimmen.)
     <FilesMatch "\.(js|css)$">
-        Header set Cache-Control "max-age=172800, stale-while-revalidate=3600"
+        Header set Cache-Control "no-cache"
     </FilesMatch>
 
     # Service Worker: IMMER beim Server nachfragen (304 wenn unverändert).
     # sw.js ist der Update-Schalter für alle anderen Caches — hinge er selbst
-    # 48h im HTTP-Cache (JS-Regel oben), bekämen Geräte tagelang alte Assets.
-    # Muss NACH der JS-Regel stehen, damit dieses "Header set" gewinnt.
+    # im HTTP-Cache, bekämen Geräte tagelang alte Assets.
     <FilesMatch "^sw\.js$">
         Header set Cache-Control "no-cache, must-revalidate"
     </FilesMatch>
 
-    # Schriften: 1 Jahr (ändern sich nie)
+    # Schriften: 30 Tage (ändern sich fast nie, behalten aber ihren Namen → nicht „immutable“)
     <FilesMatch "\.(woff2|woff|ttf|eot)$">
-        Header set Cache-Control "max-age=31536000, immutable"
+        Header set Cache-Control "max-age=2592000"
     </FilesMatch>
 
     # Bilder + Icons: 1 Woche

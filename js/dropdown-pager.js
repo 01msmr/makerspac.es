@@ -1,6 +1,6 @@
 // dropdown-pager.js — Seitenweises Blättern im Dropdown-Grid (Phone/Tablet)
 //
-// Zuständig für: Snap-Seiten (Grid-Maße, Ghost-Items, Ecken-Rundung), laufende Item-Nummern, Hoch/Runter-Buttons
+// Zuständig für: Auffüllen der letzten Zeile (Raster, Nummern, Snap-Punkte: search.css), Hoch/Runter-Buttons
 // (1× Seite, 2× 4 Seiten, 3× zum Rand), Mausrad, Fast-Scroll-Erkennung per Touch und die Rand-Indikatoren.
 // Das Filter-Pane und die Chip-Leiste liegen in mobile-filter.js. Grid-Maße: layout-mode.js (`gridSpec`).
 
@@ -24,6 +24,7 @@ class DropdownPager {
   constructor() {
     this._navClickCounts = { up: 0, down: 0 };
     this._navClickTimers = { up: null, down: null };
+    this._endRaf = 0;                // geplante Prüfung der Rand-Indikatoren
     this._scrollRaf = null;          // laufende programmatische Scroll-Animation
     this._scrollTarget = null;
     this._scrollingToEnd = false;    // Triple-Klick-Animation zum Rand läuft
@@ -41,18 +42,20 @@ class DropdownPager {
     const dropdown = dropdownEl();
     if (!dropdown) return;
 
-    // Grid-Snapping + Nummern neu setzen, wenn sich der Inhalt ändert
+    // Letzte Zeile auffüllen und Blätter-Knöpfe zurücksetzen, wenn sich der Inhalt ändert
     new MutationObserver(mutations => {
       // Ghost-Items ignorieren (würden sonst Endlosschleife erzeugen)
       const ghostOnly = mutations.every(m =>
         [...m.addedNodes, ...m.removedNodes].every(node => node.classList?.contains('mf-ghost-item')));
       if (ghostOnly) return;
-      this.applyGridSnapping(dropdown);
-      this.updateItemNumbers(dropdown);
-      this._resetNavClick('up');
-      this._resetNavClick('down');
-      this._updateEndIndicators();
+      this.fillLastRow(dropdown);
+      this._resetNavClick('up', false);
+      this._resetNavClick('down', false);
+      // erst nach dem nächsten Bild: sofort gelesen, erzwänge scrollTop ein zusätzliches Layout der frischen Liste
+      cancelAnimationFrame(this._endRaf);
+      this._endRaf = requestAnimationFrame(() => setTimeout(() => this._updateEndIndicators()));
     }).observe(dropdown, { childList: true, subtree: false });
+    window.addEventListener('resize', () => this.fillLastRow(dropdown));   // Drehen: andere Spaltenzahl
 
     // Maus-Wheel → Snap-Seiten
     dropdown.addEventListener('wheel', e => {
@@ -180,12 +183,12 @@ class DropdownPager {
     this._navClickTimers[direction] = setTimeout(() => this._resetNavClick(direction), NAV_RESET_MS);
   }
 
-  _resetNavClick(direction) {
+  _resetNavClick(direction, updateEnds = true) {
     clearTimeout(this._navClickTimers[direction]);
     this._navClickCounts[direction] = 0;
     const icon = navIcon(direction);
     if (icon) icon.className = `fas ${NAV_ICONS[direction][0]}`;
-    this._updateEndIndicators(); // ggf. to-line-Icon wiederherstellen
+    if (updateEnds) this._updateEndIndicators(); // ggf. to-line-Icon wiederherstellen
   }
 
   /** Am Anfang/Ende: Button als `at-end` markieren und to-line-Icon zeigen; sonst normales Icon zurück */
@@ -212,66 +215,20 @@ class DropdownPager {
     }
   }
 
-  // ── Grid: Snap-Seiten, Ghost-Items, Rundung, Nummern ────────────────────
+  // ── Raster ──────────────────────────────────────────────────────────────
 
-  /** Laufende Nummer in jedem Item-Badge (nur Mobile) */
-  updateItemNumbers(dropdown) {
-    if (!isMobileUI()) return;
-    dropdown.querySelectorAll('.listing-item').forEach((item, i) => {
-      let num = item.querySelector('.item-number');
-      if (!num) {
-        num = document.createElement('span');
-        num.className = 'item-number';
-        item.appendChild(num);
-      }
-      num.textContent = i + 1;
-    });
-  }
-
-  /**
-   * Snap-Punkt je Seite, weiße Innen-Rahmen, abgerundete Ecken des Gesamt-Grids; die letzte Zeile wird mit
-   * Ghost-Items aufgefüllt. Maße: layout-mode.js (Phone 2×3, Tablet 4×4 bzw. 6×2).
-   */
-  applyGridSnapping(dropdown) {
-    if (!isMobileUI()) return;
-    dropdown.querySelectorAll('.mf-ghost-item').forEach(el => el.remove());
-
-    const { cols, rowsPerPage, rowH } = currentGridSpec();
-    const itemsPerPage = cols * rowsPerPage;
-    const items = Array.from(dropdown.querySelectorAll('.listing-item'));
-
-    const ghostCount = (cols - (items.length % cols)) % cols;
-    for (let g = 0; g < ghostCount; g++) {
+  /** Füllt die letzte Zeile mit leeren Kacheln auf. Linien, Ecken, Nummern und Seitenanfänge macht das CSS (search.css „Raster“). */
+  fillLastRow(dropdown) {
+    const ghosts = dropdown.querySelectorAll('.mf-ghost-item');
+    const { cols } = currentGridSpec();
+    const missing = isMobileUI() ? (cols - (dropdown.querySelectorAll('.listing-item').length % cols)) % cols : 0;
+    // schon passend und am Ende: nichts anfassen (jede Änderung weckt den MutationObserver)
+    if (ghosts.length === missing && (missing === 0 || ghosts[missing - 1] === dropdown.lastElementChild)) return;
+    ghosts.forEach(el => el.remove());
+    for (let g = 0; g < missing; g++) {
       const ghost = document.createElement('div');
       ghost.className = 'mf-ghost-item';
-      ghost.style.height = rowH + 'px';
-      ghost.style.background = '#555';
-      ghost.style.boxSizing = 'border-box';
       dropdown.appendChild(ghost);
-    }
-
-    const allItems = Array.from(dropdown.querySelectorAll('.listing-item, .mf-ghost-item'));
-    const total = allItems.length;
-    const lastRowIdx = total > 0 ? Math.floor((total - 1) / cols) : 0;
-
-    allItems.forEach((item, i) => {
-      item.style.borderRadius = '0';
-      item.style.border = 'none';
-      if (!item.classList.contains('mf-ghost-item')) { // Snapping nur für reale Items
-        const isPageStart = i % itemsPerPage === 0;
-        item.style.scrollSnapAlign = isPageStart ? 'start' : 'none';
-        item.style.scrollSnapStop = isPageStart ? 'always' : 'normal';
-      }
-      if (i % cols !== cols - 1) item.style.borderRight = '1px solid white';
-      if (Math.floor(i / cols) !== lastRowIdx) item.style.borderBottom = '1px solid white';
-    });
-
-    if (total >= 1) { // Ecken des Gesamt-Grids runden (letzte Zeile ist durch Ghosts immer voll)
-      allItems[0].style.borderTopLeftRadius = '12px';
-      allItems[Math.min(total, cols) - 1].style.borderTopRightRadius = '12px';
-      allItems[lastRowIdx * cols].style.borderBottomLeftRadius = '12px';
-      allItems[total - 1].style.borderBottomRightRadius = '12px';
-      dropdown.style.maxHeight = (rowsPerPage * rowH) + 'px'; // Container exakt auf die Zeilenzahl fixieren
     }
   }
 }
