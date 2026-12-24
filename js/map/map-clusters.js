@@ -4,7 +4,7 @@ import { appContext } from '../shared/app-context.js';
 import AppConfig from '../shared/config.js';
 import { isTouch } from '../shared/layout-mode.js';
 import { clearStickyPopup, getAllMarkers, getLastMarkerTapTime } from './marker-manager.js';
-import { hideLabel, showLabel } from './map-label.js';
+import { hideNames, showNames } from './cluster-names.js';
 
 /** @type {any} */ let map;
 /** @type {any} */ let clusterGroup = null;
@@ -56,7 +56,7 @@ export function initClusters(leafletMap) {
  * @param {any} cluster
  */
 function openCluster(cluster) {
-  hideLabel();
+  hideNames();
   clearStickyPopup();
   const latlngs = cluster.getAllChildMarkers().map((/** @type {any} */ marker) => marker.getLatLng());
   const { center, zoom } = appContext.searchHeader.zoomManager.fitView(cluster.getBounds(), latlngs);
@@ -78,10 +78,10 @@ function nameOnHover() {
     const spaces = e.layer.getAllChildMarkers().map((/** @type {any} */ marker) => appContext.locationById.get(marker.locationId)).filter(Boolean);
     e.layer._icon.classList.add('is-hovered');
     const radius = e.layer._icon.offsetHeight / 2;
-    showLabel(map, e.layer.getLatLng(), spaces, { circle: radius });
+    showNames(map, e.layer.getLatLng(), spaces, radius);
   });
-  clusterGroup.on('clustermouseout', (/** @type {any} */ e) => { hideLabel(); e.layer._icon?.classList.remove('is-hovered'); });
-  map.on('zoomstart', hideLabel);
+  clusterGroup.on('clustermouseout', (/** @type {any} */ e) => { hideNames(); e.layer._icon?.classList.remove('is-hovered'); });
+  map.on('zoomstart', hideNames);
 }
 
 /**

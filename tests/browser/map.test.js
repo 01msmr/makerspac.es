@@ -263,7 +263,7 @@ test('Karte', { concurrency: 4 }, async t => {
       assert.ok(await zoom(page) > start);
     }),
 
-    flow('Desktop: Maus auf einem Pin zeigt nur den Namen; der Klick öffnet das Popup und lässt es offen, egal wie lange die Maus vorher da war', DESKTOP, async page => {
+    flow('Desktop: Maus auf einem Pin zeigt das flache Popup; Klick auf Pin oder flaches Popup oder Verweilen darauf klappt es auf, ein weiterer Klick schließt es nicht', DESKTOP, async page => {
       await settledZoom(page);
       const pin = await page.evaluate(() => {
         for (const [id, { _icon: icon }] of window.app.markerById) {
@@ -271,23 +271,31 @@ test('Karte', { concurrency: 4 }, async t => {
           if (icon && document.elementFromPoint(x, y)?.closest('.leaflet-marker-icon') === icon) return { name: window.app.locationById.get(id).name, x, y };
         }
       });
-      const popups = () => page.locator('.leaflet-popup').count();
-      for (const wait of [0, 300, 1700]) {
+      const popups = () => page.evaluate(() => [document.querySelectorAll('.popup-peek').length, document.querySelectorAll('.leaflet-popup:not(.popup-peek)').length]);
+      const open = {
+        'sofort geklickt': () => page.mouse.click(pin.x, pin.y),
+        'lange auf dem Pin, dann geklickt': async () => { await page.waitForTimeout(1700); assert.deepEqual(await popups(), [1, 0]); await page.mouse.click(pin.x, pin.y); },
+        'flaches Popup geklickt': () => page.locator('.popup-peek').click(),
+        'auf dem flachen Popup verweilt': () => page.locator('.popup-peek').hover(),
+      };
+      for (const [name, act] of Object.entries(open)) {
         await page.mouse.move(pin.x, pin.y, { steps: 3 });
-        await page.waitForTimeout(wait);
-        assert.equal(await popups(), 0);
-        if (wait) assert.equal(await page.locator('.map-label').textContent(), pin.name);
-        await page.mouse.click(pin.x, pin.y);
-        await until(async () => assert.equal(await popups(), 1));
-        assert.equal(await page.locator('.map-label').count(), 0);
-        await page.waitForTimeout(400);
+        await until(async () => assert.deepEqual(await popups(), [1, 0], name));
+        assert.equal(await page.locator('.popup-peek').innerText(), pin.name);
+        await act();
+        await until(async () => assert.deepEqual(await popups(), [0, 1], name));
+        await page.waitForTimeout(450);
         await page.mouse.click(pin.x, pin.y);
         await page.waitForTimeout(400);
-        assert.equal(await popups(), 1, 'zweiter Klick lässt es offen');
+        assert.deepEqual(await popups(), [0, 1], `${name}: weiterer Klick lässt es offen`);
         await page.keyboard.press('Escape');
         await page.mouse.move(1, 300);
-        await until(async () => assert.equal(await popups(), 0));
+        await until(async () => assert.deepEqual(await popups(), [0, 0]));
       }
+      await page.mouse.move(pin.x, pin.y, { steps: 3 });
+      await until(async () => assert.deepEqual(await popups(), [1, 0]));
+      await page.mouse.move(1, 300);
+      await until(async () => assert.deepEqual(await popups(), [0, 0], 'Maus weg: flaches Popup weg'));
     }),
 
     flow('Desktop: Maus auf einem Kreis nennt bis zu 9 Spaces; größere Kreise zeigen nur die Zahl', DESKTOP, async page => {
@@ -296,9 +304,9 @@ test('Karte', { concurrency: 4 }, async t => {
         const { clusterGroup } = window.app, found = {};
         clusterGroup._featureGroup.eachLayer(l => { const n = l.getChildCount?.(); if (n) found[n <= 9 ? 'small' : 'large'] ??= l; });
         found.small.fire('mouseover', {}, true);
-        const names = document.querySelectorAll('.map-label-list > div').length;
+        const names = document.querySelectorAll('.cluster-names-list > div').length;
         found.small.fire('mouseout', {}, true); found.large.fire('mouseover', {}, true);
-        return { size: found.small.getChildCount(), names, large: document.querySelectorAll('.map-label').length };
+        return { size: found.small.getChildCount(), names, large: document.querySelectorAll('.cluster-names').length };
       });
       assert.ok(circles.names > 1);
       assert.equal(circles.names, circles.size);

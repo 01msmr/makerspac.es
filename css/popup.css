@@ -27,7 +27,8 @@
 
 .leaflet-popup-content-wrapper,
 .leaflet-popup-tip {
-  background-color: rgba(188, 255, 222, .83);
+  background-color: var(--popup-bg);
+  color: var(--text-color);
 }
 
 /* Spitze mit demselben Rand wie das Popup (Leaflet: Raute 17 px + 1 px Polster → Rand ersetzt das Polster, Größe bleibt) */
@@ -123,6 +124,44 @@
 
 .leaflet-popup.popup-flipped .leaflet-popup-content-wrapper {
   margin-top: 20px; /* Platz für den nach oben gerichteten Pfeil */
+}
+
+/* ═══ Flaches Popup beim Überfahren (popup-peek.js) ═══ */
+.popup-peek {
+  --radius-panel: 17px;   /* halbe Höhe: halbrunde Enden für Fläche, Rand, Schatten und Unschärfe */
+  cursor: pointer;
+}
+.popup-peek .leaflet-popup-content-wrapper { min-width: 72px; }   /* gerade Kante für die Spitze */
+.popup-peek .leaflet-popup-content {
+  margin: 6px 14px;
+  overflow: hidden;
+  color: var(--text-color);
+  font: 600 14px/20px var(--font-family);
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.popup-peek i { margin-left: 6px; }
+
+/* s. CLICK_GUARD_MS */
+.popup-unfolding :is(a, button, .bookmark-icon, .popup-bookmark) { pointer-events: none; }
+
+/* Aufklappen: das ganze Popup öffnet sich aus dem Umriss des flachen, von der Spitze weg */
+@media (prefers-reduced-motion: no-preference) {
+  .leaflet-popup.popup-unfolding {
+    --side: calc(50% - var(--peek-width) / 2);
+    --rest: calc(100% - var(--peek-height) - 20px);   /* 20 px = Spitze */
+    animation: popup-unfold 0.14s ease-out;
+  }
+  .leaflet-popup.popup-unfolding.popup-flipped { animation-name: popup-unfold-down; }
+}
+@keyframes popup-unfold {
+  from { clip-path: inset(var(--rest) var(--side) 0 round 17px); }
+  to { clip-path: inset(-20px -120px round 20px); }
+}
+@keyframes popup-unfold-down {
+  from { clip-path: inset(0 var(--side) var(--rest) round 17px); }
+  to { clip-path: inset(-20px -120px round 20px); }
 }
 
 /* ═══ Inhalt: Links, Name, Raster ═══ */

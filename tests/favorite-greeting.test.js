@@ -145,8 +145,8 @@ test('Pin-Popup: Rand als Ring mit Ausschnitt an der Spitze (unten; gespiegelt o
   assert.match(css, /\.leaflet-popup-content-wrapper::after \{[^}]*inset: -1px;[^}]*border: 1px solid var\(--outline-color\);/s);
   assert.match(css, /\.leaflet-popup-content-wrapper::after \{[^}]*--tc: calc\(50% \+ 0\.5px \+ var\(--tip-dx, 0px\)\);[^}]*clip-path: polygon\(/s, 'Ausschnitt folgt dem Pfeil bei seitlich verschobenem Popup');
   assert.ok(!/mask-composite/.test(css), 'kein mask-composite mehr (ließ eine Haarlinie an der Spitzenbasis stehen)');
-  assert.match(read('js/map/marker-manager.js'), /setProperty\('--tip-dx', `\$\{-shift\}px`\)/);
-  assert.match(read('js/map/marker-manager.js'), /const maxShift = Math\.max\(0, wrapperRect\.width \/ 2 - br - POPUP_TIP_HALF\);/);
+  assert.match(read('js/map/popup-place.js'), /setProperty\('--tip-dx', `\$\{-shift\}px`\)/);
+  assert.match(read('js/map/popup-place.js'), /const maxShift = Math\.max\(0, wrapperRect\.width \/ 2 - br - POPUP_TIP_HALF\);/);
   assert.match(css, /\.leaflet-popup\.popup-flipped \.leaflet-popup-content-wrapper::after \{\s*clip-path: polygon\(/);
   assert.match(css, /\.popup-flipped \.leaflet-popup-tip-container \{[^}]*height: 22.5px;/s);
   assert.doesNotMatch(resp, /\.leaflet-popup-content-wrapper::after|\.leaflet-popup-tip \{[^}]*border: none/, 'keine Ausnahme fürs Handy');
@@ -158,7 +158,7 @@ test('Pin-Popup: Schatten als ::before mit Dreiecks-Ausschnitt an der Spitze (fo
   assert.match(css, /\.leaflet-popup-content-wrapper::before \{[^}]*z-index: -1;[^}]*box-shadow: 0 3px 14px rgba\(0, 0, 0, 0\.4\);[^}]*--tc: calc\(50% \+ 0\.5px \+ var\(--tip-dx, 0px\)\);[^}]*clip-path: polygon\(/s);
   assert.match(css, /\.leaflet-popup\.popup-flipped \.leaflet-popup-content-wrapper::before \{\s*clip-path: polygon\(/);
   assert.match(css, /\.leaflet-popup-tip \{[^}]*box-shadow: none;/s, 'kein eigener Spitzen-Schatten (eckig abgeschnitten)');
-  assert.match(css, /\.leaflet-popup-content-wrapper,\s*\.leaflet-popup-tip \{\s*background-color: rgba\(188, 255, 222, \.83\);/, 'dieselbe Hintergrundfarbe und Deckkraft für beide');
+  assert.match(css, /\.leaflet-popup-content-wrapper,\s*\.leaflet-popup-tip \{\s*background-color: var\(--popup-bg\);/, 'dieselbe Hintergrundfarbe und Deckkraft für beide');
 });
 
 test('Embed-Reiter: die Live-Vorschau „b) mit Minikarte“ zeigt die Minikarte (&minimap), die Vorschau „a) ohne“ nicht; embed.css bleibt unverändert', () => {

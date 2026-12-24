@@ -1,0 +1,119 @@
+// popup-place.js — wohin das Popup kommt: über oder unter den Pin, seitlich verschoben am Rand, frei von Logo, Zahnrad und Suche
+
+import { POPUP_EDGE_GAP, POPUP_TIP_HALF, popupFlipGap } from '../shared/config.js';
+import { safeTop } from '../shared/layout-mode.js';
+
+// Positioniert das Popup smart:
+// - Horizontal: verschiebt content-wrapper seitlich (Pfeil bleibt am Marker)
+//   maxShift = wrapperBreite/2 − borderRadius (Pfeil bleibt auf der flachen Kante)
+// - Vertikal: spiegelt das Popup unter den Marker wenn es oben aus dem Screen ragt
+//   Nutzt CSS `translate`-Property (unabhängig von Leaflet's `transform`) + CSS-Variable
+// - pan: Rest per Kartenbewegung ausgleichen (nur beim Öffnen)
+// - side: Seite vorgeben (flaches Popup: dieselbe wie später das große, popup-peek.js)
+// - tight: passt es weder über noch unter den Pin → noch einmal mit engeren Abständen (.popup-tight)
+/**
+ * @param {any} popup @param {any} map
+ * @param {{ pan?: boolean, tight?: boolean, side?: 'above' | 'below' | null }} [options]
+ */
+export function adjustPopupPosition(popup, map, { pan = true, tight = false, side = null } = {}) {
+  const el = popup._container;
+  if (!el) return;
+
+  const wrapper = el.querySelector('.leaflet-popup-content-wrapper');
+  if (!wrapper) return;
+
+  // Reset
+  wrapper.style.transform = '';
+  el.style.removeProperty('--tip-dx');
+  el.classList.remove('popup-flipped');
+  el.classList.toggle('popup-tight', tight);
+  el.style.removeProperty('--flip-dy');
+
+  // Gespiegeltes Popup: Abstand zum Marker-Punkt aus der Pin-Größe hergeleitet (Pfeilspitze genau an der Pin-Spitze), s. config.js popupFlipGap
+  const pinHeight = popup._source?.options?.icon?.options?.iconSize?.[1] ?? 41;
+  const FLIP_GAP = popupFlipGap(pinHeight / 41);
+
+  const mapRect = map.getContainer().getBoundingClientRect();
+  const popupRect = el.getBoundingClientRect();
+  const wrapperRect = wrapper.getBoundingClientRect();
+  const br = parseFloat(getComputedStyle(wrapper).borderRadius) || 12;
+  // maxShift: Pfeil muss mit seiner GANZEN Basis (25 px, halbe Basis 13) auf der flachen Kante bleiben → wrapperBreite/2 − borderRadius − 14
+  const maxShift = Math.max(0, wrapperRect.width / 2 - br - POPUP_TIP_HALF);
+  const pad = POPUP_EDGE_GAP;
+
+  // UI-Elemente die den nutzbaren Kartenbereich einschränken
+  const uiRects = ['.title-bar', '.search-container', '#suggestions-dropdown.is-active']
+    .map(sel => document.querySelector(sel))
+    .filter(Boolean)
+    .map(el => el.getBoundingClientRect())
+    .filter(r => r.width > 0 && r.height > 0);
+
+  const midY = mapRect.top + mapRect.height / 2;
+
+  // Horizontale Überlappung mit dem Popup prüfen (nur überlappende Elemente schränken ein) — dort, wo es nach dem Einrücken vom Rand steht
+  const inset = Math.max(0, mapRect.left + pad - wrapperRect.left) || Math.min(0, mapRect.right - pad - wrapperRect.right);
+  const hOverlap = r => r.right > popupRect.left + inset && r.left < popupRect.right + inset;
+
+  // Obere Grenze: Unterkante der oberen UI-Elemente die horizontal mit dem Popup überlappen
+  // Auch Zahnrad-Leiste und Statusleiste/Dynamic Island
+  const gear = document.querySelector('.settings-switcher')?.getBoundingClientRect();
+  const topBoundary = [...uiRects, ...(gear?.height ? [gear] : [])]
+    .filter(r => r.top < midY && hOverlap(r))
+    .reduce((acc, r) => Math.max(acc, r.bottom), Math.max(mapRect.top, safeTop())) + pad;
+
+  // Untere Grenze: Oberkante der unteren UI-Elemente die horizontal mit dem Popup überlappen
+  const bottomBoundary = uiRects
+    .filter(r => r.top >= midY && hOverlap(r))
+    .reduce((acc, r) => Math.min(acc, r.top), mapRect.bottom) - pad;
+
+  // Vertikal: Popup über Oberkante → unter den Marker spiegeln
+  // CSS `translate` addiert sich zu Leaflet's `transform` (beide Properties wirken unabhängig)
+  // flipDy in Screen-Koordinaten: Popup-Oberkante → Marker-Y (Tip zeigt dann nach oben zum Marker)
+  let flipDy = 0;
+  const overflowTop = topBoundary - popupRect.top;
+  if (side ? side === 'below' : overflowTop > 0) {
+    const latlng = popup.getLatLng();
+    if (!latlng) return;
+    const markerContainerPt = map.latLngToContainerPoint(latlng);
+    const markerScreenY = mapRect.top + markerContainerPt.y;
+    const flippedBottom = markerScreenY + FLIP_GAP + popupRect.height;
+    if (side || flippedBottom <= bottomBoundary + pad - 2) {   // lieber knapp am unteren Rand als über Logo/Zahnrad
+      flipDy = markerScreenY - popupRect.top + FLIP_GAP;
+      el.style.setProperty('--flip-dy', `${flipDy}px`);
+      el.classList.add('popup-flipped');
+    } else if (!tight) return adjustPopupPosition(popup, map, { pan, tight: true });
+  }
+
+  // Horizontal: Popup links/rechts aus dem Container oder hinter UI-Elementen
+  // Nach einem Flip hat sich das Popup vertikal um flipDy verschoben; wrapperRect ist aber
+  // noch vor dem Flip gemessen → effektive Position berechnen statt stale Rect verwenden.
+  const effectiveWrapperTop = wrapperRect.top + flipDy;
+  const effectiveWrapperBottom = wrapperRect.bottom + flipDy;
+  const vOverlap = r => r.bottom > effectiveWrapperTop && r.top < effectiveWrapperBottom;
+  const midX = mapRect.left + mapRect.width / 2;
+
+  // Rechte Grenze: Linkskante der rechten UI-Elemente, die vertikal mit dem Popup überlappen
+  const rightBoundary = uiRects
+    .filter(r => r.left > midX && vOverlap(r))
+    .reduce((acc, r) => Math.min(acc, r.left), mapRect.right) - pad;
+
+  const overflowL = (mapRect.left + pad) - wrapperRect.left;
+  const overflowR = wrapperRect.right - rightBoundary;
+
+  let shift = 0;
+  if (overflowL > 0) {
+    shift = Math.min(overflowL, maxShift);
+    const extra = overflowL - shift;
+    if (extra > 0 && pan) map.panBy([-extra, 0], { animate: true, duration: 0.3 });
+  } else if (overflowR > 0) {
+    shift = -Math.min(overflowR, maxShift);
+    const extra = overflowR - Math.abs(shift);
+    if (extra > 0 && pan) map.panBy([extra, 0], { animate: true, duration: 0.3 });
+  }
+
+  if (shift !== 0) {
+    wrapper.style.transform = `translateX(${shift}px)`;
+    // Der Pfeil bleibt am Marker, das Popup wandert: die Pfeilmitte liegt jetzt −shift neben der Wrapper-Mitte → der Ausschnitt in der Randlinie folgt (popup.css, ::after-Maske)
+    el.style.setProperty('--tip-dx', `${-shift}px`);   // am Popup, nicht an der Fläche: die Unschärfe-Ebene (.leaflet-popup::before) braucht den Wert auch
+  }
+}

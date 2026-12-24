@@ -42,7 +42,10 @@ export class NearbyHint {
     if (span) span.textContent = hintText();
   }
 
-  hide() { this.el.style.opacity = '0'; }
+  hide() {
+    clearTimeout(this.fadeTimer);   // sonst holte ihn das Verblassen (30 %) zurück
+    this.el.style.opacity = '0';
+  }
 
   /** Nach dem Schließen von „In der Nähe“: wieder in voller Länge */
   reset() {

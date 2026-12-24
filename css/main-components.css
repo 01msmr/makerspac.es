@@ -160,42 +160,37 @@
   font-weight: 600;
 }
 
-/* ═══ Namensschild beim Überfahren (map-label.js) ═══ */
-.leaflet-tooltip.map-label {
+/* ═══ Namensliste beim Überfahren einer Gruppe (cluster-names.js) ═══ */
+.leaflet-tooltip.cluster-names {
   padding: 5px 9px;
-  border: 0;
+  border: 1px solid var(--outline-color);
   border-radius: var(--radius-small);
-  background: var(--dropdown-bg);
+  background: var(--popup-bg);
+  backdrop-filter: blur(3px);   /* wie das Popup */
   color: var(--text-color);
   font: 600 13px/19px var(--font-family);
   box-shadow: 0 2px 8px var(--shadow-color);
 }
-.map-label:not(.map-label--group)::before { display: none; }   /* Pin: das Schild sitzt direkt darüber */
 @media (prefers-reduced-motion: no-preference) {
-  .map-label.is-growing { animation: map-label-in 0.1s ease-out; }
+  .cluster-names.is-growing { animation: cluster-names-in 0.1s ease-out; }
 }
-@keyframes map-label-in {
+@keyframes cluster-names-in {
   from { transform: var(--from); opacity: 0; }
 }
-/* Gruppe: Kegel vom hervorgehobenen Kreis zur Liste; die Form (--cone) rechnet map-label.js aus. Rand 60 px = CONE_BOX */
-.map-label--group::before {
-  inset: -60px;
+/* Kegel vom hervorgehobenen Kreis zur Liste; die Form (--cone) rechnet cluster-names.js aus. Rand 80 px = CONE_BOX (+ 1 px Rand der Liste) */
+.cluster-names::before {
+  inset: -81px;
   margin: 0;
   border: 0;
-  background: color-mix(in srgb, var(--text-color) 66%, transparent);   /* Farbe des Kreises, als Schatten */
+  /* „kommt aus dem Kreis“: dort seine volle Farbe (keine Naht), zur Liste hin immer lichter. 40 px = Kreisrand, 80 px = Listenkante */
+  background: linear-gradient(var(--cone-direction), var(--text-color) 40px, color-mix(in srgb, var(--text-color) 20%, transparent) 80px);
   clip-path: var(--cone);
 }
-
-.map-label-list {
+.cluster-names-list {
   display: grid;
   gap: 5px;
 }
-.map-label-list i {
-  display: inline-block;
-  width: 16px;
-  margin-right: 4px;
-  text-align: center;
-}
+.cluster-names-list i { margin-left: 6px; }
 
 /* ═══ Gruppen (Cluster) ═══ */
 .marker-cluster {
