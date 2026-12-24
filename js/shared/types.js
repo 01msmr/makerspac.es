@@ -67,10 +67,6 @@ export {};
  * @typedef {Object} MarkerState
  * @property {boolean}          isHovering
  * @property {boolean}          isDropdownHovering
- * @property {number|null}      hoverTimeout
- * @property {number|null}      stickyTimeout
- * @property {number|null}      closeTimeout
- * @property {number|null}      debounceTimeout
  */
 
 // ─── Union-Typen ──────────────────────────────────────────────────────────────

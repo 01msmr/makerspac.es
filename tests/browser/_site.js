@@ -67,7 +67,7 @@ export async function openPage(browser, base, device = DESKTOP, { hash = '', sto
   const problems = page.problems = [];
   page.on('pageerror', e => problems.push(`Skriptfehler: ${e.message}`));
   page.on('response', r => { if (r.status() >= 400 && r.url().startsWith(base)) problems.push(`${r.status()} ${r.url()}`); });
-  if (serviceWorkers === 'block') await page.clock.setFixedTime(NOON);
+  if (serviceWorkers === 'block') await page.clock.setSystemTime(NOON);
   // Statusleiste/Dynamic Island: Chromium meldet env(safe-area-inset-top) = 0 → über das Entwicklerprotokoll vorgeben
   if (safeTop) await (await ctx.newCDPSession(page)).send('Emulation.setSafeAreaInsetsOverride', { insets: { top: safeTop } });
   await page.goto(`${base}/${hash}`);

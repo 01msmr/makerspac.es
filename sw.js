@@ -106,6 +106,7 @@ const STATIC_ASSETS = [
   '/js/map.js',
   '/js/map/map-buttons.js',
   '/js/map/map-clusters.js',
+  '/js/map/map-label.js',
   '/js/map/map-gestures.js',
   '/js/map/map-tiles.js',
   '/js/map/map-view.js',

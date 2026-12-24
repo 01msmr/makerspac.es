@@ -115,13 +115,14 @@ body {
   .ms-marker-icon .pin-halo, .halo-on .ms-marker-icon .pin-halo { transition: none; }
 }
 
-/* Pin vergrößert sich bei Hover (Pin oder Listeneintrag) und bei offenem Popup: Klasse .pin-big am Marker (marker-manager.js syncPinBig).
-   Skalierung um die Pin-SPITZE (bleibt am Ort), nur der Pin-Körper — der Halo davor bleibt fest. Faktor = PIN_BIG_SCALE (config.js), muss zum
+/* Pin: leicht größer unter der Maus (.pin-hover), groß bei offenem Popup oder Maus auf dem Listeneintrag (.pin-big; marker-manager.js syncPinBig).
+   Skalierung um die Pin-SPITZE (bleibt am Ort), nur der Pin-Körper — der Halo davor bleibt fest. Faktoren = PIN_HOVER_SCALE, PIN_BIG_SCALE (config.js), müssen zum
    Popup-Anker passen. Spaces ohne SpaceAPI (.pin-nostatus) färben sich dabei in die Hover-Farbe, mit derselben schnellen Animation. */
 .ms-marker-icon .pin-body { transform-box: view-box; transform-origin: 12.5px 39px; transition: transform var(--dur-fast) ease-out; }
 .ms-marker-icon.pin-big .pin-body { transform: scale(1.5); }
+.ms-marker-icon.pin-hover .pin-body { transform: scale(1.2); }
 .ms-marker-icon .pin-fill { transition: fill var(--dur-fast) ease-out; }
-.ms-marker-icon.pin-big.pin-nostatus .pin-fill { fill: var(--space-hover); }
+.ms-marker-icon:is(.pin-big, .pin-hover).pin-nostatus .pin-fill { fill: var(--space-hover); }
 @media (prefers-reduced-motion: reduce) {
   .ms-marker-icon .pin-body, .ms-marker-icon .pin-fill { transition: none; }
 }

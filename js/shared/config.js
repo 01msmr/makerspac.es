@@ -104,8 +104,7 @@ const SETTINGS = {
   itemHeight:             70,
   debounceMs:             150,
   zoomDebounceMs:         800,
-  popupDelayMs:           0,      // Popup öffnet sofort (Listen-Hover und Pin-Hover gleich)
-  popupGraceMs:          300,    // Karenz nach Verlassen von Listeneintrag/Pin, damit die Maus das Popup erreicht (→ sticky)
+  popupDelayMs:           0,      // Popup öffnet sofort (Maus auf einem Listeneintrag; am Pin erst per Klick)
   popupGraceFromListMs: 1500,    // Karenz nach Verlassen eines LISTENEINTRAGS (Weg Dropdown → Pin/Popup ist länger als Pin → Popup); Betreten des Popups macht es sticky
   pinOpacity:            0.8,    // leichte Transparenz der Pins (alle Geräte; war 0,66); im SVG (nicht am Marker-Element), damit der Halo nicht mit abgedunkelt/abgeschnitten wird
   haloMinZoom:           14,     // Pin-Halo erst ab diesem Zoom (dichte Stadtkarte; nur einzelne Pins, Cluster haben keinen Halo), 0,8 s Einblenden (CSS)
@@ -178,11 +177,15 @@ const G = POPUP_GEOMETRY;
 const TIP_VERTEX_BELOW_TOP = G.TIP_MARGIN_TOP + G.TIP_BOX / 2 + (G.TIP_BOX / 2) * Math.SQRT2;   // 12,935
 /** Pin im 25 × 41-Raster (createLeafletIcon): Pfad y = 1 … 39 (Spitze bei 39), Außenkontur 1,5 (3-px-Weiß-Unterlage). */
 export const PIN_GEOMETRY = Object.freeze({ VIEW_H: 41, TOP_Y: 1, TIP_Y: 39, OUTLINE: 1.5, TIP_X: 12.5 });
-/** Hover-/Popup-Vergrößerung des Pins (CSS `.pin-big .pin-body`, um die Pin-Spitze); Pin und Popup-Anker müssen dazu passen */
+/** Vergrößerung des ausgewählten Pins: Popup offen oder Maus auf dem Listeneintrag (CSS `.pin-big .pin-body`, um die Pin-Spitze); Pin und Popup-Anker müssen dazu passen */
 export const PIN_BIG_SCALE = 1.5;
+/** Maus auf dem Pin: nur leicht größer („anklickbar“); groß heißt „ausgewählt“ (CSS `.pin-hover .pin-body`) */
+export const PIN_HOVER_SCALE = 1.2;
 const P = PIN_GEOMETRY;
 /** Sichtbare Oberkante des GROSSEN Pins, in Raster-Einheiten ab SVG-Oberkante (Skalierung um die Spitze: Spitze bleibt, Kopf wächst nach oben) */
 const bigTopEdge = P.TIP_Y - (P.TIP_Y - P.TOP_Y) * PIN_BIG_SCALE - P.OUTLINE * PIN_BIG_SCALE;      // −20,25
+/** Sichtbare Oberkante des leicht vergrößerten Pins über dem Kartenpunkt (px): dort beginnt das Namensschild */
+export const PIN_HOVER_UP = Math.round(P.VIEW_H - P.TIP_Y + (P.TIP_Y - P.TOP_Y + P.OUTLINE) * PIN_HOVER_SCALE);
 /** Sichtbare Spitze des GROSSEN Pins (Kontur mitskaliert), ab SVG-Oberkante */
 const bigTipEdge = P.TIP_Y + P.OUTLINE * PIN_BIG_SCALE;                                              // 41,25
 

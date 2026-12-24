@@ -160,6 +160,39 @@
   font-weight: 600;
 }
 
+/* ═══ Namensschild beim Überfahren (map-label.js) ═══ */
+.leaflet-tooltip.map-label {
+  padding: 5px 9px;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: var(--dropdown-bg);
+  color: var(--text-color);
+  font: 600 13px/19px var(--font-family);
+  box-shadow: 0 2px 8px var(--shadow-color);
+}
+.map-label:not(.map-label--group)::before { display: none; }   /* Pin: das Schild sitzt direkt darüber */
+@media (prefers-reduced-motion: no-preference) {
+  .map-label.is-growing { animation: map-label-in 0.1s ease-out; }
+}
+@keyframes map-label-in {
+  from { transform: var(--from); opacity: 0; }
+}
+/* Gruppe: Kegel vom hervorgehobenen Kreis zur Liste; die Form (--cone) rechnet map-label.js aus. Rand 60 px = CONE_BOX */
+.map-label--group::before {
+  inset: -60px;
+  margin: 0;
+  border: 0;
+  background: color-mix(in srgb, var(--text-color) 66%, transparent);   /* Farbe des Kreises, als Schatten */
+  clip-path: var(--cone);
+}
+
+.map-label-list i {
+  display: inline-block;
+  width: 20px;
+  margin-right: 6px;
+  text-align: center;
+}
+
 /* ═══ Gruppen (Cluster) ═══ */
 .marker-cluster {
   display: flex;
@@ -195,6 +228,13 @@
   background-color: rgba(50, 50, 50, 0.8);
   border: 2px solid rgba(50, 50, 50, 0.8);
 }
+
+.marker-cluster.is-hovered {   /* Maus darauf: volle Schriftfarbe (hell: schwarz, dunkel: hell); keine Statusfarbe, die Gruppe hat keinen */
+  border-color: transparent;     /* die Fläche läuft unter dem Rand durch: keine Naht */
+  background-clip: border-box;
+  background-color: var(--text-color);
+}
+.marker-cluster.is-hovered div { color: var(--dropdown-bg); }
 
 .marker-cluster-small div,
 .marker-cluster-medium div,

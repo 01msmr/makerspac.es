@@ -24,7 +24,7 @@ async function settledZoom(page) {
     await page.waitForTimeout(250);
   }
 }
-/** Tippen mit einem oder zwei Fingern in der Kartenmitte (die Test-Uhr steht: zweimal Tippen ist immer ein Doppeltippen) */
+/** Tippen mit einem oder zwei Fingern in der Kartenmitte (zweimal direkt nacheinander = Doppeltippen, ab 0,35 s Abstand nicht mehr) */
 const tap = (page, fingers, { move = false } = {}) => page.evaluate(({ fingers, move }) => {
   const el = window.app.map.getContainer(), pane = el.querySelector('.leaflet-map-pane'), r = el.getBoundingClientRect();
   const touches = [...Array(fingers)].map((_, i) => new Touch({ identifier: i, target: pane, clientX: r.left + r.width / 2 + i * 60, clientY: r.top + 40 }));
@@ -145,8 +145,7 @@ test('Karte', { concurrency: 4 }, async t => {
     }, { hash: '?tiles=raster' }),
 
     flow('Cluster aus und wieder an: alle Pins einzeln, danach wieder gebündelt; der Ausschnitt bleibt', DESKTOP, async page => {
-      await until(async () => assert.ok((await layers(page)).cluster > 0));
-      const start = await zoom(page), pins = (await layers(page)).pins;
+      const start = await settledZoom(page), pins = (await layers(page)).pins;
       await page.evaluate(() => window.app.mapUtils.toggleClustering(false));
       await until(async () => { const l = await layers(page); assert.equal(l.cluster, 0); assert.ok(l.pins > pins); });
       assert.equal(await page.evaluate(() => window.app.mapUtils.isClusteringEnabled()), false);
@@ -239,6 +238,7 @@ test('Karte', { concurrency: 4 }, async t => {
       await page.waitForTimeout(400);
       assert.equal(await zoom(page), start);
       await tap(page, 1);
+      await tap(page, 1);
       await until(async () => assert.ok(Math.abs(await zoom(page) - start - 2 / 3) < 0.01, 'hinein'));
       await page.waitForTimeout(400);   // Zoom-Animation zu Ende: bis dahin nimmt Leaflet keinen neuen Zoom an
       await tap(page, 2);
@@ -246,18 +246,66 @@ test('Karte', { concurrency: 4 }, async t => {
       await until(async () => assert.ok(Math.abs(await zoom(page) - start) < 0.01, 'heraus'));
     }),
 
-    flow('Phone: Tippen auf einen Cluster fächert ihn auf, statt zu zoomen', PHONE, async page => {
+    flow('Phone: Tippen auf einen Kreis fährt hinein, bis seine Pins einzeln an ihrem echten Ort stehen', PHONE, async page => {
       const start = await settledZoom(page);
-      await page.evaluate(() => {
+      const ids = await page.evaluate(() => {
         const found = [];
         window.app.clusterGroup._featureGroup.eachLayer(l => { if (l.getChildCount?.() > 1) found.push(l); });
-        found.sort((a, b) => a.getChildCount() - b.getChildCount())[0].fire('click', {}, true);
+        found.sort((a, b) => a.getChildCount() - b.getChildCount());
+        const ids = found[0].getAllChildMarkers().map(m => m.locationId);
+        found[0].fire('click', {}, true);
+        return ids;
       });
-      await until(async () => assert.ok(await page.evaluate(() => !!window.app.clusterGroup._spiderfied)));
-      assert.equal(await zoom(page), start);
+      await until(async () => assert.ok(await page.evaluate(ids => {
+        const { map, markerById } = window.app, view = map.getContainer().getBoundingClientRect();
+        return ids.every(id => { const box = markerById.get(id)._icon?.getBoundingClientRect(); return box && box.left > view.left && box.right < view.right && box.top > view.top && box.bottom < view.bottom; });
+      }, ids)));
+      assert.ok(await zoom(page) > start);
     }),
 
-    flow('Phone: Auch knapp neben einem kleinen Kreis zählt das Tippen (halbe Fingerbreite); weiter weg nicht; daneben tippen faltet wieder zusammen', PHONE, async page => {
+    flow('Desktop: Maus auf einem Pin zeigt nur den Namen; der Klick öffnet das Popup und lässt es offen, egal wie lange die Maus vorher da war', DESKTOP, async page => {
+      await settledZoom(page);
+      const pin = await page.evaluate(() => {
+        for (const [id, { _icon: icon }] of window.app.markerById) {
+          const box = icon?.getBoundingClientRect(), x = box?.left + box?.width / 2, y = box?.top + 15;
+          if (icon && document.elementFromPoint(x, y)?.closest('.leaflet-marker-icon') === icon) return { name: window.app.locationById.get(id).name, x, y };
+        }
+      });
+      const popups = () => page.locator('.leaflet-popup').count();
+      for (const wait of [0, 300, 1700]) {
+        await page.mouse.move(pin.x, pin.y, { steps: 3 });
+        await page.waitForTimeout(wait);
+        assert.equal(await popups(), 0);
+        if (wait) assert.equal(await page.locator('.map-label').textContent(), pin.name);
+        await page.mouse.click(pin.x, pin.y);
+        await until(async () => assert.equal(await popups(), 1));
+        assert.equal(await page.locator('.map-label').count(), 0);
+        await page.waitForTimeout(400);
+        await page.mouse.click(pin.x, pin.y);
+        await page.waitForTimeout(400);
+        assert.equal(await popups(), 1, 'zweiter Klick lässt es offen');
+        await page.keyboard.press('Escape');
+        await page.mouse.move(1, 300);
+        await until(async () => assert.equal(await popups(), 0));
+      }
+    }),
+
+    flow('Desktop: Maus auf einem Kreis nennt bis zu 9 Spaces; größere Kreise zeigen nur die Zahl', DESKTOP, async page => {
+      await settledZoom(page);
+      const circles = await page.evaluate(() => {
+        const { clusterGroup } = window.app, found = {};
+        clusterGroup._featureGroup.eachLayer(l => { const n = l.getChildCount?.(); if (n) found[n <= 9 ? 'small' : 'large'] ??= l; });
+        found.small.fire('mouseover', {}, true);
+        const names = document.querySelectorAll('.map-label-list > div').length;
+        found.small.fire('mouseout', {}, true); found.large.fire('mouseover', {}, true);
+        return { size: found.small.getChildCount(), names, large: document.querySelectorAll('.map-label').length };
+      });
+      assert.ok(circles.names > 1);
+      assert.equal(circles.names, circles.size);
+      assert.equal(circles.large, 0);
+    }),
+
+    flow('Phone: Auch knapp neben einem kleinen Kreis zählt das Tippen (halbe Fingerbreite); weiter weg nicht', PHONE, async page => {
       await settledZoom(page);
       // kleiner Kreis mit Platz: je ein Punkt 19 px (noch getroffen) und 30 px (nicht mehr) neben der Mitte, der keinem anderen Kreis oder Pin gehört
       const spot = await page.evaluate(() => {
@@ -267,20 +315,17 @@ test('Karte', { concurrency: 4 }, async t => {
           .find(at => all.every(o => o === own || o.p.distanceTo(at) > 40) && !document.elementFromPoint(at.x + box.left, at.y + box.top)?.closest('.leaflet-marker-icon, .search-container, .title-bar, .map-status, button') && at.y > 0 && at.y < box.height);
         for (const own of all.filter(o => o.l.getChildCount?.() < 10)) {
           const [near, far] = [free(own, 19), free(own, 30)];
-          if (near && far) return { near: [near.x + box.left, near.y + box.top], far: [far.x + box.left, far.y + box.top], id: own.l._leaflet_id };
+          if (near && far) return { near: [near.x + box.left, near.y + box.top], far: [far.x + box.left, far.y + box.top] };
         }
       });
       assert.ok(spot, 'kein freistehender Kreis gefunden');
       // mouse statt touchscreen: Chromium zieht Fingertipps knapp daneben selbst auf den Kreis, geprüft wird hier die eigene Regel (für Browser ohne das)
-      const spread = () => page.evaluate(() => window.app.clusterGroup._spiderfied?._leaflet_id ?? null);
+      const start = await zoom(page);
       await page.mouse.click(...spot.far);
-      assert.equal(await spread(), null);
-      await page.waitForTimeout(500);   // sonst Doppeltippen
+      await page.waitForTimeout(800);   // auch: sonst Doppeltippen
+      assert.equal(await zoom(page), start);
       await page.mouse.click(...spot.near);
-      await until(async () => assert.equal(await spread(), spot.id));
-      await page.waitForTimeout(700);
-      await page.mouse.click(...spot.near);
-      await until(async () => assert.equal(await spread(), null));
+      await until(async () => assert.ok(await zoom(page) > start + 0.5));
     }),
 
     t.test('Als Hintergrund eingebettet (iFrame): Karte fest, Klick auf einen Eintrag öffnet die Karte im ganzen Fenster', { timeout: 60000 }, async () => {

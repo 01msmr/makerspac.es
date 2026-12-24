@@ -217,6 +217,7 @@ export class SearchHeader {
     if (e.code === 'Escape') {
       e.preventDefault();
       if (this.searchBar.value) this.clearSearch();
+      else appContext.mapUtils?.clearStickyPopup();   // Popup am Pin (Leaflet schließt nur, wenn die Karte selbst den Fokus hat)
       return;
     }
     if (document.activeElement !== this.searchBar) return;
@@ -428,7 +429,6 @@ export class SearchHeader {
   /** @param {any} marker */
   _openPopup(marker) {
     marker._openedByHover = false;
-    markerStateManager.clearTimeouts(marker.locationId);
     markerStateManager.setState(marker.locationId, { isHovering: false, isDropdownHovering: false });
 
     const wasOpen = marker.isPopupOpen();

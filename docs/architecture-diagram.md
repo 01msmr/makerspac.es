@@ -66,16 +66,19 @@ flowchart TB
 ```mermaid
 stateDiagram-v2
     [*] --> Zu
-    Zu --> Kurz : Desktop, Maus auf dem Pin
-    Kurz --> Zu : Maus weg (Karenz popupGraceMs)
-    Kurz --> Fest : 1,5 s auf dem Pin oder Maus im Popup
-    Zu --> Fest : Klick / Antippen
-    Fest --> Zu : Klick daneben, X, anderer Pin
-    Fest --> Fest : Touch, nochmal antippen (_retainPopup)
+    Zu --> Name : Desktop, Maus auf dem Pin (nur Namensschild)
+    Name --> Zu : Maus weg
+    Name --> Fest : Klick
+    Zu --> Kurz : Desktop, Maus auf dem Listeneintrag
+    Kurz --> Zu : Maus weg (Karenz popupGraceFromListMs)
+    Kurz --> Fest : Maus im Popup oder Klick
+    Zu --> Fest : Antippen
+    Fest --> Zu : Esc, Klick daneben, anderer Pin oder Kreis
+    Fest --> Fest : nochmal derselbe Pin (_retainPopup)
 ```
 
 - **Nie `marker.openPopup()` im eigenen Klick-Handler:** Er läuft vor Leaflets `_openPopup`; das sähe ein offenes Popup und schlösse es
-  sofort wieder. Für den zweiten Tap stattdessen `marker._retainPopup = true`, `popupclose` öffnet dann erneut.
+  sofort wieder. Für den zweiten Klick stattdessen `marker._retainPopup = true`, `popupclose` öffnet dann erneut.
 - **Hover-Handler gibt es nur ohne Touch** (`isTouch()`): Ein Tap löst `mouseover` aus, aber nie `mouseout` → `isHovering` bliebe hängen.
 
 ---

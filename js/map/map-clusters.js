@@ -1,13 +1,16 @@
-// map-clusters.js — Pins bündeln (Leaflet.markercluster): Gruppe anlegen, Bündelung ein-/ausschalten
+// map-clusters.js — Pins bündeln (Leaflet.markercluster): Gruppe anlegen, antippen/anklicken, Bündelung ein-/ausschalten
 
 import { appContext } from '../shared/app-context.js';
 import AppConfig from '../shared/config.js';
 import { isTouch } from '../shared/layout-mode.js';
-import { clearStickyPopup, getAllMarkers, getLastMarkerTapTime, getSuppressUnspiderify } from './marker-manager.js';
+import { clearStickyPopup, getAllMarkers, getLastMarkerTapTime } from './marker-manager.js';
+import { hideLabel, showLabel } from './map-label.js';
 
 /** @type {any} */ let map;
 /** @type {any} */ let clusterGroup = null;
 let isEnabled = true;
+const UNCLUSTERED_ZOOM = 14;   // ab hier steht jeder Pin für sich
+const BORDER_PX = 2;           // Rand des Kreises (main-components.css) kommt zur iconSize dazu
 const FINGER_PX = 44;
 const PIN_TAP_MS = 350;   // so lange nach dem Tippen auf einen Pin gehört der map-click noch dazu
 
@@ -20,7 +23,7 @@ const clusterRadius = zoom => (zoom <= 9 ? 50 : zoom <= 11 ? 30 : zoom <= 13 ? 2
 function clusterIcon(cluster) {
   const count = cluster.getChildCount();
   const [name, size] = count > 19 ? ['large', 48] : count > 9 ? ['medium', 32] : ['small', 24];
-  return new L.DivIcon({ html: `<div>${count}<span class="visually-hidden"> ${appContext.i18n?.t('nearbySpaces.makerspaces') || 'makerspaces'}</span></div>`, className: `marker-cluster marker-cluster-${name}`, iconSize: new L.Point(size, size) });
+  return new L.DivIcon({ html: `<div>${count}<span class="visually-hidden"> ${appContext.i18n?.t('nearbySpaces.makerspaces') || 'makerspaces'}</span></div>`, className: `marker-cluster marker-cluster-${name}`, iconSize: [size, size], iconAnchor: [size / 2 + BORDER_PX, size / 2 + BORDER_PX] });
 }
 
 /** @param {any} leafletMap */
@@ -29,11 +32,10 @@ export function initClusters(leafletMap) {
   const color = AppConfig.colours.hoverLight;
   clusterGroup = L.markerClusterGroup({
     maxClusterRadius: clusterRadius,
-    disableClusteringAtZoom: 14,
-    spiderfyOnMaxZoom: true,
-    spiderfyDistanceMultiplier: 2,
+    disableClusteringAtZoom: UNCLUSTERED_ZOOM,
+    spiderfyOnMaxZoom: false,
     showCoverageOnHover: false,
-    zoomToBoundsOnClick: !isTouch(),   // Touch: auffächern statt zoomen (unten)
+    zoomToBoundsOnClick: false,        // eigene Fahrt, unten
     animate: true,
     animateAddingMarkers: false,
     chunkedLoading: true,
@@ -44,27 +46,53 @@ export function initClusters(leafletMap) {
   });
   map.addLayer(clusterGroup);
   appContext.clusterGroup = clusterGroup;
-  if (isTouch()) spiderfyOnTap();
+  clusterGroup.on('clusterclick', (/** @type {any} */ e) => openCluster(e.layer));
+  if (isTouch()) openOnNearTap(); else nameOnHover();
 }
 
-/** Touch: Tippen fächert das Bündel auf (Bibliothek wählt Kreis < 9 Pins, sonst Spirale) */
-function spiderfyOnTap() {
-  const open = (/** @type {any} */ cluster) => {
-    clearStickyPopup();   // offenes Popup schließen, bevor das Bündel aufspringt
-    cluster.spiderfy();
-  };
-  clusterGroup.on('clusterclick', (/** @type {any} */ e) => open(e.layer));
-  // Ein Tippen auf einen aufgefächerten Pin löst auch einen map-click aus (Leaflets Tap-Helper, unabhängig vom Pin-Klick); der eingebaute Handler
-  // würde dann zusammenfalten und alle Popups schließen. Deshalb ersetzt durch einen, der _suppressUnspiderify prüft.
-  map.off('click', clusterGroup._unspiderfyWrapper, clusterGroup);
-  // Die Kreise sind 28–52 px groß, ein Finger braucht 44: knapp daneben zählt auch. Hier statt über größere (unsichtbare) Ränder am Kreis —
-  // die lägen in dichten Gegenden über dem Nachbarn und fingen dessen Tippen ab; so gewinnt immer der nächste.
+/**
+ * Hineinfahren, bis alle Pins der Gruppe nebeneinander in der freien Kartenfläche liegen: jeder an seinem echten Ort. Kein Auffächern — das setzte
+ * die Pins in einen Kreis, weit draußen also viele Kilometer neben ihren Ort. Zurück führt der Knopf „zurück zum Ausschnitt“.
+ * @param {any} cluster
+ */
+function openCluster(cluster) {
+  hideLabel();
+  clearStickyPopup();
+  const latlngs = cluster.getAllChildMarkers().map((/** @type {any} */ marker) => marker.getLatLng());
+  const { center, zoom } = appContext.searchHeader.zoomManager.fitView(cluster.getBounds(), latlngs);
+  const enough = Math.max(UNCLUSTERED_ZOOM, map.getZoom() + 1, separatingZoom(latlngs));   // näher als nötig verlöre man die Umgebung
+  map.flyTo(center, Math.min(Math.max(zoom, map.getZoom() + 1), enough), { duration: 0.6 });
+}
+
+/** Zoom, ab dem auch die zwei nächsten Pins eine Fingerbreite auseinander liegen @param {any[]} latlngs */
+function separatingZoom(latlngs) {
+  const points = latlngs.map(latlng => map.project(latlng, 0));
+  let nearest = Infinity;
+  points.forEach((a, i) => points.slice(i + 1).forEach(b => { nearest = Math.min(nearest, a.distanceTo(b)); }));
+  return Math.min(map.getMaxZoom(), Math.log2(FINGER_PX / nearest));
+}
+
+/** Maus auf einer Gruppe: Kreis hervorheben; bei kleinen die Namen, per Kegel verbunden */
+function nameOnHover() {
+  clusterGroup.on('clustermouseover', (/** @type {any} */ e) => {
+    const spaces = e.layer.getAllChildMarkers().map((/** @type {any} */ marker) => appContext.locationById.get(marker.locationId)).filter(Boolean);
+    e.layer._icon.classList.add('is-hovered');
+    const radius = e.layer._icon.offsetHeight / 2;
+    showLabel(map, e.layer.getLatLng(), spaces, { circle: radius });
+  });
+  clusterGroup.on('clustermouseout', (/** @type {any} */ e) => { hideLabel(); e.layer._icon?.classList.remove('is-hovered'); });
+  map.on('zoomstart', hideLabel);
+}
+
+/**
+ * Touch: Die Kreise sind 28–52 px groß, ein Finger braucht 44: knapp daneben zählt auch. Hier statt über größere (unsichtbare) Ränder am Kreis —
+ * die lägen in dichten Gegenden über dem Nachbarn und fingen dessen Tippen ab; so gewinnt immer der nächste.
+ */
+function openOnNearTap() {
   map.on('click', (/** @type {any} */ e) => {
-    if (getSuppressUnspiderify()) return;
     const isPinTap = Date.now() - getLastMarkerTapTime() < PIN_TAP_MS;
     const cluster = isPinTap ? null : clusterNear(e.containerPoint);
-    if (cluster && cluster !== clusterGroup._spiderfied) open(cluster);
-    else clusterGroup._unspiderfyWrapper();
+    if (cluster) openCluster(cluster);
   });
 }
 

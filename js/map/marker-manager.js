@@ -14,12 +14,13 @@
 /** @typedef {import('../shared/types.js').MakerSpace} MakerSpace */
 /** @typedef {import('leaflet').Marker} LeafletMarker */
 
-import AppConfig, { popupFlipGap, POPUP_EDGE_GAP, POPUP_OFFSET, POPUP_TIP_HALF } from '../shared/config.js';
+import AppConfig, { PIN_HOVER_UP, popupFlipGap, POPUP_EDGE_GAP, POPUP_OFFSET, POPUP_TIP_HALF } from '../shared/config.js';
 import { appContext } from '../shared/app-context.js';
 import { bookmarkManager } from '../data/bookmark-manager.js';
 import { consent } from '../settings/datasync.js';
 import { markerStateManager } from './marker-state.js';
 import { buildPopupHTML } from './popup-builder.js';
+import { hideLabel, showLabel } from './map-label.js';
 import { isPhone, isTouch, safeTop } from '../shared/layout-mode.js';
 import { openOverlayTab } from '../overlay/overlay-loader.js';
 
@@ -34,14 +35,11 @@ const openPopupMarkers = new Set();
 let connectionLine = null;
 let currentStickyMarker = null;
 let isPopupSticky = false;
-let _suppressUnspiderify = false; // verhindert unspiderify wenn gespiderfied Marker getippt wird
 let _lastMarkerTapTime = 0;       // verhindert clearStickyPopup durch map-click nach Marker-Tap
 
 // ─── Accessors für verbleibenden map.js-Code ────────────────────────────────
 /** @returns {LeafletMarker[]} die (per Referenz geteilte) Marker-Liste */
 export function getAllMarkers() { return allMarkers; }
-/** @returns {boolean} */
-export function getSuppressUnspiderify() { return _suppressUnspiderify; }
 /** @returns {number} */
 export function getLastMarkerTapTime() { return _lastMarkerTapTime; }
 
@@ -249,22 +247,24 @@ function createConnectionLine(suggestionItem, targetMarker, color = null, weight
   return connectionLine;
 }
 
-// PIN-GRÖSSE: ein Pin, Zustand als Klasse (kein Icon-Tausch, daher animierbar). Groß, solange die Maus auf dem Pin ODER auf dem
-// Listeneintrag ist ODER das Popup offen ist (auch per Tap auf Touch). Einziger Ort, der das entscheidet; aufgerufen bei jeder
+// PIN-GRÖSSE: ein Pin, Zustand als Klasse (kein Icon-Tausch, daher animierbar). Groß (.pin-big), solange die Maus auf dem Listeneintrag ist
+// ODER das Popup offen ist (auch per Tap auf Touch); nur leicht größer (.pin-hover), solange die Maus auf dem Pin ist. Einziger Ort, der das entscheidet; aufgerufen bei jeder
 // Zustandsänderung (markerStateManager.onChange), bei popupopen/popupclose, beim Hinzufügen zur Karte und nach jedem setIcon.
 function syncPinBig(marker) {
   const el = marker?._icon;
   if (!el) return;
   const st = markerStateManager.getState(marker.locationId);
-  const big = !!(st.isHovering || st.isDropdownHovering || marker._popupShown);
+  const big = !!(st.isDropdownHovering || marker._popupShown), hover = st.isHovering && !big;
   // Neues Element (z. B. Marker aus dem Cluster geholt): erst den Ausgangszustand „klein“ rendern, sonst springt der Pin ohne Animation
-  if (!el._pinReady) { el._pinReady = true; if (big) el.querySelector('.pin-body')?.getBoundingClientRect(); }
+  if (!el._pinReady) { el._pinReady = true; if (big || hover) el.querySelector('.pin-body')?.getBoundingClientRect(); }
   el.classList.toggle('pin-big', big);
+  el.classList.toggle('pin-hover', hover);
   const loc = appContext.locationById?.get(marker.locationId);
   el.classList.toggle('pin-nostatus', !loc?.spaceapi?.endpoint);   // ohne SpaceAPI: Hover-Farbe (blau) statt Statusfarbe
-  if (marker._pinBig !== big) {
-    marker._pinBig = big;
-    marker.setZIndexOffset(big ? 1000 : 0);   // vergrößerter Pin über den Nachbarn
+  const lift = big ? 1000 : hover ? 500 : 0;   // vergrößerter Pin über den Nachbarn
+  if (marker._pinLift !== lift) {
+    marker._pinLift = lift;
+    marker.setZIndexOffset(lift);
   }
 }
 
@@ -452,27 +452,17 @@ function _applyMarkerClickHandler(marker) {
       appContext.searchHeader.zoomManager?.cancelAutoZoom();
       setTimeout(() => { appContext.searchHeader._manualSpaceClick = false; }, 1000);
     }
+    // Klick auf den Pin eines offenen Popups: Leaflet würde es schließen (Umschalter) → offen halten. Zu geht es per ×, Esc, Klick ins Leere oder auf einen anderen Pin
+    marker._retainPopup = marker.isPopupOpen();
     if (isTouch()) {
       _lastMarkerTapTime = Date.now(); // map-click kommt nach marker-click → guard in map-gestures.js
-      // Gespiderfied: _suppressUnspiderify setzen damit unser gepatchter map-click-Handler
-      // _unspiderfyWrapper überspringt. Das Flag wird im selben Tick gesetzt und im nächsten
-      // Tick (nach dem synthetischen map-click) durch setTimeout zurückgesetzt.
-      if (marker._spiderLeg) {
-        _suppressUnspiderify = true;
-        setTimeout(() => { _suppressUnspiderify = false; }, 0);
-      }
-
       // Kein URL-Routing beim Marker-Tap: _openedByItemClick überspringt navigateToLocations in popupopen
       marker._openedByItemClick = true;
       // WICHTIG: Unser Handler läuft VOR Leaflet's _openPopup (weil _applyMarkerClickHandler vor
       // bindPopup aufgerufen wird). Deshalb NIEMALS marker.openPopup() hier aufrufen —
       // das würde das Popup öffnen, dann sieht _openPopup es als bereits offen und toggle-schließt es.
-      // Stattdessen: _openPopup öffnet das Popup selbst. Für den Re-Tap-Fall (Popup ist schon offen)
-      // setzen wir _retainPopup = true, damit der popupclose-Handler es sofort wieder öffnet.
-      if (marker.isPopupOpen()) {
-        // Re-Tap: _openPopup wird toggle-schließen → _retainPopup verhindert das Schließen
-        marker._retainPopup = true;
-      } else if (!map.hasLayer(marker)) {
+      // Stattdessen: _openPopup öffnet das Popup selbst.
+      if (!marker.isPopupOpen() && !map.hasLayer(marker)) {
         // Gruppierter Marker (Cluster): zum Map hinzufügen damit _openPopup Popup anzeigen kann
         marker.addTo(map);
         marker._isTemporarilyUnclustered = true;
@@ -490,6 +480,7 @@ function _applyMarkerClickHandler(marker) {
 function _applyPopupOpenHandler(marker, location) {
   marker.on('popupopen', (e) => {
     openPopupMarkers.add(marker);
+    hideLabel();
     marker._popupShown = true;
     syncPinBig(marker);
     const wasOpenedByHover = marker._openedByHover;
@@ -535,13 +526,7 @@ function _applyPopupOpenHandler(marker, location) {
     if (popupElement) {
       // handlePopupEnter vor dem Guard definieren — wird im Guard (mouseenter) und im rAF referenziert.
       const handlePopupEnter = () => {
-        const state = markerStateManager.getState(marker.locationId);
-        if (state.closeTimeout) {
-          clearTimeout(state.closeTimeout);
-          markerStateManager.setState(marker.locationId, { closeTimeout: null });
-        }
         if (currentStickyMarker !== marker) {
-          markerStateManager.clearTimeouts(marker.locationId);
           setStickyPopup(marker);
           if (appContext.routingManager && appContext.routingManager.navigateToLocations) {
             appContext.routingManager.navigateToLocations([location.ID]);
@@ -609,7 +594,7 @@ function dimCovered() {
 function _applyPopupCloseHandler(marker) {
   marker.on('popupclose', () => {
     openPopupMarkers.delete(marker);
-    // Touch-Geräte: Popup sofort wieder öffnen wenn Re-Tap (kein Toggle) — Pin bleibt dabei groß (kein Schrumpfen/Wachsen)
+    // Popup sofort wieder öffnen, wenn sein Pin erneut geklickt wurde (kein Umschalter) — Pin bleibt dabei groß (kein Schrumpfen/Wachsen)
     if (marker._retainPopup) {
       marker._retainPopup = false;
       requestAnimationFrame(() => marker.openPopup());
@@ -642,80 +627,27 @@ function _applyPopupCloseHandler(marker) {
   });
 }
 
-// --- Hover: Popup öffnen (400ms), Sticky setzen (1500ms), Skalierung ---
+// --- Hover (nur Maus): Namensschild, Pin etwas größer. Das Popup öffnet erst der Klick — sonst schlösse er, was das Überfahren gerade geöffnet hat ---
 
 /**
- * Registriert mouseover/mouseout-Handler (nur Desktop-Non-Touch).
  * @param {LeafletMarker} marker
  * @param {MakerSpace} location
  */
 function _applyMarkerHoverHandlers(marker, location) {
-  // Touch-Geräte (Phone + Tablet) haben kein Hover-Konzept.
-  // mouseover/mouseout werden dort durch Tap-Events simuliert und führen
-  // zu falschem isHovering-State und stickyTimeout-Fehlern (Popup-Schließen, ungewollter Zoom).
+  // Touch-Geräte simulieren mouseover/mouseout beim Tippen
   if (isTouch()) return;
 
   marker.on('mouseover', () => {
-    const state = markerStateManager.getState(marker.locationId);
-    if (state.isHovering) return;
-
-    markerStateManager.clearTimeouts(marker.locationId);
-
-    if (currentStickyMarker && currentStickyMarker !== marker) {
-      currentStickyMarker.closePopup();
-      currentStickyMarker = null;
-      isPopupSticky = false;
-    }
-    openPopupMarkers.forEach(m => { if (m !== marker && m.isPopupOpen()) m.closePopup(); });
-
     markerStateManager.setState(marker.locationId, { isHovering: true });   // → syncPinBig via onChange
-
-    const hoverTimeout = setTimeout(() => {
-      const currentState = markerStateManager.getState(marker.locationId);
-      if (currentState.isHovering && !marker.isPopupOpen()) {
-        marker._openedByHover = true;
-        marker.openPopup();
-      }
-    }, AppConfig.settings.popupDelayMs);   // wie beim Listeneintrag: Popup ohne Verzögerung
-
-    const stickyTimeout = setTimeout(() => {
-      const currentState = markerStateManager.getState(marker.locationId);
-      if (currentState.isHovering && marker.isPopupOpen()) {
-        setStickyPopup(marker);
-        if (appContext.routingManager && appContext.routingManager.navigateToLocations) {
-          appContext.routingManager.navigateToLocations([location.ID]);
-          marker._hasSetUrl = true;
-        }
-      }
-    }, 1500);
-
-    markerStateManager.setState(marker.locationId, { hoverTimeout, stickyTimeout });
+    if (!marker.isPopupOpen()) showLabel(map, marker.getLatLng(), [location], { up: PIN_HOVER_UP, down: 6 });
   });
-
   marker.on('mouseout', () => {
-    const state = markerStateManager.getState(marker.locationId);
     markerStateManager.setState(marker.locationId, { isHovering: false });
-    markerStateManager.clearTimeouts(marker.locationId);
-
-
-    // Hover-Intent: offenes, nicht-stickies Popup bleibt kurz stehen, damit die Maus es erreichen kann
-    // (popupElement mouseenter → handlePopupEnter löscht closeTimeout und macht es sticky).
-    const graceMs = marker.isPopupOpen() && !(currentStickyMarker === marker && isPopupSticky) ? AppConfig.settings.popupGraceMs : 0;
-    const closeCheckTimeout = setTimeout(() => {
-      if (marker.isPopupOpen() && (!isPopupSticky || currentStickyMarker !== marker)) {
-        marker.closePopup();
-      }
-      markerStateManager.setState(marker.locationId, { closeTimeout: null });
-      setTimeout(() => {
-        if (!markerStateManager.isAnyHoverActive(marker.locationId)) {
-          updateMarkerIcon(marker, location);
-        }
-      }, 50);
-    }, graceMs);
-
-    markerStateManager.setState(marker.locationId, { closeTimeout: closeCheckTimeout });
+    hideLabel();
+    updateMarkerIcon(marker, location);
   });
 }
+
 /**
  * Findet Marker anhand Location ID. O(1) via markerById-Map.
  * @param {number} id
