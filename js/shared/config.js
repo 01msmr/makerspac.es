@@ -257,6 +257,15 @@ export function popupFlipGap(scale = 1) {
   return G.FLIPPED_WRAPPER_MARGIN_TOP - tipBelowPopupTop + (bigTipEdge - P.VIEW_H) * scale;              // 14,185 bei scale 1
 }
 
+/** Popup am Kartenrand: Abstand zum Rand und halbe Basis des Pfeils (px) — der Pfeil muss mit seiner ganzen Basis auf der geraden Popup-Kante bleiben */
+export const POPUP_EDGE_GAP = 10;
+export const POPUP_TIP_HALF = 13;
+/**
+ * So weit muss ein Pin vom linken/rechten Kartenrand weg sein, damit sein Popup OHNE Verschieben der Karte passt (marker-manager.js `adjustPopupPosition`;
+ * unabhängig von der Popup-Breite). 20 = Popup-Rundung `--radius-panel`, +1 gegen Rundungsfehler. Der Auto-Zoom hält diesen Abstand ein.
+ */
+export const POPUP_PIN_MARGIN = POPUP_EDGE_GAP + 20 + POPUP_TIP_HALF + 1;
+
 /**
  * Deckkraft des Halos über den Radius t = 0 … 1 (Mitte → Rand): Smoothstep 1 − (3t² − 2t³) — Steigung 0 an BEIDEN Enden, also kein
  * Knick im Verlauf (weder in der Mitte noch am Rand), Wendepunkt bei t = 0,5. SVG-Verläufe sind stückweise linear → aus HALO_STEPS

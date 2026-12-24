@@ -47,3 +47,8 @@ test('4: fitBounds zieht die Bottom-UI nicht doppelt ab (#map endet bereits übe
     assert.doesNotMatch(src, /paddingBottomRight:\s*L\.point\(8,\s*8\s*\+\s*uiH\)/, `${f}: uiH-Padding verschiebt die Auswahl nach oben`);
   }
 });
+
+test('5: Startzoom-Randabstand passt zur Popup-Rundung (sonst rückt die Karte beim Antippen von Randpins wieder nach innen)', () => {
+  const radius = Number(read('css/tokens.css').match(/--radius-panel:\s*(\d+)px/)[1]);
+  assert.match(read('js/shared/config.js'), new RegExp(`POPUP_PIN_MARGIN = POPUP_EDGE_GAP \\+ ${radius} \\+ POPUP_TIP_HALF \\+ 1;`));
+});

@@ -327,7 +327,11 @@ Wenn `_isOnLocationRoute = true` und kein Query/Pill aktiv → Fast-Path: nur `a
   Eingabezeile ist auf Phone ausgeblendet. Stadt-Vorschläge (`.autocomplete-container`) hängen im Pane absolut über der Zeile.
 - Früher Klick-Handler für die Lupe inline in `index.html` (zeigt die Eingabezeile, bevor die Module geladen sind).
 - Auto-Zoom (`zoom-manager.js`): `#map` endet bereits über der Bottom-UI → **kein** `--mobile-ui-height`-Padding in
-  `fitBounds` (sonst doppelt abgezogen); oben bleibt die Pin-Höhe frei. Wächter: `tests/mobile-layout-guards.test.js`.
+  der Einpassung (sonst doppelt abgezogen). Wächter: `tests/mobile-layout-guards.test.js`.
+- **Startzoom Handy/Tablet (`ZoomManager.showArea`):** Die Karte reicht bis zur oberen Displaykante; eingepasst werden die Pins aber in ein kleineres Feld:
+  links/rechts `POPUP_PIN_MARGIN` (44 px, `config.js`) — so passt jedes Popup, ohne dass die Karte beim Antippen nach innen rückt (der Pfeil kann nur bis zur
+  Popup-Rundung wandern) —, oben Statusleiste/Dynamic Island (`--safe-top` in `tokens.css`, `safeTop()`) plus Höhe des großen Pins, dazu die Ecken mit Logo und
+  Zahnrad (Polygon-Fit wie auf dem Desktop). Popups halten oben dieselbe Zone frei (`adjustPopupPosition`). Wächter: `tests/browser/map.test.js`.
 
 ### Mobile-Layout-Invarianten (iOS-Streifen-Bug, 2026-10)
 Auf dem Handy müssen immer gelten:

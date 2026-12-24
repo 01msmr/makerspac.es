@@ -14,12 +14,12 @@
 /** @typedef {import('../shared/types.js').MakerSpace} MakerSpace */
 /** @typedef {import('leaflet').Marker} LeafletMarker */
 
-import AppConfig, { popupFlipGap, POPUP_OFFSET } from '../shared/config.js';
+import AppConfig, { popupFlipGap, POPUP_EDGE_GAP, POPUP_OFFSET, POPUP_TIP_HALF } from '../shared/config.js';
 import { appContext } from '../shared/app-context.js';
 import { bookmarkManager } from '../data/bookmark-manager.js';
 import { consent } from '../settings/datasync.js';
 import { buildPopupHTML } from './popup-builder.js';
-import { isPhone, isTouch, workshopTooltipShift, workshopArrowShift } from '../shared/layout-mode.js';
+import { isMobileUI, isPhone, isTouch, safeTop, workshopTooltipShift, workshopArrowShift } from '../shared/layout-mode.js';
 import { openOverlayTab } from '../overlay/overlay-loader.js';
 
 // ─── Injizierte Abhängigkeiten (in initMarkerManager gesetzt) ───────────────
@@ -313,9 +313,8 @@ function adjustPopupPosition(popup, map) {
   const wrapperRect = wrapper.getBoundingClientRect();
   const br = parseFloat(getComputedStyle(wrapper).borderRadius) || 12;
   // maxShift: Pfeil muss mit seiner GANZEN Basis (25 px, halbe Basis 13) auf der flachen Kante bleiben → wrapperBreite/2 − borderRadius − 14
-  const TIP_HALF = 13;
-  const maxShift = Math.max(0, wrapperRect.width / 2 - br - TIP_HALF);
-  const pad = 10;
+  const maxShift = Math.max(0, wrapperRect.width / 2 - br - POPUP_TIP_HALF);
+  const pad = POPUP_EDGE_GAP;
 
   // UI-Elemente die den nutzbaren Kartenbereich einschränken
   const uiRects = ['.title-bar', '.search-container', '#suggestions-dropdown.is-active']
@@ -330,9 +329,11 @@ function adjustPopupPosition(popup, map) {
   const hOverlap = r => r.right > popupRect.left && r.left < popupRect.right;
 
   // Obere Grenze: Unterkante der oberen UI-Elemente die horizontal mit dem Popup überlappen
-  const topBoundary = uiRects
+  // Handy/Tablet: auch Zahnrad-Leiste und Statusleiste/Dynamic Island sind für Popups gesperrt
+  const gear = isMobileUI() ? document.querySelector('.settings-switcher')?.getBoundingClientRect() : null;
+  const topBoundary = [...uiRects, ...(gear?.height ? [gear] : [])]
     .filter(r => r.top < midY && hOverlap(r))
-    .reduce((acc, r) => Math.max(acc, r.bottom), mapRect.top) + pad;
+    .reduce((acc, r) => Math.max(acc, r.bottom), Math.max(mapRect.top, safeTop())) + pad;
 
   // Untere Grenze: Oberkante der unteren UI-Elemente die horizontal mit dem Popup überlappen
   const bottomBoundary = uiRects

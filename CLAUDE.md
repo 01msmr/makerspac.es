@@ -108,7 +108,7 @@ Details + Schnellprüfung: `docs/architektur.md` → „Mobile-Layout-Invariante
 
 ### Phone-Suche — Eingabezeile nur im Filter-Pane
 Auf Phone (Touch ≤599px) liegt die Eingabezeile nur im geöffneten Filter-Pane (wird dorthin verschoben); die Lupe sitzt in der
-Nav-Spalte, das Pane liegt per z-index über der Liste, Chip-Leiste über der Liste, kein Auto-Fokus, `fitBounds` ohne `--mobile-ui-height`-Padding
+Nav-Spalte, das Pane liegt per z-index über der Liste, Chip-Leiste über der Liste, kein Auto-Fokus, Startzoom (`showArea`) ohne `--mobile-ui-height`-Padding
 (`#map` endet bereits über der Bottom-UI). Details: `docs/architektur.md` → „Phone-Suche".
 
 ### Ladepfad (ADR-005)

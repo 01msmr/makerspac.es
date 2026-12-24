@@ -7,7 +7,7 @@ import { zoomManager } from './zoom-manager.js';
 
 /** @param {any} map */
 export function initMapButtons(map) {
-  connectRezoomButton(map, document.getElementById('map-zoom-out-btn'), () => flyBack(map));
+  connectRezoomButton(map, document.getElementById('map-zoom-out-btn'), () => zoomManager.showLastArea());
 
   const desktopButton = isTouch() ? null : document.getElementById('desktop-rezoom-btn');
   connectRezoomButton(map, desktopButton, e => { e.stopPropagation(); appContext.searchHeader?.reZoom(); });
@@ -39,11 +39,4 @@ function connectRezoomButton(map, button, goBack) {
     goBack(e);
     update();
   });
-}
-
-/** Zurück zum letzten Auto-Zoom; zählt selbst als Auto-Zoom, sonst setzte `zoomstart` gleich wieder _userMoved @param {any} map */
-function flyBack(map) {
-  zoomManager._isAutoZooming = true;
-  map.once('moveend', () => { zoomManager._isAutoZooming = false; });
-  map.fitBounds(zoomManager.previousZoomBounds, { animate: true, duration: 0.35, padding: L.point(8, 8) });
 }

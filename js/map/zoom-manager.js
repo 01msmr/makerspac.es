@@ -1,6 +1,6 @@
-import AppConfig from '../shared/config.js';
+import AppConfig, { POPUP_PIN_MARGIN, popupAnchorY } from '../shared/config.js';
 import { appContext } from '../shared/app-context.js';
-import { isMobileUI, isTouch } from '../shared/layout-mode.js';
+import { isMobileUI, isTouch, safeTop } from '../shared/layout-mode.js';
 
 /** „/zoom“ im Suchfeld schaltet die Zoom-Anzeige (pure) */
 export const isZoomCommand = value => /^\/zoom$/i.test(String(value ?? '').trim());
@@ -15,7 +15,7 @@ export const formatZoom = z => (Number.isInteger(z) ? String(z) : (Math.round(z 
 // Enthält: Auto-Zoom, Three-Frame-Zoom, Zoom-Preview-Frames, Overlap-Detection
 
 // ═══════════════════════════════════════════════════════════════════════════════
-// POLYGON-FIT (Desktop)
+// POLYGON-FIT
 // Die sichtbare Kartenfläche ist EIN rechtwinkliges Polygon: Viewport minus
 // Logo-Rechteck (oben links) minus Search-Container/Dropdown-Rechteck (oben
 // rechts). Alle Pins der aktiven Auswahl müssen einzeln in dieser Form liegen —
@@ -151,6 +151,8 @@ class ZoomManager {
 
     // State
     this.previousZoomBounds = null;
+    /** Handy/Tablet: letzter Auto-Zoom-Ausschnitt samt Pins (showLastArea) @type {{ bounds: import('leaflet').LatLngBounds, latlngs: import('leaflet').LatLng[] | null } | null} */
+    this._area = null;
     this.zoomDebounceTimeout = null;
     this.ZOOM_THRESHOLD = AppConfig?.settings?.zoomThreshold || 2;
 
@@ -247,16 +249,7 @@ class ZoomManager {
       if (isMobileUI()) {
         if (appContext.searchHeader?._manualSpaceClick) return;
         if (this._userMoved) return;
-        this._isAutoZooming = true;
-        this.map.fitBounds(newBounds, {
-          animate: true,
-          duration: 0.35,
-          // Pin-Symbol ragt über seinen Ankerpunkt nach oben → oben dessen Höhe als Platz lassen
-          paddingTopLeft: L.point(8, 8 + (markersToZoom[0].options.icon?.options?.iconSize?.[1] ?? 41)),
-          paddingBottomRight: L.point(8, 8),
-        });
-        this.map.once('moveend', () => { this._isAutoZooming = false; });
-        this.previousZoomBounds = newBounds;
+        this.showArea(newBounds, markersToZoom.length > 1 ? markersToZoom.map(mk => mk.getLatLng()) : null);
         return;
       }
 
@@ -290,6 +283,32 @@ class ZoomManager {
   // ═══════════════════════════════════════════════════════════════════════════
 
   /**
+   * Handy/Tablet: Ausschnitt anfahren und für den Knopf „zurück“ merken. Jeder Pin bekommt genug Abstand zum Rand, dass sein Popup
+   * passt, ohne dass die Karte beim Antippen verrutscht; oben bleiben Statusleiste/Dynamic Island, Logo und Zahnrad frei
+   * (nur für Pins — die Karte selbst läuft bis zur Displaykante).
+   * @param {import('leaflet').LatLngBounds} bounds
+   * @param {import('leaflet').LatLng[]|null} [latlngs] - Pin-Positionen, sonst zählen die 4 Ecken
+   */
+  showArea(bounds, latlngs = null) {
+    this.previousZoomBounds = bounds;
+    this._area = { bounds, latlngs };
+    const { center, zoom } = this._fitView(bounds, latlngs, {
+      top: safeTop() + FIT_MARGIN - popupAnchorY(),   // Pin mit offenem Popup ist größer
+      right: POPUP_PIN_MARGIN, bottom: FIT_MARGIN, left: POPUP_PIN_MARGIN,
+    });
+    this._isAutoZooming = true;
+    this.map.once('moveend', () => { this._isAutoZooming = false; });
+    this.map.setView(center, zoom, { animate: true, duration: 0.35 });
+  }
+
+  /** Handy/Tablet: zurück zum letzten Ausschnitt (Auto-Zoom oder „In der Nähe“-Kreis, der nur previousZoomBounds setzt) */
+  showLastArea() {
+    if (!this.previousZoomBounds) return;
+    const same = this._area?.bounds === this.previousZoomBounds;
+    this.showArea(this.previousZoomBounds, same ? this._area.latlngs : null);
+  }
+
+  /**
    * Zoomt auf die Bounds, sodass alle Pins im freien Polygon liegen
    * (Viewport minus Logo- und Search/Dropdown-Fläche).
    * @param {import('leaflet').LatLngBounds} bounds
@@ -300,7 +319,22 @@ class ZoomManager {
   flyToBoundsTight(bounds, options = {}, latlngs = null) {
     const origSnap = this.map.options.zoomSnap;
     this.map.options.zoomSnap = 0;
+    const { center, zoom } = this._fitView(bounds, latlngs, {
+      top: VERTICAL_MARGIN + ICON_UP,
+      right: HORIZONTAL_MARGIN + ICON_SIDE,
+      bottom: VERTICAL_MARGIN,
+      left: HORIZONTAL_MARGIN + ICON_SIDE,
+    });
+    this.map.flyTo(center, zoom, options);
+    this.map.once('moveend', () => { this.map.options.zoomSnap = origSnap; });
+  }
 
+  /**
+   * Größter Maßstab, bei dem alle Punkte in der freien Kartenfläche liegen (ohne die Karte zu bewegen)
+   * @param {import('leaflet').LatLngBounds} bounds @param {import('leaflet').LatLng[]|null} latlngs
+   * @param {{top:number,right:number,bottom:number,left:number}} margins
+   */
+  _fitView(bounds, latlngs, margins) {
     const mapSize = this.map.getSize();
     const zRef = this.map.getZoom();
     const lls = (latlngs && latlngs.length) ? latlngs : [
@@ -312,10 +346,7 @@ class ZoomManager {
     const { leftUI, rightUI } = this._getUIExclusionRects();
     const maxZoom = this.map.getMaxZoom();
     const fit = computePolygonFit(pts, mapSize.x, mapSize.y, leftUI, rightUI, {
-      top: VERTICAL_MARGIN + ICON_UP,
-      right: HORIZONTAL_MARGIN + ICON_SIDE,
-      bottom: VERTICAL_MARGIN,
-      left: HORIZONTAL_MARGIN + ICON_SIDE,
+      ...margins,
       maxScale: Number.isFinite(maxZoom) ? 2 ** (maxZoom - zRef) : undefined,
     });
 
@@ -324,9 +355,7 @@ class ZoomManager {
     const center = this.map.unproject(
       L.point(mapSize.x / 2 - fit.tx, mapSize.y / 2 - fit.ty), zoom
     );
-
-    this.map.flyTo(center, zoom, options);
-    this.map.once('moveend', () => { this.map.options.zoomSnap = origSnap; });
+    return { center, zoom };
   }
 
   /**
@@ -349,10 +378,13 @@ class ZoomManager {
     };
 
     const title = rel(document.querySelector('.title-bar'));
-    const leftUI = title ? { right: title.right + ICON_SIDE, bottom: title.bottom + ICON_UP } : null;
+    const mobile = isMobileUI();
+    const iconUp = mobile ? FIT_MARGIN - popupAnchorY() : ICON_UP;
+    const leftUI = title ? { right: title.right + ICON_SIDE, bottom: title.bottom + iconUp } : null;
 
-    let ru = rel(document.querySelector('.search-container'));
-    if (this.suggestionsDropdown?.classList.contains('is-active')) {
+    // Handy/Tablet: Suche und Liste liegen unter der Karte (#map endet darüber) → oben rechts steht nur die Zahnrad-Leiste
+    let ru = mobile ? null : rel(document.querySelector('.search-container'));
+    if (!mobile && this.suggestionsDropdown?.classList.contains('is-active')) {
       const dd = rel(this.suggestionsDropdown);
       if (dd) ru = ru
         ? { left: Math.min(ru.left, dd.left), right: Math.max(ru.right, dd.right), bottom: Math.max(ru.bottom, dd.bottom) }
@@ -363,7 +395,7 @@ class ZoomManager {
       ? { left: Math.min(ru.left, switcher.left), right: Math.max(ru.right, switcher.right), bottom: Math.max(ru.bottom, switcher.bottom) }
       : switcher;
 
-    const rightUI = ru ? { left: ru.left - ICON_SIDE, bottom: ru.bottom + ICON_UP } : null;
+    const rightUI = ru ? { left: ru.left - ICON_SIDE, bottom: ru.bottom + iconUp } : null;
     return { leftUI, rightUI };
   }
 

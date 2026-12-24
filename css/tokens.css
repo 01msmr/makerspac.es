@@ -13,6 +13,7 @@
    ═════════════════════════════════════════════════════════ */
 :root {
   /* ── Radien ─────────────────────────────────────────── */
+  --safe-top: env(safe-area-inset-top, 0px);   /* Statusleiste/Dynamic Island: die Karte läuft darunter durch, Pins und Popups bleiben darunter (layout-mode.js safeTop) */
   --radius-panel: 20px;   /* Pin-Popup, Einstellungen, Dropdown, Suchleiste, Nearby-Hinweis */
   --radius-modal: 30px;   /* Overlay („+“-Dialog) */
   --radius-card: 12px;    /* Pillen, Karten (Autocomplete, Begrüßung, Tabs), Formularfelder */

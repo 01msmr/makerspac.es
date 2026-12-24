@@ -19,6 +19,9 @@ export const isMobileUI = () => matches(MOBILE_UI_QUERY);
 export const isTablet = () => matches(TABLET_QUERY);
 export const isPhone = () => matches(PHONE_QUERY);
 
+/** Höhe von Statusleiste/Dynamic Island über der Karte (px; 0, wenn der Browser sie selbst freihält) — CSS `--safe-top` in tokens.css */
+export const safeTop = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--safe-top')) || 0;
+
 /**
  * Gerät mit „Platz“ für breitere Darstellungen (Desktop, iPad — auch im Hochformat und mit offener Safari-Seitenleiste, wo der Viewport < 768 px schrumpft):
  * kürzeste Bildschirmkante ≥ 768 px ODER Viewport ≥ 768 px. Phones (kürzeste Kante < 768) bleiben außen vor.

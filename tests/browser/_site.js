@@ -56,7 +56,7 @@ export function serve(dir = process.env.SITE_DIR || REPO) {
  * @param {import('playwright-core').Browser} browser
  * @param {string} base
  */
-export async function openPage(browser, base, device = DESKTOP, { hash = '', storage = {}, serviceWorkers = 'block', ...opts } = {}) {
+export async function openPage(browser, base, device = DESKTOP, { hash = '', storage = {}, serviceWorkers = 'block', safeTop = 0, ...opts } = {}) {
   const ctx = await browser.newContext({ ...device, locale: 'de-DE', timezoneId: 'Europe/Berlin', serviceWorkers, ...opts });
   await ctx.addInitScript(s => { for (const [k, v] of Object.entries(s)) if (localStorage.getItem(k) === null) localStorage.setItem(k, v); }, storage);
   await ctx.route(u => u.origin !== new URL(base).origin, r => r.abort());
@@ -68,6 +68,8 @@ export async function openPage(browser, base, device = DESKTOP, { hash = '', sto
   page.on('pageerror', e => problems.push(`Skriptfehler: ${e.message}`));
   page.on('response', r => { if (r.status() >= 400 && r.url().startsWith(base)) problems.push(`${r.status()} ${r.url()}`); });
   if (serviceWorkers === 'block') await page.clock.setFixedTime(NOON);
+  // Statusleiste/Dynamic Island: Chromium meldet env(safe-area-inset-top) = 0 → über das Entwicklerprotokoll vorgeben
+  if (safeTop) await (await ctx.newCDPSession(page)).send('Emulation.setSafeAreaInsetsOverride', { insets: { top: safeTop } });
   await page.goto(`${base}/${hash}`);
   return page;
 }

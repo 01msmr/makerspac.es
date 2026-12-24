@@ -1,7 +1,7 @@
 // tests/browser/map.test.js — die Karte selbst im echten Browser: Kacheln, Cluster, Gesten, Knöpfe, Klick ins Leere, Einbettung als Hintergrund
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { launch, openPage, ready, serve, DESKTOP, PHONE } from './_site.js';
+import { launch, openPage, ready, serve, DESKTOP, PHONE, TABLET } from './_site.js';
 
 let browser, site;
 before(async () => { [browser, site] = await Promise.all([launch(), serve()]); });
@@ -34,6 +34,8 @@ const tap = (page, fingers, { move = false } = {}) => page.evaluate(({ fingers, 
   fire('touchend', []);
 }, { fingers, move });
 
+const SAFE_TOP = 59;   // Dynamic Island
+
 test('Karte', { concurrency: 4 }, async t => {
   const flow = (name, device, run, opts = {}) => t.test(name, { timeout: 60000 }, async () => {
     const page = await openPage(browser, site.url, device, opts);
@@ -51,6 +53,32 @@ test('Karte', { concurrency: 4 }, async t => {
       await until(async () => assert.equal(await page.locator('#map.dark-mode-map').count(), 0));
       assert.equal(await page.locator('#map .maplibregl-map').count(), 1);
     }, { hash: '?tiles=vector' }),
+
+    // Aufnahme vom 24.12.: Pins am Rand lagen so dicht an der Displaykante, dass die Karte beim Antippen jedes Mal nach innen rückte
+    ...[['Handy', PHONE], ['Tablet', TABLET]].map(([name, device]) => flow(`Startzoom ${name}: kein Popup verschiebt die Karte; Statusleiste/Dynamic Island bleibt frei von Pins und Popups`, device, async page => {
+      await settledZoom(page);
+      const result = await page.evaluate(async () => {
+        const map = window.map, box = map.getContainer().getBoundingClientRect();
+        const pans = [];
+        map.panBy = offset => { pans.push(offset); return map; };
+        const pins = [];
+        window.clusterGroup.eachLayer(pin => { if (pin._icon) pins.push({ pin, at: map.latLngToContainerPoint(pin.getLatLng()) }); });
+        pins.sort((a, b) => a.at.x - b.at.x);
+        const popupTops = [];
+        for (const { pin } of pins) {
+          pin.openPopup();
+          await new Promise(r => setTimeout(r, 400));
+          popupTops.push(document.querySelector('.leaflet-popup-content-wrapper').getBoundingClientRect().top);
+          pin.closePopup();
+        }
+        return { pans, popupTops, count: pins.length, pinTop: Math.min(...pins.map(p => p.at.y)) - 41, side: Math.min(pins[0].at.x, box.width - pins.at(-1).at.x) };
+      });
+      assert.ok(result.count >= 5, `zu wenige Pins für eine Aussage: ${result.count}`);
+      assert.deepEqual(result.pans, []);
+      assert.ok(result.side >= 43, `Randabstand ${result.side}`);
+      assert.ok(result.pinTop >= SAFE_TOP, `Pin in der Statusleiste: ${result.pinTop}`);
+      assert.ok(Math.min(...result.popupTops) >= SAFE_TOP, `Popup in der Statusleiste: ${Math.min(...result.popupTops)}`);
+    }, { hash: '#/?open', safeTop: SAFE_TOP })),
 
     flow('Raster-Kacheln: OpenStreetMap statt MapLibre', DESKTOP, async page => {
       assert.equal(await page.locator('#map .maplibregl-map').count(), 0);

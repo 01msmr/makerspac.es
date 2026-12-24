@@ -7,7 +7,7 @@
 
 import AppConfig from '../shared/config.js';
 import { appContext } from '../shared/app-context.js';
-import { isPhone, isTouch } from '../shared/layout-mode.js';
+import { isPhone, isTouch, safeTop } from '../shared/layout-mode.js';
 import { onLongPress } from './long-press.js';
 import { SearchCircle } from './nearby-circle.js';
 import { NearbyHint } from './nearby-hint.js';
@@ -237,8 +237,8 @@ export class NearbyHeader {
       zoomManager._isAutoZooming = true;
       zoomManager._userMoved = false;
       this.map.once('moveend', () => { zoomManager._isAutoZooming = false; });
-      // #map endet bereits über der Bottom-UI → gleicher Abstand rundum, Kreis in der Mitte
-      this.map.fitBounds(bounds, { animate: true, duration: 0.7, paddingTopLeft: L.point(8, 8), paddingBottomRight: L.point(8, 8) });
+      // #map endet bereits über der Bottom-UI → gleicher Abstand rundum (oben zusätzlich Statusleiste/Dynamic Island), Kreis in der Mitte
+      this.map.fitBounds(bounds, { animate: true, duration: 0.7, paddingTopLeft: L.point(8, 8 + safeTop()), paddingBottomRight: L.point(8, 8) });
     }));
   }
 }
