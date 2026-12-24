@@ -384,6 +384,7 @@ a.popup-visit-row:active > i { color: white; }
 }
 
 /* Zu wenig Platz über UND unter dem Pin (viele Werkstätten, kleines Fenster): enger setzen (marker-manager.js adjustPopupPosition) */
+.popup-tight .leaflet-popup-content { margin-block: 7px; }   /* das größte Popup passt so auch in das kleine Fenster eines Handy-Browsers */
 .popup-tight .popup-workshops { row-gap: 0; margin: 4px 0; font-size: 12px; line-height: 13px; }
 .popup-tight .popup-visit { line-height: 1.35; }
 .leaflet-container .popup-tight .popup-visit-row { padding-block: 2px; }
