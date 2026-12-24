@@ -25,9 +25,9 @@ import { componentsCss } from './_css.js';
 
 test('Popup: drei Spalten Werkstätten; bei langen Namen und auf schmalen Bildschirmen weniger, nie breiter als der Bildschirm', async () => {
   const { workshopColumns } = await import('../js/data/workshop-types.js');
-  const measure = text => text.length * 8, short = ['Laser', 'Holz'], long = ['screen printing'];   // 5 × 8 + 26 = 66 px · 15 × 8 + 26 = 146 px
-  assert.deepEqual([390, 320, 200].map(w => workshopColumns(short, w, measure)), [3, 3, 2]);
-  assert.deepEqual([1280, 390, 320, 200].map(w => workshopColumns(long, w, measure)), [2, 2, 1, 1]);
+  const measure = text => text.length * 8, names = ['Laser', 'Holz', 'VR', 'screen printing'];   // Spalten zu dritt: 138 + 50 + 34 + 2 × 8 = 238 px · zu zweit: 58 + 138 + 8 = 204 px
+  assert.deepEqual([1280, 390, 304, 303, 270, 269].map(w => workshopColumns(names, w, measure)), [3, 3, 3, 2, 2, 1]);
+  assert.equal(workshopColumns([], 390, measure), 3);
 });
 
 test('Workshop-Tooltip am Listeneintrag: ab 8 Einträgen zweispaltig; per Tabulator statt Multicol (WebKit)', async () => {

@@ -73,8 +73,8 @@ export function buildPopupHTML(location, opts = {}) {
     const _evLabel  = _t('weekly.eventsCalendar');
     const _weeklyText = `${_label} — ${_timeStr}${_suf}`;
     weeklyHtml = location.events
-      ? `<a href="${location.events}" target="_blank" class="popup-visit-row popup-weekly" aria-label="${_evLabel}" role="tooltip" data-microtip-position="top"><i class="fas fa-calendar-day"></i> ${_weeklyText}</a>`
-      : `<div class="popup-visit-row popup-weekly" aria-label="${_t('weekly.tooltip')}" role="tooltip" data-microtip-position="top"><i class="fas fa-calendar-day"></i> ${_weeklyText}</div>`;
+      ? `<a href="${location.events}" target="_blank" class="popup-visit-row popup-weekly" aria-label="${_evLabel}, ${_weeklyText}"><i class="fas fa-calendar-day"></i> ${_weeklyText}</a>`
+      : `<div class="popup-visit-row popup-weekly"><i class="fas fa-calendar-day"></i> ${_weeklyText}</div>`;
   } else if (location.events) {
     weeklyHtml = `<a href="${location.events}" target="_blank" class="popup-visit-row popup-weekly"><i class="fas fa-calendar-day"></i> ${_t('weekly.eventsCalendar')}</a>`;
   }

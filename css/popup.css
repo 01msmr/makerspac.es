@@ -297,7 +297,7 @@ a#titleurl:hover h3.space-unknown .fas {
 /* ═══ Werkstätten: Symbol und Name, gehören zum Namen darüber ═══ */
 .popup-workshops {
   display: grid;
-  grid-template-columns: repeat(var(--ws-cols, 3), minmax(max-content, 1fr));   /* Anzahl: workshopColumns() in workshop-types.js */
+  grid-template-columns: repeat(var(--ws-cols, 3), auto);   /* Anzahl: workshopColumns() in workshop-types.js */
   gap: 2px 8px;
   margin: 6px 0 5px;
   padding: 0 6px;

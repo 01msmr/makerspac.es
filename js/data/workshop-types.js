@@ -56,14 +56,16 @@ export function getSortedWorkshops(workshops) {
 export const getWorkshopNames = workshops => workshops.map(w => appContext.i18n?.t('workshops.' + w) || w);
 
 /**
- * Spalten der Werkstätten im Popup: drei, auf schmalen Bildschirmen und bei langen Namen so viele, wie nebeneinander passen.
+ * Spalten der Werkstätten im Popup: drei, auf schmalen Bildschirmen und bei langen Namen so viele, wie nebeneinander passen. Jede Spalte ist so breit wie ihr längster Name.
  * @param {string[]} names
  * @param {number} [viewport] @param {((text: string) => number) | null} [measure] (Parameter für Tests)
  */
-export function workshopColumns(names, viewport = globalThis.innerWidth, measure = textMeasure()) {
-  if (!measure || !viewport || !names.length) return 3;
-  const column = Math.max(...names.map(measure)) + 18 + 8;                       // Symbol + Abstand (popup.css .popup-workshops)
-  return Math.max(1, Math.min(3, Math.floor((Math.min(viewport, 440) - 66) / column)));   // 66 px = Popup-Abstand zum Rand + Innenabstände
+export function workshopColumns(names, viewport = globalThis.innerWidth, measure = textMeasure('12.5px Inter, sans-serif')) {
+  if (!measure || !viewport) return 3;
+  const widths = names.map(name => Math.ceil(measure(name)) + 18);               // 18 px Symbol samt Abstand (popup.css .popup-workshops)
+  const room = Math.min(viewport, 440) - 66;                                      // Popup-Abstand zum Rand + Innenabstände
+  const total = (/** @type {number} */ n) => Array.from({ length: n }, (_, c) => Math.max(0, ...widths.filter((_, i) => i % n === c))).reduce((a, w) => a + w + 8, -8);
+  return [3, 2].find(n => total(n) <= room) ?? 1;
 }
 
 /**
@@ -114,10 +116,10 @@ export function workshopsTooltipVars(workshops, measure = textMeasure()) {
 }
 
 /** @type {CanvasRenderingContext2D | null | undefined} */ let canvas;
-/** @returns {((text: string) => number) | null} */
-function textMeasure() {
+/** @param {string} [font] @returns {((text: string) => number) | null} */
+function textMeasure(font = '600 13px Roboto, sans-serif') {
   canvas ??= typeof document !== 'undefined' ? document.createElement?.('canvas').getContext?.('2d') : null;
   if (!canvas?.measureText) return null;
-  canvas.font = '600 13px Roboto, sans-serif';
-  return text => /** @type {CanvasRenderingContext2D} */ (canvas).measureText(text).width;
+  const ctx = canvas;
+  return text => { ctx.font = font; return ctx.measureText(text).width; };
 }
