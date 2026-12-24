@@ -165,10 +165,9 @@ test('Karte', { concurrency: 4 }, async t => {
         const popup = document.querySelector('.leaflet-popup-content-wrapper').getBoundingClientRect(), logo = document.querySelector('.title').getBoundingClientRect();
         window.app.map.panBy([popup.left - logo.left, popup.top - logo.top - side], { animate: false });
       }, side);
-      await moveOver(0);
-      await until(async () => assert.equal(await dimmed(), true));
-      await moveOver(200);
-      await until(async () => assert.equal(await dimmed(), false));
+      // Verschieben gehört in die Wiederholung: Auf einem langsamen Rechner wird das Popup erst nach dem ersten Verschieben platziert und liegt dann woanders
+      await until(async () => { await moveOver(0); assert.equal(await dimmed(), true); });
+      await until(async () => { await moveOver(200); assert.equal(await dimmed(), false); });
     }),
 
     flow('Phone: Bei den längsten Namen bleibt das Lesezeichen-Symbol im Popup (Name wird gekürzt)', PHONE, async page => {
