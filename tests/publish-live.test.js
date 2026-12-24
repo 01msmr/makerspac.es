@@ -2,7 +2,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,7 +11,7 @@ const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const tmp = mkdtempSync(path.join(tmpdir(), 'live-'));
 const work = path.join(tmp, 'work'), remote = path.join(tmp, 'remote.git');
 const git = (...a) => execFileSync('git', a, { cwd: work, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
-const publish = (env = {}) => execFileSync('bash', ['tools/publish-live.sh'], { cwd: work, encoding: 'utf8', env: { ...process.env, ...env }, stdio: ['ignore', 'pipe', 'pipe'] });
+const publish = (env = {}) => execFileSync('bash', ['tools/publish-live.sh'], { cwd: work, encoding: 'utf8', env: { ...process.env, NO_BUILD: '1', ...env }, stdio: ['ignore', 'pipe', 'pipe'] });
 const write = (f, text) => { mkdirSync(path.dirname(path.join(work, f)), { recursive: true }); writeFileSync(path.join(work, f), text); };
 const commit = msg => { git('add', '-A'); git('commit', '-qm', msg); };
 let files;
@@ -75,6 +75,22 @@ test('Veröffentlichen: Folge-Commit ohne Force-Push, unverändert → kein Comm
   assert.match(publish(), /neueren Stand/);
   assert.equal(live(), second);
   assert.equal(git('status', '--porcelain'), '');
+});
+
+test('gebauter Stand: neue Namen in index.html, alte gebaute Dateien bleiben für offene Seiten liegen', { skip: !existsSync(path.join(ROOT, 'node_modules/esbuild')) && 'esbuild nicht installiert (npm install)' }, () => {
+  // build-site.js holt esbuild aus node_modules des echten Repos
+  symlinkSync(path.join(ROOT, 'node_modules'), path.join(work, 'node_modules'), 'dir');
+  const build = msg => { commit(msg); publish({ NO_BUILD: '' }); return execFileSync('git', ['--git-dir', remote, 'ls-tree', '-r', '--name-only', 'live'], { encoding: 'utf8' }).split('\n').filter(f => /^js\/map-[A-Z0-9]{8}\.js$/.test(f)); };
+  git('checkout', '-q', 'main');
+  write('index.html', readFileSync(path.join(ROOT, 'index.html'), 'utf8'));
+  const [first] = build('gebaut 1');
+  assert.ok(first);
+  write('js/map.js', `${readFileSync(path.join(work, 'js/map.js'), 'utf8')}\nwindow.__neu = 1;\n`);
+  const both = build('gebaut 2');
+  assert.equal(both.length, 2, 'alter und neuer Stand');
+  assert.ok(both.includes(first));
+  const html = execFileSync('git', ['--git-dir', remote, 'show', 'live:index.html'], { encoding: 'utf8' });
+  assert.ok(!html.includes(first) && html.includes(both.find(f => f !== first)));
 });
 
 test('fehlende erzeugte Dateien brechen ab', () => {

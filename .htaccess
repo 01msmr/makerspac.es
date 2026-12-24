@@ -79,6 +79,11 @@ ErrorDocument 404 /404.html
         Header set Cache-Control "no-cache"
     </FilesMatch>
 
+    # Gebaute Dateien (tools/build-site.js): Prüfsumme im Namen, der Inhalt ändert sich nie → 1 Jahr ohne Nachfrage
+    <FilesMatch "-[A-Z0-9]{8}\.(js|css)$">
+        Header set Cache-Control "max-age=31536000, immutable"
+    </FilesMatch>
+
     # Service Worker: IMMER beim Server nachfragen (304 wenn unverändert).
     # sw.js ist der Update-Schalter für alle anderen Caches — hinge er selbst
     # im HTTP-Cache, bekämen Geräte tagelang alte Assets.

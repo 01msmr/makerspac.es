@@ -144,6 +144,7 @@
 | `tests/validate-enrichment.js` | Schema-Prüfung von `loc-enrichment.json` (IDs, Workshop-Typen, URLs, weekly); `validateProposal` prüft einen Vorschlag isoliert (nur Fehler der eigenen ID) — von den Apply-Skripten **vor** dem Schreiben/Schließen genutzt; Teil von `npm run validate` | `validateEnrichment`, `validateAfterPatch`, `validateProposal`, `rejectionComment`, `isHttpUrl` |
 | `tools/measure-start.js` | `npm run perf`: Startarbeit (blockierte Zeit, längste Aufgabe, Zeit bis zur Liste) auf 4× gedrosselter CPU, mehrere Stände abwechselnd. `DEVICE=desktop`, `RUNS=n` | — |
 | `fonts/` · `tools/subset-font.sh` | Roboto SemiBold, auf die genutzten Zeichenbereiche verkleinert (lateinisch 24 KB; kyrillisch 11 KB, lädt nur bei Bedarf per `unicode-range`). Vollständige Schrift: `tools/font-originals/` | — |
+| `tools/build-site.js` | **Ausgelieferte Fassung (ADR-016):** baut in einer Kopie der Website `js/<name>-<PRÜFSUMME>.js` (Startpfad in 6 Dateien, Lazy-Module einzeln) und `css/<name>-<PRÜFSUMME>.css`, passt `index.html`, `embed.html`, `sw.js` an. Ansehen: `mkdir /tmp/site && OUT=/tmp/site DRY_RUN=1 tools/publish-live.sh`. Wächter: `tests/build-site.test.js` | `buildSite` (export) |
 | `tests/browser/` · `tools/visual-diff.js` | **Sicherheitsnetz:** `app.test.js` bedient die Seite im echten Browser wie ein Besucher (Start, Suche, Filter + Adresse, Popup, Favoriten, Umzugslink, Overlay, Umkreis, Phone, Tablet, Einbettung, Admin, offline); jeder Skriptfehler und jede fehlende Datei zählt als Fehler; prüft nur Sichtbares und sucht seine Beispiele in den Daten. `_site.js` = Browser, Webserver (wie `.htaccess`), fester Status und Uhrzeit; `SITE_DIR=<Ordner>` prüft einen gebauten Stand. `visual-diff.js` vergleicht 28 Ansichten Bildpunkt für Bildpunkt mit einem anderen Stand. Braucht `playwright-core` (devDependency) und das Chrome der Maschine | — |
 | `.github/actions/validate-data/` | Composite-Action: `npm run validate:ci` (Daten + **alle** Unit-Tests), Log nach `$RUNNER_TEMP`; von `deploy.yml` (vor dem Veröffentlichen), `validate.yml` (nur PRs), `apply-all-issues.yml`, `stamp-edit-date.yml`, `update-makerspace-pr.yml`, `add-makerspace-pr.yml` genutzt | — |
 | `tools/lib/crawl-selection.js` | Gemeinsame Crawler-Logik: verschmolzener Ist-Stand (`enrichment-merge.js`) und **inhaltliche Entscheidung** `decideProposal` — ein Fund wird nur vorgeschlagen, wenn er vom integrierten Stand UND vom jüngsten früheren Vorschlag abweicht (jede Art von Änderung: dazu/weg/anders); offene ältere Vorschläge mit anderem Inhalt werden ersetzt. Genutzt von `workshop-crawler.js` und `calendar-crawler.js` | `loadMergedLocations`, `decideProposal`, `proposalFromIssue`, `loadSpaceIssues`, `closeSuperseded`, `normalizeUrl`, `sameWorkshops` |
@@ -339,9 +340,11 @@ git push main
      ▼
 .github/workflows/deploy.yml
      ├── validate-data (Daten + ALLE Tests; erzeugt Kartendaten + Sprachdateien) — schlägt etwas fehl, bleibt online alles, wie es ist
-     ├── npm run test:browser (Abläufe im echten Chrome, 2 Versuche) — ebenso
-     ├── Änderungsprotokoll/Push-Plan erzeugen, SW-Version erhöhen
+     ├── Änderungsprotokoll/Push-Plan erzeugen
+     ├── Website bauen + npm run test:browser (Abläufe im echten Chrome, 2 Versuche) — ebenso
+     ├── SW-Version erhöhen
      ├── tools/publish-live.sh → Branch `live`  (fertige Website inkl. data/, ohne Tests/Tools/Doku; ADR-013)
+     │        ├── tools/build-site.js: JS zusammengefasst, CSS verkleinert, Namen mit Prüfsumme (ADR-016; lokal nie nötig)
      │        └── GitHub-Webhook → Plesk (Netcup) holt `live` nach httpdocs
      └── prüft https://makerspac.es/version.txt  (Stand von main, der online ist)
 

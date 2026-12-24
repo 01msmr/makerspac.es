@@ -121,6 +121,11 @@ Selten gebrauchte Module (`embed-overlay.js`/`add-space-form.js` via `overlay-lo
 Leerlaufzeit) werden per `import()` nachgeladen und stehen **nicht** in `modulepreload`, aber im SW-Precache
 (Wächter: `tests/load-path-guards.test.js`).
 
+### Ausgeliefert wird eine gebaute Fassung (ADR-016)
+Online liegen `js/map-<PRÜFSUMME>.js` usw. (`tools/build-site.js`, nur beim Veröffentlichen; lokal nie nötig). Deshalb im Code: Module nur mit wörtlichem Pfad
+importieren (`import('./x.js')`, nie zusammengesetzt), eigene CSS-Dateien als `'css/x.css'` schreiben (wird umbenannt), nichts aus `Function.name` ableiten (wird gekürzt).
+Neue Seite mit eigenem Einstieg → `PAGES` in `build-site.js`.
+
 ### Listener auf persistenten Containern — idempotent halten
 `setupItemListeners()` läuft bei **jedem** Dropdown-Rebuild (jede Eingabe). Alles, was dort/davon auf den
 (persistenten) Container gehängt wird, muss die alte Referenz vorher entfernen (`container._tapHandlers`) oder

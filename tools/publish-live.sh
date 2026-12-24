@@ -3,8 +3,9 @@
 #
 # Inhalt = HEAD ohne Dev-/Repo-Dateien + erzeugte Dateien in data/ (nicht in main eingecheckt). Netcup (Plesk) holt `live` per git-pull ab.
 # Immer ein normaler Folge-Commit, nie Force-Push: sonst scheitert das Abholen. Arbeitsverzeichnis und Index bleiben unberührt.
+# Danach fasst tools/build-site.js JS zusammen und verkleinert (ADR-016); NO_BUILD=1 schaltet das ab → die Quelldateien gehen online wie sie sind.
 # Aufruf: tools/publish-live.sh            Voraussetzung: npm run generate, build-changelog.js, build-push-plan.js sind gelaufen
-#         DRY_RUN=1 tools/publish-live.sh  baut nur und listet die Dateien, ohne Push
+#         DRY_RUN=1 tools/publish-live.sh  baut nur und listet die Dateien, ohne Push; OUT=<leerer Ordner> legt sie dort zum Ansehen/Testen ab
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
@@ -19,14 +20,32 @@ for f in "${GENERATED[@]}"; do
 done
 
 SOURCE=$(git rev-parse HEAD)
+GIT_DIR_ABS=$(git rev-parse --absolute-git-dir)
 GIT_INDEX_FILE=$(mktemp -u); export GIT_INDEX_FILE
-trap 'rm -f -- "$GIT_INDEX_FILE"' EXIT
+DIST=${OUT:-$(mktemp -d)}
+if [ -n "$(ls -A "$DIST")" ]; then echo "❌ $DIST ist nicht leer"; exit 1; fi
+trap 'rm -f -- "$GIT_INDEX_FILE"; [ -n "${OUT:-}" ] || rm -rf -- "${DIST:?}"' EXIT
 git read-tree HEAD
 git -c core.quotePath=false ls-files | { grep -E "$EXCLUDE" || true; } | git update-index --force-remove --stdin
 git add -f -- "${GENERATED[@]}" "${BROWSER_TOOLS[@]}"
+git checkout-index --all --prefix="$DIST/"
+if [ -z "${NO_BUILD:-}" ]; then
+  node tools/build-site.js "$DIST"
+  (cd "$DIST" && git --git-dir="$GIT_DIR_ABS" --work-tree=. add -A -f .)
+fi
 # version.txt: welcher Stand von main online ist (https://makerspac.es/version.txt); zählt unten nicht als Änderung
 BLOB=$(git log -1 --format='%H%n%cI%n%s' HEAD | git hash-object -w --stdin)
 git update-index --add --cacheinfo "100644,$BLOB,version.txt"
+
+# Gebaute Dateien der letzten 30 Tage bleiben liegen: noch offene Seiten laden daraus nach (Einstellungen, „+“-Fenster …), die Namen gibt es sonst nicht mehr
+if [ -z "${NO_BUILD:-}" ] && git ls-remote --exit-code --heads origin live >/dev/null; then
+  git fetch --quiet origin live
+  for c in $(git rev-list --first-parent --since='30 days ago' FETCH_HEAD); do
+    { git show "$c:built-files.txt" 2>/dev/null || true; } | while read -r f; do   # Stände vor ADR-016 haben keine Liste
+      git cat-file -e ":$f" 2>/dev/null || git update-index --add --cacheinfo "100644,$(git rev-parse "$c:$f"),$f"
+    done
+  done
+fi
 TREE=$(git write-tree)
 
 if [ -n "${DRY_RUN:-}" ]; then git ls-tree -r --name-only "$TREE"; exit 0; fi

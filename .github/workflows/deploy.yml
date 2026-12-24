@@ -50,12 +50,18 @@ jobs:
       - name: Änderungsprotokoll erzeugen (Reiter „new“)
         run: node tools/build-changelog.js
 
-      # Die Seite im echten Chrome bedienen wie ein Besucher. Zweiter Versuch, weil ein ausgelasteter Runner einzelne Wartezeiten reißen kann.
-      - name: Abläufe im Browser prüfen (npm run test:browser)
-        run: npm run test:browser || npm run test:browser
-
       - name: Termine und Texte für den Push-Versand erzeugen (push/send.php)
         run: node tools/build-push-plan.js
+
+      # Die gebaute Website (genau so geht sie online, ADR-016) im echten Chrome bedienen wie ein Besucher.
+      # Zweiter Versuch, weil ein ausgelasteter Runner einzelne Wartezeiten reißen kann.
+      - name: Website bauen, Abläufe im Browser prüfen (npm run test:browser)
+        env:
+          SITE_DIR: ${{ runner.temp }}/site
+        run: |
+          mkdir "$SITE_DIR"
+          DRY_RUN=1 OUT="$SITE_DIR" tools/publish-live.sh > /dev/null
+          npm run test:browser || npm run test:browser
 
       - name: SW-Version erhöhen (bei jedem Deploy mit geänderten App-Dateien)
         run: |

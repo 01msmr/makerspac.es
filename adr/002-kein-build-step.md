@@ -1,6 +1,6 @@
 # ADR-002: Kein Build-Step / kein Bundler
 
-**Status:** Akzeptiert
+**Status:** Akzeptiert (gilt für die Entwicklung; beim Veröffentlichen seit 2026-12: ADR-016)
 **Datum:** (retroaktiv dokumentiert)
 
 ---
