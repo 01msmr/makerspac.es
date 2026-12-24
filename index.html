@@ -73,18 +73,18 @@
 
   <!-- App CSS -->
   <link rel="stylesheet" href="css/tokens-NUYLZSAC.css" />
-  <link rel="stylesheet" href="css/main-layout-APGC7Q7X.css" />
-  <link rel="stylesheet" href="css/main-components-D7GKIAN6.css" media="print" onload="this.media='all'" />
-  <link rel="stylesheet" href="css/popup-YN4LZAEL.css" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="css/main-layout-KX7GVEDE.css" />
+  <link rel="stylesheet" href="css/main-components-YYXM54NW.css" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="css/popup-MJTA3TEN.css" media="print" onload="this.media='all'" />
   <link rel="stylesheet" href="css/greeting-NZTF5ZMX.css" media="print" onload="this.media='all'" />
-  <link rel="stylesheet" href="css/main-responsive-C4Z5QLFN.css" />
+  <link rel="stylesheet" href="css/main-responsive-7UYB7ZVI.css" />
   <link rel="stylesheet" href="css/listing-core-K6BUMBRM.css" media="print" onload="this.media='all'" />
-  <link rel="stylesheet" href="css/search-EGR63NOP.css" />
+  <link rel="stylesheet" href="css/search-GMZUK76D.css" />
   <link rel="stylesheet" href="css/result-list-FCCZTUPQ.css" />
-  <link rel="stylesheet" href="css/category-bar-N356H2RU.css" media="print" onload="this.media='all'" />
-  <link rel="stylesheet" href="css/mobile-filter-7BSV5N77.css" media="print" onload="this.media='all'" />
-  <link rel="stylesheet" href="css/nearby-73UDX5XB.css" media="print" onload="this.media='all'" />
-  <link rel="stylesheet" href="css/styles-autocomplete-FZPSPLAW.css" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="css/category-bar-ZD2JMXGY.css" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="css/mobile-filter-4AAMLQW4.css" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="css/nearby-EO7IBFCB.css" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="css/styles-autocomplete-GNUKU7FM.css" media="print" onload="this.media='all'" />
 
   <script>
     // Promise: alle nicht-blockierenden Stylesheets angewendet (load oder error → nie hängen bleiben); map.js wartet darauf
@@ -100,14 +100,14 @@
     <link rel="stylesheet" href="libs/leaflet-markercluster/MarkerCluster.Default.css" />
     <link rel="stylesheet" href="libs/microtip.css" />
     <link rel="stylesheet" href="libs/flag-icons/css/flag-icons.min.css" />
-    <link rel="stylesheet" href="css/main-components-D7GKIAN6.css" />
-    <link rel="stylesheet" href="css/popup-YN4LZAEL.css" />
+    <link rel="stylesheet" href="css/main-components-YYXM54NW.css" />
+    <link rel="stylesheet" href="css/popup-MJTA3TEN.css" />
     <link rel="stylesheet" href="css/greeting-NZTF5ZMX.css" />
     <link rel="stylesheet" href="css/listing-core-K6BUMBRM.css" />
-    <link rel="stylesheet" href="css/category-bar-N356H2RU.css" />
-    <link rel="stylesheet" href="css/mobile-filter-7BSV5N77.css" />
-    <link rel="stylesheet" href="css/nearby-73UDX5XB.css" />
-    <link rel="stylesheet" href="css/styles-autocomplete-FZPSPLAW.css" />
+    <link rel="stylesheet" href="css/category-bar-ZD2JMXGY.css" />
+    <link rel="stylesheet" href="css/mobile-filter-4AAMLQW4.css" />
+    <link rel="stylesheet" href="css/nearby-EO7IBFCB.css" />
+    <link rel="stylesheet" href="css/styles-autocomplete-GNUKU7FM.css" />
   </noscript>
 
   <!-- Bibliotheks-JS: defer → paralleler Download, Ausführung nach DOM-Parsing -->
@@ -130,15 +130,15 @@
   </script>
 
   <!-- App-JS: map.js als ES Module (importiert alle App-Module) -->
-  <link rel="modulepreload" href="js/map-3QRUQBCX.js" />
+  <link rel="modulepreload" href="js/map-UHAF2OVL.js" />
   <link rel="modulepreload" href="js/chunk-RNCJJPVC.js" />
   <link rel="modulepreload" href="js/chunk-S5NBMGUI.js" />
-  <link rel="modulepreload" href="js/chunk-SD3G57RI.js" />
+  <link rel="modulepreload" href="js/chunk-D6L6DMLX.js" />
   <link rel="modulepreload" href="js/chunk-QSCKDSZF.js" />
   <link rel="modulepreload" href="js/chunk-SWCGDHOF.js" />
   <link rel="modulepreload" href="js/chunk-ZISQAPBN.js" />
   <link rel="modulepreload" href="js/chunk-TDJSPTPS.js" />
-  <script type="module" src="js/map-3QRUQBCX.js"></script>
+  <script type="module" src="js/map-UHAF2OVL.js"></script>
 
   <!-- JSON-LD: WebApplication -->
   <script type="application/ld+json">
@@ -252,7 +252,7 @@
           // Desktop: Suchleiste sofort fokussieren, Eingabe funktioniert schon vor dem Laden der Module.
           // Bedingung wie SearchHeader.focusSearchBarIfDesktop() (search-header.js) — dort mitpflegen.
           if (!/[?&]nofocus\b/.test(location.search) &&
-              !matchMedia('(max-width: 1024px), (min-width: 768px) and (pointer: coarse)').matches) {
+              !matchMedia('(max-width: 1024px), (min-width: 600px) and (pointer: coarse)').matches) {
             document.getElementById('search-bar').focus();
           }
         </script>
