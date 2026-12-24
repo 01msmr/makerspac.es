@@ -30,11 +30,11 @@ function gapInPage() {
   if (!el || !item) return Infinity;
   const at = el.getBoundingClientRect();
   const steps = el.style.clipPath.match(/[A-Z][^A-Z"]*/g).map(step => step.slice(1).trim().split(/[\s,]+/).map(Number));   // je Befehl seine Zahlen, die letzten zwei = Punkt
-  const cap = steps.findIndex(step => step.length === 7), start = steps[1], [a, b] = [steps[cap - 1], steps[cap].slice(-2)];   // runde Kappe am Pin, Ecke am Eintrag (30 px in der Liste)
+  const cap = steps.findIndex(step => step.length === 7), start = steps[1], [a, b] = [steps[cap - 1], steps[cap].slice(-2)];   // runde Kappe am Pin, Ecke an der Listenkante
   const icon = window.app.markerById.get(Number(item.dataset.locationId))._icon, box = icon.getBoundingClientRect(), css = getComputedStyle(icon);
   const pin = [box.left - parseFloat(css.marginLeft), box.top - parseFloat(css.marginTop)];
   const row = item.getBoundingClientRect(), list = item.parentElement.getBoundingClientRect(), frame = item.closest('.dropdown-main, .nearby-popover').getBoundingClientRect();
-  return Math.max(Math.hypot(at.left + (a[0] + b[0]) / 2 - pin[0], at.top + (a[1] + b[1]) / 2 - pin[1]), Math.abs(at.left + start[0] - frame.left - 30), Math.abs(at.top + start[1] - Math.max(row.top, list.top)));
+  return Math.max(Math.hypot(at.left + (a[0] + b[0]) / 2 - pin[0], at.top + (a[1] + b[1]) / 2 - pin[1]), Math.abs(at.left + start[0] - frame.left), Math.abs(at.top + start[1] - Math.max(row.top, list.top)));
 }
 const lineGap = page => page.evaluate(gapInPage);
 
@@ -445,9 +445,9 @@ test('Karte', { concurrency: 4 }, async t => {
           await page.mouse.move(row.x + 90, row.y + 25, { steps: 3 });
           await until(async () => {
             const colours = await page.evaluate(() => [
-              getComputedStyle(document.querySelector('#suggestions-dropdown .listing-item.active'), '::before').backgroundColor,
+              getComputedStyle(document.querySelector('#suggestions-dropdown .listing-item.active')).backgroundColor,
               getComputedStyle(document.querySelector('.connection-line')).backgroundColor,
-              getComputedStyle(document.querySelector('.dropdown-main'), '::after').backgroundColor,
+              getComputedStyle(document.querySelector('.dropdown-main'), '::after').backgroundImage.match(/rgb\([^)]*\)/)[0],
             ]);
             assert.deepEqual(colours, Array(3).fill(colours[0]), `${colorScheme}, Eintrag ${index + 1}`);
           });
@@ -480,7 +480,7 @@ test('Karte', { concurrency: 4 }, async t => {
       const isGone = await list.evaluate(el => {   // sofort prüfen: danach liegt die ruhende Maus auf einem anderen Eintrag, der seine eigene Linie bekommt
         el.scrollTop += 900;
         el.dispatchEvent(new Event('scroll'));
-        return !document.querySelector('.connection-line, .is-connected');
+        return !document.querySelector('.connection-line');
       });
       assert.ok(isGone, 'hinausgerollt');
     }),
@@ -522,14 +522,16 @@ test('Karte', { concurrency: 4 }, async t => {
       const cut = await names.evaluateAll(lines => lines.map(line => line.querySelector('span')).filter(name => name.offsetWidth < name.scrollWidth && name.offsetWidth < 240).length);
       assert.equal(cut, 0, 'nur sehr lange Namen (über 240 px) werden gekürzt');
       const list = await page.locator('.cluster-names').boundingBox();
-      assert.ok(await page.evaluate(({ x, y, width, height }) => {
+      const onTop = await page.evaluate(({ x, y, width, height }) => {
         const map = window.app.map, middle = [x + width / 2, y + height / 2];
         const other = window.L.popup({ autoPan: false }).setLatLng(map.containerPointToLatLng(middle)).setContent('anderes Popup');
         map._container.querySelector('.leaflet-popup-pane').prepend(other.addTo(map).getElement());   // war schon vor der Liste offen
-        const isListOnTop = !!document.elementFromPoint(middle[0], middle[1] - 10).closest('.cluster-names');
+        const top = document.elementFromPoint(middle[0], middle[1] - 10), path = [];
+        for (let el = top; el && el !== map._container; el = el.parentElement) path.push(el.className);
         other.remove();
-        return isListOnTop;
-      }, list), 'die Liste liegt vor einem offenen Popup');
+        return path.join(' < ');
+      }, list);
+      assert.match(onTop, /cluster-names/, 'die Liste liegt vor einem offenen Popup');
       const edge = list.x > from.x ? list.x : list.x + list.width;
       for (let step = 1; step <= 5; step++) {   // langsamer als der Nachlauf (300 ms)
         await page.mouse.move(from.x + (edge - from.x) * step / 5, from.y);

@@ -10,14 +10,14 @@ let line;
 before(async () => { line = await import('../js/map/connection-line.js'); });
 const numbers = path => path.match(/-?\d+(\.\d+)?/g).map(Number);
 
-test('Schweif: volle Höhe am Eintrag, am linken Ende so dick wie die Linie, oben und unten gespiegelt', () => {
+test('Schweif: volle Höhe an der Listenkante, am linken Ende so dick wie die Linie, oben und unten gespiegelt', () => {
   const path = line.tailPath(100, 200, 37, 3);
   assert.ok(path.startsWith('M100 163L100 163C'), path);
-  assert.ok(path.includes(' 24 197L24 203C'), path);   // 76 px weiter links: 6 px dick
-  assert.ok(line.tailPath(100, 200, 37, 3, '', 200).endsWith(' 100 237L300 237Z'), 'Fläche des Eintrags geht rechts weiter');
+  assert.ok(path.includes(' 44 197L44 203C'), path);   // 56 px weiter links: 6 px dick
+  assert.ok(line.tailPath(100, 200, 37, 3, '', 200).endsWith(' 100 237L300 237Z'), 'geht rechts auf voller Höhe weiter');
   const [top, bottom] = path.match(/C[^LZ]+/g).map(numbers);
-  assert.deepEqual([[60, 163], [74, 197], [24, 197]].flat(), top);
-  assert.deepEqual([[74, 203], [60, 237], [100, 237]].flat(), bottom);
+  assert.deepEqual([[69, 163], [82, 197], [44, 197]].flat(), top);
+  assert.deepEqual([[82, 203], [69, 237], [100, 237]].flat(), bottom);
 });
 
 test('Linie: beginnt waagerecht am Schweif und endet mit runder Kappe am Pin, überall gleich dick', () => {

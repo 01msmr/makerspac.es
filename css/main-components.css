@@ -90,7 +90,8 @@
 }
 
 /* Rand und Schatten der Liste liegen über der Karte, also auch über dem Anfang des Schweifs. Dieses Stück malt der Rahmen der Liste selbst,
-   mit derselben Form (--tail): 14 px nach links = Schattenbreite (FRAME_LEFT), 2 px nach rechts = Rand */
+   mit derselben Form (--tail): 14 px nach links = Schattenbreite (FRAME_LEFT), 2 px nach rechts = Rand. Dazu ein Dreieck unten links: Dort ist die Liste rund,
+   ein Eintrag ganz unten ließe sonst Rand und Schatten durchscheinen */
 .dropdown-main { position: relative; }
 
 .dropdown-main::after,
@@ -99,8 +100,10 @@
   position: absolute;
   z-index: 1;
   inset: 0 auto 0 -14px;
-  width: 16px;
-  background: var(--tail-color);
+  width: calc(14px + var(--radius-panel));
+  background:
+    linear-gradient(var(--tail-color), var(--tail-color)) 0 0 / 16px 100% no-repeat,
+    linear-gradient(to top right, var(--tail-color) 50%, transparent 50%) 14px 100% / var(--radius-panel) var(--radius-panel) no-repeat;
   clip-path: var(--tail, inset(100%));
   pointer-events: none;
 }

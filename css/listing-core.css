@@ -28,8 +28,7 @@
 }
 
 .listing-item:nth-child(2n) {
-  --row-bg: var(--dropdown-alt-bg);
-  background-color: var(--row-bg);
+  background-color: var(--dropdown-alt-bg);
   box-shadow: 0 1px 0 var(--dropdown-alt-border);
 }
 
@@ -45,23 +44,6 @@
 .listing-item.active {
   background-color: var(--status-fill, var(--space-hover-fill));
   color: white;
-}
-
-/* Mit seinem Pin verbunden (connection-line.js): Die Farbfläche läuft links in den Schweif aus, dahinter die normale Zeilenfarbe */
-.listing-item.is-connected {
-  z-index: 1;   /* eigene Ebene für ::before; Tooltips bleiben über den Nachbarn */
-  background-color: var(--row-bg, var(--dropdown-bg));
-  box-shadow: none;
-}
-
-.listing-item.is-connected::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  border-radius: inherit;
-  background-color: var(--status-fill, var(--space-hover-fill));
-  clip-path: var(--tail-row);
 }
 
 /* Alle Kindelemente weiß beim Hover - AUSSER Distanz-Badge und Bookmark */
