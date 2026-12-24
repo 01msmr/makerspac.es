@@ -253,7 +253,7 @@ test('Beim Laden eines Links: kurzer Hinweis auf Ort und aktive Filter; bei eine
   const toasts = [], create = document.createElement;
   document.createElement = () => ({ style: {}, classList: { add: noop, remove: noop }, remove: noop, set innerHTML(v) { toasts.push(v); } });
   const say = link => { toasts.length = 0; u.open(link); toasts.length = 0; rm._announceFilters(); return toasts[0]; };
-  assert.equal(say('#/germany?laser&open&fav'), 'country:Germany<br>doorState:open • workshops:laser • bookmarks:bookmarked');
+  assert.equal(say('#/germany?wood&laser&open&fav'), 'country:Germany<br>doorState:open<br>workshops:laser • workshops:wood<br>bookmarks:bookmarked');
   assert.equal(say('#/germany/berlin?mon'), 'Berlin<br>weekly:1');
   assert.equal(say('#/'), undefined);
   assert.equal(say('#/germany/berlin/2/x'), undefined);

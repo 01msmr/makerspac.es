@@ -117,14 +117,18 @@ export class RoutingManager {
     else this.updateAddress(true);
   }
 
-  /** Beim Laden eines Links kurz nennen, was gefiltert ist (drei Zeilen: „aktive Filter:“ / „Deutschland“ / „offen • Laser“) — sonst wirkt eine kurze Liste wie die ganze Karte. */
+  /** Beim Laden eines Links kurz nennen, was gefiltert ist („aktive Filter:“, darunter je Filterart eine Zeile: „Deutschland“ / „offen“ / „Laser • Holz“) — sonst wirkt eine kurze Liste wie die ganze Karte. */
   _announceFilters() {
     if (this._isOnLocationRoute) return;   // einzelner Space oder alte Favoriten-Liste
     const label = (category, value) => this.searchManager?.translateFilterValue(category, value) || value;
     const selected = this.styleFilterManager?.selectedStyles;
     const place = this._activeCountryFilter ? label('country', this._activeCountryFilter) : this._cityPill()?.text;
-    const filters = [...FILTER_LINKS.values()].filter(f => selected?.has(f.value)).map(f => label(f.category, f.value)).join(' • ');
-    if (place || filters) showToast([appContext.i18n?.t('filter.active'), place, filters].filter(Boolean).join('<br>'));
+    const lines = new Map([['place', place ? [place] : []]]);
+    for (const { value, category } of FILTER_LINKS.values()) {
+      if (selected?.has(value)) lines.set(category, [...(lines.get(category) || []), label(category, value)]);
+    }
+    const text = [...lines.values()].map(l => l.join(' • ')).filter(Boolean);
+    if (text.length) showToast([appContext.i18n?.t('filter.active'), ...text].filter(Boolean).join('<br>'));
   }
 
   /** @returns {number|undefined} ID, wenn der Link genau einen Space zeigt */
