@@ -32,13 +32,15 @@ export function doorIcon(space) {
   return icon;
 }
 
-/** Zeile der Liste: das Türsymbol hinter dem Namen, so entsteht bei Spaces ohne keine Lücke @param {MakerSpace} space @param {() => void} onClick */
+/** Zeile der Liste: das Türsymbol vorn in eigener Spalte; ohne Türstatus bleibt sie leer, die Namen stehen bündig @param {MakerSpace} space @param {() => void} onClick */
 function row(space, onClick) {
   const line = document.createElement('div');
   line.className = 'cluster-name';
   line.style.setProperty('--status-color', statusColorVar(space));
   line.addEventListener('click', onClick);   // nur Maus: mit der Tastatur führt der Kreis zur Trefferliste mit denselben Namen
-  line.append(space.name, doorIcon(space));   // Nutzerdaten: nie als HTML
+  const name = document.createElement('span');
+  name.textContent = space.name;   // Nutzerdaten: nie als HTML
+  line.append(doorIcon(space), name);
   return line;
 }
 

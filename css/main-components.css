@@ -162,11 +162,11 @@
 
 /* ═══ Namensliste beim Überfahren einer Gruppe (cluster-names.js) ═══ */
 .leaflet-tooltip.cluster-names {
+  --edge: color-mix(in srgb, var(--popup-text) 40%, var(--map-placeholder));   /* Rand = Ende des Kegels, deckend: beide fließen ohne Naht ineinander */
   padding: 2.5px 3px;
-  border: 1px solid var(--outline-color);
+  border: 3px solid var(--edge);
   border-radius: var(--radius-small);
-  background: var(--popup-bg);
-  backdrop-filter: blur(3px);   /* wie das Popup */
+  background: var(--dropdown-bg);
   pointer-events: auto;
   cursor: default;
   color: var(--popup-text);
@@ -179,24 +179,29 @@
 @keyframes cluster-names-in {
   from { transform: var(--from); opacity: 0; }
 }
-/* Kegel vom hervorgehobenen Kreis zur Liste; die Form (--cone) rechnet cluster-names.js aus. Rand 80 px = CONE_BOX (+ 1 px Rand der Liste) */
+/* Kegel vom hervorgehobenen Kreis zur Liste; die Form (--cone) rechnet cluster-names.js aus. Rand 80 px = CONE_BOX (+ 3 px Rand der Liste) */
 .cluster-names::before {
-  inset: -81px;
+  inset: -83px;
   margin: 0;
   border: 0;
-  /* „kommt aus dem Kreis“: dort seine volle Farbe (keine Naht), zur Liste hin immer lichter. 40 px = Kreisrand, 80 px = Listenkante */
-  background: linear-gradient(var(--cone-direction), var(--popup-text) 40px, color-mix(in srgb, var(--popup-text) 40%, transparent) 80px);
+  /* „kommt aus dem Kreis“: dort seine volle Farbe (keine Naht), zur Liste hin lichter bis zur Farbe ihres Rands. 40 px = Kreisrand, 80 px = Listenkante */
+  background: linear-gradient(var(--cone-direction), var(--popup-text) 40px, var(--edge) 80px);
   clip-path: var(--cone);   /* gilt auch für die Maus */
   pointer-events: auto;      /* Weg der Maus zur Liste */
 }
 /* Zeilen ohne Lücken dazwischen: jeder Klick trifft einen Namen */
 .cluster-name {
+  display: grid;
+  grid-template-columns: 16px auto;   /* Türsymbol, Name */
+  gap: 6px;
+  align-items: center;
   padding: 2.5px 6px;
   border-radius: 5px;
   cursor: pointer;
 }
-.cluster-name i { margin-left: 6px; color: var(--status-color); }
-.cluster-name:hover { background: var(--status-color); color: white; }   /* wie Termin und Adresse im Popup */
+.cluster-name i { color: var(--status-color); text-align: center; }
+.cluster-name span { grid-column: 2; }
+.cluster-name:hover { background: var(--status-color); color: var(--dropdown-bg); }   /* hell: weiß, dunkel: dunkelgrau (die Statusfarben sind dort heller) */
 .cluster-name:hover i { color: inherit; }
 
 /* ═══ Gruppen (Cluster) ═══ */
