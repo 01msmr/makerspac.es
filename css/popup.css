@@ -186,7 +186,7 @@ a#url:hover {
 }
 
 a h3 {
-  padding: 0.2em 0.3em 0.2em 2.4em;
+  padding: 0.2em 0.5em;
   display: inline;
   color: white;
   text-decoration: none;
@@ -210,7 +210,6 @@ a#titleurl {
   text-decoration: none;
 }
 
-/* ID-Anzeige im Namensfeld: unsichtbar (gleiche Farbe wie Hintergrund), sichtbar beim Hover */
 a#titleurl h3 {
   position: relative;
   /* Allgemeines h3-Style: Name und Bookmark-Icon inline halten */
@@ -223,21 +222,6 @@ a#titleurl h3 {
   vertical-align: top;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-a#titleurl h3::before {
-  content: '#' attr(data-id);
-  position: absolute;
-  left: 0.7em;
-  bottom: 0.5px;
-  padding-bottom: inherit;
-  color: var(--status-color, blue);
-  opacity: 0.7;
-  font-size: 0.7em;
-  font-weight: normal;
-  font-style: italic;
-  z-index: 1;
-  pointer-events: none;
 }
 
 hr {

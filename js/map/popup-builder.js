@@ -81,7 +81,7 @@ export function buildPopupHTML(location, opts = {}) {
 
   // Stift „Eintrag bearbeiten“ (nur Hauptkarte): 1. Zeile, direkt hinter dem Namen-Link, vor dem Lesezeichen
   const editBtn = editable
-    ? `<button type="button" class="popup-edit" data-id="${location.ID}" aria-label="${t('tooltips.editSpace')}" role="tooltip" data-microtip-position="bottom"><i class="fas fa-pen-to-square"></i></button>`
+    ? `<button type="button" class="popup-edit" data-id="${location.ID}" aria-label="${t('tooltips.editSpace')} (#${location.ID})" role="tooltip" data-microtip-position="bottom"><i class="fas fa-pen-to-square"></i></button>`
     : '';
 
   const streetName     = location.loc?.street?.name   || '';
@@ -105,7 +105,7 @@ export function buildPopupHTML(location, opts = {}) {
         <div class="popup-style-cell">${styleIconHtml}</div>
         <div class="popup-title-row">
           <a id="titleurl" href="${linkUrl}" target="_blank" title="${AppConfig.escapeHtml(location.name || '')}">
-            <h3 class="${nameClass}" data-id="${location.ID}">
+            <h3 class="${nameClass}">
               ${statusIconHtml}${location.name || 'Unnamed Space'}
             </h3>
           </a>
