@@ -1,0 +1,462 @@
+// @ts-check
+// search-header.js - Such-Kopf: Eingabe, Tastatur und Ablauf „Eingabe → Filter → Liste/Zähler/Zoom“, Klick auf einen Eintrag.
+// Die Teile: category-filters.js (Filter-Logik), category-bar.js (Filter-Leiste), result-list.js (Trefferliste),
+// search-counter.js (Trefferzahl, Chips in der Karte), search-pills.js (Ort/PLZ-Pillen), autocomplete-manager.js (Vorschläge)
+
+/** @typedef {import('../shared/types.js').MakerSpace} MakerSpace */
+
+import { AutocompleteManager } from './autocomplete-manager.js';
+import { isAdminCommand, openAdminTab } from './admin-shortcut.js';
+import { CategoryBar } from './category-bar.js';
+import { CategoryFilters } from './category-filters.js';
+import { isMobileUI, isPhone, isTouch } from '../shared/layout-mode.js';
+import { ResultList } from './result-list.js';
+import { SearchCounter } from './search-counter.js';
+import { SearchPillsManager } from './search-pills.js';
+import { isZoomCommand, isZoomCommandPrefix } from '../map/zoom-manager.js';
+
+const DOUBLE_TAP_MS = 400;
+const ITEM_ZOOM = 13;               // Zoomstufe nach dem Klick auf einen Eintrag (Desktop)
+const NO_AUTO_ZOOM_MS = 1000;       // so lange nach dem Klick auf einen Eintrag bleibt die Karte dort
+
+export class SearchHeader {
+  /**
+   * @param {{ map?: any, json?: MakerSpace[], zfill?: (plz: string | number, country: string) => string }} [options]
+   */
+  constructor({ map, json, zfill } = {}) {
+    this.map = map;
+    this.json = json ?? [];
+    this.zfill = zfill || (plz => String(plz));
+    this.searchBar = /** @type {HTMLInputElement} */ (document.getElementById('search-bar'));
+    this.suggestionsDropdown = /** @type {HTMLElement} */ (document.getElementById('suggestions-dropdown'));
+
+    /** @type {any} */ this.listingCore = null;
+    /** @type {any} */ this.searchFilter = null;
+    /** @type {any} */ this.zoomManager = null;
+    /** @type {SearchPillsManager | null} */ this.pillsManager = null;
+    /** @type {AutocompleteManager | null} */ this.autocompleteManager = null;
+    this.filters = new CategoryFilters(() => this.searchFilter, () => this.afterFilterChange());
+
+    /** true = Klick auf einen Eintrag/Pin läuft: kein Auto-Zoom (auch von routing.js, marker-manager.js, nearby-header.js gesetzt) */
+    this._manualSpaceClick = false;
+    this._skipAutoZoom = false;
+    /** true = die Liste gehört gerade „In der Nähe“ (Handy; nearby-header.js) */
+    this._nearbyMode = false;
+    this._isLineRedrawPending = false;
+    /** @type {{ id: number, time: number }} */
+    this._lastItemClick = { id: -1, time: 0 };
+  }
+
+  /**
+   * Verbindet den Such-Kopf mit den anderen Modulen und startet die Listener.
+   * @param {import('./listing-core.js').ListingCore} listingCore
+   * @param {import('./search-filter.js').SearchFilter} searchFilter
+   * @param {import('../map/zoom-manager.js').ZoomManager|null} [zoomManager]
+   */
+  init(listingCore, searchFilter, zoomManager = null) {
+    this.listingCore = listingCore;
+    this.searchFilter = searchFilter;
+    this.zoomManager = zoomManager || window.zoomManager;
+
+    const focusSearch = () => this.focusSearchBarIfDesktop();
+    const countInCountry = (/** @type {string} */ country) =>
+      searchFilter.styleStats?.get(country) ?? this.json.filter(l => l.loc?.country === country).length;
+    this.list = new ResultList(this.suggestionsDropdown, {
+      listingCore, countInCountry, focusSearch, zfill: this.zfill, onItemClick: location => this.handleItemClick(location),
+    });
+    this.categoryBar = new CategoryBar({
+      filters: this.filters, before: this.suggestionsDropdown, countInCountry, focusSearch, onClearAll: () => this.clearAllFilters(),
+    });
+    this.counter = new SearchCounter({
+      getTerms: () => this.searchTerms(),
+      onClear: () => this.clearSearchTerms(),
+      isZoomShown: () => this.zoomManager.zoomIndicatorActive,
+      hideZoom: () => this.zoomManager.deactivateZoomIndicator(),
+    });
+
+    this.focusSearchBarIfDesktop();
+    this._bindSearchBar();
+    this._bindDropdown();
+    this._bindMap();
+    this._createPillsAndAutocomplete();
+    this._bindZoomChip();
+    searchFilter.onResultsChange((filtered, forZoom, idMatch) => this.handleFilterResults(filtered, forZoom, idMatch));
+    this._bindGlobalEvents();
+    this.counter.update(this.json.length);
+
+    // Vor Init getippten Text übernehmen (index.html fokussiert die Leiste auf Desktop sofort): Filter + Liste wie bei normaler Eingabe
+    if (this.searchBar.value.trim()) {
+      if (document.activeElement === this.searchBar) this.handleSearchFocus();
+      this.handleSearchInput();
+    }
+  }
+
+  // Bedingung wird in index.html (Inline-Script nach #search-bar) für den frühen Fokus gespiegelt.
+  focusSearchBarIfDesktop() {
+    if (!isMobileUI() && !new URLSearchParams(location.search).has('nofocus')) this.searchBar.focus();
+  }
+
+  // ── Listener ────────────────────────────────────────────────────────────
+
+  _bindSearchBar() {
+    document.addEventListener('keydown', (e) => this.handleGlobalKeydown(e));
+    this.searchBar.addEventListener('input', () => this._onInput());
+    this.searchBar.addEventListener('focus', () => { this._valueBeforeCommand = this.searchBar.value; this.handleSearchFocus(); });
+    this.searchBar.addEventListener('blur', () => this.handleSearchBlur());
+    // Filter-Button: Blur soll die Leiste nicht einklappen
+    document.getElementById('filter-toggle-btn')?.addEventListener('pointerdown', () => { this._filterBtnDown = true; });
+  }
+
+  /** Eingabe im Suchfeld: erst Befehle (/admin, /zoom), sonst suchen */
+  _onInput() {
+    // „/admin“: Admin-Review sofort in neuem Tab (wie „/demo“, ohne Enter). Geblockt → Text bleibt, Enter öffnet (handleGlobalKeydown)
+    if (isAdminCommand(this.searchBar.value) && openAdminTab()) { this.clearSearch(); return; }
+    // „/zoom“: Zoom-Anzeige ein/aus (Zahl am Mauszeiger/Berührpunkt, Chip „zoom“ in Suchleiste bzw. Karte, bis er entfernt wird).
+    // Beim Tippen („/“, „/z“, …) und beim Absenden bleibt die Suche unberührt: kein Filter, kein Auto-Zoom (die Karte bleibt, wo sie ist).
+    const value = this.searchBar.value;
+    if (isZoomCommand(value)) {
+      this.searchBar.value = this._valueBeforeCommand ?? '';
+      this.zoomManager.toggleZoomIndicator();
+      // Phone: das Filter-Pane deckt sonst die ganze Karte ab (Pins und Anzeige lägen dahinter)
+      if (isPhone()) window.mobileFilterUI?.close?.();
+      return;
+    }
+    if (isZoomCommandPrefix(value)) return;
+    this._valueBeforeCommand = value;
+    this.handleSearchInput();
+  }
+
+  _bindDropdown() {
+    const { suggestionsDropdown: dropdown } = this;
+    dropdown.classList.add('listing-container');   // einheitliche Navigation (listing-core.js)
+    this.listingCore.setupMouseTracking(dropdown);
+    dropdown.addEventListener('scroll', () => this._redrawLine());
+    dropdown.addEventListener('wheel', (e) => {
+      e.stopPropagation();
+      setTimeout(() => this.focusSearchBarIfDesktop(), 0);
+    }, { passive: true });
+    dropdown.addEventListener('mousedown', (e) => e.preventDefault());   // Suchfeld behält den Fokus
+  }
+
+  /** Karte bewegt sich: Verbindungslinie weg, danach neu zeichnen */
+  _bindMap() {
+    this.map?.on('zoomstart movestart', () => this.listingCore.removeConnectionLine());
+    this.map?.on('moveend zoomend', () => this._redrawLine());
+  }
+
+  /** Höchstens einmal je Bild */
+  _redrawLine() {
+    if (this._isLineRedrawPending) return;
+    this._isLineRedrawPending = true;
+    requestAnimationFrame(() => {
+      this._isLineRedrawPending = false;
+      this.listingCore.updateHoverSVGPosition();
+    });
+  }
+
+  /** Chip „zoom“: Pseudo-Suchbegriff, solange die Zoom-Anzeige an ist (Suchleiste: Pill; Phone zusätzlich in der Karte).
+   *  Die Zahl selbst steht am Mauszeiger bzw. am letzten Berührpunkt (ZoomManager), nicht im Chip: die Suchzeile ist nicht immer sichtbar. */
+  _bindZoomChip() {
+    const sync = () => {
+      if (this.zoomManager.zoomIndicatorActive) this.pillsManager?.setToolPill('tool-zoom', 'zoom', () => this.zoomManager.deactivateZoomIndicator());
+      else this.pillsManager?.removeToolPill('tool-zoom');
+      this.counter?.renderTerms();
+    };
+    document.addEventListener('zoomIndicatorChange', sync);
+    sync();
+  }
+
+  _bindGlobalEvents() {
+    document.addEventListener('languageChanged', () => {
+      this.categoryBar?.render();
+      if (this.list?.isVisible) this.triggerFilterUpdate();
+    });
+    window.addEventListener('resize', () => { if (this.list?.isVisible) this.list.fitHeight(); });
+    window.addEventListener('bookmarksChanged', () => {
+      this.categoryBar?.render();
+      if (this.filters.active('bookmarks').length) this.triggerFilterUpdate();
+    });
+    window.spaceAPI?.onStatusUpdate(() => this.triggerFilterUpdate());
+  }
+
+  _createPillsAndAutocomplete() {
+    this.pillsManager = new SearchPillsManager(this.searchBar);
+    this.pillsManager.onChange(() => {
+      this.triggerFilterUpdate();
+      window.routingManager?.updateAddress();
+      this.categoryBar?.render();
+    });
+
+    this.autocompleteManager = new AutocompleteManager(this.json, this.searchBar, this.searchFilter);
+    this.autocompleteManager.onSelect((/** @type {any} */ suggestion) => {
+      if (suggestion.type === 'country') {
+        const typed = this.searchBar.value;
+        window.routingManager?.applyCountryFilter(suggestion.text);
+        setTimeout(() => { this.searchBar.value = typed; this.focusSearchBarIfDesktop(); }, 10);   // der Länderwechsel leert das Feld
+      } else if (suggestion.type === 'city' || suggestion.type === 'zip') {
+        this.pillsManager?.addPill(suggestion);
+        this.searchBar.value = '';
+        this.focusSearchBarIfDesktop();
+      }
+    });
+  }
+
+  // ── Eingabe ─────────────────────────────────────────────────────────────
+
+  /** @param {KeyboardEvent} e */
+  handleGlobalKeydown(e) {
+    if (e.code === 'Escape') {
+      e.preventDefault();
+      if (this.searchBar.value) this.clearSearch();
+      return;
+    }
+    if (document.activeElement !== this.searchBar) return;
+    if (e.code === 'ArrowDown' || e.code === 'ArrowUp') {
+      e.preventDefault();
+      this.listingCore.navigateDropdown(e.code === 'ArrowDown' ? 'down' : 'up', this.suggestionsDropdown);
+    } else if (e.code === 'Enter') {
+      e.preventDefault();
+      // Rückfall, falls der Pop-up-Schutz den Tab beim Tippen geblockt hat: Enter (Tastendruck) öffnet ihn
+      if (isAdminCommand(this.searchBar.value)) { openAdminTab(); this.clearSearch(); return; }
+      this.handleEnterKey();
+    }
+  }
+
+  /** Enter: markierter Eintrag, sonst der einzige */
+  handleEnterKey() {
+    const items = this.list?.items ?? [];
+    const item = items[this.listingCore.keyboardIndex] ?? (items.length === 1 ? items[0] : null);
+    const location = item && this.listingCore.getLocationFromItem(item);
+    if (location) this.handleItemClick(location);
+  }
+
+  handleSearchInput() {
+    this._leaveLocationRoute();
+    this.zoomManager?.resetUserMoved();
+    this.triggerFilterUpdate();
+  }
+
+  handleSearchFocus() {
+    this.zoomManager?.resetUserMoved();
+    // Filter-Pane bleibt offen: Suche und Filter lassen sich kombinieren
+    if (isPhone()) this.searchBar.closest('.search-container')?.classList.add('bar-focused');
+
+    this.listingCore.cleanupHoverSVG();
+    this.listingCore.clearAllHoverEffects();
+    this.categoryBar?.render();
+    this.suggestionsDropdown.classList.add('is-active');
+    this.searchBar.classList.add('has-suggestions');
+
+    this._skipAutoZoom = true;
+    this.triggerFilterUpdate();
+    this._skipAutoZoom = false;
+  }
+
+  handleSearchBlur() {
+    if (!isPhone()) return;
+    if (this._filterBtnDown) { this._filterBtnDown = false; return; }   // Filter-Button getippt → Leiste bleibt offen
+    this.searchBar.closest('.search-container')?.classList.remove('bar-focused');
+  }
+
+  /** Aktive Suchbegriffe: Orts-Pillen + Text (Filter zählen nicht dazu) */
+  searchTerms() {
+    return [...(this.pillsManager?.getPillsArray() ?? []).map(p => p.text), this.searchBar.value.trim()].filter(Boolean);
+  }
+
+  /** Löscht Suchtext + Pillen, lässt die Filter stehen */
+  clearSearchTerms() {
+    this.searchBar.value = '';
+    this.pillsManager?.clear();
+    this._leaveLocationRoute();
+    this.focusSearchBarIfDesktop();
+    this.triggerFilterUpdate();
+  }
+
+  /** Suche und Ansicht (Ort, Land, Pillen) zurücksetzen @param {boolean} [shouldFocus] @param {boolean} [silent] ohne neue Filterung */
+  clearSearch(shouldFocus = true, silent = false) {
+    this.searchBar.value = '';
+    if (shouldFocus && !silent) this.focusSearchBarIfDesktop();
+    window.routingManager?.resetRouteState();   // leert auch die Pillen
+    if (!silent) this.triggerFilterUpdate();
+  }
+
+  /** @param {boolean} [silent] ohne neue Filterung */
+  clearAllFilters(silent = false) {
+    this.searchBar.value = '';
+    this.searchFilter?.clearAllStyleFilters();
+    window.routingManager?.resetRouteState();
+    if (silent) return;
+    this.triggerFilterUpdate();
+    this.afterFilterChange();
+  }
+
+  afterFilterChange() {
+    this.list?.scrollToTop();
+    this.focusSearchBarIfDesktop();
+  }
+
+  /** Die Eingabe bestimmt ab jetzt die Treffer, nicht mehr der geöffnete Orts-Link (sonst bliebe dessen Vorfilter bei leerer Suche aktiv) */
+  _leaveLocationRoute() {
+    if (window.routingManager) window.routingManager._isOnLocationRoute = false;
+  }
+
+  // ── Filter → Anzeige ────────────────────────────────────────────────────
+
+  triggerFilterUpdate() {
+    const pills = this.pillsManager?.getPillsArray() ?? [];
+    const query = this.searchBar.value.trim();
+    // Orts-Link offen und nichts eingegeben: Vorfilter des Links behalten (sonst überschreiben ihn Status-Updates und das Leeren der Pillen).
+    // Mit Länderfilter immer über filterByText, damit die Vorauswahl das Land enthält.
+    const routing = window.routingManager;
+    if (routing?._isOnLocationRoute && !routing._activeCountryFilter && !query && !pills.length) {
+      this.searchFilter.applyFilters();
+      return;
+    }
+    this.searchFilter.applyPreFilters(this.searchFilter.filterByText(query, pills, this.zfill));
+  }
+
+  /** @param {MakerSpace[]} locations @param {MakerSpace[]} locationsForZoom @param {MakerSpace | null} idMatch */
+  handleFilterResults(locations, locationsForZoom, idMatch) {
+    if (this._nearbyMode) return;   // Handy: Liste zeigt „In der Nähe“ — nicht überschreiben, nicht zoomen (Status-Updates laufen dazwischen)
+    this.counter?.update(locations.length);
+    const shouldZoom = !this._manualSpaceClick && !this._skipAutoZoom;   // steht beim Aufruf fest, nicht erst beim Aufbau
+    this._renderWhenPinsAreDrawn(() => {
+      this._renderResults(locations, idMatch);
+      // NACH der Liste: Der ZoomManager rechnet deren Fläche aus dem nutzbaren Kartenbereich heraus
+      if (shouldZoom) this.triggerAutoZoom(locationsForZoom);
+    });
+  }
+
+  /** @param {MakerSpace[]} locations @param {MakerSpace | null} idMatch */
+  _renderResults(locations, idMatch) {
+    const { list } = this;
+    if (!list) return;
+    const hadItems = list.items.length > 0;
+    this.categoryBar?.render();
+    list.render(locations, idMatch);
+    if (locations.length === 1 && this.autocompleteManager?.isActive()) this.autocompleteManager.hide();
+    window.app?.mobileFilterUI?.updateChipBar?.();   // auch bei Änderungen durch einen Link
+    if (hadItems && isPhone()) this.suggestionsDropdown.scrollTop = 0;   // erzwingt ein Layout → beim ersten Aufbau unnötig
+    this._showList(locations.length > 0 || this.searchTerms().length > 0
+      || !!window.routingManager?._activeCountryFilter || !!this.searchFilter?.hasActiveFilters());
+  }
+
+  /** @param {boolean} visible */
+  _showList(visible) {
+    this.searchBar.classList.toggle('has-suggestions', visible);
+    this.list?.setVisible(visible);
+  }
+
+  /** Sperre: Die Liste ist auf allen Geräten das primäre Listing-UI und wird NIEMALS geschlossen (CLAUDE.md). Nicht entfernen, nicht umgehen. */
+  closeDropdown() {
+    return;
+  }
+
+  /** Liste und Zähler zeigen genau diese Spaces (Orts-Link, Klick auf einen Eintrag) @param {MakerSpace[]} locations */
+  showOnly(locations) {
+    this.list?.render(locations);
+    this.counter?.update(locations.length);
+    this._showList(true);
+  }
+
+  /**
+   * Beim START kommt die Liste (Einträge bauen, Layout, Pager: auf dem langsamen Phone ≈ 0,4 s) erst nach dem Paint der Pins (rAF → Timeout 0) —
+   * im selben Task hielte sie deren erste Darstellung zurück. Weitere Aufrufe bis dahin ersetzen nur die wartende Funktion; danach läuft alles sofort.
+   * @param {() => void} render
+   */
+  _renderWhenPinsAreDrawn(render) {
+    if (this._isListReady) { render(); return; }
+    const isScheduled = !!this._pendingRender;
+    this._pendingRender = render;
+    if (isScheduled) return;
+    requestAnimationFrame(() => setTimeout(() => {
+      this._isListReady = true;
+      this._pendingRender?.();
+      this._pendingRender = undefined;
+    }, 0));
+  }
+
+  /** @param {MakerSpace[]} locations */
+  triggerAutoZoom(locations) {
+    if (this._manualSpaceClick || this._skipAutoZoom) return;
+    this.zoomManager?.triggerAutoZoom(locations, this._findMarker);
+  }
+
+  /** Sofort auf die aktuellen Filter-Ergebnisse zoomen (kein Debounce, keine Guards). */
+  reZoom() {
+    const locations = this.searchFilter?.lastLocationsForZoom ?? [];
+    if (locations.length) this.zoomManager?.setupAutoZoom(locations, this._findMarker);
+  }
+
+  _findMarker = (/** @type {MakerSpace} */ location) => this.listingCore.findMarkerByLocation(location);
+
+  // ── Klick auf einen Eintrag ─────────────────────────────────────────────
+
+  /** Popup öffnen; Desktop: hinfliegen, Liste auf den Eintrag einschränken, Adresse setzen; Touch: nur markieren @param {MakerSpace} location */
+  handleItemClick(location) {
+    this.searchFilter.currentIdMatch = null;
+    clearTimeout(this.zoomManager?.zoomDebounceTimeout);
+    this._manualSpaceClick = true;
+    setTimeout(() => { this._manualSpaceClick = false; }, NO_AUTO_ZOOM_MS);
+
+    const isCompact = isPhone() || isTouch();   // auch das schmale Desktop-Fenster
+    const marker = this._findMarker(location);
+    if (marker) {
+      if (isCompact) this._bringMarkerIntoView(marker);
+      this._openPopup(marker);
+    }
+    if (isCompact) this._markTapped(location);
+    else this._focusOnLocation(location, marker);
+  }
+
+  /** @param {any} marker */
+  _openPopup(marker) {
+    marker._openedByHover = false;
+    window.markerStateManager?.clearTimeouts(marker.locationId);
+    window.markerStateManager?.setState(marker.locationId, { isHovering: false, isDropdownHovering: false });
+
+    const wasOpen = marker.isPopupOpen();
+    marker._openedByItemClick = true;   // Signal an popupopen: Navigation erledigt dieser Klick
+    marker.openPopup();
+    if (wasOpen) window.mapUtils?.setStickyPopup?.(marker);   // sonst übernimmt das der popupopen-Handler
+  }
+
+  /** Touch: Pin aus dem Cluster holen, damit Popup + Pin sichtbar werden @param {any} marker */
+  _bringMarkerIntoView(marker) {
+    const { clusterGroup, map } = window;
+    // Pin außerhalb des Ausschnitts ist nicht gezeichnet (kein Elternteil) → sein Popup ginge nie auf: Karte zuerst dorthin (gleicher Zoom)
+    if (clusterGroup?.hasLayer(marker) && !clusterGroup.getVisibleParent(marker)) {
+      map.setView(marker.getLatLng(), map.getZoom(), { animate: false });
+    }
+    if (!clusterGroup || !window.mapUtils?.isClusteringEnabled()) return;
+    const parent = clusterGroup.getVisibleParent(marker);
+    if (parent && parent !== marker) {
+      marker.addTo(map);
+      marker._isTemporarilyUnclustered = true;
+    }
+  }
+
+  /** Touch: Eintrag hervorheben, Tastatur zu; Doppeltippen übernimmt den Namen in die Suche. Karte und Liste bleiben. @param {MakerSpace} location */
+  _markTapped(location) {
+    const { id, time } = this._lastItemClick, now = Date.now();
+    this._lastItemClick = { id: location.ID, time: now };
+    this.list?.items.forEach(item => item.classList.toggle('active', item.dataset.locationId === String(location.ID)));
+    this.searchBar.blur();
+    if (id === location.ID && now - time < DOUBLE_TAP_MS) this.searchBar.value = location.name;
+  }
+
+  /** Desktop @param {MakerSpace} location @param {any} marker */
+  _focusOnLocation(location, marker) {
+    if (marker) {
+      window.routingManager?.navigateToLocations([location.ID]);
+      this.zoomManager?.map?.flyTo(marker.getLatLng(), ITEM_ZOOM, { duration: 1.0 });
+    }
+    this.searchFilter.applyPreFilters([location]);
+    this.searchBar.value = location.name;
+    this.showOnly([location]);
+    const item = this.list?.items[0];
+    if (!item) return;
+    item.classList.add('active');
+    this.listingCore.currentHoverItem = item;   // sonst zeichnet updateHoverSVGPosition() nach dem Flug keine Linie
+  }
+}

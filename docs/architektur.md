@@ -64,7 +64,7 @@
 
 ## Datei-Karte
 
-> Browser-Module liegen in **`js/`**, eigene Stylesheets in **`css/`** (ADR-015); in dieser Doku stehen sie ohne Ordner. Im Hauptverzeichnis bleiben Seiten,
+> Browser-Module liegen in **`js/`**, eigene Stylesheets in **`css/`** (ADR-015); in `js/` direkt nur die Einstiege, sonst ein Themen-Ordner (`map`, `search`, `nearby`, `overlay`, `settings`, `data`, `shared`, `extras`). Dateinamen sind eindeutig, in dieser Doku stehen sie ohne Ordner. Im Hauptverzeichnis bleiben Seiten,
 > `sw.js`, Daten und Konfiguration. Online liegt nur die gebaute Fassung (ADR-016); feste Adresse für fremde Seiten: `/embed-loader.js` (`.htaccess` reicht sie intern weiter). Wächter: `tests/structure.test.js`.
 
 ### JavaScript

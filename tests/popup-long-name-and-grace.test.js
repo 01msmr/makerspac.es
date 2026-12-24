@@ -8,16 +8,16 @@ test('Popup: langer Name wird mit Ellipse gekürzt, Stift/Lesezeichen bleiben si
   const css = (read('css/main-components.css') + read('css/settings.css') + read('css/overlay.css'));
   assert.match(css, /a#titleurl h3 \{[^}]*overflow: hidden;[^}]*text-overflow: ellipsis;/s);
   assert.match(css, /\.popup-title-row > a#titleurl \{[^}]*min-width: 0;[^}]*max-width: 360px/s);
-  assert.match(read('js/popup-builder.js'), /id="titleurl"[^>]*title="\$\{AppConfig\.escapeHtml/);
+  assert.match(read('js/map/popup-builder.js'), /id="titleurl"[^>]*title="\$\{AppConfig\.escapeHtml/);
 });
 
 test('Dropdown → Pin: Popup bleibt 1,5 s offen (eigene Karenz für Listeneinträge)', () => {
-  assert.match(read('js/config.js'), /popupGraceFromListMs:\s*1500/);
-  assert.match(read('js/listing-core.js'), /graceMs:\s*AppConfig\.settings\.popupGraceFromListMs/);
+  assert.match(read('js/shared/config.js'), /popupGraceFromListMs:\s*1500/);
+  assert.match(read('js/search/listing-core.js'), /graceMs:\s*AppConfig\.settings\.popupGraceFromListMs/);
 });
 
 test('Mobile Filter-Chip zeigt das Länderkürzel', () => {
-  assert.match(read('js/mobile-filter.js'), /countryCode \? countryCode\.toUpperCase\(\)/);
+  assert.match(read('js/search/mobile-filter.js'), /countryCode \? countryCode\.toUpperCase\(\)/);
 });
 
 test('Popup: Workshop-Icon-Zeile ganz oben trägt nicht zur Breite bei, endet mit „…“ (fett) und kürzt nie mehr als die Hälfte (--ws-min); der Tooltip wird NICHT abgeschnitten', () => {
@@ -33,13 +33,13 @@ test('Popup: Workshop-Icon-Zeile ganz oben trägt nicht zur Breite bei, endet mi
   assert.match(row, /text-overflow: ellipsis;/);
   assert.match(row, /white-space: nowrap;/);
   assert.match(row, /font-weight: bold;/);                                  // das „…“ fett
-  const pb = read('js/popup-builder.js');
+  const pb = read('js/map/popup-builder.js');
   assert.match(pb, /class="popup-workshops" style="--ws-min:\$\{Math\.ceil\(kw\.length \/ 2\)\};--ws-cols:\$\{wsCols\};--ws-colw:\$\{wsColW\}px;--ws-tab:\$\{wsTab\}" aria-label="\$\{AppConfig\.getWorkshopsTooltip\(kw, wsCols\)\}"/);   // aufgerundet n/2; Spalten
   assert.match(pb, /const WORKSHOP_TIP_TWO_COLS_FROM = 8;/);
   assert.match(pb, /role="tooltip"[^>]*><span class="popup-workshops-row">/);                         // Tooltip außen, Icons innen
 });
 
-import { workshopTooltipShift, workshopArrowShift } from '../js/layout-mode.js';
+import { workshopTooltipShift, workshopArrowShift } from '../js/shared/layout-mode.js';
 
 test('Workshop-Tooltip: seitliche Verschiebung nur so weit wie nötig, nie über den Rand; bei Platzmangel kleinste verdeckte Fläche', () => {
   const logo = { left: 15, top: 55, right: 190, bottom: 95 };
@@ -65,8 +65,8 @@ test('Workshop-Tooltip: seitliche Verschiebung nur so weit wie nötig, nie über
 });
 
 test('Workshop-Tooltip: marker-manager richtet ihn bei Hover/Tippen aus, CSS verschiebt per translate: var(--tip-dx)', () => {
-  assert.match(read('js/marker-manager.js'), /addEventListener\('pointerover', placeWorkshopTooltip, true\)/);
-  assert.match(read('js/marker-manager.js'), /addEventListener\('pointerdown', placeWorkshopTooltip, true\)/);
+  assert.match(read('js/map/marker-manager.js'), /addEventListener\('pointerover', placeWorkshopTooltip, true\)/);
+  assert.match(read('js/map/marker-manager.js'), /addEventListener\('pointerdown', placeWorkshopTooltip, true\)/);
   assert.match(read('css/main-components.css'), /\.popup-workshops::after \{[^}]*translate: var\(--tip-dx, 0px\) 0;/s);
 });
 
@@ -91,11 +91,11 @@ test('Workshop-Tooltip-Pfeil: bleibt am Tooltip angebunden und zeigt auf die ger
 
 test('Workshop-Tooltip-Pfeil: CSS verschiebt ::before per translate: var(--tip-arrow-dx), marker-manager setzt den Wert', () => {
   assert.match(read('css/main-components.css'), /\.popup-workshops::before \{[^}]*translate: var\(--tip-arrow-dx, 0px\) 0;/s);
-  assert.match(read('js/marker-manager.js'), /--tip-arrow-dx/);
+  assert.match(read('js/map/marker-manager.js'), /--tip-arrow-dx/);
 });
 
 test('Workshop-Tooltip: ab 8 Einträgen zweispaltig auf Desktop und iPad (auch Hochformat mit Safari-Seitenleiste), Phone einspaltig; per Tabulator statt Multicol (WebKit)', () => {
-  const pb = read('js/popup-builder.js');
+  const pb = read('js/map/popup-builder.js');
   assert.match(pb, /const wsCols = kw\.length >= WORKSHOP_TIP_TWO_COLS_FROM && isRoomyDevice\(\) \? 2 : 1;/);
   assert.match(pb, /const wsTab = wsCols === 2 \? tooltipTabSize\(wsColW\) : 8;/);
   const tip = read('css/main-components.css').match(/\.leaflet-container \.popup-workshops::after \{([^}]*)\}/s)[1];
@@ -107,7 +107,7 @@ test('Workshop-Tooltip: ab 8 Einträgen zweispaltig auf Desktop und iPad (auch H
 
 test('getWorkshopsTooltip: Überschrift + Leerzeile (die Linie zeichnet das CSS); zweispaltig: Zeilen „links ⇥ rechts“, Werkstätten nur unterhalb der Linie', async () => {
   globalThis.window = Object.assign(globalThis.window || {}, { i18n: { t: (k) => (k === 'filter.workshops' ? 'Werkstätten' : k.replace('workshops.', '')) } });
-  const { getWorkshopsTooltip, tooltipTabSize } = await import('../js/workshop-types.js');
+  const { getWorkshopsTooltip, tooltipTabSize } = await import('../js/data/workshop-types.js');
   const ws = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];
   assert.equal(getWorkshopsTooltip(ws), ['7\u00A0Werkstätten', '', ...ws].join('&#10;'));
   // zweispaltig: links ⌈n/2⌉ = 4 Namen, rechts 3; jede Zeile „links ⇥ rechts“ (Tabulator als &#9;)
@@ -128,11 +128,11 @@ test('Workshop-Tooltip: Unterstreichung als EINE gestrichelte CSS-Linie — glei
   const tip = css.match(/\.leaflet-container \.popup-workshops::after \{([^}]*)\}/s)[1];
   assert.doesNotMatch(tip, /background-image/);
   // Listen-Tooltip nutzt dieselbe Textfunktion (Überschrift, Leerzeile, Namen)
-  assert.match(read('js/listing-core.js'), /aria-label="\$\{AppConfig\.getWorkshopsTooltip\(known\)\}"/);
+  assert.match(read('js/search/listing-core.js'), /aria-label="\$\{AppConfig\.getWorkshopsTooltip\(known\)\}"/);
 });
 
 test('isRoomyDevice: kürzeste Bildschirmkante ≥ 768 px oder Viewport ≥ 768 px (iPad Hochformat mit Safari-Seitenleiste: Viewport 756, Gerät 820 → ja; iPhone → nein)', async () => {
-  const { isRoomyDevice } = await import('../js/layout-mode.js');
+  const { isRoomyDevice } = await import('../js/shared/layout-mode.js');
   const set = (screen, innerWidth) => { globalThis.window = { screen, innerWidth }; };
   set({ width: 820, height: 1180 }, 756); assert.equal(isRoomyDevice(), true);     // iPad Air 11″ Hochformat, Seitenleiste offen
   set({ width: 1180, height: 820 }, 1116); assert.equal(isRoomyDevice(), true);    // iPad quer
@@ -156,11 +156,11 @@ test('Werkstatt-Namen kurz in allen 7 Sprachen („Fahrrad“, „Holz“ …) �
   globalThis.window = Object.assign(globalThis.window || {}, { i18n: {
     t: (k) => k === 'filter.workshops' ? 'Werkstätten' : k.split('.').reduce((o, p) => o?.[p], lang)?.de,
   } });
-  const { getWorkshopsTooltipParts, tooltipColumnWidth } = await import('../js/workshop-types.js');
+  const { getWorkshopsTooltipParts, tooltipColumnWidth } = await import('../js/data/workshop-types.js');
   const parts = getWorkshopsTooltipParts(['bike', 'wood', 'laser']);
   assert.deepEqual(parts.names, ['Fahrrad', 'Holz', 'Laser']);
   assert.equal(parts.heading, '3\u00A0Werkstätten');
   // ohne Canvas (Node): Rückfall 105 px
   assert.equal(tooltipColumnWidth(['Fahrrad'], parts.heading, true), 105);
-  assert.match(read('js/popup-builder.js'), /tooltipColumnWidth\(names, heading, wsCols === 2\)/);
+  assert.match(read('js/map/popup-builder.js'), /tooltipColumnWidth\(names, heading, wsCols === 2\)/);
 });

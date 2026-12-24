@@ -11,7 +11,7 @@
 import fs from 'fs';
 import path from 'path';
 import { execFileSync } from 'child_process';
-import { applyEnrichment, isActive, normalizeUrl } from '../../js/enrichment-merge.js';
+import { applyEnrichment, isActive, normalizeUrl } from '../../js/data/enrichment-merge.js';
 import { deltaKey } from './weekly-extract.js';
 import { originalOf } from './crawl-original.js';
 export { normalizeUrl }; // Re-Export: Single Source of Truth liegt in enrichment-merge.js

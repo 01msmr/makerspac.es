@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { LANG, installI18n } from './_i18n.js';
-import { updateText, formatAge, toastSubtitle } from '../js/update-notice.js';
+import { updateText, formatAge, toastSubtitle } from '../js/extras/update-notice.js';
 
 installI18n();   // window.i18n mit allen Sprachen aus lang.json (updateNotice)
 const UPDATE_TEXT = LANG.updateNotice;

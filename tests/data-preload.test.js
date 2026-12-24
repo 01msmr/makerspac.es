@@ -7,8 +7,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
-import { earlyUrls, fetchEarly } from '../js/data-preload.js';
-import { resolveLanguage } from '../js/i18n.js';
+import { earlyUrls, fetchEarly } from '../js/data/data-preload.js';
+import { resolveLanguage } from '../js/shared/i18n.js';
 
 test('1: EIN Datensatz, früh gestartet — auch mit Länder-Link; kein Nachladen in map.js', () => {
   assert.deepEqual(earlyUrls('uk'), ['data/spaces-all.json', 'data/lang.uk.json']);
@@ -18,7 +18,7 @@ test('1: EIN Datensatz, früh gestartet — auch mit Länder-Link; kein Nachlade
 });
 
 test('2: Straßenzeile steht auch ohne Straße (Stadt springt nicht, Phone-CSS blendet die erste Zeile aus)', () => {
-  assert.match(readFileSync(new URL('../js/listing-core.js', import.meta.url), 'utf8'), /\$\{streetText \|\| '&nbsp;'\}/);
+  assert.match(readFileSync(new URL('../js/search/listing-core.js', import.meta.url), 'utf8'), /\$\{streetText \|\| '&nbsp;'\}/);
 });
 
 test('3: fetchEarly übernimmt den früh gestarteten Fetch genau einmal, danach normaler fetch()', async () => {

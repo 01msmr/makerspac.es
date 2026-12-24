@@ -2,7 +2,7 @@
 // Läuft IM Admin (admin.js: Login/Token, Daten, Toasts, Übernehmen). Schreibt NUR Issues (Label/Body/Status/neu anlegen);
 // Daten schreibt ausschließlich der Apply-Workflow (adr/006).
 import { REPO, formatEditDate, detectFromText, looksLikeUrl, parseScanComment, problemReason, liveCompareRows, evidenceByType, weakEvidence, sourceLinks } from './admin-lib.js';
-import { WORKSHOP_TYPES } from '../js/workshop-types.js';
+import { WORKSHOP_TYPES } from '../js/data/workshop-types.js';
 import {
   FIELDS, currentValue, proposalValue, displayValue, isEmptyValue, sameValue, isImportantEmpty, fillRates,
   groupBySpace, buildQueue, planDecision, lockedSpaces, spaceLock, analyzeFreeText, TIME_STEP_MINUTES, clampPaneWidth, spaceLabel, findSpaceId,

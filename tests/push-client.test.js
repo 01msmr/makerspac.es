@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { overlayHtml, tabs } from './_overlay.js';
 import { readFileSync } from 'node:fs';
-import { urlBase64ToUint8Array, PUSH_PUBLIC_KEY, PUSH_ENDPOINT } from '../js/push-notify.js';
+import { urlBase64ToUint8Array, PUSH_PUBLIC_KEY, PUSH_ENDPOINT } from '../js/settings/push-notify.js';
 
 const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 
@@ -16,11 +16,11 @@ test('VAPID-Schlüssel: öffentlicher Schlüssel = 65-Byte-Punkt (0x04 …), bas
 });
 
 test('push-notify.js: keine Abhängigkeit zu App-Modulen (Leaf), im SW-Precache, Settings lädt es lazy per import()', () => {
-  assert.ok(!/^\s*import\s/m.test(read('js/push-notify.js')), 'push-notify.js darf nichts importieren (wird auch vom Versand-Skript geladen)');
-  assert.match(read('sw.js'), /'\/js\/push-notify\.js'/);
-  assert.match(read('js/data-store.js'), /import\('\.\/push-notify\.js'\)/);
-  assert.match(read('js/settings-menu.js'), /import\('\.\/push-notify\.js'\)/);
-  assert.ok(!/^\s*import\s[^\n]*push-notify/m.test(read('js/data-store.js')) && !/^\s*import\s[^\n]*push-notify/m.test(read('js/map.js')), 'nicht statisch importieren (nicht im Ladepfad der Karte)');
+  assert.ok(!/^\s*import\s/m.test(read('js/settings/push-notify.js')), 'push-notify.js darf nichts importieren (wird auch vom Versand-Skript geladen)');
+  assert.match(read('sw.js'), /'\/js\/settings\/push-notify\.js'/);
+  assert.match(read('js/settings/data-store.js'), /import\('\.\/push-notify\.js'\)/);
+  assert.match(read('js/settings/settings-menu.js'), /import\('\.\/push-notify\.js'\)/);
+  assert.ok(!/^\s*import\s[^\n]*push-notify/m.test(read('js/settings/data-store.js')) && !/^\s*import\s[^\n]*push-notify/m.test(read('js/map.js')), 'nicht statisch importieren (nicht im Ladepfad der Karte)');
 });
 
 test('sw.js: push zeigt die Meldung (tag je Space), notificationclick öffnet nur eigene Adressen und fokussiert vorhandene Tabs', () => {
@@ -41,7 +41,7 @@ test('Übersetzungen: alle Schlüssel in allen 7 Sprachen', () => {
 });
 
 test('Einstellungen: Zeile „Meldungen“ liegt vor „Gespeicherte Einstellungen“ und ist versteckt, bis der Browser Push kann', async () => {
-  const { menuHtml } = await import('../js/settings-view.js');
+  const { menuHtml } = await import('../js/settings/settings-view.js');
   const html = menuHtml(k => k);
   assert.deepEqual([...html.matchAll(/data-label="(\w+)"/g)].map(m => m[1]).slice(0, 7),
     ['title', 'language', 'colorScheme', 'clustering', 'mapService', 'notifications', 'savedSettings']);
@@ -49,7 +49,7 @@ test('Einstellungen: Zeile „Meldungen“ liegt vor „Gespeicherte Einstellung
 });
 
 test('privater VAPID-Schlüssel steht nirgends im Repo (nur der öffentliche in push-notify.js)', () => {
-  const files = ['js/push-notify.js', 'sw.js', 'js/data-store.js', 'js/settings-menu.js', 'tools/push-keygen.js', 'push/subscribe.php', 'push/send.php'];
+  const files = ['js/settings/push-notify.js', 'sw.js', 'js/settings/data-store.js', 'js/settings/settings-menu.js', 'tools/push-keygen.js', 'push/subscribe.php', 'push/send.php'];
   for (const f of files) assert.ok(!/\bd["']?\s*[:=]\s*["'][A-Za-z0-9_-]{43}["']/.test(read(f)), f);
 });
 
@@ -75,12 +75,12 @@ test('sw.js: nur GET wird abgefangen — ein POST (push/subscribe.php) wird nie 
 });
 
 test('Overlay: fünf feste Reiter in fester Reihenfolge, add/edit teilen ein Panel (Reiter bestimmt den Modus), kein Umschalter mehr', () => {
-  const o = read('js/embed-overlay.js');
+  const o = read('js/overlay/embed-overlay.js');
   assert.deepEqual(tabs().map(t => t.id), ['addspace', 'editspace', 'embed', 'about', 'changes']);
   assert.match(o, /const PANEL_OF = \{ editspace: 'addspace' \}/);
   assert.match(o, /setEditMode\(tab === 'editspace'/);
   assert.ok(!/addspace_mode|modeRadios|addspace-mode-toggle/.test(overlayHtml() + (read('css/main-components.css') + read('css/settings.css') + read('css/overlay.css'))), 'Umschalter ist entfernt');
-  assert.match(read('js/overlay-loader.js'), /openOverlayTab\('editspace', \{ editId: id \}\)/);
+  assert.match(read('js/overlay/overlay-loader.js'), /openOverlayTab\('editspace', \{ editId: id \}\)/);
   for (const t of tabs()) assert.equal(t.aria, t.name, 'jeder Reiter hat ein aria-label (Icon-only auf dem Handy)');
 });
 

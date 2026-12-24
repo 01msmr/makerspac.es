@@ -4,7 +4,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { appContext } from '../js/app-context.js';
+import { appContext } from '../js/shared/app-context.js';
 
 test('starts in idle phase', () => {
   assert.equal(appContext.phase, 'idle');

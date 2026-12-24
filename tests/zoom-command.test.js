@@ -22,7 +22,7 @@ global.document = {
 };
 
 let isZoomCommand, isZoomCommandPrefix, formatZoom;
-before(async () => { ({ isZoomCommand, isZoomCommandPrefix, formatZoom } = await import('../js/zoom-manager.js')); });
+before(async () => { ({ isZoomCommand, isZoomCommandPrefix, formatZoom } = await import('../js/map/zoom-manager.js')); });
 const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 
 test('1: isZoomCommand — nur „/zoom“ (Groß-/Kleinschreibung und Leerzeichen egal)', () => {
@@ -43,7 +43,7 @@ test('2: formatZoom — ganze Stufen ohne, stufenloser Touch-Zoom mit einer Nach
 });
 
 test('3: Suchfeld: /zoom schaltet die Anzeige um; Tippen und Absenden lassen Suche, Filter und Auto-Zoom unberührt', () => {
-  const sh = read('js/search-header.js');
+  const sh = read('js/search/search-header.js');
   assert.match(sh, /isZoomCommand\(value\)/);
   assert.match(sh, /toggleZoomIndicator\(\)/);
   const from = sh.indexOf('const value = this.searchBar.value;');
@@ -55,16 +55,16 @@ test('3: Suchfeld: /zoom schaltet die Anzeige um; Tippen und Absenden lassen Suc
 });
 
 test('4: Chip: Desktop/Tablet als Werkzeug-Pill, Phone zusätzlich als antippbarer Karten-Chip', () => {
-  const sh = read('js/search-header.js');
+  const sh = read('js/search/search-header.js');
   assert.match(sh, /setToolPill\('tool-zoom'/);
   assert.match(sh, /removeToolPill\('tool-zoom'\)/);
   assert.match(sh, /addEventListener\('zoomIndicatorChange'/);
-  assert.match(read('js/search-counter.js'), /map-term map-term-tool/);
+  assert.match(read('js/search/search-counter.js'), /map-term map-term-tool/);
   assert.match(read('css/search.css'), /\.map-term-tool \{[^}]*pointer-events: auto/);
 });
 
 test('5: Werkzeug-Pills sind keine Filter: eigene Map, kein onChange, überstehen clear()', () => {
-  const sp = read('js/search-pills.js');
+  const sp = read('js/search/search-pills.js');
   assert.match(sp, /this\.toolPills = new Map\(\)/);
   const setTool = sp.slice(sp.indexOf('setToolPill('), sp.indexOf('updateToolPillText('));
   assert.ok(!setTool.includes('onChangeCallback'), 'setToolPill löst kein onChange aus');
@@ -74,7 +74,7 @@ test('5: Werkzeug-Pills sind keine Filter: eigene Map, kein onChange, überstehe
 });
 
 test('6: ZoomManager: Zahl am Mauszeiger (Desktop) bzw. letzten Berührpunkt (Touch), nur für die Sitzung', () => {
-  const zm = read('js/zoom-manager.js');
+  const zm = read('js/map/zoom-manager.js');
   assert.match(zm, /addEventListener\('mousemove', this\._moveZoomIndicator\)/);
   assert.match(zm, /addEventListener\('touchstart', this\._touchZoomIndicator/);
   assert.match(zm, /addEventListener\('touchmove', this\._touchZoomIndicator/);

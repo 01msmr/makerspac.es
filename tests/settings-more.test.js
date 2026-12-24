@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { tabs as overlayTabs } from './_overlay.js';
 import { readFileSync } from 'node:fs';
 import { LANG } from './_i18n.js';
-import { menuHtml, LANGUAGES } from '../js/settings-view.js';
+import { menuHtml, LANGUAGES } from '../js/settings/settings-view.js';
 const CHANGES_TEXT = LANG.changes;
 
 const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
@@ -40,7 +40,7 @@ test('Reiter-Namen im Overlay = Einträge der Liste (eine Quelle: settings.more*
 
 test('Zeilen aus vorhandenen Klassen; Klapp-Verhalten nur auf Touch (Verhalten: tests/browser/settings.test.js)', () => {
   const css = (read('css/main-components.css') + read('css/settings.css') + read('css/overlay.css'));
-  assert.match(read('js/settings-menu.js'), /if \(isTouch\(\)\) this\.makeMoreCollapsible\(\)/);
+  assert.match(read('js/settings/settings-menu.js'), /if \(isTouch\(\)\) this\.makeMoreCollapsible\(\)/);
   assert.match(menuHtml(k => k), /settings-header settings-title-header settings-more-heading/, 'Überschrift = Bauart des Titels „Einstellungen“');
   assert.match(css, /\.settings-more-link\[hidden\] \{ display: none; \}/);
 });
@@ -92,7 +92,7 @@ test('Bereich „Mehr“: Trenner unter der Überschrift (zugeklappt aus), Link-
 });
 
 test('Overlay-Titel = Überschrift des Bereichs in den Einstellungen („Mehr zu makerspac.es“, settings.moreTitle, 7 Sprachen)', () => {
-  const o = read('js/embed-overlay.js');
+  const o = read('js/overlay/embed-overlay.js');
   assert.match(o, /<h2>\$\{ts\('moreTitle', 'more on makerspac\.es'\)\}<\/h2>/);
   assert.ok(!o.includes('<h2>📍 makerspac.es</h2>'));
 });

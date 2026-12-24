@@ -22,13 +22,13 @@ test('2: Toast-Knopf (.settings-confirm-yes) bleibt im Kern (toast.js braucht ih
 });
 
 test('3: Lazy-Stylesheets: ensureCss fügt das <link> VOR main-responsive.css ein; Overlay, Einstellungen und Sync-Dialoge warten darauf; map.js lädt im Leerlauf vor', () => {
-  const loader = read('js/overlay-loader.js');
+  const loader = read('js/overlay/overlay-loader.js');
   assert.match(loader, /export function ensureCss\(href\)/);
   assert.match(loader, /anchor\.before\(link\)/);
   assert.match(loader, /link\.onload = link\.onerror = \(\) => resolve\(\)/, 'nie hängen bleiben');
   assert.match(loader, /ensureCss\('css\/overlay\.css'\)/);
-  assert.match(read('js/data-store.js'), /await Promise\.all\(\[import\('\.\/settings-menu\.js'\), ensureCss\('css\/settings\.css'\)\]\)/);
-  assert.match(read('js/settings-dialogs.js'), /async function showQrDialog\(url\) \{\s*await ensureCss\('css\/settings\.css'\)/);
+  assert.match(read('js/settings/data-store.js'), /await Promise\.all\(\[import\('\.\/settings-menu\.js'\), ensureCss\('css\/settings\.css'\)\]\)/);
+  assert.match(read('js/settings/settings-dialogs.js'), /async function showQrDialog\(url\) \{\s*await ensureCss\('css\/settings\.css'\)/);
   assert.match(read('js/map.js'), /whenIdle\(\(\) => preloadStyles\(\)/);
 });
 

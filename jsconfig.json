@@ -12,7 +12,7 @@
     "allowUmdGlobalAccess": true
   },
   "include": [
-    "js/*.js",
+    "js/**/*.js",
     "sw.js",
     "*.d.ts"
   ],

@@ -2,29 +2,29 @@
 // map.js — Einstieg: stellt die Dienste bereit, lädt Karte, Daten und Texte parallel und startet danach die Oberfläche (main.js).
 // Die Karte selbst: map-view.js (anlegen), map-tiles.js (Kacheln), map-clusters.js (Bündel), map-gestures.js (Klick/Tippen), map-buttons.js (Knöpfe)
 
-/** @typedef {import('./types.js').MakerSpace} MakerSpace */
+/** @typedef {import('./shared/types.js').MakerSpace} MakerSpace */
 
-import { appContext } from './app-context.js';
-import { bookmarkManager } from './bookmark-manager.js';
-import AppConfig from './config.js';
-import { fetchEarly } from './data-preload.js';
-import { dataStore } from './data-store.js';
-import { consent } from './datasync.js';
-import { errorMonitor } from './error-monitor.js';
-import { I18n } from './i18n.js';
+import { appContext } from './shared/app-context.js';
+import { bookmarkManager } from './data/bookmark-manager.js';
+import AppConfig from './shared/config.js';
+import { fetchEarly } from './data/data-preload.js';
+import { dataStore } from './settings/data-store.js';
+import { consent } from './settings/datasync.js';
+import { errorMonitor } from './shared/error-monitor.js';
+import { I18n } from './shared/i18n.js';
 import { initApp } from './main.js';
-import { initMapButtons } from './map-buttons.js';
-import { initClusters, isClusteringEnabled, toggleClustering } from './map-clusters.js';
-import { initGestures } from './map-gestures.js';
-import { initTiles, updateMapTiles } from './map-tiles.js';
-import { createMap } from './map-view.js';
-import { createMarkerForLocation, getAllMarkers, initMarkerManager, updateMarkerIconForLocation, zfill } from './marker-manager.js';
-import { markerStateManager } from './marker-state.js';
-import { initOverlayTrigger, openEditFromUrl, preloadStyles } from './overlay-loader.js';
-import { RoutingManager } from './routing.js';
-import { StaticSpaceAPI } from './spaceapi-static.js';
-import { loadMaplibreIfNeeded } from './tile-loader.js';
-import { zoomManager } from './zoom-manager.js';
+import { initMapButtons } from './map/map-buttons.js';
+import { initClusters, isClusteringEnabled, toggleClustering } from './map/map-clusters.js';
+import { initGestures } from './map/map-gestures.js';
+import { initTiles, updateMapTiles } from './map/map-tiles.js';
+import { createMap } from './map/map-view.js';
+import { createMarkerForLocation, getAllMarkers, initMarkerManager, updateMarkerIconForLocation, zfill } from './map/marker-manager.js';
+import { markerStateManager } from './map/marker-state.js';
+import { initOverlayTrigger, openEditFromUrl, preloadStyles } from './overlay/overlay-loader.js';
+import { RoutingManager } from './shared/routing.js';
+import { StaticSpaceAPI } from './data/spaceapi-static.js';
+import { loadMaplibreIfNeeded } from './map/tile-loader.js';
+import { zoomManager } from './map/zoom-manager.js';
 
 const MARKERS_PER_FRAME = 50;
 
@@ -148,7 +148,7 @@ function loadExtrasWhenIdle() {
 
   // Demo-Modus für Messen/Kiosk
   whenIdle(async () => {
-    const { DemoMode, OpenDemoMode, TodayDemoMode } = await import('./demo-mode.js');
+    const { DemoMode, OpenDemoMode, TodayDemoMode } = await import('./extras/demo-mode.js');
     const demoMode = new DemoMode(appContext);
     new OpenDemoMode(appContext);
     new TodayDemoMode(appContext)._handoffTo = demoMode;   // nach der Tagesrunde weiter mit der Städtetour
@@ -158,7 +158,7 @@ function loadExtrasWhenIdle() {
 
   // Begrüßung: Favoriten mit Termin in ≤ 3 Std. als Karten + Glocke
   whenIdle(async () => {
-    const { initGreeting } = await import('./favorite-greeting.js');
+    const { initGreeting } = await import('./extras/favorite-greeting.js');
     initGreeting(appContext);
   }, 3000);
 }

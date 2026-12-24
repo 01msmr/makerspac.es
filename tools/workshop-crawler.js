@@ -17,7 +17,7 @@ import fs from 'fs';
 import path from 'path';
 import { execSync } from 'child_process';
 import { fileURLToPath, pathToFileURL } from 'url';
-import { WORKSHOP_KEYWORDS } from '../js/workshop-keywords.js';
+import { WORKSHOP_KEYWORDS } from '../js/data/workshop-keywords.js';
 import { mapLimit } from './lib/fetch-pool.js';
 import { loadMergedLocations, loadSpaceIssues, decideProposal, closeSuperseded } from './lib/crawl-selection.js';
 

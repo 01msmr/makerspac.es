@@ -3,7 +3,7 @@
 // Zustand je Endpunkt (im Actions-Cache, status-memory.json unter „#state“):
 //   s = letzter bestätigter Status (true/false/null), m = Hinweistext, ok = Zeit der letzten gelungenen Abfrage, q = Zeit der letzten Abfrage,
 //   n = Bestätigungen seit dem letzten Wechsel (ab 2 gilt der normale Takt), f = Fehler in Folge
-import { localParts } from '../../js/push-due.js';
+import { localParts } from '../../js/data/push-due.js';
 
 export const SLOT_MS = 5 * 60e3;   // Auslöser alle 5 Min; gerechnet wird in Schlitzen, damit 30 s Startschwankung aus 5 Min nicht 10 machen
 const MIN = 60e3, HOUR = 60 * MIN;

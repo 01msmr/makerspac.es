@@ -5,8 +5,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { WORKSHOP_TYPES } from '../js/workshop-types.js';
-import { WORKSHOP_KEYWORDS } from '../js/workshop-keywords.js';
+import { WORKSHOP_TYPES } from '../js/data/workshop-types.js';
+import { WORKSHOP_KEYWORDS } from '../js/data/workshop-keywords.js';
 import { renderLabelsJson, renderTemplate, LABELS_FILE, TEMPLATE_FILE } from '../tools/sync-workshop-forms.js';
 
 const read = f => readFileSync(new URL('../' + f, import.meta.url), 'utf-8');
@@ -20,7 +20,7 @@ test('lang.json: jeder Workshop-Typ ist in allen 7 Sprachen übersetzt', () => {
 });
 
 test('workshop-keywords.js und types.js kennen jeden Typ', () => {
-  const typedef = read('js/types.js').match(/@typedef \{([^}]*)\} WorkshopType/)[1];
+  const typedef = read('js/shared/types.js').match(/@typedef \{([^}]*)\} WorkshopType/)[1];
   for (const k of KEYS) {
     assert.ok(WORKSHOP_KEYWORDS[k]?.length, `Stichwörter für ${k}`);
     assert.ok(typedef.includes(`'${k}'`), `types.js WorkshopType enthält ${k}`);
@@ -47,5 +47,5 @@ test('Workflows und Formular lesen die Typen aus der gemeinsamen Quelle (keine e
     assert.ok(!/"Screen printing"\s*:/.test(text), `${f}: keine eingebaute Label-Liste mehr`);
     assert.ok(text.includes('workshopsRaw.toLowerCase()'), `${f}: Label-Vergleich ohne Groß-/Kleinschreibung (ältere Issues)`);
   }
-  assert.match(read('js/space-form-view.js'), /Object\.entries\(WORKSHOP_TYPES\)/, 'space-form-view.js leitet die Liste aus WORKSHOP_TYPES ab');
+  assert.match(read('js/overlay/space-form-view.js'), /Object\.entries\(WORKSHOP_TYPES\)/, 'space-form-view.js leitet die Liste aus WORKSHOP_TYPES ab');
 });

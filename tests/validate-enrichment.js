@@ -5,7 +5,7 @@
 import { readFileSync } from 'fs';
 import { fileURLToPath, pathToFileURL } from 'url';
 import path from 'path';
-import { WORKSHOP_TYPES } from '../js/workshop-types.js';
+import { WORKSHOP_TYPES } from '../js/data/workshop-types.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 

@@ -2,7 +2,7 @@
 // Läuft im Deploy nach tools/build-spaces.js. So bleiben Texte (lang.json → push), Uhr-Emoji und Zeitzonen an einer Stelle; PHP rechnet nur „ist es fällig?“.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { buildPayload, tzForCountry, weeklyStartMinutes, LEAD_MINUTES, QUIET_BEFORE_HOUR, QUIET_FROM_HOUR } from './lib/push-due.js';
-import { PUSH_PUBLIC_KEY } from '../js/push-notify.js';
+import { PUSH_PUBLIC_KEY } from '../js/settings/push-notify.js';
 
 /** @param {Array<{ID: number, name: string, loc?: {country?: string}, weekly?: {weekday?: number, time?: number}}>} spaces @param {string[]} langs */
 export function buildPushPlan(spaces, langs) {

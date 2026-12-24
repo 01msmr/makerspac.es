@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { embedPanel, overlayHtml, snippets } from './_overlay.js';
+import { jsFiles } from './_sources.js';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 
 const ROOT = new URL('../', import.meta.url);
@@ -11,7 +12,14 @@ const list = (dir, ext) => readdirSync(new URL(dir, ROOT)).filter(f => f.endsWit
 test('Hauptverzeichnis: nur sw.js (Geltungsbereich „/“), sonst kein JS/CSS; die Ordner sind gefüllt (Wächter prüfen nicht ins Leere)', () => {
   assert.deepEqual(list('./', '.js'), ['sw.js']);
   assert.deepEqual(list('./', '.css'), []);
-  assert.ok(list('js/', '.js').length > 40 && list('css/', '.css').length > 8);
+  assert.ok(jsFiles().length > 60 && list('css/', '.css').length > 8);
+});
+
+test('js/: direkt im Ordner nur die Einstiege, alles andere in einem Themen-Ordner; Dateinamen sind eindeutig', () => {
+  assert.deepEqual(jsFiles().filter(f => f.split('/').length === 2), ['js/embed-loader.js', 'js/embed.js', 'js/main.js', 'js/map.js']);
+  assert.ok(jsFiles().every(f => f.split('/').length <= 3), 'keine tieferen Ebenen');
+  const names = jsFiles().map(f => f.split('/').at(-1));
+  assert.deepEqual(names.filter((n, i) => names.indexOf(n) !== i), []);
 });
 
 test('jede lokale Adresse in index.html, embed.html, admin/index.html und im SW-Precache gibt es als Datei', () => {

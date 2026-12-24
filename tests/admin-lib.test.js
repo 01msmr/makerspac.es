@@ -110,8 +110,8 @@ test('Apply-Skript: Label ok gilt als freigegeben, sonst nur Checkbox', () => {
 });
 
 import { detectFromText } from '../admin/admin-lib.js';
-import { detectTypes, WORKSHOP_KEYWORDS } from '../js/workshop-keywords.js';
-import { WORKSHOP_TYPES } from '../js/workshop-types.js';
+import { detectTypes, WORKSHOP_KEYWORDS } from '../js/data/workshop-keywords.js';
+import { WORKSHOP_TYPES } from '../js/data/workshop-types.js';
 
 test('detectFromText: Kürzel und Stichwörter, Reihenfolge wie WORKSHOP_TYPES', () => {
   assert.deepEqual(detectFromText('Wir haben einen Lasercutter und eine Nähmaschine'), ['laser', 'textile']);
@@ -189,7 +189,7 @@ test('classifyItem/groupInbox: eigene Reiter ausgenommen, Rest nach Art', () => 
   assert.deepEqual(Object.keys(g), ['pr']); // fremde Links und eigene Reiter fallen raus
 });
 
-import { detectTypesLoose } from '../js/workshop-keywords.js';
+import { detectTypesLoose } from '../js/data/workshop-keywords.js';
 import { readFileSync } from 'node:fs';
 
 test('detectFromText: Überschriften-Text (Hobbyhimmel-Stil) wird erkannt', () => {

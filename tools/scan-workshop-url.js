@@ -11,7 +11,7 @@ import path from 'path';
 import { execFileSync } from 'child_process';
 import { pathToFileURL } from 'url';
 import { crawlSpace } from './workshop-crawler.js';
-import { WORKSHOP_TYPES } from '../js/workshop-types.js';
+import { WORKSHOP_TYPES } from '../js/data/workshop-types.js';
 import { buildScanComment } from '../admin/admin-lib.js';
 
 /** crawlSpace-Ergebnis → { types, evidence, pages } | { error } (Typen in Reihenfolge von WORKSHOP_TYPES) */

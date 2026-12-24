@@ -154,7 +154,8 @@ nur einmal gesetzt werden (`container._tooltipDirection`). Sonst summieren sich 
 
 ## Projektstruktur auf einen Blick
 
-**Browser-Module in `js/`, eigene Stylesheets in `css/`** (ADR-015; hier ohne Ordner genannt). Im Hauptverzeichnis nur Seiten, `sw.js`, Daten und
+**Browser-Module in `js/`, eigene Stylesheets in `css/`** (ADR-015; hier ohne Ordner genannt). In `js/` direkt nur die Einstiege, sonst Themen-Ordner:
+`map/`, `search/`, `nearby/`, `overlay/`, `settings/`, `data/`, `shared/`, `extras/`; Dateinamen sind eindeutig (`find js -name x.js`). Im Hauptverzeichnis nur Seiten, `sw.js`, Daten und
 Konfiguration (Wächter `tests/structure.test.js`). Pfade in JS-Strings gelten ab der Seite (`'data/…'`, `ensureCss('css/…')`), Importe ab dem Modul,
 `url(…)` in `css/` mit `../`. `/embed-loader.js` steht auf fremden Seiten: Name und `.htaccess`-Regel nicht ändern.
 

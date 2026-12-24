@@ -55,7 +55,7 @@ const MOCK_ICONS = { greenIcon: 'g', redIcon: 'r', unknownStatusIcon: 'u', highl
 
 let SearchFilter;
 before(async () => {
-  const m = await import('../js/search-filter.js');
+  const m = await import('../js/search/search-filter.js');
   SearchFilter = m.SearchFilter;
 });
 
@@ -91,7 +91,7 @@ test('filterByText: Suche nach PLZ-Prefix', () => {
 });
 
 test('filterByText: ID-Suche setzt currentIdMatch', async () => {
-  const { appContext } = await import('../js/app-context.js');
+  const { appContext } = await import('../js/shared/app-context.js');
   MOCK_LOCATIONS.forEach(l => appContext.locationById.set(l.ID, l));
 
   const sf = new SearchFilter(MOCK_LOCATIONS, [], MOCK_ICONS);
@@ -171,7 +171,7 @@ test('lastFilteredIds: leeres Ergebnis → leeres Set', () => {
 // ─── resetMarkerDiff — Clustering-Toggle-Bug (Pins weg nach „nicht clustern") ─
 
 test('resetMarkerDiff: updateMarkers fügt danach alle Marker erneut hinzu', async () => {
-  const { appContext } = await import('../js/app-context.js');
+  const { appContext } = await import('../js/shared/app-context.js');
   const fakeMarkers = MOCK_LOCATIONS.map(l => ({ locationId: l.ID, options: {}, setIcon: noop }));
   const added = [];
   appContext.clusterGroup = { addLayers: (arr) => added.push(...arr), removeLayers: noop };
@@ -194,13 +194,13 @@ test('resetMarkerDiff: updateMarkers fügt danach alle Marker erneut hinzu', asy
 
 // ─── Werkstatt-Filter: UND-Verknüpfung (alle gewählten Werkstätten müssen vorhanden sein) ───
 test('matchesAllWorkshops: ohne Auswahl passt jeder Space', async () => {
-  const { matchesAllWorkshops } = await import('../js/search-filter.js');
+  const { matchesAllWorkshops } = await import('../js/search/search-filter.js');
   assert.equal(matchesAllWorkshops({ workshops: ['wood'] }, new Set()), true);
   assert.equal(matchesAllWorkshops({}, new Set()), true);
 });
 
 test('matchesAllWorkshops: mehrere gewählte Werkstätten müssen ALLE vorhanden sein (UND)', async () => {
-  const { matchesAllWorkshops } = await import('../js/search-filter.js');
+  const { matchesAllWorkshops } = await import('../js/search/search-filter.js');
   const selected = new Set(['wood', 'metal']);
   assert.equal(matchesAllWorkshops({ workshops: ['wood', 'metal', 'textile'] }, selected), true);
   assert.equal(matchesAllWorkshops({ workshops: ['wood'] }, selected), false);   // nur eine von beiden
@@ -209,7 +209,7 @@ test('matchesAllWorkshops: mehrere gewählte Werkstätten müssen ALLE vorhanden
 });
 
 test('matchesAllWorkshops: eine einzelne Auswahl verhält sich wie bisher', async () => {
-  const { matchesAllWorkshops } = await import('../js/search-filter.js');
+  const { matchesAllWorkshops } = await import('../js/search/search-filter.js');
   assert.equal(matchesAllWorkshops({ workshops: ['wood', 'metal'] }, new Set(['metal'])), true);
   assert.equal(matchesAllWorkshops({ workshops: ['wood'] }, new Set(['metal'])), false);
 });

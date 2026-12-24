@@ -6,8 +6,8 @@ installI18n('de');
 Object.assign(globalThis.window, { innerWidth: 1024, addEventListener: noop, matchMedia: () => ({ matches: false, addEventListener: noop }) }, globalThis.window);
 globalThis.document ??= { documentElement: { style: { setProperty: noop } }, querySelector: () => null, addEventListener: noop };
 
-const panels = await import('../js/overlay-panels.js');
-export const { spacePanel, WORKSHOPS } = await import('../js/space-form-view.js');
+const panels = await import('../js/overlay/overlay-panels.js');
+export const { spacePanel, WORKSHOPS } = await import('../js/overlay/space-form-view.js');
 export const { tabBar, embedPanel, aboutPanel, newsPanel, snippets } = panels;
 
 /** @param {string} lang @param {() => string} view */

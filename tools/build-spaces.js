@@ -6,7 +6,7 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'fs';
 import { fileURLToPath } from 'url';
 import path from 'path';
-import { applyEnrichment, isActive } from '../js/enrichment-merge.js';
+import { applyEnrichment, isActive } from '../js/data/enrichment-merge.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 

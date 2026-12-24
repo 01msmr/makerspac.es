@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { gridSpec } from '../js/layout-mode.js';
+import { gridSpec } from '../js/shared/layout-mode.js';
 
 const css = readFileSync(new URL('../css/search.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 const LAYOUTS = [

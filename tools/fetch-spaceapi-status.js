@@ -6,7 +6,7 @@ import { adapterFor } from './lib/status-adapters.js';
 import { decideFreshness } from './lib/status-freshness.js';
 import { mapLimit, fetchText, errorText } from './lib/fetch-pool.js';
 import { afterQuery, isDue, shownStatus } from './lib/status-plan.js';
-import { tzForCountry } from '../js/push-due.js';
+import { tzForCountry } from '../js/data/push-due.js';
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 // ✨ KEINE DOPPELTE PFLEGE MEHR!

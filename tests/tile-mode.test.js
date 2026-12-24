@@ -7,7 +7,7 @@ globalThis.location = { search: '' };
 const canvas = { getContext: () => ({}) };
 globalThis.document = { createElement: () => canvas };
 
-const { isSlowConnection, detectTileMode } = await import('../js/tile-loader.js');
+const { isSlowConnection, detectTileMode } = await import('../js/map/tile-loader.js');
 
 test('1: isSlowConnection: ohne API false; saveData oder 3g/2g/slow-2g true; 4g false', () => {
   assert.equal(isSlowConnection(undefined), false);

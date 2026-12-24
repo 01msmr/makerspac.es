@@ -14,7 +14,7 @@ test('zwei Läufe: erst alle, dann nur Fälliges; Fehler behält den Stand; Zust
   await new Promise(r => srv.listen(0, '127.0.0.1', r));
   const url = k => `http://127.0.0.1:${srv.address().port}/${k}`;
   try {
-    for (const f of ['tools/fetch-spaceapi-status.js', 'js/push-due.js', 'tools/lib']) cpSync(new URL(`../${f}`, import.meta.url), join(dir, f), { recursive: true });
+    for (const f of ['tools/fetch-spaceapi-status.js', 'js/data/push-due.js', 'tools/lib']) cpSync(new URL(`../${f}`, import.meta.url), join(dir, f), { recursive: true });
     writeFileSync(join(dir, 'package.json'), '{"type":"module"}');
     writeFileSync(join(dir, 'locations.json'), JSON.stringify(['a', 'b', 'c'].map((name, i) => ({ ID: i + 1, name, loc: { country: 'Germany' } }))));
     writeFileSync(join(dir, 'loc-enrichment.json'), JSON.stringify(Object.fromEntries(['a', 'b', 'c'].map((k, i) => [i + 1, { spaceapi: { endpoint: url(k) } }]))));

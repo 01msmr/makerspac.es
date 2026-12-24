@@ -10,7 +10,7 @@ const spaces = [loc(20, 'Lab Zwanzig', 80331, 'München'), loc(1, 'Fabulous St. 
 const noop = () => {};
 globalThis.window = { locationById: new Map(spaces.map(s => [s.ID, s])), innerWidth: 1024, addEventListener: noop, matchMedia: () => ({ matches: false, addEventListener: noop }) };
 globalThis.document = { documentElement: { style: { setProperty: noop } }, querySelector: () => null, addEventListener: noop };
-const { searchSpaces } = await import('../js/space-editor.js');
+const { searchSpaces } = await import('../js/overlay/space-editor.js');
 const { spacePanel } = await import('./_overlay.js');
 const ids = q => searchSpaces(q).map(s => s.ID);
 
@@ -31,5 +31,5 @@ test('Suche: Wörter in Name, Stadt oder PLZ, auch gemischt; leer = alle nach Na
 
 test('Stil: Pflichtfeld ohne Vorauswahl; ohne Auswahl wird ein neuer Space nicht abgeschickt', () => {
   assert.match(spacePanel(), /<select name="style"[^>]*required><option value="" disabled selected hidden>/);
-  assert.match(readFileSync(new URL('../js/space-submit.js', import.meta.url), 'utf8'), /\.\.\.\(isUpdate \? \[\] : \['style'\]\)/);
+  assert.match(readFileSync(new URL('../js/overlay/space-submit.js', import.meta.url), 'utf8'), /\.\.\.\(isUpdate \? \[\] : \['style'\]\)/);
 });

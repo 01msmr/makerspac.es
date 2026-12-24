@@ -33,7 +33,7 @@ import assert from 'node:assert/strict';
 
 let computePolygonFit, findFitTranslation;
 before(async () => {
-  const m = await import('../js/zoom-manager.js');
+  const m = await import('../js/map/zoom-manager.js');
   computePolygonFit = m.computePolygonFit;
   findFitTranslation = m.findFitTranslation;
 });

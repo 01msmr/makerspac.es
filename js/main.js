@@ -1,13 +1,13 @@
 // main.js - Orchestrator für makerspac.es
 // Initialisiert und verbindet alle Module
 
-import AppConfig, { createLeafletIcon } from './config.js';
-import { ListingCore } from './listing-core.js';
-import { SearchFilter } from './search-filter.js';
-import { SearchHeader } from './search-header.js';
-import { zoomManager } from './zoom-manager.js';
-import { MobileFilterUI } from './mobile-filter.js';
-import { appContext } from './app-context.js';
+import AppConfig, { createLeafletIcon } from './shared/config.js';
+import { ListingCore } from './search/listing-core.js';
+import { SearchFilter } from './search/search-filter.js';
+import { SearchHeader } from './search/search-header.js';
+import { zoomManager } from './map/zoom-manager.js';
+import { MobileFilterUI } from './search/mobile-filter.js';
+import { appContext } from './shared/app-context.js';
 
 const CONFIG = AppConfig;
 
@@ -116,7 +116,7 @@ const CONFIG = AppConfig;
   /**
    * @typedef {Object} InitAppOptions
    * @property {L.Map} map - Leaflet Map-Instanz
-   * @property {import('./app-context.js').Location[]} json - Alle Makerspace-Einträge
+   * @property {import('./shared/app-context.js').Location[]} json - Alle Makerspace-Einträge
    * @property {L.Marker[]} allMarkers - Alle Leaflet-Marker
    * @property {function(string|number, string): string} zfill - PLZ-Formatierungsfunktion
    */
@@ -125,7 +125,7 @@ const CONFIG = AppConfig;
    * Haupt-Initialisierungsfunktion — wird von map.js nach Phase 'data' aufgerufen.
    * Erstellt alle UI-Module und verbindet sie via appContext.
    * @param {InitAppOptions} options
-   * @returns {{ listingCore: ListingCore, searchFilter: SearchFilter, searchHeader: SearchHeader, nearbyHeader: import("./nearby-header.js").NearbyHeader|null, icons: LeafletIconSet }|null}
+   * @returns {{ listingCore: ListingCore, searchFilter: SearchFilter, searchHeader: SearchHeader, nearbyHeader: import("./nearby/nearby-header.js").NearbyHeader|null, icons: LeafletIconSet }|null}
    */
   function initApp(options = {}) {
     const {
@@ -168,7 +168,7 @@ const CONFIG = AppConfig;
     //    Leerlauf laden (nicht in modulepreload/Import-Graph; im SW-Precache). Bis dahin ist appContext.nearbyHeader null (Aufrufer prüfen mit ?.).
     const loadNearbyHeader = async () => {
       try {
-        const { NearbyHeader } = await import('./nearby-header.js');
+        const { NearbyHeader } = await import('./nearby/nearby-header.js');
         const nearbyHeader = new NearbyHeader();
         nearbyHeader.init(map, listingCore);
         appContext.nearbyHeader = nearbyHeader;

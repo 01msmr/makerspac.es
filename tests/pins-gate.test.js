@@ -12,7 +12,7 @@ global.document = {
 };
 Object.defineProperty(global, 'navigator', { value: { userAgent: 'Mozilla/5.0' }, writable: true });
 
-const { whenPinsShown, loadMaplibreAfterPins } = await import('../js/tile-loader.js');
+const { whenPinsShown, loadMaplibreAfterPins } = await import('../js/map/tile-loader.js');
 
 test('1: whenPinsShown ist offen, bis das erste filterResultsChanged feuert', async () => {
   let resolved = false;
@@ -26,7 +26,7 @@ test('1: whenPinsShown ist offen, bis das erste filterResultsChanged feuert', as
 
 test('2: loadMaplibreAfterPins lädt nichts, solange die Pins fehlen — und danach das Script', async () => {
   // Gate ist in Test 1 bereits geöffnet → zweites Modul-Exemplar mit geschlossenem Gate
-  const fresh = await import('../js/tile-loader.js?fresh');
+  const fresh = await import('../js/map/tile-loader.js?fresh');
   appended.length = 0;
   const p = fresh.loadMaplibreAfterPins();
   await Promise.resolve(); await Promise.resolve();
@@ -39,7 +39,7 @@ test('2: loadMaplibreAfterPins lädt nichts, solange die Pins fehlen — und dan
 
 // ─── trimStyle: Natural-Earth-Relief nur bei weitem Herauszoomen laden ──────────────────────────
 test('3: trimStyle begrenzt den Natural-Earth-Layer auf MapLibre-Zoom < 4, lässt andere Layer unberührt und mutiert die Eingabe nicht', async () => {
-  const { trimStyle } = await import('../js/tile-loader.js');
+  const { trimStyle } = await import('../js/map/tile-loader.js');
   const style = {
     version: 8,
     sources: { ne2_shaded: { type: 'raster', maxzoom: 6 }, openmaptiles: { type: 'vector', url: 'x' } },
@@ -57,7 +57,7 @@ test('3: trimStyle begrenzt den Natural-Earth-Layer auf MapLibre-Zoom < 4, läss
 });
 
 test('4: trimStyle verkleinert einen schon engeren maxzoom nicht und ignoriert Stile ohne Relief', async () => {
-  const { trimStyle } = await import('../js/tile-loader.js');
+  const { trimStyle } = await import('../js/map/tile-loader.js');
   const narrow = { sources: { ne2_shaded: { type: 'raster' } }, layers: [{ id: 'n', type: 'raster', source: 'ne2_shaded', maxzoom: 3 }] };
   assert.equal(trimStyle(narrow).layers[0].maxzoom, 3);
   const plain = { sources: {}, layers: [{ id: 'a', type: 'fill', source: 'x' }] };
@@ -67,7 +67,7 @@ test('4: trimStyle verkleinert einen schon engeren maxzoom nicht und ignoriert S
 
 // ─── splitSymbolLayers: Beschriftungen (Glyphen!) erst nach den ersten Kacheln nachladen ─────────────
 test('5: splitSymbolLayers trennt Symbol-Layer ab und merkt sich die Einfügeposition (nächster Nicht-Symbol-Layer)', async () => {
-  const { splitSymbolLayers } = await import('../js/tile-loader.js');
+  const { splitSymbolLayers } = await import('../js/map/tile-loader.js');
   const style = { version: 8, glyphs: 'g', layers: [
     { id: 'bg', type: 'background' },
     { id: 'water', type: 'fill' },
@@ -89,7 +89,7 @@ test('5: splitSymbolLayers trennt Symbol-Layer ab und merkt sich die Einfügepos
 });
 
 test('6: splitSymbolLayers lässt Stile ohne Symbol-Layer (oder ohne layers) unverändert', async () => {
-  const { splitSymbolLayers } = await import('../js/tile-loader.js');
+  const { splitSymbolLayers } = await import('../js/map/tile-loader.js');
   const plain = { layers: [{ id: 'a', type: 'fill' }] };
   assert.deepEqual(splitSymbolLayers(plain), { base: plain, deferred: [] });
   assert.deepEqual(splitSymbolLayers({}), { base: {}, deferred: [] });

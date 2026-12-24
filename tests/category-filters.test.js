@@ -31,8 +31,8 @@ import assert from 'node:assert/strict';
 
 let CategoryFilters, CONFIG;
 before(async () => {
-  CategoryFilters = (await import('../js/category-filters.js')).CategoryFilters;
-  CONFIG = (await import('../js/config.js')).default;
+  CategoryFilters = (await import('../js/search/category-filters.js')).CategoryFilters;
+  CONFIG = (await import('../js/shared/config.js')).default;
 });
 
 /** Filter mit einem echten Set als Zustand */

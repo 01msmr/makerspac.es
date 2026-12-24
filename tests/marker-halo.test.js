@@ -13,7 +13,7 @@ Object.defineProperty(global, 'navigator', { value: { languages: ['de-DE'], lang
 global.L = { divIcon: o => o };
 
 let createLeafletIcon, AppConfig, cfg;
-before(async () => { const m = await import('../js/config.js'); cfg = m; createLeafletIcon = m.createLeafletIcon; AppConfig = m.default; });
+before(async () => { const m = await import('../js/shared/config.js'); cfg = m; createLeafletIcon = m.createLeafletIcon; AppConfig = m.default; });
 const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 
 test('1: Pin — Halo als Kreis mit Radialverlauf IM SVG, fest 220 px, zentriert auf dem Pin-Körper; 1 px weißer Rand, schwarzer Rand bleibt', () => {
@@ -46,8 +46,8 @@ test('1b: Pin-Transparenz als <g opacity> im SVG, der Halo liegt außerhalb der 
   assert.ok(g > -1 && html.indexOf('</g>') > g && html.indexOf('</g>') < html.indexOf('</svg>'));
   assert.ok(!/<g class="pin-body" opacity/.test(createLeafletIcon('#f00').html), 'ohne pinOpacity (Embed) keine Deckkraft an der Gruppe');
   // Marker-Element ohne opacity-Option (sonst würde der Halo mit abgedunkelt und von iOS-WebKit ggf. abgeschnitten)
-  assert.match(read('js/marker-manager.js'), /L\.marker\(\[lat, lng\], \{ icon: icons\.defaultIcon \}\)/);
-  assert.ok(!/L\.marker\(\[lat, lng\][^)]*opacity/.test(read('js/marker-manager.js')));
+  assert.match(read('js/map/marker-manager.js'), /L\.marker\(\[lat, lng\], \{ icon: icons\.defaultIcon \}\)/);
+  assert.ok(!/L\.marker\(\[lat, lng\][^)]*opacity/.test(read('js/map/marker-manager.js')));
   // App-Icons tragen Pin-Transparenz UND Halo; ein Hover-Icon gibt es nicht mehr (Pin vergrößert sich per Klasse, s. tests/pin-big.test.js)
   assert.match(read('js/main.js'), /createLeafletIcon\(CONFIG\.colours\.closed, 1, PO\)/);
 });
@@ -72,15 +72,15 @@ test('1c: Popup-Pfeil im Stamm hergeleitet: Spitze fällt auf den Anker, Anker =
   // Gespiegelt: 20 (margin-top) − 6,065 (Spitze unter der Popup-Oberkante) + 0,25 × scale (großer Pin ragt unter den Marker-Punkt)
   assert.ok(Math.abs(popupFlipGap(1) - 14.185) < 0.001);
   assert.ok(Math.abs(popupFlipGap(1.5) - 14.31) < 0.001);
-  assert.match(read('js/marker-manager.js'), /closeButton: false, offset: POPUP_OFFSET \}\);/);
+  assert.match(read('js/map/marker-manager.js'), /closeButton: false, offset: POPUP_OFFSET \}\);/);
   assert.match(read('js/embed.js'), /closeButton: false, offset: POPUP_OFFSET \}\);/);
-  assert.match(read('js/marker-manager.js'), /const FLIP_GAP = popupFlipGap\(pinHeight \/ 41\);/);
-  assert.match(read('js/marker-manager.js'), /flipDy = markerScreenY - popupRect\.top \+ FLIP_GAP;/);
+  assert.match(read('js/map/marker-manager.js'), /const FLIP_GAP = popupFlipGap\(pinHeight \/ 41\);/);
+  assert.match(read('js/map/marker-manager.js'), /flipDy = markerScreenY - popupRect\.top \+ FLIP_GAP;/);
 });
 
 test('3: Zoom-Schwelle 14 — Klasse .halo-on wird im Marker-Manager am Karten-Container gesetzt', () => {
   assert.equal(AppConfig.settings.haloMinZoom, 14);
-  const mm = read('js/marker-manager.js');
+  const mm = read('js/map/marker-manager.js');
   assert.match(mm, /classList\.toggle\('halo-on', map\.getZoom\(\) >= AppConfig\.settings\.haloMinZoom\)/);
   assert.match(mm, /map\.on\('zoomend', syncHalo\)/);
 });

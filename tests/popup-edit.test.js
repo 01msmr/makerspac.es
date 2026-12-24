@@ -22,7 +22,7 @@ global.localStorage = { getItem: () => null, setItem: noop, removeItem: noop };
 Object.defineProperty(global, 'navigator', { value: { languages: ['de-DE'], language: 'de-DE' }, writable: true });
 
 let buildPopupHTML;
-before(async () => { ({ buildPopupHTML } = await import('../js/popup-builder.js')); });
+before(async () => { ({ buildPopupHTML } = await import('../js/map/popup-builder.js')); });
 
 const base = { ID: 7, name: 'X', link: { url: 'https://x.y', text: 'x.y' }, loc: { street: {}, country: 'Germany' }, style: 'for all' };
 const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');

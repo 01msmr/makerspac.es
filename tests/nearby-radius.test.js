@@ -14,8 +14,8 @@ global.L = { divIcon: o => o };
 const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 let steppedRadius, setPillValue, radiusSliderHtml, NearbyPopover;
 before(async () => {
-  ({ steppedRadius, setPillValue, radiusSliderHtml } = await import('../js/nearby-radius.js'));
-  ({ NearbyPopover } = await import('../js/nearby-popover.js'));
+  ({ steppedRadius, setPillValue, radiusSliderHtml } = await import('../js/nearby/nearby-radius.js'));
+  ({ NearbyPopover } = await import('../js/nearby/nearby-popover.js'));
 });
 
 const RADII = [10, 15, 25, 40, 65];

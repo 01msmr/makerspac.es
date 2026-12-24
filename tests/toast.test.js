@@ -33,7 +33,7 @@ global.document = {
   },
 };
 
-const { showToast } = await import('../js/toast.js');
+const { showToast } = await import('../js/shared/toast.js');
 
 beforeEach(() => { body.children = []; });
 

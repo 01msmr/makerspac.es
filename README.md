@@ -63,9 +63,9 @@ Programmed and curated by Ulrich Maasmeier & AI.
 
 | Datei | Zweck |
 |-------|-------|
-| `js/` · `css/` | Browser-Module und Stylesheets (ADR-015) |
+| `js/` · `css/` | Browser-Module (Themen-Ordner) und Stylesheets (ADR-015) |
 | `js/map.js` | Entry Point, initialisiert alle Services |
-| `js/config.js` | Zentrale Konfiguration (Farben, Workshop-Typen, Filter, Settings) |
+| `js/shared/config.js` | Zentrale Konfiguration (Farben, Workshop-Typen, Filter, Settings) |
 | `locations.json` | Makerspace-Kerndaten: Name, Adresse, Coords, Style, Link (278 Einträge) |
 | `loc-enrichment.json` | Ergänzungen pro ID: SpaceAPI-Endpoint (optional `adapter`), weekly, workshops, events |
 | `data/*.json` | Build-Output von `tools/build-spaces.js` (beide Dateien gemerged, nicht in git) |
@@ -76,7 +76,7 @@ Programmed and curated by Ulrich Maasmeier & AI.
 | `docs/architektur.md` · `adr/` | Vollständige Referenz und Designentscheidungen (ADR-001 …) |
 | `lang.json` | Übersetzungen (de, en, fr, it, nl, da, uk) |
 | `sw.js` | Service Worker (Cache-First Assets, SWR Data, Push-Anzeige) |
-| `push/` · `js/push-notify.js` · `js/push-due.js` | Web-Push: Abo-Verwaltung (PHP), Client, Fälligkeitsregel — ADR-011 |
+| `push/` · `js/settings/push-notify.js` · `js/data/push-due.js` | Web-Push: Abo-Verwaltung (PHP), Client, Fälligkeitsregel — ADR-011 |
 
 ### Data Flow
 

@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { buildLangFiles, pickLanguage, BUNDLES, SERVER_ONLY } from '../tools/split-lang.js';
-import { SUPPORTED_LANGS } from '../js/i18n.js';
+import { SUPPORTED_LANGS } from '../js/shared/i18n.js';
 
 const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const source = JSON.parse(read('lang.json'));

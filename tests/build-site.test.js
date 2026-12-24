@@ -30,12 +30,12 @@ test('Seiten und Precache verweisen nur auf gebaute Dateien, und die gibt es', {
       if (f !== 'js/embed-loader.js') assert.match(f, /-[A-Z0-9]{8}\.(js|css)$/, `${page}: ${f} ohne Prüfsumme`);   // embed-loader.js: feste Adresse für fremde Seiten
     }
   }
-  assert.match(read('index.html'), /import\('\.\/js\/tile-loader-[A-Z0-9]{8}\.js'\)/);
+  assert.match(read('index.html'), /import\('\.\/js\/map\/tile-loader-[A-Z0-9]{8}\.js'\)/);
   assert.ok(existsSync(path.join(dir, 'admin', read('admin/index.html').match(/import\('\.\/(admin-[A-Z0-9]{8}\.js)'\)/)[1])));
 });
 
 test('von den Quelldateien geht nur online, was eine feste Adresse braucht', { skip }, () => {
-  const raw = ['js', 'css', 'admin', 'tools/lib'].flatMap(d => readdirSync(path.join(dir, d)).map(f => `${d}/${f}`)).filter(f => /\.(js|css)$/.test(f) && !site.files.includes(f));
+  const raw = ['js', 'css', 'admin', 'tools/lib'].flatMap(d => readdirSync(path.join(dir, d), { recursive: true }).map(f => `${d}/${f}`)).filter(f => /\.(js|css)$/.test(f) && !site.files.includes(f));
   assert.deepEqual(raw, ['js/embed-loader.js', 'admin/reset.js']);
 });
 
@@ -55,5 +55,5 @@ test('Start der Karte: höchstens 8 Skripte und 58 KB (gzip); Selteneres bleibt 
   const kb = site.start.reduce((n, f) => n + gzipSync(read(f)).length, 0) / 1024;
   assert.ok(site.start.length <= 8, site.start.join(', '));
   assert.ok(kb <= 58, `${kb.toFixed(1)} KB`);
-  for (const lazy of ['js/embed-overlay.js', 'js/demo-mode.js', 'js/nearby-header.js', 'js/push-notify.js']) assert.ok(!site.start.includes(site.names[lazy]), lazy);
+  for (const lazy of ['js/overlay/embed-overlay.js', 'js/extras/demo-mode.js', 'js/nearby/nearby-header.js', 'js/settings/push-notify.js']) assert.ok(!site.start.includes(site.names[lazy]), lazy);
 });

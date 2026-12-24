@@ -1,10 +1,10 @@
 // embed.js - Präzise Zentrierung mit Sidebar-Offset
 
-import { I18n } from './i18n.js';
-import AppConfig, { createLeafletIcon, POPUP_OFFSET } from './config.js';
-import { buildPopupHTML } from './popup-builder.js';
-import { getTileMode, loadMaplibreIfNeeded, loadTrimmedStyle, MAPLIBRE_STYLE_URL } from './tile-loader.js';
-import { isWeeklyToday } from './date-utils.js';
+import { I18n } from './shared/i18n.js';
+import AppConfig, { createLeafletIcon, POPUP_OFFSET } from './shared/config.js';
+import { buildPopupHTML } from './map/popup-builder.js';
+import { getTileMode, loadMaplibreIfNeeded, loadTrimmedStyle, MAPLIBRE_STYLE_URL } from './map/tile-loader.js';
+import { isWeeklyToday } from './data/date-utils.js';
 
 class EmbedMapExtended {
   constructor() {

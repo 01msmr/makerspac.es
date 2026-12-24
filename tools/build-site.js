@@ -12,7 +12,7 @@ import { build } from 'esbuild';
 
 /** Seiten und ihre Einstiege. Getrennt gebaut: sie laufen nie gemeinsam, so bleibt der Start der Karte in möglichst wenigen Dateien. */
 const PAGES = {
-  'index.html': ['js/map.js', 'js/tile-loader.js', 'js/update-notice.js'],
+  'index.html': ['js/map.js', 'js/map/tile-loader.js', 'js/extras/update-notice.js'],
   'embed.html': ['js/embed.js'],
   'admin/index.html': ['admin/admin.js'],
 };
@@ -43,7 +43,7 @@ export async function buildSite(dir) {
     return outputs;
   };
 
-  const list = (folder, ext) => readdirSync(path.join(dir, folder)).filter(f => ext.test(f)).map(f => `${folder}/${f}`);
+  const list = (folder, ext) => readdirSync(path.join(dir, folder), { recursive: true }).map(String).filter(f => ext.test(f)).map(f => `${folder}/${f}`);
   const sources = SOURCES.flatMap(folder => list(folder, /\.(js|css)$/));
   const css = sources.filter(f => f.endsWith('.css'));
   collect(await build({ ...options, entryPoints: css, entryNames: '[dir]/[name]-[hash]', external: ['*.woff2', '*.svg', '*.png'] }));
@@ -53,7 +53,7 @@ export async function buildSite(dir) {
   });
 
   // CSS-Namen in den Modulen (ensureCss('css/settings.css')) beim Einlesen ersetzen
-  const cssNames = { name: 'css-namen', setup(b) { b.onLoad({ filter: /[\\/]js[\\/][\w-]+\.js$/ }, a => ({ contents: renameCss(readFileSync(a.path, 'utf8')), loader: 'js' })); } };
+  const cssNames = { name: 'css-namen', setup(b) { b.onLoad({ filter: /[\\/]js[\\/](?:[\w-]+[\\/])?[\w-]+\.js$/ }, a => ({ contents: renameCss(readFileSync(a.path, 'utf8')), loader: 'js' })); } };
   const bundled = new Set();
   let start = [], app = [];   // Skripte der Karte: sofort nötig · alle (auch Lazy-Module)
   for (const [page, entryPoints] of Object.entries(PAGES)) {
@@ -89,7 +89,7 @@ export async function buildSite(dir) {
 function serviceWorker(text, { names, bundled, app }) {
   let inserted = false;
   const out = text.split('\n').flatMap(line => {
-    const f = line.match(/^\s*'\/((?:js|css)\/[\w-]+\.(?:js|css))',/)?.[1];
+    const f = line.match(/^\s*'\/((?:js|css)\/(?:[\w-]+\/)?[\w-]+\.(?:js|css))',/)?.[1];
     if (!f) return [line];
     if (f.startsWith('css/')) return [`  '/${names[f]}',`];
     if (!bundled.has(f)) return [line];

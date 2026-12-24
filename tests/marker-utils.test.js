@@ -40,7 +40,7 @@ import assert from 'node:assert/strict';
 
 let zfill;
 before(async () => {
-  const m = await import('../js/marker-manager.js');
+  const m = await import('../js/map/marker-manager.js');
   zfill = m.zfill;
 });
 

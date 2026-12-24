@@ -6,7 +6,7 @@ import { LANG } from './_i18n.js';
 import { aboutPanel, embedPanel, inLang, overlayHtml } from './_overlay.js';
 
 const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
-const editor = read('js/space-editor.js');
+const editor = read('js/overlay/space-editor.js');
 
 test('kein „bearbeite“-Knopf mehr (Markup, Skript, CSS, Übersetzung)', () => {
   assert.ok(!/addspace-edit-btn|editBtn/.test(editor + overlayHtml() + (read('css/main-components.css') + read('css/settings.css') + read('css/overlay.css'))));
@@ -80,5 +80,5 @@ test('Embed-Reiter vollständig übersetzt: embedGuide in 7 Sprachen mit identis
   assert.equal(enKeys.length, 23);
   for (const lang of ORDER) for (const [k, text] of Object.entries(LANG.embedGuide[lang])) if (k !== 'copied') assert.ok(inLang(lang, embedPanel).includes(text), `${lang}.${k} steht im Reiter`);
   assert.ok(JSON.stringify(LANG.embedGuide.de).includes('Zeige auf Deiner Webseite Deine <b>Position</b>, den <b>Status</b> Deines Makerspace (offen/geschlossen)'));
-  assert.match(read('js/overlay-loader.js'), /loadBundle\?\.\('overlay'\)/);
+  assert.match(read('js/overlay/overlay-loader.js'), /loadBundle\?\.\('overlay'\)/);
 });

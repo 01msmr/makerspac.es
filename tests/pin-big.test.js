@@ -12,7 +12,7 @@ global.localStorage = { getItem: () => null, setItem: noop, removeItem: noop };
 Object.defineProperty(global, 'navigator', { value: { languages: ['de-DE'], language: 'de-DE' }, writable: true });
 
 let cfg, colours;
-before(async () => { cfg = await import('../js/config.js'); colours = await import('../js/colours.js'); });
+before(async () => { cfg = await import('../js/shared/config.js'); colours = await import('../js/shared/colours.js'); });
 const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 
 test('1: CSS: Skalierung um die Pin-Spitze, 0,15 s, Faktor und Ursprung = config.js; Spaces ohne SpaceAPI färben sich in die Hover-Farbe', () => {
@@ -26,10 +26,10 @@ test('1: CSS: Skalierung um die Pin-Spitze, 0,15 s, Faktor und Ursprung = config
 });
 
 test('2: ein Ort entscheidet: syncPinBig (Hover am Pin ∨ Hover am Listeneintrag ∨ Popup offen), aus Zustand, Popup, add und setIcon aufgerufen', () => {
-  const mm = read('js/marker-manager.js');
+  const mm = read('js/map/marker-manager.js');
   assert.match(mm, /const big = !!\(st\.isHovering \|\| st\.isDropdownHovering \|\| marker\._popupShown\);/);
   assert.match(mm, /window\.markerStateManager\.onChange = \(id\) => syncPinBig\(getMarkerByLocationId\(id\)\);/);
-  assert.match(read('js/marker-state.js'), /this\.onChange\?\.\(locationId\);/);
+  assert.match(read('js/map/marker-state.js'), /this\.onChange\?\.\(locationId\);/);
   assert.match(mm, /marker\._popupShown = true;\s*syncPinBig\(marker\);/);
   assert.match(mm, /marker\._popupShown = false;\s*syncPinBig\(marker\);/);
   assert.match(mm, /marker\.on\('add', \(\) => syncPinBig\(marker\)\);/);
@@ -44,7 +44,7 @@ test('2: ein Ort entscheidet: syncPinBig (Hover am Pin ∨ Hover am Listeneintra
 });
 
 test('3: kein Icon-Tausch und keine Schein-Skalierung mehr', () => {
-  for (const f of ['js/marker-manager.js', 'js/listing-core.js', 'js/main.js', 'js/map.js']) {
+  for (const f of ['js/map/marker-manager.js', 'js/search/listing-core.js', 'js/main.js', 'js/map.js']) {
     const src = read(f);
     assert.ok(!/hoverIcon|createHoverIcon|applyMarkerScale|isScaling|currentScale/.test(src), `${f}: Reste von Hover-Icon/Schein-Skalierung`);
   }
@@ -54,8 +54,8 @@ test('4: einheitliche Zeiten: Popup sofort (Pin- und Listen-Hover), Karenz 0,3 s
   const { settings } = cfg.default;
   assert.equal(settings.popupDelayMs, 0);
   assert.equal(settings.popupGraceMs, 300);
-  assert.match(read('js/marker-manager.js'), /\}, AppConfig\.settings\.popupDelayMs\);/);   // Pin-Hover wie Listen-Hover
-  assert.match(read('js/listing-core.js'), /\}, AppConfig\.settings\.popupDelayMs\);/);
+  assert.match(read('js/map/marker-manager.js'), /\}, AppConfig\.settings\.popupDelayMs\);/);   // Pin-Hover wie Listen-Hover
+  assert.match(read('js/search/listing-core.js'), /\}, AppConfig\.settings\.popupDelayMs\);/);
 });
 
 test('5: Status → Icon: eine Funktion (colours.js statusIconKey) statt vier Kopien; highlightIcon = defaultIcon', () => {
@@ -66,7 +66,7 @@ test('5: Status → Icon: eine Funktion (colours.js statusIconKey) statt vier Ko
   assert.equal(statusIconKey({}), 'defaultIcon');
   assert.equal(statusIconKey(undefined), 'defaultIcon');
   assert.equal(cfg.default.statusIconKey, statusIconKey);
-  for (const f of ['js/marker-manager.js', 'js/search-filter.js', 'js/spaceapi-static.js']) {
+  for (const f of ['js/map/marker-manager.js', 'js/search/search-filter.js', 'js/data/spaceapi-static.js']) {
     assert.ok(!/icons\.(greenIcon|redIcon|unknownStatusIcon)/.test(read(f)), `${f}: eigene Status→Icon-Kette`);
   }
   assert.match(read('js/main.js'), /get highlightIcon\(\) \{ return this\.defaultIcon; \}/);

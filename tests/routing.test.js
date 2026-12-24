@@ -45,15 +45,15 @@ const MOCK_LOCATIONS = [
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { FILTER_LINKS, FILTER_CATEGORIES } from '../js/filter-config.js';
+import { FILTER_LINKS, FILTER_CATEGORIES } from '../js/search/filter-config.js';
 
 let RoutingManager, appContext;
 let rm;
 
 before(async () => {
-  const m = await import('../js/routing.js');
+  const m = await import('../js/shared/routing.js');
   RoutingManager = m.RoutingManager;
-  ({ appContext } = await import('../js/app-context.js'));
+  ({ appContext } = await import('../js/shared/app-context.js'));
   // styleFilterManager=null, searchManager=null → werden durch appContext ersetzt
   // json=MOCK_LOCATIONS → wird verwendet statt appContext.locations
   rm = new RoutingManager(null, null, MOCK_LOCATIONS);
@@ -291,5 +291,5 @@ test('Vor dem Lesen der Start-Adresse schreibt niemand hinein', () => {
   const u = ui(); u.open('#/austria'); rm._addressLocked = true; rm._activeCountryFilter = null;
   rm.onFiltersApplied();
   assert.equal(u.hash(), '#/austria');
-  assert.match(readFileSync(new URL('../js/routing.js', import.meta.url), 'utf8'), /this\._addressLocked = true;\n[^\n]*\n    this\._ownHash = null;\n    this\._isOnLocationRoute/);
+  assert.match(readFileSync(new URL('../js/shared/routing.js', import.meta.url), 'utf8'), /this\._addressLocked = true;\n[^\n]*\n    this\._ownHash = null;\n    this\._isOnLocationRoute/);
 });
