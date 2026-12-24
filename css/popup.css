@@ -214,7 +214,7 @@ hr {
 .popup-title-row > a#titleurl { display: flex; padding-block: 0; min-width: 0; flex: 0 1 auto; max-width: min(360px, 100vw - 123px); }
 
 /* Styling für den Makerspace-Namen nach SpaceAPI-Status */
-a#titleurl h3.space-unknown { border-color: var(--space-unknown); }
+a#titleurl:not(:hover) h3.space-unknown { --status-color: var(--space-unknown); }   /* Fläche; Schrift und Symbole im Popup: --space-unknown-text */
 
 /* Icon im Namen: weiß, korrekt ausgerichtet */
 a#titleurl h3.space-open .fas,

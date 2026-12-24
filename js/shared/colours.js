@@ -12,7 +12,8 @@ export const COLOURS = {
   // SpaceAPI Status
   open:         '#0e9000',
   closed:       '#DD0000',
-  unknown:      '#f67b00',
+  unknown:      '#ea7209',   // Fläche, mit weißer Schrift wie bei allen Status
+  unknownText:  '#a84300',   // als Schrift/Symbol im Popup (auf Mint wäre die Flächenfarbe zu blass)
 
   // Hover/Interaktiv
   hoverLight:   '#0000ff',
@@ -22,7 +23,8 @@ export const COLOURS = {
   darkModeDefault: '#666666',
   darkOpen:     '#00bb00',
   darkClosed:   '#ff5555',
-  darkUnknown:  '#ffaa00',
+  darkUnknown:  '#f58011',
+  darkUnknownText: '#ff9c3a',
 
   // Feature-spezifisch
   nearbyTitle:  'rgba(111, 233, 166, 0.66)',
@@ -78,5 +80,6 @@ export function applyCssColours() {
   root.style.setProperty('--space-open',    dark ? COLOURS.darkOpen    : COLOURS.open);
   root.style.setProperty('--space-closed',  dark ? COLOURS.darkClosed  : COLOURS.closed);
   root.style.setProperty('--space-unknown', dark ? COLOURS.darkUnknown : COLOURS.unknown);
+  root.style.setProperty('--space-unknown-text', dark ? COLOURS.darkUnknownText : COLOURS.unknownText);
   root.style.setProperty('--nearby-title',  COLOURS.nearbyTitle);
 }
