@@ -415,6 +415,12 @@ test('Karte', { concurrency: 4 }, async t => {
       assert.equal(await names.count(), 7, 'auf dem Kegel bleibt die Liste');
       const name = (await names.nth(2).innerText()).trim();
       await names.nth(2).click();
+      // Schweif am Listeneintrag: gleich da, auch wenn die Maus nie in der Liste war, und nach der Fahrt noch an seinem Eintrag
+      const tail = () => page.evaluate(() => [document.querySelector('#current-connector')?.getBoundingClientRect(), document.querySelector('.listing-item.active')?.getBoundingClientRect()].map(r => r && { top: r.top, bottom: r.bottom, left: r.left, right: r.right }));
+      const isAttached = ([svg, item]) => svg && item && svg.top <= item.top + 2 && svg.bottom >= item.bottom - 2 && svg.right >= item.left - 1 && svg.left < item.left;
+      await until(async () => assert.ok(isAttached(await tail()), JSON.stringify(await tail())));
+      await page.waitForTimeout(1500);
+      assert.ok(isAttached(await tail()), `nach der Fahrt: ${JSON.stringify(await tail())}`);
       await until(async () => assert.equal((await page.locator('.leaflet-popup h3').innerText()).trim(), name));
       assert.equal(await names.count(), 0);
       assert.equal(await page.locator('.marker-cluster.is-hovered').count(), 0);

@@ -503,6 +503,7 @@ export class SearchHeader {
     const item = this.list?.items[0];
     if (!item) return;
     item.classList.add('active');
-    this.listingCore.currentHoverItem = item;   // sonst zeichnet updateHoverSVGPosition() nach dem Flug keine Linie
+    this.listingCore.currentHoverItem = item;
+    requestAnimationFrame(() => this.listingCore.updateHoverSVGPosition());   // Schweif und Linie zum Pin; während der Fahrt gehen sie mit
   }
 }

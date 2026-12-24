@@ -635,10 +635,9 @@ class ListingCore {
         const itemRect = this.currentHoverItem.getBoundingClientRect();
         const targetMarker = this.findMarkerByLocation(location);
 
-        // SVG-Position aktualisieren
-        if (this.currentHoverSVG) {
-          AppConfig.updateConnectorPosition(this.currentHoverSVG, itemRect);
-        }
+        // Schweif: mitnehmen, oder anlegen, wenn der Eintrag ohne Maus gewählt wurde (Name am Kreis angeklickt)
+        if (this.currentHoverSVG) AppConfig.updateConnectorPosition(this.currentHoverSVG, itemRect);
+        else this.createHoverSVG(this.currentHoverItem, location, hoverColor);
 
         // Connection Line neu zeichnen
         this.removeConnectionLine();

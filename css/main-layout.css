@@ -76,7 +76,7 @@
   --on-accent: #fff;
   --warn-text: #a05000; --warn-bg: #fff8e6; --warn-border: #f0c060;   /* Hinweis „Anreicherung“ im „+“-Overlay */
   --round-button-bg: rgba(255, 255, 255, 0.9);   /* runde Knöpfe auf der Karte */
-  --settings-header-bg: var(--dropdown-alt-bg);
+  --settings-header-bg: var(--dropdown-alt-bg); --settings-icon: var(--focus-color);
   --button-quiet-bg: #e0e0e0; --button-quiet-bg-hover: #d0d0d0; --button-quiet-text: var(--grey-20); --button-quiet-text-hover: var(--grey-20);
   --qr-bg: #f5f5f5;
   --badge-bg: rgba(248, 248, 248, 0.85); --badge-text: var(--grey-20);   /* Entfernung am Listeneintrag */
@@ -132,7 +132,7 @@
     --overlay-sep: #555;
     --warn-text: #f0b060; --warn-bg: #2a1a00; --warn-border: #6a4000;
     --round-button-bg: var(--dropdown-bg);
-    --settings-header-bg: var(--dropdown-bg);
+    --settings-header-bg: var(--dropdown-bg); --settings-icon: var(--space-hover);
     --button-quiet-bg: var(--grey-27); --button-quiet-bg-hover: var(--grey-33);
     --button-quiet-text: var(--grey-67); --button-quiet-text-hover: var(--grey-80);
     --qr-bg: white;
@@ -177,7 +177,7 @@
   --overlay-sep: #555;
   --warn-text: #f0b060; --warn-bg: #2a1a00; --warn-border: #6a4000;
   --round-button-bg: var(--dropdown-bg);
-  --settings-header-bg: var(--dropdown-bg);
+  --settings-header-bg: var(--dropdown-bg); --settings-icon: var(--space-hover);
   --button-quiet-bg: var(--grey-27); --button-quiet-bg-hover: var(--grey-33);
   --button-quiet-text: var(--grey-67); --button-quiet-text-hover: var(--grey-80);
   --qr-bg: white;
