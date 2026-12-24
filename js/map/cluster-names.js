@@ -81,6 +81,7 @@ function showNames(map, { icon, latlng, spaces, onPick }) {
     return tooltip.getElement();
   };
   let element = place('right');
+  list.style.width = `${Math.ceil(list.getBoundingClientRect().width)}px`;   // ganze Pixel: Leaflet rundet, sonst säße der Kegel links einen halben daneben
   const { width, height, right } = element.getBoundingClientRect();
   const hasRoom = right <= Math.min(area.right, panel?.left ?? Infinity) - EDGE_GAP || center.x - radius - CONE - width < EDGE_GAP;
   if (!hasRoom) { discard(); element = place('left'); }
@@ -104,23 +105,41 @@ function showNames(map, { icon, latlng, spaces, onPick }) {
 }
 
 /**
- * Kegel: öffnet sich mit 15° tangential aus dem Kreis und biegt in die Kante der Liste ein, bis zum Beginn der runden Ecken — auf beiden Seiten ohne
- * Knick. Bei kurzen Listen ist der Winkel kleiner. Der Kreis bleibt ausgespart (2 px Überlappung, sonst eine feine Naht).
- * @param {{ x: number, y: number }} center Kreismitte, ab der linken oberen Ecke des Schilds @param {number} radius
+ * Kegel zwischen Kreis und Liste: Jede Flanke verlässt den Kreis als Tangente und geht ebenso glatt in den Rand der Liste über — bei hohen Listen in die
+ * senkrechte Kante, bei kurzen auf der runden Ecke. Gerechnet wird je Flanke von der Kreismitte aus: u zur Liste hin, v nach außen.
+ * @param {{x: number, y: number}} center Kreismitte, relativ zur linken oberen Ecke des Schilds @param {number} radius Kreis
  * @param {number} edge x der Listenkante am Kegel @param {number} height des Schilds
  */
 export function conePath({ x, y }, radius, edge, height) {
-  const toList = Math.sign(edge - x), distance = Math.abs(edge - x), inner = radius - 2;
-  const at = (/** @type {number} */ px, /** @type {number} */ py) => `${(px + CONE_BOX).toFixed(1)} ${(py + CONE_BOX).toFixed(1)}`;
-  /** Eine Seite: Winkel, Punkt auf dem Kreis (Radius r) und Knickpunkt der Kurve an der Kante @param {number} up -1 = oben, 1 = unten @param {number} reach bis zur Ecke */
-  const side = (up, reach) => {
-    const angle = Math.min(CONE_ANGLE, Math.acos(radius / Math.hypot(distance, reach)) - Math.atan2(distance, reach));
-    const onCircle = (/** @type {number} */ r) => at(x - toList * r * Math.sin(angle), y + up * r * Math.cos(angle));
-    return { angle, onCircle, bend: at(edge, y + up * (distance * Math.tan(angle) + radius / Math.cos(angle))) };
+  const toList = Math.sign(edge - x), distance = Math.abs(edge - x), sweep = toList > 0 ? 0 : 1;
+  const inset = CORNER - 1.5;   // unter den Rand der Liste gezogen (gleiche Farbe), sonst bliebe eine feine Naht
+  const arc = (/** @type {number} */ r, /** @type {string} */ to, big = 0) => `A ${r.toFixed(2)} ${r.toFixed(2)} 0 ${big} ${sweep} ${to}`;
+
+  /** @param {number} up -1 = oben, 1 = unten @param {number} reach von der Kreismitte bis zur Mitte der runden Ecke */
+  const flank = (up, reach) => {
+    const at = (/** @type {number} */ u, /** @type {number} */ v) => `${(x + toList * u + CONE_BOX).toFixed(2)} ${(y + up * v + CONE_BOX).toFixed(2)}`;
+    const cornerU = distance + CORNER, gap = Math.hypot(cornerU, reach);
+    const straight = Math.atan2(reach, cornerU) + Math.asin((CORNER - radius) / gap);   // gemeinsame Tangente beider Rundungen: steiler geht es nicht
+    const angle = Math.min(CONE_ANGLE, straight), sin = Math.sin(angle), cos = Math.cos(angle);
+    const onCircle = (/** @type {number} */ r) => at(-r * sin, r * cos);
+    const start = onCircle(radius), inner = onCircle(radius - 2);
+    const onCorner = (/** @type {number} */ r, /** @type {number} */ u, /** @type {number} */ v) => at(cornerU - r * u, reach + r * v);   // Richtung (u, v) ab Eckenmitte
+
+    // Bogen, der den Kreis von außen und die runde Ecke von außen berührt
+    const room = CORNER - radius - cornerU * sin + reach * cos;
+    const bow = room > 0.01 ? ((-radius * sin - cornerU) ** 2 + (radius * cos - reach) ** 2 - CORNER ** 2) / (2 * room) : Infinity;
+    const isStraight = bow > 5000, rise = (radius + bow) * cos - reach;
+    if (!isStraight && rise <= 0) {   // hohe Liste: senkrecht in die Kante, bis zum Beginn der Ecke
+      const bend = at(distance, distance * Math.tan(angle) + radius / cos), corner = at(distance, reach);
+      return { angle, out: `${start} Q ${bend} ${corner}`, back: `${corner} Q ${bend} ${start} L ${inner}`, inner };
+    }
+    const [u, v] = isStraight ? [sin, cos] : [(cornerU + (radius + bow) * sin) / (CORNER + bow), rise / (CORNER + bow)];
+    const curve = (/** @type {string} */ to) => (isStraight ? `L ${to}` : arc(bow, to));
+    const touch = onCorner(CORNER, u, v), under = onCorner(inset, u, v), side = onCorner(inset, 1, 0);
+    return { angle, out: `${start} ${curve(touch)} L ${under} ${arc(inset, side)}`, back: `${side} ${arc(inset, under)} L ${touch} ${curve(start)} L ${inner}`, inner };
   };
-  const top = side(-1, y - CORNER), bottom = side(1, height - CORNER - y);
-  return `path("M ${top.onCircle(radius)} Q ${top.bend} ${at(edge, CORNER)} L ${at(edge, height - CORNER)} Q ${bottom.bend} ${bottom.onCircle(radius)} ` +
-    `L ${bottom.onCircle(inner)} A ${inner} ${inner} 0 ${top.angle + bottom.angle > 0 ? 1 : 0} ${toList > 0 ? 0 : 1} ${top.onCircle(inner)} Z")`;
+  const top = flank(-1, y - CORNER), bottom = flank(1, height - CORNER - y);
+  return `path("M ${top.out} L ${bottom.back} ${arc(radius - 2, top.inner, top.angle + bottom.angle > 0 ? 1 : 0)} Z")`;
 }
 
 export function hideNames() {

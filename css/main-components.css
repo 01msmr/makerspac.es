@@ -163,6 +163,7 @@
 /* ═══ Namensliste beim Überfahren einer Gruppe (cluster-names.js) ═══ */
 .leaflet-tooltip.cluster-names {
   --edge: color-mix(in srgb, var(--popup-text) 60%, var(--map-placeholder));   /* Rand = Ende des Kegels, deckend: beide fließen ohne Naht ineinander */
+  width: max-content;   /* sonst fiele die Liste mit gekürzten Namen auf die Symbolspalte zusammen */
   padding: 3px;
   border: 3px solid var(--edge);
   border-radius: var(--radius-card);
@@ -200,7 +201,12 @@
   cursor: pointer;
 }
 .cluster-name i { color: var(--status-color); text-align: center; }
-.cluster-name span { grid-column: 2; }
+.cluster-name span {
+  grid-column: 2;
+  max-width: 240px;   /* rund 33 Zeichen; länger sind etwa 10 der 277 Namen */
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .cluster-name:hover { background: var(--status-color); color: var(--dropdown-bg); }   /* hell: weiß, dunkel: dunkelgrau (die Statusfarben sind dort heller) */
 .cluster-name:hover i { color: inherit; }
 

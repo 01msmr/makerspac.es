@@ -332,6 +332,8 @@ test('Karte', { concurrency: 4 }, async t => {
       const circle = page.locator('.marker-cluster-small', { hasText: /^7 / }).first(), from = await center(circle);
       await page.mouse.move(from.x, from.y);
       await until(async () => assert.equal(await names.count(), 7));
+      const cut = await names.evaluateAll(lines => lines.map(line => line.querySelector('span')).filter(name => name.offsetWidth < name.scrollWidth && name.offsetWidth < 240).length);
+      assert.equal(cut, 0, 'nur sehr lange Namen (über 240 px) werden gekürzt');
       const list = await page.locator('.cluster-names').boundingBox(), edge = list.x > from.x ? list.x : list.x + list.width;
       for (let step = 1; step <= 5; step++) {   // langsamer als der Nachlauf (300 ms)
         await page.mouse.move(from.x + (edge - from.x) * step / 5, from.y);

@@ -8,28 +8,46 @@ global.document = { documentElement: { style: { setProperty() {} }, classList: {
 global.localStorage = { getItem: () => null, setItem() {} };
 const { conePath } = await import('../js/map/cluster-names.js');
 
-const RADIUS = 14, HEIGHT = 160;
-/** Kegel als Zahlen, ohne den Zeichenrand (80 px) @param {string} path */
-function parse(path) {
-  const points = part => part.trim().split(' ').map(n => Number(n) - 80);
-  const [, start, top, , bottom] = path.match(/^path\("M (.+?) Q (.+?) L (.+?) Q (.+?) L .+Z"\)$/);
-  return { top: [points(start), points(top).slice(0, 2), points(top).slice(2)], bottom: [points(bottom).slice(2), points(bottom).slice(0, 2)] };
-}
-const angleOf = ([ax, ay], [bx, by]) => Math.atan2(Math.abs(by - ay), Math.abs(bx - ax)) * 180 / Math.PI;
+const RADIUS = 14, CORNER = 12;
+const close = (a, b, what, tolerance = 0.1) => assert.ok(Math.abs(a - b) < tolerance, `${what}: ${a} statt ${b}`);
 
-test('Kegel verlässt den Kreis als Tangente mit 15°, oben wie unten, rechts wie links, und endet senkrecht vor der runden Ecke', () => {
+/** Obere Flanke, ohne den Zeichenrand (80 px): Anfang, Art (Q, A, L), Zahlen des Bogens, Ende @param {string} path */
+function flank(path) {
+  const point = (x, y) => [Number(x) - 80, Number(y) - 80];
+  const [, sx, sy, kind, rest] = path.match(/^path\("M (\S+) (\S+) ([QAL]) ([^A-Z]+)/), numbers = rest.trim().split(' ').map(Number);
+  return { start: point(sx, sy), kind, numbers, end: point(...numbers.slice(-2)) };
+}
+/** Winkel, mit dem die Flanke den Kreis verlässt: der Anfang liegt um denselben Winkel hinter dem Scheitel @param {number[]} start @param {{x: number, y: number}} center */
+const angleAt = (start, { x, y }) => Math.atan2(Math.abs(start[0] - x), y - start[1]) * 180 / Math.PI;
+
+test('hohe Liste: Die Flanke verlässt den Kreis mit 15° und läuft senkrecht in die Kante, bis zum Beginn der runden Ecke; rechts wie links', () => {
   for (const { x, edge } of [{ x: -54, edge: 0 }, { x: 254, edge: 200 }]) {
-    const { top: [start, bend, end], bottom: [bottomStart, bottomBend] } = parse(conePath({ x, y: 80 }, RADIUS, edge, HEIGHT));
-    assert.ok(Math.abs(angleOf(start, bend) - 15) < 0.3 && Math.abs(angleOf(bottomStart, bottomBend) - 15) < 0.3);
-    assert.ok(start[1] > bend[1] && bottomStart[1] < bottomBend[1], 'öffnet sich zur Liste');
-    assert.ok(Math.abs(Math.hypot(start[0] - x, start[1] - 80) - RADIUS) < 0.1, 'beginnt auf dem Kreis');
-    assert.ok(Math.abs((start[0] - x) * (bend[0] - start[0]) + (start[1] - 80) * (bend[1] - start[1])) < 5, 'Tangente: rechtwinklig zum Radius');
-    assert.deepEqual([bend[0], ...end], [edge, edge, 12], 'senkrecht in die Kante, bis zur Ecke');
+    const { start, kind, numbers, end } = flank(conePath({ x, y: 150 }, RADIUS, edge, 300));
+    assert.equal(kind, 'Q');
+    close(angleAt(start, { x, y: 150 }), 15, 'Winkel');
+    close(Math.hypot(start[0] - x, start[1] - 150), RADIUS, 'beginnt auf dem Kreis');
+    close((start[0] - x) * (numbers[0] - 80 - start[0]) + (start[1] - 150) * (numbers[1] - 80 - start[1]), 0, 'Tangente am Kreis', 1);
+    assert.deepEqual([numbers[0] - 80, ...end], [edge, edge, CORNER]);
   }
 });
 
-test('kurze Liste (zwei Namen): kleinerer Winkel, der Kegel bleibt zwischen den runden Ecken', () => {
-  const { top: [start, bend], bottom: [, bottomBend] } = parse(conePath({ x: -54, y: 27 }, RADIUS, 0, 54));
-  assert.ok(angleOf(start, bend) < 15);
-  assert.ok(bend[1] >= 11.9 && bottomBend[1] <= 42.1);
+test('kurze Listen (2 bis 7 Namen, auch verschoben): Die Flanke berührt Kreis und runde Ecke, ohne Knick an beiden Enden', () => {
+  for (const [height, y] of [[60, 30], [84, 42], [84, 30], [108, 54], [132, 66], [180, 90]]) {
+    for (const { x, edge, dir } of [{ x: -54, edge: 0, dir: 1 }, { x: 254, edge: 200, dir: -1 }]) {
+      const { start, kind, numbers, end } = flank(conePath({ x, y }, RADIUS, edge, height)), corner = [edge + dir * CORNER, CORNER];
+      close(Math.hypot(start[0] - x, start[1] - y), RADIUS, 'beginnt auf dem Kreis');
+      close(Math.hypot(end[0] - corner[0], end[1] - corner[1]), CORNER, 'endet auf der runden Ecke');
+      const out = [(start[0] - x) / RADIUS, (start[1] - y) / RADIUS], off = [(end[0] - corner[0]) / CORNER, (end[1] - corner[1]) / CORNER];
+      assert.ok(off[0] * dir < 0.01 && off[1] < 0.01, 'auf dem Viertel, das zum Kreis zeigt');
+      assert.ok(angleAt(start, { x, y }) < 15.1);
+      if (kind === 'L') {   // Gerade: rechtwinklig zu beiden Radien
+        close((end[0] - start[0]) * out[0] + (end[1] - start[1]) * out[1], 0, 'Tangente am Kreis', 0.5);
+        close((end[0] - start[0]) * off[0] + (end[1] - start[1]) * off[1], 0, 'Tangente an der Ecke', 0.5);
+      } else {   // Bogen: Seine Mitte liegt auf der Verlängerung beider Radien
+        assert.equal(kind, 'A');
+        const bow = numbers[0], fromCircle = [0, 1].map(i => start[i] + bow * out[i]), fromCorner = [0, 1].map(i => end[i] + bow * off[i]);
+        close(Math.hypot(fromCircle[0] - fromCorner[0], fromCircle[1] - fromCorner[1]) / bow, 0, 'gleiche Bogenmitte', 0.01);
+      }
+    }
+  }
 });
