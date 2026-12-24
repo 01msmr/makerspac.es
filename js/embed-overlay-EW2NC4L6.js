@@ -1,0 +1,192 @@
+import{a as ae}from"./chunk-EZZFLWVG.js";import{a as z,b as se,n as P}from"./chunk-ISO5TAHD.js";var oe=["added","name","address","link","style","weekly","workshops","events","spaceapi"],U=e=>window.i18n?.get("changes",e)||window.i18n?.get("changes","en");function je(e,t){let n=U(t),s=n.kinds[e.k]??e.k,a=n.gender?.[e.k]??"m",o=!1;if(e.k==="workshops"&&e.n){let r="other";try{r=new Intl.PluralRules(t).select(e.n)}catch{}let d=n.workshopForms[r]??n.workshopForms.other;s=`${e.n} ${d}`,e.more&&e.o==="add"&&(s=(n.more[r]??n.more.other).replace("{n}",e.n).replace("{w}",n.more.forms?.[r]??d)),a=r==="one"?"m":"mp",o=!0}if(!e.o)return[{text:s}];let i=n.ops.add?n.ops:n.ops[a];return[{text:s,nowrap:o},{text:` ${i[e.o]??e.o}`}]}function Fe(e){return e?.isOpen===!0?{cls:"space-open",icon:"fa-door-open"}:e?.isOpen===!1?{cls:"space-closed",icon:"fa-lock"}:e?.spaceapi?.endpoint?{cls:"space-unknown",icon:"fa-question-circle"}:{cls:"",icon:""}}function ze(e,t){let[n,s]=e.split("-").map(Number);try{return new Intl.DateTimeFormat(t,{month:"long",year:"numeric",timeZone:"UTC"}).format(new Date(Date.UTC(n,s-1,1)))}catch{return e}}function Ue(e,t){let[n,s,a]=e.split("-").map(Number);try{return new Intl.DateTimeFormat(t,{day:"numeric",month:"long",timeZone:"UTC"}).format(new Date(Date.UTC(n,s-1,a)))}catch{return e}}function Be(e){let t=[];for(let n of e){let s=n.k==="position"?{...n,k:"address"}:n,a=s.d.slice(0,7),o=t[t.length-1];(!o||o.ym!==a)&&(o={ym:a,days:[]},t.push(o));let i=o.days[o.days.length-1];(!i||i.d!==s.d)&&(i={d:s.d,rows:[]},o.days.push(i));let r=i.rows.find(d=>d.id===s.id);r||(r={id:s.id,items:[]},i.rows.push(r)),r.items.some(d=>d.k===s.k&&d.o===s.o)||r.items.push(s)}for(let n of t)for(let s of n.days)for(let a of s.rows)a.items.sort((o,i)=>oe.indexOf(o.k)-oe.indexOf(i.k));return t}function ie(e,t,{lang:n,locationById:s,onOpen:a}){e.replaceChildren();let o=t.filter(i=>s.has(i.id));if(!o.length){e.append(Object.assign(document.createElement("p"),{className:"changes-empty",textContent:U(n).empty}));return}for(let i of Be(o)){e.append(Object.assign(document.createElement("h3"),{className:"embed-h3 changes-month-title",textContent:ze(i.ym,n)}));for(let r of i.days){let d=document.createElement("div");d.className="changes-day-group",e.append(d),d.append(Object.assign(document.createElement("time"),{className:"changes-day",dateTime:r.d,textContent:Ue(r.d,n)}));let c=document.createElement("ol");c.className="changes-list-day";for(let m of r.rows){let u=s.get(m.id),y=document.createElement("li"),f=Fe(u),w=Object.assign(document.createElement("button"),{type:"button",className:`changes-space ${f.cls}`.trim()});if(f.icon){let l=Object.assign(document.createElement("i"),{className:`fas ${f.icon} changes-space-icon`});l.setAttribute("aria-hidden","true"),w.append(l)}w.append(u.name),w.addEventListener("click",()=>a(u));let g=Object.assign(document.createElement("span"),{className:"changes-what"});m.items.forEach((l,b)=>{b&&g.append(", ");for(let v of je(l,n))v.nowrap?g.append(Object.assign(document.createElement("span"),{className:"nowrap",textContent:v.text})):g.append(v.text)}),y.append(w,g),c.append(y)}d.append(c)}}}var Y=(e,t)=>window.i18n?.t(e)??t,p=(e,t)=>Y(`addMakerspace.${e}`,t),C=Y,_=(e,t)=>Y(`settings.${e}`,t),I=()=>window.i18n?.get("embedGuide")||{},re=()=>window.i18n?.get("about")||{};var Z=()=>U(window.i18n?.currentLang),He=()=>[{id:"addspace",icon:"fa-square-plus",short:"add",name:_("moreAdd","add space")},{id:"editspace",icon:"fa-pen-to-square",short:"edit",name:_("moreEdit","edit space")},{id:"embed",icon:"fa-code",short:"embed",name:_("moreEmbed","embed")},{id:"about",icon:"fa-circle-info",short:"about",name:_("moreAbout","about")},{id:"changes",icon:"fa-newspaper",short:Z().tab,name:Z().tab}],ce=()=>`
+  <div class="embed-tabs">${He().map(({id:e,icon:t,short:n,name:s})=>`
+    <button class="embed-tab" data-tab="${e}" aria-label="${s}" title="${s}"><i class="fas ${t}"></i> <span class="tab-label-full">${s}</span><span class="tab-label-short">${n}</span></button>`).join("")}
+  </div>`,le=()=>`
+  <div class="embed-tab-panel" data-tab="changes" hidden>
+    <p class="embed-tab-intro">${Z().intro}</p>
+    <div class="changes-list"></div>
+  </div>`;function de(){let e={feat:[],...re()};return`
+    <div class="embed-tab-panel" data-tab="about" hidden>
+      <p class="embed-tab-intro">${e.lead}</p>
+      <h3 class="embed-h3">${e.featH}</h3>
+      <ul class="about-features">${e.feat.map(t=>`<li>${t}</li>`).join("")}</ul>
+      <h3 class="embed-h3">${e.makerH}</h3><p>${e.makerP}</p>
+      <h3 class="embed-h3">${e.fablabH}</h3><p>${e.fablabP}</p>
+      <h3 class="embed-h3">${e.hackH}</h3><p>${e.hackP}</p>
+      <h3 class="embed-h3">${e.diffH}</h3><p>${e.diffP}</p>
+      <p style="margin-top:24px;"><a href="/" class="embed-cta-link">${e.cta}</a></p>
+    </div>`}var pe=`<iframe
+  src="https://makerspac.es/embed.html?id=YOUR_ID&friends=ID1,ID2"
+  width="100%"
+  height="440px"
+  frameborder="0">
+</iframe>`,ue=`<iframe
+  src="https://makerspac.es/embed.html?id=YOUR_ID&friends=ID1,ID2&minimap"
+  width="100%"
+  height="640px"
+  frameborder="0">
+</iframe>`,me=[pe,ue];function he(){let e=I();return`
+        <div class="embed-tab-panel" data-tab="embed" hidden>
+          <p class="embed-tab-intro">${e.lead}</p>
+          <h3 class="embed-h3">${e.previewH}</h3>
+
+          <h4 class="embed-h4">${e.m440}</h4>
+          <div class="embed-preview embed-preview-440">
+            <iframe src="embed.html?id=1&friends=73,187,45,67&noscroll=1" width="100%" height="100%" frameborder="0" loading="lazy"></iframe>
+          </div>
+
+          <h4 class="embed-h4">${e.m640}</h4>
+          <div class="embed-preview embed-preview-640">
+            <iframe src="embed.html?id=1&friends=2,45,67&noscroll=1&minimap" width="100%" height="100%" frameborder="0" loading="lazy"></iframe>
+          </div>
+
+          <h3 class="embed-h3">${e.iframeH}</h3>
+          <p>${e.iframeP}</p>
+
+          <h4 class="embed-h4">${e.m440}</h4>
+          <div class="embed-code-block">
+            <pre class="embed-snippet">${P.escapeHtml(pe)}</pre>
+            <button class="embed-copy-btn">${e.copy}</button>
+          </div>
+
+          <h4 class="embed-h4">${e.m640}</h4>
+          <div class="embed-code-block">
+            <pre class="embed-snippet">${P.escapeHtml(ue)}</pre>
+            <button class="embed-copy-btn">${e.copy}</button>
+          </div>
+
+          <h4 class="embed-h4">${e.paramH}</h4>
+          <table class="embed-param-table">
+            <thead><tr><th>${e.thParam}</th><th>${e.thDesc}</th><th>${e.thEx}</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><code>id</code> <span class="embed-pill embed-pill-required">${e.required}</span></td>
+                <td>${e.idDesc}</td>
+                <td><code>id=1</code></td>
+              </tr>
+              <tr>
+                <td><code>friends</code> <span class="embed-pill">${e.optional}</span></td>
+                <td>${e.friendsDesc}</td>
+                <td><code>friends=12,34,56</code></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h3 class="embed-h3">${e.faqH}</h3>
+          <p><strong>${e.q1}</strong><br>
+            ${e.a1}</p>
+          <p><strong>${e.q2}</strong><br>
+            ${e.a2}</p>
+          <p><strong>${e.q3}</strong><br>
+            ${e.a3}</p>
+        </div><!-- /embed panel -->`}var H={de:{name:"Germany",center:[51,10]},at:{name:"Austria",center:[47.5,14]},ch:{name:"Switzerland",center:[46.8,8.2]},fr:{name:"France",center:[46.5,2]},nl:{name:"Netherlands",center:[52.3,5.3]},be:{name:"Belgium",center:[50.5,4.5]},dk:{name:"Denmark",center:[56,10]},ua:{name:"Ukraine",center:[49,32]}},Me=["de","at","ch"],We=5,Re=["de","en","fr","it"],Ke=["city","town","village","municipality","borough","suburb"],fe=e=>Object.keys(H).find(t=>H[t].name===e),M=e=>[...new Set(e.filter(Boolean))],q=e=>M(e).sort((t,n)=>t.localeCompare(n)),B=(e,t)=>e?.toLowerCase()===t.toLowerCase();async function x(e,t){let n=window.i18n?.getLanguage?.();try{let s=await fetch(`https://photon.komoot.io/api/?${new URLSearchParams({lang:Re.includes(n)?n:"en",...e})}`),a=s.ok?(await s.json()).features||[]:[];return t?a.filter(o=>B(o.properties.countrycode,t)):a}catch{return[]}}function be(e,t){let n=e??H[t]?.center;return n?{lat:String(n[0]),lon:String(n[1])}:{}}async function V(e,t,n=1){if(!Me.includes(e))return null;let s=a=>fetch(`https://openplzapi.org/${e}/Localities?${new URLSearchParams({...t,...a>1&&{page:String(a)}})}`);try{let a=await s(1);if(!a.ok)return null;let o=await a.json();if(!Array.isArray(o))return[];let i=Math.min(Number(a.headers.get("x-total-pages"))||1,n);for(let r=2;r<=i;r++){let d=await s(r).catch(()=>null);if(!d)break;d.ok&&o.push(...await d.json())}return o}catch{return null}}async function ye(e,{country:t,pin:n}){let s=await x({q:e,limit:"50",...be(n,t)},t);return q(s.map(a=>a.properties).filter(a=>a.osm_key==="place"&&Ke.includes(a.osm_value)).map(a=>a.name))}async function we(e,t){let n=await V(t,{name:e,pageSize:"50"},We);if(n)return q(n.filter(r=>B(r.name,e)).map(r=>r.postalCode));let s=({properties:r})=>[r.city,r.name,r.town,r.village].some(d=>B(d,e)),a=await x({q:e,limit:"150"},t),o=M(a.filter(s).map(r=>r.properties.postcode)),i=a.find(({properties:r})=>r.osm_key==="place"&&[r.name,r.town,r.village].some(d=>B(d,e)))??a[0];if(o.length&&i?.geometry?.coordinates){let[r,d]=i.geometry.coordinates,c=o[0].slice(0,3),m=await x({q:c,limit:"50",lat:String(d),lon:String(r)},t);o.push(...m.filter(s).map(u=>u.properties.postcode).filter(u=>u?.startsWith(c)))}return q(o)}async function ve(e,t){let n=(await V(t,{postalCode:e,pageSize:"50"}))?.map(s=>s.postalCode)??(await x({q:e,limit:"20"},t)).map(s=>s.properties.postcode);return q(n.filter(s=>s?.startsWith(e)))}async function ge(e,t){return M((await V(t,{postalCode:e,pageSize:"5"}))?.map(n=>n.name)??(await x({q:e,limit:"10"},t)).map(n=>n.properties.city||n.properties.name))}async function ke(e,{city:t,postcode:n,country:s,pin:a}){let o=await x({q:e,limit:"50",osm_tag:"highway",...be(a,s)},s);return q(o.map(i=>i.properties).filter(i=>(!n||i.postcode===n)&&(a||!t||!i.city||i.city.toLowerCase().includes(t.toLowerCase()))).map(i=>i.name))}async function $e({street:e,number:t,city:n,country:s}){let a=await x({q:[t,e,n].filter(Boolean).join(" "),limit:"5"},s);return M(a.map(o=>o.properties.postcode))}async function xe(e){let[t]=await x({q:e,limit:"1"});if(!t)return null;let[n,s]=t.geometry.coordinates;return[s,n]}async function Ee([e,t]){try{let n=await fetch(`https://photon.komoot.io/reverse?lon=${t}&lat=${e}`),s=n.ok?(await n.json()).features?.[0]?.properties:null;return s?{street:s.street,number:s.housenumber,postcode:s.postcode,city:s.city||s.town||s.village||s.municipality,country:H[s.countrycode?.toLowerCase()]?.name??"other"}:null}catch{return null}}function E(e,t){let n;return Object.assign((...a)=>{clearTimeout(n),n=setTimeout(()=>e(...a),t)},{cancel:()=>clearTimeout(n)})}var D=class{constructor(t){this.el=document.createElement("div"),this.el.className="addspace-street-dropdown",this.el.hidden=!0,this.active=-1,this.onSelect=n=>{},t.parentElement.style.position="relative",t.parentElement.appendChild(this.el),t.addEventListener("keydown",n=>this.onKey(n)),t.addEventListener("blur",()=>setTimeout(()=>this.hide(),150))}hide(){this.el.hidden=!0}show(t,n){this.active=-1,this.onSelect=n,this.el.replaceChildren(...t.map(s=>{let a=document.createElement("div");return a.className="addspace-street-item",a.textContent=s,a.addEventListener("mousedown",o=>{o.preventDefault(),this.select(s)}),a})),this.el.hidden=!t.length}select(t){this.onSelect(t),this.hide()}onKey(t){if(this.el.hidden)return;let n=[...this.el.children];if(t.key==="Enter"&&this.active>=0)return t.preventDefault(),this.select(n[this.active].textContent);t.key!=="ArrowDown"&&t.key!=="ArrowUp"||(t.preventDefault(),this.active=t.key==="ArrowDown"?Math.min(this.active+1,n.length-1):Math.max(this.active-1,-1),n.forEach((s,a)=>s.classList.toggle("is-active",a===this.active)),n[this.active]?.scrollIntoView({block:"nearest"}))}};function Se(e){let t=h=>e.elements[h],n=t("city"),s=t("plz"),a=t("street_name"),o=t("street_number"),i=new D(n),r=new D(s),d=new D(a),c=h=>h.value.trim(),m=()=>fe(t("country").value),u=()=>{let h=parseFloat(t("lat").value),k=parseFloat(t("long").value);return isNaN(h)||isNaN(k)?null:[h,k]},y=(h,k)=>{h.value="",k?.hide()},f=[];async function w(){let h=c(n);f=h?await we(h,m()):[],!c(s)&&f.length===1&&(s.value=f[0],r.hide())}let g=h=>r.show(h,k=>{s.value=k,b(),a.focus()}),l=()=>{!c(s)&&f.length>1&&g(f)};async function b(){if(!c(s)||c(n))return;let h=await ge(c(s),m());!c(n)&&h.length===1&&(n.value=h[0])}async function v(){if(!c(n)||!c(a)||c(s))return;let h=await $e({street:c(a),number:c(o),city:c(n),country:m()});c(s)||!h.length||(h.length===1?(s.value=h[0],r.hide()):r.show(h,k=>{s.value=k}))}async function T(h){n.value=h,await w(),!(c(s)||f.length<2)&&(l(),s.focus())}let O=E(async h=>{i.show(await ye(h,{country:m(),pin:u()}),T),w()},300);n.addEventListener("input",()=>{if(c(s)&&(y(s,r),f=[]),y(a,d),y(o),O.cancel(),c(n).length>=2)return O(c(n));i.hide(),w()}),n.addEventListener("blur",()=>w().then(l));let A=E(async h=>g(await ve(h,m())),300),ee=E(b,500);s.addEventListener("input",()=>{y(n,i),y(a,d),y(o),r.hide(),A.cancel(),ee();let h=c(s);if(h.length<2)return;let k=f.filter(G=>G.startsWith(h));k.length?g(k):A(h)}),s.addEventListener("focus",l),s.addEventListener("blur",()=>{A.cancel(),ee.cancel(),b()});let te=E(async h=>{if(!c(n)&&!c(s))return d.hide();let k=await ke(h,{city:c(n),postcode:c(s),country:m(),pin:u()});d.show(k,G=>{a.value=G,v(),o.focus()})},300);a.addEventListener("input",()=>{te.cancel(),c(a)?te(c(a)):d.hide()});let ne=E(v,500);o.addEventListener("input",()=>ne()),o.addEventListener("blur",()=>{ne.cancel(),v()})}var Le=[48.5,10.5],Ce=5,_e=["city","plz","street_name","street_number"];function Ge(e){let t=document.createElement("div");t.className="addspace-map-addr";let n=document.createElement("span");n.className="addspace-map-addr-text";let s=document.createElement("button");return s.className="addspace-map-addr-btn",s.type="button",s.textContent=p("useAddress","use address"),t.append(n,s),e.appendChild(t),L.DomEvent.disableClickPropagation(t),{button:s,hide:()=>t.classList.remove("is-visible"),markUsed:()=>t.classList.add("is-used"),show({street:a,number:o,postcode:i,city:r}){let d=(...c)=>c.filter(Boolean).join(" ");n.textContent=[d(a,o),d(i,r)].filter(Boolean).join(", "),t.classList.add("is-visible"),t.classList.remove("is-used")}}}function Ye(e,{street:t,number:n,postcode:s,city:a,country:o}){let[,i,r]=n?.match(/^(\d+)\s*([^\d\s].*)?\s*$/)??[],d={city:a,plz:s,street_name:t,street_number:i??n,street_ext:r?.trim()??"",country:o};for(let[c,m]of Object.entries(d))m!=null&&(e.elements[c].value=m)}function Te(e){let t=e.querySelector(".addspace-map-preview");if(!t||!window.L)return null;let n=l=>e.elements[l],s=n("lat"),a=n("long"),o=L.map(t,{zoomControl:!0,attributionControl:!1,scrollWheelZoom:!1}).setView(Le,Ce);L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19}).addTo(o);let i=Ge(t),r=null,d=null,c=!1;function m(){let l=parseFloat(s.value),b=parseFloat(a.value);return Math.abs(l)<=90&&Math.abs(b)<=180?[l,b]:null}function u(l,b){s.value=l.toFixed(7),a.value=b.toFixed(7)}function y(l){r??=L.marker(l).addTo(o),r.setLatLng(l),o.setView(l,o.getZoom()<12?14:o.getZoom())}async function f(){let l=m();if(!l)return r?.remove(),r=d=null,o.setView(Le,Ce),i.hide();y(l),d=await Ee(l),d?i.show(d):i.hide()}async function w(){let[l,b,v,T]=_e.map(A=>n(A).value.trim());if(c||!l)return;let O=await xe([T,v,b,l].filter(Boolean).join(" "));O&&(u(...O),y(O),d=null,i.hide())}i.button.addEventListener("mousedown",()=>{c=!0}),i.button.addEventListener("click",()=>{d&&(Ye(e,d),i.markUsed(),setTimeout(()=>{c=!1},200))}),o.on("click",l=>{u(l.latlng.lat,l.latlng.lng),f()});let g=(l,b,v)=>{let T=E(b,v);l.addEventListener("input",()=>T()),l.addEventListener("blur",()=>{T.cancel(),b()})};for(let l of[s,a])g(l,f,400);for(let l of _e)g(n(l),w,700);return requestAnimationFrame(()=>{o.invalidateSize(),f()}),{invalidate:()=>requestAnimationFrame(()=>o.invalidateSize())}}var N=Object.entries(se).map(([e,{label:t}])=>[t,e]),Ze=["Germany","Austria","Switzerland","Netherlands","Belgium","Denmark","Ukraine"],Ve={"for all":"forAll","for youth":"forYouth","for students":"forStudents",commercial:"commercial"},Xe=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],W=()=>`<span class="embed-pill embed-pill-required">${p("required","required")}</span>`,X=()=>`<span class="embed-pill">${p("optional","optional")}</span>`,j=(e,t="")=>`<h3 class="embed-h3">${e} ${t}</h3>`,$=(e,t="")=>`<label class="addspace-label">${e} ${t}</label>`,J=e=>e.map(([t,n])=>`<option value="${t}">${n}</option>`).join(""),S=(e,t,n="")=>`
+  ${$(t,W())}
+  <input type="text" name="${e}" class="addspace-input" required ${n}>`,Je=()=>`
+  ${j(p("sectionSpaceInfo","Space info"))}
+  ${S("name",p("labelName","Name"),`placeholder="${p("namePlaceholder","Your Makerspace Name")}"`)}
+  ${$(C("filter.style","Style"),W())}
+  <select name="style" class="addspace-input" required><option value="" disabled selected hidden>${p("stylePlaceholder","\u2014 please choose \u2014")}</option>${J(Object.entries(Ve).map(([e,t])=>[e,C(`style.${t}`,e)]))}</select>
+  ${$(p("labelWebsite","Website"),W())}
+  <input type="url" name="url" class="addspace-input" required placeholder="https://">
+  ${S("url_text",p("labelLinkText","Link display text"))}`,Qe=()=>`
+  ${j(p("sectionLocation","Location"))}
+  <div class="addspace-row">
+    <div>${S("lat",p("labelLatitude","Latitude"))}</div>
+    <div>${S("long",p("labelLongitude","Longitude"))}</div>
+  </div>
+  <div class="addspace-map-preview"></div>
+  <div class="addspace-row">
+    <div>
+      ${$(C("filter.country","Country"),W())}
+      <select name="country" class="addspace-input">${J([...Ze.map(e=>[e,C(`countries.${e}`,e)]),["other",p("countryOther","other")]])}</select>
+    </div>
+    <div>${S("city",p("labelCity","City"),'autocomplete="off"')}</div>
+    <div class="addspace-col-narrow">${S("plz",p("labelPostalCode","Postal code"),'autocomplete="off"')}</div>
+  </div>
+  <div class="addspace-row">
+    <div class="addspace-street-wrap">${S("street_name",p("labelStreet","Street"),'autocomplete="off"')}</div>
+    <div class="addspace-col-narrow">${S("street_number",p("labelStreetNo","Street no."),'autocomplete="off"')}</div>
+    <div>
+      ${$(p("labelAddressAddition","Address addition"))}
+      <input type="text" name="street_ext" class="addspace-input" autocomplete="off">
+    </div>
+  </div>`,et=()=>`
+  ${j(C("filter.workshops","Workshops"),X())}
+  <p class="addspace-enrich-warning" hidden>${p("workshopLoadError","\u26A0 Workshop data could not be loaded \u2014 please check all workshops that apply manually.")}</p>
+  <div class="addspace-checkboxes">
+    ${N.map(([e,t])=>`
+      <label class="addspace-checkbox-label">
+        <input type="checkbox" name="workshop" value="${e}"> ${C(`workshops.${t}`,e)}
+      </label>`).join("")}
+  </div>`,tt=()=>`
+  ${j(p("sectionMeeting","Regular meeting"),X())}
+  <div class="addspace-row">
+    <div>
+      ${$(p("labelWeekday","Weekday"))}
+      <select name="weekly_weekday" class="addspace-input">${J([["",p("weekdayNone","\u2014 none \u2014")],...Xe.map(e=>[e,p(`weekday${e}`,e)])])}</select>
+    </div>
+    <div>
+      ${$(p("labelTime","Time"))}
+      <input type="text" name="weekly_time" class="addspace-input">
+    </div>
+  </div>`,nt=()=>`
+  ${j(p("sectionOnline","Online presence"),X())}
+  ${$(p("labelSpaceAPI","SpaceAPI Endpoint"))}
+  <input type="url" name="spaceapi" class="addspace-input" placeholder="https://">
+  ${$(p("labelEventsUrl","Event calendar URL"))}
+  <input type="url" name="events_url" class="addspace-input" placeholder="https://">`,Oe=()=>`
+  <div class="embed-tab-panel" data-tab="addspace">
+    <p class="embed-tab-intro addspace-intro">${p("tabIntro","Submit your makerspace to the map. A maintainer will review and publish it.")}</p>
+    <div class="addspace-top-area">
+      <div class="addspace-lookup" hidden>
+        <div class="addspace-lookup-field">
+          <input type="text" class="addspace-input addspace-lookup-input" placeholder="${p("lookupPlaceholder","Name, city, postal code or ID")}" autocomplete="off" spellcheck="false">
+          <div class="addspace-lookup-results" hidden></div>
+        </div>
+      </div>
+    </div>
+    <hr class="addspace-lookup-divider">
+    <form class="addspace-form" novalidate>
+      <!-- Honigtopf: f\xFCllen nur Bots aus -->
+      <input name="hp_url" autocomplete="off" tabindex="-1" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0;height:0;pointer-events:none">
+      ${Je()}
+      ${Qe()}
+      ${et()}
+      ${tt()}
+      ${nt()}
+      <div class="addspace-submit-row">
+        <button type="submit" class="addspace-submit-btn">${p("submitBtn","Submit to maintainers")}</button>
+        <span class="addspace-status"></span>
+      </div>
+    </form>
+  </div>`;var Ae="01msmr/makerspac.es",st=3e3;function at(e,{space:t,workshopsAvailable:n,snapshot:s}){let a=m=>(e.elements[m]?.value||"").trim(),o=[...e.querySelectorAll('input[name="workshop"]:checked')].map(m=>m.value),i=!!t&&!!s,r=(m,u)=>{let y=a(u);if(i){let f=s[u]??"";return y===f?null:`### ${m}
+
+~~${f||"_empty_"}~~ \u2192 **${y||"_empty_"}**`}return`### ${m}
+
+${y||"_No response_"}`},d=null;if(n){let m=o.sort().join(",")!==s?._workshops;(!i||m)&&(d=N.map(([u])=>`- [${o.includes(u)?"x":" "}] ${u}`).join(`
+`))}else i||(d="_No response_");let c=[t?`### Existing ID
+
+${t.ID}`:null,r("Name","name"),r("Country","country"),r("City","city"),r("Postal code","plz"),r("Street","street_name"),r("Street number","street_number"),r("Address addition","street_ext"),r("Latitude","lat"),r("Longitude","long"),r("Style","style"),d&&`### Workshop types (optional)
+
+${d}`,i?null:`### Workshops submitted
+
+${n?"yes":"no"}`,r("Website (URL)","url"),r("Link display text","url_text"),r("Weekly open day (optional)","weekly_weekday"),r("Weekly open time (optional)","weekly_time"),r("SpaceAPI Endpoint (optional)","spaceapi"),r("Event calendar URL (optional)","events_url")].filter(Boolean);return i&&c.length===1&&c.push("_No changes detected._"),c.join(`
+
+`)}function ot(){try{return localStorage.getItem("admin-pat")||""}catch{return""}}async function it(e,t,n,s=fetch){let a=await s(`https://api.github.com/repos/${Ae}/issues`,{method:"POST",headers:{Authorization:`Bearer ${e}`,Accept:"application/vnd.github+json","Content-Type":"application/json"},body:JSON.stringify({title:t,body:n})});if(!a.ok)throw new Error(`GitHub ${a.status}`);let o=await a.json();if(!o?.number||!/^https:\/\/github\.com\//.test(o.html_url||""))throw new Error("unerwartete Antwort");return o}function rt(e,t,n){if(!t&&Date.now()-n<st)return p("statusTooFast","Please take a moment to fill in the form completely.");let s=["name","lat","long","url",...t?[]:["style"]].filter(a=>!e.elements[a].value.trim());return s.length?(s.join()==="style"&&e.elements.style.focus(),p("statusRequired","Please fill in all required fields.")):null}async function Pe(e,t,n){if(e.elements.hp_url.value!=="")return;let s=e.querySelector(".addspace-status"),a=e.querySelector(".addspace-submit-btn"),o=!!t.space,i=rt(e,o,n);if(i){s.textContent=i;return}let r=e.elements.name.value.trim(),d=o?`update makerspace: ${r} (ID ${t.space.ID})`:`neuer Makerspace: ${r}`,c=at(e,t),m=o?p("statusCorrectionSuccess","Correction submitted"):p("statusSuccess","Submitted"),u=ot();if(u){a.disabled=!0;try{let f=await it(u,d,c),w=Object.assign(document.createElement("a"),{href:f.html_url,target:"_blank",rel:"noopener",textContent:`#${f.number} \u2197`});s.replaceChildren(`\u2705 ${m} \u2014 Issue `,w);return}catch(f){console.warn("Issue per Token nicht angelegt \u2014 Fallback auf GitHub-Tab:",f.message)}finally{a.disabled=!1}}let y=`https://github.com/${Ae}/issues/new?title=${encodeURIComponent(d)}&body=${encodeURIComponent(c)}`;window.open(y,"_blank","noopener")?s.textContent=`\u2705 ${m} \u2014 ${p("statusGitHubOpened","GitHub opened in new tab")}.`:s.replaceChildren(Object.assign(document.createElement("a"),{href:y,target:"_blank",rel:"noopener",textContent:`${p("statusViewIssue","Open on GitHub")} \u2197`}))}var K=e=>e?.plz?P.zfill(e.plz,e.country):"",qe=({ID:e,name:t,loc:n})=>`ID ${e} - ${t} - ${[K(n),n?.city].filter(Boolean).join(" ")}`;function R(e){let t=window.locationById?[...window.locationById.values()]:[],n=e.trim().toLowerCase();if(!n)return t.sort((a,o)=>(a.name||"").localeCompare(o.name||""));if(/^\d+$/.test(n)){let a=o=>String(o.ID)===n?0:String(o.ID).includes(n)?1:K(o.loc).startsWith(n)?2:3;return t.filter(o=>a(o)<3).sort((o,i)=>a(o)-a(i)||o.ID-i.ID)}let s=n.split(/\s+/);return t.filter(a=>{let o=`${a.name||""} ${a.loc?.city||""} ${K(a.loc)}`.toLowerCase();return s.every(i=>o.includes(i))})}var Q=class{constructor(t,n){this.el=t,this.onChoose=n,this.spaces=[],this.active=-1}hide(){this.el.hidden=!0}show(t){this.spaces=t,this.active=-1,this.el.replaceChildren(...t.map(n=>{let s=Object.assign(document.createElement("button"),{type:"button",className:"addspace-lookup-item",textContent:qe(n)});return s.addEventListener("mousedown",a=>{a.preventDefault(),this.onChoose(n)}),s})),this.el.hidden=!t.length}move(t){this.active=Math.max(-1,Math.min(this.spaces.length-1,this.active+t)),[...this.el.children].forEach((n,s)=>n.classList.toggle("is-active",s===this.active)),this.el.children[this.active]?.scrollIntoView({block:"nearest"})}},Ie;async function ct(){return Ie??=await fetch("/loc-enrichment.json").then(e=>e.ok?e.json():null).catch(()=>null),Ie}function De(e,t){for(let[n,s]of Object.entries(t))s!=null&&s!==""&&(e.elements[n].value=s)}function lt(e,{name:t,style:n,loc:s,link:a}){De(e,{name:t,style:n,city:s?.city,plz:K(s),country:s?.country,street_name:s?.street?.name,street_number:s?.street?.number,street_ext:s?.street?.ext,lat:s?.lat,long:s?.long,url:a?.url,url_text:a?.text}),e.elements.lat.dispatchEvent(new Event("blur"))}function dt(e,{workshops:t=[],weekly:n,spaceapi:s,events:a}){let o=new Set(N.filter(([,i])=>t.includes(i)).map(([i])=>i));e.querySelectorAll('input[name="workshop"]').forEach(i=>{i.checked=o.has(i.value)}),De(e,{weekly_weekday:ae[n?.weekday],weekly_time:n?.time,spaceapi:s?.endpoint,events_url:a})}function pt(e){return{...Object.fromEntries(["name","city","plz","street_name","street_number","street_ext","lat","long","url","url_text","style","country","weekly_weekday","weekly_time","spaceapi","events_url"].map(n=>[n,e.elements[n].value.trim()])),_workshops:[...e.querySelectorAll('input[name="workshop"]:checked')].map(n=>n.value).sort().join(",")}}function Ne(e){let t=l=>e.querySelector(l),n=t(".addspace-form"),s=t(".addspace-intro"),a=t(".addspace-lookup"),o=t(".addspace-lookup-input"),i=t(".addspace-submit-btn"),r=t(".addspace-enrich-warning"),d=Date.now(),c,m=(l=null)=>{c={space:l,workshopsAvailable:!0,snapshot:null}};m();let u=new Q(t(".addspace-lookup-results"),l=>{w(l),o.focus({preventScroll:!0}),o.select()}),y=Te(n);Se(n);function f(){n.hidden=!1,y?.invalidate(),n.reset()}async function w(l){m(l),o.value=qe(l),u.hide(),f(),requestAnimationFrame(()=>n.querySelector(".embed-h3")?.scrollIntoView({behavior:"smooth",block:"start"})),lt(n,l),i.textContent=p("submitCorrectionBtn","Submit correction");let b=c,v=await ct();c===b&&(c.workshopsAvailable=!!v,r.hidden=!!v,v&&(dt(n,v[l.ID]??{}),c.snapshot=pt(n)))}function g(l,{focus:b=!0}={}){if(s.textContent=l?p("editIntro","Pick an existing makerspace and change its details. A maintainer will review and publish the change."):p("tabIntro","Submit your makerspace to the map. A maintainer will review and publish it."),a.hidden=!l,l){n.hidden=!0,b&&requestAnimationFrame(()=>o.focus());return}m(),o.value="",u.hide(),r.hidden=!0,i.textContent=p("submitBtn","Submit to maintainers"),f()}return o.addEventListener("input",()=>{c.space&&(m(),n.hidden=!0),u.show(R(o.value))}),o.addEventListener("click",()=>{c.space&&o.select(),u.show(R(c.space?"":o.value))}),o.addEventListener("focus",()=>{o.select(),u.show(R(""))}),o.addEventListener("blur",()=>setTimeout(()=>u.hide(),150)),o.addEventListener("keydown",l=>{l.stopPropagation();let b={ArrowDown:1,ArrowUp:-1}[l.key];b?(l.preventDefault(),b>0&&u.el.hidden&&u.show(R("")),u.el.hidden||u.move(b)):l.key==="Enter"&&u.active>=0&&(l.preventDefault(),u.onChoose(u.spaces[u.active]))}),n.addEventListener("submit",l=>{l.preventDefault(),Pe(n,c,d)}),{setEditMode:g,chooseSpace:w}}var ut={editspace:"addspace"};function sn(e,{editId:t=null}={}){let n=document.querySelector(".embed-overlay");if(n&&t==null){n.querySelector(`.embed-tab[data-tab="${e}"]`)?.click();return}n&&F(),mt(e,t)}function F(){let e=document.querySelector(".embed-backdrop");e&&(e.classList.remove("show"),e.classList.add("fade-out"),setTimeout(()=>e.remove(),300)),document.querySelector(".embed-overlay")?.remove(),document.body.style.overflow=""}function mt(e,t){let n=document.createElement("div");n.className="map-backdrop embed-backdrop",n.style.zIndex="99999",document.body.appendChild(n),requestAnimationFrame(()=>n.classList.add("show"));let s=document.createElement("div");s.className="embed-overlay",s.innerHTML=`
+    <div class="embed-modal">
+      <div class="embed-modal-header">
+        <div class="embed-modal-header-text">
+          <h2>${_("moreTitle","more on makerspac.es")}</h2>
+          ${ce()}
+        </div>
+        <button class="embed-close-btn" aria-label="Close"><i class="fas fa-times"></i></button>
+      </div>
+      <hr class="embed-modal-divider">
+      <div class="embed-modal-scroll">
+        ${Oe()}
+        ${he()}
+        ${de()}
+        ${le()}
+      </div>
+    </div>`,document.body.appendChild(s),document.body.style.overflow="hidden",s.addEventListener("click",r=>{r.target===s&&F()}),s.querySelector(".embed-close-btn").addEventListener("click",F),ft(s),yt(s),vt(s);let a=Ne(s.querySelector('.embed-tab-panel[data-tab="addspace"]')),o=wt(s,a),i=t==null?null:window.locationById?.get(t);i?(o("editspace",{focus:!1}),a.chooseSpace(i)):o(e)}var ht='a[href],button:not([disabled]),input,select,textarea,[tabindex]:not([tabindex="-1"])';function ft(e){let t=n=>{if(!e.isConnected){document.removeEventListener("keydown",t,!0);return}(!["INPUT","SELECT","TEXTAREA"].includes(document.activeElement?.tagName)||n.key==="Escape"||n.key==="Tab")&&n.stopImmediatePropagation(),n.key==="Escape"&&F(),n.key==="Tab"&&bt(e,n)};document.addEventListener("keydown",t,!0)}function bt(e,t){let n=[...e.querySelectorAll(ht)].filter(o=>o.offsetParent!==null),[s,a]=[n[0],n.at(-1)];document.activeElement!==(t.shiftKey?s:a)&&e.contains(document.activeElement)||(t.preventDefault(),(t.shiftKey?a:s)?.focus())}function yt(e){let t=e.querySelector(".embed-modal-header"),n=e.querySelector(".embed-modal-scroll");n.addEventListener("scroll",()=>t.classList.toggle("scrolled",n.scrollTop>=100),{passive:!0}),t.addEventListener("wheel",s=>{n.scrollTop+=s.deltaY,s.preventDefault()},{passive:!1})}function wt(e,t){let n=[...e.querySelectorAll(".embed-tab")],s=[...e.querySelectorAll(".embed-tab-panel")],a=!1;function o(i,{focus:r=!0}={}){let d=ut[i]||i;n.forEach(c=>c.classList.toggle("active",c.dataset.tab===i)),s.forEach(c=>{c.hidden=c.dataset.tab!==d}),e.querySelector(".embed-modal-scroll").scrollTop=0,e.querySelector(".embed-modal-header").classList.remove("scrolled"),d==="addspace"&&t.setEditMode(i==="editspace",{focus:r}),i==="changes"&&!a&&(a=!0,gt(e.querySelector(".changes-list")))}return n.forEach(i=>i.addEventListener("click",()=>o(i.dataset.tab))),o}function vt(e){e.querySelectorAll(".embed-copy-btn").forEach((t,n)=>t.addEventListener("click",()=>{navigator.clipboard.writeText(me[n]),t.textContent=I().copied,setTimeout(()=>{t.textContent=I().copy},2500)}))}async function gt(e){let t=await fetch("./data/changes.json").then(async n=>n.ok?(await n.json()).entries:null).catch(()=>null)??[];ie(e,t,{lang:window.i18n?.currentLang||"en",locationById:z.locationById,onOpen:kt})}function kt(e){F(),z.searchHeader?.handleItemClick(e);let t=z.markerById.get(e.ID);if(!t)return;let n=()=>{t.isPopupOpen()||(t._openedByItemClick=!0,t.openPopup()),window.mapUtils?.setStickyPopup?.(t)};setTimeout(()=>{let s=window.clusterGroup;t._map||t._icon||!s?.zoomToShowLayer?n():s.zoomToShowLayer(t,n)},500)}export{sn as openOverlayTab};
+//# sourceMappingURL=embed-overlay-EW2NC4L6.js.map
