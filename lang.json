@@ -45,6 +45,24 @@
       "da": "dag",
       "uk": "день"
     },
+    "circleIn": {
+      "de": "in {city}",
+      "en": "in {city}",
+      "fr": "à {city}",
+      "it": "a {city}",
+      "nl": "in {city}",
+      "da": "i {city}",
+      "uk": "у {city}"
+    },
+    "circleAround": {
+      "de": "um {city}",
+      "en": "around {city}",
+      "fr": "autour de {city}",
+      "it": "intorno a {city}",
+      "nl": "rond {city}",
+      "da": "omkring {city}",
+      "uk": "біля {city}"
+    },
     "clearAll": {
       "de": "alle Filter löschen",
       "en": "clear all filters",
@@ -1014,13 +1032,13 @@
       "uk": "синхронізувати улюблені"
     },
     "editSpace": {
-      "de": "Eintrag bearbeiten",
-      "en": "edit entry",
-      "fr": "modifier la fiche",
-      "it": "modifica scheda",
-      "nl": "gegevens bewerken",
-      "da": "rediger oplysninger",
-      "uk": "редагувати запис"
+      "de": "Eintrag #{id} bearbeiten",
+      "en": "edit entry #{id}",
+      "fr": "modifier la fiche n° {id}",
+      "it": "modifica scheda n. {id}",
+      "nl": "gegevens van #{id} bewerken",
+      "da": "rediger oplysninger for #{id}",
+      "uk": "редагувати запис №{id}"
     }
   },
   "sync": {

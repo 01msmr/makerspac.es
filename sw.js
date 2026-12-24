@@ -5,7 +5,7 @@
 //   Network-First → HTML (immer aktuelle Version)
 
 // Strategie-Update: status.json → Network-First (immer aktuell); Rest s.o.
-const VERSION = 'v241'; // Deploy-Bot erhöht sie bei JEDEM Deploy mit geänderten App-Dateien → neues sw.js → Geräte installieren neu + „Veraltet“-Hinweis
+const VERSION = 'v242'; // Deploy-Bot erhöht sie bei JEDEM Deploy mit geänderten App-Dateien → neues sw.js → Geräte installieren neu + „Veraltet“-Hinweis
 const TILES_VERSION = 'v1'; // Kartenkacheln unabhängig von VERSION: ein Deploy löscht sie NICHT (nur bei geänderter Kachel-Strategie von Hand erhöhen)
 const CACHE_STATIC = `ms-static-${VERSION}`;
 const CACHE_DATA = `ms-data-${VERSION}`;
@@ -17,18 +17,18 @@ const STATIC_ASSETS = [
   '/index.html',
   // App CSS
   '/css/tokens-NUYLZSAC.css',
-  '/css/main-layout-KX7GVEDE.css',
-  '/css/main-components-YYXM54NW.css',
-  '/css/popup-Z2XPXJQE.css',
-  '/css/greeting-NZTF5ZMX.css',
+  '/css/main-layout-WMJ7HJWJ.css',
+  '/css/main-components-VBVWDOGV.css',
+  '/css/popup-DEQCL474.css',
+  '/css/greeting-JOGKMWJV.css',
   '/css/settings-WWL6H5KL.css',
   '/css/overlay-5LC2EUVY.css',
-  '/css/main-responsive-W3ZBEJCD.css',
+  '/css/main-responsive-BUBAPPJR.css',
   '/css/listing-core-TCKIAWXC.css',
   '/css/search-GMZUK76D.css',
   '/css/result-list-FCCZTUPQ.css',
-  '/css/category-bar-ZD2JMXGY.css',
-  '/css/mobile-filter-4AAMLQW4.css',
+  '/css/category-bar-SNHQKP64.css',
+  '/css/mobile-filter-CUNKLUMB.css',
   '/css/nearby-EO7IBFCB.css',
   '/css/styles-autocomplete-GNUKU7FM.css',
   // Libs CSS
@@ -47,19 +47,19 @@ const STATIC_ASSETS = [
   // → not precached here; SW caches them on first fetch via cacheFirst fallback
   '/libs/qrcode.min.js',
   // App JS
-  '/js/favorite-greeting-5PYGEEWU.js',
-  '/js/map-W34LBGWI.js',
+  '/js/favorite-greeting-XNJUD37H.js',
+  '/js/map-GQQNC6IH.js',
   '/js/map/tile-loader-S5UPQJFU.js',
   '/js/chunk-YRL2P3AG.js',
   '/js/extras/update-notice-56TFPEYG.js',
-  '/js/embed-overlay-DX6OZ7A5.js',
+  '/js/embed-overlay-AFTN4C47.js',
   '/js/chunk-S5NBMGUI.js',
   '/js/push-notify-IJ4CKNLP.js',
-  '/js/settings-menu-Z7YM4SMZ.js',
-  '/js/chunk-D3H6SO56.js',
+  '/js/settings-menu-TZNEB6JN.js',
+  '/js/chunk-LTQWGYV6.js',
   '/js/chunk-QSCKDSZF.js',
-  '/js/nearby-header-26ORJJQM.js',
-  '/js/chunk-P3ATZ5PU.js',
+  '/js/nearby-header-UJQU2WXE.js',
+  '/js/chunk-XOYDYGLU.js',
   '/js/chunk-JRNQC65W.js',
   '/js/demo-mode-OGQACJ3M.js',
   '/js/chunk-TDJSPTPS.js',
