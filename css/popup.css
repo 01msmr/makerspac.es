@@ -346,9 +346,9 @@ a#titleurl:hover h3.space-unknown .fas {
   align-items: center;
   gap: 10px;
   padding: 5px 10px;
-  color: black;                 /* Text schwarz, nur das Symbol in der Farbe des Namens */
+  color: var(--text-color);     /* nur das Symbol hat die Farbe des Namens */
   text-decoration: none;
-  background-color: rgba(255,255,255,0.66);
+  background-color: var(--visit-bg, rgba(255,255,255,0.66));
   background-image: linear-gradient(to bottom, transparent 50%, var(--visit-color) 50%);
   background-size: 100% 400%;
   background-position: 0 0;

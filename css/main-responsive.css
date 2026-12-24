@@ -131,11 +131,7 @@
     --popup-title-color: var(--text-color);   /* Popup-Titel (a h3 in popup.css) */
     --popup-link-color: #66b3ff;               /* Links im Popup (a#url, Termine) */
     --popup-link-hover-color: black;
-  }
-
-  /* Termin und Adresse: das Feld bleibt hell → Statusfarbe abdunkeln, damit sie darauf lesbar ist */
-  .leaflet-container .popup-visit-row {
-    --visit-color: color-mix(in srgb, var(--status-color, var(--space-hover)) 50%, black);
+    --visit-bg: rgba(255, 255, 255, 0.1);      /* Feld für Termin und Adresse (popup.css) */
   }
 
   .leaflet-popup-content a {
