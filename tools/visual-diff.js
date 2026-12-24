@@ -26,6 +26,8 @@ const VIEWS = [
   ['desktop-filter', DESKTOP, { hash: '#/germany?open&laser' }],
   ['desktop-filterliste', DESKTOP, {}, click('.filter-pill[data-category="workshops"]')],
   ['desktop-suche', DESKTOP, {}, p => p.fill('#search-bar', 'ber')],
+  ['desktop-tooltip', DESKTOP, {}, p => p.locator('#suggestions-dropdown .listing-workshops').nth(1).hover()],
+  ['desktop-tooltip-heute', DESKTOP, {}, async p => { await p.locator('.listing-meeting-today').nth(3).scrollIntoViewIfNeeded(); await p.locator('.listing-meeting-today').nth(3).hover(); }],
   ['desktop-naehe', DESKTOP, { hash: '#/germany/berlin' }, p => p.mouse.click(500, 420, { button: 'right' })],
   ['desktop-bearbeiten', DESKTOP, dark, overlayTab('editspace')],
   ['desktop-einbetten', DESKTOP, {}, overlayTab('embed')],

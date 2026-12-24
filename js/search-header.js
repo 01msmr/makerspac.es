@@ -413,6 +413,7 @@ class SearchHeader {
     // vorher lief sie im selben Task wie das Setzen der Marker und hielt deren erste Darstellung zurück. Folgeaufrufe vor dem ersten
     // Listenaufbau ersetzen nur die wartende Funktion (der letzte Stand gewinnt); danach läuft alles sofort wie bisher.
     const renderList = () => {
+      const hadItems = this.dropdownItems?.length > 0;
       this.createActiveFiltersSection();
       this.createSuggestionItems(filteredLocations, idMatch);
       // Autocomplete ausblenden wenn nur noch 1 Suchergebnis übrig
@@ -422,7 +423,7 @@ class SearchHeader {
       // Mobile Chip-Bar synchron halten (auch bei Routing-getriggerten Filter-Änderungen)
       window.app?.mobileFilterUI?.updateChipBar?.();
       // Mobile: Dropdown nach Filteränderung zum ersten Item scrollen
-      if (isPhone()) this.suggestionsDropdown.scrollTop = 0;
+      if (hadItems && isPhone()) this.suggestionsDropdown.scrollTop = 0;   // erzwingt ein Layout → beim ersten Aufbau unnötig
 
       const query = this.searchBar.value.trim();
       const hasPills = this.pillsManager?.count() > 0;
@@ -1191,9 +1192,9 @@ class SearchHeader {
   }
 
   adjustDropdownHeight() {
-    if (isPhone()) return; // Mobile: Höhe wird von CSS (3×40px) und applyGridSnapping gesetzt
     const dropdown = this.suggestionsDropdown;
     if (!dropdown) return;
+    if (isMobileUI()) { dropdown.style.maxHeight = ''; return; }   // Handy/Tablet: Höhe steht im CSS (Raster)
 
     const dropdownTop = dropdown.getBoundingClientRect().top;
     const paddingTop = parseFloat(getComputedStyle(dropdown).paddingTop) || 0;

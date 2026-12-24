@@ -123,8 +123,8 @@ Leerlaufzeit) werden per `import()` nachgeladen und stehen **nicht** in `modulep
 
 ### Listener auf persistenten Containern — idempotent halten
 `setupItemListeners()` läuft bei **jedem** Dropdown-Rebuild (jede Eingabe). Alles, was dort/davon auf den
-(persistenten) Container gehängt wird, muss die alte Referenz vorher entfernen (`container._tapHandlers`,
-`container._tooltipScroll`). Sonst summieren sich Listener (war: 176 Scroll-Listener nach dem Laden, +1 je Render →
+(persistenten) Container gehängt wird, muss die alte Referenz vorher entfernen (`container._tapHandlers`) oder
+nur einmal gesetzt werden (`container._tooltipDirection`). Sonst summieren sich Listener (war: 176 Scroll-Listener nach dem Laden, +1 je Render →
 ~43ms pro Scroll-Event, doppelte Eingabe-Latenz beim Löschen). Prüfen: Anzahl Aufrufe pro Event nach mehreren Renders.
 
 ### Admin „Spaces“ — Stolperfallen
@@ -133,6 +133,12 @@ Leerlaufzeit) werden per `import()` nachgeladen und stehen **nicht** in `modulep
 - **Deaktivierte Spaces:** `disabled: true` in `locations.json` (nur `true` oder Feld weglassen; setzt das Admin-Häkchen). Wer `locations.json` direkt liest und Spaces zeigt oder abfragt, muss mit `isActive` (enrichment-merge.js) filtern.
 - **Weekly und Gründung = zwei Eigenschaften, zwei Issues.** Alte kombinierte Issues nur gemeinsam/unverändert entscheiden (`planDecision`).
 - **Gestapelte PRs nie per Squash nacheinander mergen** (erzeugt Konflikte); vor jedem Merge `node --test 'tests/*.test.js'` UND CI-Check `validate` prüfen.
+
+### Listen-Leistung — nicht wieder verlieren
+- Einträge außerhalb des sichtbaren Bereichs werden weder gestaltet noch layoutet (`content-visibility: auto`, `search.css`; Desktop: am Eintrag, außer unter der Maus;
+  Handy/Tablet: am Inhalt). Wer Tooltips/Überhänge an Einträgen ergänzt: nur unter `:hover`/`:focus-within` sichtbar machen, sonst werden sie abgeschnitten.
+- Raster (Linien, Ecken, Nummern, Seitenanfänge) macht das CSS mit `:nth-child(… of .listing-item, .mf-ghost-item)`, nicht JavaScript; Maße = `gridSpec()` (Wächter `tests/list-grid.test.js`).
+- Nach dem Aufbau der Liste nichts sofort messen (`scrollTop`, `getBoundingClientRect` über alle Einträge) — das erzwingt ein zusätzliches Layout.
 
 ### Marker-Updates — Diff + Batch
 `updateMarkers()` in `search-filter.js`:
@@ -219,7 +225,9 @@ Vollständige Referenz: **`docs/architektur.md`** · Designentscheidungen: **`ad
 ```bash
 node --test 'tests/*.test.js'   # Unit-Tests (vor jedem Push)
 npm run test:browser             # die wichtigsten Abläufe im echten Browser (~10 s; läuft vor jedem Deploy) — nach jeder Änderung an Karte, Suche, Listen, Overlay
-npm run visual                   # Bildvergleich mit origin/main (28 Ansichten, ~1 min; anderer Stand: npm run visual -- <commit>) — bei Umbauten Pflicht: „kein Unterschied“
+npm run perf                     # Startarbeit auf gedrosselter CPU messen; Vergleich: npm run perf -- <Ordner-alt> .
+npm run visual                   # Bildvergleich mit origin/main (28 Ansichten, ~1 min; anderer Stand: npm run perf                     # Startarbeit auf gedrosselter CPU messen; Vergleich: npm run perf -- <Ordner-alt> .
+npm run visual -- <commit>) — bei Umbauten Pflicht: „kein Unterschied“
 node tests/validate-locations.js # Locations-Validierung
 npm run generate                 # Kartendaten (data/spaces-all.json) UND Sprachdateien (data/lang.<L>.json aus lang.json) neu erzeugen — nach Änderungen an lang.json nötig, nicht eingecheckt
 npm run sync:forms               # nach neuem/umbenanntem Workshop-Typ: workshop-labels.json + Issue-Vorlage erzeugen

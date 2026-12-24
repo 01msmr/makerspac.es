@@ -1040,10 +1040,12 @@
     flex: 1;
     min-width: 0;
     background: black;
+    /* 2 Spalten × 3 Zeilen; Tablet: 4 × 4 bzw. 6 × 2 (Blöcke weiter unten). Maße müssen zu gridSpec() in layout-mode.js passen (Wächter: tests/list-grid.test.js) */
     grid-template-columns: 1fr 1fr;
-    grid-auto-rows: 44px; /* Touch-Höhe je Space-Badge (Tablet; Phone: 40px, s. Phone-Block) */
-    min-height: 88px; /* immer 2 Zeilen hoch: 2×44px */
-    max-height: 88px;
+    grid-auto-rows: 40px;
+    min-height: 120px;
+    max-height: 120px;
+    counter-reset: space;
     overflow-y: auto;
     scroll-snap-type: y mandatory;
     scroll-padding-top: 0; /* Desktop-Wert (80px) zurücksetzen */
@@ -1076,24 +1078,38 @@
   /* Space-Badges: status-color als Hintergrund, weißer Text, keine Ränder */
   #suggestions-dropdown .listing-item {
     min-height: auto;
-    height: 44px;   /* Name + Stadtzeile, keine leere dritte Zeile (die laufende Nummer sitzt in der Stadtzeile) */
+    height: 40px;   /* Name + Stadtzeile, keine leere dritte Zeile (die laufende Nummer sitzt in der Stadtzeile) */
+    counter-increment: space;
     flex-direction: column;
     gap: 0;
-    padding: 6px 8px;
-    border-radius: 0;
-    border: none;
+    padding: 4px 8px;
     background: var(--status-color, var(--space-hover));
     color: white;
     overflow: hidden;
     align-items: flex-start;
-    scroll-snap-align: none; /* Seitenanfänge setzt nur dropdown-pager.js: eine zweite Regel hier zählte die Länder-Überschrift mit → Liste startete auf Seite 2 */
     position: relative;
   }
 
+  /* Raster: Linien, runde Außenecken und Seitenanfänge. Gezählt werden nur Einträge und Füll-Kacheln („of …“) — nicht die ausgeblendeten Länder-Überschriften,
+     sonst rastet die Liste auf der falschen Zeile ein. Spaltenabhängiges steht in den drei Layout-Blöcken am Dateiende. */
+  /* Unsichtbare Einträge nicht layouten/zeichnen (spart beim Start auf dem Handy ein Drittel der Arbeit). Am Inhalt statt am Eintrag: dort schnitte die Begrenzung
+     bei halben Pixeln (ungerade Breiten) die Trennlinie ab */
+  #suggestions-dropdown .listing-item-content { content-visibility: auto; contain-intrinsic-height: 26px; overflow-clip-margin: 8px; }
+  #suggestions-dropdown :is(.listing-item, .mf-ghost-item) {
+    box-sizing: border-box;
+    border: solid white;
+    border-width: 0 1px 1px 0;
+    border-radius: 0;
+  }
+  #suggestions-dropdown .mf-ghost-item { background: rgb(85 85 85); }
+  #suggestions-dropdown :nth-child(1 of .listing-item, .mf-ghost-item) { border-top-left-radius: var(--radius-card); }
+  #suggestions-dropdown :nth-last-child(1 of .listing-item, .mf-ghost-item) { border-bottom-right-radius: var(--radius-card); }
+
   /* Laufende Nummer: unten rechts im Badge */
-  #suggestions-dropdown .listing-item .item-number {
+  #suggestions-dropdown .listing-item::after {
+    content: counter(space);
     position: absolute;
-    bottom: 3px;
+    bottom: 4px;
     right: 5px;
     font-size: 0.7em;
     font-style: italic;
@@ -1113,7 +1129,8 @@
     background: var(--bg-color);
   }
 
-  #suggestions-dropdown .listing-item.active * {
+  #suggestions-dropdown .listing-item.active *,
+  #suggestions-dropdown .listing-item.active::after {
     color: var(--status-color, var(--space-hover));
   }
 
@@ -1368,8 +1385,10 @@
   }
 
   /* 4 Spalten × 4 Zeilen Dropdown-Grid (Portrait) */
+  #suggestions-dropdown .listing-item { height: 44px; padding: 6px 8px; }
   #suggestions-dropdown.is-active {
     grid-template-columns: repeat(4, 1fr);
+    grid-auto-rows: 44px;
     min-height: 176px;
     /* 4 × 44px */
     max-height: 176px;
@@ -1382,7 +1401,7 @@
   .dropdown-nav { align-self: flex-end; }
   .dropdown-nav .dropdown-nav-btn { flex: 0 0 88px; }
   /* Laufende Nummer in der Stadtzeile, am Zeilenende (statt in einer fast leeren dritten Zeile — die Einträge sind dafür 44 statt 58 px hoch) */
-  #suggestions-dropdown .listing-item .item-number { bottom: 9px; }
+  #suggestions-dropdown .listing-item::after { bottom: 9px; }
 
   /* Searchbar: immer volle Höhe, kein Höhen-Transition */
   #search-bar {
@@ -1508,19 +1527,6 @@
   .dropdown-nav { align-self: flex-end; }
   .dropdown-nav .dropdown-nav-btn { flex: 0 0 40px; }
 
-  #suggestions-dropdown.is-active {
-    grid-auto-rows: 40px;
-    min-height: 120px;
-    max-height: 120px;
-  }
-  #suggestions-dropdown .listing-item {
-    height: 40px;
-    padding: 4px 8px;
-    scroll-snap-align: none;
-  }
-  /* Laufende Nummer in der Stadtzeile (rechts) statt in einer eigenen dritten Zeile */
-  #suggestions-dropdown .listing-item .item-number { bottom: 4px; }
-
   /* Pane grows to natural height — no clipping */
   .mf-sheet {
     max-height: none;
@@ -1543,5 +1549,38 @@
   /* 2 Zeilen: Hoch und Runter je 1 Zeile (44 px) — der Trenner liegt auf dem Zeilentrenner der Liste */
   .dropdown-nav #dropdown-nav-up,
   .dropdown-nav #dropdown-nav-down { flex: 0 0 44px; }
+}
+
+/* Raster 2 × 3 (Handy, schmales Desktop-Fenster) */
+@media (max-width: 599px), (max-width: 1024px) and (pointer: fine) {
+  #suggestions-dropdown :nth-child(6n+1 of .listing-item) { scroll-snap-align: start; scroll-snap-stop: always; }
+  #suggestions-dropdown :nth-child(2n of .listing-item, .mf-ghost-item) { border-right: none; }
+  #suggestions-dropdown :nth-last-child(-n+2 of .listing-item, .mf-ghost-item) { border-bottom: none; }
+  #suggestions-dropdown :nth-child(2 of .listing-item, .mf-ghost-item) { border-top-right-radius: var(--radius-card); }
+  #suggestions-dropdown :nth-last-child(2 of .listing-item, .mf-ghost-item) { border-bottom-left-radius: var(--radius-card); }
+}
+
+/* Raster 4 × 4 (Tablet hochkant) */
+@media (min-width: 600px) and (pointer: coarse) and (orientation: portrait) {
+  #suggestions-dropdown :nth-child(16n+1 of .listing-item) { scroll-snap-align: start; scroll-snap-stop: always; }
+  #suggestions-dropdown :nth-child(4n of .listing-item, .mf-ghost-item) { border-right: none; }
+  #suggestions-dropdown :nth-last-child(-n+4 of .listing-item, .mf-ghost-item) { border-bottom: none; }
+  #suggestions-dropdown :nth-child(4 of .listing-item, .mf-ghost-item) { border-top-right-radius: var(--radius-card); }
+  #suggestions-dropdown :nth-last-child(4 of .listing-item, .mf-ghost-item) { border-bottom-left-radius: var(--radius-card); }
+}
+
+/* Raster 6 × 2 (Tablet quer) */
+@media (min-width: 600px) and (pointer: coarse) and (orientation: landscape) {
+  #suggestions-dropdown :nth-child(12n+1 of .listing-item) { scroll-snap-align: start; scroll-snap-stop: always; }
+  #suggestions-dropdown :nth-child(6n of .listing-item, .mf-ghost-item) { border-right: none; }
+  #suggestions-dropdown :nth-last-child(-n+6 of .listing-item, .mf-ghost-item) { border-bottom: none; }
+  #suggestions-dropdown :nth-child(6 of .listing-item, .mf-ghost-item) { border-top-right-radius: var(--radius-card); }
+  #suggestions-dropdown :nth-last-child(6 of .listing-item, .mf-ghost-item) { border-bottom-left-radius: var(--radius-card); }
+}
+
+/* Desktop: Einträge außerhalb des sichtbaren Bereichs weder gestalten noch layouten (spart beim Start den größten Teil der Listenarbeit).
+   Der Eintrag unter der Maus ist ausgenommen, weil die Begrenzung sonst seine Tooltips abschnitte. 54 px Inhalt + 16 px Innenabstand = 70 px. */
+@media (min-width: 1025px) and (pointer: fine) {
+  #suggestions-dropdown .listing-item:not(:hover, :focus-within) { content-visibility: auto; contain-intrinsic-height: auto 54px; }
 }
 }
