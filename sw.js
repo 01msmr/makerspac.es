@@ -5,7 +5,7 @@
 //   Network-First → HTML (immer aktuelle Version)
 
 // Strategie-Update: status.json → Network-First (immer aktuell); Rest s.o.
-const VERSION = 'v215'; // Deploy-Bot erhöht sie bei JEDEM Deploy mit geänderten App-Dateien → neues sw.js → Geräte installieren neu + „Veraltet“-Hinweis
+const VERSION = 'v216'; // Deploy-Bot erhöht sie bei JEDEM Deploy mit geänderten App-Dateien → neues sw.js → Geräte installieren neu + „Veraltet“-Hinweis
 const TILES_VERSION = 'v1'; // Kartenkacheln unabhängig von VERSION: ein Deploy löscht sie NICHT (nur bei geänderter Kachel-Strategie von Hand erhöhen)
 const CACHE_STATIC = `ms-static-${VERSION}`;
 const CACHE_DATA = `ms-data-${VERSION}`;
@@ -93,16 +93,17 @@ self.addEventListener('install', event => {
   );
 });
 
-// ─── Activate: alte Cache-Versionen löschen ───────────────────────────────────
+// ─── Activate: alte Cache-Versionen löschen, bis auf den App-Cache direkt davor ─
+// Beim ersten Aufruf nach einem Update läuft noch die alte Seite (HTML kommt sofort aus dem Cache). Sie lädt später nach („+“-Fenster, Einstellungen …),
+// und ihre gebauten Dateien (Name mit Prüfsumme, ADR-016) gibt es auf dem Server nicht mehr → cacheFirst() nimmt sie aus der Vorversion.
 self.addEventListener('activate', event => {
   event.waitUntil(
-    caches.keys().then(keys =>
-      Promise.all(
-        keys
-          .filter(k => k !== CACHE_STATIC && k !== CACHE_DATA && k !== CACHE_TILES)
-          .map(k => caches.delete(k))
-      )
-    )
+    caches.keys().then(keys => {
+      const version = k => Number(k.split('-v').pop());
+      const previous = keys.filter(k => k.startsWith('ms-static-') && k !== CACHE_STATIC).sort((a, b) => version(b) - version(a))[0];
+      const keep = [CACHE_STATIC, CACHE_DATA, CACHE_TILES, previous];
+      return Promise.all(keys.filter(k => !keep.includes(k)).map(k => caches.delete(k)));
+    })
     // Kein clients.claim() — iOS Safari/PWA würde sonst bei SW-Update in einen Reload-Loop geraten.
     // Neue Navigationen (Reload, neuer Tab) nutzen automatisch den neuen SW.
   );
@@ -169,15 +170,17 @@ self.addEventListener('fetch', event => {
 
 // ─── Strategien ───────────────────────────────────────────────────────────────
 
+/** Cache der aktuellen Version → Netz → Vorversion (nur wenn der Server die Datei nicht mehr hat oder offline; siehe activate) */
 async function cacheFirst(request, cacheName) {
-  const cached = await caches.match(request);
+  const cache = await caches.open(cacheName);
+  const cached = await cache.match(request);
   if (cached) return cached;
-  const response = await fetch(request);
-  if (response.ok) {
-    const cache = await caches.open(cacheName);
+  const response = await fetch(request).catch(() => null);
+  if (response?.ok) {
     cache.put(request, response.clone());
+    return response;
   }
-  return response;
+  return await caches.match(request) ?? response ?? Response.error();
 }
 
 async function networkFirst(request, cacheName) {
