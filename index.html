@@ -8,7 +8,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <script>
     // Startdaten + Sprachdatei SOFORT beim Parsen holen, hohe Priorität (vorher: dynamisch erzeugte <link rel=preload>, die erst nach ~1,3 s
-    // losliefen, weil sie hinter ~40 Modul-Anfragen warteten). Die Promises liegen in window.__early[<url>]; map.js/i18n.js übernehmen sie
+    // losliefen, weil sie hinter ~40 Modul-Anfragen warteten). Die Promises liegen in window.__early[<url>]; map.js/shared/i18n.js übernehmen sie
     // über fetchEarly() (data-preload.js). Spiegelt SLUG_TO_CODE (data-preload.js) und resolveLanguage (i18n.js) — tests/data-preload.test.js hält beides gleich.
     (function () {
       try {
@@ -110,18 +110,18 @@
        ~0,2 s bei Slow-4G). tile-loader.js wartet vor dem Plugin selbst auf Leaflet. map.js init() erhält später
        dasselbe Promise (idempotent). -->
   <script>
-    import('./js/tile-loader-XVAWB6YQ.js').then(m => m.loadMaplibreAfterPins()).catch(() => {}); // erst nach den Pins; Fehler behandelt map.js erneut
+    import('./js/map/tile-loader-DBPDM6XP.js').then(m => m.loadMaplibreAfterPins()).catch(() => {}); // erst nach den Pins; Fehler behandelt map.js erneut
   </script>
 
   <!-- App-JS: map.js als ES Module (importiert alle App-Module) -->
-  <link rel="modulepreload" href="js/map-UOBKSARF.js" />
-  <link rel="modulepreload" href="js/chunk-OXQWEPML.js" />
-  <link rel="modulepreload" href="js/chunk-EZZFLWVG.js" />
-  <link rel="modulepreload" href="js/chunk-2VRNRDIZ.js" />
-  <link rel="modulepreload" href="js/chunk-ZZDRODQG.js" />
-  <link rel="modulepreload" href="js/chunk-WDEZMIHF.js" />
-  <link rel="modulepreload" href="js/chunk-JFJ65GYJ.js" />
-  <script type="module" src="js/map-UOBKSARF.js"></script>
+  <link rel="modulepreload" href="js/map-ZKEFD3QZ.js" />
+  <link rel="modulepreload" href="js/chunk-Q4RR45O3.js" />
+  <link rel="modulepreload" href="js/chunk-S5NBMGUI.js" />
+  <link rel="modulepreload" href="js/chunk-H3V2TS6K.js" />
+  <link rel="modulepreload" href="js/chunk-Y5LKJ4IP.js" />
+  <link rel="modulepreload" href="js/chunk-TABKWOPP.js" />
+  <link rel="modulepreload" href="js/chunk-THD5O7F6.js" />
+  <script type="module" src="js/map-ZKEFD3QZ.js"></script>
 
   <!-- JSON-LD: WebApplication -->
   <script type="application/ld+json">
@@ -157,7 +157,7 @@
           // Deploy bis zu einem Tag (oder 5 Minuten offene Seite) den alten Stand. Ein bedingter Request, bei Gleichheit 304.
           reg.update().catch(function () {});
           // „Veraltet“-Hinweis mittig, wenn eine neue Version bereitsteht (Modul erst jetzt laden, nicht im Ladepfad der Karte)
-          import('/js/update-notice-7EG3BCD3.js').then(function (m) { m.initUpdateNotice(reg); }).catch(function () {});
+          import('/js/extras/update-notice-VVPEES5M.js').then(function (m) { m.initUpdateNotice(reg); }).catch(function () {});
         });
       };
       var swCheck = function () {
