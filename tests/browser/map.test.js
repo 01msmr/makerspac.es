@@ -339,6 +339,29 @@ test('Karte', { concurrency: 4 }, async t => {
       assert.equal(await page.locator('.leaflet-popup:not(.popup-peek)').count(), 1);
     }),
 
+    flow('Werkstatt-Hinweis in der Liste: Pfeil mittig auf dem Werkzeug-Symbol, Kasten bleibt in der Liste', DESKTOP, async page => {
+      await settledZoom(page);
+      const list = await page.locator('#suggestions-dropdown').boundingBox();
+      const sides = new Set();
+      for (const badge of await page.locator('#suggestions-dropdown .listing-workshops').all()) {
+        const box = await badge.boundingBox();
+        if (!box || box.y < list.y + 60 || box.y > list.y + list.height - 30) continue;
+        await page.mouse.move(box.x + 8, box.y + 8, { steps: 3 });
+        await until(async () => {
+          const { arrow, icon, right, side } = await badge.evaluate(el => {
+            const at = pseudo => { const s = getComputedStyle(el, pseudo); return { left: el.getBoundingClientRect().left + parseFloat(s.left) + new DOMMatrix(s.transform).e, s }; };
+            const tip = at('::before'), hint = at('::after'), wrench = el.querySelector('i').getBoundingClientRect();
+            const width = ['width', 'paddingLeft', 'paddingRight', 'borderLeftWidth', 'borderRightWidth'].reduce((sum, key) => sum + parseFloat(hint.s[key]), 0);
+            return { arrow: tip.left + parseFloat(tip.s.width) / 2, icon: wrench.left + wrench.width / 2, right: hint.left + width, side: el.dataset.microtipPosition };
+          });
+          assert.ok(Math.abs(arrow - icon) <= 0.5, `${side}: Pfeil ${arrow}, Symbol ${icon}`);
+          assert.ok(right <= list.x + list.width, `Kasten endet bei ${right}, Liste bei ${list.x + list.width}`);
+          sides.add(side);
+        });
+      }
+      assert.deepEqual([...sides].sort(), ['bottom-left', 'top-left']);
+    }, { hash: '#/germany?laser' }),
+
     flow('Desktop: Schweif und Linie zum Pin haben genau die Farbe des markierten Eintrags, hell und dunkel', DESKTOP, async page => {
       await settledZoom(page);
       const items = page.locator('#suggestions-dropdown .listing-item');

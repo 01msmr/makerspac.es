@@ -330,6 +330,13 @@ a#titleurl:hover h3.space-unknown .fas {
   width: var(--ws-width, 230px) !important;
 }
 
+/* Pfeil mittig auf das Werkzeug-Symbol, nicht auf Zahl und Symbol zusammen; der Kasten rückt mit.
+   13 px = halbe Symbolbreite (22 px) + 2 px Innenabstand rechts (.listing-workshops in listing-core.css) */
+.listing-workshops[aria-label]::before,
+.listing-workshops[aria-label]::after {
+  left: calc(100% - 13px);
+}
+
 /* Unterstreichung der Überschrift im Workshop-Tooltip — EINE gestrichelte Linie über die
    ganze Tooltip-Breite in der Leerzeile unter der Überschrift (Zeilenhöhe 16 px, Innenabstand oben 3 px → Zeile 2 liegt bei y = 19…35 px). [aria-label] hebt die Spezifität
    über die globale Microtip-Regel (background-Kurzform). Der Text kommt aus getWorkshopsTooltip() (workshop-types.js): Überschrift, Leerzeile, Namen. */
