@@ -11,6 +11,15 @@
   font-style: normal;
   font-display: swap;
 }
+/* Kyrillisch (Ukrainisch) lädt der Browser nur, wenn solche Zeichen vorkommen. Beide Dateien erzeugt tools/subset-font.sh */
+@font-face {
+  font-family: 'Roboto';
+  src: url('../fonts/Roboto-SemiBold-cyrillic.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0400-045F, U+0490-0491;
+}
 
 /* *** CSS Variables für Light Mode (Default) *** */
 :root {

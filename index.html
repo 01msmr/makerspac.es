@@ -46,7 +46,7 @@
   <link rel="icon" type="image/png" sizes="512x512" href="icons/android-chrome-512x512.png" />
   <link rel="manifest" href="manifest.json" />
 
-  <!-- Preload kritische Ressourcen (parallel zum HTML-Parsen). Roboto-SemiBold (55 KB) bewusst OHNE Preload: font-display: swap (main-layout.css) zeigt
+  <!-- Preload kritische Ressourcen (parallel zum HTML-Parsen). Roboto-SemiBold (24 KB) bewusst OHNE Preload: font-display: swap (main-layout.css) zeigt
        sofort die Ersatzschrift, die Schrift konkurriert so nicht mit Leaflet und den Daten um die Bandbreite vor dem ersten Pin. -->
   <link rel="preload" href="libs/fontawesome/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin />
   <!-- Data split preload: map.js erkennt Country aus URL-Hash und fügt <link rel=preload> ein -->
