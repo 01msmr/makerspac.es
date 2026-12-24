@@ -339,10 +339,11 @@ a#titleurl:hover h3.space-unknown .fas {
 
 .popup-workshops-row > i { margin-right: 8px; position: relative; top: -0.14em; }
 
-.leaflet-container .popup-workshops::after {
+.leaflet-container .popup-workshops::after,
+.listing-workshops[aria-label]::after {
   white-space: pre !important;                 /* Tabulatoren bleiben erhalten (zweispaltig: „links ⇥ rechts“, tab-size unten); Namen brechen nicht um */
-  tab-size: var(--ws-tab, 8);                  /* Tabulatorweite in Leerzeichen-Breiten = Spaltenbreite + Lücke (popup-builder.js) — Safari setzte Multicol hier nicht um */
-  width: calc(var(--ws-cols, 1) * var(--ws-colw, 105px) + (var(--ws-cols, 1) - 1) * 24px) !important;   /* Spaltenbreite = längste Beschriftung (--ws-colw, popup-builder.js), sonst 105 px; Lücke 20 px + 4 px Spiel */
+  tab-size: var(--ws-tab, 40);                 /* Beginn der rechten Spalte; Maße: workshopsTooltipVars() in workshop-types.js */
+  width: var(--ws-width, 230px) !important;
   translate: var(--tip-dx, 0px) 0;   /* seitlich nur so weit verschoben, dass Logo/Einstellungen/Suchspalte nicht abgedeckt werden (marker-manager.js placeWorkshopTooltip) */
 }
 

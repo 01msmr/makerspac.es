@@ -5,8 +5,7 @@
 
 import { appContext } from '../shared/app-context.js';
 import AppConfig from '../shared/config.js';
-import { isRoomyDevice } from '../shared/layout-mode.js';
-import { getWorkshopsTooltipParts, tooltipColumnWidth, tooltipTabSize } from '../data/workshop-types.js';
+import { workshopsTooltipVars } from '../data/workshop-types.js';
 import { isWeeklyToday } from '../data/date-utils.js';
 
 const styleTranslationMap = {
@@ -16,9 +15,6 @@ const styleTranslationMap = {
   'for students & youth': 'style.forStudents',
   'commercial':           'style.commercial'
 };
-
-/** Tooltip der Workshop-Liste: ab so vielen Einträgen zweispaltig (nur ab 768 px Breite, s. popup.css; Phone bleibt einspaltig) */
-const WORKSHOP_TIP_TWO_COLS_FROM = 8;
 
 /**
  * Build the Leaflet popup HTML for a makerspace marker.
@@ -60,14 +56,9 @@ export function buildPopupHTML(location, opts = {}) {
   }
 
   const kw = AppConfig.getSortedWorkshops(location.workshops);
-  // zweispaltig auf Desktop und iPad (auch Hochformat mit Safari-Seitenleiste: Viewport < 768 px, Gerät aber ≥ 768), Phone einspaltig
-  const wsCols = kw.length >= WORKSHOP_TIP_TWO_COLS_FROM && isRoomyDevice() ? 2 : 1;
-  // Spaltenbreite = längste Beschriftung in der echten Schrift (statt fester 105 px): kurze Namen → schmaler Tooltip
-  const wsColW = kw.length ? (({ heading, names }) => tooltipColumnWidth(names, heading, wsCols === 2))(getWorkshopsTooltipParts(kw)) : 105;
-  // Tabulatorweite (Leerzeichen-Breiten) für die rechte Spalte: Spaltenbreite + Lücke (Zeilen „links ⇥ rechts“, s. getWorkshopsTooltip)
-  const wsTab = wsCols === 2 ? tooltipTabSize(wsColW) : 8;
+  const wsVars = Object.entries(workshopsTooltipVars(kw)).map(v => v.join(':')).join(';');
   const workshopsHtml = kw.length > 0
-    ? `<div></div><div class="popup-workshops" style="--ws-min:${Math.ceil(kw.length / 2)};--ws-cols:${wsCols};--ws-colw:${wsColW}px;--ws-tab:${wsTab}" aria-label="${AppConfig.getWorkshopsTooltip(kw, wsCols)}" role="tooltip" data-microtip-position="top"><span class="popup-workshops-row">${kw.map(w => `<i class="${AppConfig.getWorkshopIcon(w)}"></i>`).join('')}</span></div>`
+    ? `<div></div><div class="popup-workshops" style="--ws-min:${Math.ceil(kw.length / 2)};${wsVars}" aria-label="${AppConfig.getWorkshopsTooltip(kw)}" role="tooltip" data-microtip-position="top"><span class="popup-workshops-row">${kw.map(w => `<i class="${AppConfig.getWorkshopIcon(w)}"></i>`).join('')}</span></div>`
     : '';
 
   const _t          = t;

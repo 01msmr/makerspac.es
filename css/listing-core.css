@@ -214,11 +214,6 @@
   white-space: nowrap;
 }
 
-.listing-workshops[role~="tooltip"]::after {
-  white-space: pre-line;
-  width: 105px;
-}
-
 .listing-item.active .listing-workshops {
   color: white;
 }

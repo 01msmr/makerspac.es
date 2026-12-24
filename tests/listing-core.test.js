@@ -17,7 +17,7 @@ function setup() {
   const listeners = [];
   const container = { getBoundingClientRect: () => ({ top: 0, height: 100 }), addEventListener: (type, fn) => listeners.push([type, fn]) };
   const lc = Object.create(ListingCore.prototype);
-  const badge = top => ({ attrs: {}, getBoundingClientRect: () => ({ top }), setAttribute(k, v) { this.attrs[k] = v; } });
+  const badge = top => ({ attrs: {}, matches: () => false, getBoundingClientRect: () => ({ top }), setAttribute(k, v) { this.attrs[k] = v; } });
   return { container, listeners, lc, badge, over: el => listeners[0][1]({ target: { closest: () => el } }) };
 }
 

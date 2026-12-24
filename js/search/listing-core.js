@@ -1,5 +1,6 @@
 // @ts-check
 import AppConfig from '../shared/config.js';
+import { workshopsTooltipVars } from '../data/workshop-types.js';
 import { bookmarkManager } from '../data/bookmark-manager.js';
 import { appContext } from '../shared/app-context.js';
 import { isWeeklyToday } from '../data/date-utils.js';
@@ -319,6 +320,10 @@ class ListingCore {
     container._tooltipDirection = (e) => {
       const badge = e.target.closest?.('.listing-workshops, .listing-meeting-today [role="tooltip"]');
       if (!badge) return;
+      if (badge.matches('.listing-workshops')) {   // Breite erst hier messen, nicht für alle Einträge beim Aufbau
+        const location = appContext.locationById.get(Number(badge.closest('.listing-item')?.dataset.locationId));
+        if (location) for (const [name, value] of Object.entries(workshopsTooltipVars(AppConfig.getSortedWorkshops(location.workshops)))) badge.style.setProperty(name, value);
+      }
       const list = container.getBoundingClientRect();
       const low = badge.getBoundingClientRect().top > list.top + list.height / 2;
       badge.setAttribute('data-microtip-position', low ? 'top-left' : 'bottom-left');

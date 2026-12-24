@@ -35,8 +35,7 @@ test('Popup: Workshop-Icon-Zeile ganz oben trägt nicht zur Breite bei, endet mi
   assert.match(row, /white-space: nowrap;/);
   assert.match(row, /font-weight: bold;/);                                  // das „…“ fett
   const pb = read('js/map/popup-builder.js');
-  assert.match(pb, /class="popup-workshops" style="--ws-min:\$\{Math\.ceil\(kw\.length \/ 2\)\};--ws-cols:\$\{wsCols\};--ws-colw:\$\{wsColW\}px;--ws-tab:\$\{wsTab\}" aria-label="\$\{AppConfig\.getWorkshopsTooltip\(kw, wsCols\)\}"/);   // aufgerundet n/2; Spalten
-  assert.match(pb, /const WORKSHOP_TIP_TWO_COLS_FROM = 8;/);
+  assert.match(pb, /class="popup-workshops" style="--ws-min:\$\{Math\.ceil\(kw\.length \/ 2\)\};\$\{wsVars\}" aria-label="\$\{AppConfig\.getWorkshopsTooltip\(kw\)\}"/);   // aufgerundet n/2
   assert.match(pb, /role="tooltip"[^>]*><span class="popup-workshops-row">/);                         // Tooltip außen, Icons innen
 });
 
@@ -69,7 +68,7 @@ test('Workshop-Tooltip: seitliche Verschiebung nur so weit wie nötig, nie über
 test('Workshop-Tooltip: marker-manager richtet ihn bei Hover/Tippen aus, CSS verschiebt per translate: var(--tip-dx)', () => {
   assert.match(read('js/map/marker-manager.js'), /addEventListener\('pointerover', placeWorkshopTooltip, true\)/);
   assert.match(read('js/map/marker-manager.js'), /addEventListener\('pointerdown', placeWorkshopTooltip, true\)/);
-  assert.match(componentsCss(), /\.popup-workshops::after \{[^}]*translate: var\(--tip-dx, 0px\) 0;/s);
+  assert.match(componentsCss(), /\.popup-workshops::after,\s*\.listing-workshops\[aria-label\]::after \{[^}]*translate: var\(--tip-dx, 0px\) 0;/s);
 });
 
 test('Workshop-Tooltip-Pfeil: bleibt am Tooltip angebunden und zeigt auf die gerade Popup-Oberkante (zwischen den Rundungen)', () => {
@@ -96,20 +95,25 @@ test('Workshop-Tooltip-Pfeil: CSS verschiebt ::before per translate: var(--tip-a
   assert.match(read('js/map/marker-manager.js'), /--tip-arrow-dx/);
 });
 
-test('Workshop-Tooltip: ab 8 Einträgen zweispaltig auf Desktop und iPad (auch Hochformat mit Safari-Seitenleiste), Phone einspaltig; per Tabulator statt Multicol (WebKit)', () => {
-  const pb = read('js/map/popup-builder.js');
-  assert.match(pb, /const wsCols = kw\.length >= WORKSHOP_TIP_TWO_COLS_FROM && isRoomyDevice\(\) \? 2 : 1;/);
-  assert.match(pb, /const wsTab = wsCols === 2 \? tooltipTabSize\(wsColW\) : 8;/);
-  const tip = componentsCss().match(/\.leaflet-container \.popup-workshops::after \{([^}]*)\}/s)[1];
+test('Workshop-Tooltip: ab 8 Einträgen zweispaltig, überall gleich (Popup und Liste, alle Geräte); per Tabulator statt Multicol (WebKit)', async () => {
+  const { workshopsTooltipVars, getWorkshopsTooltip } = await import('../js/data/workshop-types.js');
+  const n = k => Array.from({ length: k }, (_, i) => `w${i}`);
+  // 10 px je Zeichen: einspaltig zählt die Überschrift; zweispaltig jede Spalte für sich, rechts beginnt nach Spalte 1 + Lücke
+  const measure = text => text.length * 10;
+  assert.deepEqual(workshopsTooltipVars(['lang'], measure), { '--ws-width': `${'1 Werkstätten'.length * 10 + 6}px` });
+  assert.deepEqual(workshopsTooltipVars(['laaaang', ...n(7)], measure), { '--ws-width': '126px', '--ws-tab': '10' });
+  assert.deepEqual([7, 8].map(k => getWorkshopsTooltip(n(k)).includes('&#9;')), [false, true]);
+  for (const f of ['js/map/popup-builder.js', 'js/search/listing-core.js']) assert.match(read(f), /workshopsTooltipVars\(/, f);
+  const tip = componentsCss().match(/\.leaflet-container \.popup-workshops::after,\s*\.listing-workshops\[aria-label\]::after \{([^}]*)\}/s)[1];
   assert.match(tip, /white-space: pre !important;/);
-  assert.match(tip, /tab-size: var\(--ws-tab, 8\);/);
+  assert.match(tip, /tab-size: var\(--ws-tab, 40\);/);
   assert.doesNotMatch(tip, /column-count|column-fill|columns:/);      // kein Multicol: Safari setzte es auf dem ::after nicht um
-  assert.match(tip, /width: calc\(var\(--ws-cols, 1\) \* var\(--ws-colw, 105px\) \+ \(var\(--ws-cols, 1\) - 1\) \* 24px\) !important;/);
+  assert.match(tip, /width: var\(--ws-width, 230px\) !important;/);
 });
 
 test('getWorkshopsTooltip: Überschrift + Leerzeile (die Linie zeichnet das CSS); zweispaltig: Zeilen „links ⇥ rechts“, Werkstätten nur unterhalb der Linie', async () => {
   appContext.i18n = { t: (k) => (k === 'filter.workshops' ? 'Werkstätten' : k.replace('workshops.', '')) };
-  const { getWorkshopsTooltip, tooltipTabSize } = await import('../js/data/workshop-types.js');
+  const { getWorkshopsTooltip } = await import('../js/data/workshop-types.js');
   const ws = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];
   assert.equal(getWorkshopsTooltip(ws), ['7\u00A0Werkstätten', '', ...ws].join('&#10;'));
   // zweispaltig: links ⌈n/2⌉ = 4 Namen, rechts 3; jede Zeile „links ⇥ rechts“ (Tabulator als &#9;)
@@ -117,7 +121,6 @@ test('getWorkshopsTooltip: Überschrift + Leerzeile (die Linie zeichnet das CSS)
   const even = getWorkshopsTooltip(['a', 'b', 'c', 'd'], 2).split('&#10;');
   assert.deepEqual(even, ['4\u00A0Werkstätten', '', 'a&#9;c', 'b&#9;d']);
   assert.doesNotMatch(getWorkshopsTooltip(ws, 2), /–/);                          // keine Strich-Zeichen: die Linie kommt aus dem CSS
-  assert.equal(tooltipTabSize(80), 40);                                          // ohne Canvas (Node): Rückfall
 });
 
 test('Workshop-Tooltip: Unterstreichung als EINE gestrichelte CSS-Linie — gleiche Technik für Popup (breit) und Listeneintrag (schmal)', () => {
@@ -127,21 +130,10 @@ test('Workshop-Tooltip: Unterstreichung als EINE gestrichelte CSS-Linie — glei
   assert.match(rule, /background-size: calc\(100% - 16px\) 2px;/);
   assert.match(rule, /background-position: 8px 25px;/);
   // die Popup-Regel selbst enthält keine eigene Linie mehr
-  const tip = css.match(/\.leaflet-container \.popup-workshops::after \{([^}]*)\}/s)[1];
+  const tip = css.match(/\.leaflet-container \.popup-workshops::after,\s*\.listing-workshops\[aria-label\]::after \{([^}]*)\}/s)[1];
   assert.doesNotMatch(tip, /background-image/);
   // Listen-Tooltip nutzt dieselbe Textfunktion (Überschrift, Leerzeile, Namen)
   assert.match(read('js/search/listing-core.js'), /aria-label="\$\{AppConfig\.getWorkshopsTooltip\(known\)\}"/);
-});
-
-test('isRoomyDevice: kürzeste Bildschirmkante ≥ 768 px oder Viewport ≥ 768 px (iPad Hochformat mit Safari-Seitenleiste: Viewport 756, Gerät 820 → ja; iPhone → nein)', async () => {
-  const { isRoomyDevice } = await import('../js/shared/layout-mode.js');
-  const set = (screen, innerWidth) => { globalThis.window = { screen, innerWidth }; };
-  set({ width: 820, height: 1180 }, 756); assert.equal(isRoomyDevice(), true);     // iPad Air 11″ Hochformat, Seitenleiste offen
-  set({ width: 1180, height: 820 }, 1116); assert.equal(isRoomyDevice(), true);    // iPad quer
-  set({ width: 390, height: 844 }, 390); assert.equal(isRoomyDevice(), false);     // iPhone
-  set({ width: 430, height: 932 }, 430); assert.equal(isRoomyDevice(), false);     // iPhone Max
-  set({ width: 1920, height: 1080 }, 600); assert.equal(isRoomyDevice(), true);    // Desktop, schmales Fenster
-  set(undefined, 500); assert.equal(isRoomyDevice(), true);                         // ohne screen-Angabe: nicht blockieren
 });
 
 test('Werkstatt-Namen kurz in allen 7 Sprachen („Fahrrad“, „Holz“ …) — überall (Tooltip, Filter, Formular); Spaltenbreite nach der längsten Beschriftung', async () => {
@@ -158,11 +150,8 @@ test('Werkstatt-Namen kurz in allen 7 Sprachen („Fahrrad“, „Holz“ …) �
   appContext.i18n = {
     t: (k) => k === 'filter.workshops' ? 'Werkstätten' : k.split('.').reduce((o, p) => o?.[p], lang)?.de,
   };
-  const { getWorkshopsTooltipParts, tooltipColumnWidth } = await import('../js/data/workshop-types.js');
+  const { getWorkshopsTooltipParts } = await import('../js/data/workshop-types.js');
   const parts = getWorkshopsTooltipParts(['bike', 'wood', 'laser']);
   assert.deepEqual(parts.names, ['Fahrrad', 'Holz', 'Laser']);
   assert.equal(parts.heading, '3\u00A0Werkstätten');
-  // ohne Canvas (Node): Rückfall 105 px
-  assert.equal(tooltipColumnWidth(['Fahrrad'], parts.heading, true), 105);
-  assert.match(read('js/map/popup-builder.js'), /tooltipColumnWidth\(names, heading, wsCols === 2\)/);
 });

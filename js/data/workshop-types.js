@@ -53,10 +53,6 @@ export function getSortedWorkshops(workshops) {
 }
 
 /**
- * @param {WorkshopType[]} workshops - Array von Workshop-IDs
- * @returns {string} HTML-Tooltip-String
- */
-/**
  * Beschriftungen des Workshop-Tooltips: Überschrift („14 Werkstätten“, als EIN unteilbares Wort — NBSP — damit sie nicht umbricht, sondern bei zwei Spalten in die
  * leere erste Zeile der zweiten Spalte hineinragen darf) und die Namen (`workshops.<typ>`; lange Namen sind in lang.json bewusst kurz gehalten: „Fahrrad“, „Holz“ …).
  * @param {string[]} workshops
@@ -68,7 +64,12 @@ export function getWorkshopsTooltipParts(workshops) {
   return { heading: `${workshops.length} ${header}`.replace(/ /g, '\u00A0'), names };
 }
 
-export function getWorkshopsTooltip(workshops, cols = 1) {
+/** Ab so vielen Werkstätten zwei Spalten: überall gleich (Popup und Liste, alle Geräte; passt in allen Sprachen auf 320 px) */
+export const WORKSHOP_TIP_TWO_COLS_FROM = 8;
+const tooltipCols = (/** @type {string[]} */ workshops) => (workshops.length >= WORKSHOP_TIP_TWO_COLS_FROM ? 2 : 1);
+
+/** @param {string[]} workshops @returns {string} Text für aria-label (HTML) */
+export function getWorkshopsTooltip(workshops, cols = tooltipCols(workshops)) {
   const { heading, names } = getWorkshopsTooltipParts(workshops);
   // Zeile 2 ist eine Leerzeile: die Unterstreichung zeichnet das CSS (popup.css, .popup-workshops::after) als EINE durchgehende Linie über die ganze Tooltip-Breite.
   if (cols === 2) {
@@ -82,27 +83,28 @@ export function getWorkshopsTooltip(workshops, cols = 1) {
 }
 
 /**
- * Tabulatorweite in Leerzeichen-Breiten (tab-size: <Zahl>, in allen Browsern gültig) für Spaltenbreite + Lücke, gemessen in der Tooltip-Schrift (13 px, fett).
- * Ohne Canvas (Tests): Rückfall.
- * @param {number} colW @param {number} [gap] @param {number} [fallback]
+ * Maße des Tooltips als CSS-Variablen (popup.css): Breite = längste Zeile je Spalte in der echten Schrift (13 px, fett wie Microtip) + Lücke;
+ * --ws-tab = Beginn der rechten Spalte als Tabulatorweite in Leerzeichen-Breiten (tab-size: <Zahl>, in allen Browsern gültig).
+ * Einspaltig zählt die Überschrift mit, zweispaltig ragt sie in die leere erste Zeile der rechten Spalte.
+ * @param {string[]} workshops
+ * @param {((text: string) => number) | null} [measure] Textbreite in px (Parameter für Tests)
+ * @returns {Record<string, string>}
  */
-export function tooltipTabSize(colW, gap = 20, fallback = 40) {
-  const ctx = typeof document !== 'undefined' ? document.createElement('canvas').getContext?.('2d') : null;
-  if (!ctx) return fallback;
-  ctx.font = '600 13px Roboto, sans-serif';
-  const space = ctx.measureText(' ').width || 3.2;
-  return Math.ceil((colW + gap) / space);
+export function workshopsTooltipVars(workshops, measure = textMeasure()) {
+  if (!measure) return {};   // ohne Canvas: Rückfallwerte im CSS
+  const { heading, names } = getWorkshopsTooltipParts(workshops);
+  const widest = (/** @type {string[]} */ lines) => Math.ceil(Math.max(...lines.map(measure))) + 6;
+  if (tooltipCols(workshops) === 1) return { '--ws-width': `${widest([heading, ...names])}px` };
+  const half = Math.ceil(names.length / 2), space = measure(' ') || 3.2;
+  const tab = Math.ceil((widest(names.slice(0, half)) + 20) / space);
+  return { '--ws-width': `${Math.ceil(tab * space) + widest(names.slice(half))}px`, '--ws-tab': `${tab}` };
 }
 
-/**
- * Spaltenbreite (px) des Tooltips: die längste Zeile in der echten Schrift (13 px, fett wie Microtip) + 6 px Luft; zweispaltig zählt die Überschrift nicht mit
- * (sie ragt in die leere erste Zeile der zweiten Spalte), einspaltig schon. Ohne Canvas (Tests): `fallback`.
- * @param {string[]} names @param {string} heading @param {boolean} twoCols @param {number} [fallback]
- */
-export function tooltipColumnWidth(names, heading, twoCols, fallback = 105) {
-  const ctx = typeof document !== 'undefined' ? document.createElement('canvas').getContext?.('2d') : null;
-  if (!ctx) return fallback;
-  ctx.font = '600 13px Roboto, sans-serif';
-  const lines = twoCols ? names : [heading, ...names];
-  return Math.ceil(Math.max(...lines.map(l => ctx.measureText(l).width))) + 6;
+/** @type {CanvasRenderingContext2D | null | undefined} */ let canvas;
+/** @returns {((text: string) => number) | null} */
+function textMeasure() {
+  canvas ??= typeof document !== 'undefined' ? document.createElement?.('canvas').getContext?.('2d') : null;
+  if (!canvas?.measureText) return null;
+  canvas.font = '600 13px Roboto, sans-serif';
+  return text => /** @type {CanvasRenderingContext2D} */ (canvas).measureText(text).width;
 }

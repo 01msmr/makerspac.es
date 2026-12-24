@@ -64,6 +64,21 @@ test('Karte', { concurrency: 4 }, async t => {
       assert.equal(await page.locator('.popup-flipped').count(), 0, 'genug Platz über dem Pin');
     }), { hash })),
 
+    // In der installierten App liegt die Statusleiste über der Karte, im Browser-Tab nicht: dort bliebe sonst oben ein leerer Streifen
+    ...[['installierte App', SAFE_TOP, 60, 32], ['Browser-Tab', 0, 16, 14]].map(([name, safeTop, logo, gear]) => flow(`Handy, ${name}: Logo und Zahnrad nutzen den Platz oben`, PHONE, async page => {
+      const top = sel => page.locator(sel).evaluate(el => Math.round(el.getBoundingClientRect().top));
+      assert.deepEqual([await top('.title-bar'), await top('.settings-switcher')], [logo, gear]);
+    }, { safeTop })),
+
+    // Ab 8 Werkstätten zwei Spalten, auf allen Geräten gleich
+    ...[['Handy', PHONE], ['Tablet', TABLET], ['Desktop', DESKTOP]].map(([name, device]) => flow(`${name}: Werkstätten im Popup zweispaltig und ganz in der Breite`, device, async page => {
+      const row = page.locator('.popup-workshops');
+      await row.dispatchEvent('pointerdown', { bubbles: true });
+      const tip = await row.evaluate(el => { const s = getComputedStyle(el, '::after'), r = el.getBoundingClientRect(); return { text: el.getAttribute('aria-label'), half: (parseFloat(s.width) + 16) / 2, mid: r.left + r.width / 2 + (parseFloat(el.style.getPropertyValue('--tip-dx')) || 0) }; });
+      assert.match(tip.text, /\t/);
+      assert.ok(tip.mid - tip.half >= 0 && tip.mid + tip.half <= innerWidthOf(page), JSON.stringify(tip));
+    }, { hash: '#/12' })),
+
     // Aufnahme vom 24.12.: Pins am Rand lagen so dicht an der Displaykante, dass die Karte beim Antippen jedes Mal nach innen rückte
     ...[['Handy', PHONE], ['Tablet', TABLET], ['Desktop', DESKTOP]].map(([name, device]) => flow(`Startzoom ${name}: kein Popup verschiebt die Karte; Statusleiste/Dynamic Island und Logo bleiben frei von Pins und Popups`, device, async page => {
       await page.clock.setSystemTime(NOON);   // laufende Uhr: sonst endet der Flug am Desktop nie

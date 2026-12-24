@@ -213,15 +213,15 @@
     font-size: 1.2em;
   }
 
-  /* Language-Switcher unabhängig von search-container */
+  /* Logo und Zahnrad: in der installierten App läuft die Karte unter der Statusleiste durch (--safe-top > 0) → darunter bzw. daneben;
+     im Browser-Tab gehört die Statusleiste nicht zur Seite (--safe-top = 0) → beide oben auf gleicher Höhe */
   .settings-switcher {
     right: calc(1.5em + 7px);
-    top: calc(1em + 16px);
+    top: calc(1em - 2px + min(18px, var(--safe-top)));
   }
 
-  /* Obere UI-Elemente 24px tiefer (unterhalb der Statusbar) */
   .title-bar {
-    top: calc(1em + 44px);
+    top: calc(1em + min(44px, var(--safe-top)));
     gap: 0.2em;
   }
 

@@ -22,15 +22,6 @@ export const isPhone = () => matches(PHONE_QUERY);
 /** Höhe von Statusleiste/Dynamic Island über der Karte (px; 0, wenn der Browser sie selbst freihält) — CSS `--safe-top` in tokens.css */
 export const safeTop = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--safe-top')) || 0;
 
-/**
- * Gerät mit „Platz“ für breitere Darstellungen (Desktop, iPad — auch im Hochformat und mit offener Safari-Seitenleiste, wo der Viewport < 768 px schrumpft):
- * kürzeste Bildschirmkante ≥ 768 px ODER Viewport ≥ 768 px. Phones (kürzeste Kante < 768) bleiben außen vor.
- */
-export const isRoomyDevice = () => {
-  const s = window.screen;
-  return !s || Math.min(s.width, s.height) >= 768 || window.innerWidth >= 768;
-};
-
 // Zeilenhöhen der Dropdown-Items (result-list.css) — Phone 40px, Tablet 44px
 const PHONE_ROW_H = 40;
 const TABLET_ROW_H = 44;
