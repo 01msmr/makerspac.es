@@ -111,7 +111,7 @@ test('Such-Kopf', { concurrency: 4 }, async t => {
       await page.keyboard.press('Enter');
       await until(async () => assert.equal(await page.locator('#search-bar').inputValue(), name.trim()));
       await until(async () => assert.equal(await count(page), 1));
-      await page.locator('.leaflet-popup').waitFor();
+      await page.waitForFunction(() => document.querySelectorAll('.leaflet-popup').length === 1);   // das vorige Popup blendet noch 200 ms aus
       assert.match(await page.evaluate(() => location.hash), /^#\/germany\/.+\/\d+\//);
     }),
 
@@ -130,7 +130,7 @@ test('Such-Kopf', { concurrency: 4 }, async t => {
       const n = await count(page), hash = await page.evaluate(() => location.hash);
       const item = page.locator(ITEM).nth(2);
       await item.tap();
-      await page.locator('.leaflet-popup').waitFor();
+      await page.waitForFunction(() => document.querySelectorAll('.leaflet-popup').length === 1);   // das vorige Popup blendet noch 200 ms aus
       assert.deepEqual([await count(page), await page.locator('#search-bar').inputValue(), await page.evaluate(() => location.hash)], [n, '', hash]);
       assert.equal(await page.locator(`${ITEM}.active`).count(), 1);
     }),
