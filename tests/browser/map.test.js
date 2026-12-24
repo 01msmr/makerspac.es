@@ -86,6 +86,8 @@ test('Karte', { concurrency: 4 }, async t => {
       const icons = await row.locator('i, .popup-workshops-more').filter({ visible: true }).evaluateAll(els => els.map(e => e.getBoundingClientRect()).map(r => [r.left, r.right]));
       assert.ok(tip.mid > icons[0][0] && tip.mid < icons.at(-1)[1], 'Liste steht über den Symbolen');
       assert.ok(tip.mid - tip.half >= 0 && tip.mid + tip.half <= innerWidthOf(page), JSON.stringify(tip));
+      // Die Karte fährt so hin, dass Logo, Liste und Popup über dem Pin Platz haben (zoom-manager.js singlePinY): die Liste verdeckt das Popup nicht
+      assert.equal(await row.getAttribute('data-microtip-position'), 'top');
       // … und ganz im sichtbaren Teil der Karte: ohne freien Platz über der Zeile klappt die Liste nach unten auf
       const y = await row.evaluate(el => { const s = getComputedStyle(el, '::after'), r = el.getBoundingClientRect(), h = parseFloat(s.height) + parseFloat(s.paddingTop) + parseFloat(s.paddingBottom), down = el.dataset.microtipPosition === 'bottom'; return { top: down ? r.bottom + 11 : r.top - 16 - h, bottom: down ? r.bottom + 11 + h : r.top - 16, map: document.getElementById('map').getBoundingClientRect().bottom }; });
       assert.ok(y.top >= (device === PHONE ? SAFE_TOP : 0) && y.bottom <= y.map, JSON.stringify(y));

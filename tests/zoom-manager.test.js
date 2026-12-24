@@ -134,3 +134,11 @@ test('findFitTranslation: unlösbar → null (Punkte breiter als Viewport)', () 
   const pts = [{ x: 0, y: 0 }, { x: 2000, y: 0 }];
   assert.equal(findFitTranslation(pts, 1000, 800, null, null, M), null);
 });
+
+test('Einzelner Space: Pin so tief, dass Logo, Werkstatt-Liste und Popup darüber passen; nie über der Mitte, nie in der Quellenangabe', async () => {
+  const { singlePinY } = await import('../js/map/zoom-manager.js');
+  assert.equal(singlePinY({ height: 800, uiBottom: 82, listHeight: 150 }), 82 + 8 + 150 + 290);
+  assert.equal(singlePinY({ height: 1400, uiBottom: 82, listHeight: 150 }), 700);   // genug Platz: Mitte
+  assert.equal(singlePinY({ height: 500, uiBottom: 52, listHeight: 150 }), 464);    // kleiner Bildschirm: 36 px über dem unteren Rand
+  assert.equal(singlePinY({ height: 800, uiBottom: 82, listHeight: 0 }), 400);      // keine Werkstätten: Mitte (380 reichen)
+});

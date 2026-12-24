@@ -346,7 +346,8 @@ export class RoutingManager {
     if (appContext.searchHeader?._manualSpaceClick) return; // Kein Zoom bei direktem Marker-Klick/Tap
     if (!appContext.map || locations.length === 0) return;
     if (locations.length === 1) {
-      appContext.map.setView([locations[0].loc.lat, locations[0].loc.long], 15);
+      const marker = appContext.markerById.get(locations[0].ID);
+      appContext.map.setView(marker && appContext.zoomManager ? appContext.zoomManager.pinCenter(marker, 15) : [locations[0].loc.lat, locations[0].loc.long], 15);
     } else {
       const bounds = L.latLngBounds(locations.map(loc => [loc.loc.lat, loc.loc.long]));
       appContext.map.fitBounds(bounds, { padding: [12, 12] });

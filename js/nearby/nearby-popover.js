@@ -164,7 +164,7 @@ export class NearbyPopover {
   flyToSpace(location) {
     const marker = appContext.markerById.get(location.ID);
     if (!marker) return;
-    this.map.flyTo(marker.getLatLng(), settings.defaultZoomLevel);
+    this.map.flyTo(appContext.zoomManager?.pinCenter(marker, settings.defaultZoomLevel) ?? marker.getLatLng(), settings.defaultZoomLevel);
     setTimeout(() => { marker.openPopup(); this.o.onClose(); }, 500);
   }
 

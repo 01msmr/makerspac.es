@@ -68,6 +68,9 @@ export function getWorkshopsTooltipParts(workshops) {
 export const WORKSHOP_TIP_TWO_COLS_FROM = 8;
 const tooltipCols = (/** @type {string[]} */ workshops) => (workshops.length >= WORKSHOP_TIP_TWO_COLS_FROM ? 2 : 1);
 
+/** Höhe des Tooltips (px): Überschrift + Leerzeile + Namen je 16 px, dazu 6 px Innenabstand @param {string[]} workshops */
+export const workshopsTooltipHeight = workshops => (workshops.length ? 16 * (2 + Math.ceil(workshops.length / tooltipCols(workshops))) + 6 : 0);
+
 /** @param {string[]} workshops @returns {string} Text für aria-label (HTML) */
 export function getWorkshopsTooltip(workshops, cols = tooltipCols(workshops)) {
   const { heading, names } = getWorkshopsTooltipParts(workshops);
