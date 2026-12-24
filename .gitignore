@@ -8,6 +8,7 @@ __*.js
 status.json
 # Status-Gedächtnis (nicht öffentlich: nur Actions-Cache, nie committen/hochladen)
 status-memory.json
+dead-sites-memory.json
 
 # Generierte Datendateien (werden bei jedem Deploy neu erzeugt + hochgeladen)
 data/spaces-*.json

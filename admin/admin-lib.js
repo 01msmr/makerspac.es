@@ -51,7 +51,7 @@ export function parseDisabledIssue(issue) {
   if (typeof disabled !== 'boolean') return null;
   const has = n => (issue.labels || []).some(l => (typeof l === 'string' ? l : l?.name) === n);
   return {
-    number: issue.number, title: issue.title, spaceId: parseInt(id[1], 10), disabled,
+    number: issue.number, title: issue.title, spaceId: parseInt(id[1], 10), disabled, reason: (issue.body.match(/^\*\*Grund:\*\* (.+)$/m) || [])[1] || '',
     ok: has(OK_LABEL), problem: has(PROBLEM_LABEL), url: issue.html_url, assignees: assigneesOf(issue), updated: Date.parse(issue.updated_at) || 0,
   };
 }

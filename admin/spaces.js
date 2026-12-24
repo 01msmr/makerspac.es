@@ -220,6 +220,7 @@ function evidenceFor(key, sp) {
       if (still()) reason.textContent = problemReason(cs) || 'Kein Kommentar des Bots gefunden — siehe Issue auf GitHub.';
     }).catch(() => { if (still()) reason.textContent = 'Grund konnte nicht geladen werden.'; });
   }
+  if (key === 'disabled' && p.reason) out.push(evBox('Grund', el('blockquote', { textContent: p.reason })));
   if (key === 'spaceapi' && p.endpoint) {
     // oben der Vorschlag selbst (alt → neu), darunter abgesetzt: was die neue Adresse meldet (unsere Einträge bleiben)
     const change = el('table', { className: 'ev-table ev-change' });

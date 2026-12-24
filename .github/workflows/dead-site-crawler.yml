@@ -1,0 +1,65 @@
+# Zweck:  Findet Spaces, deren Website es nicht mehr gibt → Issues „Deaktiviert: <Name>“ (Label data-update, ohne ok).
+# Wann: jeden zweiten Tag (Cron). Ein Space wird erst vorgeschlagen, wenn seine Website an 5 nicht direkt aufeinander folgenden Tagen fehlte (je Tag zweimal geprüft).
+# Von Hand wahlweise dry-run (nur Bericht, zählt nicht). Bericht: Zusammenfassung des Laufs.
+# Danach: prüfen im /admin/ (Reiter „Spaces“) → übernehmen oder verwerfen. Verworfenes wird nicht erneut vorgeschlagen.
+
+name: "🔍 Dead Site Crawler"
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+on:
+  schedule:
+    - cron: "43 4 */2 * *"   # 31. → 1. folgen direkt aufeinander: der zweite Tag zählt dann nicht (countDay)
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Modus — dry-run = nur Bericht · create-issues = Issues anlegen"
+        required: true
+        default: "dry-run"
+        type: choice
+        options:
+          - dry-run
+          - create-issues
+      id:
+        description: "Nur Space mit dieser ID"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+  issues: write    # gh issue create / close
+
+jobs:
+  crawl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      # Gedächtnis (gezählte Tage je Space): nur im Actions-Cache, nie in git
+      - name: Gezählte Tage laden
+        uses: actions/cache/restore@v4
+        with:
+          path: dead-sites-memory.json
+          key: dead-sites-memory-${{ github.run_id }}
+          restore-keys: dead-sites-memory-
+      - name: Websites prüfen
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MODE: ${{ inputs.mode }}
+          SPACE_ID: ${{ inputs.id }}
+        run: |
+          ARGS=()
+          # Cron-Läufe haben keine Eingaben (leer) → create-issues; nur ein ausdrückliches dry-run legt nichts an
+          if [ "$MODE" != "dry-run" ]; then ARGS+=(--create-issues); fi
+          if [ -n "$SPACE_ID" ]; then ARGS+=(--id "$SPACE_ID"); fi
+          node tools/dead-site-crawler.js "${ARGS[@]}"
+      - name: Gezählte Tage speichern
+        if: inputs.mode != 'dry-run'
+        uses: actions/cache/save@v4
+        with:
+          path: dead-sites-memory.json
+          key: dead-sites-memory-${{ github.run_id }}

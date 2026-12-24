@@ -46,7 +46,7 @@ export function sameWorkshops(a, b) {
 
 /**
  * Inhalt, den ein vorhandenes Crawler-Issue vorschlägt.
- * workshops → string[] | null · events → normalisierte URL | null · weekly → deltaKey (String) | null (null = kein Fund / kein Block)
+ * disabled → true | false | null · workshops → string[] | null · events → normalisierte URL | null · weekly → deltaKey (String) | null (null = kein Fund / kein Block)
  */
 export function proposalFromIssue(issue, kind) {
   const body = issue.body || '';
@@ -65,6 +65,9 @@ export function proposalFromIssue(issue, kind) {
     if (!m) return null;
     try { const v = JSON.parse(m[1]); return v['space.init'] != null ? deltaKey({ 'space.init': v['space.init'] }) : null; } catch { return null; }   // nur der Gründungs-Teil
   }
+  if (kind === 'disabled') {
+    try { return JSON.parse(body.match(RE_WEEKLY)?.[1] ?? '{}').disabled ?? null; } catch { return null; }
+  }
   const m = body.match(RE_EVENTS);
   return m ? normalizeUrl(m[1]) : null;
 }
@@ -77,7 +80,7 @@ const sameProposal = (kind, a, b) => (kind === 'workshops'
  * Entscheidet über einen Crawler-Fund anhand der INHALTE.
  *  - skip: Fund == integrierter Stand, oder == jüngster früherer Vorschlag (Website seit dem letzten Crawl unverändert)
  *  - propose: jede andere Abweichung = neuere Änderung; offene ältere Vorschläge mit anderem Inhalt werden ersetzt
- * @param {{kind:'workshops'|'events'|'weekly'|'init', found:string[]|string|null, integrated?:string[]|string|null, issues:{number:number,state:string,createdAt:string,body:string}[]}} a
+ * @param {{kind:'workshops'|'events'|'weekly'|'init'|'disabled', found:string[]|string|boolean|null, integrated?:string[]|string|null, issues:{number:number,state:string,createdAt:string,body:string}[]}} a
  * @returns {{action:'skip'|'propose', reason:string, supersede:number[]}}
  */
 export function decideProposal({ kind, found, integrated, issues }) {
@@ -109,7 +112,7 @@ export function decideProposal({ kind, found, integrated, issues }) {
 export function loadSpaceIssues({ label, prefix, required, root }) {
   const bySpace = new Map();
   try {
-    const raw = execFileSync('gh', ['issue', 'list', '--label', label, '--state', 'all', '--json', 'number,title,body,state,createdAt', '--limit', '2000'],
+    const raw = execFileSync('gh', ['issue', 'list', '--label', label, '--state', 'all', '--json', 'number,title,body,state,createdAt,labels', '--limit', '2000'],
       { cwd: root, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] });
     for (const i of JSON.parse(raw)) {
       if (!(i.title || '').startsWith(prefix)) continue;
