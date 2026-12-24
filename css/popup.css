@@ -318,10 +318,9 @@ a#titleurl:hover h3.space-unknown .fas {
   width: 0;
   min-width: max(100%, calc(var(--ws-min, 0) * (1.4em + 8px) + 1.2em));
   justify-self: stretch;
-  /* Das „…“ steht auf der Schrift-Grundlinie, die Icon-Glyphen ragen aber ~0,14 em darunter: Zeile um 0,14 em nach unten (padding-top), Icons per top zurück
+  /* Das „…“ steht auf der Schrift-Grundlinie, die Icon-Glyphen ragen aber ~0,14 em darunter: Zeile um 0,14 em nach unten (padding-top der inneren Zeile, sonst schneidet deren overflow die Icons oben ab), Icons per top zurück
      (Icons bleiben an Ort und Stelle, das „…“ rutscht auf die Unterkante der Icons); Zeilenhöhe unverändert (margin-bottom gleicht aus). */
   margin: 4px 0 calc(4px - 0.14em);
-  padding-top: calc(2px + 0.14em);
   padding-left: 6px;
   font-size: 1em;
   line-height: 1;
@@ -331,6 +330,7 @@ a#titleurl:hover h3.space-unknown .fas {
 /* Innere Zeile: einzeilig, mit „…“ gekürzt (text-overflow braucht overflow:hidden — daher NICHT am Tooltip-Element) */
 .popup-workshops-row {
   display: block;
+  padding-top: calc(2px + 0.14em);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

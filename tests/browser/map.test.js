@@ -76,6 +76,9 @@ test('Karte', { concurrency: 4 }, async t => {
       await row.dispatchEvent('pointerdown', { bubbles: true });
       const tip = await row.evaluate(el => { const s = getComputedStyle(el, '::after'), r = el.getBoundingClientRect(); return { text: el.getAttribute('aria-label'), half: (parseFloat(s.width) + 16) / 2, mid: r.left + r.width / 2 + (parseFloat(el.style.getPropertyValue('--tip-dx')) || 0) }; });
       assert.match(tip.text, /\t/);
+      // Aufnahme vom 24.12.: die kürzende Zeile (overflow) schnitt die Symbole oben ab
+      const cut = await page.locator('.popup-workshops-row').evaluate(el => { const box = el.getBoundingClientRect(), i = el.querySelector('i').getBoundingClientRect(); return i.top < box.top || i.bottom > box.bottom; });
+      assert.equal(cut, false, 'Symbole abgeschnitten');
       const icons = await row.locator('i').evaluateAll(els => els.map(e => e.getBoundingClientRect()).map(r => [r.left, r.right]));
       assert.ok(tip.mid > icons[0][0] && tip.mid < icons.at(-1)[1], 'Liste steht über den Symbolen');
       assert.ok(tip.mid - tip.half >= 0 && tip.mid + tip.half <= innerWidthOf(page), JSON.stringify(tip));
