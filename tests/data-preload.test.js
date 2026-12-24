@@ -7,18 +7,18 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
-import { earlyUrls, fetchEarly } from '../data-preload.js';
-import { resolveLanguage } from '../i18n.js';
+import { earlyUrls, fetchEarly } from '../js/data-preload.js';
+import { resolveLanguage } from '../js/i18n.js';
 
 test('1: EIN Datensatz, früh gestartet — auch mit Länder-Link; kein Nachladen in map.js', () => {
   assert.deepEqual(earlyUrls('uk'), ['data/spaces-all.json', 'data/lang.uk.json']);
-  const map = readFileSync(new URL('../map.js', import.meta.url), 'utf8');
+  const map = readFileSync(new URL('../js/map.js', import.meta.url), 'utf8');
   assert.match(map, /fetchEarly\('\.\/data\/spaces-all\.json'\)/);
   assert.equal(map.match(/data\/(?:spaces|markers)[^']*\.json'/g).length, 1, 'keine zweite Datenstufe (Liste würde springen)');
 });
 
 test('2: Straßenzeile steht auch ohne Straße (Stadt springt nicht, Phone-CSS blendet die erste Zeile aus)', () => {
-  assert.match(readFileSync(new URL('../listing-core.js', import.meta.url), 'utf8'), /\$\{streetText \|\| '&nbsp;'\}/);
+  assert.match(readFileSync(new URL('../js/listing-core.js', import.meta.url), 'utf8'), /\$\{streetText \|\| '&nbsp;'\}/);
 });
 
 test('3: fetchEarly übernimmt den früh gestarteten Fetch genau einmal, danach normaler fetch()', async () => {
@@ -77,6 +77,6 @@ test('5: Inline-Skript steht GANZ OBEN im <head> (vor allen Stylesheets/Preloads
   const first = head.indexOf('window.__early');
   assert.ok(first > 0 && first < head.indexOf('rel="preload"') && first < head.indexOf('rel="stylesheet"'));
   assert.ok(!/preload"[^>]*Roboto-SemiBold/.test(head), 'kein Preload der 55-KB-Schrift (font-display: swap)');
-  assert.match(readFileSync(new URL('../main-layout.css', import.meta.url), 'utf8'), /Roboto[\s\S]{0,160}font-display: swap/);
+  assert.match(readFileSync(new URL('../css/main-layout.css', import.meta.url), 'utf8'), /Roboto[\s\S]{0,160}font-display: swap/);
   assert.ok(!/qrcode\.min\.js"><\/script>/.test(head), 'QR-Bibliothek wird nicht mehr bei jedem Start geladen');
 });

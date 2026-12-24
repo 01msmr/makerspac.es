@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const src = readFileSync(new URL('../data-store.js', import.meta.url), 'utf8');
+const src = readFileSync(new URL('../js/data-store.js', import.meta.url), 'utf8');
 const method = name => { const a = src.search(new RegExp(`^  ${name}\\(.*\\) \\{$`, 'm')); assert.ok(a > 0, name); return src.slice(a, src.indexOf('\n  }\n', a)); };
 
 test('Start wendet das Farbschema an, ohne den Umzugslink zu kopieren', () => {
@@ -14,27 +14,27 @@ test('Start wendet das Farbschema an, ohne den Umzugslink zu kopieren', () => {
 
 test('Adresse enthält nie Einstellungen oder Favoriten: nur routing.js schreibt sie', () => {
   assert.doesNotMatch(src.replace(/\/\/.*/g, ''), /replaceState|location\.hash/);
-  const mgr = readFileSync(new URL('../bookmark-manager.js', import.meta.url), 'utf8');
+  const mgr = readFileSync(new URL('../js/bookmark-manager.js', import.meta.url), 'utf8');
   assert.doesNotMatch(mgr, /replaceState|location\.hash/);
 });
 
 test('Türstatus: EINE Meldung für alle Spaces (nicht je Space ein Filterlauf)', () => {
-  const api = readFileSync(new URL('../spaceapi-static.js', import.meta.url), 'utf8');
+  const api = readFileSync(new URL('../js/spaceapi-static.js', import.meta.url), 'utf8');
   assert.equal(api.match(/this\.fireStatusUpdate\(/g).length, 1);
   assert.match(api, /if \(updated\.length\) this\.fireStatusUpdate\(updated\)/);
 });
 
 test('Space-Link auf der geöffneten Seite: Länderfilter, alte Suche und altes Popup stören ihn nicht', () => {
-  const routing = readFileSync(new URL('../routing.js', import.meta.url), 'utf8');
+  const routing = readFileSync(new URL('../js/routing.js', import.meta.url), 'utf8');
   const show = routing.slice(routing.indexOf('  showLocations('), routing.indexOf('  zoomToLocations('));
   assert.match(show, /_activeCountryFilter = null/);
   assert.match(show, /searchBar\.value = ''/);
   assert.match(show, /pillsManager\?\.clear\(\)/);
-  assert.match(readFileSync(new URL('../marker-manager.js', import.meta.url), 'utf8'), /clearLocationURL\(marker\.locationId\)/);
+  assert.match(readFileSync(new URL('../js/marker-manager.js', import.meta.url), 'utf8'), /clearLocationURL\(marker\.locationId\)/);
 });
 
 test('Suche: ein neuer Ort ersetzt den alten (zwei Orte zugleich ergeben immer 0 Treffer)', async () => {
-  const { SearchPillsManager } = await import('../search-pills.js');
+  const { SearchPillsManager } = await import('../js/search-pills.js');
   const calls = [];
   const m = Object.assign(Object.create(SearchPillsManager.prototype), { pills: new Map(), render() {}, updateSearchBarPadding() {}, onChangeCallback: p => calls.push(p.map(x => x.text)) });
   m.addPill({ type: 'city', text: 'Berlin' });
@@ -49,7 +49,7 @@ test('QR-Code „an ein anderes Gerät“ enthält immer Einstellungen + Favorit
   assert.doesNotMatch(qr, /= window\.location\.href/);
 });
 
-const sync = readFileSync(new URL('../datasync.js', import.meta.url), 'utf8');
+const sync = readFileSync(new URL('../js/datasync.js', import.meta.url), 'utf8');
 /** Öffnet einen Link mit den gespeicherten Daten `start`; liefert Speicher + Adresse danach */
 const openLink = (hash, start = {}, search = '') => {
   const store = { ...start };
@@ -75,7 +75,7 @@ test('Gelöschte Favoriten bringt ein Umzugslink nicht zurück; das Lesezeichen-
   global.location ??= { hash: '', search: '', pathname: '/' };
   global.window ??= { addEventListener() {}, matchMedia: () => ({ matches: false, addEventListener() {} }), dispatchEvent() {} };
   global.document ??= { querySelectorAll: () => [], documentElement: { style: { setProperty() {} } }, addEventListener() {} };
-  const { BookmarkManager } = await import('../bookmark-manager.js');
+  const { BookmarkManager } = await import('../js/bookmark-manager.js');
   const m = new BookmarkManager();
   m.toggleBookmark(12); m.saveBookmarks(true);
   assert.equal(openLink('#s=0de-12.234.7', store).store.makerspace_bookmarks, '[234,7]');

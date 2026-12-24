@@ -62,7 +62,10 @@
 
 ---
 
-## Datei-Karte (Root)
+## Datei-Karte
+
+> Browser-Module liegen in **`js/`**, eigene Stylesheets in **`css/`** (ADR-015); in dieser Doku stehen sie ohne Ordner. Im Hauptverzeichnis bleiben Seiten,
+> `sw.js`, Daten und Konfiguration. Alte Adressen (`/embed.js`, `/embed.css`) reicht `.htaccess` intern weiter. Wächter: `tests/structure.test.js`.
 
 ### JavaScript
 
@@ -76,7 +79,7 @@
 | `admin/reset.html` + `admin/reset.js` | **„App zurücksetzen“:** meldet alle Service Worker ab, leert alle Caches und die Daten-Zwischenspeicher in `localStorage` (`ms-markers-cache`, `ms-split-*`) und leitet zurück (`?next=`, nur eigene Pfade). **Token, Lesezeichen, Einstellungen bleiben.** Liegt unter `/admin/` → kein Service Worker (auch keine alte Version) fängt die Seite ab, sie kommt immer frisch vom Server; per `robots.txt` gesperrt. Aufgerufen von „App zurücksetzen“ im Admin (Notausgang; der „Veraltet“-Toast lädt nur noch normal neu) | `resetApp`, `safeNext`, `isDataCacheKey` |
 | `update-notice.js` | „Veraltet“-Hinweis: erkennt per `index.html` (nach der SW-Registrierung, `import()`) eine neu installierte Service-Worker-Version bzw. fragt beim Zurückkehren zum Tab (`visibilitychange`) nach; zeigt über `toast.js` einen **mittigen, bleibenden Toast** „Veraltet · neue Version verfügbar · geöffnet vor 3 Std.“ mit Knopf „Neu laden“ (normales `location.reload()` — der neue Service Worker ist per `skipWaiting` schon aktiv; 7 Sprachen; `/admin/reset.html` bleibt Notausgang). Wartet, solange das Overlay (Formular) offen ist | `initUpdateNotice`, `formatAge`, `toastSubtitle` |
 | `favorite-greeting.js` | Begrüßung beim Seitenbesuch (lazy aus `map.js` per `import()` in Leerlaufzeit nach Phase `app`, im SW-Precache, **nicht** in `modulepreload`; nicht in Embed/Demo, nicht mit `?noui`): Favoriten mit Wochentermin in ≤ 3 Std. (Regel = Push, `dueSpaces(…, {ignoreQuiet:true})`, keine Ruhezeit) als Karten-Stapel (Desktop bis 3 links der Leiste auf Höhe oben; Touch bis 2 kompakt unter der Leiste; darüber „+x weitere“ → Favoriten-Filter an, `routingManager.showFavorites()`) + **Glocke** (`.settings-bell`, in `.settings-switcher` zwischen Zoom-Reset und Zahnrad; Farbe = echter Türstatus `location.isOpen` des nächsten Favoriten, sonst neutral; Klick zeigt/schließt die Karten gemeinsam). Einfahren 180 ms von oben, Schließen = „Genie“-Einschrumpfen in die Glocke (WAAPI, nur `transform`/`opacity`; Reduced Motion: Fade); gemeinsamer Lesezeit-Timer 8–20 s (pausiert bei Hover/Halten); Esc / Wischen nach oben / Einstellungen öffnen (`settingsPopoverOpened`) schließen alle; überlappt der Stapel das Logo → `.title.greeting-dim`. Je Space und Tag einmal automatisch (`localStorage greetShown`); startet beim Laden (Termine sind dann schon da). Die System-Push-Meldung bleibt unabhängig (`sw.js` zeigt sie immer). |
-| `push-due.js` | Regel „welche Favoriten sind fällig?“ (pure; Wurzel, weil Browser **und** Server sie nutzen: `favorite-greeting.js` / `tools/build-push-plan.js` über den Re-Export `tools/lib/push-due.js`; im SW-Precache). |
+| `push-due.js` | Regel „welche Favoriten sind fällig?“ (pure; in js/, weil Browser **und** Server sie nutzen: `favorite-greeting.js` / `tools/build-push-plan.js` über den Re-Export `tools/lib/push-due.js`; im SW-Precache). |
 | `push-notify.js` | Web-Push-Abo der PWA (Leaf, lazy aus `data-store.js` per `import()`, im SW-Precache): `pushState()` (unsupported / needs-install (iOS ohne Homescreen-Installation) / denied / off / on), `enable()` (Erlaubnis per Tipp, abonnieren, an `push/subscribe.php` melden), `disable()`, `syncNow()`, `initSync()` (Favoriten-/Sprachänderungen verzögert nachmelden); `PUSH_PUBLIC_KEY` (öffentlicher VAPID-Schlüssel, auch vom Versand genutzt). ADR-011 | `pushState`, `enable`, `disable`, `initSync`, `PUSH_PUBLIC_KEY` |
 | `toast.js` | Leaf-Modul: Info-Toast unter dem Logo (Kopier-Bestätigungen, Auto-Land-Hinweis); Optionen `center` / `sticky` / `action` für mittige, bleibende Toasts mit Knopf | `showToast` (export) |
 | `marker-manager.js` | Marker/Popup/Sticky/Connection-Line-Logik, aus map.js extrahiert | `initMarkerManager`, `createMarkerForLocation`, `clearStickyPopup`, `updateMarkerIconForLocation` u.a. (export) |
@@ -320,7 +323,7 @@ Test-Falle: der Service Worker liefert cache-first alte CSS/JS — beim Testen S
 
 ### Brace-Depth-Check nach CSS-Änderungen
 ```bash
-node -e "const fs=require('fs'),css=fs.readFileSync('search.css','utf8');let d=0;for(const c of css){if(c==='{')d++;else if(c==='}')d--;}console.log('depth:',d,d===0?'✅':'❌');"
+node -e "const fs=require('fs'),css=fs.readFileSync('css/search.css','utf8');let d=0;for(const c of css){if(c==='{')d++;else if(c==='}')d--;}console.log('depth:',d,d===0?'✅':'❌');"
 ```
 
 ---

@@ -93,7 +93,7 @@ Nach CSS-Änderungen im `@media`-Block prüfen ob die Klammern korrekt sind:
 ```bash
 node -e "
   const fs = require('fs');
-  const css = fs.readFileSync('search.css', 'utf8');
+  const css = fs.readFileSync('css/search.css', 'utf8');
   let d = 0;
   for (const c of css) { if (c === '{') d++; else if (c === '}') d--; }
   console.log('depth:', d, d === 0 ? '✅' : '❌ FEHLER');

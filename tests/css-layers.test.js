@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { LAYER_OF } from '../tools/wrap-css-layers.js';
 
 const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
-const ORDER = read('tokens.css').match(/^@layer ([a-z, ]+);$/m)?.[1].split(',').map(s => s.trim());
+const ORDER = read('css/tokens.css').match(/^@layer ([a-z, ]+);$/m)?.[1].split(',').map(s => s.trim());
 
 test('1: Ebenen-Reihenfolge steht in tokens.css, vendor ganz unten', () => {
   assert.ok(ORDER, '@layer-Reihenfolge fehlt in tokens.css');
@@ -21,9 +21,9 @@ test('2: jede CSS-Datei ist in ihre Ebene gewickelt (node tools/wrap-css-layers.
   }
 });
 
-test('3: kein nicht eingetragenes CSS im Repo-Wurzelverzeichnis (neue Datei → LAYER_OF + tokens.css ergänzen)', async () => {
+test('3: kein nicht eingetragenes CSS in css/ (neue Datei → LAYER_OF + tokens.css ergänzen)', async () => {
   const { readdirSync } = await import('node:fs');
-  const files = readdirSync(new URL('../', import.meta.url)).filter(f => f.endsWith('.css'));
+  const files = readdirSync(new URL('../css/', import.meta.url)).map(f => `css/${f}`).filter(f => f.endsWith('.css'));
   for (const f of files) assert.ok(f in LAYER_OF, `${f} fehlt in tools/wrap-css-layers.js LAYER_OF`);
 });
 
@@ -31,7 +31,7 @@ test('4: Seiten, die App-CSS laden, laden tokens.css vor allen Ebenen-Dateien', 
   for (const page of ['index.html', 'embed.html', 'admin/index.html']) {
     const html = read(page);
     const links = [...html.matchAll(/<link rel="stylesheet" href="([^"]+\.css)"/g)].map(m => m[1].replace(/^\//, ''));
-    const t = links.indexOf('tokens.css');
+    const t = links.indexOf('css/tokens.css');
     assert.ok(t >= 0, `${page}: tokens.css fehlt`);
     for (const l of links.slice(0, t)) assert.ok(LAYER_OF[l.replace(/^\.\//, '')] === 'vendor' || !(l in LAYER_OF), `${page}: ${l} vor tokens.css`);
   }

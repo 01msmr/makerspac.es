@@ -143,6 +143,10 @@ Leerlaufzeit) werden per `import()` nachgeladen und stehen **nicht** in `modulep
 
 ## Projektstruktur auf einen Blick
 
+**Browser-Module in `js/`, eigene Stylesheets in `css/`** (ADR-015; hier ohne Ordner genannt). Im Hauptverzeichnis nur Seiten, `sw.js`, Daten und
+Konfiguration (Wächter `tests/structure.test.js`). Pfade in JS-Strings gelten ab der Seite (`'data/…'`, `ensureCss('css/…')`), Importe ab dem Modul,
+`url(…)` in `css/` mit `../`. Alte Adressen (`/embed.js`) reicht `.htaccess` intern weiter — Regel nicht entfernen, nicht in eine 301 ändern.
+
 ```
 map.js              → Einstieg, Bootstrap, AppContext-Lifecycle, Marker-Setup
 main.js             → Orchestrierung, Module verknüpfen

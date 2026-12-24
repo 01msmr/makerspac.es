@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const js = readFileSync(new URL('../embed.js', import.meta.url), 'utf8');
+const js = readFileSync(new URL('../js/embed.js', import.meta.url), 'utf8');
 
 test('Tastatur übernimmt: Pfeiltasten setzen die Eingabemethode (pointer-events: none auf den Einträgen = kein :hover) und die Markierung liegt auf dem gewählten Space', () => {
   assert.match(js, /e\.preventDefault\(\);\s*this\.setInputMethod\('keyboard'\);/);

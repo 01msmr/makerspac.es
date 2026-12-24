@@ -90,7 +90,7 @@ async function indexSession(b, scheme, dev) {
     await p.evaluate(() => window.dataStore.showSettingsQRCode()); await sleep(p, 1200); await snap('sync');
     await p.evaluate(() => document.querySelector('.sync-dialog-overlay')?.remove());
     for (const tab of ['addspace', 'embed', 'about', 'changes']) {
-      await p.evaluate(async (tab) => { const m = await import('/overlay-loader.js'); await m.openOverlayTab(tab); }, tab); await sleep(p, 900); await snap(`overlay-${tab}`);
+      await p.evaluate(async (tab) => { const m = await import('/js/overlay-loader.js'); await m.openOverlayTab(tab); }, tab); await sleep(p, 900); await snap(`overlay-${tab}`);
       await p.keyboard.press('Escape'); await p.evaluate(() => document.querySelector('.embed-close-btn')?.click()); await sleep(p);
     }
     await p.mouse.click(300, 400, { button: 'right' }); await sleep(p, 1500); await snap('nearby');

@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { formatIn, formatClock, doorStatus, statusColorVar, readTimeMs, splitCards } from '../favorite-greeting.js';
-import { dueSpaces } from '../push-due.js';
+import { formatIn, formatClock, doorStatus, statusColorVar, readTimeMs, splitCards } from '../js/favorite-greeting.js';
+import { dueSpaces } from '../js/push-due.js';
 import { installI18n } from './_i18n.js';
 
 installI18n();   // Texte kommen aus lang.json → greeting (window.i18n.get)
@@ -45,29 +45,29 @@ test('dueSpaces: ignoreQuiet zeigt auch nachts, Standard (Push) bleibt stumm', (
 });
 
 test('Wiring: lazy aus map.js, im SW-Precache, NICHT in modulepreload; Server importiert dieselbe Regel', () => {
-  assert.match(read('map.js'), /import\('\.\/favorite-greeting\.js'\)/);
+  assert.match(read('js/map.js'), /import\('\.\/favorite-greeting\.js'\)/);
   const sw = read('sw.js');
-  assert.match(sw, /'\/favorite-greeting\.js'/);
-  assert.match(sw, /'\/push-due\.js'/);
+  assert.match(sw, /'\/js\/favorite-greeting\.js'/);
+  assert.match(sw, /'\/js\/push-due\.js'/);
   assert.ok(!/favorite-greeting\.js/.test(read('index.html')), 'lazy: nicht in modulepreload');
-  assert.match(read('tools/lib/push-due.js'), /export \* from '\.\.\/\.\.\/push-due\.js'/);
-  assert.match(read('data-store.js'), /dispatchEvent\(new Event\('settingsPopoverOpened'\)\)/);
+  assert.match(read('tools/lib/push-due.js'), /export \* from '\.\.\/\.\.\/js\/push-due\.js'/);
+  assert.match(read('js/data-store.js'), /dispatchEvent\(new Event\('settingsPopoverOpened'\)\)/);
 });
 
 test('Glocke/Karten: Stil-Regeln (Türstatus-Farben, Logo-Abdimmen, Zoom-Reset aus dem Layout)', () => {
-  const css = (read('main-components.css') + read('settings.css') + read('overlay.css'));
+  const css = (read('css/main-components.css') + read('css/settings.css') + read('css/overlay.css'));
   assert.match(css, /\.settings-bell\[data-door="open"\]\s*\{ color: var\(--space-open\); \}/);
   assert.match(css, /\.settings-bell\[data-door="closed"\]\s*\{ color: var\(--space-closed\); \}/);
   // Karten: Hintergrund = Statusfarbe (--status-color, vom Skript je Space gesetzt), Text/Symbole weiß; Rückfall gelb
   assert.match(css, /\.greeting-card \{[^}]*background: var\(--status-color, var\(--microtip-background-color\)\);[^}]*color: white;/s);
   assert.match(css, /\.greeting-pin \{[^}]*color: white;/s);
-  assert.match(read('favorite-greeting.js'), /card\.style\.setProperty\('--status-color', statusColorVar\(loc\)\)/);
-  assert.match(read('main-layout.css'), /\.title\.greeting-dim/);
-  assert.match(read('main-layout.css'), /\.desktop-rezoom-btn \{[^}]*position: absolute;[^}]*\}\s*\.desktop-rezoom-btn\.visible \{\s*position: static;/s);
+  assert.match(read('js/favorite-greeting.js'), /card\.style\.setProperty\('--status-color', statusColorVar\(loc\)\)/);
+  assert.match(read('css/main-layout.css'), /\.title\.greeting-dim/);
+  assert.match(read('css/main-layout.css'), /\.desktop-rezoom-btn \{[^}]*position: absolute;[^}]*\}\s*\.desktop-rezoom-btn\.visible \{\s*position: static;/s);
 });
 
 test('Genie: nur transform/opacity (WAAPI), Reduced Motion nur Fade; Namen nie als HTML', () => {
-  const js = read('favorite-greeting.js');
+  const js = read('js/favorite-greeting.js');
   assert.match(js, /translate: `\$\{dx\}px \$\{dy\}px`/);
   assert.match(js, /scale: '0\.06 0\.03'/);
   assert.match(js, /prefers-reduced-motion: reduce/);
@@ -76,12 +76,12 @@ test('Genie: nur transform/opacity (WAAPI), Reduced Motion nur Fade; Namen nie a
 });
 
 test('Farbschema: Umschalten ohne wirksame Änderung (auto ↔ hell/dunkel) baut den Kartenstil nicht neu auf', () => {
-  assert.match(read('data-store.js'), /if \(window\.__appliedMapDark === isDarkMode\) return;/);
-  assert.match(read('map.js'), /window\.__appliedMapDark = isDarkMode;/);
+  assert.match(read('js/data-store.js'), /if \(window\.__appliedMapDark === isDarkMode\) return;/);
+  assert.match(read('js/map.js'), /window\.__appliedMapDark = isDarkMode;/);
 });
 
 test('Radien/Ränder: Pin-Popup, Einstellungen, Dropdown 20 px + 1 px Rand (--outline-color: schwarz, im Dark Mode #777); Overlay 30 px; Phone ohne Rand', () => {
-  const comp = (read('main-components.css') + read('settings.css') + read('overlay.css')), search = read('search.css'), resp = read('main-responsive.css');
+  const comp = (read('css/main-components.css') + read('css/settings.css') + read('css/overlay.css')), search = read('css/search.css'), resp = read('css/main-responsive.css');
   assert.match(comp, /--popover-radius: var\(--radius-panel\);/);
   assert.match(comp, /\.settings-popover \{[^}]*border: 1px solid var\(--outline-color\);/s);
   assert.match(comp, /\.leaflet-popup-content-wrapper \{[^}]*border-radius: var\(--radius-panel\);/s);
@@ -91,18 +91,18 @@ test('Radien/Ränder: Pin-Popup, Einstellungen, Dropdown 20 px + 1 px Rand (--ou
   assert.match(search, /#suggestions-dropdown \{[^}]*border-radius: var\(--radius-panel\);[^}]*border: 1px solid var\(--outline-color\);/s);
   assert.match(search, /#suggestions-dropdown\.is-active \{\s*border: none;/, 'Mobile-UI: kein Rand');
   assert.match(resp, /\.leaflet-popup-content-wrapper \{[^}]*border: none;/s, 'Phone: Popup ohne Rand');
-  assert.ok(!/\.nearby[^{]*\{[^}]*1px solid var\(--outline-color\)/.test(read('nearby.css')), 'Nearby bleibt unverändert');
+  assert.ok(!/\.nearby[^{]*\{[^}]*1px solid var\(--outline-color\)/.test(read('css/nearby.css')), 'Nearby bleibt unverändert');
 });
 
 test('--outline-color: hell schwarz, dunkel gedämpft (#777) — auch bei manuellem Schema', () => {
-  const resp = read('main-responsive.css');
-  assert.match(read('main-layout.css'), /--outline-color: black;/);
+  const resp = read('css/main-responsive.css');
+  assert.match(read('css/main-layout.css'), /--outline-color: black;/);
   assert.equal((resp.match(/--outline-color: #777;/g) || []).length, 2, 'prefers-color-scheme + data-color-scheme=dark');
   assert.match(resp, /\[data-color-scheme="light"\] \{[^}]*--outline-color: black;/s);
 });
 
 test('Such-Pille: Dark Mode nutzt --outline-color, Hellmodus und Mobile-UI behalten ihre Ränder', () => {
-  const search = read('search.css'), resp = read('main-responsive.css');
+  const search = read('css/search.css'), resp = read('css/main-responsive.css');
   assert.match(search, /#search-bar \{[^}]*border: 1px solid var\(--search-outline\);/s);
   assert.match(search, /#search-bar\.has-suggestions \{[^}]*border: 1px solid var\(--search-outline-active\);/s);
   assert.equal((resp.match(/--search-outline: var\(--outline-color\);/g) || []).length, 2, 'prefers-color-scheme + data-color-scheme=dark');
@@ -111,7 +111,7 @@ test('Such-Pille: Dark Mode nutzt --outline-color, Hellmodus und Mobile-UI behal
 });
 
 test('Schweif: zwei Teile (rechts fixed über dem Dropdown, links in connectorPane z 690 unter den Popups), Naht ohne clip-path', () => {
-  const cfg = read('config.js'), css = (read('main-components.css') + read('settings.css') + read('overlay.css'));
+  const cfg = read('js/config.js'), css = (read('css/main-components.css') + read('css/settings.css') + read('css/overlay.css'));
   assert.match(cfg, /const SEAM_PX = 10;/);
   assert.match(cfg, /const SEAM_X = -CONNECTOR_OFFSET_LEFT - SEAM_PX;/);
   assert.match(cfg, /const CONNECTOR_PANE_Z = 690;/);
@@ -125,7 +125,7 @@ test('Schweif: zwei Teile (rechts fixed über dem Dropdown, links in connectorPa
 });
 
 test('Nearby-Popover: nie z-weise unter/über der Suchspalte — links daneben oder komplett darunter (y), auch beim Ziehen', () => {
-  const js = read('nearby-header.js');
+  const js = read('js/nearby-header.js');
   assert.match(js, /_placeClear\(left, top, w, h\) \{[\s\S]*?\.search-container'\)\?\.getBoundingClientRect\(\)/);
   assert.match(js, /const below = r\.bottom \+ 8;/, 'darunter (y) ist erlaubt');
   assert.match(js, /if \(leftFit >= 8\) l = leftFit;/, 'sonst links daneben');
@@ -135,7 +135,7 @@ test('Nearby-Popover: nie z-weise unter/über der Suchspalte — links daneben o
 });
 
 test('Nearby: Header-Ecken oben rund wie das Popover; Pille konzentrisch in der Schiene (2 px rundum)', () => {
-  const css = read('nearby.css'), js = read('nearby-header.js');
+  const css = read('css/nearby.css'), js = read('js/nearby-header.js');
   assert.match(css, /\.nearby-popover-header \{[^}]*border-radius: 16px 16px 0 0;/s);
   assert.match(js, /const PILL_EDGE = 21;/, 'halbe Pille 19 + 2 px Abstand');
   assert.match(css, /\.nearby-radius-labels \{[^}]*left: 6px;[^}]*right: 6px;/s, 'Beschriftungen mit demselben Abstand wie die Pille');
@@ -144,20 +144,20 @@ test('Nearby: Header-Ecken oben rund wie das Popover; Pille konzentrisch in der 
 });
 
 test('Pin-Popup: Rand als Ring mit Ausschnitt an der Spitze (unten; gespiegelt oben), Spitze deckt die Randzeile ab, Phone ohne Ring', () => {
-  const css = (read('main-components.css') + read('settings.css') + read('overlay.css')), resp = read('main-responsive.css');
+  const css = (read('css/main-components.css') + read('css/settings.css') + read('css/overlay.css')), resp = read('css/main-responsive.css');
   assert.match(css, /\.leaflet-popup-content-wrapper \{[^}]*border: 1px solid transparent;[^}]*background-clip: padding-box;[^}]*position: relative;/s);
   assert.match(css, /\.leaflet-popup-content-wrapper::after \{[^}]*inset: -1px;[^}]*border: 1px solid var\(--outline-color\);/s);
   assert.match(css, /\.leaflet-popup-content-wrapper::after \{[^}]*--tc: calc\(50% \+ var\(--tip-dx, 0px\)\);[^}]*clip-path: polygon\(/s, 'Ausschnitt folgt dem Pfeil bei seitlich verschobenem Popup');
   assert.ok(!/mask-composite/.test(css), 'kein mask-composite mehr (ließ eine Haarlinie an der Spitzenbasis stehen)');
-  assert.match(read('marker-manager.js'), /setProperty\('--tip-dx', `\$\{-shift\}px`\)/);
-  assert.match(read('marker-manager.js'), /const maxShift = Math\.max\(0, wrapperRect\.width \/ 2 - br - TIP_HALF\);/);
+  assert.match(read('js/marker-manager.js'), /setProperty\('--tip-dx', `\$\{-shift\}px`\)/);
+  assert.match(read('js/marker-manager.js'), /const maxShift = Math\.max\(0, wrapperRect\.width \/ 2 - br - TIP_HALF\);/);
   assert.match(css, /\.leaflet-popup\.popup-flipped \.leaflet-popup-content-wrapper::after \{\s*clip-path: polygon\(/);
   assert.match(css, /\.popup-flipped \.leaflet-popup-tip-container \{[^}]*height: 22.5px;/s);
   assert.match(resp, /\.leaflet-popup-content-wrapper::after \{\s*display: none;/);
 });
 
 test('Pin-Popup: Schatten als ::before mit Dreiecks-Ausschnitt an der Spitze (folgt --tip-dx) — Wrapper und Spitze haben dieselbe Fläche', () => {
-  const css = (read('main-components.css') + read('settings.css') + read('overlay.css'));
+  const css = (read('css/main-components.css') + read('css/settings.css') + read('css/overlay.css'));
   assert.match(css, /\.leaflet-popup-content-wrapper \{ box-shadow: none; \}/);
   assert.match(css, /\.leaflet-popup-content-wrapper::before \{[^}]*z-index: -1;[^}]*box-shadow: 0 3px 14px rgba\(0, 0, 0, 0\.4\);[^}]*--tc: calc\(50% \+ var\(--tip-dx, 0px\)\);[^}]*clip-path: polygon\(/s);
   assert.match(css, /\.leaflet-popup\.popup-flipped \.leaflet-popup-content-wrapper::before \{\s*clip-path: polygon\(/);
@@ -166,17 +166,17 @@ test('Pin-Popup: Schatten als ::before mit Dreiecks-Ausschnitt an der Spitze (fo
 });
 
 test('Embed-Reiter: die Live-Vorschau „b) mit Minikarte“ zeigt die Minikarte (&minimap), die Vorschau „a) ohne“ nicht; embed.css bleibt unverändert', () => {
-  const o = read('embed-overlay.js');
+  const o = read('js/embed-overlay.js');
   assert.match(o, /<iframe src="embed\.html\?id=1&friends=2,45,67&noscroll=1&minimap"/);
   assert.match(o, /<iframe src="embed\.html\?id=1&friends=73,187,45,67&noscroll=1" /);
-  assert.match(read('embed.css'), /@media \(max-height: 600px\) \{\s*#minimap-container \{\s*display: none !important;/, 'echtes Embed: Verhalten wie bisher');
+  assert.match(read('css/embed.css'), /@media \(max-height: 600px\) \{\s*#minimap-container \{\s*display: none !important;/, 'echtes Embed: Verhalten wie bisher');
 });
 
 test('Embed-Snippet b) „mit Minikarte“ enthält &minimap; Pin-Deckkraft 0,8 auf allen Geräten', () => {
-  assert.match(read('embed-overlay.js'), /const snippet640 =\s*`<iframe\s*src="https:\/\/makerspac\.es\/embed\.html\?id=YOUR_ID&friends=ID1,ID2&minimap"/);
-  assert.match(read('config.js'), /pinOpacity:\s+0\.8,/);
-  assert.match(read('main.js'), /const PO = CONFIG\.settings\.pinOpacity;/);
-  assert.ok(!/isTouch\(\) \? 1/.test(read('main.js')), 'keine Sonderregel für Touch mehr');
+  assert.match(read('js/embed-overlay.js'), /const snippet640 =\s*`<iframe\s*src="https:\/\/makerspac\.es\/embed\.html\?id=YOUR_ID&friends=ID1,ID2&minimap"/);
+  assert.match(read('js/config.js'), /pinOpacity:\s+0\.8,/);
+  assert.match(read('js/main.js'), /const PO = CONFIG\.settings\.pinOpacity;/);
+  assert.ok(!/isTouch\(\) \? 1/.test(read('js/main.js')), 'keine Sonderregel für Touch mehr');
 });
 
 test('Karten: Statusfarbe wie in der Liste (offen / geschlossen / unbekannt mit SpaceAPI / sonst Standard)', () => {
@@ -188,7 +188,7 @@ test('Karten: Statusfarbe wie in der Liste (offen / geschlossen / unbekannt mit 
 });
 
 test('Karten: individuelle Breite je Karte (Inhalt), rechtsbündig, höchstens 16rem, lange Namen mit „…“', () => {
-  const css = read('main-components.css');
+  const css = read('css/main-components.css');
   const stack = css.match(/\.greeting-stack \{([^}]*)\}/s)[1];
   assert.match(stack, /align-items: flex-end;/);
   assert.match(stack, /width: max-content;/);

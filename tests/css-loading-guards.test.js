@@ -13,7 +13,7 @@ test('1: blockierend sind nur die Dateien für den ersten Paint', () => {
   const blocking = headLinks.filter(l => !/media="print"/.test(l.attrs)).map(l => l.href).sort();
   assert.deepEqual(blocking, [
     'libs/fontawesome/css/subset.min.css', 'libs/leaflet/leaflet.css',
-    'main-layout.css', 'main-responsive.css', 'search.css', 'tokens.css',
+    'css/main-layout.css', 'css/main-responsive.css', 'css/search.css', 'css/tokens.css',
   ].sort());
 });
 
@@ -26,7 +26,7 @@ test('2: jedes nachgeladene Stylesheet schaltet per onload auf media=all und hat
 });
 
 test('3: Skeleton-Regeln liegen in der blockierenden main-layout.css (nicht in main-components.css)', () => {
-  const layout = read('main-layout.css'), components = read('main-components.css');
+  const layout = read('css/main-layout.css'), components = read('css/main-components.css');
   for (const sel of ['.map-backdrop', '.loading-overlay-stack', '.loading-overlay-toast']) {
     assert.ok(layout.includes(sel + ' {') || layout.includes(sel + '.'), `${sel} fehlt in main-layout.css`);
     assert.ok(!components.includes('\n' + sel + ' {'), `${sel} darf nicht in main-components.css stehen`);
@@ -34,6 +34,6 @@ test('3: Skeleton-Regeln liegen in der blockierenden main-layout.css (nicht in m
 });
 
 test('4: map.js wartet vor dem UI-Aufbau auf window.__cssReady', () => {
-  const map = read('map.js');
+  const map = read('js/map.js');
   assert.ok(map.indexOf('await window.__cssReady') > 0 && map.indexOf('await window.__cssReady') < map.indexOf('setupSearch();\n    setupStyleFilter'));
 });

@@ -90,5 +90,5 @@ test('Install: Precache holt die Assets am HTTP-Cache vorbei (cache: reload) —
   assert.ok(requests.length > 40, 'alle STATIC_ASSETS angefragt');
   assert.ok(requests.every(r => r.cache === 'reload'), 'jede Anfrage mit cache: reload');
   assert.equal(stored.length, requests.length, 'alle erfolgreichen Antworten gespeichert');
-  assert.ok(stored.includes('/data/spaces-all.json') && stored.includes('/changes-panel.js') && stored.includes('/main-components.css'));
+  assert.ok(stored.includes('/data/spaces-all.json') && stored.includes('/js/changes-panel.js') && stored.includes('/css/main-components.css'));
 });

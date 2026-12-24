@@ -6,20 +6,20 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 
 const BASELINE = {
-  'embed.css': { important: 1, hex: 4 },
-  'listing-core.css': { important: 0, hex: 2 },
-  'main-components.css': { important: 3, hex: 6 },
-  'main-layout.css': { important: 1, hex: 2 },
-  'main-responsive.css': { important: 0, hex: 13 },
-  'nearby.css': { important: 4, hex: 5 },
-  'overlay.css': { important: 0, hex: 0 },
-  'search.css': { important: 0, hex: 16 },
-  'settings.css': { important: 0, hex: 7 },
-  'styles-autocomplete.css': { important: 0, hex: 21 },
+  'css/embed.css': { important: 1, hex: 4 },
+  'css/listing-core.css': { important: 0, hex: 2 },
+  'css/main-components.css': { important: 3, hex: 6 },
+  'css/main-layout.css': { important: 1, hex: 2 },
+  'css/main-responsive.css': { important: 0, hex: 13 },
+  'css/nearby.css': { important: 4, hex: 5 },
+  'css/overlay.css': { important: 0, hex: 0 },
+  'css/search.css': { important: 0, hex: 16 },
+  'css/settings.css': { important: 0, hex: 7 },
+  'css/styles-autocomplete.css': { important: 0, hex: 21 },
 };
 // Variablen-Definitionen (`--x: #hex`) sind die Single Source und zählen nicht als Schuld
 const strip = s => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/--[\w-]+\s*:[^;{}]*;?/g, '');
-const files = readdirSync(new URL('../', import.meta.url)).filter(f => f.endsWith('.css') && f !== 'tokens.css').sort();
+const files = readdirSync(new URL('../css/', import.meta.url)).map(f => `css/${f}`).filter(f => f.endsWith('.css') && f !== 'css/tokens.css').sort();
 
 test('1: jede App-CSS-Datei steht in der Ratsche (neue Datei → Eintrag ergänzen)', () => {
   assert.deepEqual(files, Object.keys(BASELINE).sort());

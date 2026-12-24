@@ -12,7 +12,8 @@
     "allowUmdGlobalAccess": true
   },
   "include": [
-    "*.js",
+    "js/*.js",
+    "sw.js",
     "*.d.ts"
   ],
   "exclude": [

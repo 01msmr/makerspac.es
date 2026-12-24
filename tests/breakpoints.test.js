@@ -3,9 +3,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { PHONE_QUERY, TABLET_QUERY, MOBILE_UI_QUERY } from '../layout-mode.js';
+import { PHONE_QUERY, TABLET_QUERY, MOBILE_UI_QUERY } from '../js/layout-mode.js';
 
-const css = readdirSync(new URL('../', import.meta.url)).filter(f => f.endsWith('.css'));
+const css = readdirSync(new URL('../css/', import.meta.url)).map(f => `css/${f}`).filter(f => f.endsWith('.css'));
 const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 
 test('layout-mode.js: Schwellen 600 / 599 / 767 (ohne Touch)', () => {

@@ -10,9 +10,9 @@ import {
   replaceEndpoint, replaceWorkshops, replaceEvents, replaceWeekly,
   formatWeekly, formatTime, formatEditDate, lockOf, detectFromText, parseWeeklyInput, looksLikeUrl,
 } from './admin-lib.js';
-import { WORKSHOP_TYPES } from '../workshop-types.js';
+import { WORKSHOP_TYPES } from '../js/workshop-types.js';
 import { extractWeeklyCandidates, pickWeekly, extractInit, isInitPlaceholder } from '../tools/lib/weekly-extract.js';
-import { applyEnrichment } from '../enrichment-merge.js';
+import { applyEnrichment } from '../js/enrichment-merge.js';
 import { markOriginal } from '../tools/lib/crawl-original.js';
 
 export const PLACEHOLDER_INIT = 20010000;     // „keine Gründung bekannt“ in locations.json

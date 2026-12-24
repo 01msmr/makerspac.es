@@ -30,7 +30,7 @@ Object.defineProperty(global, 'navigator', {
 // ─── Modul-Imports ────────────────────────────────────────────────────────
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { detectTileMode, loadMaplibreIfNeeded } from '../tile-loader.js';
+import { detectTileMode, loadMaplibreIfNeeded } from '../js/tile-loader.js';
 
 // ─── Hilfsfunktionen ─────────────────────────────────────────────────────
 

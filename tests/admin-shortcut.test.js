@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { isAdminCommand, openAdminTab, ADMIN_URL } from '../admin-shortcut.js';
+import { isAdminCommand, openAdminTab, ADMIN_URL } from '../js/admin-shortcut.js';
 
 test('isAdminCommand: „/admin“ (auch /admin/, Groß-/Kleinschreibung, Leerraum) — nichts anderes', () => {
   for (const ok of ['/admin', '/admin/', ' /admin ', '/ADMIN', '/Admin/']) assert.equal(isAdminCommand(ok), true, ok);

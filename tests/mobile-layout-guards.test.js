@@ -23,13 +23,13 @@ function mediaBlockContaining(css, needle) {
 }
 
 test('1: Microtip-Tooltip des "+" ist auf Mobile (≤767px) aus — sonst wird die Seite breiter als das Gerät', () => {
-  const block = mediaBlockContaining(read('main-responsive.css'), '.title-bar .tool-add::after');
+  const block = mediaBlockContaining(read('css/main-responsive.css'), '.title-bar .tool-add::after');
   assert.ok(block, 'Regel für .title-bar .tool-add::after fehlt im Phone-@media-Block (≤ 599 px Touch / ≤ 767 px ohne Touch)');
   assert.match(block, /\.title-bar \.tool-add::before,\s*\.title-bar \.tool-add::after\s*\{[^}]*display:\s*none/);
 });
 
 test('2: updateMapBottom() meldet die neue Containergröße an Leaflet (invalidateSize)', () => {
-  const src = read('mobile-filter.js');
+  const src = read('js/mobile-filter.js');
   const fn = src.match(/const updateMapBottom = \(\) => \{([\s\S]*?)\n      \};/);
   assert.ok(fn, 'updateMapBottom nicht gefunden');
   assert.match(fn[1], /--mobile-ui-height/);
@@ -37,12 +37,12 @@ test('2: updateMapBottom() meldet die neue Containergröße an Leaflet (invalida
 });
 
 test('3: der visualViewport-Handler nutzt denselben Pfad (kein zweiter, abweichender Resize-Weg)', () => {
-  const src = read('mobile-filter.js');
+  const src = read('js/mobile-filter.js');
   assert.match(src, /visualViewport\.addEventListener\('resize',\s*updateMapBottom\)/);
 });
 
 test('4: fitBounds zieht die Bottom-UI nicht doppelt ab (#map endet bereits über ihr, Leaflet-Größe = sichtbare Karte)', () => {
-  for (const f of ['zoom-manager.js', 'map.js', 'nearby-header.js']) {
+  for (const f of ['js/zoom-manager.js', 'js/map.js', 'js/nearby-header.js']) {
     const src = read(f);
     assert.doesNotMatch(src, /paddingBottomRight:\s*L\.point\(8,\s*8\s*\+\s*uiH\)/, `${f}: uiH-Padding verschiebt die Auswahl nach oben`);
   }

@@ -4,11 +4,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
-const layout = read('main-layout.css'), components = read('main-components.css'), index = read('index.html');
+const layout = read('css/main-layout.css'), components = read('css/main-components.css'), index = read('index.html');
 
 test('main-components.css wird nicht-blockierend geladen, main-layout.css blockierend (Grund der Verschiebung)', () => {
-  assert.match(index, /<link rel="stylesheet" href="main-layout\.css" \/>/);
-  assert.match(index, /<link rel="stylesheet" href="main-components\.css" media="print" onload="this\.media='all'" \/>/);
+  assert.match(index, /<link rel="stylesheet" href="css\/main-layout\.css" \/>/);
+  assert.match(index, /<link rel="stylesheet" href="css\/main-components\.css" media="print" onload="this\.media='all'" \/>/);
 });
 
 test('Basis-Regeln von Zahnrad, Zoom-Reset und .settings-switcher stehen NUR in main-layout.css', () => {
@@ -30,13 +30,13 @@ test('Zoom-Reset gewinnt per Reihenfolge (nach den Zahnrad-Regeln), ohne !import
 });
 
 test('Dunkelmodus: Zahnrad-Hintergrund nur einmal definiert (main-responsive.css)', () => {
-  const resp = read('main-responsive.css');
+  const resp = read('css/main-responsive.css');
   assert.equal((resp.match(/\.settings-gear-button-solo \{\s*background: var\(--dropdown-bg\);/g) || []).length, 1);
   assert.ok(!/\.settings-gear-button-solo \{\s*background: var\(--dropdown-bg\);/.test(components));
 });
 
 test('Mobil: Rezoom-Knopf (#map-zoom-out-btn) steht immer links unten IN der Karte — an der Unterkante von #map (= --mobile-ui-height), nicht am Dropdown/Chip-Rand', () => {
-  const css = readFileSync(new URL('../search.css', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../css/search.css', import.meta.url), 'utf8');
   const rule = css.match(/\.map-zoom-out-btn \{([^}]*)\}/s)[1];
   assert.match(rule, /position: fixed;/);
   assert.match(rule, /bottom: var\(--mobile-ui-height, 0px\);/);
@@ -44,23 +44,23 @@ test('Mobil: Rezoom-Knopf (#map-zoom-out-btn) steht immer links unten IN der Kar
 });
 
 test('Tablet (Touch ≥ 600 px): das 4×4-Dropdown-Grid sitzt IM Bottom-UI — kein bottom: 100% (hob die Liste auf die Karte und ließ im schwarzen Bereich eine leere Fläche; iPad Air M3)', () => {
-  const css = readFileSync(new URL('../search.css', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../css/search.css', import.meta.url), 'utf8');
   const rule = css.match(/#suggestions-dropdown\.is-active \{\s*grid-template-columns: repeat\(4, 1fr\);([^}]*)\}/s)[1];
   assert.doesNotMatch(rule.replace(/\/\*[\s\S]*?\*\//g, ''), /bottom:/);
   assert.match(rule, /max-height: 176px;/);
 });
 
 test('Tablet (Touch ≥ 600 px): Zahnrad/Glocke-Leiste oben RECHTS in der Ecke (keine 300-px-Suchspalte reservieren — die gibt es dort nicht), Begrüßungskarten darunter rechtsbündig', () => {
-  const css = readFileSync(new URL('../main-responsive.css', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../css/main-responsive.css', import.meta.url), 'utf8');
   const block = css.match(/@media \(min-width: 600px\) and \(pointer: coarse\) \{([\s\S]*?)\n\}\n/)[1];
   const bar = block.match(/\.settings-switcher \{([^}]*)\}/)[1];
   assert.match(bar, /right: calc\(1em \+ 12px\)/);
   assert.doesNotMatch(bar, /300px/);
-  assert.match(readFileSync(new URL('../favorite-greeting.js', import.meta.url), 'utf8'), /isPhone\(\) \? '12px' : `\$\{Math\.max\(0, window\.innerWidth - r\.right\)\}px`/);
+  assert.match(readFileSync(new URL('../js/favorite-greeting.js', import.meta.url), 'utf8'), /isPhone\(\) \? '12px' : `\$\{Math\.max\(0, window\.innerWidth - r\.right\)\}px`/);
 });
 
 test('Tablet: Tasten-Spalte links — Trenner auf den Zeilentrennern der Liste, Hoch/Runter je doppelte Zeilenhöhe (Portrait 2+2 Zeilen), Querformat 6×2 Einträge, Hoch 1 + Runter 1 Zeile; Spalte nur neben der Liste (nicht neben der Chip-Leiste)', () => {
-  const css = readFileSync(new URL('../search.css', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../css/search.css', import.meta.url), 'utf8');
   const tablet = css.match(/@media \(min-width: 600px\) and \(pointer: coarse\) \{([\s\S]*?)\n\}\n/)[1];
   assert.match(tablet, /\.dropdown-nav \{ align-self: flex-end; \}/);
   assert.match(tablet, /\.dropdown-nav \.dropdown-nav-btn \{ flex: 0 0 88px; \}/);                     // 2 × 44 px

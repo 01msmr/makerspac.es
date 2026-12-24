@@ -33,7 +33,7 @@ import assert from 'node:assert/strict';
 
 let SearchHeader;
 before(async () => {
-  const m = await import('../search-header.js');
+  const m = await import('../js/search-header.js');
   SearchHeader = m.SearchHeader;
 });
 

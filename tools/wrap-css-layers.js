@@ -10,17 +10,17 @@ export const LAYER_OF = {
   'libs/flag-icons/css/flag-icons.min.css': 'vendor',
   'libs/fontawesome/css/subset.min.css': 'vendor',
   'libs/maplibre-gl/maplibre-gl.css': 'vendor',
-  'tokens.css': 'app',
-  'main-layout.css': 'app',
-  'main-components.css': 'app',
-  'settings.css': 'app',
-  'overlay.css': 'app',
-  'main-responsive.css': 'app',
-  'listing-core.css': 'app',
-  'search.css': 'app',
-  'nearby.css': 'app',
-  'styles-autocomplete.css': 'app',
-  'embed.css': 'app',
+  'css/tokens.css': 'app',
+  'css/main-layout.css': 'app',
+  'css/main-components.css': 'app',
+  'css/settings.css': 'app',
+  'css/overlay.css': 'app',
+  'css/main-responsive.css': 'app',
+  'css/listing-core.css': 'app',
+  'css/search.css': 'app',
+  'css/nearby.css': 'app',
+  'css/styles-autocomplete.css': 'app',
+  'css/embed.css': 'app',
   'admin/admin.css': 'app',
   'admin/spaces.css': 'app',
 };
@@ -45,7 +45,7 @@ export function wrap(src, name) {
 if (process.argv[1] && process.argv[1].endsWith('wrap-css-layers.js')) {
   for (const [f, name] of Object.entries(LAYER_OF)) {
     const s = readFileSync(f, 'utf8');
-    if (process.argv.includes('--unwrap')) { if (f !== 'tokens.css' && !f.startsWith('libs/')) { const u = unwrap(s); if (u !== s) writeFileSync(f, u); } continue; }
+    if (process.argv.includes('--unwrap')) { if (f !== 'css/tokens.css' && !f.startsWith('libs/')) { const u = unwrap(s); if (u !== s) writeFileSync(f, u); } continue; }
     const w = wrap(s, name);
     if (process.argv.includes('--check')) { if (w !== s) { console.error('nicht in Ebene:', f); process.exitCode = 1; } continue; }
     if (w !== s) { writeFileSync(f, w); console.log('gewickelt:', f, '→', name); }

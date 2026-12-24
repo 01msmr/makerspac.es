@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { WEEKDAY_NAMES, todayWeekday, isWeeklyToday } from '../date-utils.js';
+import { WEEKDAY_NAMES, todayWeekday, isWeeklyToday } from '../js/date-utils.js';
 
 // ─── Tests ────────────────────────────────────────────────────────────────
 

@@ -8,7 +8,7 @@ const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const ALLOWED = new Set(['Space öffnen: Name oder ID', 'https://', 'github_pat_…']);   // neutrales Schema-Präfix bzw. Token-Format
 
 test('1: Admin (Spaces + Reiter) und Add-/Edit-Overlay: Platzhalter nie mit Beispielwerten', () => {
-  for (const f of ['admin/spaces.js', 'admin/index.html', 'embed-overlay.js']) {
+  for (const f of ['admin/spaces.js', 'admin/index.html', 'js/embed-overlay.js']) {
     const src = read(f);
     for (const m of src.matchAll(/placeholder(?:=|\s*:\s*)(?:"([^"]*)"|'([^']*)')/g)) {
       const v = m[1] ?? m[2];

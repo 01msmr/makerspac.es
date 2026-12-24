@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { urlBase64ToUint8Array, PUSH_PUBLIC_KEY, PUSH_ENDPOINT } from '../push-notify.js';
+import { urlBase64ToUint8Array, PUSH_PUBLIC_KEY, PUSH_ENDPOINT } from '../js/push-notify.js';
 
 const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 
@@ -15,10 +15,10 @@ test('VAPID-Schlüssel: öffentlicher Schlüssel = 65-Byte-Punkt (0x04 …), bas
 });
 
 test('push-notify.js: keine Abhängigkeit zu App-Modulen (Leaf), im SW-Precache, Settings lädt es lazy per import()', () => {
-  assert.ok(!/^\s*import\s/m.test(read('push-notify.js')), 'push-notify.js darf nichts importieren (wird auch vom Versand-Skript geladen)');
-  assert.match(read('sw.js'), /'\/push-notify\.js'/);
-  assert.match(read('data-store.js'), /import\('\.\/push-notify\.js'\)/);
-  assert.ok(!/^\s*import\s[^\n]*push-notify/m.test(read('data-store.js')) && !/^\s*import\s[^\n]*push-notify/m.test(read('map.js')), 'nicht statisch importieren (nicht im Ladepfad der Karte)');
+  assert.ok(!/^\s*import\s/m.test(read('js/push-notify.js')), 'push-notify.js darf nichts importieren (wird auch vom Versand-Skript geladen)');
+  assert.match(read('sw.js'), /'\/js\/push-notify\.js'/);
+  assert.match(read('js/data-store.js'), /import\('\.\/push-notify\.js'\)/);
+  assert.ok(!/^\s*import\s[^\n]*push-notify/m.test(read('js/data-store.js')) && !/^\s*import\s[^\n]*push-notify/m.test(read('js/map.js')), 'nicht statisch importieren (nicht im Ladepfad der Karte)');
 });
 
 test('sw.js: push zeigt die Meldung (tag je Space), notificationclick öffnet nur eigene Adressen und fokussiert vorhandene Tabs', () => {
@@ -39,14 +39,14 @@ test('Übersetzungen: alle Schlüssel in allen 7 Sprachen', () => {
 });
 
 test('Einstellungen: Zeile „Meldungen“ liegt vor „Gespeicherte Einstellungen“; updateSettingsLabels kennt beide (Index 5/6)', () => {
-  const s = read('data-store.js');
+  const s = read('js/data-store.js');
   assert.ok(s.indexOf('this.createNotificationsSection();') < s.indexOf('// 5. SAVED SETTINGS SECTION'));
   assert.match(s, /headers\[5\]\.textContent = this\.t\('notifications'\)/);
   assert.match(s, /headers\[6\]\.textContent = this\.t\('savedSettings'\)/);
 });
 
 test('privater VAPID-Schlüssel steht nirgends im Repo (nur der öffentliche in push-notify.js)', () => {
-  const files = ['push-notify.js', 'sw.js', 'data-store.js', 'tools/push-keygen.js', 'push/subscribe.php', 'push/send.php'];
+  const files = ['js/push-notify.js', 'sw.js', 'js/data-store.js', 'tools/push-keygen.js', 'push/subscribe.php', 'push/send.php'];
   for (const f of files) assert.ok(!/\bd["']?\s*[:=]\s*["'][A-Za-z0-9_-]{43}["']/.test(read(f)), f);
 });
 
@@ -67,25 +67,25 @@ test('sw.js: nur GET wird abgefangen — ein POST (push/subscribe.php) wird nie 
   };
   assert.equal(run('POST', 'https://x/push/subscribe.php'), false, 'POST wird nicht abgefangen');
   assert.equal(run('PUT', 'https://x/anything'), false);
-  assert.equal(run('GET', 'https://x/main-layout.css'), true, 'GET (statische Assets) bleibt im Cache-Pfad');
+  assert.equal(run('GET', 'https://x/css/main-layout.css'), true, 'GET (statische Assets) bleibt im Cache-Pfad');
   assert.equal(puts.length, 0);
 });
 
 test('Overlay: fünf feste Reiter in fester Reihenfolge, add/edit teilen ein Panel (Reiter bestimmt den Modus), kein Umschalter mehr', () => {
-  const o = read('embed-overlay.js');
+  const o = read('js/embed-overlay.js');
   const order = [...o.matchAll(/<button class="embed-tab[^"]*" data-tab="(\w+)"/g)].map(m => m[1]);
   assert.deepEqual(order, ['addspace', 'editspace', 'embed', 'about', 'changes']);
   assert.match(o, /const PANEL_OF = \{ editspace: 'addspace' \}/);
   assert.match(o, /setEditMode\(tab === 'editspace'/);
-  assert.ok(!/addspace_mode|modeRadios|addspace-mode-toggle/.test(o + (read('main-components.css') + read('settings.css') + read('overlay.css'))), 'Umschalter ist entfernt');
-  assert.match(read('overlay-loader.js'), /openOverlayTab\('editspace', \{ editId: id \}\)/);
+  assert.ok(!/addspace_mode|modeRadios|addspace-mode-toggle/.test(o + (read('css/main-components.css') + read('css/settings.css') + read('css/overlay.css'))), 'Umschalter ist entfernt');
+  assert.match(read('js/overlay-loader.js'), /openOverlayTab\('editspace', \{ editId: id \}\)/);
   for (const m of o.matchAll(/<button class="embed-tab[^>]*>/g)) assert.match(m[0], /aria-label="/, 'jeder Reiter hat ein aria-label (Icon-only auf dem Handy)');
 });
 
 test('Overlay-Reiter: bis 899 px nur Icons (aktiver zeigt sein Wort); Icon „new“ = Zeitung, im Subset; Intro-Text für edit in 7 Sprachen', () => {
-  const css = (read('main-components.css') + read('settings.css') + read('overlay.css'));
+  const css = (read('css/main-components.css') + read('css/settings.css') + read('css/overlay.css'));
   assert.match(css, /@media \(max-width: 899px\) \{\s*\.tab-label-full \{ display: none; \}[\s\S]*?\.embed-tab\.active \.tab-label-short \{ display: inline; \}/);
-  assert.match(read('embed-overlay.js'), /data-tab="changes"[^>]*><i class="fas fa-newspaper">/);
+  assert.match(read('js/embed-overlay.js'), /data-tab="changes"[^>]*><i class="fas fa-newspaper">/);
   assert.match(read('libs/fontawesome/css/subset.min.css'), /\.fa-newspaper\{--fa:"\\f1ea"\}/);
   const intro = JSON.parse(read('lang.json')).addMakerspace.editIntro;
   for (const l of ['de', 'en', 'fr', 'it', 'nl', 'da', 'uk']) assert.ok(intro[l], l);

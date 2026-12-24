@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { applyEnrichment } from '../enrichment-merge.js';
+import { applyEnrichment } from '../js/enrichment-merge.js';
 
 test('Zusatzdaten kommen aus dem Enrichment; Grunddaten bleiben unverändert', () => {
   const loc = { ID: 1, name: 'X', style: 'for all', dates: { 'space.edited.latest': 20251115 } };
@@ -24,6 +24,6 @@ test('ohne Enrichment-Eintrag oder mit leeren Workshops bleibt alles beim Alten'
 
 test('Karte (tools/build-spaces.js) nutzt dieselbe Funktion — kein zweiter Merge-Code', () => {
   const src = readFileSync(new URL('../tools/build-spaces.js', import.meta.url), 'utf8');
-  assert.match(src, /from '\.\.\/enrichment-merge\.js'/);
+  assert.match(src, /from '\.\.\/js\/enrichment-merge\.js'/);
   assert.doesNotMatch(src, /function applyEnrichment/);
 });

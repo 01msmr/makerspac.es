@@ -5,8 +5,8 @@ import { readFileSync, readdirSync } from 'node:fs';
 
 const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const stripComments = s => s.replace(/\/\*[\s\S]*?\*\//g, '');
-const appCss = readdirSync(new URL('../', import.meta.url)).filter(f => f.endsWith('.css') && f !== 'tokens.css');
-const tokens = read('tokens.css');
+const appCss = readdirSync(new URL('../css/', import.meta.url)).map(f => `css/${f}`).filter(f => f.endsWith('.css') && f !== 'css/tokens.css');
+const tokens = read('css/tokens.css');
 
 test('1: tokens.css definiert Radien, Ebenen-Leiter und Dauern', () => {
   for (const t of ['--radius-panel: 20px', '--radius-modal: 30px', '--radius-card: 12px', '--radius-small: 8px',
@@ -40,10 +40,10 @@ test('4: transition/animation-Dauern .15/.2/.3/.5 s stehen nur in tokens.css (so
 test('5: tokens.css ist das erste App-Stylesheet (blockierend) in index.html und embed.html und steht im SW-Precache', () => {
   for (const f of ['index.html', 'embed.html']) {
     const html = read(f);
-    assert.ok(html.indexOf('href="tokens.css"') > 0 && html.indexOf('href="tokens.css"') < html.indexOf('href="main-layout.css"'), f);
-    assert.ok(!/href="tokens\.css"[^>]*media="print"/.test(html), `${f}: tokens.css darf nicht nachgeladen werden`);
+    assert.ok(html.indexOf('href="css/tokens.css"') > 0 && html.indexOf('href="css/tokens.css"') < html.indexOf('href="css/main-layout.css"'), f);
+    assert.ok(!/href="css\/tokens\.css"[^>]*media="print"/.test(html), `${f}: tokens.css darf nicht nachgeladen werden`);
   }
-  assert.match(read('sw.js'), /'\/tokens\.css'/);
+  assert.match(read('sw.js'), /'\/css\/tokens\.css'/);
 });
 
 test('6: die Ebenen-Leiter ist aufsteigend (Popup < Steuerung < Suchspalte < Hinweis < Toast < Overlay)', () => {

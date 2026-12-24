@@ -31,8 +31,8 @@ import assert from 'node:assert/strict';
 
 let SearchHeader, CONFIG;
 before(async () => {
-  SearchHeader = (await import('../search-header.js')).SearchHeader;
-  CONFIG = (await import('../config.js')).default;
+  SearchHeader = (await import('../js/search-header.js')).SearchHeader;
+  CONFIG = (await import('../js/config.js')).default;
 });
 
 /** SearchHeader mit einem echten Set als Filter-Zustand */

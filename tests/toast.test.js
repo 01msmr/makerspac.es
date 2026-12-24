@@ -33,7 +33,7 @@ global.document = {
   },
 };
 
-const { showToast } = await import('../toast.js');
+const { showToast } = await import('../js/toast.js');
 
 beforeEach(() => { body.children = []; });
 
@@ -114,7 +114,7 @@ test('5: Folge-Toast während der vorige sichtbar ist: sofort (show bleibt, Übe
 
 test('6: Hinweise sind nicht klickbar, Einblenden ist kurz', async () => {
   const { readFileSync } = await import('node:fs');
-  const css = readFileSync(new URL('../main-components.css', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../css/main-components.css', import.meta.url), 'utf8');
   const toast = css.slice(css.indexOf('.settings-hash-toast {'), css.indexOf('.settings-hash-toast.show {'));
   assert.match(toast, /pointer-events: none;/);
   assert.match(toast, /transition: opacity 0\.09s ease-out, transform 0\.11s ease-out;/);

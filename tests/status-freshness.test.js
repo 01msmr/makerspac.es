@@ -117,7 +117,7 @@ test('10: Tooltip für unbekannten Status heißt „unknown“ (7 Sprachen), nie
     assert.ok(txt, `fehlt: ${l}`);
     assert.ok(!/laden|loading|charg|caricamento|geladen|indlæs|завантаж/i.test(txt), `${l}: ${txt}`);
   }
-  for (const f of ['listing-core.js', 'popup-builder.js']) assert.ok(!readFileSync(new URL(`../${f}`, import.meta.url), 'utf8').includes('spaceStatusLoading'), f);
+  for (const f of ['js/listing-core.js', 'js/popup-builder.js']) assert.ok(!readFileSync(new URL(`../${f}`, import.meta.url), 'utf8').includes('spaceStatusLoading'), f);
 });
 
 test('11: Temperatur & Co. sind KEIN Lebenszeichen für „offen“ (nur people_now_present / door_locked)', () => {

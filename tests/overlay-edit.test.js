@@ -5,10 +5,10 @@ import { readFileSync } from 'node:fs';
 import { LANG } from './_i18n.js';
 
 const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
-const o = read('embed-overlay.js');
+const o = read('js/embed-overlay.js');
 
 test('kein „bearbeite“-Knopf mehr (Markup, Skript, CSS, Übersetzung)', () => {
-  assert.ok(!/addspace-edit-btn|editBtn/.test(o + (read('main-components.css') + read('settings.css') + read('overlay.css'))));
+  assert.ok(!/addspace-edit-btn|editBtn/.test(o + (read('css/main-components.css') + read('css/settings.css') + read('css/overlay.css'))));
   assert.ok(!('editBtn' in JSON.parse(read('lang.json')).addMakerspace));
 });
 
@@ -25,21 +25,21 @@ test('neue Eingabe nach einer Auswahl verwirft sie und schließt das Formular wi
 });
 
 test('Infozeile unter den Reitern: kleiner vertikaler Abstand', () => {
-  assert.match((read('main-components.css') + read('settings.css') + read('overlay.css')), /\.embed-tab-intro \{\s*padding: 4px 0 2px;/);
+  assert.match((read('css/main-components.css') + read('css/settings.css') + read('css/overlay.css')), /\.embed-tab-intro \{\s*padding: 4px 0 2px;/);
 });
 
 test('Infozeile: direkt darunter kein großer Abstand mehr (embed/über/news: erster Block .6em statt 3em/1.6em)', () => {
-  const css = (read('main-components.css') + read('settings.css') + read('overlay.css'));
+  const css = (read('css/main-components.css') + read('css/settings.css') + read('css/overlay.css'));
   assert.match(css, /\.embed-tab-intro \+ \.embed-h3,\s*\.embed-tab-intro \+ \.changes-list > \.changes-month-title:first-child \{ margin-top: \.6em; \}/);
 });
 
 test('Suchzeile (edit): erneuter Klick ins Feld zeigt sofort die Trefferliste (bei gewähltem Space alle, Text markiert); kein ×-Knopf mehr', () => {
   assert.match(o, /lookupInput\.addEventListener\('click', \(\) => \{\s*if \(selectedSpace\) lookupInput\.select\(\);[^\n]*\n\s*renderResults\(searchSpaces\(selectedSpace \? '' : lookupInput\.value\)\);/);
-  assert.ok(!/addspace-lookup-clear|updateClear|clearBtn/.test(o + (read('main-components.css') + read('settings.css') + read('overlay.css')) + read('lang.json')), '× ist entfernt');
+  assert.ok(!/addspace-lookup-clear|updateClear|clearBtn/.test(o + (read('css/main-components.css') + read('css/settings.css') + read('css/overlay.css')) + read('lang.json')), '× ist entfernt');
 });
 
 test('Reiterleiste: so breit wie der Inhalt (rechts −52 px über das Kopf-Polster, links bündig) und Reiter nach Textlänge (flex: 1 1 auto → gleiches horizontales Polster)', () => {
-  const css = (read('main-components.css') + read('settings.css') + read('overlay.css'));
+  const css = (read('css/main-components.css') + read('css/settings.css') + read('css/overlay.css'));
   assert.match(css, /\.embed-tabs \{[^}]*margin: 14px -52px 0 0;/);
   assert.match(css, /\.embed-tab \{[^}]*flex: 1 1 auto;/);
   assert.ok(!/\.embed-tab\.active \{ flex: 2\.4; \}/.test(css), 'kein fester Wachstumsfaktor für den aktiven Reiter mehr');
@@ -47,17 +47,17 @@ test('Reiterleiste: so breit wie der Inhalt (rechts −52 px über das Kopf-Pols
 });
 
 test('Reiter: Hover-Markierung sofort — keine Überblendung (transition: none), sonst „flackert“ der inaktive Reiter', () => {
-  const css = (read('main-components.css') + read('settings.css') + read('overlay.css'));
+  const css = (read('css/main-components.css') + read('css/settings.css') + read('css/overlay.css'));
   const block = css.slice(css.indexOf('.embed-tab {'), css.indexOf('.embed-tab:hover {'));
   assert.match(block, /transition: none;/);
   assert.ok(!/transition:\s*background/.test(block));
 });
 
 test('Overlay-Kopfzeile hat denselben Hintergrund wie der Inhalt darunter (var(--bg-color), kein eigener Kopf-Grauton mehr)', () => {
-  const css = (read('main-components.css') + read('settings.css') + read('overlay.css'));
+  const css = (read('css/main-components.css') + read('css/settings.css') + read('css/overlay.css'));
   assert.match(css, /\.embed-modal-header \{\s*background: var\(--bg-color\);/);
   assert.match(css, /\.embed-modal \{[^}]*background: var\(--bg-color\);/);
-  assert.ok(!/overlay-header-bg/.test(css + read('main-layout.css') + read('main-responsive.css')));
+  assert.ok(!/overlay-header-bg/.test(css + read('css/main-layout.css') + read('css/main-responsive.css')));
 });
 
 const ORDER = ['de', 'en', 'fr', 'nl', 'it', 'da', 'uk'];
@@ -96,5 +96,5 @@ test('Embed-Reiter vollständig übersetzt: embedGuide in 7 Sprachen mit identis
   assert.match(o, /\$\{embedPanel\(\)\}/);
   assert.ok(JSON.stringify(LANG.embedGuide.de).includes('Zeige auf Deiner Webseite Deine <b>Position</b>, den <b>Status</b> Deines Makerspace (offen/geschlossen)'));
   assert.match(o, /const embedText = \(\) => window\.i18n\?\.get\('embedGuide'\)/);
-  assert.match(read('overlay-loader.js'), /loadBundle\?\.\('overlay'\)/);
+  assert.match(read('js/overlay-loader.js'), /loadBundle\?\.\('overlay'\)/);
 });

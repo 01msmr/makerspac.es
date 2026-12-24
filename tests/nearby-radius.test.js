@@ -13,7 +13,7 @@ global.L = { divIcon: o => o };
 
 const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 let NearbyHeader;
-before(async () => { ({ NearbyHeader } = await import('../nearby-header.js')); });
+before(async () => { ({ NearbyHeader } = await import('../js/nearby-header.js')); });
 
 const RADII = [10, 15, 25, 40, 65];
 const fakePill = () => {
@@ -52,7 +52,7 @@ test('Slider-HTML: „Umkreis (km)“, Werte ohne „km“, Pfeile ‹ › als B
 });
 
 test('Pfeile: Handler stoppen das Ziehen der Pille, Tastatur nutzt dieselbe Schrittfunktion; CSS: an den Enden display:none, beim Ziehen aus; 7 Sprachen', () => {
-  const js = read('nearby-header.js'), css = read('nearby.css');
+  const js = read('js/nearby-header.js'), css = read('css/nearby.css');
   assert.match(js, /nearby-radius-step'\)\.forEach\(btn => \{\s*btn\.addEventListener\('pointerdown', \(e\) => e\.stopPropagation\(\)\)/);
   assert.match(js, /this\._stepRadius\(e\.key === 'ArrowRight' \? 1 : -1\)/);
   assert.match(css, /\.nearby-radius-pill\.at-max \.nearby-radius-step-next \{ display: none; \}/);
@@ -62,7 +62,7 @@ test('Pfeile: Handler stoppen das Ziehen der Pille, Tastatur nutzt dieselbe Schr
 });
 
 test('Verkleinern des Umkreises: fällt der markierte Space heraus, wird NICHTS anderes markiert; Liste zeigt alles (passt sie) oder scrollt zum letzten verbliebenen Eintrag', () => {
-  const js = read('nearby-header.js');
+  const js = read('js/nearby-header.js');
   const a = js.indexOf('if (foundIndex !== -1) {');
   const branch = js.slice(a, js.indexOf('if (this.map) this.map.dragging.enable();', a));
   const [found, notFound] = branch.split('} else {');

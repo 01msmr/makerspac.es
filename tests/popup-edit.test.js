@@ -22,7 +22,7 @@ global.localStorage = { getItem: () => null, setItem: noop, removeItem: noop };
 Object.defineProperty(global, 'navigator', { value: { languages: ['de-DE'], language: 'de-DE' }, writable: true });
 
 let buildPopupHTML;
-before(async () => { ({ buildPopupHTML } = await import('../popup-builder.js')); });
+before(async () => { ({ buildPopupHTML } = await import('../js/popup-builder.js')); });
 
 const base = { ID: 7, name: 'X', link: { url: 'https://x.y', text: 'x.y' }, loc: { street: {}, country: 'Germany' }, style: 'for all' };
 const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
@@ -47,7 +47,7 @@ test('3: editable mit Weekly: Stift steht in der Titelzeile (vor der Weekly-Zell
 });
 
 test('3c: Touch-Trefferfläche des Stifts per Innenabstand, nicht per ::before/::after (die gehören der Microtip-Sprechblase)', () => {
-  const css = (read('main-components.css') + read('settings.css') + read('overlay.css'));
+  const css = (read('css/main-components.css') + read('css/settings.css') + read('css/overlay.css'));
   assert.ok(!/\.popup-edit(?:\s*[+>~][^{]*)?::(?:before|after)/.test(css), '.popup-edit darf ::before/::after nicht überschreiben (Tooltip wurde auf Touch leer, 1 px breit)');
   assert.match(css, /@media \(pointer: coarse\) \{[^}]*\.popup-edit \{[^}]*padding: 15px 16px 15px 0;[^}]*margin: -15px -24px -15px -5px;/);
 });
@@ -59,7 +59,7 @@ test('3d: Navigations-Symbol vor der Adresse: data-service ab Aufbau (OSM-Standa
   assert.match(html('apple'), /navigation-icon" data-service="apple"/);
   assert.match(html('evil"><x'), /navigation-icon" data-service="osm"/);   // nur bekannte Werte
   window.consent = undefined;
-  const css = (read('main-components.css') + read('settings.css') + read('overlay.css'));
+  const css = (read('css/main-components.css') + read('css/settings.css') + read('css/overlay.css'));
   assert.match(css, /\.navigation-icon i::before \{\s*content: "\\f279";/);   // Standard = Karte (OSM), im Font-Subset vorhanden
   assert.ok(!/content:\s*"\\f5eb"/.test(css), '\\f5eb fehlt im Font-Subset (zeigte ein leeres Kästchen mit X) — nicht als content verwenden');
   assert.match(read('libs/fontawesome/css/subset.min.css'), /\.fa-map\{--fa:"\\f279"\}/);
@@ -71,29 +71,29 @@ test('4: Tooltip-Text in allen 7 Sprachen vorhanden', () => {
 });
 
 test('3e: Abstände des Stifts (links 3 px, rechts zum Lesezeichen 13 px, Lesezeichen bleibt an seiner Stelle) und eigene Stapelebene der Titelzeile (Tooltip nicht unter dem nächsten Block)', () => {
-  const css = (read('main-components.css') + read('settings.css') + read('overlay.css'));
+  const css = (read('css/main-components.css') + read('css/settings.css') + read('css/overlay.css'));
   assert.match(css, /\.popup-edit \{\s*flex: none;\s*margin: 0 -8px 0 -5px;/);
   assert.match(css, /\.popup-edit \+ \.popup-bookmark \{ margin-left: calc\(1em - 3px\); \}/);
   assert.match(css, /\.popup-title-row \{[^}]*position: relative;\s*z-index: 3;/);
 });
 
 test('3f: Schließen-Knopf der Einstellungen hat die Optik des Overlay-Knopfs (nur ×, roter Kreis beim Überfahren, eine gemeinsame Farbe), eigene Größe (konzentrisch, 3 px Abstand)', () => {
-  const css = (read('main-components.css') + read('settings.css') + read('overlay.css'));
+  const css = (read('css/main-components.css') + read('css/settings.css') + read('css/overlay.css'));
   const settings = css.slice(css.indexOf('.settings-close-btn {'), css.indexOf('.settings-close-btn:hover {') + 120);
   assert.match(settings, /background: none;\s*border: none;\s*box-shadow: none;/);
   assert.match(settings, /--close-d: calc\(2 \* \(var\(--popover-radius\) - 1px - var\(--close-gap\)\)\)/, 'Größe: konzentrisch zur Innenrundung (R − 1 px Rand − 3 px)');
   assert.match(settings, /right: var\(--close-gap\);\s*top: var\(--close-gap\);/);
   assert.match(css, /\.settings-close-btn:hover \{\s*background: var\(--close-hover-bg\);\s*color: #fff;/);
   assert.match(css, /\.embed-close-btn:hover \{\s*background: var\(--close-hover-bg\);/);
-  assert.match(read('main-layout.css'), /--close-hover-bg: #e53935/);
+  assert.match(read('css/main-layout.css'), /--close-hover-bg: #e53935/);
 });
 
 test('3g: Titel „Einstellungen“ sitzt höher: Versalienmitte auf der Mitte des Schließen-Knopfs (padding-top 5 px)', () => {
-  const css = (read('main-components.css') + read('settings.css') + read('overlay.css'));
+  const css = (read('css/main-components.css') + read('css/settings.css') + read('css/overlay.css'));
   assert.match(css, /\.settings-title-header \{\s*font-weight: 600;\s*border-bottom: none;[^}]*padding-top: 5px;/);
 });
 
 test('3h: Zahnrad im Titel konzentrisch zur Außenrundung (Mitte R vom linken Rand), Titeltext bleibt an seiner Stelle', () => {
-  const css = (read('main-components.css') + read('settings.css') + read('overlay.css'));
+  const css = (read('css/main-components.css') + read('css/settings.css') + read('css/overlay.css'));
   assert.match(css, /\.settings-title-header \.settings-header-content i \{[^}]*margin-left: calc\(var\(--popover-radius\) - 23px\);[^\n]*\n\s*margin-right: calc\(23px - var\(--popover-radius\)\);/);
 });

@@ -10,7 +10,7 @@ Object.defineProperty(global, 'navigator', { value: { language: 'de-DE', languag
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-const { ListingCore } = await import('../listing-core.js'); // erst nach den Browser-Stubs (Imports greifen auf document zu)
+const { ListingCore } = await import('../js/listing-core.js'); // erst nach den Browser-Stubs (Imports greifen auf document zu)
 
 function setup(tops, initial = {}) {
   const log = [];

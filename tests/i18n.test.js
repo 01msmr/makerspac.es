@@ -49,7 +49,7 @@ import assert from 'node:assert/strict';
 
 let I18n;
 before(async () => {
-  const m = await import('../i18n.js');
+  const m = await import('../js/i18n.js');
   I18n = m.I18n;
 });
 
@@ -152,22 +152,22 @@ test('t(): gibt Pfad zurück wenn Sprach-Key nicht existiert', async () => {
 // ─── resolveLanguage() ────────────────────────────────────────────────────
 
 test('resolveLanguage: gespeicherte Sprache hat Vorrang vor dem Browser', async () => {
-  const { resolveLanguage } = await import('../i18n.js');
+  const { resolveLanguage } = await import('../js/i18n.js');
   assert.equal(resolveLanguage('fr', ['de-DE']), 'fr');
 });
 
 test('resolveLanguage: ungültige gespeicherte Sprache wird ignoriert', async () => {
-  const { resolveLanguage } = await import('../i18n.js');
+  const { resolveLanguage } = await import('../js/i18n.js');
   assert.equal(resolveLanguage('xx', ['nl-NL']), 'nl');
 });
 
 test('resolveLanguage: Zweitsprache der Browser-Liste wird berücksichtigt', async () => {
-  const { resolveLanguage } = await import('../i18n.js');
+  const { resolveLanguage } = await import('../js/i18n.js');
   assert.equal(resolveLanguage(null, ['pt-BR', 'de']), 'de');
 });
 
 test('resolveLanguage: nichts unterstützt → en', async () => {
-  const { resolveLanguage } = await import('../i18n.js');
+  const { resolveLanguage } = await import('../js/i18n.js');
   assert.equal(resolveLanguage(null, ['pt-BR', 'ja']), 'en');
   assert.equal(resolveLanguage(null, []), 'en');
 });

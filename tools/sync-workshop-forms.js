@@ -6,7 +6,7 @@
 //   node tools/sync-workshop-forms.js --check   Exit 1, wenn eine Datei veraltet ist (Test: tests/workshop-types-sync.test.js)
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { WORKSHOP_TYPES } from '../workshop-types.js';
+import { WORKSHOP_TYPES } from '../js/workshop-types.js';
 
 const root = new URL('../', import.meta.url);
 export const LABELS_FILE = '.github/workshop-labels.json';

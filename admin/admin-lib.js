@@ -1,8 +1,8 @@
 // admin/admin-lib.js — pure Funktionen der Review-Seite (kein DOM, kein fetch → testbar)
 
-import { WORKSHOP_TYPES } from '../workshop-types.js';
-import { WEEKDAY_NAMES } from '../date-utils.js';
-import { detectTypesLoose } from '../workshop-keywords.js';
+import { WORKSHOP_TYPES } from '../js/workshop-types.js';
+import { WEEKDAY_NAMES } from '../js/date-utils.js';
+import { detectTypesLoose } from '../js/workshop-keywords.js';
 
 export const REPO = '01msmr/makerspac.es';
 export const OK_LABEL = 'ok';

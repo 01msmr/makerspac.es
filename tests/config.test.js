@@ -35,7 +35,7 @@ import assert from 'node:assert/strict';
 
 let AppConfig;
 before(async () => {
-  const m = await import('../config.js');
+  const m = await import('../js/config.js');
   AppConfig = m.default;
 });
 

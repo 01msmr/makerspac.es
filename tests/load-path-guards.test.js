@@ -7,14 +7,14 @@ const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 
 /** Alle statisch importierten lokalen Module ab `entry` (ohne den Einstieg selbst) */
 function importGraph(entry, seen = new Set()) {
-  for (const m of read(entry).matchAll(/^\s*import\s[^'"]*['"]\.\/([^'"]+)['"]/gm)) {
+  for (const m of read(`js/${entry}`).matchAll(/^\s*import\s[^'"]*['"]\.\/([^'"]+)['"]/gm)) {
     if (!seen.has(m[1])) { seen.add(m[1]); importGraph(m[1], seen); }
   }
   return seen;
 }
 
-const preload = new Set([...read('index.html').matchAll(/rel="modulepreload" href="([^"]+)"/g)].map(m => m[1]));
-const precache = new Set([...read('sw.js').matchAll(/'\/([^']+\.js)'/g)].map(m => m[1]));
+const preload = new Set([...read('index.html').matchAll(/rel="modulepreload" href="js\/([^"]+)"/g)].map(m => m[1]));
+const precache = new Set([...read('sw.js').matchAll(/'\/js\/([^']+\.js)'/g)].map(m => m[1]));
 
 test('1: jedes statisch importierte Modul von map.js steht in der modulepreload-Liste', () => {
   const missing = [...importGraph('map.js')].filter(f => !preload.has(f));
@@ -37,7 +37,7 @@ test('3: selten gebrauchte Module (≈ 95 KB) liegen NICHT im statischen Import-
 test('4: jedes per import() nachgeladene Modul wird vom Service Worker vorgecacht', () => {
   const dynamic = new Set();
   for (const f of ['map.js', 'main.js', 'overlay-loader.js', 'tile-loader.js', 'data-preload.js']) {
-    const code = read(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, ''); // JSDoc-Typen (import('./types.js')) ausnehmen
+    const code = read(`js/${f}`).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, ''); // JSDoc-Typen (import('./types.js')) ausnehmen
     for (const m of code.matchAll(/import\(\s*['"]\.\/([^'"]+)['"]\s*\)/g)) dynamic.add(m[1]);
   }
   assert.ok(dynamic.has('demo-mode.js') && dynamic.has('embed-overlay.js') && dynamic.has('nearby-header.js'), 'erwartete dynamische Imports fehlen');
