@@ -11,12 +11,29 @@
   animation: popupFadeIn 0.10s ease-out;
 }
 
+/* Karte unter dem Popup leicht unscharf. Eigene Ebene UNTER Fläche und Spitze: direkt am Wrapper würde die Spitze mit verwischt (helle Naht). */
+.leaflet-popup::before {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  translate: calc(-1 * var(--tip-dx, 0px)) 0;   /* am Kartenrand wandert die Fläche zur Seite: mitgehen (marker-manager.js adjustPopupPosition) */
+  border-radius: var(--radius-panel);
+  backdrop-filter: blur(3px);
+  pointer-events: none;
+}
+.leaflet-popup.popup-flipped::before {
+  top: 21px;   /* Platz für den nach oben gerichteten Pfeil, s. u. */
+}
+
 .leaflet-popup-content-wrapper,
 .leaflet-popup-tip {
   background-color: rgba(188, 255, 222, .83);
 }
 
 /* Spitze mit demselben Rand wie das Popup (Leaflet: Raute 17 px + 1 px Polster → Rand ersetzt das Polster, Größe bleibt) */
+.leaflet-popup-tip-container {
+  width: 41px;   /* ungerade wie der Pin (Leaflet: 40 px): Spitze genau auf der Pin-Mitte, auch gespiegelt (180° gedreht) */
+}
 .leaflet-popup-tip {
   border: 1px solid var(--outline-color);
   padding: 0;
@@ -47,7 +64,7 @@
   border-radius: var(--radius-panel);
   pointer-events: none;
   box-shadow: 0 3px 14px rgba(0, 0, 0, 0.4);
-  --tc: calc(50% + var(--tip-dx, 0px));
+  --tc: calc(50% + 0.5px + var(--tip-dx, 0px));
   clip-path: polygon(
     -60px -60px, calc(100% + 60px) -60px, calc(100% + 60px) calc(100% + 60px),
     calc(var(--tc) + 0.5px) calc(100% + 60px), calc(var(--tc) + 0.5px) calc(100% + 12px), calc(var(--tc) + 14.9px) calc(100% - 3px),
@@ -66,13 +83,13 @@
   content: '';
   position: absolute;
   inset: -1px;
-  border: 1px solid var(--outline-color);   /* dünner Rand: schwarz, im Dark Mode gedämpft grau (--outline-color); auf dem Phone ohne (s. main-responsive.css) */
+  border: 1px solid var(--outline-color);   /* dünner Rand: schwarz, im Dark Mode gedämpft grau (--outline-color); auf allen Geräten */
   border-radius: var(--radius-panel);
   pointer-events: none;
   /* Ausschnitt in der Randlinie an der Spitze (24 px ≈ Außenbreite der Raute an der Popup-Kante, 3 px hoch): unten, beim gespiegelten Popup oben.
      x = Wrapper-Mitte + --tip-dx (marker-manager.js adjustPopupPosition: der Pfeil bleibt am Marker, wenn das Popup am Rand seitlich verschoben wird).
      Per clip-path statt mask: die Maske ließ an der Spitzenbasis eine Haarlinie stehen. */
-  --tc: calc(50% + var(--tip-dx, 0px));
+  --tc: calc(50% + 0.5px + var(--tip-dx, 0px));
   clip-path: polygon(
     -2px -2px, calc(100% + 2px) -2px, calc(100% + 2px) calc(100% + 2px),
     calc(var(--tc) + 12px) calc(100% + 2px), calc(var(--tc) + 12px) calc(100% - 3px),

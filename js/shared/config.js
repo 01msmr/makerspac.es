@@ -194,6 +194,22 @@ const bigTipEdge = P.TIP_Y + P.OUTLINE * PIN_BIG_SCALE;                         
 export const POPUP_OFFSET = /** @type {[number, number]} */ (/** @type {unknown} */ (Object.freeze([0, Math.round(G.MARGIN_BOTTOM - G.TIP_CONTAINER_MARGIN_TOP - TIP_VERTEX_BELOW_TOP)])));   // [0, 8]
 
 /**
+ * Popup immer gerade breit machen (einmal je Seite aufrufen, vor dem ersten Popup): Leaflet setzt die linke Kante auf −round(Breite / 2);
+ * bei ungerader Breite läge die Popup-Mitte (und mit ihr die Spitze) einen halben Pixel links vom Pin.
+ */
+export function useEvenPopupWidth() {
+  const layout = /** @type {any} */ (L.Popup.prototype)._updateLayout;
+  L.Popup.include({
+    _updateLayout() {
+      this._container.style.width = '';   // erst frei messen
+      layout.call(this);
+      this._containerWidth += this._containerWidth % 2;
+      this._container.style.width = `${this._containerWidth}px`;
+    },
+  });
+}
+
+/**
  * popupAnchor.y: der Anker liegt an der sichtbaren Oberkante des GROSSEN Pins (bei offenem Popup ist der Pin immer groß, auch
  * während der Animation) → die Pfeilspitze (Popup über dem Pin) berührt den vergrößerten Pin, ohne hineinzuragen.
  * @param {number} scale Icon-Skalierung (Standard 1, Embed-Ziel 1,2)
@@ -239,7 +255,7 @@ const HALO_STOPS = Array.from({ length: HALO_STEPS + 1 }, (_, i) => {
 let haloSeq = 0;   // eindeutige Gradient-IDs je Pin (mehrere Pins im selben Dokument)
 
 export function createLeafletIcon(color, scale = 1.0, pinOpacity = 1) {
-  const w = Math.round(25 * scale);
+  const w = 2 * Math.round((25 * scale - 1) / 2) + 1;   // ungerade (25, 31 …): Pin-Mitte auf einer Pixelmitte, s. iconAnchor
   const h = Math.round(41 * scale);
   const PIN = 'M12.5,1 C6.16,1 1,6.16 1,12.5 C1,20.88 12.5,39 12.5,39 C12.5,39 24,20.88 24,12.5 C24,6.16 18.84,1 12.5,1 Z';
   // Halo: fester Kreis (HALO_SIZE px, unabhängig von der Pin-Größe) um den Pin-Körper, Mitte 70 % Deckung → außen 0 % (nichtlinear, ohne Knick:
@@ -265,7 +281,7 @@ export function createLeafletIcon(color, scale = 1.0, pinOpacity = 1) {
     html: svg,
     className: 'ms-marker-icon',
     iconSize: [w, h],
-    iconAnchor: [w / 2, h],
+    iconAnchor: [(w - 1) / 2, h],   // ganze Pixel: mit w / 2 rundet der Browser Pin und Popup-Spitze verschieden (1 px Versatz). Popup-Spitze: ebenfalls + 0,5 (popup.css)
     // Popup-Anker = Oberkante des GROSSEN Pins, waagerecht Pin-Mitte (mit POPUP_OFFSET fällt die Pfeilspitze darauf; s. POPUP_GEOMETRY)
     popupAnchor: [0, popupAnchorY(scale)],
   });

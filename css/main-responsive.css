@@ -266,17 +266,6 @@
   /* Popup: Breite begrenzen; kein overflow-y (würde microtips clippen) */
   .leaflet-popup-content-wrapper {
     max-width: calc(100vw - 24px);
-    border: none;   /* Phone: kein Rand */
-    background-clip: border-box;
-  }
-
-  .leaflet-popup-content-wrapper::after {
-    display: none;
-  }
-
-  .leaflet-popup-tip {
-    border: none;
-    padding: 1px;   /* Leaflet-Standard */
   }
 
   /* Langer Makerspace-Name: mit "…" abschneiden statt Popup aufblasen */

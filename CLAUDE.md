@@ -40,6 +40,10 @@ if (isTouch()) { ... }
 - Niemals `window.innerWidth <= 767` für Touch-Detection — Tablets (600–1024px, auch iPad Hochformat mit Seitenleiste) werden nicht erkannt
 - Niemals Mobile-CSS außerhalb des Phone-Blocks (`@media (max-width: 599px), (max-width: 767px) and (pointer: fine)`) schreiben; Schwellen nie einzeln ändern (Wächter `tests/breakpoints.test.js`)
 
+### Keine Sonderregeln für einzelne Browser
+Nur Standard-CSS und Standard-APIs: keine `-webkit-`/`-moz-`-Vorsätze, keine Abfrage von `navigator.userAgent`, keine Umgehung für einen einzelnen Browser.
+Kann ein Browser etwas nicht, fehlt dort die Verzierung, die Funktion bleibt. Ausnahme nur, wenn sonst eine Funktion ausfällt und es keinen Standardweg gibt: vorher den Nutzer fragen, Grund im Kommentar.
+
 ### Farben — Single Source of Truth
 `colours.js` definiert alle Status-/Marker-Farben (`COLOURS`).
 `applyCssColours()` setzt daraus CSS-Vars (`--space-open`, `--space-closed`, `--space-hover`, `--space-unknown`, `--space-unknown-text`, `--nearby-title`) — reagiert auf Dark Mode.

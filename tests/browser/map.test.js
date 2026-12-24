@@ -69,21 +69,30 @@ test('Karte', { concurrency: 4 }, async t => {
         const popupTops = [], logo = document.querySelector('.title');
         const overlaps = (a, b, gap = 0) => a.right > b.left - gap && a.left < b.right + gap && a.bottom > b.top - gap && a.top < b.bottom + gap;
         const crowding = [...document.querySelectorAll('.leaflet-marker-icon')].filter(e => overlaps(e.getBoundingClientRect(), logo.getBoundingClientRect(), 7)).length;
-        let logoHits = 0, wrongDim = 0;
+        let logoHits = 0, wrongDim = 0, shifted = 0;
+        const crooked = [];
         for (const { pin } of pins) {
           pin.openPopup();
           await new Promise(r => setTimeout(r, 400));
           const popup = document.querySelector('.leaflet-popup-content-wrapper').getBoundingClientRect();
           popupTops.push(popup.top);
+          const middle = sel => { const b = document.querySelector(sel).getBoundingClientRect(); return b.left + b.width / 2; };
+          const pinMiddle = pin._icon.getBoundingClientRect().left + 12.5;
+          if (Math.abs(middle('.leaflet-popup-tip') - pinMiddle) > 0.05 || pinMiddle % 1 !== 0.5) crooked.push([middle('.leaflet-popup-tip'), pinMiddle]);
+          const shift = popup.left - document.querySelector('.leaflet-popup').getBoundingClientRect().left;
+          if (shift) shifted++;
+          if (Math.abs((parseFloat(getComputedStyle(document.querySelector('.leaflet-popup'), '::before').translate) || 0) - shift) > 0.05) crooked.push(['Unschärfe', shift]);
           const covered = overlaps(popup, logo.getBoundingClientRect());
           if (covered !== logo.classList.contains('popup-active')) wrongDim++;
           if (covered || overlaps(pin._icon.getBoundingClientRect(), logo.getBoundingClientRect())) logoHits++;
           pin.closePopup();
         }
-        return { pans, popupTops, logoHits, wrongDim, crowding, count: pins.length, pinTop: Math.min(...pins.map(p => p.at.y)) - 41, side: Math.min(pins[0].at.x, box.width - pins.at(-1).at.x) };
+        return { crooked, shifted, pans, popupTops, logoHits, wrongDim, crowding, count: pins.length, pinTop: Math.min(...pins.map(p => p.at.y)) - 41, side: Math.min(pins[0].at.x, box.width - pins.at(-1).at.x) };
       });
       assert.ok(result.count >= 5, `zu wenige Pins für eine Aussage: ${result.count}`);
       assert.deepEqual(result.pans, []);
+      assert.deepEqual(result.crooked, [], 'Popup-Spitze genau auf der Pin-Mitte (sonst 1 px Versatz), Unschärfe-Ebene genau unter der Fläche');
+      if (device === PHONE) assert.ok(result.shifted > 0, 'mindestens ein Popup am Rand verschoben, sonst prüft der Test nichts');
       assert.deepEqual({ logoHits: result.logoHits, wrongDim: result.wrongDim, crowding: result.crowding }, { logoHits: 0, wrongDim: 0, crowding: 0 }, 'Logo bleibt frei und wird nur blass, wenn es verdeckt ist');
       assert.ok(result.side >= 43, `Randabstand ${result.side}`);
       assert.ok(result.pinTop >= SAFE_TOP, `Pin in der Statusleiste: ${result.pinTop}`);

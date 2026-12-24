@@ -1,7 +1,7 @@
 // main.js - Orchestrator für makerspac.es
 // Initialisiert und verbindet alle Module
 
-import AppConfig, { createLeafletIcon } from './shared/config.js';
+import AppConfig, { createLeafletIcon, useEvenPopupWidth } from './shared/config.js';
 import { ListingCore } from './search/listing-core.js';
 import { SearchFilter } from './search/search-filter.js';
 import { SearchHeader } from './search/search-header.js';
@@ -36,6 +36,7 @@ const CONFIG = AppConfig;
       return LeafletIcons;
     }
 
+    useEvenPopupWidth();
     const PO = CONFIG.settings.pinOpacity;   // Pin-Transparenz im SVG (nicht am Marker), auf allen Geräten gleich
     LeafletIcons = {
       // Standard Icon (Dark Mode aware)

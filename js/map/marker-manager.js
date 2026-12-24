@@ -301,7 +301,7 @@ function adjustPopupPosition(popup, map) {
 
   // Reset
   wrapper.style.transform = '';
-  wrapper.style.removeProperty('--tip-dx');
+  el.style.removeProperty('--tip-dx');
   el.classList.remove('popup-flipped');
   el.style.removeProperty('--flip-dy');
 
@@ -390,7 +390,7 @@ function adjustPopupPosition(popup, map) {
   if (shift !== 0) {
     wrapper.style.transform = `translateX(${shift}px)`;
     // Der Pfeil bleibt am Marker, das Popup wandert: die Pfeilmitte liegt jetzt −shift neben der Wrapper-Mitte → der Ausschnitt in der Randlinie folgt (popup.css, ::after-Maske)
-    wrapper.style.setProperty('--tip-dx', `${-shift}px`);
+    el.style.setProperty('--tip-dx', `${-shift}px`);   // am Popup, nicht an der Fläche: die Unschärfe-Ebene (.leaflet-popup::before) braucht den Wert auch
   }
 }
 

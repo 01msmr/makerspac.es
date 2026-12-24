@@ -92,7 +92,7 @@ test('Radien/Ränder: Pin-Popup, Einstellungen, Dropdown 20 px + 1 px Rand (--ou
   assert.match(comp, /--modal-radius: var\(--radius-modal\);/);
   assert.match(search, /#suggestions-dropdown \{[^}]*border-radius: var\(--radius-panel\);[^}]*border: 1px solid var\(--outline-color\);/s);
   assert.match(search, /#suggestions-dropdown\.is-active \{\s*border: none;/, 'Mobile-UI: kein Rand');
-  assert.match(resp, /\.leaflet-popup-content-wrapper \{[^}]*border: none;/s, 'Phone: Popup ohne Rand');
+  assert.doesNotMatch(resp, /\.leaflet-popup-content-wrapper \{[^}]*border: none;/s, 'Popup-Rand auch auf dem Handy');
   assert.ok(!/\.nearby[^{]*\{[^}]*1px solid var\(--outline-color\)/.test(read('css/nearby.css')), 'Nearby bleibt unverändert');
 });
 
@@ -155,23 +155,23 @@ test('Nearby: Header-Ecken oben rund wie das Popover; Pille konzentrisch in der 
   assert.match(js, /e\.clientX - track\.getBoundingClientRect\(\)\.left - track\.clientLeft/);
 });
 
-test('Pin-Popup: Rand als Ring mit Ausschnitt an der Spitze (unten; gespiegelt oben), Spitze deckt die Randzeile ab, Phone ohne Ring', () => {
+test('Pin-Popup: Rand als Ring mit Ausschnitt an der Spitze (unten; gespiegelt oben), Spitze deckt die Randzeile ab, auf allen Geräten', () => {
   const css = componentsCss(), resp = read('css/main-responsive.css');
   assert.match(css, /\.leaflet-popup-content-wrapper \{[^}]*border: 1px solid transparent;[^}]*background-clip: padding-box;[^}]*position: relative;/s);
   assert.match(css, /\.leaflet-popup-content-wrapper::after \{[^}]*inset: -1px;[^}]*border: 1px solid var\(--outline-color\);/s);
-  assert.match(css, /\.leaflet-popup-content-wrapper::after \{[^}]*--tc: calc\(50% \+ var\(--tip-dx, 0px\)\);[^}]*clip-path: polygon\(/s, 'Ausschnitt folgt dem Pfeil bei seitlich verschobenem Popup');
+  assert.match(css, /\.leaflet-popup-content-wrapper::after \{[^}]*--tc: calc\(50% \+ 0\.5px \+ var\(--tip-dx, 0px\)\);[^}]*clip-path: polygon\(/s, 'Ausschnitt folgt dem Pfeil bei seitlich verschobenem Popup');
   assert.ok(!/mask-composite/.test(css), 'kein mask-composite mehr (ließ eine Haarlinie an der Spitzenbasis stehen)');
   assert.match(read('js/map/marker-manager.js'), /setProperty\('--tip-dx', `\$\{-shift\}px`\)/);
   assert.match(read('js/map/marker-manager.js'), /const maxShift = Math\.max\(0, wrapperRect\.width \/ 2 - br - POPUP_TIP_HALF\);/);
   assert.match(css, /\.leaflet-popup\.popup-flipped \.leaflet-popup-content-wrapper::after \{\s*clip-path: polygon\(/);
   assert.match(css, /\.popup-flipped \.leaflet-popup-tip-container \{[^}]*height: 22.5px;/s);
-  assert.match(resp, /\.leaflet-popup-content-wrapper::after \{\s*display: none;/);
+  assert.doesNotMatch(resp, /\.leaflet-popup-content-wrapper::after|\.leaflet-popup-tip \{[^}]*border: none/, 'keine Ausnahme fürs Handy');
 });
 
 test('Pin-Popup: Schatten als ::before mit Dreiecks-Ausschnitt an der Spitze (folgt --tip-dx) — Wrapper und Spitze haben dieselbe Fläche', () => {
   const css = componentsCss();
   assert.match(css, /\.leaflet-popup-content-wrapper \{[^}]*box-shadow: none;\s*\}/);
-  assert.match(css, /\.leaflet-popup-content-wrapper::before \{[^}]*z-index: -1;[^}]*box-shadow: 0 3px 14px rgba\(0, 0, 0, 0\.4\);[^}]*--tc: calc\(50% \+ var\(--tip-dx, 0px\)\);[^}]*clip-path: polygon\(/s);
+  assert.match(css, /\.leaflet-popup-content-wrapper::before \{[^}]*z-index: -1;[^}]*box-shadow: 0 3px 14px rgba\(0, 0, 0, 0\.4\);[^}]*--tc: calc\(50% \+ 0\.5px \+ var\(--tip-dx, 0px\)\);[^}]*clip-path: polygon\(/s);
   assert.match(css, /\.leaflet-popup\.popup-flipped \.leaflet-popup-content-wrapper::before \{\s*clip-path: polygon\(/);
   assert.match(css, /\.leaflet-popup-tip \{[^}]*box-shadow: none;/s, 'kein eigener Spitzen-Schatten (eckig abgeschnitten)');
   assert.match(css, /\.leaflet-popup-content-wrapper,\s*\.leaflet-popup-tip \{\s*background-color: rgba\(188, 255, 222, \.83\);/, 'dieselbe Hintergrundfarbe und Deckkraft für beide');

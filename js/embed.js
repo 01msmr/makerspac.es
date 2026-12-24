@@ -2,7 +2,7 @@
 
 import { appContext } from './shared/app-context.js';
 import { I18n } from './shared/i18n.js';
-import AppConfig, { createLeafletIcon, POPUP_OFFSET } from './shared/config.js';
+import AppConfig, { createLeafletIcon, POPUP_OFFSET, useEvenPopupWidth } from './shared/config.js';
 import { buildPopupHTML } from './map/popup-builder.js';
 import { getTileMode, loadMaplibreIfNeeded, loadTrimmedStyle, MAPLIBRE_STYLE_URL } from './map/tile-loader.js';
 import { isWeeklyToday } from './data/date-utils.js';
@@ -138,6 +138,7 @@ class EmbedMapExtended {
   }
 
   createMarkers() {
+    useEvenPopupWidth();
     this.createMarker(this.targetSpace, true);
     this.friendSpaces.forEach(space => this.createMarker(space, false));
   }
