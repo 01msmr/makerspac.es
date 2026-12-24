@@ -10,9 +10,9 @@ const html = read('index.html').toString('utf8');
 const visible = html.replace(/<noscript>[\s\S]*?<\/noscript>/g, '');     // <noscript> doppelt die Stylesheets ohne media=print
 
 const BUDGET = {
-  preloadCount: 32,            // Stand 30
-  preloadRaw: 440_000,         // Stand 409 173 B
-  preloadBrotli: 115_000,      // Stand 105 773 B (so überträgt es der Server)
+  // Keine Grenze für die ANZAHL der Module: Online ist der Startpfad ein einziges Paket (ADR-016), kleine Module kosten keine Anfragen.
+  preloadRaw: 390_000,         // Stand 366 944 B
+  preloadBrotli: 110_000,      // Stand 104 661 B (Summe je Quelldatei; das Paket online ist kleiner)
   blockingCssRaw: 102_000,     // Stand ~94 600 B: nur <link rel=stylesheet> OHNE media=print (rendert-blockierend)
   indexHtml: 20_000,           // Stand 17 569 B
 };
@@ -20,11 +20,10 @@ const BUDGET = {
 const preload = [...visible.matchAll(/<link rel="modulepreload" href="([^"]+)"/g)].map((m) => m[1]);
 const blocking = [...visible.matchAll(/<link rel="stylesheet" href="([^"]+\.css)"([^>]*)>/g)].filter((m) => !/media="print"/.test(m[2])).map((m) => m[1]);
 
-test('Startpfad: Anzahl und Größe der vorgeladenen Module bleiben unter der Grenze', () => {
+test('Startpfad: Größe der vorgeladenen Module bleiben unter der Grenze', () => {
   const sizes = preload.map((f) => { const b = read(f); return { f, raw: b.length, br: zlib.brotliCompressSync(b).length }; });
   const raw = sizes.reduce((a, s) => a + s.raw, 0), br = sizes.reduce((a, s) => a + s.br, 0);
   const top = [...sizes].sort((a, b) => b.raw - a.raw).slice(0, 3).map((s) => `${s.f} ${s.raw}`).join(', ');
-  assert.ok(preload.length <= BUDGET.preloadCount, `${preload.length} Module vorgeladen (Grenze ${BUDGET.preloadCount})`);
   assert.ok(raw <= BUDGET.preloadRaw, `modulepreload ${raw} B > ${BUDGET.preloadRaw} (größte: ${top})`);
   assert.ok(br <= BUDGET.preloadBrotli, `modulepreload brotli ${br} B > ${BUDGET.preloadBrotli}`);
 });

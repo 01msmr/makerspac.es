@@ -59,7 +59,7 @@ test('4: Chip: Desktop/Tablet als Werkzeug-Pill, Phone zusätzlich als antippbar
   assert.match(sh, /setToolPill\('tool-zoom'/);
   assert.match(sh, /removeToolPill\('tool-zoom'\)/);
   assert.match(sh, /addEventListener\('zoomIndicatorChange'/);
-  assert.match(sh, /map-term map-term-tool/);
+  assert.match(read('js/search-counter.js'), /map-term map-term-tool/);
   assert.match(read('css/search.css'), /\.map-term-tool \{[^}]*pointer-events: auto/);
 });
 

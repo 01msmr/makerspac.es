@@ -100,6 +100,10 @@
 | `date-utils.js` | Weekday-SSOT: `WEEKDAY_NAMES`, `todayWeekday`, `isWeeklyToday` (pure, keine Browser-Deps) | exports |
 | `search-filter.js` | Filter-Logik (kein DOM) | `SearchFilter` class |
 | `search-header.js` | Such-UI, Dropdown, Item-Clicks, Orchestrierung. Suchfeld-Befehle: `/admin` (Admin-Tab), `/demo` (Demo-Modus), **`/zoom`** (Zoom-Anzeige ein/aus; beim Tippen `/`…`/zoom` und beim Absenden bleibt die Suche unberührt — `isZoomCommandPrefix`, kein Filter, kein Auto-Zoom; Phone: Filter-Pane wird geschlossen, damit die Karte sichtbar ist; `syncZoomChip`/`renderMapTerms` zeigen den Chip „zoom“ solange die Anzeige an ist) | `SearchHeader` (export) |
+| `category-filters.js` | Filter je Kategorie ohne DOM (`searchHeader.filters`): `options`, `active`, `select`, `deselect`, `toggle`, `clear`, `label`, `icon`; Einzel-/Mehrfachauswahl laut `filter-config.js`. Genutzt von `category-bar.js` und `mobile-filter.js`. Tests: `category-filters.test.js`, `tests/browser/search.test.js` | `CategoryFilters` |
+| `category-bar.js` | Filter-Leiste (Desktop/Tablet): Pille je Kategorie, Auswahl-Popover, „alles löschen“ | `CategoryBar` |
+| `result-list.js` | Trefferliste `#suggestions-dropdown`: Gruppen nach Land (größtes zuerst, darin Nord → Süd), Länder-Überschriften, Desktop-Höhe | `ResultList`, `groupByCountry` |
+| `search-counter.js` | Trefferzahl im Suchfeld und in der Karte, Suchbegriffe als Chips in der Karte (Handy) | `SearchCounter` |
 | `admin-shortcut.js` | Leaf: „/admin“ (auch „/admin/“) im Suchfeld öffnet das Admin-Review **sofort beim Tippen** in einem neuen Tab (wie `/demo`, ohne Enter; `window.open`, `opener` wird gekappt); `search-header.js` leert das Suchfeld danach. Blockt der Pop-up-Schutz den Tab, bleibt der Text stehen und **Enter** öffnet ihn (Tastendruck = Nutzeraktion). Steht im `modulepreload` und im SW-Precache | `isAdminCommand`, `openAdminTab` |
 | `search-pills.js` | Filter-Pills in der Suchleiste (Stadt, Land, Style). **Werkzeug-Pills** (`setToolPill`/`updateToolPillText`/`removeToolPill`, `data-type="tool"`, z. B. „zoom“): sehen aus wie Pills, sind aber keine Filter — nicht in `pills`, kein `onChange`, überstehen `clear()`, stehen immer hinter den Filter-Pills, Klick entfernt sie | `SearchPillsManager` (export) |
 | `autocomplete-manager.js` | Autocomplete-Dropdown, Städte/PLZ-Vorschläge | `AutocompleteManager` (export) |
@@ -312,7 +316,7 @@ Wenn `_isOnLocationRoute = true` und kein Query/Pill aktiv → Fast-Path: nur `a
   (Phone; Tablet: Oberkante der Eingabezeile, `MobileFilterUI._positionSheet()`). Es schließt nicht beim Tippen ins Feld;
   `resize` schließt nur bei Breitenänderung (Tastatur ändert nur die Höhe). Auto-Close-Timer ist bei offener Suche aus.
 - Karten-Status (nur Phone): `#map-status` rechts unten direkt über der Attribution = schwarze Suchbegriff-Chips
-  (`.map-term`: Suchtext + Stadt-Pills) vor dem Treffer-Zähler `#map-counter` (`SearchHeader.updateSearchCounter` /
+  (`.map-term`: Suchtext + Stadt-Pills) vor dem Treffer-Zähler `#map-counter` (`SearchCounter.update` /
   `renderMapTerms`). Tippen löscht die Suchbegriffe (`clearSearchTerms()`), nicht die Filter. Der Zähler in der
   Eingabezeile ist auf Phone ausgeblendet. Stadt-Vorschläge (`.autocomplete-container`) hängen im Pane absolut über der Zeile.
 - Früher Klick-Handler für die Lupe inline in `index.html` (zeigt die Eingabezeile, bevor die Module geladen sind).

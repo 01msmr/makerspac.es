@@ -180,7 +180,9 @@ types.js            → JSDoc-Typen (MakerSpace, Pill, AppPhase, …)
 date-utils.js       → Weekday-SSOT: WEEKDAY_NAMES, todayWeekday, isWeeklyToday (pure)
 
 search-filter.js    → Filter-Logik (kein DOM), updateMarkers(), lastFilteredLocations
-search-header.js    → Such-UI, Dropdown, Item-Clicks, reZoom(), Orchestrierung
+search-header.js    → Such-Kopf: Eingabe, Tastatur, Ablauf Eingabe → Filter → Liste/Zähler/Zoom, handleItemClick(), reZoom()
+category-filters.js → Filter je Kategorie (aktiv/wählen/löschen/Name/Symbol, kein DOM) = searchHeader.filters; category-bar.js = Filter-Leiste (Desktop/Tablet)
+result-list.js      → Trefferliste (#suggestions-dropdown): Ländergruppen, Höhe; search-counter.js = Trefferzahl + Chips in der Karte
 admin-shortcut.js   → „/admin“ im Suchfeld öffnet das Admin-Review sofort in neuem Tab (wie /demo; Leaf)
 search-pills.js     → Filter-Pills in der Suchleiste (SearchPillsManager)
 autocomplete-manager.js → Autocomplete-Dropdown, Städte/PLZ-Vorschläge

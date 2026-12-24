@@ -172,7 +172,7 @@ class AutocompleteManager {
     this.styleFilterManager.applyFilters();
     (/** @type {any} */ (this.styleFilterManager)).updateCounter?.();
 
-    window.app?.searchHeader?.createActiveFiltersSection?.();
+    window.app?.searchHeader?.categoryBar?.render();
   }
 
   show() {

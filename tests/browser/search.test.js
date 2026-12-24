@@ -1,0 +1,154 @@
+// tests/browser/search.test.js — Such-Kopf im echten Browser: Filter-Leiste, Trefferliste, Zähler, Tastatur, Klick auf einen Eintrag
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { launch, openPage, ready, serve, spaces, DESKTOP, PHONE } from './_site.js';
+
+let browser, site;
+before(async () => { [browser, site] = await Promise.all([launch(), serve()]); });
+after(async () => { await browser?.close(); site?.close(); });
+
+const ITEM = '#suggestions-dropdown .listing-item[data-location-id]';
+const pill = key => `.active-filters-section .filter-pill[data-category="${key}"]`;
+const option = (page, n) => page.locator('.filter-popover .filter-popover-item:not(.filter-clear-option)').nth(n);
+const count = page => page.locator(ITEM).count();
+const isActive = (page, key) => page.locator(`${pill(key)}.filter-pill-active`).count();
+async function until(check, ms = 8000) {
+  for (const end = Date.now() + ms; ;) {
+    try { return await check(); } catch (e) { if (Date.now() > end) throw e; await new Promise(r => setTimeout(r, 100)); }
+  }
+}
+
+test('Such-Kopf', { concurrency: 4 }, async t => {
+  const flow = (name, device, run, opts = {}) => t.test(name, { timeout: 60000 }, async () => {
+    const page = await openPage(browser, site.url, device, opts);
+    try { await ready(page); await page.waitForTimeout(500); await run(page); assert.deepEqual(page.problems, []); } finally { await page.context().close(); }
+  });
+
+  await Promise.all([
+    flow('Filter-Leiste: Auswahl, Mehrfachauswahl, einzeln und ganz löschen', DESKTOP, async page => {
+      const all = await count(page);
+      assert.deepEqual(await page.locator('.active-filters-section .filter-pill[data-category]').evaluateAll(l => l.map(e => e.dataset.category)),
+        ['bookmarks', 'style', 'doorState', 'weekly', 'workshops', 'country']);
+
+      await page.click(pill('workshops'));
+      await option(page, 0).click();
+      await until(async () => assert.ok(await count(page) < all));
+      const one = await count(page);
+      await page.click(pill('workshops'));
+      assert.equal(await page.locator('.filter-popover .active').count(), 1);
+      await option(page, 1).click();
+      await until(async () => assert.match(await page.locator(pill('workshops')).innerText(), /\+1/));
+      assert.ok(await count(page) <= one, 'zwei Werkstätten = beide vorhanden');
+
+      await page.click(pill('style'));   // Einzelauswahl: der zweite Wert ersetzt den ersten
+      await option(page, 0).click();
+      await until(async () => assert.equal(await isActive(page, 'style'), 1));
+      const first = await page.locator(pill('style')).innerText();
+      await page.click(pill('style'));
+      await option(page, 1).click();
+      await until(async () => assert.notEqual(await page.locator(pill('style')).innerText(), first));
+      assert.doesNotMatch(await page.locator(pill('style')).innerText(), /\+/);
+
+      await page.hover(pill('style'));
+      await page.click(`${pill('style')} .pill-clear-x`);
+      await until(async () => assert.deepEqual([await isActive(page, 'style'), await isActive(page, 'workshops')], [0, 1]));
+      await page.click('.filter-pill-clear-all');
+      await until(async () => assert.deepEqual([await isActive(page, 'workshops'), await isActive(page, 'country'), await count(page) > all], [0, 0, true]));
+    }),
+
+    flow('Filter-Popover: zweiter Klick und Klick daneben schließen; „—“ löscht die Auswahl; Wochentag markiert heute', DESKTOP, async page => {
+      const pop = page.locator('.filter-popover');
+      await page.click(pill('weekly'));
+      assert.equal(await pop.locator('.filter-popover-item').count(), 9, '— · sieben Tage · irgendein Tag');
+      assert.equal(await pop.locator('.fa-circle').count(), 1, 'heute');
+      await page.click(pill('weekly'));
+      await pop.waitFor({ state: 'detached' });
+      await page.click(pill('doorState'));
+      await page.waitForTimeout(150);
+      await page.mouse.click(300, 700);
+      await pop.waitFor({ state: 'detached' });
+
+      if (await page.locator('.nearby-popover').count()) await page.keyboard.press('Escape');
+      await page.click(pill('doorState'));
+      await option(page, 0).click();
+      await until(async () => assert.equal(await page.locator(`${pill('doorState')}.filter-pill-open`).count(), 1));
+      await page.click(pill('doorState'));
+      await page.click('.filter-clear-option');
+      await until(async () => assert.equal(await isActive(page, 'doorState'), 0));
+    }),
+
+    flow('Trefferliste ohne Land: nach Größe sortiert, Pfeile springen zum nächsten Land, Klick auf das Land filtert', DESKTOP, async page => {
+      await page.click('.filter-pill-clear-all');
+      const heads = page.locator('#suggestions-dropdown .country-group-header');
+      await until(async () => assert.ok(await heads.count() > 3));
+      const totals = Object.values(Object.groupBy(spaces(), s => s.loc.country)).map(l => l.length).sort((a, b) => b - a);
+      const sizes = await heads.evaluateAll(l => l.map(h => Number(h.querySelector('.country-count').textContent.match(/\d+/)[0])));
+      assert.deepEqual(sizes, totals);
+      const second = await heads.nth(1).getAttribute('data-country-name');
+      await page.locator('.country-nav-caret[data-direction="next"]').first().click();
+      await until(async () => assert.ok(await page.evaluate(() => document.querySelector('#suggestions-dropdown').scrollTop) > 1000));
+      await page.locator(`.country-filter-button[data-country="${second}"]`).click();
+      await until(async () => assert.equal(await count(page), sizes[1]));
+      assert.equal(await isActive(page, 'country'), 1);
+    }),
+
+    flow('Tastatur: ↓ + Enter wählt den Eintrag, Zähler leert die Suche, Escape auch', DESKTOP, async page => {
+      const all = await count(page);
+      await page.fill('#search-bar', 'fablab');
+      await until(async () => assert.ok(await count(page) < all / 2));
+      const n = await count(page);
+      assert.equal(await page.locator('#search-counter').innerText(), String(n));
+      await page.keyboard.press('Escape');
+      await until(async () => assert.ok(await count(page) >= all));   // Escape löscht auch die Filter
+      await page.fill('#search-bar', 'fablab');
+      await until(async () => assert.ok(await count(page) < all / 2));
+      await page.click('#search-counter');
+      await until(async () => assert.ok(await count(page) >= all));
+
+      await page.keyboard.press('ArrowDown');
+      await page.keyboard.press('ArrowDown');
+      const name = await page.locator(`${ITEM}.active .space-name, ${ITEM}.active [class*="space-name"]`).first().innerText();
+      await page.keyboard.press('Enter');
+      await until(async () => assert.equal(await page.locator('#search-bar').inputValue(), name.trim()));
+      await until(async () => assert.equal(await count(page), 1));
+      await page.locator('.leaflet-popup').waitFor();
+      assert.match(await page.evaluate(() => location.hash), /^#\/germany\/.+\/\d+\//);
+    }),
+
+    flow('/zoom: Chip in der Suchleiste, Suche bleibt unberührt, Chip-× schaltet aus', DESKTOP, async page => {
+      const all = await count(page);
+      await page.click('#search-bar');
+      await page.keyboard.type('/zoom');
+      await until(async () => assert.ok(await page.evaluate(() => window.zoomManager.zoomIndicatorActive)));
+      assert.equal(await page.locator('#search-bar').inputValue(), '');
+      assert.equal(await count(page), all);
+      await page.evaluate(() => window.zoomManager.deactivateZoomIndicator());
+      await until(async () => assert.equal(await page.locator('.search-pill, .tool-pill').filter({ hasText: 'zoom' }).count(), 0));
+    }),
+
+    flow('Phone: Tippen auf einen Eintrag öffnet sein Popup, Liste, Suchfeld und Adresse bleiben', PHONE, async page => {
+      const n = await count(page), hash = await page.evaluate(() => location.hash);
+      const item = page.locator(ITEM).nth(2);
+      await item.tap();
+      await page.locator('.leaflet-popup').waitFor();
+      assert.deepEqual([await count(page), await page.locator('#search-bar').inputValue(), await page.evaluate(() => location.hash)], [n, '', hash]);
+      assert.equal(await page.locator(`${ITEM}.active`).count(), 1);
+    }),
+
+    flow('Phone: Werkstätten im Filter-Pane, Chip erscheint und löscht einzeln', PHONE, async page => {
+      const all = await count(page);
+      await page.tap('#search-open-btn');
+      const opts = page.locator('.mf-overlay .mf-section[data-key="workshops"] .mf-opt-item');
+      await opts.first().waitFor({ state: 'attached' });
+      await opts.nth(0).evaluate(e => e.scrollIntoView({ inline: 'center', block: 'nearest' }));
+      await page.waitForTimeout(400);
+      await opts.nth(0).click();
+      await opts.nth(1).click();
+      const chips = page.locator('#mobile-active-filters .mf-chip[data-key="workshops"]');
+      await until(async () => assert.equal(await chips.count(), 2));
+      await until(async () => assert.ok(await count(page) < all));
+      await chips.first().locator('.mf-chip-remove').evaluate(e => e.click());
+      await until(async () => assert.equal(await chips.count(), 1));
+    }),
+  ]);
+});

@@ -63,7 +63,7 @@ export class NearbyPanel {
       distanceLine: true, distance: space.distance, showBookmark: true, showStreet: true, showFlag: true, zfill: searchHeader.zfill
     })));
     dropdown.classList.add('is-active');
-    searchHeader.updateSearchCounter(spaces.length);
+    searchHeader.counter.update(spaces.length);
 
     // Tippen → Popup, wie in der Suchliste
     listingCore.setupItemListeners(dropdown, {

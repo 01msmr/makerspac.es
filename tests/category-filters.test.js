@@ -29,68 +29,93 @@ Object.defineProperty(global, 'navigator', { value: { languages: ['de-DE'], lang
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
 
-let SearchHeader, CONFIG;
+let CategoryFilters, CONFIG;
 before(async () => {
-  SearchHeader = (await import('../js/search-header.js')).SearchHeader;
+  CategoryFilters = (await import('../js/category-filters.js')).CategoryFilters;
   CONFIG = (await import('../js/config.js')).default;
 });
 
-/** SearchHeader mit einem echten Set als Filter-Zustand */
-function createHeader() {
+/** Filter mit einem echten Set als Zustand */
+function createFilters() {
   const selected = new Set();
-  const header = new SearchHeader({ json: [] });
-  header.searchBar = { value: '', focus: noop };
-  header.scrollToTop = noop;
-  header.searchFilter = {
+  const filters = new CategoryFilters(() => ({
     setStyleFilter: (s, on) => (on ? selected.add(s) : selected.delete(s)),
     getSelectedStyles: () => [...selected],
     applyFilters: noop,
-  };
-  return { header, selected };
+  }), noop);
+  return { filters, selected };
 }
 
 test('1: Werkstätten erlauben Mehrfachauswahl — eine zweite Auswahl entfernt die erste nicht', () => {
-  const { header, selected } = createHeader();
+  const { filters, selected } = createFilters();
   const [a, b] = CONFIG.filterCategories.workshops.options;
-  header.selectCategoryOption('workshops', a);
-  header.selectCategoryOption('workshops', b);
+  filters.select('workshops', a);
+  filters.select('workshops', b);
   assert.deepEqual([...selected].sort(), [a, b].sort());
 });
 
 test('2: Stil (und Status) bleiben Einzelauswahl', () => {
-  const { header, selected } = createHeader();
+  const { filters, selected } = createFilters();
   const [a, b] = CONFIG.filterCategories.style.options;
-  header.selectCategoryOption('style', a);
-  header.selectCategoryOption('style', b);
+  filters.select('style', a);
+  filters.select('style', b);
   assert.deepEqual([...selected], [b]);
 });
 
-test('3: deselectCategoryOption nimmt nur die eine Werkstatt weg', () => {
-  const { header, selected } = createHeader();
+test('3: deselect nimmt nur die eine Werkstatt weg', () => {
+  const { filters, selected } = createFilters();
   const [a, b] = CONFIG.filterCategories.workshops.options;
-  header.selectCategoryOption('workshops', a);
-  header.selectCategoryOption('workshops', b);
-  header.deselectCategoryOption('workshops', a);
+  filters.select('workshops', a);
+  filters.select('workshops', b);
+  filters.deselect('workshops', a);
   assert.deepEqual([...selected], [b]);
 });
 
-test('4: getActiveFiltersForCategory liefert alle aktiven Werkstätten (in Optionsreihenfolge), bei Stil höchstens einen Wert', () => {
-  const { header } = createHeader();
+test('4: active liefert alle aktiven Werkstätten (in Optionsreihenfolge), bei Stil höchstens einen Wert', () => {
+  const { filters } = createFilters();
   const [w1, w2, w3] = CONFIG.filterCategories.workshops.options;
-  header.selectCategoryOption('workshops', w3);
-  header.selectCategoryOption('workshops', w1);
-  assert.deepEqual(header.getActiveFiltersForCategory('workshops'), [w1, w3]);
-  assert.deepEqual(header.getActiveFiltersForCategory('style'), []);
+  filters.select('workshops', w3);
+  filters.select('workshops', w1);
+  assert.deepEqual(filters.active('workshops'), [w1, w3]);
+  assert.deepEqual(filters.active('style'), []);
   const [s1] = CONFIG.filterCategories.style.options;
-  header.selectCategoryOption('style', s1);
-  assert.deepEqual(header.getActiveFiltersForCategory('style'), [s1]);
+  filters.select('style', s1);
+  assert.deepEqual(filters.active('style'), [s1]);
 });
 
-test('5: toggleCategoryOption: Mehrfachkategorie schaltet einzelne Werte um, Einzelkategorie wählt neu', () => {
-  const { header, selected } = createHeader();
+test('5: toggle: Mehrfachkategorie schaltet einzelne Werte um, Einzelkategorie wählt neu', () => {
+  const { filters, selected } = createFilters();
   const [a] = CONFIG.filterCategories.workshops.options;
-  header.toggleCategoryOption('workshops', a);
+  filters.toggle('workshops', a);
   assert.ok(selected.has(a));
-  header.toggleCategoryOption('workshops', a);
+  filters.toggle('workshops', a);
   assert.ok(!selected.has(a));
+});
+
+test('6: „irgendein Tag“ und „mit Status“ gehören zu ihrer Kategorie; clear() leert nur diese', () => {
+  const { filters, selected } = createFilters();
+  filters.select('weekly', '3');
+  filters.select('weekly', 'weekly-any');
+  filters.select('doorState', 'status-any');
+  assert.deepEqual([filters.active('weekly'), filters.active('doorState')], [['weekly-any'], ['status-any']]);
+  filters.clear('weekly');
+  assert.deepEqual([...selected], ['status-any']);
+});
+
+test('7: Favoriten: Auswählen schaltet um', () => {
+  const { filters, selected } = createFilters();
+  filters.select('bookmarks', 'bookmarked');
+  assert.ok(selected.has('bookmarked'));
+  filters.select('bookmarks', 'bookmarked');
+  assert.equal(selected.size, 0);
+});
+
+test('8: Namen aller Filterwerte stehen in lang.json (alle Kategorien, Deutsch)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const lang = JSON.parse(readFileSync(new URL('../lang.json', import.meta.url), 'utf8'));
+  const { filters } = createFilters();
+  const missing = [];
+  window.i18n = { t: path => { const v = path.split('.').reduce((o, k) => o?.[k], lang)?.de; if (!v) missing.push(path); return v; } };
+  try { for (const key of ['bookmarks', 'style', 'doorState', 'weekly', 'workshops']) filters.options(key).forEach(o => filters.label(key, o)); } finally { delete window.i18n; }
+  assert.deepEqual(missing, []);
 });

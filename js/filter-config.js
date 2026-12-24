@@ -11,7 +11,7 @@ import { WORKSHOP_TYPES } from './workshop-types.js';
 export const WEEKLY_ANY = 'weekly-any';
 export const STATUS_ANY = 'status-any';
 
-/** @type {Record<string, { icon: string, options: string[], iconOnly?: boolean }>} */
+/** @type {Record<string, { icon: string, options: string[], iconOnly?: boolean, multiSelect?: boolean }>} */
 export const FILTER_CATEGORIES = {
   style: {
     icon: 'fas fa-people-group',

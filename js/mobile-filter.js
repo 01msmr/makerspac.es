@@ -341,9 +341,9 @@ class MobileFilterUI {
     section.className = 'mf-section';
     section.dataset.key = key;
 
-    const activeValues = appContext.searchHeader?.getActiveFiltersForCategory(key) ?? [];
+    const activeValues = appContext.searchHeader?.filters.active(key) ?? [];
     const activeValue = activeValues[0];
-    const isMulti = !!appContext.searchHeader?.isMultiSelect(key);
+    const isMulti = !!appContext.searchHeader?.filters.isMulti(key);
 
     const title = document.createElement('div');
     title.className = 'mf-section-title' + (activeValue ? ' mf-has-value' : '');
@@ -407,7 +407,7 @@ class MobileFilterUI {
 
       // Door state icon
       if (key === 'doorState') {
-        const iconClass = opt === STATUS_ANY ? appContext.searchHeader?.getFilterIcon('doorState', opt) : (isDoorOpen ? AppConfig.icons.status.open : AppConfig.icons.status.closed);
+        const iconClass = opt === STATUS_ANY ? appContext.searchHeader?.filters.icon('doorState', opt) : (isDoorOpen ? AppConfig.icons.status.open : AppConfig.icons.status.closed);
         const doorIcon = document.createElement('i');
         doorIcon.className = `${iconClass} mf-opt-door-icon`;
         item.appendChild(doorIcon);
@@ -445,14 +445,14 @@ class MobileFilterUI {
         const isCurrentlyActive = item.classList.contains('mf-opt-active');
         if (isCurrentlyActive) {
           // Toggle off: Mehrfachkategorie nur diesen Wert, sonst die ganze Kategorie
-          if (isMulti) appContext.searchHeader?.deselectCategoryOption(key, opt);
-          else appContext.searchHeader?.clearCategoryFilter(key);
+          if (isMulti) appContext.searchHeader?.filters.deselect(key, opt);
+          else appContext.searchHeader?.filters.clear(key);
           item.classList.remove('mf-opt-active');
           if (!section.querySelector('.mf-opt-active')) {
             title.classList.remove('mf-has-value');
           }
         } else {
-          appContext.searchHeader?.selectCategoryOption(key, opt);
+          appContext.searchHeader?.filters.select(key, opt);
           // Einzelauswahl: übrige Optionen abwählen; Mehrfachauswahl: bisherige bleiben aktiv
           if (!isMulti) section.querySelectorAll('.mf-opt-item').forEach(el => el.classList.remove('mf-opt-active'));
           item.classList.add('mf-opt-active');
@@ -597,7 +597,7 @@ class MobileFilterUI {
   translateValue(key, value) {
     if (key === 'bookmarks') return window.i18n?.t('filter.bookmarks') || 'Favoriten';
     // Delegate to SearchHeader's canonical translation (avoids duplication)
-    return appContext.searchHeader?.translateFilterValue(key, value) ?? value;
+    return appContext.searchHeader?.filters.label(key, value) ?? value;
   }
 
   updateChipBar() {
@@ -606,7 +606,7 @@ class MobileFilterUI {
 
     const categories = this.getCategories();
     const activeEntries = Object.keys(categories).flatMap(key =>
-      (appContext.searchHeader?.getActiveFiltersForCategory(key) ?? []).map(val => ({ key, cfg: categories[key], val })));
+      (appContext.searchHeader?.filters.active(key) ?? []).map(val => ({ key, cfg: categories[key], val })));
 
     if (!activeEntries.length || !isMobileUI()) {
       bar.style.display = 'none';
@@ -618,7 +618,7 @@ class MobileFilterUI {
       activeEntries.forEach(({ key, cfg, val }) => {
         const statusClass = key === 'doorState' ? ` mf-chip-${val}` : '';
         const countryCode = key === 'country' ? this.getCountryCode(val) : null;
-        const specificIcon = appContext.searchHeader?.getFilterIcon(key, val);
+        const specificIcon = appContext.searchHeader?.filters.icon(key, val);
         const iconHtml = countryCode
           ? `<span class="fi fi-${countryCode} mf-country-flag"></span>`
           : `<i class="${specificIcon || cfg.icon}"></i>`;
@@ -632,8 +632,8 @@ class MobileFilterUI {
 
         chip.querySelector('.mf-chip-remove').addEventListener('click', e => {
           e.stopPropagation();
-          if (appContext.searchHeader?.isMultiSelect(key)) appContext.searchHeader.deselectCategoryOption(key, val);
-          else appContext.searchHeader?.clearCategoryFilter(key);
+          if (appContext.searchHeader?.filters.isMulti(key)) appContext.searchHeader.filters.deselect(key, val);
+          else appContext.searchHeader?.filters.clear(key);
           this.updateChipBar();
         });
 
