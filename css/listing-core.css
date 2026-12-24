@@ -42,7 +42,7 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 
 .listing-item.active {
-  background-color: var(--status-color, var(--space-hover));
+  background-color: var(--status-fill, var(--space-hover-fill));
   color: white;
 }
 
@@ -187,7 +187,7 @@
   margin-left: 8px;
   padding: 8px;
   border-radius: 6px;
-  background: var(--status-color, var(--text-color));
+  background: var(--status-fill, var(--text-color));
   color: white;
   font-size: inherit;
   font-weight: bold;
@@ -201,7 +201,7 @@
 
 .listing-item.active .listing-meeting-today {
   background: white;
-  color: var(--status-color, var(--text-color));
+  color: var(--status-fill, var(--text-color));
 }
 
 .listing-workshops {

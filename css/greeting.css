@@ -43,7 +43,7 @@
 }
 
 .greeting-card + .greeting-card { margin-top: 4px; }
-.greeting-card > * { background: var(--status-color, var(--space-hover)); }   /* Farbe des Space-Status, wie in der Liste */
+.greeting-card > * { background: var(--status-fill, var(--space-hover-fill)); }   /* Farbe des Space-Status, wie in der Liste */
 
 .greeting-text {
   flex: 1;
@@ -68,7 +68,7 @@
 }
 .greeting-more {
   width: 38px;
-  border-left: 2px solid color-mix(in srgb, var(--status-color, var(--space-hover)) 66%, transparent);   /* Trennlinie: Farbe der Karte, halb durchsichtig */
+  border-left: 2px solid color-mix(in srgb, var(--status-fill, var(--space-hover-fill)) 66%, transparent);   /* Trennlinie: Farbe der Karte, halb durchsichtig */
   background-clip: padding-box;
   font: 700 14px/1 var(--font-family);
 }
@@ -83,7 +83,7 @@
 }
 .greeting-close svg { width: var(--greeting-circle); height: var(--greeting-circle); }
 .greeting-close circle { fill: white; }
-.greeting-close path { stroke: var(--status-color, var(--space-hover)); stroke-width: 1.7; stroke-linecap: round; }
+.greeting-close path { stroke: var(--status-fill, var(--space-hover-fill)); stroke-width: 1.7; stroke-linecap: round; }
 
 .greeting-card :is(a, button):focus-visible { outline: 2px solid white; outline-offset: -3px; }
 
@@ -101,7 +101,7 @@
   height: 5px;
   margin-inline: 9px;
   border-radius: 0 0 10px 10px;
-  background: var(--status-color, var(--space-hover));
+  background: var(--status-fill, var(--space-hover-fill));
 }
 .greeting-edge + .greeting-edge { margin-inline: 18px; }
 
@@ -124,7 +124,7 @@
   width: var(--greeting-circle);
   height: var(--greeting-circle);
   border-radius: 50%;
-  background: var(--space-closed);
+  background: var(--space-closed-fill);
   color: white;
   font: 700 10px/var(--greeting-circle) var(--font-family);
   text-align: center;

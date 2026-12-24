@@ -39,7 +39,7 @@
   align-items: center;
   gap: 2px;
   padding: 2px 8px 2px 6px;
-  background-color: var(--space-hover);
+  background-color: var(--space-hover-fill);
   color: white;
   border-radius: 100px;
   font-size: 0.8em;
@@ -67,7 +67,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--space-closed);
+  background: var(--space-closed-fill);
   color: white;
   font-size: 0.72em;
   opacity: 0;
@@ -93,12 +93,12 @@
   }
 
   .filter-pill {
-    background-color: var(--space-hover);
+    background-color: var(--space-hover-fill);
   }
 }
 
 .filter-pill-active {
-  background-color: var(--space-hover);
+  background-color: var(--space-hover-fill);
 }
 
 .filter-pill-circle {   /* Farbe der Kreise auf der Karte */
@@ -108,11 +108,11 @@
 }
 
 .filter-pill-open {
-  background-color: var(--space-open);
+  background-color: var(--space-open-fill);
 }
 
 .filter-pill-closed {
-  background-color: var(--space-closed);
+  background-color: var(--space-closed-fill);
 }
 
 .filter-pill.filter-pill-clear-all {
@@ -186,7 +186,7 @@
 }
 
 .filter-popover-item.active {
-  background-color: var(--space-hover);
+  background-color: var(--space-hover-fill);
   color: white;
   font-weight: 600;
 }

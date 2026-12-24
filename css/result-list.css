@@ -70,7 +70,7 @@
   padding: 0 16px;
   border: none;
   border-radius: 36px;
-  background-color: var(--space-hover);
+  background-color: var(--space-hover-fill);
   color: white;
   font: inherit;
   font-weight: bold;
@@ -110,12 +110,12 @@
 }
 
 .country-filter-button:hover {
-  background-color: var(--space-hover);
+  background-color: var(--space-hover-fill);
   color: var(--hover-text-color);
 }
 
 .country-filter-button.country-filter-active {
-  background-color: var(--space-hover);
+  background-color: var(--space-hover-fill);
   color: white;
 }
 
@@ -256,7 +256,7 @@
     flex-direction: column;
     gap: 0;
     padding: 4px 8px;
-    background: var(--status-color, var(--space-hover));
+    background: var(--status-fill, var(--space-hover-fill));
     color: white;
     overflow: hidden;
     align-items: flex-start;
@@ -367,11 +367,11 @@
     padding: 2px 7px 3px;
     border-radius: var(--radius-small);
     background: white;
-    color: var(--status-color, var(--space-hover));
+    color: var(--status-fill, var(--space-hover-fill));
   }
 
   #suggestions-dropdown .listing-item.active .listing-dist-pill {
-    background: var(--status-color, var(--space-hover));
+    background: var(--status-fill, var(--space-hover-fill));
     color: white;
   }
 

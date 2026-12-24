@@ -13,7 +13,7 @@
   position: fixed;
   z-index: var(--z-hint);
   pointer-events: none;
-  background: var(--space-hover);
+  background: var(--space-hover-fill);
   color: white;
   padding: 0 12px 0 0;
   border-radius: var(--radius-panel);
@@ -251,8 +251,8 @@
   position: absolute;
   top: 50%;
   transform: translate(-50%, -50%);
-  background: var(--space-hover);
-  color: var(--search-bg);
+  background: var(--space-hover-fill);
+  color: white;
   border-radius: var(--radius-modal);
   font-size: 0.7em;
   font-weight: bold;
@@ -301,7 +301,7 @@
   transition: none;
   transform: translate(-50%, -50%) scale(1.1);
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
-  background: var(--space-hover);
+  background: var(--space-hover-fill);
 }
 
 .nearby-radius-pill:hover {

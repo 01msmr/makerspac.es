@@ -158,7 +158,7 @@
 }
 
 .search-counter.is-clearable:hover {
-  background: var(--space-hover);
+  background: var(--space-hover-fill);
   color: transparent;
   transform: translateY(-50%) scale(1.1);
 }

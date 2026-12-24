@@ -67,6 +67,13 @@
   --code-text: #abb2bf;
   --on-accent: #fff;
   --warn-text: #a05000; --warn-bg: #fff8e6; --warn-border: #f0c060;   /* Dark Mode: main-responsive.css */
+  /* Statusfarbe als Fläche mit weißer Schrift (oder als Schrift auf Weiß): im Dark Mode tiefer (colours.js), sonst wäre Weiß darauf schlecht zu lesen.
+     --space-* selbst bleibt für Pins, Symbole und Schrift auf dunklem Grund */
+  --fill-shade: 0%;
+  --space-open-fill: color-mix(in srgb, var(--space-open), black var(--fill-shade));
+  --space-closed-fill: color-mix(in srgb, var(--space-closed), black var(--fill-shade));
+  --space-unknown-fill: color-mix(in srgb, var(--space-unknown), black var(--fill-shade));
+  --space-hover-fill: color-mix(in srgb, var(--space-hover), black var(--fill-shade));
   --focus-color: #0066ff; /* focus outlines, active pills, autocomplete highlights */
 
   --microtip-transition-duration: 0.1s;

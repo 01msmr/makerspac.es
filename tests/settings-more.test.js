@@ -57,12 +57,12 @@ test('Schreibweise: alle Beschriftungen der fünf Bereiche klein (alle Sprachen,
     ['add space', 'edit space', 'embed', 'about', 'news']);
 });
 
-test('Links im Bereich „Mehr“: schwarzer Text, blaues Icon (--space-hover), 600; Überfahren = markierter Listeneintrag (Fläche --space-hover, Text/Icon weiß), Maße unverändert', () => {
+test('Links im Bereich „Mehr“: schwarzer Text, blaues Icon (--space-hover), 600; Überfahren = markierter Listeneintrag (Fläche --space-hover-fill, Text/Icon weiß), Maße unverändert', () => {
   const css = componentsCss();
   const block = css.slice(css.indexOf('.settings-more-link .settings-header-content {'), css.indexOf('.settings-more-link[hidden]'));
   assert.match(block, /\.settings-more-link \.settings-header-content \{\s*color: var\(--text-color\);\s*font-weight: 600;\s*\}/);
   assert.match(block, /\.settings-more-link \.settings-header-content i \{ color: var\(--space-hover\); \}/);
-  assert.match(block, /\.settings-more-link:hover,\s*\.settings-more-link:focus-visible \{ background: var\(--space-hover\);/);
+  assert.match(block, /\.settings-more-link:hover,\s*\.settings-more-link:focus-visible \{ background: var\(--space-hover-fill\);/);
   assert.match(block, /:hover \.settings-header-content i,[\s\S]*\{ color: white; \}/);
   assert.ok(!/padding|height|font-size|margin/.test(block), 'nur Optik: keine Maße in der Link-Regel');
   // Vorbild in der Liste

@@ -207,7 +207,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.cluster-name:hover { background: var(--status-color); color: var(--dropdown-bg); }   /* hell: weiß, dunkel: dunkelgrau (die Statusfarben sind dort heller) */
+.cluster-name:hover { background: var(--status-fill); color: white; }
 .cluster-name:hover i { color: inherit; }
 
 /* ═══ Gruppen (Cluster) ═══ */
@@ -268,6 +268,9 @@
 .marker-cluster-large div {
   font-size: 2.3em;
 }
+
+/* Jedes Element, dem JavaScript eine Statusfarbe gibt, bekommt dazu die passende Fläche (main-layout.css --fill-shade) */
+[style*="--status-color"] { --status-fill: color-mix(in srgb, var(--status-color), black var(--fill-shade)); }
 
 /* ═══ Toasts und Rückfragen ═══ */
 /* Info-Toast unter dem Logo (Microtip-Optik: gelb-schwarz) — top/left werden von toast.js gesetzt */

@@ -50,6 +50,8 @@ Kann ein Browser etwas nicht, fehlt dort die Verzierung, die Funktion bleibt. Au
 
 UI-Farben (`--bg-color`, `--dropdown-bg`, `--text-color`, etc.) sind in `main-layout.css` `:root` definiert (CSS-only, kein `@media (prefers-color-scheme)` in main-layout.css — Dark-Mode-Overrides liegen in main-responsive.css, search.css, nearby.css u.a.).
 
+Statusfarbe als Fläche mit weißer Schrift (oder als Schrift auf Weiß): `--status-fill` / `--space-*-fill`, im Dark Mode tiefer; sonst `--status-color` / `--space-*` (Wächter `tests/status-fill.test.js`).
+
 **Regel:** Niemals Hex-Farben in JS hardcoden — immer `AppConfig.colours.*` verwenden.
 Niemals Hex-Farben in CSS hardcoden wenn eine passende CSS-Var existiert.
 

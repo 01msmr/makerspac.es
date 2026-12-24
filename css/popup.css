@@ -195,16 +195,16 @@ a h3 {
   text-decoration: none;
   border-radius: .36em;
   background-color: white;
-  background-image: linear-gradient(to bottom, var(--status-color, blue) 50%, transparent 50%);
+  background-image: linear-gradient(to bottom, var(--status-fill, blue) 50%, transparent 50%);
   background-size: 100% 400%;
   background-position: 0 0;
-  border: .12em solid var(--status-color, blue);
+  border: .12em solid var(--status-fill, blue);
   cursor: none;
   transition: background-position 130ms ease-in-out, color 130ms ease-in-out;
 }
 
 a:hover h3 {
-  color: var(--status-color, blue);
+  color: var(--status-fill, blue);
   background-position: 0 100%;
 }
 
@@ -272,14 +272,14 @@ a#titleurl h3.space-unknown .fas {
 a#titleurl:hover h3.space-open,
 a#titleurl:hover h3.space-closed,
 a#titleurl:hover h3.space-unknown {
-  color: var(--status-color);
-  border-color: var(--status-color);
+  color: var(--status-fill);
+  border-color: var(--status-fill);
 }
 
 a#titleurl:hover h3.space-open .fas,
 a#titleurl:hover h3.space-closed .fas,
 a#titleurl:hover h3.space-unknown .fas {
-  color: var(--status-color);
+  color: var(--status-fill);
 }
 
 .popup-title-row {
@@ -375,7 +375,7 @@ a#titleurl:hover h3.space-unknown .fas {
   color: var(--popup-text);     /* nur das Symbol hat die Farbe des Namens */
   text-decoration: none;
   background-color: var(--popup-field);
-  background-image: linear-gradient(to bottom, transparent 50%, var(--visit-color) 50%);
+  background-image: linear-gradient(to bottom, transparent 50%, var(--status-fill, var(--space-hover-fill)) 50%);
   background-size: 100% 400%;
   background-position: 0 0;
   transition: background-position 160ms ease-in-out, color 160ms ease-in-out;
@@ -493,7 +493,7 @@ a.popup-visit-row:active > i { color: white; }
 }
 
 .leaflet-container .popup-events-link:hover {
-  background: var(--status-color, var(--space-hover));
+  background: var(--status-fill, var(--space-hover-fill));
   color: white;
   border-radius: 4px;
   padding: 2px 4px;

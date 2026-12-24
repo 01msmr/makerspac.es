@@ -316,7 +316,7 @@
 }
 
 .sync-btn-primary {
-  background: var(--space-hover);
+  background: var(--space-hover-fill);
   color: white;
 }
 
@@ -382,7 +382,7 @@
 .settings-more-link .settings-header-content i { color: var(--space-hover); }
 
 .settings-more-link:hover,
-.settings-more-link:focus-visible { background: var(--space-hover); outline: none; }
+.settings-more-link:focus-visible { background: var(--space-hover-fill); outline: none; }
 
 .settings-more-link:hover .settings-header-content,
 .settings-more-link:hover .settings-header-content i,
