@@ -105,7 +105,7 @@
 }
 
 .leaflet-popup-content {
-  margin: 12px;
+  margin: 12px 16px;   /* seitlich so weit innen, dass die Website-Zeile über der geraden Unterkante steht */
 }
 
 /* Popup-Flip: Popup unter den Marker wenn oben kein Platz */
@@ -165,11 +165,11 @@
 }
 
 /* ═══ Inhalt: Links, Name, Raster ═══ */
-/* Fußleiste: reicht bis an die Seiten und die runde Unterkante des Popups (13 px = Außenabstand des Inhalts 12 + Leaflets Innenabstand 1) */
+/* Fußleiste: reicht bis an die Seiten und die runde Unterkante des Popups (Außenabstand des Inhalts + 1 px Innenabstand von Leaflet) */
 a#url {
   display: block;
-  margin: 0 -13px -13px;
-  padding: 4px 13px 3px;   /* über und unter der Schrift bleibt gleich viel frei */
+  margin: 0 -17px -13px;
+  padding: 4px 17px 3px;   /* über und unter der Schrift bleibt gleich viel frei */
   border-radius: 0 0 calc(var(--radius-panel) - 3px) calc(var(--radius-panel) - 3px);   /* enger als der Rand: greift unter die Linie, sonst schimmerte in den Ecken der Hintergrund durch */
   color: var(--popup-text);
   cursor: alias;
@@ -250,8 +250,8 @@ hr {
 /* Lange Namen werden mit „…“ gekürzt (wie in der Liste), damit Stift und Lesezeichen in der Titelzeile immer sichtbar bleiben.
    Das Flex-Element (Link) darf schrumpfen, der h3 kürzt. */
 /* max-width: Leaflet misst die Popup-Breite am Inhalt (bis maxWidth 440) — ohne Deckel wüchse die Grid-Spalte über das Popup hinaus.
-   123 px = Popup-Abstand zum Rand (24) + Innenabstände, Symbol links, Stift und Lesezeichen (Handy) */
-.popup-title-row > a#titleurl { display: flex; padding-block: 0; min-width: 0; flex: 0 1 auto; max-width: min(360px, 100vw - 123px); }
+   131 px = Popup-Abstand zum Rand (24) + Innenabstände, Symbol links, Stift und Lesezeichen (Handy) */
+.popup-title-row > a#titleurl { display: flex; padding-block: 0; min-width: 0; flex: 0 1 auto; max-width: min(360px, 100vw - 131px); }
 
 /* Styling für den Makerspace-Namen nach SpaceAPI-Status */
 
