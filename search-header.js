@@ -635,6 +635,8 @@ class SearchHeader {
       return window.i18n?.t(`countries.${value}`) || value;
     } else if (categoryKey === 'workshops') {
       return window.i18n?.t(`workshops.${value}`) || value;
+    } else if (categoryKey === 'bookmarks') {
+      return window.i18n?.t('filter.bookmarks') || value;
     }
     return value;
   }

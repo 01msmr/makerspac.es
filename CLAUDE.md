@@ -174,7 +174,7 @@ layout-mode.js      → isMobileUI()/isTablet()/isPhone() + Grid-Maße (SSOT der
 dropdown-pager.js   → Blättern/Snap-Grid/Nummern im Dropdown (Phone/Tablet)
 mobile-filter.js    → Mobile Filter-Sheet
 nearby-header.js    → Nearby-Popover (Rechtsklick / Long-Press)
-routing.js          → Adresse ↔ Ansicht: Ort + ?fav (viewHash/handleRoute); Favoriten/Farbe/Sprache stehen NIE in der Adresse, nur im Umzugslink #s=…
+routing.js          → Adresse ↔ Ansicht: Ort + Filter #/germany?open&laser&fav (viewHash/handleRoute; Namen: FILTER_LINKS); Favoriten/Farbe/Sprache stehen NIE in der Adresse, nur im Umzugslink #s=…
 zoom-manager.js     → Auto-Zoom, Three-Frame-Zoom, _isAutoZooming/_userMoved
 
 data-store.js       → Settings-Popover, Language-Switcher, Rezoom-Button (Desktop)

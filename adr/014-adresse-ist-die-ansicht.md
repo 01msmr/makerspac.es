@@ -9,11 +9,11 @@ Die Formen verdrängten sich gegenseitig: Ein Favorit ersetzte `#/austria`, der 
 ## Entscheidung
 | Was | Wo |
 |---|---|
-| Was sehe ich? Ort, Favoriten-Filter an/aus | Adresse: `#/germany?fav`, `#/germany/berlin`, `#/` = bewusst alle Länder |
+| Was sehe ich? Ort und Filter | Adresse: `#/germany?open&laser`, `#/germany/berlin?fav`, `#/` = bewusst alle Länder |
 | Was gehört mir? Favoriten, Farbe, Sprache | `localStorage` |
 | Umzug und Sicherung | eigener Link `#s=0de-12.234` (QR-Code, Zwischenablage), wird beim Öffnen übernommen und verschwindet aus der Adresse |
 
-- Ort und Favoriten-Filter gelten per UND. Ganz ohne Adresse wird das Land erkannt.
+- Ort und Filter gelten per UND. Alle Filter stehen in der Adresse (Status, Werkstätten, Wochentag, Zielgruppe, Favoriten): Karte einstellen, Adresse kopieren = fertiger Link. Nur Suchtext und PLZ nicht. Ganz ohne Adresse wird das Land erkannt.
 - Der Umzugslink **ergänzt** Favoriten. Auf diesem Gerät gelöschte überspringt er (`makerspace_bookmarks_removed`); „Einstellungen löschen“ setzt auch dieses Gedächtnis zurück.
 - Alte Links werden weiter gelesen, aber nicht mehr erzeugt.
 

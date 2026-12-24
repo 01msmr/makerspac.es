@@ -657,7 +657,7 @@ A2["_showPlace({ city })"]
 A3["_showPlace({ country })"]
 A4["autoDetectAndApplyCountry()\nnavigator.languages → country"]
 A5["_showPlace()\nall countries (chosen on purpose)"]
-FAV["?fav → favourites filter on\n(AND place; ignored without own favourites)"]
+FAV["?open&laser&fav → filters (FILTER_LINKS)\nalso #/open · #/germany/laser\n(AND place; fav ignored without own favourites)"]
 OUT["updateAddress(replace)\naddress = viewHash() = what is shown"]
 
 HASH --> P0

@@ -45,6 +45,7 @@ const MOCK_LOCATIONS = [
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { FILTER_LINKS, FILTER_CATEGORIES } from '../filter-config.js';
 
 let RoutingManager, appContext;
 let rm;
@@ -152,7 +153,7 @@ function ui({ favorites = [] } = {}) {
   const pills = [], runs = [], written = [];
   const changed = () => { runs.push(1); rm.onFiltersApplied(); rm.updateAddress(); };
   const styles = new Set();
-  rm.styleFilterManager = { selectedStyles: styles, setStyleFilter: (s, on) => (on ? styles.add(s) : styles.delete(s)), applyPreFilters: noop };
+  rm.styleFilterManager = { selectedStyles: styles, setStyleFilter: (s, on) => (on ? styles.add(s) : styles.delete(s)), clearAllStyleFilters: () => styles.clear(), applyPreFilters: noop };
   rm.searchManager = {
     searchBar: { value: '' }, createSuggestionItems: noop, updateSearchCounter: noop, updateDropdownUI: noop,
     pillsManager: { getPillsArray: () => pills, loadPills: p => { pills.splice(0, pills.length, ...p); changed(); }, clear: () => { pills.length = 0; changed(); } },
@@ -194,7 +195,7 @@ test('Ohne Adresse: Land automatisch (ohne Verlaufseintrag); #/ = bewusst alle L
 
 test('Alte und unbekannte Links: Kurzformen werden vervollständigt, Unbekanntes zeigt alles, ?fav ohne Favoriten filtert nicht', () => {
   const u = ui();
-  for (const [link, result] of [['#/berlin', '#/germany/berlin'], ['#/germany/', '#/germany'], ['#/open', '#/'], ['#/germany/berlin+austria/wien', '#/germany'], ['#/austria?fav', '#/austria']]) {
+  for (const [link, result] of [['#/berlin', '#/germany/berlin'], ['#/germany/', '#/germany'], ['#/quatsch', '#/'], ['#/open', '#/?open'], ['#/germany/laser', '#/germany?laser'], ['#/austria/open?mon', '#/austria?open&mon'], ['#/?fav&wood&3d', '#/?3d&wood'], ['#/Germany?OPEN&closed&fbclid=x', '#/germany?open'], ['#/germany/berlin+austria/wien', '#/germany'], ['#/austria?fav', '#/austria']]) {
     u.open(link); assert.equal(u.hash(), result, link); assert.ok(u.written.every(w => w[0] === 'ersetzt'), link);
   }
   u.open('#/4'); assert.equal(u.hash(), '#/austria/wien/4/metalab-wien');
@@ -224,6 +225,45 @@ test('Favoriten-Filter: UND mit dem Ort, beim Aus- und Einschalten bleibt der Or
   assert.equal(u.hash(), '#/germany/berlin');
   u.open('#/austria'); rm.showFavorites();
   assert.deepEqual([rm._activeCountryFilter, u.hash()], ['Austria', '#/austria?fav']);
+});
+
+test('Filter-Links: jeder Filter hat einen Namen; Link → Filter → derselbe Link', () => {
+  const u = ui({ favorites: [2] });
+  for (const [name, { value }] of FILTER_LINKS) {
+    u.open(`#/germany?${name}`);
+    assert.deepEqual([...u.styles], [value], name);
+    assert.equal(u.hash(), `#/germany?${name}`);
+    assert.match(name, /^[a-z0-9-]+$/);
+  }
+  const all = Object.entries(FILTER_CATEGORIES).filter(([c]) => c !== 'country').flatMap(([, c]) => c.options);
+  assert.deepEqual(all.filter(v => ![...FILTER_LINKS.values()].some(f => f.value === v)), []);
+  u.open('#/?open&laser&wood&fav');
+  assert.deepEqual([...u.styles], ['open', 'laser', 'wood', 'bookmarked']);
+  u.open('#/austria');
+  assert.equal(u.styles.size, 0, 'der Link gilt vollständig');
+  u.styles.add('laser'); rm.onFiltersApplied();   // Klick auf einen Filter
+  assert.deepEqual([u.hash(), u.written], ['#/austria?laser', [['neu', '#/austria?laser']]]);
+  rm.applyCountryFilter('Germany');
+  assert.equal(u.hash(), '#/germany?laser', 'Filter bleiben beim Länderwechsel');
+});
+
+test('Beim Laden eines Links: kurzer Hinweis auf Ort und aktive Filter; bei einem einzelnen Space keiner', () => {
+  const u = ui({ favorites: [2] });
+  rm.searchManager.translateFilterValue = (c, v) => `${c}:${v}`;
+  const toasts = [], create = document.createElement;
+  document.createElement = () => ({ style: {}, classList: { add: noop, remove: noop }, remove: noop, set innerHTML(v) { toasts.push(v); } });
+  const say = link => { toasts.length = 0; u.open(link); toasts.length = 0; rm._announceFilters(); return toasts[0]; };
+  assert.equal(say('#/germany?laser&open&fav'), 'country:Germany · doorState:open · workshops:laser · bookmarks:bookmarked');
+  assert.equal(say('#/germany/berlin?mon'), 'Berlin · weekly:1');
+  assert.equal(say('#/'), undefined);
+  assert.equal(say('#/germany/berlin/2/x'), undefined);
+  document.createElement = create;
+});
+
+test('Filternamen kollidieren mit keinem Land und keiner Stadt', () => {
+  const spaces = JSON.parse(readFileSync(new URL('../locations.json', import.meta.url), 'utf8'));
+  const places = new Set(spaces.flatMap(l => [rm.countryToSlug(l.loc.country), rm.cityToSlug(l.loc.city)]));
+  assert.deepEqual([...FILTER_LINKS.keys()].filter(n => places.has(n)), []);
 });
 
 test('Popup: Adresse des Space, danach wieder die Ansicht; ein anderer Link bleibt stehen', () => {
