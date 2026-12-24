@@ -5,7 +5,7 @@
 //   Network-First → HTML (immer aktuelle Version)
 
 // Strategie-Update: status.json → Network-First (immer aktuell); Rest s.o.
-const VERSION = 'v251'; // Deploy-Bot erhöht sie bei JEDEM Deploy mit geänderten App-Dateien → neues sw.js → Geräte installieren neu + „Veraltet“-Hinweis
+const VERSION = 'v252'; // Deploy-Bot erhöht sie bei JEDEM Deploy mit geänderten App-Dateien → neues sw.js → Geräte installieren neu + „Veraltet“-Hinweis
 const TILES_VERSION = 'v1'; // Kartenkacheln unabhängig von VERSION: ein Deploy löscht sie NICHT (nur bei geänderter Kachel-Strategie von Hand erhöhen)
 const CACHE_STATIC = `ms-static-${VERSION}`;
 const CACHE_DATA = `ms-data-${VERSION}`;
@@ -16,15 +16,15 @@ const STATIC_ASSETS = [
   '/',
   '/index.html',
   // App CSS
-  '/css/tokens-NUYLZSAC.css',
+  '/css/tokens-WKDPGLAZ.css',
   '/css/main-layout-NAXV2L2I.css',
-  '/css/main-components-X2YTQHRR.css',
+  '/css/main-components-BP2J4MZF.css',
   '/css/popup-YBCY4RFD.css',
   '/css/greeting-P2CX3TSA.css',
   '/css/settings-AQLUKHEG.css',
   '/css/overlay-WI6E3UNW.css',
   '/css/main-responsive-X7YUTAZX.css',
-  '/css/listing-core-CRQTL3PC.css',
+  '/css/listing-core-BDR5KWGQ.css',
   '/css/search-CSRVWODH.css',
   '/css/result-list-UWGFL3UC.css',
   '/css/category-bar-OVUVG5CG.css',
@@ -47,22 +47,22 @@ const STATIC_ASSETS = [
   // → not precached here; SW caches them on first fetch via cacheFirst fallback
   '/libs/qrcode.min.js',
   // App JS
-  '/js/demo-mode-OGQACJ3M.js',
+  '/js/demo-mode-MFGPCZBQ.js',
   '/js/favorite-greeting-XNJUD37H.js',
-  '/js/map-RHAJDEMG.js',
+  '/js/map-DXAIAZ2L.js',
   '/js/map/tile-loader-S5UPQJFU.js',
   '/js/chunk-YRL2P3AG.js',
   '/js/extras/update-notice-56TFPEYG.js',
-  '/js/embed-overlay-3MY6AK6H.js',
+  '/js/embed-overlay-CNFKUDJK.js',
   '/js/chunk-S5NBMGUI.js',
   '/js/push-notify-IJ4CKNLP.js',
-  '/js/settings-menu-4P2SQ6ZS.js',
-  '/js/chunk-RXFYM6HT.js',
+  '/js/settings-menu-FPUZYEBQ.js',
+  '/js/chunk-L2GXKDTQ.js',
   '/js/chunk-QSCKDSZF.js',
-  '/js/nearby-header-P4JGX3XE.js',
+  '/js/nearby-header-2WLCKFHO.js',
   '/js/chunk-JRNQC65W.js',
-  '/js/popup-morph-2WFDUYYK.js',
-  '/js/chunk-5JKYEFR3.js',
+  '/js/popup-morph-Q3LNXW6J.js',
+  '/js/chunk-PVOJSFVU.js',
   '/js/chunk-TDJSPTPS.js',
   '/js/embed-loader.js',
   // Fonts
