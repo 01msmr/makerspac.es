@@ -3,25 +3,14 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { LANG } from './_i18n.js';
+import { aboutPanel, embedPanel, inLang, overlayHtml } from './_overlay.js';
 
 const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
-const o = read('js/embed-overlay.js');
+const editor = read('js/space-editor.js');
 
 test('kein „bearbeite“-Knopf mehr (Markup, Skript, CSS, Übersetzung)', () => {
-  assert.ok(!/addspace-edit-btn|editBtn/.test(o + (read('css/main-components.css') + read('css/settings.css') + read('css/overlay.css'))));
+  assert.ok(!/addspace-edit-btn|editBtn/.test(editor + overlayHtml() + (read('css/main-components.css') + read('css/settings.css') + read('css/overlay.css'))));
   assert.ok(!('editBtn' in JSON.parse(read('lang.json')).addMakerspace));
-});
-
-test('Auswahl per Klick, per Enter und über den Stift im Popup laufen über chooseSpace = selectSpace + prefillAndEdit', () => {
-  assert.match(o, /function chooseSpace\(loc, \{ refocus = false \} = \{\}\) \{\s*selectSpace\(loc\);\s*prefillAndEdit\(\);[\s\S]*?if \(refocus\) \{ lookupInput\.focus\(\{ preventScroll: true \}\); lookupInput\.select\(\); \}/);
-  assert.match(o, /addEventListener\('mousedown', \(e\) => \{ e\.preventDefault\(\); chooseSpace\(loc, \{ refocus: true \}\); \}\)/);
-  assert.match(o, /chooseSpace\(items\[highlightedIndex\]\._loc, \{ refocus: true \}\)/);
-  assert.match(o, /chooseSpace\(editLoc\)/);
-  assert.ok(!/\bselectSpace\((?!loc\))/.test(o.replace(/function selectSpace\(loc\)/, '')), 'selectSpace wird nur noch von chooseSpace gerufen');
-});
-
-test('neue Eingabe nach einer Auswahl verwirft sie und schließt das Formular wieder (kein Absenden an den alten Space)', () => {
-  assert.match(o, /if \(selectedSpace\) \{ selectedSpace = null; form\.hidden = true; \}/);
 });
 
 test('Infozeile unter den Reitern: kleiner vertikaler Abstand', () => {
@@ -33,9 +22,8 @@ test('Infozeile: direkt darunter kein großer Abstand mehr (embed/über/news: er
   assert.match(css, /\.embed-tab-intro \+ \.embed-h3,\s*\.embed-tab-intro \+ \.changes-list > \.changes-month-title:first-child \{ margin-top: \.6em; \}/);
 });
 
-test('Suchzeile (edit): erneuter Klick ins Feld zeigt sofort die Trefferliste (bei gewähltem Space alle, Text markiert); kein ×-Knopf mehr', () => {
-  assert.match(o, /lookupInput\.addEventListener\('click', \(\) => \{\s*if \(selectedSpace\) lookupInput\.select\(\);[^\n]*\n\s*renderResults\(searchSpaces\(selectedSpace \? '' : lookupInput\.value\)\);/);
-  assert.ok(!/addspace-lookup-clear|updateClear|clearBtn/.test(o + (read('css/main-components.css') + read('css/settings.css') + read('css/overlay.css')) + read('lang.json')), '× ist entfernt');
+test('Suchzeile (edit): kein ×-Knopf mehr (Bedienung: tests/browser/add-space.test.js)', () => {
+  assert.ok(!/addspace-lookup-clear|updateClear|clearBtn/.test(editor + overlayHtml() + read('css/overlay.css') + read('lang.json')), '× ist entfernt');
 });
 
 test('Reiterleiste: so breit wie der Inhalt (rechts −52 px über das Kopf-Polster, links bündig) und Reiter nach Textlänge (flex: 1 1 auto → gleiches horizontales Polster)', () => {
@@ -81,8 +69,8 @@ test('Über-Reiter: Abschnitt „Was kann die Karte?“ in allen 7 Sprachen mit 
     assert.ok(a.feat.every(t => t.startsWith('<b>') && t.includes('</b>')), `${lang}: Stichwort fett`);
     assert.ok(a.feat[0].includes('10') && a.feat[0].includes('65'), `${lang}: Umkreis 10–65 km`);
   }
-  const panel = o.slice(o.indexOf('function aboutPanel() {'));
-  assert.ok(panel.indexOf('a.lead') < panel.indexOf('a.featH') && panel.indexOf('a.featH') < panel.indexOf('a.makerH'), 'Reihenfolge: Einleitung, Funktionen, Makerspace …');
+  const panel = aboutPanel(), a = LANG.about.de;
+  assert.ok(panel.indexOf(a.lead) < panel.indexOf(a.featH) && panel.indexOf(a.featH) < panel.indexOf(a.makerH), 'Reihenfolge: Einleitung, Funktionen, Makerspace …');
 });
 
 test('Embed-Reiter vollständig übersetzt: embedGuide in 7 Sprachen mit identischen Schlüsseln, Markup ohne fest eingebauten englischen Text, Kopier-Knopf übersetzt; Texte kommen aus lang.json (Bundle overlay)', () => {
@@ -90,11 +78,7 @@ test('Embed-Reiter vollständig übersetzt: embedGuide in 7 Sprachen mit identis
   const enKeys = Object.keys(LANG.embedGuide.en);
   for (const lang of ORDER) assert.deepEqual(Object.keys(LANG.embedGuide[lang]), enKeys, `${lang}: gleiche Schlüssel wie en`);
   assert.equal(enKeys.length, 23);
-  for (const en of ['Show your', 'Live Preview', 'Copy one of', 'Parameters', 'How do I find', 'FAQ</h3>']) assert.ok(!o.slice(o.indexOf('function embedPanel() {'), o.indexOf('function embedPanel() {') + 3500).includes(en), `fester englischer Text: ${en}`);
-  assert.match(o, /btn\.textContent = embedText\(\)\.copied;/);
-  assert.match(o, /setTimeout\(\(\) => \{ btn\.textContent = embedText\(\)\.copy; \}, 2500\);/);
-  assert.match(o, /\$\{embedPanel\(\)\}/);
+  for (const lang of ORDER) for (const [k, text] of Object.entries(LANG.embedGuide[lang])) if (k !== 'copied') assert.ok(inLang(lang, embedPanel).includes(text), `${lang}.${k} steht im Reiter`);
   assert.ok(JSON.stringify(LANG.embedGuide.de).includes('Zeige auf Deiner Webseite Deine <b>Position</b>, den <b>Status</b> Deines Makerspace (offen/geschlossen)'));
-  assert.match(o, /const embedText = \(\) => window\.i18n\?\.get\('embedGuide'\)/);
   assert.match(read('js/overlay-loader.js'), /loadBundle\?\.\('overlay'\)/);
 });

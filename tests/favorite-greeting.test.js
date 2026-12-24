@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { embedPanel, snippets } from './_overlay.js';
 import { readFileSync } from 'node:fs';
 import { formatIn, formatClock, doorStatus, statusColorVar, readTimeMs, splitCards } from '../js/favorite-greeting.js';
 import { dueSpaces } from '../js/push-due.js';
@@ -166,14 +167,14 @@ test('Pin-Popup: Schatten als ::before mit Dreiecks-Ausschnitt an der Spitze (fo
 });
 
 test('Embed-Reiter: die Live-Vorschau „b) mit Minikarte“ zeigt die Minikarte (&minimap), die Vorschau „a) ohne“ nicht; embed.css bleibt unverändert', () => {
-  const o = read('js/embed-overlay.js');
+  const o = embedPanel();
   assert.match(o, /<iframe src="embed\.html\?id=1&friends=2,45,67&noscroll=1&minimap"/);
   assert.match(o, /<iframe src="embed\.html\?id=1&friends=73,187,45,67&noscroll=1" /);
   assert.match(read('css/embed.css'), /@media \(max-height: 600px\) \{\s*#minimap-container \{\s*display: none !important;/, 'echtes Embed: Verhalten wie bisher');
 });
 
 test('Embed-Snippet b) „mit Minikarte“ enthält &minimap; Pin-Deckkraft 0,8 auf allen Geräten', () => {
-  assert.match(read('js/embed-overlay.js'), /const snippet640 =\s*`<iframe\s*src="https:\/\/makerspac\.es\/embed\.html\?id=YOUR_ID&friends=ID1,ID2&minimap"/);
+  assert.match(snippets[1], /^<iframe\s*src="https:\/\/makerspac\.es\/embed\.html\?id=YOUR_ID&friends=ID1,ID2&minimap"/);
   assert.match(read('js/config.js'), /pinOpacity:\s+0\.8,/);
   assert.match(read('js/main.js'), /const PO = CONFIG\.settings\.pinOpacity;/);
   assert.ok(!/isTouch\(\) \? 1/.test(read('js/main.js')), 'keine Sonderregel für Touch mehr');

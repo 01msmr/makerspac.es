@@ -1,6 +1,7 @@
 // tests/settings-more.test.js — Einstellungen: Bereich „Mehr zu makerspac.es“ (alle Overlay-Bereiche als Liste), Übersetzungen
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { tabs as overlayTabs } from './_overlay.js';
 import { readFileSync } from 'node:fs';
 import { LANG } from './_i18n.js';
 const CHANGES_TEXT = LANG.changes;
@@ -27,14 +28,11 @@ test('Liste: fünf Einträge in Reiter-Reihenfolge mit den Reiter-Icons; öffnet
   assert.match(body, /openOverlayTab\(e\.tab\)/);
   assert.match(body, /this\.closeSettingsPopover\?\.\(\)/);
   // Overlay-Reiter und Liste nutzen dieselben Icons
-  const overlay = read('js/embed-overlay.js');
-  for (const t of tabs) { const [tab, icon] = t.split(':'); assert.match(overlay, new RegExp(`data-tab="${tab}"[^>]*><i class="fas ${icon}"`), tab); }
+  assert.deepEqual(overlayTabs().map(t => `${t.id}:${t.icon}`), tabs);
 });
 
 test('Reiter-Namen im Overlay = Einträge der Liste (eine Quelle: settings.more*)', () => {
-  const o = read('js/embed-overlay.js');
-  const bar = o.slice(o.indexOf('<!-- Fünf feste Reiter'), o.indexOf('class="embed-close-btn"'));
-  for (const k of ['moreAdd', 'moreEdit', 'moreEmbed', 'moreAbout']) assert.ok(bar.includes(`ts('${k}'`), k);
+  for (const l of LANGS) assert.deepEqual(overlayTabs(l).map(t => t.name), ['moreAdd', 'moreEdit', 'moreEmbed', 'moreAbout', 'moreNews'].map(k => settings[k][l]), l);
 });
 
 test('Desktop: Überschrift ohne Klapp-Verhalten (nur bei isTouch: role=button, Pfeil, zugeklappt); Zeilen aus vorhandenen Klassen', () => {

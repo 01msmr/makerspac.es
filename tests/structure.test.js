@@ -1,6 +1,7 @@
 // tests/structure.test.js — Ordnung im Hauptverzeichnis (ADR-015): Quelltext in js/ und css/, das Einbett-Skript bleibt unter der alten Adresse erreichbar
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { embedPanel, overlayHtml, snippets } from './_overlay.js';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 
 const ROOT = new URL('../', import.meta.url);
@@ -34,7 +35,6 @@ test('Einbett-Skript auf fremden Seiten: alte Adresse /embed-loader.js wird inte
 });
 
 test('Einbett-Anleitung: nur iframe-Vorlagen (embed.js braucht die eigene Adresse als Seite); je Vorlage ein Kopier-Knopf', () => {
-  const o = read('js/embed-overlay.js');
-  assert.doesNotMatch(o, /makerspac\.es\/[a-z-]+\.(?:js|css)/);
-  assert.equal(o.match(/const snippets = \[([^\]]+)\]/)[1].split(',').length, o.match(/class="embed-copy-btn"/g).length);
+  assert.doesNotMatch(overlayHtml(), /makerspac\.es\/[a-z-]+\.(?:js|css)/);
+  assert.equal(snippets.length, embedPanel().match(/class="embed-copy-btn"/g).length);
 });

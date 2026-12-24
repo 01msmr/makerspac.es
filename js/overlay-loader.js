@@ -1,6 +1,6 @@
 // overlay-loader.js — lädt das "+"-Overlay (Add Space / Embed / About) erst bei Bedarf (Leaf, ≈ 70 KB gespart)
 //
-// embed-overlay.js importiert add-space-form.js und die About-Texte in 7 Sprachen; beides wird nur nach Tipp auf
+// embed-overlay.js importiert das Formular (space-editor.js …) und die Hilfetexte; beides wird nur nach Tipp auf
 // "+" oder auf die Einstellungs-Links gebraucht. Deshalb steht es nicht im Import-Graph von map.js / modulepreload.
 
 // Lazy-Stylesheets (settings.css: Einstellungen + Sync-Dialoge, overlay.css: „+“-Overlay): als <link> VOR main-responsive.css eingefügt, damit die

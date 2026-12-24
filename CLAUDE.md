@@ -117,7 +117,7 @@ früher klassischer Inline-Script-Start per `import()` (`data-preload.js`, `tile
 idempotent; die Karte darf **nie** auf MapLibre warten. Neue Imports → Liste in `index.html` + `sw.js` pflegen.
 Karte: MapLibre erst **nach den Pins** (`loadMaplibreAfterPins`), Stil über `loadTrimmedStyle` (Relief gestutzt) +
 `splitSymbolLayers` (Beschriftungen nach `idle`), Platzhalterfarbe `--map-placeholder` (ADR-005 Nachtrag).
-Selten gebrauchte Module (`embed-overlay.js`/`add-space-form.js` via `overlay-loader.js`, `demo-mode.js` nach dem Start in
+Selten gebrauchte Module (`embed-overlay.js` samt Formular via `overlay-loader.js`, `demo-mode.js` nach dem Start in
 Leerlaufzeit) werden per `import()` nachgeladen und stehen **nicht** in `modulepreload`, aber im SW-Precache
 (Wächter: `tests/load-path-guards.test.js`).
 
@@ -200,11 +200,13 @@ popup-builder.js    → Leaflet-Popup HTML
 i18n.js             → Internationalisierung: EIN Mechanismus (lang.json → data/lang.<L>.json + Bundle overlay; t()/get()/loadBundle()); Texte NIE als Tabellen im Code
 embed.js            → Embed-Modus (iframe)
 embed-loader.js     → Lädt Embed-Modus (tile-loader.js-Pendant für embed.js)
-embed-overlay.js    → Embed-Overlay UI
+embed-overlay.js    → „+“-Fenster: Rahmen und Reiter (lazy); overlay-panels.js = HTML der übrigen Reiter, overlay-texts.js = Text-Kurzformen
+space-editor.js     → Formular add/edit: Suche, Vorbelegen, Modus; space-form-view.js = HTML; space-submit.js = GitHub-Issue
+address-fields.js   → Vorschläge für Ort/PLZ/Straße im Formular; address-lookup.js = Abfragen (OpenPLZ, Photon; kein DOM); location-map.js = Pin ↔ Adresse
+debounce.js         → debounce(fn, ms) mit cancel() (Leaf)
 changes-panel.js    → Overlay-Reiter „news“: letzte Änderungen nach Monaten (Daten: data/changes.json aus tools/build-changelog.js)
 demo-mode.js        → Attract-/Kiosk-Demo (DemoMode, OpenDemoMode, TodayDemoMode)
 error-monitor.js    → Dev-Tool, Fehler-Overlay
-add-space-form.js   → Add-Space-Formular (GitHub-Issue-Submit, Geocoding)
 sw.js               → Service Worker (Cache-First / SWR; Daten-JSON Netz zuerst; `/admin/` ausgenommen)
 admin/              → Review-Seite für SpaceAPI-Issues (index.html, admin.js, admin-lib.js, admin.css; ADR-006)
                        + Reiter „Spaces“ (Standard): spaces.js/css/spaces-lib.js, läuft in index.html (ein Space = eine Karte, je Eigenschaft eine Zeile; ADR-009);

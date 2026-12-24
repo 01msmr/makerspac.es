@@ -47,5 +47,5 @@ test('Workflows und Formular lesen die Typen aus der gemeinsamen Quelle (keine e
     assert.ok(!/"Screen printing"\s*:/.test(text), `${f}: keine eingebaute Label-Liste mehr`);
     assert.ok(text.includes('workshopsRaw.toLowerCase()'), `${f}: Label-Vergleich ohne Groß-/Kleinschreibung (ältere Issues)`);
   }
-  assert.match(read('js/add-space-form.js'), /Object\.entries\(WORKSHOP_TYPES\)/, 'add-space-form.js leitet die Liste aus WORKSHOP_TYPES ab');
+  assert.match(read('js/space-form-view.js'), /Object\.entries\(WORKSHOP_TYPES\)/, 'space-form-view.js leitet die Liste aus WORKSHOP_TYPES ab');
 });

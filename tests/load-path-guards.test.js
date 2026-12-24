@@ -28,7 +28,7 @@ test('2: jedes modulepreload-Modul wird vom Service Worker vorgecacht', () => {
 
 test('3: selten gebrauchte Module (≈ 95 KB) liegen NICHT im statischen Import-Graph von map.js', () => {
   const graph = importGraph('map.js');
-  for (const lazy of ['embed-overlay.js', 'add-space-form.js', 'demo-mode.js', 'nearby-header.js']) {
+  for (const lazy of ['embed-overlay.js', 'space-editor.js', 'address-lookup.js', 'demo-mode.js', 'nearby-header.js']) {
     assert.ok(!graph.has(lazy), `${lazy} darf nicht statisch importiert werden (erst bei Bedarf per import() laden)`);
     assert.ok(!preload.has(lazy), `${lazy} gehört nicht in die modulepreload-Liste`);
   }

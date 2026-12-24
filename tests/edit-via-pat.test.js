@@ -22,7 +22,7 @@ global.localStorage = { getItem: k => store.get(k) ?? null, setItem: (k, v) => s
 Object.defineProperty(global, 'navigator', { value: { languages: ['de-DE'], language: 'de-DE' }, writable: true });
 
 let form;
-before(async () => { form = await import('../js/add-space-form.js'); });
+before(async () => { form = await import('../js/space-submit.js'); });
 const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 
 test('1: adminToken liest nur den Schlüssel admin-pat (leer ohne Token / bei gesperrtem Speicher)', () => {
@@ -53,7 +53,7 @@ test('3: createIssueWithToken — Fehlerstatus und unerwartete Antwort werfen (�
 });
 
 test('4: Verdrahtung — Fallback bleibt, ?edit=ID öffnet das Overlay', () => {
-  assert.match(read('js/add-space-form.js'), /const token = adminToken\(\);\s*if \(token\)[\s\S]*?const url_gh = /);   // Token-Pfad vor dem GitHub-Tab-Fallback
+  assert.match(read('js/space-submit.js'), /const token = adminToken\(\);\s*if \(token\)[\s\S]*?const url_gh = /);   // Token-Pfad vor dem GitHub-Tab-Fallback
   assert.match(read('js/map.js'), /waitFor\('app'\)\.then\(openEditFromUrl\)/);
   assert.match(read('js/overlay-loader.js'), /openOverlayTab\('editspace', \{ editId: id \}\)/);
   assert.match(read('js/overlay-loader.js'), /locationById\?\.has\(id\)/);   // wartet auf die Daten
