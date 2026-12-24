@@ -64,18 +64,10 @@
 
 .autocomplete-pill.focused {
   --pill-bg: #fff;
-  --pill-fg: var(--focus-color);
-  outline: none;
+  --pill-fg: var(--suggestion-focus-text);
+  font-weight: var(--suggestion-focus-weight);
+  outline: var(--suggestion-focus-outline);
   outline-offset: 2px;
-}
-
-@media (prefers-color-scheme: dark) {
-  .autocomplete-pill.focused {
-    --pill-fg: #000;
-    font-weight: 700;
-    outline: 2px solid var(--focus-color);
-    outline-offset: 2px;
-  }
 }
 
 /* Autocomplete Count (Anzahl Makerspaces) */
@@ -125,8 +117,8 @@
 
 /* Einzelne Search Pill */
 .search-pill {
-  background: black;
-  color: white;
+  background: var(--chip-bg);
+  color: var(--chip-text);
   padding: 4px 8px;
   border-radius: var(--radius-card);
   font-size: 0.75em;
@@ -154,7 +146,7 @@
 
 /* ✨ KORREKTUR: Roter Hover-Effekt (Löschen) */
 .search-pill:hover {
-  background: var(--danger);
+  background: var(--chip-bg-hover);
   /* Rot für Löschen */
   /* color: white; - Entfernt, da wir jetzt .search-pill-text verwenden */
 }
@@ -188,18 +180,6 @@
 }
 
 
-
-/* Dark Mode */
-@media (prefers-color-scheme: dark) {
-  .search-pill {
-    background: white;
-    color: black;
-  }
-  
-  .search-pill:hover {
-    background: var(--grey-87);
-  }
-}
 
 /* Remove Button (×) */
 .search-pill-remove {

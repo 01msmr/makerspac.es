@@ -62,11 +62,6 @@ test('Stil-Regeln: Karte und Stapelkanten in der Statusfarbe, getrennt durch ein
   assert.ok(!/innerHTML\s*=\s*`/.test(js));
 });
 
-test('Farbschema: Umschalten ohne wirksame Änderung (auto ↔ hell/dunkel) baut den Kartenstil nicht neu auf', () => {
-  assert.match(read('js/settings/data-store.js'), /refreshTiles\(dark\);/);
-  assert.match(read('js/map/map-tiles.js'), /if \(map && appliedDark !== dark\) updateMapTiles\(\);/);
-});
-
 test('Radien/Ränder: Pin-Popup, Einstellungen, Dropdown 20 px + 1 px Rand (--outline-color: schwarz, im Dark Mode #777); Overlay 30 px; Phone ohne Rand', () => {
   const comp = componentsCss(), search = searchCss(), resp = read('css/main-responsive.css');
   assert.match(comp, /--popover-radius: var\(--radius-panel\);/);
@@ -82,18 +77,16 @@ test('Radien/Ränder: Pin-Popup, Einstellungen, Dropdown 20 px + 1 px Rand (--ou
 });
 
 test('--outline-color: hell schwarz, dunkel gedämpft (#777) — auch bei manuellem Schema', () => {
-  const resp = read('css/main-responsive.css');
-  assert.match(read('css/main-layout.css'), /--outline-color: black;/);
-  assert.equal((resp.match(/--outline-color: #777;/g) || []).length, 2, 'prefers-color-scheme + data-color-scheme=dark');
-  assert.match(resp, /\[data-color-scheme="light"\] \{[^}]*--outline-color: black;/s);
+  const layout = read('css/main-layout.css');
+  assert.match(layout, /--outline-color: black;/);
+  assert.equal((layout.match(/--outline-color: #777;/g) || []).length, 2, 'prefers-color-scheme + data-color-scheme=dark');
 });
 
 test('Such-Pille: Dark Mode nutzt --outline-color, Hellmodus und Mobile-UI behalten ihre Ränder', () => {
-  const search = searchCss(), resp = read('css/main-responsive.css');
+  const search = searchCss(), layout = read('css/main-layout.css');
   assert.match(search, /#search-bar \{[^}]*border: 1px solid var\(--search-outline\);/s);
   assert.match(search, /#search-bar\.has-suggestions \{[^}]*border: 1px solid var\(--search-outline-active\);/s);
-  assert.equal((resp.match(/--search-outline: var\(--outline-color\);/g) || []).length, 2, 'prefers-color-scheme + data-color-scheme=dark');
-  assert.match(resp, /\[data-color-scheme="light"\] \{[^}]*--search-outline: var\(--border-color\);/s);
+  assert.equal((layout.match(/--search-outline: var\(--outline-color\);/g) || []).length, 2, 'prefers-color-scheme + data-color-scheme=dark');
   assert.match(search, /:root, \[data-color-scheme\] \{\s*--search-outline: var\(--border-color\);/, 'Mobile-UI: wie bisher');
 });
 

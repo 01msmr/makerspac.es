@@ -147,13 +147,6 @@
   padding-left: 0;
 }
 
-/* ── Dunkelmodus ── */
-@media (prefers-color-scheme: dark) {
-  .country-group-header {
-    background-color: var(--dropdown-alt-bg);
-  }
-}
-
 /* Country Navigation Carets */
 .country-nav-carets {
   display: flex;

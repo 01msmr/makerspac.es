@@ -73,7 +73,7 @@
 |-------|--------------|----------------------|
 | `map.js` | Einstiegspunkt: Dienste bereitstellen (Phase `services`), Karte, Daten und Texte parallel laden, dann `initApp()`; Nebensachen (Demo, Begrüßung, Lazy-Stylesheets) im Leerlauf | `window.app`, `appContext.locationById`, `appContext.markerById`, `appContext.i18n` |
 | `map-view.js` | Leaflet-Karte anlegen: Bedienung je Gerät, Startausschnitt, feste Karte als eingebetteter Hintergrund (iFrame) | `createMap` |
-| `map-tiles.js` | Kachel-Ebene: Vektor nach den Pins, Raster als Rückfall, Neuaufbau bei Hell/Dunkel, Beschriftungen nach `idle` | `initTiles`, `updateMapTiles` |
+| `map-tiles.js` | Kachel-Ebene: Vektor nach den Pins, Raster als Rückfall, Beschriftungen nach `idle`; Hell/Dunkel macht das CSS (`--map-filter`) | `initTiles` |
 | `map-clusters.js` | Pins bündeln; Klick/Tippen auf einen Kreis fährt hinein, bis seine Pins einzeln an ihrem echten Ort stehen (nie Auffächern: das setzt Pins neben ihren Ort), Touch auch bis 22 px neben der Mitte (halbe Fingerbreite, der nächste Kreis gewinnt); Bündelung ein/aus (Einstellungen) | `initClusters`, `toggleClustering`, `isClusteringEnabled` |
 | `cluster-names.js` | Maus auf einem kleinen Kreis (bis `MAX_NAMES` = 12 Spaces, dieselbe Grenze wie die Kreisgröße in `map-clusters.js`): die Namen, davor das Türsymbol, wo es einen Türstatus gibt; rechts daneben, ohne Platz links; ein Kegel (`conePath`, Verlauf aus der Kreisfarbe) verbindet Liste und Kreis, wächst in 0,1 s aus der Kreismitte. Klick auf einen Namen öffnet den Space, der Klick auf den Kreis fährt hinein und schränkt die Liste auf diese Spaces ein (`searchHeader.showCircle`, `searchFilter.circle`) | `enterCircle`, `leaveCircle`, `hideNames`, `doorIcon`, `conePath` |
 | `popup-peek.js` | Maus auf einem Pin: flaches Popup (Name, Tür). Klappt per Klick (Pin oder flaches Popup) oder nach 0,15 s Verweilen darauf zum ganzen auf, immer auf derselben Seite des Pins | `showPeek`, `hidePeek`, `hidePeekSoon`, `unfoldFromPeek` |
@@ -194,7 +194,7 @@ Adressen, die es nicht mehr gibt, führen über `404.html` zur Karte. Die Starts
 
 | Datei | Verantwortung | Definiert CSS-Vars? |
 |-------|--------------|---------------------|
-| `main-layout.css` | Basis-Layout, `#map`, `.title-bar`, `.search-container` | **Ja — zentrale Vars** (`--space-hover`, `--dropdown-bg`, etc.; Overlay add/embed/about: `--overlay-header-bg`, `--overlay-tab-bg`, `--overlay-tab-text`, `--overlay-tab-border`, `--overlay-intro-text`, `--overlay-sep` — Dark-Werte in `main-responsive.css`, drei Stellen: Media-Query + `[data-color-scheme]`) |
+| `main-layout.css` | Basis-Layout, `#map`, `.title-bar`, `.search-container` | **Ja — zentrale Vars** (`--space-hover`, `--dropdown-bg`, etc.; Overlay add/embed/about: `--overlay-header-bg`, `--overlay-tab-bg`, `--overlay-tab-text`, `--overlay-tab-border`, `--overlay-intro-text`, `--overlay-sep` ; **hell und dunkel in drei Blöcken**, Regel: CLAUDE.md „Farben“, Wächter `tests/color-scheme.test.js`) |
 | `tokens.css` | Design-Tokens (Radien, z-index-Leiter, Dauern, Grautöne `--grey-NN`, Breakpoint-Übersicht) | **Ja** (zuerst) |
 | `main-components.css` | Sprechblasen (Microtip), Pins, Gruppen, Verbindungslinie, Statusfarben, Toasts, Zoom-Anzeige | Nein |
 | `popup.css` | Popup am Pin (`popup-builder.js`): Rahmen, Titelzeile, Werkstätten, Termin, Adresse, Lesezeichen — auch `embed.html` | Nein |
@@ -210,7 +210,7 @@ Adressen, die es nicht mehr gibt, führen über `404.html` zur Karte. Die Starts
 | `nearby.css` | Nearby-Popover, Radius-Slider, Cursor-Hint | Nein |
 | `styles-autocomplete.css` | Autocomplete-Vorschlagsliste | Nein |
 
-**Aufteilung:** eine Datei je Bauteil, Name wie das JS-Modul. In jeder Datei: Grundregeln (Desktop) → Dunkelmodus → Mobile-UI → Tablet → Handy. Neue Datei: `index.html` (Link + `noscript`),
+**Aufteilung:** eine Datei je Bauteil, Name wie das JS-Modul. In jeder Datei: Grundregeln (Desktop) → Mobile-UI → Tablet → Handy. Neue Datei: `index.html` (Link + `noscript`),
 `sw.js`, `LAYER_OF` in `tools/wrap-css-layers.js`, Ratsche `tests/css-debt.test.js`.
 **Umbau absichern:** `tools/css-debt/dump.js` hält die berechneten Stile in 184 Zuständen fest (Desktop, schmales Fenster, Handy, Tablet, Einbettung; hell/dunkel), `diff.js` vergleicht zwei Fassungen.
 
@@ -272,7 +272,7 @@ git push                                    → Deploy (CI baut data/ automatisc
 | Phone: `@media (max-width: 599px), (max-width: 767px) and (pointer: fine)` | mobile-filter.js, search.css, result-list.css, mobile-filter.css, main-responsive.css, nearby.css, overlay.css, styles-autocomplete.css |
 | Tablet: `@media (min-width: 600px) and (pointer: coarse)` | main-layout.css, main-responsive.css, search.css, result-list.css, mobile-filter.css (Touch ab 600 px: auch iPad Hochformat mit Safari-Seitenleiste 756 px / iPad mini 744 px) |
 | `@media (max-width: 899px)` | overlay.css — Overlay-Reiter nur Icons (aktiver zeigt sein Wort); eigene Schwelle, weil die vollen Reiter-Wörter ≈ 790 px Modalbreite brauchen und auf Tablets hochkant überliefen |
-| `@media (prefers-color-scheme: dark)` | main-responsive.css, search.css, result-list.css, category-bar.css, nearby.css, listing-core.css, embed.css, styles-autocomplete.css — **nicht** main-layout.css (dessen `:root`-Vars sind fix) |
+| `@media (prefers-color-scheme: dark)` | nur main-layout.css (Variablen, je ein Block für Gerät und Einstellung); Bauteile nutzen `var(--…)` |
 
 **Regel:** Alle Mobile-only CSS-Änderungen im Phone-Block (Touch ≤ 599 px bzw. ohne Touch ≤ 767 px); Tablet ab 600 px Touch. Wächter `tests/breakpoints.test.js` (CSS = `layout-mode.js`). JS-Touch-Guards: `'ontouchstart' in window`.
 

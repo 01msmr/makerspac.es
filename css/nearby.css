@@ -231,19 +231,13 @@
 .nearby-radius-track {
   position: relative;
   height: 26px;
-  background: white;
+  background: var(--track-bg);
   border: 1px solid rgba(88, 160, 122, 1);
   border-radius: 16px;
   margin: 0;
   padding: 0 3px;
   box-shadow: 1px 3px 9px rgba(0, 0, 0, 0.4) inset;
   width: 248px;   /* Einheit steht in „Umkreis (km)“, die Werte sind kurz (war 260 px) */
-}
-
-@media (prefers-color-scheme: dark) {
-  .nearby-radius-track {
-    background: var(--dropdown-alt-border);
-  }
 }
 
 /* Die Pill (draggable) */
@@ -350,7 +344,7 @@
   padding: 3px 8px;
   border-radius: 4px;
   pointer-events: auto;
-  color: var(--grey-40);
+  color: var(--track-text);
   font-size: 0.85em;
   font-weight: 600;
   line-height: 1;
@@ -365,23 +359,9 @@
 }
 
 .nearby-radius-label.active {
-  color: var(--grey-40);
+  color: var(--track-text);
   font-weight: 600;
   z-index: 5;
-}
-
-@media (prefers-color-scheme: dark) {
-  .nearby-radius-label {
-    color: var(--grey-60);
-  }
-
-  .nearby-radius-label:hover {
-    color: var(--text-color);
-  }
-
-  .nearby-radius-label.active {
-    color: var(--grey-60);
-  }
 }
 
 /* ── Handy und schmales Fenster ── */

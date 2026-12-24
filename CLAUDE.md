@@ -53,9 +53,12 @@ Kann ein Browser etwas nicht, fehlt dort die Verzierung, die Funktion bleibt. Au
 | Schrift, Symbol, Linie auf dem Grund der Seite | `--status-color` | `--space-open` / `-closed` / `-unknown` / `-hover` |
 | Fläche mit weißer Schrift, oder Schrift auf Weiß | `--status-fill` | `--space-open-fill` usw. |
 
-JS setzt nur `--status-color: var(--space-…)`; `--status-fill` folgt daraus (`main-components.css`). Nie dunkle Farben per `@media` nachbessern, sondern in `STATUS_COLOURS` (Wächter `tests/status-fill.test.js`). Eingebettete Karte: immer hell (`data-color-scheme="light"` in `embed.html`).
+JS setzt nur `--status-color: var(--space-…)`; `--status-fill` folgt daraus (`main-components.css`). Nie dunkle Farben per `@media` nachbessern, sondern in `STATUS_COLOURS` (Wächter `tests/status-fill.test.js`).
 
-UI-Farben (`--bg-color`, `--dropdown-bg`, `--text-color`, etc.) sind in `main-layout.css` `:root` definiert (CSS-only, kein `@media (prefers-color-scheme)` in main-layout.css — Dark-Mode-Overrides liegen in main-responsive.css, search.css, nearby.css u.a.).
+**Alle übrigen Farben, hell und dunkel: `main-layout.css`, drei Blöcke direkt untereinander** (Karte, eingebettete Karte und Admin laden sie):
+`:root` = hell · `@media (prefers-color-scheme: dark)` = Gerät dunkel und nicht „Hell“ eingestellt · `[data-color-scheme="dark"]` = „Dunkel“ eingestellt (dieselben Werte).
+Neue Farbe → Variable in alle drei, im Bauteil nur `var(--…)`. Kein weiteres `@media (prefers-color-scheme)`, sonst gilt dort die Einstellung nicht (Wächter `tests/color-scheme.test.js`).
+Dunkle Karte = dieselben Kacheln mit `--map-filter`; Umschalten baut nichts neu.
 
 **Regel:** Niemals Hex-Farben in JS hardcoden — immer `AppConfig.colours.*` verwenden.
 Niemals Hex-Farben in CSS hardcoden wenn eine passende CSS-Var existiert.

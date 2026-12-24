@@ -7,7 +7,7 @@
 /* ═════════════════════════════════════════════════════════
    TOKENS.CSS – zentrale Design-Variablen (Radien, Ebenen, Dauern, Breakpoints)
    Blockierend als ERSTES App-Stylesheet geladen (index.html, embed.html); im SW-Precache.
-   Farben: main-layout.css (:root) + colours.js (Status-/Marker-Farben, applyCssColours) — Dark-Mode-Werte: main-responsive.css.
+   Farben, hell und dunkel: main-layout.css; Status-/Marker-Farben: colours.js (applyCssColours).
    Regel (Wächter: tests/design-tokens.test.js): z-index ≥ 100, die Radien 8/12/20/30 px und die Dauern .15/.2/.3/.5 s stehen NUR hier —
    sonst `var(--…)` verwenden. Kleine lokale z-index-Werte (≤ 15) und Sonderradien (3–6, 14, 16, 36, 999 px) bleiben am Ort.
    ═════════════════════════════════════════════════════════ */

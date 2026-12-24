@@ -37,7 +37,7 @@
   align-items: center;
   padding: 10px 14px;
   border-bottom: 1px solid var(--dropdown-border);
-  background: var(--dropdown-alt-bg);
+  background: var(--settings-header-bg);
   position: relative;
 }
 
@@ -326,12 +326,13 @@
 }
 
 .sync-btn-secondary {
-  background: #e0e0e0;
-  color: var(--grey-20);
+  background: var(--button-quiet-bg);
+  color: var(--button-quiet-text);
 }
 
 .sync-btn-secondary:hover {
-  background: #d0d0d0;
+  background: var(--button-quiet-bg-hover);
+  color: var(--button-quiet-text-hover);
 }
 
 /* QR Code Container */
@@ -341,7 +342,7 @@
   display: flex;
   justify-content: center;
   padding: 20px;
-  background: #f5f5f5;
+  background: var(--qr-bg);
   border-radius: var(--radius-small);
 }
 

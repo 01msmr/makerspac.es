@@ -35,15 +35,17 @@ test('Karte', { concurrency: 4 }, async t => {
   });
 
   await Promise.all([
-    flow('Vektor-Kacheln: Ebene hängt an der Karte; Farbschema umschalten baut sie genau einmal neu', DESKTOP, async page => {
-      await page.waitForSelector('#map .maplibregl-map', { state: 'attached' });
-      assert.equal(await page.locator('#map.dark-mode-map').count(), 0);
+    flow('Vektor-Kacheln: Hell/Dunkel wechselt nur den Filter, die Karte bleibt; die Einstellung geht vor', DESKTOP, async page => {
+      await page.waitForSelector('#map .maplibregl-canvas', { state: 'attached' });
+      const filter = () => page.evaluate(() => { const canvas = document.querySelector('#map .maplibregl-canvas'); window.firstCanvas ??= canvas; return window.firstCanvas === canvas ? getComputedStyle(canvas).filter : 'neu gebaut'; });
+      assert.equal(await filter(), 'none');
       await page.emulateMedia({ colorScheme: 'dark' });
-      await until(async () => assert.equal(await page.locator('#map.dark-mode-map').count(), 1));
-      assert.equal(await page.locator('#map .maplibregl-map').count(), 1);
+      assert.match(await filter(), /^invert\(1\)/);
+      await page.evaluate(() => document.documentElement.setAttribute('data-color-scheme', 'light'));
+      assert.equal(await filter(), 'none');
       await page.emulateMedia({ colorScheme: 'light' });
-      await until(async () => assert.equal(await page.locator('#map.dark-mode-map').count(), 0));
-      assert.equal(await page.locator('#map .maplibregl-map').count(), 1);
+      await page.evaluate(() => document.documentElement.setAttribute('data-color-scheme', 'dark'));
+      assert.match(await filter(), /^invert\(1\)/);
     }, { hash: '?tiles=vector' }),
 
     // Beim Öffnen steht der Pin noch am Bildrand, dann fährt die Karte hin: das Popup behielt seine Verschiebung und ragte links bzw. rechts hinaus
@@ -376,6 +378,25 @@ test('Karte', { concurrency: 4 }, async t => {
       await until(async () => assert.equal((await page.locator('.leaflet-popup h3').innerText()).trim(), name));
       assert.equal(await names.count(), 0);
       assert.equal(await page.locator('.marker-cluster.is-hovered').count(), 0);
+    }),
+
+    flow('Desktop: Von einem Kreis schnell zum nächsten: auch der zweite zeigt seine Namen', DESKTOP, async page => {
+      await settledZoom(page);
+      const circles = page.locator('.marker-cluster-small'), names = page.locator('.cluster-name');
+      const middles = await circles.evaluateAll(list => list.map(icon => { const r = icon.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2, count: parseInt(icon.textContent) }; })
+        .filter(({ x, y }) => document.elementFromPoint(x, y)?.closest('.marker-cluster-small')));
+      const first = middles[0], second = middles.find(other => other.count !== first.count);
+      for (const pause of [0, 100, 200, 280]) {   // die Liste des ersten verschwindet nach 300 ms, die des zweiten kommt nach 150 ms
+        await page.mouse.move(first.x, first.y);
+        await until(async () => assert.equal(await names.count(), first.count));
+        await page.mouse.move(5, 795);
+        await page.waitForTimeout(pause);
+        await page.mouse.move(second.x, second.y);
+        await page.waitForTimeout(500);
+        assert.equal(await names.count(), second.count, `nach ${pause} ms Pause`);
+        await page.mouse.move(5, 795);
+        await until(async () => assert.equal(await names.count(), 0));
+      }
     }),
 
     flow('Desktop: Verlässt die Maus Kreis und Liste, verschwinden die Namen', DESKTOP, async page => {

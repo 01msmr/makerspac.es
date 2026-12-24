@@ -30,12 +30,6 @@ test('Zoom-Reset gewinnt per Reihenfolge (nach den Zahnrad-Regeln), ohne !import
   assert.ok(!/!important/.test(block), 'kein !important mehr');
 });
 
-test('Dunkelmodus: Zahnrad-Hintergrund nur einmal definiert (main-responsive.css)', () => {
-  const resp = read('css/main-responsive.css');
-  assert.equal((resp.match(/\.settings-gear-button-solo \{\s*background: var\(--dropdown-bg\);/g) || []).length, 1);
-  assert.ok(!/\.settings-gear-button-solo \{\s*background: var\(--dropdown-bg\);/.test(components));
-});
-
 test('Mobil: Rezoom-Knopf (#map-zoom-out-btn) steht immer links unten IN der Karte — an der Unterkante von #map (= --mobile-ui-height), nicht am Dropdown/Chip-Rand', () => {
   const css = searchCss();
   const rule = css.match(/\.map-zoom-out-btn \{([^}]*)\}/s)[1];

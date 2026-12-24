@@ -119,21 +119,13 @@
   font-weight: bold;
   padding: 3px 6px;
   margin-right: 0.4em;
-  background: rgba(248, 248, 248, 0.85);
+  background: var(--badge-bg);
   border-radius: var(--radius-panel);
   white-space: nowrap;
   text-align: center;
   flex-shrink: 0;
-  color: var(--grey-20);
+  color: var(--badge-text);
   min-width: 34px;
-}
-
-/* Dark Mode Distance Badge */
-@media (prefers-color-scheme: dark) {
-  .listing-dist-badge {
-    background: rgba(100, 100, 100, 0.8);
-    color: var(--grey-93);
-  }
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════

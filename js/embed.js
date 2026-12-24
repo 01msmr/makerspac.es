@@ -55,6 +55,7 @@ class EmbedMapExtended {
       }
 
       this.setupKeyboardNavigation();
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => this.recolourPins());
 
       // ✅ Initialer Aufruf: Kurz warten, bis der Container stabil ist
       setTimeout(() => {
@@ -155,6 +156,15 @@ class EmbedMapExtended {
     marker.on('popupclose', () => marker._icon?.classList.remove('pin-big'));   // Pin groß, solange das Popup offen ist (Popup-Anker gilt für den großen Pin)
     marker.addTo(this.map);
     this.markers.set(space.ID, marker);
+  }
+
+  /** Gerät wechselt Hell/Dunkel: Pins ohne Türstatus haben je Schema ein anderes Blau, den Rest macht das CSS */
+  recolourPins() {
+    for (const space of [this.targetSpace, ...this.friendSpaces]) {
+      const color = AppConfig.getDynamicSpaceColor(space);
+      this.markers.get(space.ID)?._icon?.querySelector('.pin-fill')?.setAttribute('fill', color);
+      this.minimapMarkersBySpaceId.get(space.ID)?.marker._icon?.querySelector('path')?.setAttribute('fill', color);
+    }
   }
 
   /**

@@ -21,18 +21,26 @@
   unicode-range: U+0400-045F, U+0490-0491;
 }
 
-/* *** CSS Variables für Light Mode (Default) *** */
+/* ═══ FARBEN: HELL UND DUNKEL ═══
+   Einzige Stelle, an der sich Hell und Dunkel unterscheiden. Drei Blöcke:
+     1. :root                               helle Werte (Standard)
+     2. @media (prefers-color-scheme: dark) dunkle Werte, wenn das Gerät dunkel ist und nicht „Hell“ eingestellt wurde
+     3. [data-color-scheme="dark"]          dieselben dunklen Werte, wenn „Dunkel“ eingestellt wurde
+   Neue Farbe: Variable in alle drei Blöcke, im Bauteil nur var(--…). Kein weiteres @media (prefers-color-scheme) anlegen.
+   Statusfarben (--space-…): js/shared/colours.js STATUS_COLOURS. Wächter: tests/color-scheme.test.js */
 :root {
   --font-family: 'Roboto', sans-serif;
 
   --title-background: rgba(111, 233, 166, 1);
   --bg-color: white;
-  /* Kartenfarbe vor dem Laden der Kacheln = Hintergrund des OpenFreeMap-Stils „liberty“ (#f8f4f0); Dark: gleicher Filter wie die Karte */
+  /* Kartenfarbe vor dem Laden der Kacheln = Hintergrund des OpenFreeMap-Stils „liberty“ (#f8f4f0); Dark: durch --map-filter */
   --map-placeholder: #f8f4f0;
+  --map-filter: none;   /* dunkle Karte = dieselben Kacheln mit Filter */
+  --pin-halo-color: rgb(191, 191, 191);
   --text-color: black;
   --search-outline: var(--border-color);         /* Rand um die Such-Pille (Ruhe / aktives Dropdown); Dark Mode: wie --outline-color */
   --search-outline-active: var(--text-color);
-  --outline-color: black;   /* dünner Rand um Popup, Einstellungen, Dropdown (Dark Mode: gedämpft, s. main-responsive.css) */
+  --outline-color: black;   /* dünner Rand um Popup, Einstellungen, Dropdown (dunkel: gedämpft) */
   --border-color: #ccc;
   --shadow-color: rgba(0, 0, 0, 0.5);
   --cluster-color: rgb(50, 50, 50);   /* Kreise: Fläche (60–80 % je Größe) */
@@ -48,7 +56,7 @@
   --search-opacity: 0.5;
   --search-focus-opacity: 0.9;
   --hover-text-color: #666;
-  /* Overlay (add / embed / about): Kopfzeile + Reiter — Dark-Werte in main-responsive.css */
+  /* Overlay (add / embed / about): Kopfzeile + Reiter */
   --overlay-tab-bg: silver;
   --overlay-tab-text: gray;
   --overlay-tab-border: white;
@@ -66,7 +74,16 @@
   --code-bg: #282c34;         /* Code-Block (Embed-Snippet) */
   --code-text: #abb2bf;
   --on-accent: #fff;
-  --warn-text: #a05000; --warn-bg: #fff8e6; --warn-border: #f0c060;   /* Dark Mode: main-responsive.css */
+  --warn-text: #a05000; --warn-bg: #fff8e6; --warn-border: #f0c060;   /* Hinweis „Anreicherung“ im „+“-Overlay */
+  --round-button-bg: rgba(255, 255, 255, 0.9);   /* runde Knöpfe auf der Karte */
+  --settings-header-bg: var(--dropdown-alt-bg);
+  --button-quiet-bg: #e0e0e0; --button-quiet-bg-hover: #d0d0d0; --button-quiet-text: var(--grey-20); --button-quiet-text-hover: var(--grey-20);
+  --qr-bg: #f5f5f5;
+  --badge-bg: rgba(248, 248, 248, 0.85); --badge-text: var(--grey-20);   /* Entfernung am Listeneintrag */
+  --track-bg: white; --track-text: var(--grey-40);                       /* Regler „Umkreis“ */
+  --chip-bg: black; --chip-text: white; --chip-bg-hover: var(--danger);  /* Pills im Suchfeld */
+  --suggestion-focus-text: var(--focus-color); --suggestion-focus-weight: inherit; --suggestion-focus-outline: none;   /* Vorschlag mit Tastatur gewählt */
+  --filter-idle-bg: var(--grey-80); --filter-idle-text: var(--grey-20); --filter-clear-text: var(--grey-20);           /* Filter-Leiste ohne Auswahl */
   --focus-color: #0066ff; /* focus outlines, active pills, autocomplete highlights */
 
   --microtip-transition-duration: 0.1s;
@@ -79,7 +96,96 @@
   --microtip-border-color: black;
   --microtip-shadow-color: rgba(0, 0, 0, 0.5);
 
-  /* Space-Status-Farben werden von config.js gesetzt */
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-color-scheme="light"])) {
+    --bg-color: #1a1a1a;
+    --map-filter: invert(1) hue-rotate(150deg) brightness(0.55) contrast(.8) saturate(0.75);
+    --map-placeholder: #201e1d;   /* #f8f4f0 durch --map-filter */
+    --pin-halo-color: rgb(64, 64, 64);
+    --text-color: #e0e0e0;
+    --outline-color: #777;
+    --search-outline: var(--outline-color);
+    --search-outline-active: var(--outline-color);
+    --border-color: #444;
+    --shadow-color: rgba(0, 0, 0, 0.7);
+    --cluster-color: #999;   /* mit 60–80 % Deckkraft etwa das Grau der Pins */
+    --popup-bg: rgba(50, 50, 50, .95);
+    --popup-text: white;
+    --popup-muted: rgba(255, 255, 255, .9);
+    --popup-field: rgba(0, 0, 0, .25);   /* dunkler statt heller: Text und Symbole heben sich besser ab */
+    --dropdown-bg: #2a2a2a;
+    --dropdown-border: #555;
+    --dropdown-alt-bg: #333;
+    --dropdown-alt-border: #444;
+    --search-bg: #2a2a2a;
+    --search-opacity: 0.9;
+    --search-focus-opacity: 1;
+    --hover-text-color: #aaa;
+    --hover-text-color-active: #ddd;
+    --heading-muted: #a0a0a0;   /* 4,8 : 1 auf #333 */
+    --overlay-tab-bg: #3a3a3a;
+    --overlay-tab-text: #aaa;
+    --overlay-tab-border: #555;
+    --overlay-intro-text: #bbb;
+    --overlay-sep: #555;
+    --warn-text: #f0b060; --warn-bg: #2a1a00; --warn-border: #6a4000;
+    --round-button-bg: var(--dropdown-bg);
+    --settings-header-bg: var(--dropdown-bg);
+    --button-quiet-bg: var(--grey-27); --button-quiet-bg-hover: var(--grey-33);
+    --button-quiet-text: var(--grey-67); --button-quiet-text-hover: var(--grey-80);
+    --qr-bg: white;
+    --badge-bg: rgba(100, 100, 100, 0.8); --badge-text: var(--grey-93);
+    --track-bg: var(--dropdown-alt-border); --track-text: var(--grey-60);
+    --chip-bg: white; --chip-text: black; --chip-bg-hover: var(--grey-87);
+    --suggestion-focus-text: #000; --suggestion-focus-weight: 700; --suggestion-focus-outline: 2px solid var(--focus-color);
+    --filter-idle-bg: var(--grey-27); --filter-idle-text: var(--grey-67); --filter-clear-text: var(--grey-80);
+  }
+}
+
+[data-color-scheme="dark"] {
+  --bg-color: #1a1a1a;
+  --map-filter: invert(1) hue-rotate(150deg) brightness(0.55) contrast(.8) saturate(0.75);
+  --map-placeholder: #201e1d;   /* #f8f4f0 durch --map-filter */
+  --pin-halo-color: rgb(64, 64, 64);
+  --text-color: #e0e0e0;
+  --outline-color: #777;
+  --search-outline: var(--outline-color);
+  --search-outline-active: var(--outline-color);
+  --border-color: #444;
+  --shadow-color: rgba(0, 0, 0, 0.7);
+  --cluster-color: #999;   /* mit 60–80 % Deckkraft etwa das Grau der Pins */
+  --popup-bg: rgba(50, 50, 50, .95);
+  --popup-text: white;
+  --popup-muted: rgba(255, 255, 255, .9);
+  --popup-field: rgba(0, 0, 0, .25);   /* dunkler statt heller: Text und Symbole heben sich besser ab */
+  --dropdown-bg: #2a2a2a;
+  --dropdown-border: #555;
+  --dropdown-alt-bg: #333;
+  --dropdown-alt-border: #444;
+  --search-bg: #2a2a2a;
+  --search-opacity: 0.9;
+  --search-focus-opacity: 1;
+  --hover-text-color: #aaa;
+  --hover-text-color-active: #ddd;
+  --heading-muted: #a0a0a0;   /* 4,8 : 1 auf #333 */
+  --overlay-tab-bg: #3a3a3a;
+  --overlay-tab-text: #aaa;
+  --overlay-tab-border: #555;
+  --overlay-intro-text: #bbb;
+  --overlay-sep: #555;
+  --warn-text: #f0b060; --warn-bg: #2a1a00; --warn-border: #6a4000;
+  --round-button-bg: var(--dropdown-bg);
+  --settings-header-bg: var(--dropdown-bg);
+  --button-quiet-bg: var(--grey-27); --button-quiet-bg-hover: var(--grey-33);
+  --button-quiet-text: var(--grey-67); --button-quiet-text-hover: var(--grey-80);
+  --qr-bg: white;
+  --badge-bg: rgba(100, 100, 100, 0.8); --badge-text: var(--grey-93);
+  --track-bg: var(--dropdown-alt-border); --track-text: var(--grey-60);
+  --chip-bg: white; --chip-text: black; --chip-bg-hover: var(--grey-87);
+  --suggestion-focus-text: #000; --suggestion-focus-weight: 700; --suggestion-focus-outline: 2px solid var(--focus-color);
+  --filter-idle-bg: var(--grey-27); --filter-idle-text: var(--grey-67); --filter-clear-text: var(--grey-80);
 }
 
 html,
@@ -95,6 +201,9 @@ body {
   color: var(--text-color);
 }
 
+#map .maplibregl-canvas-container canvas,
+#minimap .leaflet-tile-pane { filter: var(--map-filter); }
+
 /* DivIcon: Leaflet-Standard-Hintergrund/-Border entfernen */
 .ms-marker-icon {
   background: none;
@@ -104,8 +213,7 @@ body {
 /* Pin-Halo: Kreis mit Radialverlauf im Pin-SVG (config.js createLeafletIcon), fest 220 px, Mitte 70 % Deckung → außen 0 % (Smoothstep, ohne Knick) in 25 % Grau
    (hell im Light-, dunkel im Dark Mode). Nur bei hohem Zoom (.halo-on am Karten-Container, marker-manager.js): dort blendet er über 0,8 s ein,
    bei niedrigem Zoom zügig aus. */
-:root { --pin-halo-color: rgb(191, 191, 191); --close-hover-bg: #e53935; }   /* Schließen-Knopf (Overlay + Einstellungen): beim Überfahren roter Kreis */
-@media (prefers-color-scheme: dark) { :root { --pin-halo-color: rgb(64, 64, 64); } }
+:root { --close-hover-bg: #e53935; }   /* Schließen-Knopf (Overlay + Einstellungen): beim Überfahren roter Kreis */
 .pin-halo-s { stop-color: var(--pin-halo-color); }   /* Deckkraft je Stützstelle als stop-opacity-Attribut (config.js haloOpacity) */
 .ms-marker-icon .pin-halo {
   opacity: 0;
@@ -290,7 +398,7 @@ body {
   width: calc(1.2em + 2 * .6em + 2px);
   height: calc(1.2em + 2 * .6em + 2px);
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.9);
+  background: var(--round-button-bg);
   border: 1px solid var(--border-color);
   box-shadow: 0px 2px 8px 1px var(--shadow-color);
   cursor: pointer;

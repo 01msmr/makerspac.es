@@ -6,8 +6,7 @@ import { consent } from './datasync.js';
 import { ensureCss } from '../overlay/overlay-loader.js';
 import { showToast } from '../shared/toast.js';
 import { isTouch } from '../shared/layout-mode.js';
-import { applyCssColours, isDarkMode } from '../shared/colours.js';
-import { refreshTiles } from '../map/map-tiles.js';
+import { applyCssColours } from '../shared/colours.js';
 
 class DataStore {
   constructor() {
@@ -128,14 +127,6 @@ class DataStore {
       document.documentElement.setAttribute('data-color-scheme', mode);
     }
     applyCssColours();
-    this.updateMapColorScheme();
-  }
-
-  updateMapColorScheme() {
-    const dark = isDarkMode();
-    document.getElementById('map')?.classList.toggle('dark-mode-map', dark);
-    // Wirksames Schema unverändert (z. B. auto → hell bei hellem System und zurück): Kartenstil nicht neu aufbauen (kein Aufblitzen)
-    refreshTiles(dark);
   }
 
   loadColorScheme() {

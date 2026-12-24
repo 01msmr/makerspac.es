@@ -89,8 +89,8 @@ a {
 
 /* 1. DER BASIS-ZUSTAND (Passiv und nicht gehovert) */
 .embed-dropdown .space-item:not(.active) {
-  background: white;
-  color: var(--grey-20);
+  background: var(--dropdown-bg);
+  color: var(--text-color);
 }
 
 /* Badge nach rechts schieben */
@@ -302,7 +302,7 @@ a {
   overflow: hidden;
   position: relative;
   box-shadow: 0px 4px 8px 1px var(--shadow-color);
-  border: 1px solid black;
+  border: 1px solid var(--outline-color);
 }
 
 #minimap {
@@ -363,7 +363,7 @@ a {
   height: 28px;
   border-radius: 14px;
   overflow: hidden;
-  background: rgba(255, 255, 255, 0.9);
+  background: var(--round-button-bg);
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
   transition: width var(--dur-quick) ease;
   width: 28px;
@@ -382,7 +382,7 @@ a {
   flex-shrink: 0;
   background-size: cover;
   background-position: center;
-  border: 2px solid white;
+  border: 2px solid var(--dropdown-bg);
   box-sizing: border-box;
 }
 

@@ -75,7 +75,7 @@ test('Überschriften ohne Funktion (Titel, Zahnrad, „Mehr zu …“) leiser: -
   const layout = read('css/main-layout.css'), resp = read('css/main-responsive.css'), css = componentsCss();
   assert.match(layout, /--heading-muted: #707070;/);
   assert.ok(ratio('#707070', '#f6f6f6') >= 4.5);
-  assert.ok((resp.match(/--heading-muted: #a0a0a0;/g) || []).length === 2, 'beide Dunkel-Blöcke (Media + data-color-scheme)');
+  assert.ok((layout.match(/--heading-muted: #a0a0a0;/g) || []).length === 2, 'beide Dunkel-Blöcke (Media + data-color-scheme)');
   assert.ok(ratio('#a0a0a0', '#333333') >= 4.5);
   assert.match(css, /\.settings-title-header \.settings-header-content,\s*\.settings-more-heading \.settings-header-content \{\s*color: var\(--heading-muted\);/);
   assert.match(css, /\.settings-title-header \.settings-header-content i \{\s*color: var\(--heading-muted\);/);

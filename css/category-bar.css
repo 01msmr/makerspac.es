@@ -25,13 +25,6 @@
   display: flex;
 }
 
-/* ── Dunkelmodus ── */
-@media (prefers-color-scheme: dark) {
-  .active-filters-section {
-    background-color: var(--dropdown-bg);
-  }
-}
-
 /* ═══ Pillen ═══ */
 .filter-pill {
   font-family: var(--font-family);
@@ -81,20 +74,8 @@
 }
 
 .filter-pill-passive {
-  background-color: var(--grey-80);
-  color: var(--grey-20);
-}
-
-/* ── Dunkelmodus ── */
-@media (prefers-color-scheme: dark) {
-  .filter-pill-passive {
-    background-color: var(--grey-27);
-    color: var(--grey-67);
-  }
-
-  .filter-pill {
-    background-color: var(--space-hover-fill);
-  }
+  background-color: var(--filter-idle-bg);
+  color: var(--filter-idle-text);
 }
 
 .filter-pill-active {
@@ -214,14 +195,7 @@
 
 .filter-popover-item.filter-clear-option:hover {
   background-color: rgba(128, 128, 128, 0.5);
-  color: var(--grey-20);
-}
-
-/* ── Dunkelmodus ── */
-@media (prefers-color-scheme: dark) {
-  .filter-popover-item.filter-clear-option:hover {
-    color: var(--grey-80);
-  }
+  color: var(--filter-clear-text);
 }
 
 /* ── Handy, Tablet und schmales Fenster (Mobile-UI) ── */

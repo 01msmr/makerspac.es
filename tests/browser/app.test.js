@@ -251,6 +251,20 @@ test('Abläufe', { concurrency: 4 }, async t => {
       await eventually(async () => assert.ok(await page.locator('.leaflet-marker-icon').count() >= 4));
     }),
 
+    flow('Einbettung folgt Hell/Dunkel des Geräts, auch im laufenden Betrieb', { viewport: { width: 1000, height: 700 } }, { hash: `embed.html?id=${f1}&friends=${f2},${f3}&minimap`, wait: false }, async page => {
+      await page.locator('.leaflet-popup-content-wrapper').waitFor();
+      const look = () => page.evaluate(() => {
+        const background = selector => getComputedStyle(document.querySelector(selector)).backgroundColor;
+        return { list: background('.friends-dropdown .space-item'), popup: background('.leaflet-popup-content-wrapper'), page: background('body') };
+      });
+      const light = await look();
+      await page.emulateMedia({ colorScheme: 'dark' });
+      const dark = await look();
+      for (const part of Object.keys(light)) assert.notEqual(dark[part], light[part], part);
+      await page.emulateMedia({ colorScheme: 'light' });
+      assert.deepEqual(await look(), light);
+    }),
+
     flow('Admin startet (Anmeldung sichtbar)', DESKTOP, { hash: 'admin/', wait: false }, async page => {
       await eventually(async () => assert.match(await page.locator('body').innerText(), /PAT|Token/));
       assert.doesNotMatch(await page.locator('body').innerText(), /konnte nicht starten/);

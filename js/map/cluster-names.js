@@ -61,12 +61,12 @@ export function leaveCircle(icon) {
 
 function hideNamesSoon() {
   clearTimeout(hideTimer);
-  hideTimer = setTimeout(hideNames, AppConfig.settings.peekHideMs);
+  hideTimer = setTimeout(removeNames, AppConfig.settings.peekHideMs);
 }
 
 /** Namen einer kleinen Gruppe: rechts neben dem Kreis, ohne Platz dort links; ein Kegel verbindet beide @param {any} map @param {Circle} circle */
 function showNames(map, { icon, latlng, spaces, onPick }) {
-  hideNames();
+  removeNames();
   if (spaces.length > MAX_NAMES) return;
   const radius = icon.offsetHeight / 2;
   const list = document.createElement('div');
@@ -141,8 +141,14 @@ export function conePath({ x, y }, radius, edge, height) {
   return `path("M ${top.out} L ${bottom.back} ${arc(radius - 2, top.inner, top.angle + bottom.angle > 0 ? 1 : 0)} Z")`;
 }
 
+/** Liste weg, und keine kommt mehr nach (Klick, Kartenfahrt) */
 export function hideNames() {
   clearTimeout(showTimer);
+  removeNames();
+}
+
+/** Nur die sichtbare Liste weg: Der nächste Kreis, auf dem die Maus inzwischen steht, zeigt seine trotzdem */
+function removeNames() {
   clearTimeout(hideTimer);
   shownIcon?.classList.remove('is-hovered');
   shownIcon = null;
