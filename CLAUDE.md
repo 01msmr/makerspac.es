@@ -45,12 +45,17 @@ Nur Standard-CSS und Standard-APIs: keine `-webkit-`/`-moz-`-Vorsätze, keine Ab
 Kann ein Browser etwas nicht, fehlt dort die Verzierung, die Funktion bleibt. Ausnahme nur, wenn sonst eine Funktion ausfällt und es keinen Standardweg gibt: vorher den Nutzer fragen, Grund im Kommentar.
 
 ### Farben — Single Source of Truth
-`colours.js` definiert alle Status-/Marker-Farben (`COLOURS`).
-`applyCssColours()` setzt daraus CSS-Vars (`--space-open`, `--space-closed`, `--space-hover`, `--space-unknown`, `--nearby-title`) — reagiert auf Dark Mode.
+`colours.js` definiert alle Status-/Marker-Farben: `STATUS_COLOURS` (offen, geschlossen, unbekannt, hover), Rest in `COLOURS`.
+`applyCssColours()` setzt daraus die CSS-Vars passend zu Hell/Dunkel. **Zwei Rollen, nie mischen:**
+
+| Wo steht die Farbe? | je Element | fest |
+|---|---|---|
+| Schrift, Symbol, Linie auf dem Grund der Seite | `--status-color` | `--space-open` / `-closed` / `-unknown` / `-hover` |
+| Fläche mit weißer Schrift, oder Schrift auf Weiß | `--status-fill` | `--space-open-fill` usw. |
+
+JS setzt nur `--status-color: var(--space-…)`; `--status-fill` folgt daraus (`main-components.css`). Nie dunkle Farben per `@media` nachbessern, sondern in `STATUS_COLOURS` (Wächter `tests/status-fill.test.js`). Eingebettete Karte: immer hell (`data-color-scheme="light"` in `embed.html`).
 
 UI-Farben (`--bg-color`, `--dropdown-bg`, `--text-color`, etc.) sind in `main-layout.css` `:root` definiert (CSS-only, kein `@media (prefers-color-scheme)` in main-layout.css — Dark-Mode-Overrides liegen in main-responsive.css, search.css, nearby.css u.a.).
-
-Statusfarbe als Fläche mit weißer Schrift (oder als Schrift auf Weiß): `--status-fill` / `--space-*-fill`, im Dark Mode tiefer; sonst `--status-color` / `--space-*` (Wächter `tests/status-fill.test.js`).
 
 **Regel:** Niemals Hex-Farben in JS hardcoden — immer `AppConfig.colours.*` verwenden.
 Niemals Hex-Farben in CSS hardcoden wenn eine passende CSS-Var existiert.

@@ -21,7 +21,7 @@ test('1: CSS: Skalierung um die Pin-Spitze, 0,15 s, Faktor und Ursprung = config
   assert.match(css, new RegExp(`\\.ms-marker-icon \\.pin-body \\{ transform-box: view-box; transform-origin: ${PIN_GEOMETRY.TIP_X}px ${PIN_GEOMETRY.TIP_Y}px; transition: transform var\\(--dur-fast\\) ease-out; \\}`));
   assert.match(css, new RegExp(`\\.ms-marker-icon\\.pin-big \\.pin-body \\{ transform: scale\\(${PIN_BIG_SCALE}\\); \\}`));
   assert.match(css, /\.ms-marker-icon \.pin-fill \{ transition: fill var\(--dur-fast\) ease-out; \}/);
-  assert.match(css, /\.ms-marker-icon\.pin-big\.pin-nostatus \.pin-fill \{ fill: var\(--space-hover\); \}/);
+  assert.match(css, /\.ms-marker-icon\.pin-big\.pin-nostatus \.pin-fill \{ fill: var\(--space-hover-fill\); \}/);
   assert.match(css, /prefers-reduced-motion: reduce\) \{\s*\.ms-marker-icon \.pin-body, \.ms-marker-icon \.pin-fill \{ transition: none; \}/);
 });
 

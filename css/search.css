@@ -182,13 +182,6 @@
 }
 
 /* Dark Mode */
-@media (prefers-color-scheme: dark) {
-  .search-counter {
-    color: rgb(102, 179, 255);
-    border: 1px solid rgb(102, 179, 255);
-  }
-}
-
 /* ═══ Nur auf Handy/Tablet sichtbar (dort per @media eingeblendet) ═══ */
 #filter-toggle-btn {
   display: none;

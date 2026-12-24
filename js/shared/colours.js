@@ -4,25 +4,32 @@
 
 /** @typedef {import('./types.js').MakerSpace} MakerSpace */
 
+/**
+ * Statusfarben, eine Zeile je Zustand; `hover` = ohne Türstatus und alles Anklickbare.
+ *
+ * Zwei Rollen, damit im Dark Mode beides lesbar ist:
+ *   Schrift  (CSS `--space-…`, je Element `--status-color`)       Schrift, Symbole, Linien auf dem Grund der Seite      hell, mind. 4,5 : 1
+ *   Fläche   (CSS `--space-…-fill`, je Element `--status-fill`)   Flächen mit weißer Schrift, oder Schrift auf Weiß     tiefer, mind. 3 : 1
+ * Im hellen Modus reicht eine Farbe für beide. Pins haben in Hell und Dunkel dieselbe Farbe (`light`), sie liegen auf der Karte.
+ */
+export const STATUS_COLOURS = {
+  open:    { light: '#0e9000', dark: '#1fcc1f', darkFill: '#00aa00' },
+  closed:  { light: '#DD0000', dark: '#ff7070', darkFill: '#e84d4d' },
+  unknown: { light: '#ea7209', dark: '#ff9433', darkFill: '#df740f' },
+  hover:   { light: '#0000ff', dark: '#5cadff', darkFill: '#1f7cd9' },
+};
+
 export const COLOURS = {
   // Standard
   default:      '#2c2c2c',
   highlight:    '#2c2c2c',
 
-  // SpaceAPI Status
-  open:         '#0e9000',
-  closed:       '#DD0000',
-  unknown:      '#ea7209',   // Fläche, mit weißer Schrift wie bei allen Status
+  // Status (Pins)
+  open:         STATUS_COLOURS.open.light,
+  closed:       STATUS_COLOURS.closed.light,
+  unknown:      STATUS_COLOURS.unknown.light,
 
-  // Hover/Interaktiv
-  hoverLight:   '#0000ff',
-  hoverDark:    '#2288ee',
-
-  // Dark Mode
   darkModeDefault: '#666666',
-  darkOpen:     '#00bb00',
-  darkClosed:   '#ff5555',
-  darkUnknown:  '#f58011',
 
   // Feature-spezifisch
   nearbyTitle:  'rgba(111, 233, 166, 0.66)',
@@ -41,9 +48,9 @@ export function getDefaultIconColor() {
   return isDarkMode() ? COLOURS.darkModeDefault : COLOURS.default;
 }
 
-/** @returns {string} Hex-Farbcode */
+/** Blau für Linien und Pins auf der Karte @returns {string} Hex-Farbcode */
 export function getHoverColor() {
-  return isDarkMode() ? COLOURS.hoverDark : COLOURS.hoverLight;
+  return isDarkMode() ? STATUS_COLOURS.hover.darkFill : STATUS_COLOURS.hover.light;
 }
 
 /**
@@ -76,17 +83,16 @@ export function statusIconKey(location) {
 export const statusColorVar = location => location?.isOpen === true ? 'var(--space-open)' : location?.isOpen === false ? 'var(--space-closed)'
   : location?.spaceapi?.endpoint ? 'var(--space-unknown)' : 'var(--space-hover)';
 
-/** Dieselbe Farbe als Fläche (im Dark Mode etwas tiefer): markierter Listeneintrag samt Schweif und Linie zum Pin @param {Pick<MakerSpace, 'spaceapi'|'isOpen'>|undefined} location */
+/** Dieselbe Farbe als Fläche (im Dark Mode tiefer als die Schrift): markierter Listeneintrag samt Schweif und Linie zum Pin @param {Pick<MakerSpace, 'spaceapi'|'isOpen'>|undefined} location */
 export const statusFillVar = location => statusColorVar(location).replace(')', '-fill)');
 
-/** Setzt CSS-Variablen aus COLOURS (Single Source of Truth). */
+/** Setzt die CSS-Variablen `--space-…` und `--space-…-fill` passend zum Farbschema */
 export function applyCssColours() {
   const root = document.documentElement;
   const dark = isDarkMode();
-  root.style.setProperty('--space-hover',   dark ? COLOURS.hoverDark   : COLOURS.hoverLight);
-  root.style.setProperty('--space-open',    dark ? COLOURS.darkOpen    : COLOURS.open);
-  root.style.setProperty('--space-closed',  dark ? COLOURS.darkClosed  : COLOURS.closed);
-  root.style.setProperty('--space-unknown', dark ? COLOURS.darkUnknown : COLOURS.unknown);
-  root.style.setProperty('--fill-shade',    dark ? '9%' : '0%');   // Flächen mit weißer Schrift: dunkel so viel tiefer (--space-*-fill, main-layout.css)
+  for (const [name, { light, dark: text, darkFill }] of Object.entries(STATUS_COLOURS)) {
+    root.style.setProperty(`--space-${name}`, dark ? text : light);
+    root.style.setProperty(`--space-${name}-fill`, dark ? darkFill : light);
+  }
   root.style.setProperty('--nearby-title',  COLOURS.nearbyTitle);
 }

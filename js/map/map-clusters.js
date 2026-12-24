@@ -28,7 +28,7 @@ function clusterIcon(cluster) {
 /** @param {any} leafletMap */
 export function initClusters(leafletMap) {
   map = leafletMap;
-  const color = AppConfig.colours.hoverLight;
+  const color = AppConfig.getHoverColor();
   clusterGroup = L.markerClusterGroup({
     maxClusterRadius: clusterRadius,
     disableClusteringAtZoom: UNCLUSTERED_ZOOM,

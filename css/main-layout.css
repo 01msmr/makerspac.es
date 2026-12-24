@@ -67,13 +67,6 @@
   --code-text: #abb2bf;
   --on-accent: #fff;
   --warn-text: #a05000; --warn-bg: #fff8e6; --warn-border: #f0c060;   /* Dark Mode: main-responsive.css */
-  /* Statusfarbe als Fläche mit weißer Schrift (oder als Schrift auf Weiß): im Dark Mode tiefer (colours.js), sonst wäre Weiß darauf schlecht zu lesen.
-     --space-* selbst bleibt für Pins, Symbole und Schrift auf dunklem Grund */
-  --fill-shade: 0%;
-  --space-open-fill: color-mix(in srgb, var(--space-open), black var(--fill-shade));
-  --space-closed-fill: color-mix(in srgb, var(--space-closed), black var(--fill-shade));
-  --space-unknown-fill: color-mix(in srgb, var(--space-unknown), black var(--fill-shade));
-  --space-hover-fill: color-mix(in srgb, var(--space-hover), black var(--fill-shade));
   --focus-color: #0066ff; /* focus outlines, active pills, autocomplete highlights */
 
   --microtip-transition-duration: 0.1s;
@@ -133,7 +126,7 @@ body {
 .ms-marker-icon .pin-body { transform-box: view-box; transform-origin: 12.5px 39px; transition: transform var(--dur-fast) ease-out; }
 .ms-marker-icon.pin-big .pin-body { transform: scale(1.4); }
 .ms-marker-icon .pin-fill { transition: fill var(--dur-fast) ease-out; }
-.ms-marker-icon.pin-big.pin-nostatus .pin-fill { fill: var(--space-hover); }
+.ms-marker-icon.pin-big.pin-nostatus .pin-fill { fill: var(--space-hover-fill); }
 @media (prefers-reduced-motion: reduce) {
   .ms-marker-icon .pin-body, .ms-marker-icon .pin-fill { transition: none; }
 }

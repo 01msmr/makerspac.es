@@ -659,7 +659,7 @@ class ListingCore {
    * @param {LeafletMarker} targetMarker
    * @param {string} color CSS-Farbe
    */
-  createConnectionLine(item, targetMarker, color = AppConfig.colours.hoverLight) {
+  createConnectionLine(item, targetMarker, color = 'var(--space-hover-fill)') {
     if (!isDesktopNonTouch()) return;
     if (appContext.mapUtils?.createConnectionLine) {
       this.connectionLine = appContext.mapUtils.createConnectionLine(item, targetMarker, color, this.connectionWeight);

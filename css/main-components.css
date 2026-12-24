@@ -269,8 +269,11 @@
   font-size: 2.3em;
 }
 
-/* Jedes Element, dem JavaScript eine Statusfarbe gibt, bekommt dazu die passende Fläche (main-layout.css --fill-shade) */
-[style*="--status-color"] { --status-fill: color-mix(in srgb, var(--status-color), black var(--fill-shade)); }
+/* Jedes Element, dem JavaScript eine Statusfarbe gibt (--status-color: Schrift, Symbole), bekommt dazu die passende Fläche für weiße Schrift */
+[style*="--status-color: var(--space-hover)"] { --status-fill: var(--space-hover-fill); }
+[style*="--status-color: var(--space-open)"] { --status-fill: var(--space-open-fill); }
+[style*="--status-color: var(--space-closed)"] { --status-fill: var(--space-closed-fill); }
+[style*="--status-color: var(--space-unknown)"] { --status-fill: var(--space-unknown-fill); }
 
 /* ═══ Toasts und Rückfragen ═══ */
 /* Info-Toast unter dem Logo (Microtip-Optik: gelb-schwarz) — top/left werden von toast.js gesetzt */

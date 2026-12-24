@@ -1,11 +1,11 @@
 // tools/pages/view.js — HTML der erzeugten Seiten (nur Darstellung; Gruppen und Adressen kommen aus tools/build-pages.js)
 import { readFileSync } from 'node:fs';
-import { COLOURS } from '../../js/shared/colours.js';
+import { STATUS_COLOURS } from '../../js/shared/colours.js';
 import { escapeHtml as esc } from '../../js/shared/place.js';
 import { TEXTS } from './texts.js';
 
 const file = f => readFileSync(new URL(f, import.meta.url), 'utf8');
-const css = `:root{--open:${COLOURS.open};--closed:${COLOURS.closed}}@media (prefers-color-scheme:dark){:root{--open:${COLOURS.darkOpen};--closed:${COLOURS.darkClosed}}}`
+const css = `:root{--open:${STATUS_COLOURS.open.light};--closed:${STATUS_COLOURS.closed.light}}@media (prefers-color-scheme:dark){:root{--open:${STATUS_COLOURS.open.dark};--closed:${STATUS_COLOURS.closed.dark}}}`
   + file('page.css').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s*\n\s*/g, '');
 const js = file('page.js').replace(/^\s*\/\/.*\n/gm, '').replace(/ \/\/ .*$|   \/\/.*$/gm, '').replace(/\n\s*/g, '\n');
 /** In <script>: „</script>“ in Daten darf das Skript nicht beenden */

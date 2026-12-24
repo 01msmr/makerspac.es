@@ -130,7 +130,7 @@ function removeConnectionLine() {
 function createConnectionLine(suggestionItem, targetMarker, color = null, weight = 6) {
   // Wenn keine Farbe übergeben, nutze HOVER-Farbe (Dark Mode aware)
   if (!color) {
-    color = AppConfig.isDarkMode() ? AppConfig.colours.hoverDark : AppConfig.colours.hoverLight;
+    color = AppConfig.getHoverColor();
   }
 
   removeConnectionLine();
