@@ -32,7 +32,12 @@ test('alte Adressen (/embed.js, /embed.css auf fremden Seiten) reicht der Webspa
   const rule = read('.htaccess').match(/RewriteCond %\{REQUEST_FILENAME\} !-f\n\s*RewriteRule (\S+) (\S+) \[L\]/);
   assert.ok(rule, 'Regel fehlt in .htaccess');
   const map = u => u.replace(new RegExp(rule[1]), rule[2].replace(/\$(\d)/g, '$$$1'));
-  for (const [, u] of read('js/embed-overlay.js').matchAll(/https:\/\/makerspac\.es\/([a-z-]+\.(?:js|css))"/g)) assert.ok(existsSync(new URL(map(u), ROOT)), u);
-  assert.equal(map('embed-loader.js'), 'js/embed-loader.js');
+  for (const u of ['embed.js', 'embed.css', 'embed-loader.js', 'config.js']) assert.ok(existsSync(new URL(map(u), ROOT)), u);   // standen bis 2026-12 in der Einbett-Anleitung
   assert.equal(map('js/embed.js'), 'js/embed.js', 'neue Adressen bleiben unberührt (keine Schleife)');
+});
+
+test('Einbett-Anleitung: nur iframe-Vorlagen (embed.js braucht die eigene Adresse als Seite); je Vorlage ein Kopier-Knopf', () => {
+  const o = read('js/embed-overlay.js');
+  assert.doesNotMatch(o, /makerspac\.es\/[a-z-]+\.(?:js|css)/);
+  assert.equal(o.match(/const snippets = \[([^\]]+)\]/)[1].split(',').length, o.match(/class="embed-copy-btn"/g).length);
 });

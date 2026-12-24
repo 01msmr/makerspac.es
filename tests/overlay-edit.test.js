@@ -89,7 +89,7 @@ test('Embed-Reiter vollständig übersetzt: embedGuide in 7 Sprachen mit identis
   assert.deepEqual(Object.keys(LANG.embedGuide).sort(), [...ORDER].sort());
   const enKeys = Object.keys(LANG.embedGuide.en);
   for (const lang of ORDER) assert.deepEqual(Object.keys(LANG.embedGuide[lang]), enKeys, `${lang}: gleiche Schlüssel wie en`);
-  assert.equal(enKeys.length, 25);
+  assert.equal(enKeys.length, 23);
   for (const en of ['Show your', 'Live Preview', 'Copy one of', 'Parameters', 'How do I find', 'FAQ</h3>']) assert.ok(!o.slice(o.indexOf('function embedPanel() {'), o.indexOf('function embedPanel() {') + 3500).includes(en), `fester englischer Text: ${en}`);
   assert.match(o, /btn\.textContent = embedText\(\)\.copied;/);
   assert.match(o, /setTimeout\(\(\) => \{ btn\.textContent = embedText\(\)\.copy; \}, 2500\);/);

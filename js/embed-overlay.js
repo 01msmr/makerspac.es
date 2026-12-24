@@ -83,13 +83,6 @@ function embedPanel() {
             </tbody>
           </table>
 
-          <h3 class="embed-h3">${e.divH}</h3>
-          <p>${e.divP}</p>
-          <div class="embed-code-block">
-            <pre class="embed-snippet">${AppConfig.escapeHtml(snippetDiv)}</pre>
-            <button class="embed-copy-btn">${e.copy}</button>
-          </div>
-
           <h3 class="embed-h3">${e.faqH}</h3>
           <p><strong>${e.q1}</strong><br>
             ${e.a1}</p>
@@ -172,20 +165,6 @@ const snippet640 =
   height="640px"
   frameborder="0">
 </iframe>`;
-
-const snippetDiv =
-`<!-- CSS in the <head> -->
-<link rel="stylesheet" href="https://makerspac.es/embed.css">
-
-<!-- div at the desired location -->
-<div id="map-container" style="position:relative; height:440px;">
-  <div id="map"></div>
-  <div id="loading" class="loading">📍 loading...</div>
-</div>
-
-<!-- scripts at the end of <body> -->
-<script src="https://makerspac.es/libs/leaflet/leaflet.js"></script>
-<script src="https://makerspac.es/embed.js"></script>`;
 
 // ─── Overlay ───────────────────────────────────────────────────────────────────
 
@@ -456,7 +435,7 @@ function showOverlay(initialTab = 'addspace', { editId = null } = {}) {
 
 
   // ── Copy buttons (embed tab) ──
-  const snippets = [snippet440, snippet640, snippetDiv];
+  const snippets = [snippet440, snippet640];
   overlay.querySelectorAll('.embed-copy-btn').forEach((btn, i) => {
     btn.addEventListener('click', () => {
       navigator.clipboard.writeText(snippets[i]);
