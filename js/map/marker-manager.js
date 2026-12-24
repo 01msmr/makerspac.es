@@ -292,7 +292,8 @@ export const zfill = AppConfig.zfill;
 //   maxShift = wrapperBreite/2 − borderRadius (Pfeil bleibt auf der flachen Kante)
 // - Vertikal: spiegelt das Popup unter den Marker wenn es oben aus dem Screen ragt
 //   Nutzt CSS `translate`-Property (unabhängig von Leaflet's `transform`) + CSS-Variable
-function adjustPopupPosition(popup, map) {
+// pan: Rest per Kartenbewegung ausgleichen (nur beim Öffnen)
+function adjustPopupPosition(popup, map, pan = true) {
   const el = popup._container;
   if (!el) return;
 
@@ -380,11 +381,11 @@ function adjustPopupPosition(popup, map) {
   if (overflowL > 0) {
     shift = Math.min(overflowL, maxShift);
     const extra = overflowL - shift;
-    if (extra > 0) map.panBy([-extra, 0], { animate: true, duration: 0.3 });
+    if (extra > 0 && pan) map.panBy([-extra, 0], { animate: true, duration: 0.3 });
   } else if (overflowR > 0) {
     shift = -Math.min(overflowR, maxShift);
     const extra = overflowR - Math.abs(shift);
-    if (extra > 0) map.panBy([extra, 0], { animate: true, duration: 0.3 });
+    if (extra > 0 && pan) map.panBy([extra, 0], { animate: true, duration: 0.3 });
   }
 
   if (shift !== 0) {
@@ -446,7 +447,7 @@ function _applyMarkerClickHandler(marker) {
   marker.on('click', (e) => {
     if (appContext.searchHeader) {
       appContext.searchHeader._manualSpaceClick = true;
-      clearTimeout(appContext.searchHeader.zoomManager?.zoomDebounceTimeout);
+      appContext.searchHeader.zoomManager?.cancelAutoZoom();
       setTimeout(() => { appContext.searchHeader._manualSpaceClick = false; }, 1000);
     }
     if (isTouch()) {
@@ -798,7 +799,15 @@ export function initMarkerManager({ map: mapInstance, icons: iconsRef }) {
   // Pin-Halo erst bei hohem Zoom (dichte Karte): Klasse am Karten-Container, das Einblenden (0,8 s) macht CSS
   const syncHalo = () => map.getContainer().classList.toggle('halo-on', map.getZoom() >= AppConfig.settings.haloMinZoom);
   map.on('zoomend', syncHalo);
-  map.on('moveend', dimCoveredLogo);
+  // Fährt die Karte zum Pin (Adresse, Listenklick, Zoom), passt die beim Öffnen gewählte Verschiebung nicht mehr → neu einpassen.
+  // Nach dem Ziehen von Hand nicht: das Popup soll dort bleiben, wo man es hingeschoben hat.
+  let dragged = false;
+  map.on('dragstart', () => { dragged = true; });
+  map.on('moveend', () => {
+    if (!dragged) openPopupMarkers.forEach(m => m.getPopup() && adjustPopupPosition(m.getPopup(), map, false));
+    dragged = false;
+    dimCoveredLogo();
+  });
   syncHalo();
 
   // Pin-Größe aus dem Marker-Zustand ableiten (siehe syncPinBig)

@@ -406,7 +406,7 @@ export class SearchHeader {
   /** Popup öffnen; Desktop: hinfliegen, Liste auf den Eintrag einschränken, Adresse setzen; Touch: nur markieren @param {MakerSpace} location */
   handleItemClick(location) {
     this.searchFilter.currentIdMatch = null;
-    clearTimeout(this.zoomManager?.zoomDebounceTimeout);
+    this.zoomManager?.cancelAutoZoom();
     this._manualSpaceClick = true;
     setTimeout(() => { this._manualSpaceClick = false; }, NO_AUTO_ZOOM_MS);
 

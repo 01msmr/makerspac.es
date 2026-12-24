@@ -317,7 +317,7 @@ export class RoutingManager {
     // alter Suchtext filtert weiter, und der noch wartende Auto-Zoom fährt vom Space wieder weg.
     this._activeCountryFilter = null;
     if (this.searchManager.searchBar) this.searchManager.searchBar.value = '';
-    clearTimeout(this.searchManager.zoomManager?.zoomDebounceTimeout);
+    this.searchManager.zoomManager?.cancelAutoZoom();
     const ownZoom = locations.length === 1 && !isTouch();   // zoomToLocations() übernimmt
     if (ownZoom) this.searchManager._skipAutoZoom = true;
     this.searchManager.pillsManager?.clear();
@@ -353,15 +353,22 @@ export class RoutingManager {
     }
   }
 
-  openLocationPopup(location) {
+  /** @param {number} [tries] so oft noch auf das Ende des Auto-Zooms warten (je 50 ms) */
+  openLocationPopup(location, tries = 40) {
     const marker = appContext.markerById.get(location.ID);
     if (!marker) return;
+    // Touch: erst öffnen, wenn die Karte steht — sonst wählt das Popup seinen Platz für einen Pin, der noch woanders ist, und springt danach um
+    if (isTouch() && tries > 0 && this.searchManager?.zoomManager?.isBusy) { setTimeout(() => this.openLocationPopup(location, tries - 1), 50); return; }
+    if (!this._isRouteTo(location)) return;
     if (appContext.map?.hasLayer(marker)) { marker.openPopup(); return; }
-    // Pin noch außerhalb des Bildes (Touch: der Auto-Zoom läuft erst an) → nach der Kartenbewegung, sofern der Link noch gilt
+    // Pin außerhalb des Bildes → nach der Kartenbewegung, sofern der Link noch gilt
     appContext.map?.once('moveend', () => setTimeout(() => {
-      if (window.location.hash.includes(`/${location.ID}/`)) marker.openPopup();
+      if (this._isRouteTo(location)) marker.openPopup();
     }, 50));
   }
+
+  /** Steht dieser Space (noch) in der Adresse? */
+  _isRouteTo(location) { return new RegExp(`/${location.ID}\\b`).test(window.location.hash); }
 
   createLocationURL(id) {
     const loc = appContext.locationById.get(id);

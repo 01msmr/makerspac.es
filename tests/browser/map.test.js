@@ -36,6 +36,8 @@ const tap = (page, fingers, { move = false } = {}) => page.evaluate(({ fingers, 
 
 const SAFE_TOP = 59;   // Dynamic Island
 
+const innerWidthOf = page => page.viewportSize().width;
+
 test('Karte', { concurrency: 4 }, async t => {
   const flow = (name, device, run, opts = {}) => t.test(name, { timeout: 60000 }, async () => {
     const page = await openPage(browser, site.url, device, opts);
@@ -53,6 +55,14 @@ test('Karte', { concurrency: 4 }, async t => {
       await until(async () => assert.equal(await page.locator('#map.dark-mode-map').count(), 0));
       assert.equal(await page.locator('#map .maplibregl-map').count(), 1);
     }, { hash: '?tiles=vector' }),
+
+    // Beim Öffnen steht der Pin noch am Bildrand, dann fährt die Karte hin: das Popup behielt seine Verschiebung und ragte links bzw. rechts hinaus
+    ...['#/84', '#/227', '#/69'].map(hash => flow(`Handy, ${hash}: Popup liegt nach der Fahrt zum Pin ganz im Bild`, PHONE, page => until(async () => {
+      const [left, right, tip] = await page.evaluate(() => ['.leaflet-popup-content-wrapper', '.leaflet-popup-tip'].flatMap(s => { const r = document.querySelector(s).getBoundingClientRect(); return [r.left, r.right]; }));
+      assert.ok(Math.abs(tip - innerWidthOf(page) / 2) < 60, 'Fahrt zu Ende');
+      assert.ok(left >= 0 && right <= innerWidthOf(page), `${left} … ${right}`);
+      assert.equal(await page.locator('.popup-flipped').count(), 0, 'genug Platz über dem Pin');
+    }), { hash })),
 
     // Aufnahme vom 24.12.: Pins am Rand lagen so dicht an der Displaykante, dass die Karte beim Antippen jedes Mal nach innen rückte
     ...[['Handy', PHONE], ['Tablet', TABLET], ['Desktop', DESKTOP]].map(([name, device]) => flow(`Startzoom ${name}: kein Popup verschiebt die Karte; Statusleiste/Dynamic Island und Logo bleiben frei von Pins und Popups`, device, async page => {

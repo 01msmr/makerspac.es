@@ -201,11 +201,12 @@ class ZoomManager {
    * @param {Function} findMarker - Funktion zum Finden eines Markers
    */
   triggerAutoZoom(locations, findMarker) {
-    clearTimeout(this.zoomDebounceTimeout);
+    this.cancelAutoZoom();
 
     const DEBOUNCE_DELAY = AppConfig?.settings?.zoomDebounceMs || 800;
 
     this.zoomDebounceTimeout = setTimeout(() => {
+      this.zoomDebounceTimeout = null;
       if (locations.length > 0) {
         this.setupAutoZoom(locations, findMarker);
       }
@@ -297,6 +298,15 @@ class ZoomManager {
     this.map.once('moveend', () => { this._isAutoZooming = false; });
     this.map.setView(center, zoom, { animate: true, duration: 0.35 });
   }
+
+  /** Wartenden Auto-Zoom verwerfen */
+  cancelAutoZoom() {
+    clearTimeout(this.zoomDebounceTimeout);
+    this.zoomDebounceTimeout = null;
+  }
+
+  /** Ein Auto-Zoom läuft oder steht unmittelbar bevor */
+  get isBusy() { return !!this.zoomDebounceTimeout || this._isAutoZooming; }
 
   /** Handy/Tablet: zurück zum letzten Ausschnitt (Auto-Zoom oder „In der Nähe“-Kreis, der nur previousZoomBounds setzt) */
   showLastArea() {
