@@ -323,6 +323,9 @@ export function createMarkerForLocation(location) {
   appContext.markerById.set(location.ID, marker);
 
   _applyMarkerClickHandler(marker);
+  // Klick auf den Pin eines offenen Popups: Leaflet würde es schließen (Umschalter) → bleibt offen. Zu geht es per Esc, Klick ins Leere, anderen Pin oder Kreis
+  const openOnClick = marker._openPopup;
+  marker._openPopup = function (/** @type {any} */ e) { if (this.isPopupOpen()) L.DomEvent.stop(e); else openOnClick.call(this, e); };
   marker.bindPopup(() => popupContent(location), POPUP_OPTIONS);
   _applyPopupOpenHandler(marker, location);
   _applyPopupCloseHandler(marker);
@@ -347,8 +350,6 @@ function _applyMarkerClickHandler(marker) {
       appContext.searchHeader.zoomManager?.cancelAutoZoom();
       setTimeout(() => { appContext.searchHeader._manualSpaceClick = false; }, 1000);
     }
-    // Klick auf den Pin eines offenen Popups: Leaflet würde es schließen (Umschalter) → offen halten. Zu geht es per Esc, Klick ins Leere, anderen Pin oder Kreis
-    marker._retainPopup = marker.isPopupOpen();
     if (isTouch()) {
       _lastMarkerTapTime = Date.now(); // map-click kommt nach marker-click → guard in map-gestures.js
       // Kein URL-Routing beim Marker-Tap: _openedByItemClick überspringt navigateToLocations in popupopen
@@ -458,14 +459,18 @@ function _applyPopupOpenHandler(marker, location) {
       dimCovered();
     });
 
-    const navLink = e.popup._container.querySelector('.navigation-icon');
-    if (navLink) {
-      updateNavigationIconAppearance(navLink, location);
-      navLink.addEventListener('click', (event) => { handleNavigationClick(event, location); });
-    }
-
-    bookmarkManager.initializeBookmarkListeners(e.popup._container);
+    connectPopupContent(popup, location);
   });
+}
+
+/** Knöpfe im Inhalt verbinden: nach dem Öffnen und nach jedem Neuaufbau des Inhalts @param {any} popup @param {MakerSpace} location */
+function connectPopupContent(popup, location) {
+  const navLink = popup._container.querySelector('.navigation-icon');
+  if (navLink) {
+    updateNavigationIconAppearance(navLink, location);
+    navLink.addEventListener('click', (event) => { handleNavigationClick(event, location); });
+  }
+  bookmarkManager.initializeBookmarkListeners(popup._container);
 }
 
 /**
@@ -489,13 +494,6 @@ function dimCovered() {
 function _applyPopupCloseHandler(marker) {
   marker.on('popupclose', () => {
     openPopupMarkers.delete(marker);
-    // Popup sofort wieder öffnen, wenn sein Pin erneut geklickt wurde (kein Umschalter) — Pin bleibt dabei groß (kein Schrumpfen/Wachsen)
-    if (marker._retainPopup) {
-      marker._retainPopup = false;
-      requestAnimationFrame(() => marker.openPopup());
-      return;
-    }
-
     marker._popupShown = false;
     syncPinBig(marker);
 
@@ -570,8 +568,10 @@ export function updateMarkerIconForLocation(location) {
   if (markerStateManager.isAnyHoverActive(marker.locationId)) return;
   marker.setIcon(icons[AppConfig.statusIconKey(location)]);
   if (marker.isPopupOpen()) {
-    marker.closePopup();
-    marker.openPopup();
+    const popup = marker.getPopup();   // nur den Inhalt erneuern: Schließen und Öffnen ließe das Popup flackern
+    popup.update();
+    connectPopupContent(popup, location);
+    adjustPopupPosition(popup, map, { pan: false });
   }
 }
 

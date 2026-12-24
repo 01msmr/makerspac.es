@@ -74,11 +74,11 @@ stateDiagram-v2
     Kurz --> Fest : Maus im Popup oder Klick
     Zu --> Fest : Antippen
     Fest --> Zu : Esc, Klick daneben, anderer Pin oder Kreis
-    Fest --> Fest : nochmal derselbe Pin (_retainPopup)
+    Fest --> Fest : nochmal derselbe Pin
 ```
 
 - **Nie `marker.openPopup()` im eigenen Klick-Handler:** Er läuft vor Leaflets `_openPopup`; das sähe ein offenes Popup und schlösse es
-  sofort wieder. Für den zweiten Klick stattdessen `marker._retainPopup = true`, `popupclose` öffnet dann erneut.
+  sofort wieder. Leaflets Umschalter ist am Pin abgeschaltet (`marker._openPopup` in `createMarkerForLocation`): Ein weiterer Klick lässt das Popup unberührt.
 - **Hover-Handler gibt es nur ohne Touch** (`isTouch()`): Ein Tap löst `mouseover` aus, aber nie `mouseout` → `isHovering` bliebe hängen.
 
 ---

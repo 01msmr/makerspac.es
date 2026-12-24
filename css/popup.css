@@ -146,6 +146,9 @@
 /* s. CLICK_GUARD_MS */
 .popup-unfolding :is(a, button, .bookmark-icon, .popup-bookmark) { pointer-events: none; }
 
+/* fertig aufgeklappt: kein weiteres Einblenden */
+.leaflet-popup.popup-unfolded { animation: none; }
+
 /* Aufklappen: das ganze Popup öffnet sich aus dem Umriss des flachen, von der Spitze weg */
 @media (prefers-reduced-motion: no-preference) {
   .leaflet-popup.popup-unfolding {

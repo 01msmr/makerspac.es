@@ -37,8 +37,8 @@ test('2: ein Ort entscheidet: syncPinBig (Hover am Pin ∨ Hover am Listeneintra
   // setIcon: gleiches Icon → nichts tun (Animation läuft weiter); sonst danach neu ableiten
   assert.match(mm, /if \(marker\.options\.icon === icon && marker\._icon\) return marker;/);
   assert.match(mm, /const r = rawSetIcon\(icon\);\s*syncPinBig\(marker\);/);
-  // Re-Tap (Popup bleibt offen): kein Schrumpfen/Wachsen
-  assert.match(mm, /if \(marker\._retainPopup\) \{[^}]*return;\s*\}\s*marker\._popupShown = false;/);
+  // Klick auf den Pin eines offenen Popups: bleibt einfach offen (kein Schließen und Öffnen)
+  assert.match(mm, /if \(this\.isPopupOpen\(\)\) L\.DomEvent\.stop\(e\);/);
   // Embed: Pin groß, solange das Popup offen ist
   assert.match(read('js/embed.js'), /marker\._icon\?\.classList\.add\('pin-big'\)/);
   assert.match(read('js/embed.js'), /marker\.on\('popupclose', \(\) => marker\._icon\?\.classList\.remove\('pin-big'\)\);/);

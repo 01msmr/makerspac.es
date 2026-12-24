@@ -84,11 +84,11 @@ export function unfoldFromPeek(popup, map) {
   const isSame = peek?.marker === popup._source, box = peek?.popup.getElement().querySelector('.leaflet-popup-content-wrapper').getBoundingClientRect();
   hidePeek();
   const element = popup.getElement();
-  element.classList.remove('popup-unfolding');
+  element.classList.remove('popup-unfolding', 'popup-unfolded');
   if (!isSame) return;
   adjustPopupPosition(popup, map, { pan: false });   // gleich an die richtige Stelle, nicht erst im nächsten Bild
   element.style.setProperty('--peek-width', `${box.width}px`);
   element.style.setProperty('--peek-height', `${box.height}px`);
   element.classList.add('popup-unfolding');
-  setTimeout(() => element.classList.remove('popup-unfolding'), CLICK_GUARD_MS);
+  setTimeout(() => element.classList.replace('popup-unfolding', 'popup-unfolded'), CLICK_GUARD_MS);   // nicht nur wegnehmen: dann liefe das normale Einblenden noch einmal (flackerte)
 }

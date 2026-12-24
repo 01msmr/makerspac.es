@@ -272,6 +272,7 @@ test('Karte', { concurrency: 4 }, async t => {
         }
       });
       const popups = () => page.evaluate(() => [document.querySelectorAll('.popup-peek').length, document.querySelectorAll('.leaflet-popup:not(.popup-peek)').length]);
+      await page.evaluate(() => document.addEventListener('animationstart', e => { if (e.animationName === 'popupFadeIn' && !e.target.matches('.popup-peek')) window.fades++; }));
       const open = {
         'sofort geklickt': () => page.mouse.click(pin.x, pin.y),
         'lange auf dem Pin, dann geklickt': async () => { await page.waitForTimeout(1700); assert.deepEqual(await popups(), [1, 0]); await page.mouse.click(pin.x, pin.y); },
@@ -282,12 +283,14 @@ test('Karte', { concurrency: 4 }, async t => {
         await page.mouse.move(pin.x, pin.y, { steps: 3 });
         await until(async () => assert.deepEqual(await popups(), [1, 0], name));
         assert.equal(await page.locator('.popup-peek').innerText(), pin.name);
+        await page.evaluate(() => { window.fades = 0; });
         await act();
         await until(async () => assert.deepEqual(await popups(), [0, 1], name));
         await page.waitForTimeout(450);
         await page.mouse.click(pin.x, pin.y);
         await page.waitForTimeout(400);
         assert.deepEqual(await popups(), [0, 1], `${name}: weiterer Klick lässt es offen`);
+        assert.equal(await page.evaluate(() => window.fades), 0, `${name}: flackert nicht (kein zweites Einblenden)`);
         await page.keyboard.press('Escape');
         await page.mouse.move(1, 300);
         await until(async () => assert.deepEqual(await popups(), [0, 0]));
