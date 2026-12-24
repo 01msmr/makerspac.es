@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { embedPanel, snippets } from './_overlay.js';
 import { readFileSync } from 'node:fs';
-import { formatIn, formatClock, statusColorVar, isUnseen } from '../js/extras/favorite-greeting.js';
+import { formatIn, formatClock, isUnseen } from '../js/extras/favorite-greeting.js';
+import { statusColorVar } from '../js/shared/colours.js';
 import { dueSpaces } from '../js/data/push-due.js';
 import { installI18n } from './_i18n.js';
 import { componentsCss, searchCss } from './_css.js';
@@ -62,7 +63,7 @@ test('Stil-Regeln: Karte und Stapelkanten in der Statusfarbe, getrennt durch ein
 });
 
 test('Farbschema: Umschalten ohne wirksame Änderung (auto ↔ hell/dunkel) baut den Kartenstil nicht neu auf', () => {
-  assert.match(read('js/settings/data-store.js'), /refreshTiles\(isDarkMode\);/);
+  assert.match(read('js/settings/data-store.js'), /refreshTiles\(dark\);/);
   assert.match(read('js/map/map-tiles.js'), /if \(map && appliedDark !== dark\) updateMapTiles\(\);/);
 });
 

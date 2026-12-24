@@ -466,8 +466,14 @@ class ZoomManager {
 
     setTimeout(() => {
       this.removeZoomPreviewFrame(secondFrameInfo?.layer);
-      if (!isMobileUI()) this.searchBar?.focus();
+      this.refocusSearch();
     }, 800);
+  }
+
+  /** Nach der Fahrt weitertippen können (Desktop) — aber nie aus einem anderen Feld oder einem offenen Fenster heraus: dort spränge der Cursor weg */
+  refocusSearch() {
+    if (isMobileUI() || document.activeElement?.closest('input, select, textarea, [role="dialog"]') || document.querySelector('[aria-modal="true"]')) return;
+    this.searchBar?.focus();
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
@@ -499,7 +505,7 @@ class ZoomManager {
       this._isAutoZooming = false;
       this.suggestionsDropdown?.classList.remove('is-zooming');
       document.getElementById('map')?.classList.remove('map-is-zooming');   // auch von einem abgelösten Flug
-      if (!isMobileUI()) this.searchBar?.focus();
+      this.refocusSearch();
     });
   }
 

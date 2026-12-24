@@ -28,7 +28,7 @@
 .leaflet-popup-content-wrapper,
 .leaflet-popup-tip {
   background-color: var(--popup-bg);
-  color: var(--text-color);
+  color: var(--popup-text);
 }
 
 /* Spitze mit demselben Rand wie das Popup (Leaflet: Raute 17 px + 1 px Polster → Rand ersetzt das Polster, Größe bleibt) */
@@ -135,7 +135,7 @@
 .popup-peek .leaflet-popup-content {
   margin: 6px 14px;
   overflow: hidden;
-  color: var(--text-color);
+  color: var(--popup-text);
   font: 600 14px/20px var(--font-family);
   text-align: center;
   text-overflow: ellipsis;
@@ -171,7 +171,7 @@ a#url {
   margin-left: -13px;
   margin-top: 6px;
   padding: 0.2em 1em;
-  color: var(--popup-link-color, var(--text-color));   /* Dark Mode: --popup-link-* in main-responsive.css */
+  color: var(--popup-text);
   background: transparent;
   cursor: alias;
   text-align: right;
@@ -179,8 +179,8 @@ a#url {
 }
 
 a#url:hover {
-  color: var(--popup-link-hover-color, white);
-  background: var(--text-color);
+  color: var(--popup-bg);
+  background: var(--popup-text);
   text-decoration: none;
   text-align: left;
 }
@@ -344,7 +344,7 @@ a#titleurl:hover h3.space-unknown .fas {
   font-size: 12.5px;
   line-height: 15px;
   white-space: nowrap;
-  color: color-mix(in srgb, var(--text-color) 75%, transparent);
+  color: var(--popup-muted);
 }
 
 .popup-workshops i {
@@ -385,9 +385,9 @@ a#titleurl:hover h3.space-unknown .fas {
   align-items: center;
   gap: 10px;
   padding: 5px 10px;
-  color: var(--text-color);     /* nur das Symbol hat die Farbe des Namens */
+  color: var(--popup-text);     /* nur das Symbol hat die Farbe des Namens */
   text-decoration: none;
-  background-color: var(--visit-bg, rgba(255,255,255,0.66));
+  background-color: var(--popup-field);
   background-image: linear-gradient(to bottom, transparent 50%, var(--visit-color) 50%);
   background-size: 100% 400%;
   background-position: 0 0;
@@ -497,7 +497,7 @@ a.popup-visit-row:active > i { color: white; }
 }
 
 .leaflet-container .popup-events-link {
-  color: var(--popup-link-color, var(--status-color, var(--space-hover)));
+  color: var(--status-color, var(--space-hover));
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -506,7 +506,7 @@ a.popup-visit-row:active > i { color: white; }
 
 .leaflet-container .popup-events-link:hover {
   background: var(--status-color, var(--space-hover));
-  color: var(--popup-link-hover-color, white);
+  color: white;
   border-radius: 4px;
   padding: 2px 4px;
   margin: -2px -4px;

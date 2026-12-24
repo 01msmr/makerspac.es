@@ -1,4 +1,5 @@
 // @ts-check
+import { statusColorVar } from '../shared/colours.js';
 import AppConfig from '../shared/config.js';
 import { workshopsTooltipVars } from '../data/workshop-types.js';
 import { bookmarkManager } from '../data/bookmark-manager.js';
@@ -113,7 +114,7 @@ class ListingCore {
     item.dataset.locationId = String(location.ID);
 
     // Status-Farbe bestimmen
-    const statusColor = this.getStatusColor(location);
+    const statusColor = statusColorVar(location);
     item.style.setProperty('--status-color', statusColor);
 
     // Icons generieren
@@ -188,22 +189,6 @@ class ListingCore {
 
 
     return item;
-  }
-
-  /**
-   * Bestimmt die CSS-Custom-Property für die Status-Farbe eines Items.
-   * @param {MakerSpace} location
-   * @returns {string} CSS-Variable, z.B. 'var(--space-open)'
-   */
-  getStatusColor(location) {
-    if (location.isOpen === true) {
-      return 'var(--space-open)';
-    } else if (location.isOpen === false) {
-      return 'var(--space-closed)';
-    } else if (location.spaceapi && location.spaceapi.endpoint) {
-      return 'var(--space-unknown)';
-    }
-    return 'var(--space-hover)';
   }
 
   /**

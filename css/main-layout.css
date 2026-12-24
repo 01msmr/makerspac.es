@@ -35,7 +35,11 @@
   --outline-color: black;   /* dünner Rand um Popup, Einstellungen, Dropdown (Dark Mode: gedämpft, s. main-responsive.css) */
   --border-color: #ccc;
   --shadow-color: rgba(0, 0, 0, 0.5);
+  --cluster-color: rgb(50, 50, 50);   /* Kreise: Fläche (60–80 % je Größe) */
   --popup-bg: rgba(188, 255, 222, .83);   /* Popup am Pin, flaches Popup, Namensliste am Kreis */
+  --popup-text: black;
+  --popup-muted: rgba(0, 0, 0, .75);         /* Werkstätten */
+  --popup-field: rgba(255, 255, 255, .66);   /* Feld für Termin und Adresse */
   --dropdown-bg: white;
   --dropdown-alt-bg: #f6f6f6;
   --dropdown-border: #bbb;

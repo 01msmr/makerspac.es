@@ -10,7 +10,6 @@ import { hideNames, showNames } from './cluster-names.js';
 /** @type {any} */ let clusterGroup = null;
 let isEnabled = true;
 const UNCLUSTERED_ZOOM = 14;   // ab hier steht jeder Pin für sich
-const BORDER_PX = 2;           // Rand des Kreises (main-components.css) kommt zur iconSize dazu
 const FINGER_PX = 44;
 const PIN_TAP_MS = 350;   // so lange nach dem Tippen auf einen Pin gehört der map-click noch dazu
 
@@ -22,8 +21,8 @@ const clusterRadius = zoom => (zoom <= 9 ? 50 : zoom <= 11 ? 30 : zoom <= 13 ? 2
 /** @param {any} cluster */
 function clusterIcon(cluster) {
   const count = cluster.getChildCount();
-  const [name, size] = count > 19 ? ['large', 48] : count > 9 ? ['medium', 32] : ['small', 24];
-  return new L.DivIcon({ html: `<div>${count}<span class="visually-hidden"> ${appContext.i18n?.t('nearbySpaces.makerspaces') || 'makerspaces'}</span></div>`, className: `marker-cluster marker-cluster-${name}`, iconSize: [size, size], iconAnchor: [size / 2 + BORDER_PX, size / 2 + BORDER_PX] });
+  const [name, size] = count > 19 ? ['large', 52] : count > 9 ? ['medium', 36] : ['small', 28];
+  return new L.DivIcon({ html: `<div>${count}<span class="visually-hidden"> ${appContext.i18n?.t('nearbySpaces.makerspaces') || 'makerspaces'}</span></div>`, className: `marker-cluster marker-cluster-${name}`, iconSize: [size, size] });
 }
 
 /** @param {any} leafletMap */

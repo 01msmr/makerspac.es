@@ -4,6 +4,7 @@
 
 /** @typedef {import('./shared/types.js').MakerSpace} MakerSpace */
 
+import { statusColorVar } from './shared/colours.js';
 import { appContext } from './shared/app-context.js';
 import { bookmarkManager } from './data/bookmark-manager.js';
 import AppConfig from './shared/config.js';
@@ -157,7 +158,7 @@ function loadExtrasWhenIdle() {
   // Begrüßung: Favoriten mit Termin in ≤ 3 Std. als Karte, geschlossen als kleiner Kreis
   whenIdle(async () => {
     const { initGreeting } = await import('./extras/favorite-greeting.js');
-    initGreeting(appContext);
+    initGreeting(appContext, statusColorVar);
   }, 3000);
 }
 

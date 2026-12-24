@@ -21,7 +21,11 @@
     --search-outline-active: var(--outline-color);
     --border-color: #444;
     --shadow-color: rgba(0, 0, 0, 0.7);
-    --popup-bg: rgba(60, 60, 60, .95);
+    --cluster-color: #999;   /* mit 60–80 % Deckkraft etwa das Grau der Pins */
+    --popup-bg: rgba(50, 50, 50, .95);
+    --popup-text: white;
+    --popup-muted: rgba(255, 255, 255, .9);
+    --popup-field: rgba(0, 0, 0, .25);   /* dunkler statt heller: Text und Symbole heben sich besser ab */
     --dropdown-bg: #2a2a2a;
     --dropdown-border: #555;
     --dropdown-alt-bg: #333;
@@ -57,7 +61,11 @@
   --search-outline-active: var(--outline-color);
   --border-color: #444;
   --shadow-color: rgba(0, 0, 0, 0.7);
-  --popup-bg: rgba(60, 60, 60, .95);
+  --cluster-color: #999;   /* mit 60–80 % Deckkraft etwa das Grau der Pins */
+  --popup-bg: rgba(50, 50, 50, .95);
+  --popup-text: white;
+  --popup-muted: rgba(255, 255, 255, .9);
+  --popup-field: rgba(0, 0, 0, .25);   /* dunkler statt heller: Text und Symbole heben sich besser ab */
   --dropdown-bg: #2a2a2a;
   --dropdown-border: #555;
   --dropdown-alt-bg: #333;
@@ -84,7 +92,11 @@
   --search-outline-active: var(--text-color);
   --border-color: #ccc;
   --shadow-color: rgba(0, 0, 0, 0.35);
+  --cluster-color: rgb(50, 50, 50);
   --popup-bg: rgba(188, 255, 222, .83);
+  --popup-text: black;
+  --popup-muted: rgba(0, 0, 0, .75);
+  --popup-field: rgba(255, 255, 255, .66);
   --dropdown-bg: white;
   --dropdown-alt-bg: #f6f6f6;
   --dropdown-border: #ddd;
@@ -115,30 +127,6 @@
   .settings-header {
     background: var(--dropdown-bg);
   }
-}
-
-
-/* ===================================
-   DARK MODE – Leaflet Popups
-   =================================== */
-
-@media (prefers-color-scheme: dark) {
-
-  .leaflet-popup-content {
-    --popup-link-color: #66b3ff;               /* Links im Popup (a#url, Termine) */
-    --popup-link-hover-color: black;
-    --visit-bg: rgba(255, 255, 255, 0.1);      /* Feld für Termin und Adresse (popup.css) */
-  }
-
-  .leaflet-popup-content a {
-    color: var(--popup-link-color);
-  }
-
-  /* URL-Farbe beim Hover auf schwarz im Dark Mode */
-  .leaflet-popup-content a:not(.popup-visit-row):hover {
-    color: var(--popup-link-hover-color);
-  }
-
 }
 
 

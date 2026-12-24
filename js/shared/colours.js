@@ -29,8 +29,10 @@ export const COLOURS = {
   zoomFrameBorder: '#c0c0c0', // Zoom-Preview-Frame Rahmen im Dark Mode
 };
 
-/** @returns {boolean} */
+/** Wirksames Farbschema: die Einstellung (Hell/Dunkel), sonst das System @returns {boolean} */
 export function isDarkMode() {
+  const chosen = document.documentElement.dataset?.colorScheme;
+  if (chosen) return chosen === 'dark';
   return window.matchMedia?.('(prefers-color-scheme: dark)').matches || false;
 }
 
@@ -69,6 +71,10 @@ export function statusIconKey(location) {
   if (location?.spaceapi?.endpoint) return 'unknownStatusIcon';
   return 'defaultIcon';
 }
+
+/** Statusfarbe als CSS-Variable: folgt dem Farbschema von selbst @param {Pick<MakerSpace, 'spaceapi'|'isOpen'>|undefined} location */
+export const statusColorVar = location => location?.isOpen === true ? 'var(--space-open)' : location?.isOpen === false ? 'var(--space-closed)'
+  : location?.spaceapi?.endpoint ? 'var(--space-unknown)' : 'var(--space-hover)';
 
 /** Setzt CSS-Variablen aus COLOURS (Single Source of Truth). */
 export function applyCssColours() {

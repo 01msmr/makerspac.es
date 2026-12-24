@@ -4,6 +4,7 @@
 /** @typedef {import('../shared/types.js').MakerSpace} MakerSpace */
 
 import AppConfig from '../shared/config.js';
+import { statusColorVar } from '../shared/colours.js';
 
 /** Bis so viele Spaces zeigt eine Gruppe ihre Namen; darüber wäre es eine zweite Trefferliste */
 export const MAX_NAMES = 9;
@@ -21,7 +22,7 @@ export function doorIcon(space) {
   if (!space.spaceapi?.endpoint) return '';
   const icon = document.createElement('i');
   icon.className = AppConfig.getStatusIcon(space.isOpen);
-  icon.style.color = AppConfig.getDynamicSpaceColor(space);
+  icon.style.color = statusColorVar(space);
   return icon;
 }
 

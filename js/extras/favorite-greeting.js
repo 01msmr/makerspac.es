@@ -35,10 +35,6 @@ export function formatIn(minutes, lang) {
 export const formatClock = startMinutes =>
   `${String(Math.floor(startMinutes / 60)).padStart(2, '0')}:${String(startMinutes % 60).padStart(2, '0')}`;
 
-/** Statusfarbe als CSS-Variable (wie listing-core getStatusColor): offen / geschlossen / unbekannt (mit SpaceAPI) / sonst Standard; nie aus dem Termin abgeleitet */
-export const statusColorVar = location => location?.isOpen === true ? 'var(--space-open)' : location?.isOpen === false ? 'var(--space-closed)'
-  : location?.spaceapi?.endpoint ? 'var(--space-unknown)' : 'var(--space-hover)';
-
 /** Karte zeigen? Ja, sobald eine anstehende Meldung heute noch nicht geschlossen wurde */
 export const isUnseen = (due, closed) => due.some(d => closed[d.id] !== d.date);
 
@@ -46,8 +42,8 @@ export const isUnseen = (due, closed) => due.some(d => closed[d.id] !== d.date);
 
 /** @typedef {{ locationById: Map<number, any>, bookmarks?: { getBookmarkedIds(): number[] } }} GreetCtx */
 
-/** @type {{ ctx: GreetCtx|null, el: HTMLElement|null, closed: Record<string, string>, expanded: boolean, shown: string }} */
-const S = { ctx: null, el: null, closed: {}, expanded: false, shown: '' };
+/** @type {{ ctx: GreetCtx|null, colorOf: (location: import('../shared/types.js').MakerSpace|undefined) => string, el: HTMLElement|null, closed: Record<string, string>, expanded: boolean, shown: string }} */
+const S = { ctx: null, colorOf: () => '', el: null, closed: {}, expanded: false, shown: '' };
 
 const lang = () => appContext.i18n?.currentLang;
 const toolbar = () => /** @type {HTMLElement|null} */ (document.querySelector('.settings-switcher'));
@@ -75,7 +71,7 @@ function button(className, label, onClick, text = '') {
 }
 
 const metaText = d => `${formatClock(d.startMinutes)} · ${formatIn(d.inMinutes, lang())}`;
-const colorOf = d => statusColorVar(S.ctx?.locationById.get(d.id));
+const colorOf = d => S.colorOf(S.ctx?.locationById.get(d.id));
 
 function buildCard(d) {
   const card = document.createElement('div');
@@ -173,10 +169,12 @@ function render() {
 
 /**
  * @param {GreetCtx} ctx appContext (locationById, bookmarks) — nach Phase 'app'
+ * @param {(location: import('../shared/types.js').MakerSpace|undefined) => string} colorOf Statusfarbe (colours.js; durchgereicht, sonst lüde der Start ein Paket mehr)
  */
-export async function initGreeting(ctx) {
+export async function initGreeting(ctx, colorOf) {
   if (new URLSearchParams(window.location.search).has('noui')) return;
   S.ctx = ctx;
+  S.colorOf = colorOf;
   S.closed = loadClosed();
   // Die Leiste legt data-store.js an — ggf. erst nach dem Leerlauf-Start dieses Moduls: kurz warten (max. 10 s)
   for (let i = 0; i < 40 && !toolbar(); i++) await new Promise(r => setTimeout(r, 250));

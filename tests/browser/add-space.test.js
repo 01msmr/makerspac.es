@@ -87,6 +87,13 @@ test('„+“-Formular', { concurrency: 4 }, async t => {
       assert.ok(calls.includes('openplz /de/Localities 204'));
     }),
 
+    flow('Eine Kartenfahrt im Hintergrund nimmt dem Formular nicht den Cursor', async ({ page, field }) => {
+      await field('plz').focus();
+      await page.evaluate(() => window.app.searchHeader.reZoom());
+      await page.waitForTimeout(2500);
+      assert.equal(await page.evaluate(() => document.activeElement.getAttribute('name')), 'plz');
+    }),
+
     flow('Land ohne OpenPLZ (Niederlande): alles über Photon, eindeutige PLZ wird eingesetzt', async ({ calls, field, options, has }) => {
       await field('country').selectOption('Netherlands');
       await field('city').pressSequentially('Amst', { delay: 20 });
