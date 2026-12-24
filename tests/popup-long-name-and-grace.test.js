@@ -39,7 +39,7 @@ test('Popup: Workshop-Icon-Zeile ganz oben trägt nicht zur Breite bei, endet mi
   assert.match(pb, /role="tooltip"[^>]*><span class="popup-workshops-row">/);                         // Tooltip außen, Icons innen
 });
 
-import { workshopTooltipShift, workshopArrowShift } from '../js/shared/layout-mode.js';
+import { workshopTooltipShift, workshopTooltipOpensDown, workshopArrowShift } from '../js/shared/layout-mode.js';
 import { componentsCss } from './_css.js';
 
 test('Workshop-Tooltip: seitliche Verschiebung nur so weit wie nötig, nie über den Rand; bei Platzmangel kleinste verdeckte Fläche', () => {
@@ -63,6 +63,17 @@ test('Workshop-Tooltip: seitliche Verschiebung nur so weit wie nötig, nie über
   // Ergebnis passt immer in den Viewport
   const clamp = workshopTooltipShift({ left: 143, right: 270, top: 20, bottom: 120 }, [logo], 300);
   assert.ok(143 + clamp + 127 <= 300);
+});
+
+test('Workshop-Tooltip: klappt nur bei Platzmangel nach unten auf', () => {
+  const area = { top: 59, bottom: 600 };
+  const down = (top, covered, bottom) => workshopTooltipOpensDown({ top, covered }, { bottom }, area);
+  assert.equal(down(80, false, 300), false);    // oben frei → oben
+  assert.equal(down(40, false, 300), true);     // ragt in die Statusleiste
+  assert.equal(down(80, true, 300), true);      // Logo/Zahnrad verdecken ihn auch verschoben
+  assert.equal(down(80, true, 610), false);     // … unten passt er aber nicht ganz → oben
+  assert.equal(down(40, false, 610), true);     // beides knapp: dort, wo weniger fehlt (19 px oben, 10 px unten)
+  assert.equal(down(50, false, 640), false);
 });
 
 test('Workshop-Tooltip: marker-manager richtet ihn bei Hover/Tippen aus, CSS verschiebt per translate: var(--tip-dx)', () => {

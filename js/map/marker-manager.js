@@ -20,7 +20,7 @@ import { bookmarkManager } from '../data/bookmark-manager.js';
 import { consent } from '../settings/datasync.js';
 import { markerStateManager } from './marker-state.js';
 import { buildPopupHTML } from './popup-builder.js';
-import { isPhone, isTouch, safeTop, workshopTooltipShift, workshopArrowShift } from '../shared/layout-mode.js';
+import { isPhone, isTouch, safeTop, workshopTooltipShift, workshopTooltipOpensDown, workshopArrowShift } from '../shared/layout-mode.js';
 import { openOverlayTab } from '../overlay/overlay-loader.js';
 
 // ─── Injizierte Abhängigkeiten (in initMarkerManager gesetzt) ───────────────
@@ -766,7 +766,8 @@ function setStickyPopup(marker) {
  * nach createMap(), vor loadData()).
  * @param {{ map: import('leaflet').Map, icons: any }} deps
  */
-/** Workshop-Tooltip (microtip) seitlich verschieben, wo er sonst unter Logo/Einstellungen/Suchspalte verschwände — nur so weit wie nötig (CSS: --tip-dx) */
+/** Workshop-Tooltip (microtip) seitlich verschieben, wo er sonst unter Logo/Einstellungen/Suchspalte verschwände — nur so weit wie nötig (CSS: --tip-dx);
+ *  ist über der Zeile trotzdem kein freier Platz, klappt er nach unten auf (data-microtip-position) */
 const TIP_OBSTACLES = '.title-bar, .settings-switcher, .search-container';
 function placeWorkshopTooltip(e) {
   const row = e.target instanceof Element ? e.target.closest('.popup-workshops') : null;
@@ -776,10 +777,19 @@ function placeWorkshopTooltip(e) {
   const h = parseFloat(cs.height) + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
   if (!(w > 0 && h > 0)) return;
   const r = row.getBoundingClientRect();
-  const cx = r.left + r.width / 2, bottom = r.top - 16;                    // microtip: 11 px Abstand + 5 px Hover-Versatz
-  const bubble = { left: cx - w / 2, right: cx + w / 2, top: bottom - h, bottom };
-  const obstacles = [...document.querySelectorAll(TIP_OBSTACLES)].map((el) => el.getBoundingClientRect()).filter((o) => o.width > 0 && o.height > 0);
-  const dx = workshopTooltipShift(bubble, obstacles, document.documentElement.clientWidth);
+  const cx = r.left + r.width / 2, left = cx - w / 2, right = cx + w / 2;
+  const above = { left, right, top: r.top - 16 - h, bottom: r.top - 16 };          // microtip: 11 px Abstand + 5 px Hover-Versatz
+  const below = { left, right, top: r.bottom + 11, bottom: r.bottom + 11 + h };    // … nach unten ohne Hover-Versatz
+  // Popup unter dem Pin: seine Spitze zeigt nach oben → daneben ausweichen, sonst liegen Popup-Spitze und Tooltip-Pfeil unlesbar aneinander
+  const tips = row.closest('.popup-flipped')?.querySelectorAll('.leaflet-popup-tip') ?? [];
+  const obstacles = [...document.querySelectorAll(TIP_OBSTACLES), ...tips].map((el) => el.getBoundingClientRect()).filter((o) => o.width > 0 && o.height > 0);
+  const shift = (/** @type {typeof above} */ b) => workshopTooltipShift(b, obstacles, document.documentElement.clientWidth);
+  const dxAbove = shift(above);
+  const covered = obstacles.some((o) => above.left + dxAbove < o.right && above.right + dxAbove > o.left && above.top < o.bottom && above.bottom > o.top);
+  const area = map.getContainer().getBoundingClientRect();
+  const down = workshopTooltipOpensDown({ top: above.top, covered }, below, { top: area.top + safeTop(), bottom: area.bottom });
+  row.setAttribute('data-microtip-position', down ? 'bottom' : 'top');
+  const bubble = down ? below : above, dx = down ? shift(below) : dxAbove;
   row.style.setProperty('--tip-dx', dx + 'px');
   // Pfeil mitziehen: am Tooltip angebunden, zeigt auf die gerade Oberkante des Popups (zwischen den oberen Rundungen)
   const wrap = row.closest('.leaflet-popup-content-wrapper');

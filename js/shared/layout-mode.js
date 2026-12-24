@@ -79,6 +79,19 @@ export function workshopTooltipShift(bubble, obstacles, viewportW, gap = 8) {
 }
 
 /**
+ * Klappt der Workshop-Tooltip nach unten auf? Nur wenn er oben nicht ganz frei steht (über den Rand hinaus oder von Logo/Einstellungen verdeckt)
+ * und unten mehr von ihm zu sehen ist; sonst wie gewohnt nach oben.
+ * @param {{top:number, covered:boolean}} above Oberkante des Tooltips über der Zeile; covered = auch seitlich verschoben noch verdeckt
+ * @param {{bottom:number}} below Unterkante des Tooltips unter der Zeile
+ * @param {{top:number, bottom:number}} area sichtbarer Bereich der Karte
+ * @returns {boolean}
+ */
+export function workshopTooltipOpensDown(above, below, area) {
+  const missingAbove = Math.max(0, area.top - above.top), missingBelow = Math.max(0, below.bottom - area.bottom);
+  return missingBelow < missingAbove || (above.covered && missingBelow === 0);
+}
+
+/**
  * Seitlicher Versatz (px) des Tooltip-Pfeils gegenüber seiner Ruhelage (Mitte der Workshop-Zeile): zieht den Pfeil mit, wenn der Tooltip verschoben wurde.
  * Der Pfeil bleibt immer am Tooltip (zwischen dessen Rundungen) und zeigt auf die Oberkante des Popups im geraden Bereich (zwischen den oberen Rundungen);
  * innerhalb dessen so nah wie möglich an der Zeilenmitte. Gibt es keinen gemeinsamen Bereich, hat die Anbindung an den Tooltip Vorrang.

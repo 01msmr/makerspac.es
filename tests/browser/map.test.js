@@ -77,7 +77,33 @@ test('Karte', { concurrency: 4 }, async t => {
       const tip = await row.evaluate(el => { const s = getComputedStyle(el, '::after'), r = el.getBoundingClientRect(); return { text: el.getAttribute('aria-label'), half: (parseFloat(s.width) + 16) / 2, mid: r.left + r.width / 2 + (parseFloat(el.style.getPropertyValue('--tip-dx')) || 0) }; });
       assert.match(tip.text, /\t/);
       assert.ok(tip.mid - tip.half >= 0 && tip.mid + tip.half <= innerWidthOf(page), JSON.stringify(tip));
-    }, { hash: '#/12' })),
+      // … und ganz im sichtbaren Teil der Karte: ohne freien Platz über der Zeile klappt die Liste nach unten auf
+      const y = await row.evaluate(el => { const s = getComputedStyle(el, '::after'), r = el.getBoundingClientRect(), h = parseFloat(s.height) + parseFloat(s.paddingTop) + parseFloat(s.paddingBottom), down = el.dataset.microtipPosition === 'bottom'; return { top: down ? r.bottom + 11 : r.top - 16 - h, bottom: down ? r.bottom + 11 + h : r.top - 16, map: document.getElementById('map').getBoundingClientRect().bottom }; });
+      assert.ok(y.top >= (device === PHONE ? SAFE_TOP : 0) && y.bottom <= y.map, JSON.stringify(y));
+    }, { hash: '#/12', safeTop: device === PHONE ? SAFE_TOP : 0 })),
+
+    // Aufnahme vom 24.12.: Popup unter dem Pin → Popup-Spitze und Tooltip-Pfeil lagen unlesbar aneinander
+    ...[['Handy', PHONE], ['Tablet', TABLET], ['Desktop', DESKTOP]].map(([name, device]) => flow(`${name}: liegt das Popup unter dem Pin, hält der Pfeil der Werkstatt-Liste Abstand zur Popup-Spitze`, device, async page => {
+      await page.waitForTimeout(1500);
+      await settledZoom(page);
+      const seen = await page.evaluate(() => {
+        const map = window.app.map, seen = [], pins = [];
+        window.app.clusterGroup.eachLayer(pin => { if (pin._icon) pins.push(pin); });
+        for (const x of [0.3, 0.5, 0.7]) for (const pin of pins) {
+          const at = map.latLngToContainerPoint(pin.getLatLng());
+          map.panBy([at.x - map.getSize().x * x, at.y - 170], { animate: false });
+          pin.openPopup();
+          const popup = pin.getPopup().getElement(), row = popup?.matches('.popup-flipped') && popup.querySelector('.popup-workshops');   // ältere Popups blenden noch aus
+          if (!row) continue;
+          row.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+          const r = row.getBoundingClientRect(), t = popup.querySelector('.leaflet-popup-tip').getBoundingClientRect();
+          seen.push({ up: row.dataset.microtipPosition === 'top', gap: Math.round(Math.abs(r.left + r.width / 2 + parseFloat(row.style.getPropertyValue('--tip-arrow-dx')) - (t.left + t.width / 2)) - 9 - t.width / 2) });
+        }
+        return seen;
+      });
+      assert.ok(seen.length > 0, 'kein Popup unter dem Pin');
+      assert.deepEqual(seen.filter(s => s.up && s.gap < 8), [], JSON.stringify(seen));
+    }, { hash: '#/?open' })),
 
     // Aufnahme vom 24.12.: Pins am Rand lagen so dicht an der Displaykante, dass die Karte beim Antippen jedes Mal nach innen rückte
     ...[['Handy', PHONE], ['Tablet', TABLET], ['Desktop', DESKTOP]].map(([name, device]) => flow(`Startzoom ${name}: kein Popup verschiebt die Karte; Statusleiste/Dynamic Island und Logo bleiben frei von Pins und Popups`, device, async page => {
