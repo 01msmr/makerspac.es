@@ -13,7 +13,7 @@ const EDGE_GAP = 8;
 const LEAFLET_GAP = 6;   // so viel Abstand bringt der Leaflet-Stil schon mit
 const CORNER = 12;       // runde Ecken des Schilds (--radius-card)
 const CONE = 40;         // Abstand Kreis ↔ Liste
-const CONE_ANGLE = 15 * Math.PI / 180;
+const CONE_BEND = 1 / 3;   // Anfangswinkel als Teil der geraden Verbindung: 1 = Gerade, kleiner = stärker gebogen
 const CONE_BOX = 80;     // so weit reicht die Zeichenfläche des Kegels über das Schild hinaus (main-components.css)
 
 /** @typedef {{ icon: HTMLElement, latlng: any, spaces: MakerSpace[], onPick: (space: MakerSpace) => void }} Circle */
@@ -106,7 +106,7 @@ function showNames(map, { icon, latlng, spaces, onPick }) {
 
 /**
  * Kegel zwischen Kreis und Liste: Jede Flanke verlässt den Kreis als Tangente und geht ebenso glatt in den Rand der Liste über — bei hohen Listen in die
- * senkrechte Kante, bei kurzen auf der runden Ecke. Gerechnet wird je Flanke von der Kreismitte aus: u zur Liste hin, v nach außen.
+ * senkrechte Kante, bei kurzen auf der runden Ecke. Immer ein Bogen, der Winkel am Kreis ergibt sich aus der Höhe der Liste. Gerechnet wird je Flanke von der Kreismitte aus: u zur Liste hin, v nach außen.
  * @param {{x: number, y: number}} center Kreismitte, relativ zur linken oberen Ecke des Schilds @param {number} radius Kreis
  * @param {number} edge x der Listenkante am Kegel @param {number} height des Schilds
  */
@@ -119,24 +119,22 @@ export function conePath({ x, y }, radius, edge, height) {
   const flank = (up, reach) => {
     const at = (/** @type {number} */ u, /** @type {number} */ v) => `${(x + toList * u + CONE_BOX).toFixed(2)} ${(y + up * v + CONE_BOX).toFixed(2)}`;
     const cornerU = distance + CORNER, gap = Math.hypot(cornerU, reach);
-    const straight = Math.atan2(reach, cornerU) + Math.asin((CORNER - radius) / gap);   // gemeinsame Tangente beider Rundungen: steiler geht es nicht
-    const angle = Math.min(CONE_ANGLE, straight), sin = Math.sin(angle), cos = Math.cos(angle);
+    const straight = Math.atan2(reach, cornerU) + Math.asin((CORNER - radius) / gap);   // Winkel der Geraden, die beide Rundungen berührt
+    const angle = straight * CONE_BEND, sin = Math.sin(angle), cos = Math.cos(angle);
     const onCircle = (/** @type {number} */ r) => at(-r * sin, r * cos);
     const start = onCircle(radius), inner = onCircle(radius - 2);
     const onCorner = (/** @type {number} */ r, /** @type {number} */ u, /** @type {number} */ v) => at(cornerU - r * u, reach + r * v);   // Richtung (u, v) ab Eckenmitte
 
     // Bogen, der den Kreis von außen und die runde Ecke von außen berührt
     const room = CORNER - radius - cornerU * sin + reach * cos;
-    const bow = room > 0.01 ? ((-radius * sin - cornerU) ** 2 + (radius * cos - reach) ** 2 - CORNER ** 2) / (2 * room) : Infinity;
-    const isStraight = bow > 5000, rise = (radius + bow) * cos - reach;
-    if (!isStraight && rise <= 0) {   // hohe Liste: senkrecht in die Kante, bis zum Beginn der Ecke
+    const bow = ((-radius * sin - cornerU) ** 2 + (radius * cos - reach) ** 2 - CORNER ** 2) / (2 * room), rise = (radius + bow) * cos - reach;
+    if (rise <= 0) {   // hohe Liste: senkrecht in die Kante, bis zum Beginn der Ecke
       const bend = at(distance, distance * Math.tan(angle) + radius / cos), corner = at(distance, reach);
       return { angle, out: `${start} Q ${bend} ${corner}`, back: `${corner} Q ${bend} ${start} L ${inner}`, inner };
     }
-    const [u, v] = isStraight ? [sin, cos] : [(cornerU + (radius + bow) * sin) / (CORNER + bow), rise / (CORNER + bow)];
-    const curve = (/** @type {string} */ to) => (isStraight ? `L ${to}` : arc(bow, to));
+    const u = (cornerU + (radius + bow) * sin) / (CORNER + bow), v = rise / (CORNER + bow);
     const touch = onCorner(CORNER, u, v), under = onCorner(inset, u, v), side = onCorner(inset, 1, 0);
-    return { angle, out: `${start} ${curve(touch)} L ${under} ${arc(inset, side)}`, back: `${side} ${arc(inset, under)} L ${touch} ${curve(start)} L ${inner}`, inner };
+    return { angle, out: `${start} ${arc(bow, touch)} L ${under} ${arc(inset, side)}`, back: `${side} ${arc(inset, under)} L ${touch} ${arc(bow, start)} L ${inner}`, inner };
   };
   const top = flank(-1, y - CORNER), bottom = flank(1, height - CORNER - y);
   return `path("M ${top.out} L ${bottom.back} ${arc(radius - 2, top.inner, top.angle + bottom.angle > 0 ? 1 : 0)} Z")`;
