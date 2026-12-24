@@ -76,6 +76,9 @@ export function statusIconKey(location) {
 export const statusColorVar = location => location?.isOpen === true ? 'var(--space-open)' : location?.isOpen === false ? 'var(--space-closed)'
   : location?.spaceapi?.endpoint ? 'var(--space-unknown)' : 'var(--space-hover)';
 
+/** Dieselbe Farbe als Fläche (im Dark Mode etwas tiefer): markierter Listeneintrag samt Schweif und Linie zum Pin @param {Pick<MakerSpace, 'spaceapi'|'isOpen'>|undefined} location */
+export const statusFillVar = location => statusColorVar(location).replace(')', '-fill)');
+
 /** Setzt CSS-Variablen aus COLOURS (Single Source of Truth). */
 export function applyCssColours() {
   const root = document.documentElement;

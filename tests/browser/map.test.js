@@ -297,6 +297,27 @@ test('Karte', { concurrency: 4 }, async t => {
       await until(async () => assert.deepEqual(await popups(), [0, 0], 'Maus weg: flaches Popup weg'));
     }),
 
+    flow('Desktop: Schweif und Linie zum Pin haben genau die Farbe des markierten Eintrags, hell und dunkel', DESKTOP, async page => {
+      await settledZoom(page);
+      const items = page.locator('#suggestions-dropdown .listing-item');
+      for (const colorScheme of ['dark', 'light']) {
+        await page.emulateMedia({ colorScheme });
+        for (const index of [0, 1, 2]) {   // geschlossen, unbekannt, ohne Türstatus
+          const row = await items.nth(index).boundingBox();
+          await page.mouse.move(row.x + 60, row.y + 15);
+          await page.mouse.move(row.x + 90, row.y + 25, { steps: 3 });   // die Liste reagiert erst auf eine bewegte Maus
+          await until(async () => {
+            const colours = await page.evaluate(() => [
+              getComputedStyle(document.querySelector('#suggestions-dropdown .listing-item.active')).backgroundColor,
+              ...['#current-connector path', '#current-connector-left path'].map(path => getComputedStyle(document.querySelector(path)).fill),
+              getComputedStyle([...document.querySelectorAll('.leaflet-overlay-pane path')].at(-1)).stroke,
+            ]);
+            assert.deepEqual(colours, Array(4).fill(colours[0]), `${colorScheme}, Eintrag ${index + 1}`);
+          });
+        }
+      }
+    }),
+
     flow('Klick auf einen Kreis: Liste zeigt nur seine Spaces (Chip mit Ort), die übrigen Pins bleiben; Chip und Escape stellen Liste und Ausschnitt wieder her', DESKTOP, async page => {
       const start = await settledZoom(page);
       const listed = () => page.locator('#suggestions-dropdown .listing-item').count();

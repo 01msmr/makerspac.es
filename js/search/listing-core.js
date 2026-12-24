@@ -1,5 +1,5 @@
 // @ts-check
-import { statusColorVar } from '../shared/colours.js';
+import { statusColorVar, statusFillVar } from '../shared/colours.js';
 import AppConfig from '../shared/config.js';
 import { workshopsTooltipVars } from '../data/workshop-types.js';
 import { bookmarkManager } from '../data/bookmark-manager.js';
@@ -430,7 +430,7 @@ class ListingCore {
     this._flushPopupGrace(this.findMarkerByLocation(location));   // altes Karenz-Popup (anderer Space) sofort schließen
 
     // NUR visuelle Effekte - CSS-Klassen werden woanders verwaltet!
-    const hoverColor = AppConfig.getDynamicSpaceColor(location);
+    const hoverColor = statusFillVar(location);
     this.createHoverSVG(item, location, hoverColor);
 
     const targetMarker = this.findMarkerByLocation(location);
@@ -607,7 +607,7 @@ class ListingCore {
    * Wird bei Scroll/Navigation via updateHoverSVGPosition() aktualisiert.
    * @param {HTMLElement} item
    * @param {MakerSpace} location
-   * @param {string} color - Hex-Farbcode
+   * @param {string} color CSS-Farbe
    */
   createHoverSVG(item, location, color = 'blue') {
     if (!isDesktopNonTouch()) return;
@@ -631,7 +631,7 @@ class ListingCore {
     if (this.currentHoverItem) {
       const location = this.getLocationFromItem(this.currentHoverItem);
       if (location) {
-        const hoverColor = AppConfig.getDynamicSpaceColor(location);
+        const hoverColor = statusFillVar(location);
         const itemRect = this.currentHoverItem.getBoundingClientRect();
         const targetMarker = this.findMarkerByLocation(location);
 
@@ -657,7 +657,7 @@ class ListingCore {
    * Erstellt eine Leaflet-Polylinie zwischen Item und Marker (nur Desktop).
    * @param {HTMLElement} item
    * @param {LeafletMarker} targetMarker
-   * @param {string} color - Hex-Farbcode
+   * @param {string} color CSS-Farbe
    */
   createConnectionLine(item, targetMarker, color = AppConfig.colours.hoverLight) {
     if (!isDesktopNonTouch()) return;
