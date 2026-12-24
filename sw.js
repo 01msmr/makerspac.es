@@ -5,7 +5,7 @@
 //   Network-First → HTML (immer aktuelle Version)
 
 // Strategie-Update: status.json → Network-First (immer aktuell); Rest s.o.
-const VERSION = 'v228'; // Deploy-Bot erhöht sie bei JEDEM Deploy mit geänderten App-Dateien → neues sw.js → Geräte installieren neu + „Veraltet“-Hinweis
+const VERSION = 'v229'; // Deploy-Bot erhöht sie bei JEDEM Deploy mit geänderten App-Dateien → neues sw.js → Geräte installieren neu + „Veraltet“-Hinweis
 const TILES_VERSION = 'v1'; // Kartenkacheln unabhängig von VERSION: ein Deploy löscht sie NICHT (nur bei geänderter Kachel-Strategie von Hand erhöhen)
 const CACHE_STATIC = `ms-static-${VERSION}`;
 const CACHE_DATA = `ms-data-${VERSION}`;
@@ -21,12 +21,12 @@ const STATIC_ASSETS = [
   '/css/main-components-XMHS37QS.css',
   '/css/popup-4YIYELCJ.css',
   '/css/greeting-NZTF5ZMX.css',
-  '/css/settings-576HH65K.css',
+  '/css/settings-QZTHT5A3.css',
   '/css/overlay-POJBKOPF.css',
   '/css/main-responsive-35KKYLTH.css',
   '/css/listing-core-K6BUMBRM.css',
   '/css/search-EGR63NOP.css',
-  '/css/result-list-KA2HUR2Z.css',
+  '/css/result-list-FCCZTUPQ.css',
   '/css/category-bar-N356H2RU.css',
   '/css/mobile-filter-7BSV5N77.css',
   '/css/nearby-73UDX5XB.css',
@@ -48,16 +48,16 @@ const STATIC_ASSETS = [
   '/libs/qrcode.min.js',
   // App JS
   '/js/favorite-greeting-4U65B2WW.js',
-  '/js/map-R5MPWOFO.js',
+  '/js/map-WJXRBPCY.js',
   '/js/map/tile-loader-SCVHSZBO.js',
   '/js/chunk-RNCJJPVC.js',
-  '/js/extras/update-notice-CRKXQNR5.js',
-  '/js/embed-overlay-R43E6PPZ.js',
+  '/js/extras/update-notice-56TFPEYG.js',
+  '/js/embed-overlay-FPH2Y55O.js',
   '/js/chunk-S5NBMGUI.js',
   '/js/push-notify-YQR7TCFJ.js',
-  '/js/settings-menu-JAV67LQB.js',
-  '/js/chunk-5WUTZOZJ.js',
-  '/js/chunk-Y5LKJ4IP.js',
+  '/js/settings-menu-IEFRSLST.js',
+  '/js/chunk-EPMMOGVQ.js',
+  '/js/chunk-QSCKDSZF.js',
   '/js/nearby-header-FIFMOXS4.js',
   '/js/chunk-U5CBF4B6.js',
   '/js/chunk-ZISQAPBN.js',
@@ -150,7 +150,7 @@ self.addEventListener('fetch', event => {
   if (path.startsWith('/admin/')) return;
 
   // Erzeugte Seiten (ADR-017): direkt vom Netz, der Browser fragt selbst nach — sonst sammelte der App-Cache Hunderte Seiten an
-  if (/^\/(en\/)?makerspaces\//.test(path)) return;
+  if (/^\/(de|en)\//.test(path)) return;
 
   // Daten zuerst prüfen — VOR dem HTML-Test: Öffnet man eine Daten-URL direkt im Browser-Tab (Navigation, Accept: text/html),
   // darf sie nicht als HTML per SWR aus dem Cache kommen (zeigte den alten Stand).

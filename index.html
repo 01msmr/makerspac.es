@@ -32,6 +32,9 @@
           p.catch(function () { /* fetchEarly fällt auf einen normalen fetch zurück */ });
           early[u] = p;
         });
+        // Türstatus gleich mit: Die Liste beginnt mit den offenen Spaces und soll nicht umspringen (kleine Datei; Zeitstempel umgeht Zwischenspeicher)
+        early['status.json'] = fetch('status.json?' + Date.now());
+        early['status.json'].catch(function () { /* wie oben */ });
       } catch (e) { /* ohne frühen Fetch läuft alles wie bisher */ }
     })();
   </script>
@@ -80,7 +83,7 @@
   <link rel="stylesheet" href="css/main-responsive-35KKYLTH.css" />
   <link rel="stylesheet" href="css/listing-core-K6BUMBRM.css" media="print" onload="this.media='all'" />
   <link rel="stylesheet" href="css/search-EGR63NOP.css" />
-  <link rel="stylesheet" href="css/result-list-KA2HUR2Z.css" />
+  <link rel="stylesheet" href="css/result-list-FCCZTUPQ.css" />
   <link rel="stylesheet" href="css/category-bar-N356H2RU.css" media="print" onload="this.media='all'" />
   <link rel="stylesheet" href="css/mobile-filter-7BSV5N77.css" media="print" onload="this.media='all'" />
   <link rel="stylesheet" href="css/nearby-73UDX5XB.css" media="print" onload="this.media='all'" />
@@ -130,15 +133,15 @@
   </script>
 
   <!-- App-JS: map.js als ES Module (importiert alle App-Module) -->
-  <link rel="modulepreload" href="js/map-R5MPWOFO.js" />
+  <link rel="modulepreload" href="js/map-WJXRBPCY.js" />
   <link rel="modulepreload" href="js/chunk-RNCJJPVC.js" />
   <link rel="modulepreload" href="js/chunk-S5NBMGUI.js" />
-  <link rel="modulepreload" href="js/chunk-5WUTZOZJ.js" />
-  <link rel="modulepreload" href="js/chunk-Y5LKJ4IP.js" />
+  <link rel="modulepreload" href="js/chunk-EPMMOGVQ.js" />
+  <link rel="modulepreload" href="js/chunk-QSCKDSZF.js" />
   <link rel="modulepreload" href="js/chunk-U5CBF4B6.js" />
   <link rel="modulepreload" href="js/chunk-ZISQAPBN.js" />
   <link rel="modulepreload" href="js/chunk-TDJSPTPS.js" />
-  <script type="module" src="js/map-R5MPWOFO.js"></script>
+  <script type="module" src="js/map-WJXRBPCY.js"></script>
 
   <!-- JSON-LD: WebApplication -->
   <script type="application/ld+json">
@@ -174,7 +177,7 @@
           // Deploy bis zu einem Tag (oder 5 Minuten offene Seite) den alten Stand. Ein bedingter Request, bei Gleichheit 304.
           reg.update().catch(function () {});
           // „Veraltet“-Hinweis mittig, wenn eine neue Version bereitsteht (Modul erst jetzt laden, nicht im Ladepfad der Karte)
-          import('/js/extras/update-notice-CRKXQNR5.js').then(function (m) { m.initUpdateNotice(reg); }).catch(function () {});
+          import('/js/extras/update-notice-56TFPEYG.js').then(function (m) { m.initUpdateNotice(reg); }).catch(function () {});
         });
       };
       var swCheck = function () {
@@ -194,10 +197,10 @@
   <!-- Überschrift und Weg zu den Listen-Seiten (ADR-017): für Vorlese-Programme, Tastatur (sichtbar beim Fokus) und Suchmaschinen -->
   <h1 class="visually-hidden">Makerspaces, FabLabs und Hackerspaces auf der Karte</h1>
   <nav class="skip-links" aria-label="Makerspaces">
-    <a class="visually-hidden" href="/makerspaces/" hreflang="de" lang="de">Alle Makerspaces als Liste</a>
-    <a class="visually-hidden" href="/en/makerspaces/" hreflang="en" lang="en">All makerspaces as a list</a>
+    <a class="visually-hidden" href="/de/" hreflang="de" lang="de">Alle Makerspaces als Liste</a>
+    <a class="visually-hidden" href="/en/" hreflang="en" lang="en">All makerspaces as a list</a>
   </nav>
-  <noscript><p>Die Karte braucht JavaScript. Ohne geht es hier weiter: <a href="/makerspaces/">Alle Makerspaces als Liste</a></p></noscript>
+  <noscript><p>Die Karte braucht JavaScript. Ohne geht es hier weiter: <a href="/de/">Alle Makerspaces als Liste</a></p></noscript>
   <!-- Loading-Skeleton: statisch, damit er ab dem ersten Paint sichtbar ist (nicht erst nach dem Modul-Graph).
        Entfernt wird er vom Inline-Script darunter beim ersten filterResultsChanged. Texte: bewusst fest (i18n lädt erst später). -->
   <div id="loading-backdrop" class="map-backdrop show" style="--backdrop-opacity:0.3;--backdrop-duration:1s;z-index:9998"></div>
