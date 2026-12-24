@@ -521,6 +521,7 @@ test('Karte', { concurrency: 4 }, async t => {
       await until(async () => assert.equal(await names.count(), 7));
       const cut = await names.evaluateAll(lines => lines.map(line => line.querySelector('span')).filter(name => name.offsetWidth < name.scrollWidth && name.offsetWidth < 240).length);
       assert.equal(cut, 0, 'nur sehr lange Namen (über 240 px) werden gekürzt');
+      await page.locator('.cluster-names').evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)));   // erst messen, wenn sie ausgewachsen ist
       const list = await page.locator('.cluster-names').boundingBox();
       const onTop = await page.evaluate(({ x, y, width, height }) => {
         const map = window.app.map, middle = [x + width / 2, y + height / 2];

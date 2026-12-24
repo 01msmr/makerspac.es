@@ -311,7 +311,7 @@ umbenannte oder vergessene Felder, bevor jemand sie im Browser bemerkt.
 
 ### Linie vom Listeneintrag zum Pin (`connection-line.js`, Desktop)
 Früher vier Teile (Eintrag, zwei SVG-Schweife, SVG-Linie), heute zwei: der Eintrag und **ein** `<div class="connection-line">` in `linePane`, dessen Umriss (`clip-path: path(…)`) Schweif und Linie zusammen enthält.
-- **Form:** `tailPath` = je Seite eine S-Kurve (gleichmäßig, an der Liste etwas enger), 60 px, beginnt genau an der Listenkante; `linePath` = Bézierkurve über `guidePoints`, nach dem Schweif 24 px gerade (`RUN_UP`). Länger oder kürzer: `TAIL_WIDTH` und die Griffe (−27) in `tailPath`.
+- **Form:** `tailPath` = je Seite eine S-Kurve (an der Liste enger, zur Linie hin weich auslaufend), 80 px, beginnt genau an der Listenkante; `linePath` = Bézierkurve über `guidePoints`, nach dem Schweif 24 px gerade (`RUN_UP`). Länger oder kürzer: `TAIL_WIDTH` und die zwei Griffe (−27, −25) in `tailPath`.
 - **Rand und Schatten der Liste** liegen über der Karte und würden den Anfang des Schweifs abdunkeln. Dieses Stück malt der Rahmen selbst: `::after` an `.dropdown-main`/`.nearby-popover` mit derselben Form (`--tail`, `--tail-color`). Ein `::before` am Eintrag ginge nicht: die scrollende Liste schneidet es ab. Ein Dreieck unten links füllt die runde Ecke der Liste, wenn der Eintrag ganz unten steht.
 - **Farbe** = Fläche des markierten Eintrags (`statusFillVar`), sonst sähe man die Naht.
 - **Bewegung:** Die Linie zeichnet sich selbst direkt in Leaflets `move` neu (nicht erst im nächsten Bild, sonst reißt beim Ziehen eine Lücke auf), beim Zoomen in jedem Bild an der gezeigten Lage des Pins. Bewegt sich die **Liste** (Rollen, Verschieben), ruft diese `listingCore.updateConnection()` auf.
