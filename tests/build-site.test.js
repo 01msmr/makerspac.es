@@ -1,7 +1,7 @@
 // tests/build-site.test.js — ausgelieferte Fassung (tools/build-site.js, ADR-016): Verweise stimmen, nichts läuft doppelt, der Start bleibt klein
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -15,22 +15,33 @@ let site;
 
 before(async () => {
   if (skip) return;
-  for (const f of ['js', 'css', 'index.html', 'embed.html', 'sw.js']) cpSync(path.join(ROOT, f), path.join(dir, f), { recursive: true });
+  for (const f of ['js', 'css', 'admin', 'tools/lib', 'index.html', 'embed.html', 'sw.js']) cpSync(path.join(ROOT, f), path.join(dir, f), { recursive: true });
   const { buildSite } = await import('../tools/build-site.js');
   site = await buildSite(dir);
 });
 after(() => rmSync(dir, { recursive: true, force: true }));
 
 test('Seiten und Precache verweisen nur auf gebaute Dateien, und die gibt es', { skip }, () => {
-  for (const [page, re] of [['index.html', /(?:href|src)="((?:js|css)\/[^"]+)"/g], ['embed.html', /(?:href|src)="((?:js|css)\/[^"]+)"/g], ['sw.js', /^\s*'\/((?:js|css)\/[^']+)'/gm]]) {
+  for (const [page, re] of [['index.html', /(?:href|src)="((?:js|css)\/[^"]+)"/g], ['embed.html', /(?:href|src)="((?:js|css)\/[^"]+)"/g], ['admin/index.html', /href="\/(css\/[^"]+)"/g], ['sw.js', /^\s*'\/((?:js|css)\/[^']+)'/gm]]) {
     const refs = [...read(page).matchAll(re)].map(m => m[1]);
-    assert.ok(refs.length > 5, page);
+    assert.ok(refs.length >= 3, page);
     for (const f of refs) {
       assert.ok(existsSync(path.join(dir, f)), `${page}: ${f} fehlt`);
       if (f !== 'js/embed-loader.js') assert.match(f, /-[A-Z0-9]{8}\.(js|css)$/, `${page}: ${f} ohne Prüfsumme`);   // embed-loader.js: feste Adresse für fremde Seiten
     }
   }
   assert.match(read('index.html'), /import\('\.\/js\/tile-loader-[A-Z0-9]{8}\.js'\)/);
+  assert.ok(existsSync(path.join(dir, 'admin', read('admin/index.html').match(/import\('\.\/(admin-[A-Z0-9]{8}\.js)'\)/)[1])));
+});
+
+test('von den Quelldateien geht nur online, was eine feste Adresse braucht', { skip }, () => {
+  const raw = ['js', 'css', 'admin', 'tools/lib'].flatMap(d => readdirSync(path.join(dir, d)).map(f => `${d}/${f}`)).filter(f => /\.(js|css)$/.test(f) && !site.files.includes(f));
+  assert.deepEqual(raw, ['js/embed-loader.js', 'admin/reset.js']);
+});
+
+test('nur auf Kopien: in einem Repository weigert sich der Bau (er entfernt Quelldateien)', { skip }, async () => {
+  const { buildSite } = await import('../tools/build-site.js');
+  await assert.rejects(buildSite(ROOT), /Repository/);
 });
 
 test('nachgeladene Stylesheets heißen auch im JavaScript richtig', { skip }, () => {

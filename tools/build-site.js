@@ -3,18 +3,23 @@
 // Der Quelltext bleibt, wie er ist: lokal läuft die Seite weiter ohne Build-Schritt. Beim Veröffentlichen (tools/publish-live.sh) entsteht zusätzlich:
 //   css/<name>-<PRÜFSUMME>.css   jede eigene CSS-Datei verkleinert; bewusst NICHT zusammengefasst (die Reihenfolge der <link> bestimmt, welche Regel gewinnt)
 //   js/<name>-<PRÜFSUMME>.js     der Startpfad (map.js + Importe) in wenigen Dateien, Lazy-Module als eigene Dateien; dazu .map für die Fehlersuche
-// index.html, embed.html und sw.js verweisen danach nur noch auf diese Namen. Neuer Inhalt = neuer Name → alte und neue Dateien können sich nicht mischen.
-// Die Quelldateien (js/map.js …) bleiben daneben liegen: die Admin-Seite importiert sie, und alte Adressen bleiben gültig.
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+// Die Seiten und sw.js verweisen danach nur noch auf diese Namen. Neuer Inhalt = neuer Name → alte und neue Dateien können sich nicht mischen.
+// Die Quelldateien werden aus dem Ordner entfernt (sie stecken in den .map-Dateien), bis auf KEEP.
+import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { build } from 'esbuild';
 
-/** Seiten der App und ihre Einstiege. Beide getrennt gebaut: sie laufen nie gemeinsam, so bleibt der Start der Karte in möglichst wenigen Dateien. */
+/** Seiten und ihre Einstiege. Getrennt gebaut: sie laufen nie gemeinsam, so bleibt der Start der Karte in möglichst wenigen Dateien. */
 const PAGES = {
   'index.html': ['js/map.js', 'js/tile-loader.js', 'js/update-notice.js'],
   'embed.html': ['js/embed.js'],
+  'admin/index.html': ['admin/admin.js'],
 };
+/** Ordner mit Quelltext, der nur gebaut online geht (tools/: zwei Module, die die Admin-Seite mitbenutzt) */
+const SOURCES = ['js', 'css', 'admin', 'tools/lib'];
+/** Bleiben unter ihrem Namen: feste Adresse auf fremden Seiten · eigenständige Seite „App zurücksetzen“ */
+const KEEP = ['js/embed-loader.js', 'admin/reset.js'];
 const COMMON = { bundle: true, minify: true, metafile: true, target: 'esnext', logLevel: 'warning' };
 const withoutComments = html => html.replace(/<!--[\s\S]*?-->/g, '');
 
@@ -23,12 +28,14 @@ const withoutComments = html => html.replace(/<!--[\s\S]*?-->/g, '');
  * @returns {Promise<{ files: string[], start: string[], names: Record<string, string> }>} erzeugte Dateien · Skripte beim Start der Karte · Quelle → ausgelieferter Name
  */
 export async function buildSite(dir) {
+  if (existsSync(path.join(dir, '.git'))) throw new Error(`${dir} ist ein Repository: nur auf eine Kopie anwenden (Quelldateien werden entfernt)`);
   const read = f => readFileSync(path.join(dir, f), 'utf8');
   const write = (f, text) => writeFileSync(path.join(dir, f), text);
   const files = [], names = {};
   const options = { ...COMMON, absWorkingDir: path.resolve(dir), outbase: '.', outdir: '.' };
   /** Ergebnis merken: Quelle → erzeugter Name */
-  const collect = ({ outputs }) => {
+  const collect = ({ metafile: { outputs }, warnings }) => {
+    if (warnings.length) throw new Error(`${warnings.length} Warnung(en) beim Bauen, siehe oben`);   // z. B. überzählige Klammer im CSS
     for (const [out, { entryPoint }] of Object.entries(outputs)) {
       files.push(out);
       if (entryPoint) names[entryPoint] = out;
@@ -36,8 +43,10 @@ export async function buildSite(dir) {
     return outputs;
   };
 
-  const css = readdirSync(path.join(dir, 'css')).filter(f => f.endsWith('.css')).map(f => `css/${f}`);
-  collect((await build({ ...options, entryPoints: css, entryNames: '[dir]/[name]-[hash]', external: ['*.woff2', '*.svg', '*.png'] })).metafile);
+  const list = (folder, ext) => readdirSync(path.join(dir, folder)).filter(f => ext.test(f)).map(f => `${folder}/${f}`);
+  const sources = SOURCES.flatMap(folder => list(folder, /\.(js|css)$/));
+  const css = sources.filter(f => f.endsWith('.css'));
+  collect(await build({ ...options, entryPoints: css, entryNames: '[dir]/[name]-[hash]', external: ['*.woff2', '*.svg', '*.png'] }));
   const renameCss = text => text.replace(/(?<=["'`/])css\/[\w-]+\.css/g, f => {
     if (!names[f]) throw new Error(`${f} gibt es nicht`);
     return names[f];
@@ -48,27 +57,31 @@ export async function buildSite(dir) {
   const bundled = new Set();
   let start = [], app = [];   // Skripte der Karte: sofort nötig · alle (auch Lazy-Module)
   for (const [page, entryPoints] of Object.entries(PAGES)) {
-    const outputs = collect((await build({
+    const outputs = collect(await build({
       ...options, entryPoints, format: 'esm', splitting: true, sourcemap: true, plugins: [cssNames], entryNames: '[dir]/[name]-[hash]', chunkNames: 'js/[name]-[hash]',
-    })).metafile);
+    }));
     for (const o of Object.values(outputs)) for (const f of Object.keys(o.inputs)) bundled.add(f);
     // alles, was der erste Einstieg sofort (nicht per import()) braucht
     const needed = new Set([names[entryPoints[0]]]);
     for (const f of needed) for (const i of outputs[f].imports) if (i.kind === 'import-statement') needed.add(i.path);
 
     let html = renameCss(read(page)).replace(/^[ \t]*<link rel="modulepreload"[^>]*>\n/gm, '');
-    for (const f of entryPoints) html = html.replaceAll(new RegExp(`(["'](?:\\./|/)?)${f}(?=["'])`, 'g'), `$1${names[f]}`);
+    // Einstiege und die Stylesheets neben der Seite (admin/) auf die neuen Namen umschreiben
+    const folder = path.posix.dirname(page), local = f => path.posix.relative(folder, f);
+    for (const f of [...entryPoints, ...css.filter(c => path.posix.dirname(c) === folder)]) {
+      html = html.replaceAll(new RegExp(`(["'](?:\\./|/)?)${local(f)}(?=["'])`, 'g'), `$1${local(names[f])}`);
+    }
     const preload = [...needed].map(f => `  <link rel="modulepreload" href="${f}" />\n`).join('');
     html = html.replace(/^(?=[ \t]*<script type="module" src=)/m, preload);
-    for (const [, f] of withoutComments(html).matchAll(/["'](?:\.\/|\/)?(js\/[\w-]+\.js)["']/g)) {
-      if (!files.includes(f)) throw new Error(`${page} verweist noch auf ${f}: liefe doppelt neben dem gebauten Stand`);
+    for (const [, f] of withoutComments(html).matchAll(/["']((?:\.{0,2}\/)?[\w/-]+\.(?:js|css))["']/g)) {
+      const target = f.startsWith('/') ? f.slice(1) : path.posix.join(folder, f);
+      if (sources.includes(target) && !KEEP.includes(target)) throw new Error(`${page} verweist noch auf ${f}: gibt es online nicht`);
     }
     write(page, html);
     if (page === 'index.html') { start = [...needed]; app = Object.keys(outputs).filter(f => f.endsWith('.js')); }
   }
   write('sw.js', serviceWorker(read('sw.js'), { names, bundled, app }));
-  // Für publish-live.sh: diese Dateien bleiben nach dem nächsten Deploy noch eine Weile liegen (offene Seiten laden daraus nach)
-  write('built-files.txt', files.filter(f => !f.endsWith('.map')).sort().join('\n') + '\n');
+  for (const f of sources) if (!KEEP.includes(f)) rmSync(path.join(dir, f));
   return { files, start, names };
 }
 

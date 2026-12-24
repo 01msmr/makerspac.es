@@ -7,10 +7,8 @@
     RewriteRule ^ueber/?$ / [R=301,L]
     RewriteRule ^about\.html$ / [R=301,L]
 
-    # Der Quelltext liegt in js/ und css/ (ADR-015). Die alten Adressen (/embed.js, /embed.css, /embed-loader.js, …) stehen auf fremden
-    # Seiten und in noch offenen Fenstern → intern weiterreichen. KEINE Weiterleitung (R): sonst lädt der Browser Module doppelt.
-    RewriteCond %{REQUEST_FILENAME} !-f
-    RewriteRule ^([a-z0-9-]+)\.(js|css)$ $2/$1.$2 [L]
+    # Einbett-Skript: alte Adresse aus der früheren Anleitung, steht auf fremden Seiten (ADR-015)
+    RewriteRule ^embed-loader\.js$ js/embed-loader.js [L]
 </IfModule>
 
 # ─── Fehlerseite: unbekannte Adressen (/germany) führen zur Karte, siehe 404.html ─

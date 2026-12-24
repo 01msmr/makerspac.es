@@ -37,15 +37,6 @@ fi
 BLOB=$(git log -1 --format='%H%n%cI%n%s' HEAD | git hash-object -w --stdin)
 git update-index --add --cacheinfo "100644,$BLOB,version.txt"
 
-# Gebaute Dateien der letzten 30 Tage bleiben liegen: noch offene Seiten laden daraus nach (Einstellungen, „+“-Fenster …), die Namen gibt es sonst nicht mehr
-if [ -z "${NO_BUILD:-}" ] && git ls-remote --exit-code --heads origin live >/dev/null; then
-  git fetch --quiet origin live
-  for c in $(git rev-list --first-parent --since='30 days ago' FETCH_HEAD); do
-    { git show "$c:built-files.txt" 2>/dev/null || true; } | while read -r f; do   # Stände vor ADR-016 haben keine Liste
-      git cat-file -e ":$f" 2>/dev/null || git update-index --add --cacheinfo "100644,$(git rev-parse "$c:$f"),$f"
-    done
-  done
-fi
 TREE=$(git write-tree)
 
 if [ -n "${DRY_RUN:-}" ]; then git ls-tree -r --name-only "$TREE"; exit 0; fi

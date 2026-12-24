@@ -77,20 +77,22 @@ test('Veröffentlichen: Folge-Commit ohne Force-Push, unverändert → kein Comm
   assert.equal(git('status', '--porcelain'), '');
 });
 
-test('gebauter Stand: neue Namen in index.html, alte gebaute Dateien bleiben für offene Seiten liegen', { skip: !existsSync(path.join(ROOT, 'node_modules/esbuild')) && 'esbuild nicht installiert (npm install)' }, () => {
+test('gebauter Stand: neuer Inhalt = neuer Name, die alte Fassung und die Quelldateien gehen nicht mit online', { skip: !existsSync(path.join(ROOT, 'node_modules/esbuild')) && 'esbuild nicht installiert (npm install)' }, () => {
   // build-site.js holt esbuild aus node_modules des echten Repos
   symlinkSync(path.join(ROOT, 'node_modules'), path.join(work, 'node_modules'), 'dir');
-  const build = msg => { commit(msg); publish({ NO_BUILD: '' }); return execFileSync('git', ['--git-dir', remote, 'ls-tree', '-r', '--name-only', 'live'], { encoding: 'utf8' }).split('\n').filter(f => /^js\/map-[A-Z0-9]{8}\.js$/.test(f)); };
+  const build = msg => { commit(msg); publish({ NO_BUILD: '' }); return execFileSync('git', ['--git-dir', remote, 'ls-tree', '-r', '--name-only', 'live'], { encoding: 'utf8' }).trim().split('\n'); };
+  const map = list => list.filter(f => /^js\/map(-\w+)?\.js$/.test(f));
   git('checkout', '-q', 'main');
   write('index.html', readFileSync(path.join(ROOT, 'index.html'), 'utf8'));
-  const [first] = build('gebaut 1');
-  assert.ok(first);
+  const [first, ...rest] = map(build('gebaut 1'));
+  assert.match(first, /^js\/map-[A-Z0-9]{8}\.js$/);
+  assert.deepEqual(rest, []);
   write('js/map.js', `${readFileSync(path.join(work, 'js/map.js'), 'utf8')}\nwindow.__neu = 1;\n`);
-  const both = build('gebaut 2');
-  assert.equal(both.length, 2, 'alter und neuer Stand');
-  assert.ok(both.includes(first));
-  const html = execFileSync('git', ['--git-dir', remote, 'show', 'live:index.html'], { encoding: 'utf8' });
-  assert.ok(!html.includes(first) && html.includes(both.find(f => f !== first)));
+  const online = build('gebaut 2');
+  const [second, ...others] = map(online);
+  assert.ok(second !== first && !others.length);
+  assert.deepEqual(online.filter(f => f.startsWith('tools/')), []);
+  assert.ok(execFileSync('git', ['--git-dir', remote, 'show', 'live:index.html'], { encoding: 'utf8' }).includes(second));
 });
 
 test('fehlende erzeugte Dateien brechen ab', () => {

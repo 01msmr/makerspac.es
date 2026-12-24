@@ -122,7 +122,7 @@ Leerlaufzeit) werden per `import()` nachgeladen und stehen **nicht** in `modulep
 (Wächter: `tests/load-path-guards.test.js`).
 
 ### Ausgeliefert wird eine gebaute Fassung (ADR-016)
-Online liegen `js/map-<PRÜFSUMME>.js` usw. (`tools/build-site.js`, nur beim Veröffentlichen; lokal nie nötig). Deshalb im Code: Module nur mit wörtlichem Pfad
+Online liegen nur `js/map-<PRÜFSUMME>.js` usw., keine Quelldateien; Admin als eigenes Paket, gemeinsame Module trotzdem nur einmal im Quelltext (`tools/build-site.js`, nur beim Veröffentlichen; lokal nie nötig). Deshalb im Code: Module nur mit wörtlichem Pfad
 importieren (`import('./x.js')`, nie zusammengesetzt), eigene CSS-Dateien als `'css/x.css'` schreiben (wird umbenannt), nichts aus `Function.name` ableiten (wird gekürzt).
 Neue Seite mit eigenem Einstieg → `PAGES` in `build-site.js`.
 
@@ -156,7 +156,7 @@ nur einmal gesetzt werden (`container._tooltipDirection`). Sonst summieren sich 
 
 **Browser-Module in `js/`, eigene Stylesheets in `css/`** (ADR-015; hier ohne Ordner genannt). Im Hauptverzeichnis nur Seiten, `sw.js`, Daten und
 Konfiguration (Wächter `tests/structure.test.js`). Pfade in JS-Strings gelten ab der Seite (`'data/…'`, `ensureCss('css/…')`), Importe ab dem Modul,
-`url(…)` in `css/` mit `../`. Alte Adressen (`/embed.js`) reicht `.htaccess` intern weiter — Regel nicht entfernen, nicht in eine 301 ändern.
+`url(…)` in `css/` mit `../`. `/embed-loader.js` steht auf fremden Seiten: Name und `.htaccess`-Regel nicht ändern.
 
 ```
 map.js              → Einstieg, Bootstrap, AppContext-Lifecycle, Marker-Setup

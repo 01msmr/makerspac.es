@@ -10,7 +10,7 @@ Im Hauptverzeichnis lagen über 70 Dateien: Seiten, Daten, Konfiguration und der
 - Im Hauptverzeichnis bleibt, was dort liegen **muss** oder von außen angesprochen wird: `index.html`, `embed.html` (iframes auf fremden Seiten),
   `404.html`, `sw.js` (sein Geltungsbereich ist sein Ordner), `locations.json`, `loc-enrichment.json`, `lang.json` (Admin, Bots, Werkzeuge),
   `manifest.json`, `sitemap.xml`, `robots.txt`, `.htaccess` und die Repo-Konfiguration.
-- **Alte Adressen bleiben gültig:** `.htaccess` reicht `/<name>.js|css` intern an `js/` bzw. `css/` weiter, wenn es die Datei im Hauptverzeichnis
+- *(Seit ADR-016 nur noch für `/embed-loader.js`; alles andere heißt online ohnehin anders.)* **Alte Adressen bleiben gültig:** `.htaccess` reicht `/<name>.js|css` intern an `js/` bzw. `css/` weiter, wenn es die Datei im Hauptverzeichnis
   nicht gibt. Nötig für die veröffentlichten Einbett-Adressen (`/embed.js`, `/embed.css`, `/embed-loader.js`) und für Fenster, die beim Deploy
   offen waren und erst danach ein Modul nachladen. Bewusst **keine** 301: Der Browser hielte `/x.js` und `/js/x.js` für zwei Module mit
   getrenntem Zustand.

@@ -40,8 +40,8 @@ export function serve(dir = process.env.SITE_DIR || REPO) {
     const send = (code, type, body) => { res.writeHead(code, { 'content-type': type, 'cache-control': 'no-cache' }); res.end(body); };
     if (u === '/status.json') return send(200, TYPES['.json'], status);
     const file = f => { const p = path.join(dir, f); return p.startsWith(path.resolve(dir)) && existsSync(p) && statSync(p).isFile() ? p : null; };
-    // wie .htaccess: alte Adressen /x.js → js/x.js, Unbekanntes → 404.html
-    const hit = file(u.endsWith('/') ? `${u}index.html` : u) || file(u.replace(/^\/([a-z0-9-]+)\.(js|css)$/, '/$2/$1.$2'));
+    // wie .htaccess: Unbekanntes → 404.html
+    const hit = file(u.endsWith('/') ? `${u}index.html` : u);
     if (hit) return send(200, TYPES[path.extname(hit)] || 'application/octet-stream', readFileSync(hit));
     send(404, TYPES['.html'], readFileSync(path.join(dir, '404.html')));
   });

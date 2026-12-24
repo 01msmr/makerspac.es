@@ -1,4 +1,4 @@
-// tests/structure.test.js — Ordnung im Hauptverzeichnis (ADR-015): Quelltext in js/ und css/, alte Adressen bleiben erreichbar
+// tests/structure.test.js — Ordnung im Hauptverzeichnis (ADR-015): Quelltext in js/ und css/, das Einbett-Skript bleibt unter der alten Adresse erreichbar
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -28,12 +28,9 @@ test('url(…) in css/ zeigt auf vorhandene Dateien', () => {
   }
 });
 
-test('alte Adressen (/embed.js, /embed.css auf fremden Seiten) reicht der Webspace intern weiter, ohne Weiterleitung', () => {
-  const rule = read('.htaccess').match(/RewriteCond %\{REQUEST_FILENAME\} !-f\n\s*RewriteRule (\S+) (\S+) \[L\]/);
-  assert.ok(rule, 'Regel fehlt in .htaccess');
-  const map = u => u.replace(new RegExp(rule[1]), rule[2].replace(/\$(\d)/g, '$$$1'));
-  for (const u of ['embed.js', 'embed.css', 'embed-loader.js', 'config.js']) assert.ok(existsSync(new URL(map(u), ROOT)), u);   // standen bis 2026-12 in der Einbett-Anleitung
-  assert.equal(map('js/embed.js'), 'js/embed.js', 'neue Adressen bleiben unberührt (keine Schleife)');
+test('Einbett-Skript auf fremden Seiten: alte Adresse /embed-loader.js wird intern weitergereicht, ohne Weiterleitung', () => {
+  assert.match(read('.htaccess'), /RewriteRule \^embed-loader\\\.js\$ js\/embed-loader\.js \[L\]/);
+  assert.ok(existsSync(new URL('js/embed-loader.js', ROOT)));
 });
 
 test('Einbett-Anleitung: nur iframe-Vorlagen (embed.js braucht die eigene Adresse als Seite); je Vorlage ein Kopier-Knopf', () => {
