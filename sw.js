@@ -5,7 +5,7 @@
 //   Network-First → HTML (immer aktuelle Version)
 
 // Strategie-Update: status.json → Network-First (immer aktuell); Rest s.o.
-const VERSION = 'v232'; // Deploy-Bot erhöht sie bei JEDEM Deploy mit geänderten App-Dateien → neues sw.js → Geräte installieren neu + „Veraltet“-Hinweis
+const VERSION = 'v233'; // Deploy-Bot erhöht sie bei JEDEM Deploy mit geänderten App-Dateien → neues sw.js → Geräte installieren neu + „Veraltet“-Hinweis
 const TILES_VERSION = 'v1'; // Kartenkacheln unabhängig von VERSION: ein Deploy löscht sie NICHT (nur bei geänderter Kachel-Strategie von Hand erhöhen)
 const CACHE_STATIC = `ms-static-${VERSION}`;
 const CACHE_DATA = `ms-data-${VERSION}`;
@@ -19,11 +19,11 @@ const STATIC_ASSETS = [
   '/css/tokens-NUYLZSAC.css',
   '/css/main-layout-APGC7Q7X.css',
   '/css/main-components-D7GKIAN6.css',
-  '/css/popup-3A3O22AB.css',
+  '/css/popup-YN4LZAEL.css',
   '/css/greeting-NZTF5ZMX.css',
   '/css/settings-QZTHT5A3.css',
   '/css/overlay-POJBKOPF.css',
-  '/css/main-responsive-35KKYLTH.css',
+  '/css/main-responsive-C4Z5QLFN.css',
   '/css/listing-core-K6BUMBRM.css',
   '/css/search-EGR63NOP.css',
   '/css/result-list-FCCZTUPQ.css',
@@ -48,18 +48,18 @@ const STATIC_ASSETS = [
   '/libs/qrcode.min.js',
   // App JS
   '/js/favorite-greeting-4U65B2WW.js',
-  '/js/map-JR3J6Q64.js',
+  '/js/map-3QRUQBCX.js',
   '/js/map/tile-loader-SCVHSZBO.js',
   '/js/chunk-RNCJJPVC.js',
   '/js/extras/update-notice-56TFPEYG.js',
-  '/js/embed-overlay-KZNK6YVO.js',
+  '/js/embed-overlay-PKE4ELYH.js',
   '/js/chunk-S5NBMGUI.js',
   '/js/push-notify-YQR7TCFJ.js',
-  '/js/settings-menu-FPKTK4F5.js',
-  '/js/chunk-GVPKOOXT.js',
+  '/js/settings-menu-RZBLLMEH.js',
+  '/js/chunk-SD3G57RI.js',
   '/js/chunk-QSCKDSZF.js',
-  '/js/nearby-header-GOS42YQV.js',
-  '/js/chunk-3CJMNN6H.js',
+  '/js/nearby-header-7OLT2N6X.js',
+  '/js/chunk-SWCGDHOF.js',
   '/js/chunk-ZISQAPBN.js',
   '/js/demo-mode-OGQACJ3M.js',
   '/js/chunk-TDJSPTPS.js',
