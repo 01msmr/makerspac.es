@@ -270,11 +270,11 @@ export class RoutingManager {
 
   updatePageMeta(title, desc, loc = null) {
     document.title = title.startsWith('makerspac.es') ? title : `${title} | makerspac.es`;
-    let meta = document.querySelector('meta[name="description"]');
+    let meta = /** @type {HTMLMetaElement | null} */ (document.querySelector('meta[name="description"]'));
     if (!meta) { meta = document.createElement('meta'); meta.name = 'description'; document.head.appendChild(meta); }
     meta.content = desc;
 
-    let ldScript = document.getElementById('ld-space');
+    let ldScript = /** @type {HTMLScriptElement | null} */ (document.getElementById('ld-space'));
     if (loc) {
       if (!ldScript) {
         ldScript = document.createElement('script');

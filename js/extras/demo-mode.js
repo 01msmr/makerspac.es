@@ -353,8 +353,8 @@ export class DemoMode extends _DemoBase {
   /** @param {import('../shared/app-context.js').AppContext} appContext */
   constructor(appContext) {
     super(appContext);
-    this._loopT   = 0;
-    this._inactT  = 0;
+    /** @type {ReturnType<typeof setTimeout> | undefined} */ this._loopT = undefined;
+    /** @type {ReturnType<typeof setTimeout> | undefined} */ this._inactT = undefined;
     this._runOnce = false;
     this._initInactivity();
     this._initCommandTrigger();

@@ -168,7 +168,7 @@ class DataStore {
   }
 
   refreshUI() {
-    const searchBar = document.getElementById('search-bar');
+    const searchBar = /** @type {HTMLInputElement} */ (document.getElementById('search-bar'));
     if (searchBar && appContext.i18n) {
       searchBar.placeholder = appContext.i18n.t('searchPlaceholder');
     }

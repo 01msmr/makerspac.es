@@ -17,11 +17,11 @@ const CONFIG = AppConfig;
 
   /**
    * @typedef {Object} LeafletIconSet
-   * @property {L.Icon} defaultIcon
-   * @property {L.Icon} highlightIcon
-   * @property {L.Icon} greenIcon
-   * @property {L.Icon} redIcon
-   * @property {L.Icon} unknownStatusIcon
+   * @property {import('leaflet').DivIcon} defaultIcon
+   * @property {import('leaflet').DivIcon} highlightIcon
+   * @property {import('leaflet').DivIcon} greenIcon
+   * @property {import('leaflet').DivIcon} redIcon
+   * @property {import('leaflet').DivIcon} unknownStatusIcon
    */
 
   /** @type {LeafletIconSet|null} */
@@ -76,7 +76,7 @@ const CONFIG = AppConfig;
    * @param {InitAppOptions} options
    * @returns {{ listingCore: ListingCore, searchFilter: SearchFilter, searchHeader: SearchHeader, nearbyHeader: import("./nearby/nearby-header.js").NearbyHeader|null, icons: LeafletIconSet }|null}
    */
-  function initApp(options = {}) {
+  function initApp(options) {
     const {
       map,
       json,

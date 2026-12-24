@@ -26,6 +26,7 @@ function createAddressChip(mapEl) {
     button,
     hide: () => chip.classList.remove('is-visible'),
     markUsed: () => chip.classList.add('is-used'),
+    /** @param {{ street?: string, number?: string, postcode?: string, city?: string }} address */
     show({ street, number, postcode, city }) {
       const words = (...parts) => parts.filter(Boolean).join(' ');
       text.textContent = [words(street, number), words(postcode, city)].filter(Boolean).join(', ');

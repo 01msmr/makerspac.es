@@ -1,6 +1,5 @@
 // @ts-check
-// app-context.js — Zentraler App-Kontext
-// Ersetzt schrittweise die window.* Zuweisungen.
+// app-context.js — was erst zur Laufzeit entsteht und mehrere Module brauchen (Karte, Daten, Oberflächen-Teile); alles andere wird importiert
 // Phasen: idle → services → map → data → app
 //
 // Verwendung:

@@ -162,7 +162,7 @@ function openSpaceOnMap(location) {
   };
   setTimeout(() => {
     const clusters = appContext.clusterGroup;
-    if (marker._map || marker._icon || !clusters?.zoomToShowLayer) open();
+    if (/** @type {any} */ (marker)._map || marker._icon || !clusters?.zoomToShowLayer) open();
     else clusters.zoomToShowLayer(marker, open);   // Marker steckt in einem Cluster → erst aufdecken
   }, 500);
 }

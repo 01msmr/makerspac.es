@@ -526,7 +526,9 @@ class ZoomManager {
       [centerLat + frameHeight / 2, centerLng + frameWidth / 2]
     );
 
+    /** @type {[number, number][]} */
     const outerRing = [[-90, -180], [90, -180], [90, 180], [-90, 180]];
+    /** @type {[number, number][]} */
     const innerRing = [
       [extendedBounds.getNorth(), extendedBounds.getWest()],
       [extendedBounds.getSouth(), extendedBounds.getWest()],

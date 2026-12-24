@@ -235,7 +235,7 @@ const bigTipEdge = P.TIP_Y + P.OUTLINE * PIN_BIG_SCALE;                         
  * Anker + offset.y − MARGIN_BOTTOM + TIP_CONTAINER_MARGIN_TOP + TIP_VERTEX_BELOW_TOP; = 0 gesetzt, fällt sie auf den Anker.
  * Auf ganze Pixel gerundet (halbe Pixel würden die Popup-Schrift verwischen): Rest 0,065 px.
  */
-export const POPUP_OFFSET = Object.freeze([0, Math.round(G.MARGIN_BOTTOM - G.TIP_CONTAINER_MARGIN_TOP - TIP_VERTEX_BELOW_TOP)]);   // [0, 8]
+export const POPUP_OFFSET = /** @type {[number, number]} */ (/** @type {unknown} */ (Object.freeze([0, Math.round(G.MARGIN_BOTTOM - G.TIP_CONTAINER_MARGIN_TOP - TIP_VERTEX_BELOW_TOP)])));   // [0, 8]
 
 /**
  * popupAnchor.y: der Anker liegt an der sichtbaren Oberkante des GROSSEN Pins (bei offenem Popup ist der Pin immer groß, auch

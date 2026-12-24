@@ -6,7 +6,7 @@
  * map.js bleibt Entry-Point und ruft initMarkerManager() nach createMap() auf.
  *
  * Modul-Ebene ist import-sicher: nur Deklarationen. Alle aktive Verdrahtung
- * (window-Bridges, mapUtils-Registrierung, injizierte Abhängigkeiten) läuft in
+ * (mapUtils-Registrierung, injizierte Abhängigkeiten) läuft in
  * initMarkerManager(). Dadurch können reine Funktionen (z.B. zfill) in Node
  * getestet werden, ohne dass Modul-Ebene DOM/Leaflet berührt.
  */
@@ -279,7 +279,7 @@ function updateMarkerIcon(marker, location) {
   }
 
   // Bei aktiver Suche/aktivem Filter: nicht passende Pins grau (Standard-Icon), passende in Statusfarbe
-  const filtered = document.querySelector('#search-bar').value.trim() || appContext.searchFilter?.hasActiveFilters();
+  const filtered = (/** @type {HTMLInputElement} */ (document.getElementById('search-bar'))).value.trim() || appContext.searchFilter?.hasActiveFilters();
   const isMatch = appContext.searchFilter?.lastFilteredIds?.has(location.ID) ?? true;
   marker.setIcon(filtered && !isMatch ? icons.defaultIcon : statusIcon);
 }
@@ -754,8 +754,8 @@ function setStickyPopup(marker) {
 
 // ─── Init-Wrapper ───────────────────────────────────────────────────────────
 /**
- * Verdrahtet die injizierten Abhängigkeiten und registriert die window-/mapUtils-
- * Bridges. Muss VOR dem ersten Marker-Nutzer aufgerufen werden (in map.js direkt
+ * Verdrahtet die injizierten Abhängigkeiten und registriert die mapUtils-
+ * Funktionen. Muss VOR dem ersten Marker-Nutzer aufgerufen werden (in map.js direkt
  * nach createMap(), vor loadData()).
  * @param {{ map: import('leaflet').Map, icons: any }} deps
  */

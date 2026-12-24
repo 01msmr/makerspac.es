@@ -46,7 +46,7 @@ class DropdownPager {
     new MutationObserver(mutations => {
       // Ghost-Items ignorieren (würden sonst Endlosschleife erzeugen)
       const ghostOnly = mutations.every(m =>
-        [...m.addedNodes, ...m.removedNodes].every(node => node.classList?.contains('mf-ghost-item')));
+        /** @type {Element[]} */ ([...m.addedNodes, ...m.removedNodes]).every(node => node.classList?.contains('mf-ghost-item')));
       if (ghostOnly) return;
       this.fillLastRow(dropdown);
       this._resetNavClick('up', false);

@@ -7,15 +7,23 @@ declare global {
     app?:        AppContext;
     /** Inline-Skript in index.html: alle Stylesheets geladen */
     __cssReady?: Promise<unknown>;
+
+    // sw.js läuft als Service Worker; die DOM-Typen kennen dessen `self` nicht (die WebWorker-Typen vertragen sich nicht mit ihnen)
+    addEventListener(type: 'install' | 'activate' | 'fetch' | 'push' | 'notificationclick', listener: (event: any) => void): void;
+    skipWaiting(): Promise<void>;
+    registration: any;
+    clients: any;
   }
+  /** Ereignisse kommen hier immer von Elementen (`e.target.closest(…)`) */
+  interface EventTarget { closest?(selectors: string): HTMLElement | null }
   interface Navigator { deviceMemory?: number }
 
   /** Merker, die listing-core.js an den (bleibenden) Listen-Container hängt, damit Listener nicht doppelt gesetzt werden */
   interface HTMLElement {
-    _tooltipDirection?: boolean;
+    _tooltipDirection?: (e: any) => void;
     _tapHandlers?: Record<string, any>;
   }
-  interface SVGSVGElement { _schweif?: SVGElement }
+  interface SVGSVGElement { _schweif?: Record<string, any> }   // Verbindungslinie, config.js
 
   /** Selektoren treffen hier praktisch immer HTML-Elemente; bei anderen (SVG, input …) `@type`-Umwandlung an der Stelle */
   interface ParentNode {

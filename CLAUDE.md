@@ -56,6 +56,7 @@ Kein Build-Schritt nötig.
 ### Lifecycle-Phasen (AppContext)
 `idle → services → map → data → app`
 Neue Module müssen auf die passende Phase warten: `await appContext.waitFor('phase')`.
+Module verbinden sich über Importe oder typisierte Felder in `app-context.js`, **nie** über eigene `window`-Variablen (nur `window.app` für Konsole/Tests; Wächter `tests/no-globals.test.js`); `tsc` meldet null Fehler (`tests/typecheck.test.js`).
 
 ### Connection Line nach Item-Click
 Nach `flyTo()` redrawn `updateHoverSVGPosition()` die Linie — **nur wenn `listingCore.currentHoverItem` gesetzt**.

@@ -65,7 +65,7 @@ export class I18n {
       else await this._loadLang(this.currentLang);
 
       // ✅ Setze Search Placeholder direkt nach Laden
-      const searchBar = document.getElementById('search-bar');
+      const searchBar = /** @type {HTMLInputElement} */ (document.getElementById('search-bar'));
       if (searchBar && this.translations.searchPlaceholder) {
         searchBar.placeholder = this.translations.searchPlaceholder[this.currentLang] ||
           this.translations.searchPlaceholder['de'] ||
