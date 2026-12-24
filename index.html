@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de">
+<html data-texts="3dcfdd25" lang="de">
 
 <head>
   <meta charset="UTF-8" />
@@ -27,7 +27,8 @@
           b = String(cand[i] || '').substring(0, 2).toLowerCase();
           if (i === 0 ? langs.indexOf(cand[i]) > -1 : langs.indexOf(b) > -1) { lang = i === 0 ? cand[i] : b; break; }
         }
-        ['data/spaces-all.json', 'data/lang.' + lang + '.json'].forEach(function (u) {
+        var texts = document.documentElement.getAttribute('data-texts');   // Prüfsumme der Texte, setzt tools/build-site.js (lokal keine); wie data-preload.js withTexts()
+        ['data/spaces-all.json', 'data/lang.' + lang + '.json' + (texts ? '?v=' + texts : '')].forEach(function (u) {
           var p = fetch(u, { priority: 'high' });
           p.catch(function () { /* fetchEarly fällt auf einen normalen fetch zurück */ });
           early[u] = p;
@@ -130,7 +131,7 @@
   </script>
 
   <!-- App-JS: map.js als ES Module (importiert alle App-Module) -->
-  <link rel="modulepreload" href="js/map-GQQNC6IH.js" />
+  <link rel="modulepreload" href="js/map-MOU23LLH.js" />
   <link rel="modulepreload" href="js/chunk-YRL2P3AG.js" />
   <link rel="modulepreload" href="js/chunk-S5NBMGUI.js" />
   <link rel="modulepreload" href="js/chunk-LTQWGYV6.js" />
@@ -138,7 +139,7 @@
   <link rel="modulepreload" href="js/chunk-XOYDYGLU.js" />
   <link rel="modulepreload" href="js/chunk-JRNQC65W.js" />
   <link rel="modulepreload" href="js/chunk-TDJSPTPS.js" />
-  <script type="module" src="js/map-GQQNC6IH.js"></script>
+  <script type="module" src="js/map-MOU23LLH.js"></script>
 
   <!-- JSON-LD: WebApplication -->
   <script type="application/ld+json">
