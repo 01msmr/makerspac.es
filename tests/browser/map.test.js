@@ -30,11 +30,11 @@ function gapInPage() {
   if (!el || !item) return Infinity;
   const at = el.getBoundingClientRect();
   const steps = el.style.clipPath.match(/[A-Z][^A-Z"]*/g).map(step => step.slice(1).trim().split(/[\s,]+/).map(Number));   // je Befehl seine Zahlen, die letzten zwei = Punkt
-  const cap = steps.findIndex(step => step.length === 7), start = steps[1], [a, b] = [steps[cap - 1], steps[cap].slice(-2)];   // runde Kappe am Pin, Ecke an der Listenkante
+  const cap = steps.findIndex(step => step.length === 7), start = steps[1], [a, b] = [steps[cap - 1], steps[cap].slice(-2)];   // runde Kappe am Pin, Ecke am Eintrag (30 px in der Liste)
   const icon = window.app.markerById.get(Number(item.dataset.locationId))._icon, box = icon.getBoundingClientRect(), css = getComputedStyle(icon);
   const pin = [box.left - parseFloat(css.marginLeft), box.top - parseFloat(css.marginTop)];
   const row = item.getBoundingClientRect(), list = item.parentElement.getBoundingClientRect(), frame = item.closest('.dropdown-main, .nearby-popover').getBoundingClientRect();
-  return Math.max(Math.hypot(at.left + (a[0] + b[0]) / 2 - pin[0], at.top + (a[1] + b[1]) / 2 - pin[1]), Math.abs(at.left + start[0] - frame.left), Math.abs(at.top + start[1] - Math.max(row.top, list.top)));
+  return Math.max(Math.hypot(at.left + (a[0] + b[0]) / 2 - pin[0], at.top + (a[1] + b[1]) / 2 - pin[1]), Math.abs(at.left + start[0] - frame.left - 30), Math.abs(at.top + start[1] - Math.max(row.top, list.top)));
 }
 const lineGap = page => page.evaluate(gapInPage);
 
@@ -445,7 +445,7 @@ test('Karte', { concurrency: 4 }, async t => {
           await page.mouse.move(row.x + 90, row.y + 25, { steps: 3 });
           await until(async () => {
             const colours = await page.evaluate(() => [
-              getComputedStyle(document.querySelector('#suggestions-dropdown .listing-item.active')).backgroundColor,
+              getComputedStyle(document.querySelector('#suggestions-dropdown .listing-item.active'), '::before').backgroundColor,
               getComputedStyle(document.querySelector('.connection-line')).backgroundColor,
               getComputedStyle(document.querySelector('.dropdown-main'), '::after').backgroundColor,
             ]);
@@ -477,8 +477,12 @@ test('Karte', { concurrency: 4 }, async t => {
       const list = page.locator('#suggestions-dropdown');
       await list.evaluate(el => { el.scrollTop += 20; });
       await until(async () => assert.ok(await lineGap(page) < 1.5, 'Liste gerollt'));
-      await page.evaluate(() => { document.querySelector('.listing-item.active').parentElement.scrollTop += 900; });
-      await until(async () => assert.equal(await page.locator('.connection-line').count(), 0));
+      const isGone = await list.evaluate(el => {   // sofort prüfen: danach liegt die ruhende Maus auf einem anderen Eintrag, der seine eigene Linie bekommt
+        el.scrollTop += 900;
+        el.dispatchEvent(new Event('scroll'));
+        return !document.querySelector('.connection-line, .is-connected');
+      });
+      assert.ok(isGone, 'hinausgerollt');
     }),
 
     flow('Klick auf einen Kreis: Liste zeigt nur seine Spaces (Chip mit Ort), die übrigen Pins bleiben; Chip und Escape stellen Liste und Ausschnitt wieder her', DESKTOP, async page => {

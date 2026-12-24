@@ -1,14 +1,16 @@
 // @ts-check
 // connection-line.js — Verbindung vom markierten Listeneintrag zu seinem Pin: Linie und Schweif sind EIN Umriss (Desktop).
 // Ein <div> in der Karten-Ebene LINE_PANE (Schein 500 → Linie 550 → Pins 600 → Popups 700), in Form geschnitten per clip-path.
-// Rand und Schatten der Liste liegen über der Karte. Dieses Stück malt der Listenrahmen selbst (::after, main-components.css) mit derselben Form (--tail).
+// Rand und Schatten der Liste liegen über der Karte. Dieses Stück malt der Listenrahmen selbst (::after, main-components.css) mit derselben Form (--tail),
+// und die Fläche des Eintrags ist links ebenso geschnitten (--tail-row, listing-core.css).
 
 import { isPhone, isTouch } from '../shared/layout-mode.js';
 
 const LINE_PANE = 'linePane';
 const LINE_PANE_Z = 550;
-const TAIL_WIDTH = 76;   // Schweif von der Listenkante bis zur Linie
-const RUN_UP = 12;       // danach läuft die Linie erst gerade weiter: böge sie gleich ab, wirkte der Schweif schief
+const TAIL_WIDTH = 76;   // Länge des Schweifs
+const INSIDE = 30;       // so viel davon liegt schon im Eintrag, der Rest ragt aus der Liste
+const RUN_UP = 24;       // danach läuft die Linie erst gerade weiter: böge sie gleich ab, wirkte der Schweif schief
 const FRAME_LEFT = 14;   // so weit reicht das ::after des Rahmens nach links (= Schattenbreite, main-components.css)
 const STEPS = 60;        // Stützstellen der Linie
 
@@ -23,6 +25,8 @@ let current = null;
 let line = null;
 /** @type {HTMLElement | null} */
 let frame = null;
+/** Eintrag, dessen Fläche gerade in den Schweif übergeht @type {HTMLElement | null} */
+let row = null;
 let isZooming = false;
 
 /** Auf ganze Gerätepixel, wie der Browser die Fläche des Eintrags zeichnet @param {number} v */
@@ -30,16 +34,15 @@ const snap = v => Math.round(v * devicePixelRatio) / devicePixelRatio;
 const xy = (/** @type {number} */ x, /** @type {number} */ y) => `${+x.toFixed(2)} ${+y.toFixed(2)}`;
 
 /**
- * Umriss des Schweifs: volle Höhe an der Listenkante (x), am linken Ende so dick wie die Linie.
- * Rechts der Kante reicht er 2 px in den Eintrag, unten mit einem Keil: der füllt die runde Ecke der Liste, wenn der Eintrag ganz unten steht.
+ * Umriss des Schweifs: volle Höhe bei x, 76 px weiter links so dick wie die Linie. Je Seite EINE S-Kurve, dadurch kein Knick und kein Umschlag.
  * @param {number} x @param {number} y Mitte des Eintrags @param {number} h halbe Höhe des Eintrags @param {number} w halbe Dicke der Linie
- * @param {string} [rest] Umriss der Linie, wird am linken Ende eingefügt
+ * @param {string} [rest] Umriss der Linie, wird am linken Ende eingefügt @param {number} [right] so weit geht die Fläche rechts von x weiter
  */
-export function tailPath(x, y, h, w, rest = '') {
+export function tailPath(x, y, h, w, rest = '', right = 0) {
   const p = (/** @type {number} */ dx, /** @type {number} */ dy) => xy(x + dx, y + dy);
-  // Je Seite EINE S-Kurve: dadurch kein Knick und kein Umschlag am Wendepunkt. −40 und −26 = Länge der Griffe an Liste und Linie
-  return `M${p(2, -h)}L${p(0, -h)}C${p(-40, -h)} ${p(-26, -w)} ${p(-TAIL_WIDTH, -w)}${rest}` +
-    `L${p(-TAIL_WIDTH, w)}C${p(-26, w)} ${p(-40, h)} ${p(0, h)}L${p(28, h - 1)}L${p(2, .46 * h)}Z`;
+  // −40 und −26 = Länge der Griffe an Eintrag und Linie: länger = weicher
+  return `M${p(right, -h)}L${p(0, -h)}C${p(-40, -h)} ${p(-26, -w)} ${p(-TAIL_WIDTH, -w)}${rest}` +
+    `L${p(-TAIL_WIDTH, w)}C${p(-26, w)} ${p(-40, h)} ${p(0, h)}L${p(right, h)}Z`;
 }
 
 /** Leitpunkte der Linie: waagerecht aus dem Schweif, seitlich an den Pin. Pin rechts vom Schweif: Bogen außen herum @param {Point} from @param {Point} to @returns {Point[]} */
@@ -79,7 +82,8 @@ function pinPoint(marker, area) {
 function clear() {
   line?.remove();
   frame?.style.removeProperty('--tail');
-  line = frame = null;
+  row?.classList.remove('is-connected');
+  line = frame = row = null;
 }
 
 function draw() {
@@ -87,15 +91,15 @@ function draw() {
   const { item, marker, color, weight } = current;
   const box = /** @type {HTMLElement | null} */ (item.closest('.dropdown-main, .nearby-popover'));
   if (!box) { disconnect(); return; }   // Eintrag gibt es nicht mehr
-  if (box !== frame) clear();
+  if (box !== frame || item !== row) clear();
 
   // Nur der sichtbare Teil des Eintrags zählt (halb aus der Liste gescrollt)
-  const row = item.getBoundingClientRect(), list = /** @type {HTMLElement} */ (item.parentElement).getBoundingClientRect();
-  const top = snap(Math.max(row.top, list.top)), h = (snap(Math.min(row.bottom, list.bottom)) - top) / 2, w = weight / 2;
+  const own = item.getBoundingClientRect(), list = /** @type {HTMLElement} */ (item.parentElement).getBoundingClientRect();
+  const top = snap(Math.max(own.top, list.top)), h = (snap(Math.min(own.bottom, list.bottom)) - top) / 2, w = weight / 2;
   if (h <= w) { clear(); return; }
 
   const area = map.getContainer().getBoundingClientRect(), edge = box.getBoundingClientRect();
-  const x = edge.left - area.left, y = top + h - area.top, origin = map.containerPointToLayerPoint([0, 0]);
+  const x = edge.left + INSIDE - area.left, y = top + h - area.top, origin = map.containerPointToLayerPoint([0, 0]);
   if (!line) {
     line = document.createElement('div');
     line.className = 'connection-line';
@@ -106,8 +110,11 @@ function draw() {
   line.style.background = color;
   line.style.clipPath = `path("${tailPath(x, y, h, w, linePath({ x: x - TAIL_WIDTH, y }, pinPoint(marker, area), w))}")`;
   frame = box;
-  frame.style.setProperty('--tail', `path("${tailPath(FRAME_LEFT, top + h - snap(edge.top), h, w)}")`);
+  frame.style.setProperty('--tail', `path("${tailPath(FRAME_LEFT + INSIDE, top + h - snap(edge.top), h, w)}")`);
+  frame.style.setProperty('--tail-row', `path("${tailPath(edge.left + INSIDE - own.left, top + h - snap(own.top), h, w, '', own.width)}")`);
   frame.style.setProperty('--tail-color', color);
+  row = item;
+  row.classList.add('is-connected');
 }
 
 /** Eintrag mit seinem Pin verbinden; erneut aufrufen, wenn sich die Liste bewegt hat. Der Karte folgt die Linie von selbst. @param {HTMLElement} item @param {any} marker @param {string} color @param {number} weight */
