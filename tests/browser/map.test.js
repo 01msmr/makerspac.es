@@ -1,7 +1,7 @@
 // tests/browser/map.test.js — die Karte selbst im echten Browser: Kacheln, Cluster, Gesten, Knöpfe, Klick ins Leere, Einbettung als Hintergrund
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { launch, NOON, openPage, ready, serve, DESKTOP, PHONE, TABLET } from './_site.js';
+import { launch, NOON, openPage, ready, serve, DESKTOP, PHONE, TABLET, settledZoom } from './_site.js';
 
 let browser, site;
 before(async () => { [browser, site] = await Promise.all([launch(), serve()]); });
@@ -12,16 +12,6 @@ const layers = page => page.evaluate(() => ({ cluster: document.querySelectorAll
 async function until(check, ms = 8000) {
   for (const end = Date.now() + ms; ;) {
     try { return await check(); } catch (e) { if (Date.now() > end) throw e; await new Promise(r => setTimeout(r, 100)); }
-  }
-}
-/** Zoomstufe, sobald der Start-Zoom fertig ist (dreimal gleich) */
-async function settledZoom(page) {
-  for (let last = NaN, same = 0; ;) {
-    const now = await zoom(page);
-    same = now === last ? same + 1 : 0;
-    if (same === 3) return now;
-    last = now;
-    await page.waitForTimeout(250);
   }
 }
 /** Tippen mit einem oder zwei Fingern in der Kartenmitte (zweimal direkt nacheinander = Doppeltippen, ab 0,35 s Abstand nicht mehr) */

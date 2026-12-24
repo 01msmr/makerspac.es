@@ -67,14 +67,14 @@ export function escapeHtml(text) {
 
 /**
  * Größere Städte, etwa nach Einwohnern (ab rund 50.000): bekannt genug, um eine Gegend zu benennen. Neue Stadt mit einem Space → hier einreihen;
- * fehlt sie, heißt die Gruppe nur seltener nach ihr. Kurzform wie `shortCity`.
+ * fehlt sie, heißt die Gruppe nur seltener nach ihr. Brandenburg fehlt mit Absicht (klingt nach dem Land). Kurzform wie `shortCity`.
  */
 const LARGER_CITIES = ('Berlin,Kyiv,Wien,Hamburg,München,Köln,Frankfurt,Stuttgart,Düsseldorf,Leipzig,Dortmund,Essen,Bremen,Dresden,Hannover,Nürnberg,Zürich,Bochum,Wuppertal,'
   + 'Bielefeld,Bonn,Münster,Mannheim,Karlsruhe,Graz,Wiesbaden,Gent,Gelsenkirchen,Aachen,Braunschweig,Kiel,Chemnitz,Eindhoven,Halle,Magdeburg,Groningen,Freiburg,'
   + 'Krefeld,Mainz,Erfurt,Linz,Rostock,Kassel,Potsdam,Nijmegen,Saarbrücken,Hamm,Ludwigshafen,Oldenburg,Osnabrück,Arnhem,Leverkusen,Heidelberg,Darmstadt,Solingen,'
   + 'Salzburg,Regensburg,Paderborn,Neuss,Ingolstadt,Luxembourg,Bern,Fürth,Innsbruck,Heilbronn,Ulm,Würzburg,Leiden,Winterthur,Aalborg,Bottrop,Reutlingen,Erlangen,'
   + 'Koblenz,Recklinghausen,Trier,Jena,Bolzano-Bozen,Klagenfurt,Siegen,Gütersloh,Hildesheim,Hanau,Schwerin,Flensburg,Esslingen,Ludwigsburg,Gießen,Tübingen,Mechelen,'
-  + 'Konstanz,Worms,Minden,St. Gallen,Rheine,Wilhelmshaven,Brandenburg,Aschaffenburg,Bocholt,Kempten,Fulda,Dinslaken,Rosenheim,Nieuwegein,Neubrandenburg,'
+  + 'Konstanz,Worms,Minden,St. Gallen,Rheine,Wilhelmshaven,Aschaffenburg,Bocholt,Kempten,Fulda,Dinslaken,Rosenheim,Nieuwegein,Neubrandenburg,'
   + 'Friedrichshafen,Offenburg,Neu-Ulm,Greifswald,Stralsund,St. Pölten,Lingen,Ibbenbüren,Böblingen,Ravensburg').split(',');
 
 /** „Frankfurt am Main“ → „Frankfurt“, „Berlin-Moabit“ → „Berlin“, „JP Nijmegen“ (Rest der Postleitzahl) → „Nijmegen“ @param {string} city */

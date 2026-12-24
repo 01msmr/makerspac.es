@@ -79,3 +79,14 @@ export async function ready(page) {
   await page.waitForFunction(() => window.app?.nearbyHeader && window.app.locations?.some(l => l.isOpen === true) && document.querySelector('#suggestions-dropdown .listing-item, #search-counter.visible'), null, { timeout: 20000 });
   return page;
 }
+
+/** Zoomstufe, sobald der Start-Zoom fertig ist (dreimal gleich) */
+export async function settledZoom(page) {
+  for (let last = NaN, same = 0; ;) {
+    const now = await page.evaluate(() => window.app.map.getZoom());
+    same = now === last ? same + 1 : 0;
+    if (same === 3) return now;
+    last = now;
+    await page.waitForTimeout(250);
+  }
+}

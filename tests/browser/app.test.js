@@ -2,7 +2,7 @@
 // Läuft vor jedem Deploy (deploy.yml). Bewusst nur sichtbares Verhalten prüfen, keine internen Funktionen: Umbauten dürfen diese Tests nicht berühren.
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { DESKTOP, PHONE, TABLET, launch, openPage, ready, serve, spaces } from './_site.js';
+import { DESKTOP, PHONE, TABLET, launch, openPage, ready, serve, settledZoom, spaces } from './_site.js';
 
 // Beispiele aus den Daten: Spaces in Deutschland, die Städte mit den meisten Einträgen
 const german = spaces().filter(s => s.loc.country === 'Germany');
@@ -200,13 +200,14 @@ test('Abläufe', { concurrency: 4 }, async t => {
 
     flow('Rechtsklick auf die Karte: Spaces in der Nähe, Radius ändern', DESKTOP, { hash: `#/germany/${BIG.toLowerCase()}` }, async page => {
       await page.locator('.leaflet-popup, .leaflet-marker-icon').first().waitFor();
-      await page.waitForTimeout(1500);   // Auto-Zoom
+      await settledZoom(page);   // während der Fahrt träfe der Klick jedes Mal einen anderen Ort
       await page.mouse.click(500, 420, { button: 'right' });
       await page.locator('.nearby-popover').waitFor();
-      const before = await page.locator('.nearby-popover .listing-item').count();
-      assert.ok(before > 0);
-      await page.locator('.nearby-radius-clickarea').first().click();   // kleinster Umkreis
-      await eventually(async () => assert.ok(await page.locator('.nearby-popover .listing-item').count() < before));
+      const items = page.locator('.nearby-popover .listing-item'), pill = page.locator('.nearby-radius-pill'), areas = page.locator('.nearby-radius-clickarea');
+      assert.ok(await items.count() > 0);
+      const before = await items.count(), isSmallest = await pill.getAttribute('data-current-index') === '0';   // der erste Umkreis richtet sich nach der Gegend
+      await (isSmallest ? areas.last() : areas.first()).click();
+      await eventually(async () => assert.ok(isSmallest ? await items.count() > before : await items.count() < before));
     }),
 
     flow('Umzugslink: Favoriten und Sprache kommen auf dem neuen Gerät an', DESKTOP, { hash: `#s=0en-${f1}.${f2}` }, async page => {
