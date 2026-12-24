@@ -298,7 +298,7 @@ a#titleurl:hover h3.space-unknown .fas {
 .popup-workshops {
   display: grid;
   grid-template-columns: repeat(var(--ws-cols, 3), auto);   /* Anzahl: workshopColumns() in workshop-types.js */
-  gap: 2px 8px;
+  gap: 1px 8px;
   margin: 6px 0 5px;
   padding: 0 6px;
   list-style: none;
@@ -384,7 +384,7 @@ a.popup-visit-row:active .popup-address-lines { color: white; }
 }
 
 /* Zu wenig Platz über UND unter dem Pin (viele Werkstätten, kleines Fenster): enger setzen (marker-manager.js adjustPopupPosition) */
-.popup-tight .popup-workshops { row-gap: 1px; margin: 4px 0; font-size: 12px; line-height: 13px; }
+.popup-tight .popup-workshops { row-gap: 0; margin: 4px 0; font-size: 12px; line-height: 13px; }
 .popup-tight .popup-visit { line-height: 1.35; }
 .leaflet-container .popup-tight .popup-visit-row { padding-block: 2px; }
 
