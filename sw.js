@@ -68,6 +68,7 @@ const STATIC_ASSETS = [
   '/js/search/listing-core.js',
   '/js/map/zoom-manager.js',
   '/js/search/search-filter.js',
+  '/js/search/search-cursor.js',
   '/js/search/search-pills.js',
   '/js/search/autocomplete-manager.js',
   '/js/search/search-header.js',

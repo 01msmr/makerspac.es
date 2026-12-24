@@ -193,6 +193,7 @@ search-header.js    → Such-Kopf: Eingabe, Tastatur, Ablauf Eingabe → Filter 
 category-filters.js → Filter je Kategorie (aktiv/wählen/löschen/Name/Symbol, kein DOM) = searchHeader.filters; category-bar.js = Filter-Leiste (Desktop/Tablet)
 result-list.js      → Trefferliste (#suggestions-dropdown): Ländergruppen, Höhe; search-counter.js = Trefferzahl + Chips in der Karte
 admin-shortcut.js   → „/admin“ im Suchfeld öffnet das Admin-Review sofort in neuem Tab (wie /demo; Leaf)
+search-cursor.js    → Cursor blinkt am Desktop im Suchfeld, solange ihn nichts anderes braucht; kehrt nur nach Klick/Buchstabe zurück, nie von selbst (Leaf)
 search-pills.js     → Filter-Pills in der Suchleiste (SearchPillsManager)
 autocomplete-manager.js → Autocomplete-Dropdown, Städte/PLZ-Vorschläge
 listing-core.js     → Item-Rendering, Hover, Connection Line, i18n-Cache

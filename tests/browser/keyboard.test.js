@@ -56,6 +56,56 @@ test('Tastatur und Vorlese-Programme', { concurrency: 4 }, async t => {
       await until(async () => assert.equal(await pill.getAttribute('aria-pressed'), 'true'));
     }),
 
+    flow('Cursor: Eine Kartenfahrt nimmt ihn niemandem weg; nach jedem Klick blinkt er wieder im Suchfeld; Tippen geht immer', DESKTOP, async page => {
+      const active = () => page.evaluate(() => document.activeElement.id || document.activeElement.className || document.activeElement.tagName);
+      const inSearch = () => until(async () => assert.equal(await active(), 'search-bar'));
+      const ride = async () => { await page.evaluate(() => window.app.searchHeader.reZoom()); await page.waitForTimeout(2500); };   // Fahrt samt Rahmen
+      const openNearby = async () => {   // Rechtsklick (gilt überall auf der Karte), sobald sie steht
+        const view = () => page.evaluate(() => `${window.app.map.getCenter()} ${window.app.map.getZoom()}`);
+        for (let before = '', now = await view(); before !== now;) { before = now; await page.waitForTimeout(900); now = await view(); }
+        await page.mouse.click(400, 400, { button: 'right' });
+        await nearby.waitFor();
+      };
+      const nearby = page.locator('.nearby-popover'), search = page.locator('#search-bar');
+
+      await page.locator('.filter-pill[data-category="workshops"]').press('Enter');
+      await until(async () => assert.match(await active(), /filter-popover-item/));
+      await ride();
+      assert.match(await active(), /filter-popover-item/);
+      await page.keyboard.press('Escape');
+      await page.keyboard.press('b');   // Tastatur: der erste Buchstabe landet schon im Suchfeld
+      await inSearch();
+      assert.equal(await search.inputValue(), 'b');
+      const shorter = await page.locator('#suggestions-dropdown .listing-item').count();
+
+      await openNearby();   // löscht die Suche und bleibt offen, Cursor im Suchfeld
+      await inSearch();
+      await ride();
+      assert.equal(await nearby.count(), 1);
+      await page.keyboard.press('Escape');
+      await nearby.waitFor({ state: 'detached' });
+      await until(async () => assert.ok(await page.locator('#suggestions-dropdown .listing-item').count() > shorter));
+
+      await openNearby();
+      await inSearch();
+      await page.keyboard.type('kiel');   // Tippen beendet die Ansicht
+      await nearby.waitFor({ state: 'detached' });
+      assert.equal(await search.inputValue(), 'kiel');
+      await ride();
+
+      await page.mouse.move(400, 600);   // Karte ziehen: Cursor zurück, der Knopf „zurück zum Ausschnitt“ bleibt trotzdem stehen
+      await page.mouse.down();
+      await page.mouse.move(520, 640, { steps: 5 });
+      await page.mouse.up();
+      await inSearch();
+      await page.locator('#desktop-rezoom-btn.visible').waitFor();
+
+      await page.click('.settings-gear-button-solo:has(.fa-gear)');
+      await page.locator('.settings-popover:not(.is-hidden)').waitFor();
+      await page.click('.settings-close-btn');
+      await inSearch();
+    }),
+
     flow('Einstellungen nur mit Tastatur: öffnen, Sprache wählen, Escape führt zum Zahnrad zurück', DESKTOP, async page => {
       const gear = page.locator('.settings-gear-button-solo:has(.fa-gear)');
       await page.keyboard.press('Tab');

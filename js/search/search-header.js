@@ -13,6 +13,7 @@ import { CategoryFilters } from './category-filters.js';
 import { isMobileUI, isPhone, isTouch } from '../shared/layout-mode.js';
 import { ResultList } from './result-list.js';
 import { SearchCounter } from './search-counter.js';
+import { keepCursorInSearch } from './search-cursor.js';
 import { SearchPillsManager } from './search-pills.js';
 import { markerStateManager } from '../map/marker-state.js';
 import { isZoomCommand, isZoomCommandPrefix } from '../map/zoom-manager.js';
@@ -80,6 +81,7 @@ export class SearchHeader {
     });
 
     this.focusSearchBarIfDesktop();
+    keepCursorInSearch(focusSearch);
     this._bindSearchBar();
     this._bindDropdown();
     this._bindMap();
@@ -136,10 +138,7 @@ export class SearchHeader {
     dropdown.classList.add('listing-container');   // einheitliche Navigation (listing-core.js)
     this.listingCore.setupMouseTracking(dropdown);
     dropdown.addEventListener('scroll', () => this._redrawLine());
-    dropdown.addEventListener('wheel', (e) => {
-      e.stopPropagation();
-      setTimeout(() => this.focusSearchBarIfDesktop(), 0);
-    }, { passive: true });
+    dropdown.addEventListener('wheel', (e) => e.stopPropagation(), { passive: true });
     dropdown.addEventListener('mousedown', (e) => e.preventDefault());   // Suchfeld behält den Fokus
   }
 
@@ -248,20 +247,18 @@ export class SearchHeader {
     this.triggerFilterUpdate();
   }
 
+  /** Handy/Tablet: Tipp ins Suchfeld zeigt die Liste. Am Desktop ist sie immer da, der Cursor im Feld ändert nichts. */
   handleSearchFocus() {
+    if (!isMobileUI()) return;
     this.zoomManager?.resetUserMoved();
     // Filter-Pane bleibt offen: Suche und Filter lassen sich kombinieren
     if (isPhone()) this.searchBar.closest('.search-container')?.classList.add('bar-focused');
 
     this.listingCore.cleanupHoverSVG();
     this.listingCore.clearAllHoverEffects();
-    this.categoryBar?.render();
     this.suggestionsDropdown.classList.add('is-active');
     this.searchBar.classList.add('has-suggestions');
-
-    this._skipAutoZoom = true;
-    this.triggerFilterUpdate();
-    this._skipAutoZoom = false;
+    this.refresh();
   }
 
   handleSearchBlur() {
@@ -330,10 +327,15 @@ export class SearchHeader {
   }
 
   _filterWithoutZoom() {
+    this.refresh();
+    this.afterFilterChange();
+  }
+
+  /** Liste und Pins nach dem aktuellen Stand neu aufbauen; die Karte bleibt stehen */
+  refresh() {
     this._skipAutoZoom = true;
     this.triggerFilterUpdate();
     this._skipAutoZoom = false;
-    this.afterFilterChange();
   }
 
   /** Die Eingabe bestimmt ab jetzt die Treffer, nicht mehr der geöffnete Orts-Link (sonst bliebe dessen Vorfilter bei leerer Suche aktiv) */

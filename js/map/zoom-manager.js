@@ -145,7 +145,6 @@ class ZoomManager {
   constructor() {
     this.map = null;
     this.suggestionsDropdown = null;
-    this.searchBar = null;
 
     // State
     this.previousZoomBounds = null;
@@ -179,14 +178,13 @@ class ZoomManager {
     this.map = map;
     this._zoomSnap = map.options.zoomSnap;   // Einrasten des Mausrads; Auto-Zoom hebt es kurz auf (nie den aktuellen Wert merken: der ist im Flug 0)
     this.suggestionsDropdown = document.getElementById('suggestions-dropdown');
-    this.searchBar = document.getElementById('search-bar');
 
     // Nutzer-Drag/-Zoom setzt _userMoved → Auto-Zoom pausiert bis Suchinteraktion
     map.on('dragstart', () => { this._userMoved = true; });
     map.on('zoomstart', () => { if (!this._isAutoZooming) this._userMoved = true; });
   }
 
-  /** Setzt _userMoved zurück – aufgerufen wenn Searchbar fokussiert oder Text geändert */
+  /** Setzt _userMoved zurück – aufgerufen wenn der Suchtext geändert wird */
   resetUserMoved() {
     this._userMoved = false;
   }
@@ -247,7 +245,7 @@ class ZoomManager {
       }
 
       // Mobile/Tablet: schneller, direkter Zoom ohne Frame-Effekte
-      // Nur wenn Nutzer die Karte nicht manuell bewegt hat (wird durch Searchbar-Fokus/Input zurückgesetzt)
+      // Nur wenn Nutzer die Karte nicht manuell bewegt hat (wird durch Eingabe bzw. Tipp ins Suchfeld zurückgesetzt)
       if (isMobileUI()) {
         if (appContext.searchHeader?._manualSpaceClick) return;
         if (this._userMoved) return;
@@ -480,14 +478,7 @@ class ZoomManager {
 
     setTimeout(() => {
       this.removeZoomPreviewFrame(secondFrameInfo?.layer);
-      this.refocusSearch();
     }, 800);
-  }
-
-  /** Nach der Fahrt weitertippen können (Desktop) — aber nie aus einem anderen Feld oder einem offenen Fenster heraus: dort spränge der Cursor weg */
-  refocusSearch() {
-    if (isMobileUI() || document.activeElement?.closest('input, select, textarea, [role="dialog"]') || document.querySelector('[aria-modal="true"]')) return;
-    this.searchBar?.focus();
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
@@ -519,7 +510,6 @@ class ZoomManager {
       this._isAutoZooming = false;
       this.suggestionsDropdown?.classList.remove('is-zooming');
       document.getElementById('map')?.classList.remove('map-is-zooming');   // auch von einem abgelösten Flug
-      this.refocusSearch();
     });
   }
 

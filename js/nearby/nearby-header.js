@@ -7,7 +7,7 @@
 
 import AppConfig from '../shared/config.js';
 import { appContext } from '../shared/app-context.js';
-import { isPhone, isTouch, safeTop } from '../shared/layout-mode.js';
+import { isMobileUI, isPhone, isTouch, safeTop } from '../shared/layout-mode.js';
 import { onLongPress } from './long-press.js';
 import { SearchCircle } from './nearby-circle.js';
 import { NearbyHint } from './nearby-hint.js';
@@ -67,7 +67,10 @@ export class NearbyHeader {
 
   setupTriggers() {
     const { map } = this;
-    document.getElementById('search-bar')?.addEventListener('focus', () => this.hide());
+    // Suchen beendet die Ansicht. Am Desktop steht der Cursor ohnehin im Suchfeld (search-cursor.js): dort zählt erst das Tippen
+    const searchBar = document.getElementById('search-bar');
+    searchBar?.addEventListener('focus', () => { if (isMobileUI()) this.hide(); });
+    searchBar?.addEventListener('input', () => { if (this.popover.isOpen) this.hide({ refreshList: false }); });   // die Eingabe filtert selbst
 
     const afterLongPress = () => Date.now() - this.lastLongPress < LONG_PRESS_GUARD_MS;
     const showAt = (/** @type {any} */ e) => this.showAtCursor(e.latlng.lat, e.latlng.lng, e.originalEvent.clientX, e.originalEvent.clientY);
@@ -135,7 +138,8 @@ export class NearbyHeader {
     document.getElementById('search-bar')?.blur();
   }
 
-  hide() {
+  /** @param {{ refreshList?: boolean }} [o] */
+  hide({ refreshList = this.popover.isOpen } = {}) {
     if (this.circle.isDragging) return;
     clearTimeout(this.phoneZoomTimer);
     this.listingCore.clearAllHoverEffects();
@@ -148,7 +152,7 @@ export class NearbyHeader {
     if (searchHeader?._nearbyMode) {   // Handy: normale Liste wiederherstellen
       searchHeader._nearbyMode = false;
       searchHeader.triggerFilterUpdate();
-    }
+    } else if (refreshList) searchHeader?.refresh();   // resetSearch() hat Suche und Filter still gelöscht: Liste nachziehen
     this.map.keyboard.enable();
     this.map.dragging.enable();
     this.hint.reset();
