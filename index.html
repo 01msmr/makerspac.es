@@ -32,9 +32,6 @@
           p.catch(function () { /* fetchEarly fällt auf einen normalen fetch zurück */ });
           early[u] = p;
         });
-        // Türstatus gleich mit: Die Liste beginnt mit den offenen Spaces und soll nicht umspringen (kleine Datei; Zeitstempel umgeht Zwischenspeicher)
-        early['status.json'] = fetch('status.json?' + Date.now());
-        early['status.json'].catch(function () { /* wie oben */ });
       } catch (e) { /* ohne frühen Fetch läuft alles wie bisher */ }
     })();
   </script>
@@ -133,7 +130,7 @@
   </script>
 
   <!-- App-JS: map.js als ES Module (importiert alle App-Module) -->
-  <link rel="modulepreload" href="js/map-WJXRBPCY.js" />
+  <link rel="modulepreload" href="js/map-KSPFCD5K.js" />
   <link rel="modulepreload" href="js/chunk-RNCJJPVC.js" />
   <link rel="modulepreload" href="js/chunk-S5NBMGUI.js" />
   <link rel="modulepreload" href="js/chunk-EPMMOGVQ.js" />
@@ -141,7 +138,7 @@
   <link rel="modulepreload" href="js/chunk-U5CBF4B6.js" />
   <link rel="modulepreload" href="js/chunk-ZISQAPBN.js" />
   <link rel="modulepreload" href="js/chunk-TDJSPTPS.js" />
-  <script type="module" src="js/map-WJXRBPCY.js"></script>
+  <script type="module" src="js/map-KSPFCD5K.js"></script>
 
   <!-- JSON-LD: WebApplication -->
   <script type="application/ld+json">
