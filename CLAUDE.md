@@ -96,7 +96,7 @@ _isAutoZooming      → true während executeZoom() + executeThreeFrameZoom() (D
 - `searchFilter.lastLocationsForZoom` — letztes Zoom-Ziel (kann Subset sein, z.B. einzelner ID-Match)
 - `searchFilter.lastFilteredIds` — Set der IDs aus lastFilteredLocations (O(1)-Lookup für Marker-Icon-Updates)
 - `document.dispatchEvent(new Event('filterResultsChanged'))` — feuert nach jedem `_notifyResultsChange()`
-- Dropdown: alle gefilterten Locations werden gerendert (kein Cap) — `CONFIG.settings.maxListItems` gilt nur noch für das Nearby-Popover (nearby-header.js), nicht für das Dropdown
+- Dropdown: alle gefilterten Locations werden gerendert (kein Cap) — `CONFIG.settings.maxListItems` gilt nur noch für das Nearby-Popover (nearby-popover.js), nicht für das Dropdown
 
 ### Mobile-Layout — Seite nie breiter als das Gerät
 `document.documentElement.scrollWidth` muss `window.innerWidth` entsprechen. Unsichtbare Überhänge
@@ -188,7 +188,8 @@ listing-core.js     → Item-Rendering, Hover, Connection Line, i18n-Cache
 layout-mode.js      → isMobileUI()/isTablet()/isPhone() + Grid-Maße (SSOT der Media-Queries, Leaf)
 dropdown-pager.js   → Blättern/Snap-Grid/Nummern im Dropdown (Phone/Tablet)
 mobile-filter.js    → Mobile Filter-Sheet
-nearby-header.js    → Nearby-Popover (Rechtsklick / Long-Press)
+nearby-header.js    → „In der Nähe“ (Rechtsklick / langes Tippen): Ablauf + Zustand; nearby-popover.js = Desktop/Tablet, nearby-panel.js = Handy,
+                       nearby-circle.js = Kreis, nearby-radius.js = Regler, nearby-hint.js = Hinweis am Mauszeiger, long-press.js (Leaf)
 routing.js          → Adresse ↔ Ansicht: Ort + Filter #/germany?open&laser&fav (viewHash/handleRoute; Namen: FILTER_LINKS); Favoriten/Farbe/Sprache stehen NIE in der Adresse, nur im Umzugslink #s=…
 zoom-manager.js     → Auto-Zoom, Three-Frame-Zoom, _isAutoZooming/_userMoved
 

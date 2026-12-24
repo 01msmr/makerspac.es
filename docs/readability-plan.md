@@ -6,7 +6,8 @@ Duplikate. Reihenfolge = Nutzen/Risiko. Jeder Schritt für sich: erst ein Test f
 
 **Erledigt:** `layout-mode.js` als einzige Quelle für Touch/Phone/Tablet (Wächter `layout-mode.test.js`), `isDarkMode()` nur in `colours.js`,
 `dropdown-pager.js` aus `mobile-filter.js`, Event-Bindung im Such-Header zerlegt, Nachladen seltener Module, Adresse = Ansicht (ADR-014),
-Doku gestrafft, Quelltext in `js/` und `css/` (ADR-015), ausgeliefert wird gebaut (ADR-016), „+“-Fenster samt Formular in 9 Module geteilt, Einstellungs-Menü (3 Module, lazy).
+Doku gestrafft, Quelltext in `js/` und `css/` (ADR-015), ausgeliefert wird gebaut (ADR-016), „+“-Fenster samt Formular in 9 Module geteilt, Einstellungs-Menü (3 Module, lazy),
+„In der Nähe“ (7 Module, 1367 → 244 Zeilen im Ablauf).
 
 ## 1. Sehr lange Funktionen (kapseln schon einen Bereich, also leicht zu teilen)
 
@@ -16,20 +17,11 @@ Doku gestrafft, Quelltext in `js/` und `css/` (ADR-015), ausgeliefert wird gebau
 
 Danach, wenn man ohnehin dran ist: `listing-core.setupItemListeners` (138), `mobile-filter.renderSection` (135), `search-filter.applyFilters` (133).
 
-## 2. `nearby-header.js` (1367 Zeilen) aufteilen
-Eine Klasse mit vier Aufgaben, Schnitt entlang der Methoden:
-- **Popover Desktop** (`showPopover`, `positionPopover`, `setupPopoverDrag/Resize`, Slider) → `nearby-popover.js`
-- **Phone-Panel** (`showMobileNearby`, `updateMobileNearby`, `_renderMobileList`, `_fitMobileToCircle`) → `nearby-mobile.js`
-- **Suchkreis** (`drawSearchCircle`, `setupCircleDrag`) → `nearby-circle.js`
-- Rest (Daten, Geocoding, Radius) bleibt in `NearbyHeader`.
-
-Vorher Tests für Radius und Abstand; danach im Browser: Rechtsklick/Long-Press, Radius ändern, Kreis ziehen.
-
-## 3. `search-header.js` (1263 Zeilen) entschlacken
+## 2. `search-header.js` (1263 Zeilen) entschlacken
 - Kategorie-Pills und Popover (`createCategoryPill`, `createActiveFiltersSection`, `selectCategoryOption`, …) → `category-filter-ui.js`.
 - `handleItemClick`: Desktop- und Touch-Pfad trennen.
 
-## 4. `search.css` (1555 Zeilen)
+## 3. `search.css` (1555 Zeilen)
 Nach Verantwortung gliedern: Register als Kommentar oben, Phone-Regeln zusammen.
 
 ## Nicht tun

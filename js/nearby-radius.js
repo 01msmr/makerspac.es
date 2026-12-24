@@ -1,0 +1,124 @@
+// @ts-check
+// nearby-radius.js - Umkreis-Regler (Schiene mit Pille) für Popover und Phone-Panel: HTML, Ziehen, Klicken, Pfeile.
+// Kennt weder Karte noch Liste; meldet nur den gewählten Wert.
+
+/** Abstand der Pillenmitte vom Innenrand der Schiene in px = halbe Pillenbreite (19) + Abstand 2 px — derselbe Abstand wie oben/unten (Innenhöhe 26 − Pille 22 = 2 × 2 px),
+ *  damit die Pille an den Enden konzentrisch in der Schiene sitzt. Die äußeren Beschriftungen (.nearby-radius-labels left/right: 6 px) haben denselben Abstand → die Pille sitzt auf allen fünf Werten mittig. */
+const PILL_EDGE = 21;
+
+/** left-Wert für Stufe `index` von `count` @param {number} index @param {number} count */
+const pillLeft = (index, count) => `calc(${PILL_EDGE}px + (100% - ${2 * PILL_EDGE}px) * ${index / (count - 1)})`;
+
+/** @param {number} index @param {number} count */
+const clampIndex = (index, count) => Math.max(0, Math.min(index, count - 1));
+
+/** Radius `delta` Stufen weiter (an den Enden bleibt er) @param {number[]} radii @param {number} current @param {number} delta */
+export const steppedRadius = (radii, current, delta) => radii[clampIndex(radii.indexOf(current) + delta, radii.length)];
+
+/** @param {number[]} radii @param {number} current */
+export function radiusSliderHtml(radii, current) {
+  const t = (/** @type {string} */ k) => window.i18n?.t(`nearbySpaces.${k}`);
+  const index = radii.indexOf(current), last = radii.length - 1;
+  return `
+    <div class="nearby-radius-slider-container">
+      <div class="nearby-radius-slider-row">
+        <span class="nearby-radius-label-prefix">${t('radius') || 'Umkreis'} (km)</span>
+        <div class="nearby-radius-track">
+          <div class="nearby-radius-labels">
+            ${radii.map((r, i) => `<span class="nearby-radius-label ${i === index ? 'active' : ''}" data-index="${i}">${r}</span>`).join('')}
+          </div>
+          <div class="nearby-radius-pill${index <= 0 ? ' at-min' : ''}${index >= last ? ' at-max' : ''}" data-current-index="${index}" style="left: ${pillLeft(index, radii.length)}">
+            <button type="button" class="nearby-radius-step nearby-radius-step-prev" tabindex="-1" aria-label="${t('radiusPrev') || 'smaller radius'}">&lsaquo;</button>
+            <span class="nearby-radius-pill-value">${current}</span>
+            <button type="button" class="nearby-radius-step nearby-radius-step-next" tabindex="-1" aria-label="${t('radiusNext') || 'larger radius'}">&rsaquo;</button>
+          </div>
+          ${radii.map((_, i) => `<button class="nearby-radius-clickarea" data-index="${i}" style="left: ${pillLeft(i, radii.length)}"></button>`).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/** Zahl in der Pille; an den Enden blendet das CSS den jeweiligen Pfeil aus @param {HTMLElement} pill @param {number[]} radii @param {number} index */
+export function setPillValue(pill, radii, index) {
+  const value = pill.querySelector('.nearby-radius-pill-value');
+  if (value) value.textContent = String(radii[index]);
+  pill.classList.toggle('at-min', index <= 0);
+  pill.classList.toggle('at-max', index >= radii.length - 1);
+  pill.dataset.currentIndex = String(index);
+}
+
+/** Regler auf einen Wert stellen (Pille gleitet per CSS dorthin) @param {ParentNode | null} root @param {number[]} radii @param {number} radius */
+export function moveSliderTo(root, radii, radius) {
+  const pill = /** @type {HTMLElement | null} */ (root?.querySelector('.nearby-radius-pill') ?? null);
+  if (!root || !pill) return;
+  const index = radii.indexOf(radius);
+  pill.style.left = pillLeft(index, radii.length);
+  setPillValue(pill, radii, index);
+  root.querySelectorAll('.nearby-radius-label').forEach((label, i) => label.classList.toggle('active', i === index));
+}
+
+/**
+ * Bedienung anschließen (nach jedem Neuaufbau des HTML).
+ * @param {HTMLElement} root Container mit dem Regler
+ * @param {{ radii: number[], onPick: (radius: number) => void, onStep: (delta: number) => void }} o
+ */
+export function connectSlider(root, { radii, onPick, onStep }) {
+  const pill = /** @type {HTMLElement | null} */ (root.querySelector('.nearby-radius-pill'));
+  const track = /** @type {HTMLElement | null} */ (root.querySelector('.nearby-radius-track'));
+  if (!pill || !track) return;
+  let dragging = false;
+
+  /** Mauszeiger → Pillenmitte in px ab Innenrand der Schiene (Bezug von left:… ist die Padding-Box, ohne 1 px Rand) @param {MouseEvent} e */
+  const pillX = (e) => {
+    const x = e.clientX - track.getBoundingClientRect().left - track.clientLeft;
+    return Math.max(PILL_EDGE, Math.min(x, track.clientWidth - PILL_EDGE));
+  };
+  /** @param {number} x */
+  const indexAt = (x) => clampIndex(Math.round((x - PILL_EDGE) / (track.clientWidth - 2 * PILL_EDGE) * (radii.length - 1)), radii.length);
+
+  // Pille ziehen
+  pill.addEventListener('pointerdown', (e) => {
+    e.stopPropagation();
+    e.preventDefault();
+    dragging = true;
+    pill.classList.add('dragging');
+    pill.setPointerCapture(e.pointerId);
+  });
+  pill.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    e.stopPropagation();
+    const x = pillX(e);
+    pill.style.left = `${x}px`;
+    setPillValue(pill, radii, indexAt(x));   // zeigt beim Ziehen sofort den Wert, auf den sie einrastet
+  });
+  pill.addEventListener('pointerup', (e) => {
+    if (!dragging) return;
+    e.stopPropagation();
+    dragging = false;
+    pill.classList.remove('dragging');
+    pill.releasePointerCapture(e.pointerId);
+    onPick(radii[Number(pill.dataset.currentIndex)]);
+  });
+
+  // Klick auf die Schiene oder einen Wert
+  track.addEventListener('pointerdown', (e) => e.stopPropagation());   // zieht nicht das Popover
+  track.addEventListener('click', (e) => {
+    const target = /** @type {HTMLElement} */ (e.target);
+    if (dragging || pill.contains(target)) return;
+    onPick(radii[target.classList.contains('nearby-radius-label') ? Number(target.dataset.index) : indexAt(pillX(e))]);
+  });
+  root.querySelectorAll('.nearby-radius-clickarea').forEach(area => area.addEventListener('pointerdown', (e) => {
+    e.stopPropagation();
+    onPick(radii[Number(/** @type {HTMLElement} */ (area).dataset.index)]);
+  }));
+
+  // Pfeile neben dem aktiven Wert: ein Schritt kleiner / größer (wie ← → auf der Tastatur)
+  pill.querySelectorAll('.nearby-radius-step').forEach(btn => {
+    btn.addEventListener('pointerdown', (e) => e.stopPropagation());   // startet kein Ziehen der Pille
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      onStep(btn.classList.contains('nearby-radius-step-next') ? 1 : -1);
+    });
+  });
+}

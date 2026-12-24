@@ -125,23 +125,33 @@ test('Schweif: zwei Teile (rechts fixed über dem Dropdown, links in connectorPa
   assert.match(css, /#current-connector-left \{[^}]*position: absolute;[^}]*width: 41px;/s);
 });
 
-test('Nearby-Popover: nie z-weise unter/über der Suchspalte — links daneben oder komplett darunter (y), auch beim Ziehen', () => {
-  const js = read('js/nearby-header.js');
-  assert.match(js, /_placeClear\(left, top, w, h\) \{[\s\S]*?\.search-container'\)\?\.getBoundingClientRect\(\)/);
-  assert.match(js, /const below = r\.bottom \+ 8;/, 'darunter (y) ist erlaubt');
-  assert.match(js, /if \(leftFit >= 8\) l = leftFit;/, 'sonst links daneben');
-  assert.match(js, /this\._placeClear\(mouseX \+ 15, mouseY \+ 15, popWidth, popHeight\)/);
-  assert.match(js, /this\._placeClear\(e\.clientX - startPos\.x, e\.clientY - startPos\.y,/, 'auch beim Ziehen');
-  assert.match(js, /const popWidth = this\.popoverElement\.offsetWidth \|\| 320;/);
+test('Nearby-Popover: nie z-weise unter/über der Suchspalte — links daneben oder komplett darunter (y); Ziehen: tests/browser/nearby.test.js', async () => {
+  const search = { left: 900, right: 1200, bottom: 500, width: 300 };
+  const old = { window: globalThis.window, document: globalThis.document };
+  const at = (innerWidth, rect) => {
+    globalThis.window = { ...old.window, innerWidth, innerHeight: 800 };
+    globalThis.document = { ...old.document, querySelector: () => ({ getBoundingClientRect: () => rect }) };
+  };
+  globalThis.window ??= {}; globalThis.document ??= {};
+  try {
+    at(1280, search);
+    const { placeClear } = await import('../js/nearby-popover.js');
+    assert.deepEqual(placeClear(100, 100, 320, 300), { left: 100, top: 100 }, 'frei: bleibt, wo es soll');
+    assert.deepEqual(placeClear(800, 100, 320, 250), { left: 572, top: 100 }, 'sonst links daneben');
+    assert.deepEqual(placeClear(850, 520, 320, 250), { left: 850, top: 520 }, 'komplett darunter ist erlaubt');
+    assert.deepEqual(placeClear(2000, 2000, 320, 250), { left: 952, top: 542 }, 'nie aus dem Fenster');
+    at(500, { left: 150, right: 450, bottom: 300, width: 300 });
+    assert.deepEqual(placeClear(100, 50, 320, 250), { left: 100, top: 308 }, 'kein Platz links: darunter');
+  } finally { Object.assign(globalThis, old); }
 });
 
 test('Nearby: Header-Ecken oben rund wie das Popover; Pille konzentrisch in der Schiene (2 px rundum)', () => {
-  const css = read('css/nearby.css'), js = read('js/nearby-header.js');
+  const css = read('css/nearby.css'), js = read('js/nearby-radius.js');
   assert.match(css, /\.nearby-popover-header \{[^}]*border-radius: 16px 16px 0 0;/s);
   assert.match(js, /const PILL_EDGE = 21;/, 'halbe Pille 19 + 2 px Abstand');
   assert.match(css, /\.nearby-radius-labels \{[^}]*left: 6px;[^}]*right: 6px;/s, 'Beschriftungen mit demselben Abstand wie die Pille');
   assert.match(js, /track\.clientWidth - PILL_EDGE/, 'Bezug = Padding-Box der Schiene');
-  assert.match(js, /e\.clientX - trackRect\.left - track\.clientLeft/);
+  assert.match(js, /e\.clientX - track\.getBoundingClientRect\(\)\.left - track\.clientLeft/);
 });
 
 test('Pin-Popup: Rand als Ring mit Ausschnitt an der Spitze (unten; gespiegelt oben), Spitze deckt die Randzeile ab, Phone ohne Ring', () => {
