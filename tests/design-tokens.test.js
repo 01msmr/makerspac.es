@@ -48,6 +48,6 @@ test('5: tokens.css ist das erste App-Stylesheet (blockierend) in index.html und
 
 test('6: die Ebenen-Leiter ist aufsteigend (Popup < Steuerung < Suchspalte < Hinweis < Toast < Overlay)', () => {
   const v = n => Number(tokens.match(new RegExp(`--z-${n}:\\s*(\\d+)`))[1]);
-  const order = ['connection-line', 'map-ui', 'title', 'popup', 'controls', 'panel', 'notice', 'hint', 'toast', 'sheet', 'sheet-top', 'consent', 'overlay', 'overlay-top'];
+  const order = ['map-ui', 'title', 'popup', 'controls', 'panel', 'notice', 'hint', 'toast', 'sheet', 'sheet-top', 'consent', 'overlay', 'overlay-top'];
   for (let i = 1; i < order.length; i++) assert.ok(v(order[i]) > v(order[i - 1]), `${order[i]} muss über ${order[i - 1]} liegen`);
 });

@@ -7,7 +7,6 @@
 //
 // Alle bestehenden Imports (import AppConfig from './config.js') bleiben unverändert.
 
-import { appContext } from './app-context.js';
 import { calculateDistance, escapeHtml, zfill } from './place.js';
 import {
   COLOURS,
@@ -264,123 +263,6 @@ export function createLeafletIcon(color, scale = 1.0, pinOpacity = 1) {
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
-// SCHWEIF SVG (Connector zwischen Liste und Karte)
-// ═══════════════════════════════════════════════════════════════════════════
-
-// schweif3-erw.svg
-const SCHWEIF_PATH = 'M1387.99,414.821C1344.24,414.778 1297.9,421.73 1252.77,436.929C1207.64,452.128 1163.71,475.574 1125.21,505.909C1086.72,536.244 1053.65,573.467 1028.31,613.793C1002.98,654.118 985.382,697.547 975.191,740.09C956.386,819.552 914.422,896.452 844.896,952.282C810.133,980.198 768.48,1002.85 721.184,1018.21C673.888,1033.58 620.949,1041.66 564.569,1041.62L564.569,1157.61C620.949,1157.57 673.888,1165.65 721.184,1181.02C768.48,1196.38 810.133,1219.03 844.896,1246.95C914.422,1302.78 956.386,1379.68 975.191,1459.14C985.382,1501.68 1002.98,1545.11 1028.31,1585.44C1053.65,1625.76 1086.72,1662.99 1125.21,1693.32C1163.71,1723.65 1207.64,1747.1 1252.77,1762.3C1297.9,1777.5 1344.24,1784.45 1387.99,1784.41L1387.99,786.606L1831.07,414.821L1387.99,414.821Z';
-const SCHWEIF_TRANSFORM = 'matrix(4.16667,0,0,-4.16667,0,9163.45)';
-const CONNECTOR_OFFSET_LEFT = -50;
-const CONNECTOR_OFFSET_TOP  = -0.5;
-
-// Der Schweif besteht aus ZWEI Teilen mit demselben Pfad und Maßstab (nur der viewBox-Ausschnitt unterscheidet sich, kein clip-path):
-//   rechts  (#current-connector, position:fixed, z 1001): ab SEAM_PX links der Item-Kante bis in den Eintrag — liegt über dem Dropdown und
-//           überdeckt dessen Box-Shadow-Streifen (≈ 8 px Blur + 1 px Spread = 10 px)
-//   links   (#current-connector-left, in der Karten-Ebene 'connectorPane', z 690): der Rest bis zur Connection Line — über den Pins (600),
-//           UNTER den Pin-Popups (700); folgt dem Kartenversatz (map 'move'), im Zoom ausgeblendet (wie die Connection Line)
-const CONNECTOR_WIDTH = 80;      // Gesamtbreite in px (wie bisher)
-const SEAM_PX = 10;              // Breite des rechten Teils links der Item-Kante (Schattenbreite)
-const SEAM_X = -CONNECTOR_OFFSET_LEFT - SEAM_PX;   // 40: Naht in px ab dem linken Rand (Item-Kante − 10)
-const OVERLAP_PX = 1;            // Überlappung der Teile an der Naht (keine Haarlinie durch Antialiasing)
-const VIEWBOX = { x: 2350, y: 1725, w: 5280, h: 5710 };
-const CONNECTOR_PANE = 'connectorPane';
-const CONNECTOR_PANE_Z = 690;
-
-function connectorViewBox(fromPx, toPx) {
-  const k = VIEWBOX.w / CONNECTOR_WIDTH;   // viewBox-Einheiten je px
-  return `${VIEWBOX.x + fromPx * k} ${VIEWBOX.y} ${(toPx - fromPx) * k} ${VIEWBOX.h}`;
-}
-
-/** Linken Teil in Ebenen-Koordinaten setzen (Kartenversatz eingerechnet) */
-function placeLeftConnector(svg) {
-  const st = svg._schweif;
-  if (!st?.left || !st.map) return;
-  const c = st.map.getContainer().getBoundingClientRect();
-  const lp = st.map.containerPointToLayerPoint([st.rect.left + CONNECTOR_OFFSET_LEFT - c.left, st.rect.top + st.topOffset + CONNECTOR_OFFSET_TOP - c.top]);
-  st.left.style.left = `${lp.x}px`;
-  st.left.style.top = `${lp.y}px`;
-  st.left.style.height = `${st.rect.height}px`;
-}
-
-function updateConnectorPosition(svg, itemRect, topOffset = 0) {
-  svg.style.left   = `${itemRect.left + CONNECTOR_OFFSET_LEFT + SEAM_X}px`;
-  svg.style.top    = `${itemRect.top + topOffset + CONNECTOR_OFFSET_TOP}px`;
-  svg.style.height = `${itemRect.height - 0.0}px`;
-  if (svg._schweif) {
-    svg._schweif.rect = { left: itemRect.left, top: itemRect.top, height: itemRect.height };
-    svg._schweif.topOffset = topOffset;
-    placeLeftConnector(svg);
-  }
-}
-
-function makeConnectorPart(id, viewBox, color) {
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.id = id;
-  svg.setAttribute('viewBox', viewBox);
-  svg.setAttribute('preserveAspectRatio', 'none');
-  const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-  g.setAttribute('transform', SCHWEIF_TRANSFORM);
-  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-  path.setAttribute('d', SCHWEIF_PATH);
-  path.setAttribute('fill', color);
-  g.appendChild(path);
-  svg.appendChild(g);
-  return svg;
-}
-
-/**
- * Schweif anlegen. Rückgabe = rechter Teil (Handle für update/cleanup); der linke Teil hängt in der Karten-Ebene 'connectorPane'
- * (ohne Karte, z. B. in Tests: fester linker Teil im Body, gleiche Optik ohne Popup-Stapelung).
- */
-function createConnectorSVG(itemRect, color, topOffset = 0, map = appContext.map) {
-  const right = makeConnectorPart('current-connector', connectorViewBox(SEAM_X, CONNECTOR_WIDTH), color);
-  updateConnectorPosition(right, itemRect, topOffset);
-  document.body.appendChild(right);
-
-  if (map?.createPane) {
-    const pane = map.getPane(CONNECTOR_PANE) || map.createPane(CONNECTOR_PANE);
-    pane.style.zIndex = String(CONNECTOR_PANE_Z);
-    pane.style.pointerEvents = 'none';
-    const left = makeConnectorPart('current-connector-left', connectorViewBox(0, SEAM_X + OVERLAP_PX), color);
-    pane.appendChild(left);
-    const st = { left, map, rect: { left: itemRect.left, top: itemRect.top, height: itemRect.height }, topOffset,
-      onMove: () => placeLeftConnector(right),
-      onZoomStart: () => { left.style.visibility = 'hidden'; },     // Zoom-Animation skaliert die Ebenen: Teil kurz ausblenden (wie die Connection Line)
-      onZoomEnd: () => { left.style.visibility = ''; placeLeftConnector(right); } };
-    right._schweif = st;
-    map.on('move', st.onMove);
-    map.on('zoomstart', st.onZoomStart);
-    map.on('zoomend', st.onZoomEnd);
-    placeLeftConnector(right);
-  } else {
-    // Ohne Karte: den linken Teil als festes Element unterhalb des rechten halten (gleiche Optik, nur ohne Popup-Stapelung)
-    const left = makeConnectorPart('current-connector-left', connectorViewBox(0, SEAM_X + OVERLAP_PX), color);
-    left.style.position = 'fixed';
-    left.style.zIndex = '1001';
-    document.body.appendChild(left);
-    right._schweif = { left, map: null, rect: itemRect, topOffset };
-    left.style.left = `${itemRect.left + CONNECTOR_OFFSET_LEFT}px`;
-    left.style.top = `${itemRect.top + topOffset + CONNECTOR_OFFSET_TOP}px`;
-    left.style.height = `${itemRect.height}px`;
-  }
-  return right;
-}
-
-function cleanupConnectorSVG(svgRef) {
-  const st = svgRef?._schweif;
-  if (st?.map) {
-    st.map.off('move', st.onMove);
-    st.map.off('zoomstart', st.onZoomStart);
-    st.map.off('zoomend', st.onZoomEnd);
-  }
-  st?.left?.remove();
-  if (svgRef) svgRef.remove();
-  // Reste (z. B. nach Fehlern) entfernen
-  document.getElementById('current-connector')?.remove();
-  document.getElementById('current-connector-left')?.remove();
-}
-
-// ═══════════════════════════════════════════════════════════════════════════
 // CSS-VARIABLEN SOFORT SETZEN
 // ═══════════════════════════════════════════════════════════════════════════
 
@@ -422,12 +304,6 @@ const AppConfig = {
 
   // Leaflet Icon Factory
   createLeafletIcon,
-
-  // SVG Connector
-  createConnectorSVG,
-  updateConnectorPosition,
-  cleanupConnectorSVG,
-  connectorOffsetLeft: CONNECTOR_OFFSET_LEFT,
 };
 
 export default AppConfig;

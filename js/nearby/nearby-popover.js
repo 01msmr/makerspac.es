@@ -189,9 +189,7 @@ export class NearbyPopover {
     // sonst zum letzten verbliebenen Eintrag scrollen (die Liste ist nach Entfernung sortiert: er ist der nächste Nachbar des entfernten).
     const gone = appContext.locationById.get(id);
     if (gone) listingCore.removeHoverEffects(gone);
-    listingCore.currentHoverItem = null;
-    listingCore.removeConnectionLine();
-    listingCore.cleanupHoverSVG();
+    listingCore.clearConnection();
     const last = items.at(-1);
     if (!last) return;
     if (list.scrollHeight <= list.clientHeight + 1) list.scrollTop = 0;
@@ -223,7 +221,7 @@ export class NearbyPopover {
 
   setupMouseTracking() {
     const el = /** @type {HTMLElement} */ (this.el), { listingCore } = this;
-    this.list.addEventListener('scroll', () => listingCore.updateHoverSVGPosition());
+    this.list.addEventListener('scroll', () => listingCore.updateConnection());
 
     el.addEventListener('mousemove', ({ clientX: x, clientY: y }) => {
       const last = listingCore._lastMousePos;
@@ -278,7 +276,7 @@ export class NearbyPopover {
     el.addEventListener('pointermove', (e) => {
       if (!active) return;
       this.moveTo(e.clientX - grabX, e.clientY - grabY);
-      listingCore.updateHoverSVGPosition();
+      listingCore.updateConnection();
     });
 
     el.addEventListener('pointerup', () => {
@@ -337,7 +335,7 @@ export class NearbyPopover {
       // Popover samt Griff bleibt sichtbar
       const room = visibleBottom() - el.offsetTop - (el.offsetHeight - list.offsetHeight) - EDGE;
       list.style.maxHeight = Math.min(rows * itemHeight, Math.max(minVisibleItems * itemHeight, room)) + 'px';
-      this.listingCore.updateHoverSVGPosition();
+      this.listingCore.updateConnection();
     });
 
     handle.addEventListener('pointerup', (e) => {

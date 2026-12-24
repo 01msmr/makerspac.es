@@ -45,7 +45,6 @@ export class SearchHeader {
     this._skipAutoZoom = false;
     /** true = die Liste gehört gerade „In der Nähe“ (Handy; nearby-header.js) */
     this._nearbyMode = false;
-    this._isLineRedrawPending = false;
     /** @type {{ id: number, time: number }} */
     this._lastItemClick = { id: -1, time: 0 };
   }
@@ -84,7 +83,6 @@ export class SearchHeader {
     keepCursorInSearch(focusSearch);
     this._bindSearchBar();
     this._bindDropdown();
-    this._bindMap();
     this._createPillsAndAutocomplete();
     this._bindZoomChip();
     searchFilter.onResultsChange((filtered, forZoom, idMatch) => this.handleFilterResults(filtered, forZoom, idMatch));
@@ -137,25 +135,9 @@ export class SearchHeader {
     const { suggestionsDropdown: dropdown } = this;
     dropdown.classList.add('listing-container');   // einheitliche Navigation (listing-core.js)
     this.listingCore.setupMouseTracking(dropdown);
-    dropdown.addEventListener('scroll', () => this._redrawLine());
+    dropdown.addEventListener('scroll', () => this.listingCore.updateConnection());
     dropdown.addEventListener('wheel', (e) => e.stopPropagation(), { passive: true });
     dropdown.addEventListener('mousedown', (e) => e.preventDefault());   // Suchfeld behält den Fokus
-  }
-
-  /** Karte bewegt sich: Verbindungslinie weg, danach neu zeichnen */
-  _bindMap() {
-    this.map?.on('zoomstart movestart', () => this.listingCore.removeConnectionLine());
-    this.map?.on('moveend zoomend', () => this._redrawLine());
-  }
-
-  /** Höchstens einmal je Bild */
-  _redrawLine() {
-    if (this._isLineRedrawPending) return;
-    this._isLineRedrawPending = true;
-    requestAnimationFrame(() => {
-      this._isLineRedrawPending = false;
-      this.listingCore.updateHoverSVGPosition();
-    });
   }
 
   /** Chip „zoom“: Pseudo-Suchbegriff, solange die Zoom-Anzeige an ist (Suchleiste: Pill; Phone zusätzlich in der Karte).
@@ -254,7 +236,6 @@ export class SearchHeader {
     // Filter-Pane bleibt offen: Suche und Filter lassen sich kombinieren
     if (isPhone()) this.searchBar.closest('.search-container')?.classList.add('bar-focused');
 
-    this.listingCore.cleanupHoverSVG();
     this.listingCore.clearAllHoverEffects();
     this.suggestionsDropdown.classList.add('is-active');
     this.searchBar.classList.add('has-suggestions');
@@ -504,6 +485,6 @@ export class SearchHeader {
     if (!item) return;
     item.classList.add('active');
     this.listingCore.currentHoverItem = item;
-    requestAnimationFrame(() => this.listingCore.updateHoverSVGPosition());   // Schweif und Linie zum Pin; während der Fahrt gehen sie mit
+    requestAnimationFrame(() => this.listingCore.updateConnection());   // Linie zum Pin; während der Fahrt geht sie mit
   }
 }

@@ -196,9 +196,7 @@ class _DemoBase {
   _clearConnectionLine() {
     const lc = appContext.searchHeader?.listingCore;
     if (!lc) return;
-    lc.removeConnectionLine();
-    lc.cleanupHoverSVG();
-    lc.currentHoverItem = null;
+    lc.clearConnection();
     lc.keyboardIndex    = -1;
   }
 

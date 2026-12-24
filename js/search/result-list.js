@@ -45,9 +45,7 @@ export class ResultList {
     const { listingCore, onItemClick } = this.o;
     // Verbindungslinie weg, BEVOR die Einträge verschwinden — sonst zeigt currentHoverItem auf ein entferntes Element (Linie nach 0,0)
     if (listingCore.currentHoverItem) {
-      listingCore.removeConnectionLine();
-      listingCore.cleanupHoverSVG();
-      listingCore.currentHoverItem = null;
+      listingCore.clearConnection();
     }
     this.el.querySelectorAll('.listing-item, .country-group-header, .id-match-separator, .no-results').forEach(el => el.remove());
     listingCore.resetKeyboardNavigation();

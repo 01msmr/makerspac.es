@@ -1,15 +1,11 @@
 // @ts-check
 // pin-halo.js — grauer Schein um einen Pin, damit er sich ab Stadt-Zoom von der dichten Karte abhebt.
-// Ebenen von unten: Schein (Leaflets Schatten-Ebene, 500) → Linie zur Liste (LINE_PANE) → Pins (600). So verdeckt kein Schein die Linie oder einen Nachbar-Pin.
+// Ebenen von unten: Schein (Leaflets Schatten-Ebene, 500) → Linie zur Liste (connection-line.js, 550) → Pins (600). So verdeckt kein Schein die Linie oder einen Nachbar-Pin.
 
 import AppConfig from '../shared/config.js';
 
 export const HALO_PEAK = 0.7;      // Deckkraft in der Mitte (Pin-Mittelpunkt)
 const HALO_STEPS = 4;   // 5 Stützstellen
-
-/** Ebene der Linie zwischen Listeneintrag und Pin */
-export const LINE_PANE = 'linePane';
-const LINE_PANE_Z = 550;
 
 /**
  * Deckkraft über den Radius t = 0 … 1 (Mitte → Rand): Smoothstep 1 − (3t² − 2t³), Steigung 0 an BEIDEN Enden, also kein Knick im Verlauf.
@@ -38,9 +34,8 @@ export function withHalo(icon) {
   return icon;
 }
 
-/** Ebene für die Linie anlegen; Schein erst bei hohem Zoom zeigen (Klasse am Karten-Container, das Einblenden macht CSS) @param {import('leaflet').Map} map */
+/** Schein erst bei hohem Zoom zeigen (Klasse am Karten-Container, das Einblenden macht CSS) @param {import('leaflet').Map} map */
 export function initPinHalo(map) {
-  map.createPane(LINE_PANE).style.zIndex = String(LINE_PANE_Z);
   const syncHalo = () => map.getContainer().classList.toggle('halo-on', map.getZoom() >= AppConfig.settings.haloMinZoom);
   map.on('zoomend', syncHalo);
   syncHalo();

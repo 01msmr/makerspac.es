@@ -24,6 +24,20 @@ const tap = (page, fingers, { move = false } = {}) => page.evaluate(({ fingers, 
   fire('touchend', []);
 }, { fingers, move });
 
+/** Läuft in der Seite: größter Abstand der Linie von ihren drei Bezugspunkten (Pin-Spitze, Listenkante, Mitte des sichtbaren Eintrags) in px; keine Linie = Infinity */
+function gapInPage() {
+  const el = document.querySelector('.connection-line'), item = document.querySelector('.listing-item.active');
+  if (!el || !item) return Infinity;
+  const at = el.getBoundingClientRect();
+  const steps = el.style.clipPath.match(/[A-Z][^A-Z"]*/g).map(step => step.slice(1).trim().split(/[\s,]+/).map(Number));   // je Befehl seine Zahlen, die letzten zwei = Punkt
+  const cap = steps.findIndex(step => step.length === 7), start = steps[1], [a, b] = [steps[cap - 1], steps[cap].slice(-2)];   // runde Kappe am Pin, Ecke an der Listenkante
+  const icon = window.app.markerById.get(Number(item.dataset.locationId))._icon, box = icon.getBoundingClientRect(), css = getComputedStyle(icon);
+  const pin = [box.left - parseFloat(css.marginLeft), box.top - parseFloat(css.marginTop)];
+  const row = item.getBoundingClientRect(), list = item.parentElement.getBoundingClientRect(), frame = item.closest('.dropdown-main, .nearby-popover').getBoundingClientRect();
+  return Math.max(Math.hypot(at.left + (a[0] + b[0]) / 2 - pin[0], at.top + (a[1] + b[1]) / 2 - pin[1]), Math.abs(at.left + start[0] - frame.left), Math.abs(at.top + start[1] - Math.max(row.top, list.top)));
+}
+const lineGap = page => page.evaluate(gapInPage);
+
 const SAFE_TOP = 59;   // Dynamic Island
 
 const innerWidthOf = page => page.viewportSize().width;
@@ -412,7 +426,7 @@ test('Karte', { concurrency: 4 }, async t => {
       const layers = await page.evaluate(id => {
         const pin = window.app.markerById.get(id), level = el => Number(getComputedStyle(el.closest('.leaflet-pane:not(svg)')).zIndex), centre = el => { const box = el.getBoundingClientRect(); return [box.left + box.width / 2, box.top]; };
         const head = pin._icon.querySelector('svg').getBoundingClientRect(), halo = pin._shadow.getBoundingClientRect();
-        return { halo: level(pin._shadow), line: level(document.querySelector('.leaflet-line-pane path')), pin: level(pin._icon), off: [centre(pin._shadow)[0] - centre(pin._icon)[0], halo.top + halo.height / 2 - head.top - 12.5] };
+        return { halo: level(pin._shadow), line: level(document.querySelector('.connection-line')), pin: level(pin._icon), off: [centre(pin._shadow)[0] - centre(pin._icon)[0], halo.top + halo.height / 2 - head.top - 12.5] };
       }, id);
       assert.ok(layers.halo < layers.line && layers.line < layers.pin, JSON.stringify(layers));
       assert.ok(layers.off.every(d => Math.abs(d) <= 0.5), `Schein mittig hinter dem Pin-Kopf: ${layers.off}`);
@@ -432,13 +446,39 @@ test('Karte', { concurrency: 4 }, async t => {
           await until(async () => {
             const colours = await page.evaluate(() => [
               getComputedStyle(document.querySelector('#suggestions-dropdown .listing-item.active')).backgroundColor,
-              ...['#current-connector path', '#current-connector-left path'].map(path => getComputedStyle(document.querySelector(path)).fill),
-              getComputedStyle([...document.querySelectorAll('.leaflet-line-pane path')].at(-1)).stroke,
+              getComputedStyle(document.querySelector('.connection-line')).backgroundColor,
+              getComputedStyle(document.querySelector('.dropdown-main'), '::after').backgroundColor,
             ]);
-            assert.deepEqual(colours, Array(4).fill(colours[0]), `${colorScheme}, Eintrag ${index + 1}`);
+            assert.deepEqual(colours, Array(3).fill(colours[0]), `${colorScheme}, Eintrag ${index + 1}`);
           });
         }
       }
+    }),
+
+    flow('Desktop: Linie und Schweif bleiben an Eintrag und Pin: Karte ziehen, zoomen, Liste rollen; Eintrag hinausgerollt = keine Linie', DESKTOP, async page => {
+      await settledZoom(page);
+      const items = page.locator('#suggestions-dropdown .listing-item'), row = await items.nth(1).boundingBox();
+      await page.mouse.move(row.x + 60, row.y - 60);
+      await page.mouse.move(row.x + 90, row.y + 25, { steps: 3 });
+      await until(async () => assert.ok(await lineGap(page) < 1.5));
+      const worst = move => page.evaluate(async ({ move, gap }) => {   // größter Abstand in allen Bildern der Bewegung
+        const map = window.app.map, lineGap = new Function(`return (${gap})()`), gaps = [];
+        const after = () => new Promise(done => requestAnimationFrame(() => { const c = new MessageChannel(); c.port1.onmessage = done; c.port2.postMessage(0); }));   // nach allen Zeichen-Aufträgen des Bildes
+        if (move === 'ziehen') for (let i = 0; i < 20; i++) { map.panBy([-7, 5], { animate: false }); gaps.push(lineGap()); await after(); gaps.push(lineGap()); }
+        else {
+          let isDone = false;
+          map.once('moveend', () => { isDone = true; });
+          if (move === 'zoomen') map.setZoom(Math.round(map.getZoom()) + 1); else map.panBy([150, -90], { duration: 0.4 });
+          while (!isDone) { await after(); gaps.push(lineGap()); }
+        }
+        return Math.max(...gaps);
+      }, { move, gap: gapInPage.toString() });
+      for (const move of ['ziehen', 'gleiten', 'zoomen']) assert.ok(await worst(move) < 1.5, move);
+      const list = page.locator('#suggestions-dropdown');
+      await list.evaluate(el => { el.scrollTop += 20; });
+      await until(async () => assert.ok(await lineGap(page) < 1.5, 'Liste gerollt'));
+      await page.evaluate(() => { document.querySelector('.listing-item.active').parentElement.scrollTop += 900; });
+      await until(async () => assert.equal(await page.locator('.connection-line').count(), 0));
     }),
 
     flow('Klick auf einen Kreis: Liste zeigt nur seine Spaces (Chip mit Ort), die übrigen Pins bleiben; Chip und Escape stellen Liste und Ausschnitt wieder her', DESKTOP, async page => {
@@ -495,11 +535,9 @@ test('Karte', { concurrency: 4 }, async t => {
       const name = (await names.nth(2).innerText()).trim();
       await names.nth(2).click();
       // Schweif am Listeneintrag: gleich da, auch wenn die Maus nie in der Liste war, und nach der Fahrt noch an seinem Eintrag
-      const tail = () => page.evaluate(() => [document.querySelector('#current-connector')?.getBoundingClientRect(), document.querySelector('.listing-item.active')?.getBoundingClientRect()].map(r => r && { top: r.top, bottom: r.bottom, left: r.left, right: r.right }));
-      const isAttached = ([svg, item]) => svg && item && svg.top <= item.top + 2 && svg.bottom >= item.bottom - 2 && svg.right >= item.left - 1 && svg.left < item.left;
-      await until(async () => assert.ok(isAttached(await tail()), JSON.stringify(await tail())));
+      await until(async () => assert.ok(await lineGap(page) < 1.5));
       await page.waitForTimeout(1500);
-      assert.ok(isAttached(await tail()), `nach der Fahrt: ${JSON.stringify(await tail())}`);
+      assert.ok(await lineGap(page) < 1.5, 'nach der Fahrt');
       await until(async () => assert.equal((await page.locator('.leaflet-popup h3').innerText()).trim(), name));
       assert.equal(await names.count(), 0);
       assert.equal(await page.locator('.marker-cluster.is-hovered').count(), 0);

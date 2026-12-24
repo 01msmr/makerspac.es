@@ -20,13 +20,12 @@
   --radius-small: 8px;    /* Toasts, kleine Flächen */
 
   /* ── Ebenen (z-index): Leaflet-Panes (400–700) bleiben Leaflet; App-eigene Leiter von unten nach oben ── */
-  --z-connection-line: 100;   /* Verbindungslinie Liste → Pin (Karten-Ebene) */
   --z-local-menu: 200;        /* Menüs INNERHALB eines Overlays (Straßen-Vorschläge) */
   --z-map-ui: 400;            /* Karten-UI (embed: Titel) */
   --z-title: 401;             /* Logo-Leiste */
   --z-popup: 800;             /* Pin-Popup-Wrapper (über der Spitze und den Pins) */
-  --z-controls: 1000;         /* Einstellungs-Leiste, Nearby-Popover, Trefferfläche der Listeneinträge */
-  --z-panel: 1001;            /* Suchspalte inkl. Dropdown, Schweif rechts */
+  --z-controls: 1000;         /* Einstellungs-Leiste, Nearby-Popover */
+  --z-panel: 1001;            /* Suchspalte inkl. Dropdown */
   --z-notice: 1002;           /* Autocomplete (über der Suchspalte) */
   --z-error: 2000;            /* Embed: Fehlermeldung */
   --z-hint: 9999;             /* Lade-Hinweis, Cursor-Hinweis, Zoom-Anzeige */

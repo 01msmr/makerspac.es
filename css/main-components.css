@@ -81,20 +81,27 @@
   border-color: transparent transparent transparent var(--space-open);
 }
 
-/* ═══ Verbindungslinie Liste ↔ Pin ═══ */
-/* Connector SVG (Schweif zwischen Liste und Karte) */
-/* Zwei Teile (config.js createConnectorSVG): rechts über dem Dropdown (z 1001, 40 px ab 10 px links der Item-Kante = Schattenbreite),
-   links in der Karten-Ebene connectorPane (z 690: über den Pins, unter den Pin-Popups) */
-#current-connector {
-  position: fixed;
-  width: 40px;
-  z-index: var(--z-panel);
+/* ═══ Linie vom markierten Eintrag zum Pin (Umriss: connection-line.js) ═══ */
+.connection-line {
+  position: absolute;
+  width: 100vw;
+  height: 100vh;
   pointer-events: none;
 }
 
-#current-connector-left {
+/* Rand und Schatten der Liste liegen über der Karte, also auch über dem Anfang des Schweifs. Dieses Stück malt der Rahmen der Liste selbst,
+   mit derselben Form (--tail). 14 px nach links = Schattenbreite (FRAME_LEFT), 28 px nach rechts = runde Ecke unten */
+.dropdown-main { position: relative; }
+
+.dropdown-main::after,
+.nearby-popover::after {
+  content: '';
   position: absolute;
-  width: 41px;   /* 40 px + 1 px Überlappung an der Naht */
+  z-index: 1;
+  inset: 0 auto 0 -14px;
+  width: 42px;
+  background: var(--tail-color);
+  clip-path: var(--tail, inset(100%));
   pointer-events: none;
 }
 

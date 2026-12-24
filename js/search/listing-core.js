@@ -7,6 +7,7 @@ import { appContext } from '../shared/app-context.js';
 import { isWeeklyToday } from '../data/date-utils.js';
 import { isPhone, isTouch } from '../shared/layout-mode.js';
 import { announce } from '../shared/keyboard.js';
+import { connect, disconnect } from '../map/connection-line.js';
 
 // listing-core.js - Gemeinsame Item-Darstellung, Navigation und Hover-Effekte
 // Wird von search-header.js und nearby-header.js genutzt
@@ -33,7 +34,7 @@ import { announce } from '../shared/keyboard.js';
  * @property {boolean} [keepHoverOnLeave]
  */
 
-// Connection Line / SVG nur auf Desktop ohne Touch (nicht Smartphone/Tablet)
+// Hover-Effekte nur auf Desktop ohne Touch (nicht Smartphone/Tablet)
 const isDesktopNonTouch = () => !isPhone() && !(isTouch());
 
 /**
@@ -42,7 +43,7 @@ const isDesktopNonTouch = () => !isPhone() && !(isTouch());
  *
  * Verantwortlich für:
  * - Item-Erstellung (createItem)
- * - Hover-Effekte inkl. Connection Line und SVG-Schweif
+ * - Hover-Effekte inkl. Linie zum Pin
  * - Keyboard-Navigation im Dropdown
  * - Touch-Events (Tap vs. Scroll)
  * - Gegenseitiger Ausschluss von Maus- und Tastatureingabe
@@ -50,10 +51,8 @@ const isDesktopNonTouch = () => !isPhone() && !(isTouch());
 class ListingCore {
   constructor() {
     this.currentHoverItem = null;
-    this.currentHoverSVG = null;
     this.keyboardIndex = -1;
     this.dropdownItems = [];
-    this.connectionLine = null;
     this.connectionWeight = AppConfig.settings.connectionWeightSearch;
     this.popupTimeout = null;
     this.isDropdownHovering = false;
@@ -373,7 +372,7 @@ class ListingCore {
         if (items[i]) items[i].classList.remove('active');
       }
 
-      // Alle visuellen Effekte entfernen (SVG, Marker, Line) - GLEICHE Methode wie Maus!
+      // Alle visuellen Effekte entfernen (Marker, Linie) - GLEICHE Methode wie Maus!
       if (oldLocation) {
         this.removeHoverEffects(oldLocation);
       }
@@ -391,8 +390,7 @@ class ListingCore {
       this.applyHoverEffects(newItem, newLocation);
       announce(`${newLocation.name}, ${newLocation.loc.city}`);   // der Cursor bleibt im Suchfeld: Vorlese-Programme bekommen die Auswahl sonst nicht mit
 
-      // SVG-Position nach Scroll-Animation aktualisieren
-      setTimeout(() => this.updateHoverSVGPosition(), 150);
+      setTimeout(() => this.updateConnection(), 150);   // nach dem Rollen der Liste
     }
   }
 
@@ -430,9 +428,6 @@ class ListingCore {
     this._flushPopupGrace(this.findMarkerByLocation(location));   // altes Karenz-Popup (anderer Space) sofort schließen
 
     // NUR visuelle Effekte - CSS-Klassen werden woanders verwaltet!
-    const hoverColor = statusFillVar(location);
-    this.createHoverSVG(item, location, hoverColor);
-
     const targetMarker = this.findMarkerByLocation(location);
 
     if (targetMarker) {
@@ -459,8 +454,7 @@ class ListingCore {
 
       // Pin vergrößert sich über den Marker-Zustand (isDropdownHovering → syncPinBig), kein Icon-Tausch
 
-      // Connection Line erstellen
-      this.createConnectionLine(item, targetMarker, hoverColor);
+      this.updateConnection();
 
       // Popup nach Verzögerung öffnen
       this.popupTimeout = setTimeout(() => {
@@ -480,8 +474,7 @@ class ListingCore {
     // NUR visuelle Effekte entfernen - CSS-Klassen werden woanders verwaltet!
     this.isDropdownHovering = false;
     this.currentHoverItem = null;
-    this.cleanupHoverSVG();
-    this.removeConnectionLine();
+    disconnect();
 
     if (this.popupTimeout) {
       clearTimeout(this.popupTimeout);
@@ -549,7 +542,7 @@ class ListingCore {
   }
 
   /**
-   * Setzt nur Marker-Effekte zurück (Icon, State, Popup) ohne currentHoverItem/SVG zu ändern.
+   * Setzt nur Marker-Effekte zurück (Icon, State, Popup) ohne currentHoverItem/Linie zu ändern.
    * Wird beim Wechsel zwischen Items verwendet.
    * @param {MakerSpace} location
    */
@@ -599,80 +592,20 @@ class ListingCore {
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // HOVER-SVG (Visuelle Verbindung zum Item)
+  // LINIE ZUM PIN (Umriss und Bewegung: connection-line.js)
   // ═══════════════════════════════════════════════════════════════════════════
 
-  /**
-   * Erstellt das Hover-SVG (Schweif vom Item zum Marker) im Body mit position:fixed.
-   * Wird bei Scroll/Navigation via updateHoverSVGPosition() aktualisiert.
-   * @param {HTMLElement} item
-   * @param {MakerSpace} location
-   * @param {string} color CSS-Farbe
-   */
-  createHoverSVG(item, location, color = 'blue') {
-    if (!isDesktopNonTouch()) return;
-    this.cleanupHoverSVG();
-    const itemRect = item.getBoundingClientRect();
-    this.currentHoverSVG = AppConfig.createConnectorSVG(itemRect, color);
+  /** Markierten Eintrag mit seinem Pin verbinden; auch nach jeder Bewegung der Liste aufrufen */
+  updateConnection() {
+    const item = this.currentHoverItem, location = item && this.getLocationFromItem(item), marker = location && this.findMarkerByLocation(location);
+    if (marker) connect(item, marker, statusFillVar(location), this.connectionWeight);
+    else disconnect();
   }
 
-  /**
-   * Entfernt das aktive Hover-SVG aus dem DOM.
-   */
-  cleanupHoverSVG() {
-    AppConfig.cleanupConnectorSVG(this.currentHoverSVG);
-    this.currentHoverSVG = null;
-  }
-
-  /**
-   * Aktualisiert SVG-Position und Connection Line (beim Scrollen)
-   */
-  updateHoverSVGPosition() {
-    if (this.currentHoverItem) {
-      const location = this.getLocationFromItem(this.currentHoverItem);
-      if (location) {
-        const hoverColor = statusFillVar(location);
-        const itemRect = this.currentHoverItem.getBoundingClientRect();
-        const targetMarker = this.findMarkerByLocation(location);
-
-        // Schweif: mitnehmen, oder anlegen, wenn der Eintrag ohne Maus gewählt wurde (Name am Kreis angeklickt)
-        if (this.currentHoverSVG) AppConfig.updateConnectorPosition(this.currentHoverSVG, itemRect);
-        else this.createHoverSVG(this.currentHoverItem, location, hoverColor);
-
-        // Connection Line neu zeichnen
-        this.removeConnectionLine();
-        if (targetMarker) {
-          this.createConnectionLine(this.currentHoverItem, targetMarker, hoverColor);
-        }
-      }
-    }
-  }
-
-  // ═══════════════════════════════════════════════════════════════════════════
-  // CONNECTION LINE
-  // ═══════════════════════════════════════════════════════════════════════════
-
-  /**
-   * Erstellt eine Leaflet-Polylinie zwischen Item und Marker (nur Desktop).
-   * @param {HTMLElement} item
-   * @param {LeafletMarker} targetMarker
-   * @param {string} color CSS-Farbe
-   */
-  createConnectionLine(item, targetMarker, color = 'var(--space-hover-fill)') {
-    if (!isDesktopNonTouch()) return;
-    if (appContext.mapUtils?.createConnectionLine) {
-      this.connectionLine = appContext.mapUtils.createConnectionLine(item, targetMarker, color, this.connectionWeight);
-    }
-  }
-
-  /**
-   * Entfernt die aktive Connection Line von der Karte.
-   */
-  removeConnectionLine() {
-    if (appContext.mapUtils?.removeConnectionLine) {
-      appContext.mapUtils.removeConnectionLine();
-      this.connectionLine = null;
-    }
+  /** Nichts mehr markiert, Linie weg */
+  clearConnection() {
+    this.currentHoverItem = null;
+    disconnect();
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
@@ -925,7 +858,7 @@ class ListingCore {
 
         // Nicht aufräumen wenn Tastatur die Kontrolle übernommen hat
         // (pointer-events: none löst verzögertes mouseleave aus, das sonst
-        // das frisch erstellte SVG des neuen Keyboard-Items zerstören würde)
+        // die frische Linie des neuen Keyboard-Items zerstören würde)
         if (this.lastInputMethod === 'keyboard') {
           return;
         }

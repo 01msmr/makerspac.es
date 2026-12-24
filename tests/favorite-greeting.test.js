@@ -90,20 +90,6 @@ test('Such-Pille: Dark Mode nutzt --outline-color, Hellmodus und Mobile-UI behal
   assert.match(search, /:root, \[data-color-scheme\] \{\s*--search-outline: var\(--border-color\);/, 'Mobile-UI: wie bisher');
 });
 
-test('Schweif: zwei Teile (rechts fixed über dem Dropdown, links in connectorPane z 690 unter den Popups), Naht ohne clip-path', () => {
-  const cfg = read('js/shared/config.js'), css = componentsCss();
-  assert.match(cfg, /const SEAM_PX = 10;/);
-  assert.match(cfg, /const SEAM_X = -CONNECTOR_OFFSET_LEFT - SEAM_PX;/);
-  assert.match(cfg, /const CONNECTOR_PANE_Z = 690;/);
-  assert.match(cfg, /makeConnectorPart\('current-connector', connectorViewBox\(SEAM_X, CONNECTOR_WIDTH\)/);
-  assert.match(cfg, /makeConnectorPart\('current-connector-left', connectorViewBox\(0, SEAM_X \+ OVERLAP_PX\)/);
-  assert.match(cfg, /map\.on\('move', st\.onMove\)/);
-  assert.match(cfg, /map\.off\('zoomend', st\.onZoomEnd\)/);
-  assert.ok(!/clipPath|clip-path:/i.test(cfg.slice(cfg.indexOf('SCHWEIF SVG'), cfg.indexOf('CSS-VARIABLEN SOFORT'))), 'Schnitt per viewBox, nicht per clip-path');
-  assert.match(css, /#current-connector \{[^}]*position: fixed;[^}]*width: 40px;[^}]*z-index: var\(--z-panel\);/s);
-  assert.match(css, /#current-connector-left \{[^}]*position: absolute;[^}]*width: 41px;/s);
-});
-
 test('Nearby-Popover: nie z-weise unter/über der Suchspalte — links daneben oder komplett darunter (y); Ziehen: tests/browser/nearby.test.js', async () => {
   const search = { left: 900, right: 1200, bottom: 500, width: 300 };
   const old = { window: globalThis.window, document: globalThis.document };

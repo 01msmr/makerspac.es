@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * marker-manager.js — Marker-/Popup-/Connection-Line-Logik.
+ * marker-manager.js — Marker-/Popup-Logik.
  *
  * Aus map.js extrahiert (reine Code-Verschiebung, keine Logik-Änderung).
  * map.js bleibt Entry-Point und ruft initMarkerManager() nach createMap() auf.
@@ -20,7 +20,8 @@ import { bookmarkManager } from '../data/bookmark-manager.js';
 import { consent } from '../settings/datasync.js';
 import { markerStateManager } from './marker-state.js';
 import { buildPopupHTML } from './popup-builder.js';
-import { initPinHalo, LINE_PANE } from './pin-halo.js';
+import { initPinHalo } from './pin-halo.js';
+import { initConnectionLine } from './connection-line.js';
 import { adjustPopupPosition } from './popup-place.js';
 import { CLICK_GUARD_MS, growFromPeek, hidePeek, hidePeekSoon, showPeek, shrinkToPeek } from './popup-peek.js';
 import { isPhone, isTouch } from '../shared/layout-mode.js';
@@ -34,7 +35,6 @@ let icons;
 // ─── Modul-State (aus map.js verschoben) ────────────────────────────────────
 let allMarkers = [];
 const openPopupMarkers = new Set();
-let connectionLine = null;
 let currentStickyMarker = null;
 let isPopupSticky = false;
 let _lastMarkerTapTime = 0;       // verhindert clearStickyPopup durch map-click nach Marker-Tap
@@ -115,138 +115,6 @@ function clearMarkerDropdownHover(marker) {
 }
 
 // Connection Line Functions
-function removeConnectionLine() {
-  if (connectionLine) {
-    try {
-      if (map.hasLayer(connectionLine)) {
-        map.removeLayer(connectionLine);
-      }
-    } catch (e) {
-    }
-    connectionLine = null;
-  }
-}
-
-// ✅ REFACTORED: Nutze MapIcons.colors für Default-Farbe
-function createConnectionLine(suggestionItem, targetMarker, color = null, weight = 6) {
-  // Wenn keine Farbe übergeben, nutze HOVER-Farbe (Dark Mode aware)
-  if (!color) {
-    color = AppConfig.getHoverColor();
-  }
-
-  removeConnectionLine();
-
-  const suggestionRect = suggestionItem.getBoundingClientRect();
-  const mapContainer = document.getElementById('map');
-  const mapRect = mapContainer.getBoundingClientRect();
-
-  const connectionEndX = suggestionRect.left + AppConfig.connectorOffsetLeft - mapRect.left;
-  const connectionEndY = suggestionRect.top + (suggestionRect.height / 2) - mapRect.top;
-  const startLatLng = map.containerPointToLatLng([connectionEndX, connectionEndY]);
-
-  const endLatLng = targetMarker.getLatLng();
-  const markerPixel = map.latLngToContainerPoint(endLatLng);
-
-  const curvePoints = [];
-  const deltaX = Math.abs(markerPixel.x - connectionEndX);
-  const deltaY = Math.abs(markerPixel.y - connectionEndY);
-  const approximateLength = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
-  const steps = Math.max(100, Math.min(400, Math.round(approximateLength)));
-
-  const controlPoints = [];
-  let mainControlX, mainControlY;
-
-  if (markerPixel.x > (connectionEndX - 80)) {
-    mainControlX = connectionEndX - 60;
-    mainControlY = connectionEndY;
-  } else {
-    mainControlX = markerPixel.x;
-    mainControlY = connectionEndY;
-  }
-
-  const mainControlLatLng = map.containerPointToLatLng([mainControlX, mainControlY]);
-  controlPoints.push(mainControlLatLng);
-
-  if (markerPixel.x > (connectionEndX - 80)) {
-    const midHeightControlX = markerPixel.x - 240;
-    const midHeightControlY = connectionEndY + (markerPixel.y - connectionEndY) / 2;
-    const midHeightControlLatLng = map.containerPointToLatLng([midHeightControlX, midHeightControlY]);
-    controlPoints.push(midHeightControlLatLng);
-  }
-
-  const horizontalDistance = Math.abs(markerPixel.x - connectionEndX);
-  if (horizontalDistance > 30) {
-    let preMarkerControlX;
-
-    if (markerPixel.x > (connectionEndX - 80)) {
-      preMarkerControlX = markerPixel.x - 80;
-    } else {
-      preMarkerControlX = markerPixel.x + 80;
-    }
-
-    const preMarkerControlY = markerPixel.y;
-    const preMarkerControlLatLng = map.containerPointToLatLng([preMarkerControlX, preMarkerControlY]);
-    controlPoints.push(preMarkerControlLatLng);
-  }
-
-  if (controlPoints.length === 1) {
-    for (let i = 0; i <= steps; i++) {
-      const t = i / steps;
-      const lat = Math.pow(1 - t, 2) * startLatLng.lat +
-        2 * (1 - t) * t * controlPoints[0].lat +
-        Math.pow(t, 2) * endLatLng.lat;
-      const lng = Math.pow(1 - t, 2) * startLatLng.lng +
-        2 * (1 - t) * t * controlPoints[0].lng +
-        Math.pow(t, 2) * endLatLng.lng;
-      curvePoints.push([lat, lng]);
-    }
-  } else if (controlPoints.length === 2) {
-    for (let i = 0; i <= steps; i++) {
-      const t = i / steps;
-      const lat = Math.pow(1 - t, 3) * startLatLng.lat +
-        3 * Math.pow(1 - t, 2) * t * controlPoints[0].lat +
-        3 * (1 - t) * Math.pow(t, 2) * controlPoints[1].lat +
-        Math.pow(t, 3) * endLatLng.lat;
-      const lng = Math.pow(1 - t, 3) * startLatLng.lng +
-        3 * Math.pow(1 - t, 2) * t * controlPoints[0].lng +
-        3 * (1 - t) * Math.pow(t, 2) * controlPoints[1].lng +
-        Math.pow(t, 3) * endLatLng.lng;
-      curvePoints.push([lat, lng]);
-    }
-  } else if (controlPoints.length === 3) {
-    for (let i = 0; i <= steps; i++) {
-      const t = i / steps;
-      const lat = Math.pow(1 - t, 4) * startLatLng.lat +
-        4 * Math.pow(1 - t, 3) * t * controlPoints[0].lat +
-        6 * Math.pow(1 - t, 2) * Math.pow(t, 2) * controlPoints[1].lat +
-        4 * (1 - t) * Math.pow(t, 3) * controlPoints[2].lat +
-        Math.pow(t, 4) * endLatLng.lat;
-      const lng = Math.pow(1 - t, 4) * startLatLng.lng +
-        4 * Math.pow(1 - t, 3) * t * controlPoints[0].lng +
-        6 * Math.pow(1 - t, 2) * Math.pow(t, 2) * controlPoints[1].lng +
-        4 * (1 - t) * Math.pow(t, 3) * controlPoints[2].lng +
-        Math.pow(t, 4) * endLatLng.lng;
-      curvePoints.push([lat, lng]);
-    }
-  } else {
-    curvePoints.push([startLatLng.lat, startLatLng.lng]);
-    curvePoints.push([endLatLng.lat, endLatLng.lng]);
-  }
-
-  connectionLine = L.polyline(curvePoints, {
-    pane: LINE_PANE,
-    color: color,
-    weight: weight,  // ✅ Jetzt konfigurierbar (default: 6, nearby: 5)
-    opacity: 1,
-    interactive: false,
-    bubblingMouseEvents: false,
-    smoothFactor: 0.0,
-    noClip: true,
-  }).addTo(map);
-
-  return connectionLine;
-}
-
 // PIN-GRÖSSE: ein Pin, Zustand als Klasse (kein Icon-Tausch, daher animierbar). Groß (.pin-big), solange die Maus auf dem Pin oder dem
 // Listeneintrag ist ODER das Popup offen ist (auch per Tap auf Touch). Einziger Ort, der das entscheidet; aufgerufen bei jeder
 // Zustandsänderung (markerStateManager.onChange), bei popupopen/popupclose, beim Hinzufügen zur Karte und nach jedem setIcon.
@@ -611,6 +479,7 @@ export function initMarkerManager({ map: mapInstance, icons: iconsRef }) {
   icons = iconsRef;
 
   initPinHalo(map);
+  initConnectionLine(map);
   // Fährt die Karte zum Pin (Adresse, Listenklick, Zoom), passt die beim Öffnen gewählte Verschiebung nicht mehr → neu einpassen.
   // Nach dem Ziehen von Hand nicht: das Popup soll dort bleiben, wo man es hingeschoben hat.
   let dragged = false;
@@ -627,8 +496,6 @@ export function initMarkerManager({ map: mapInstance, icons: iconsRef }) {
   // Marker-bezogene Einträge in das bestehende mapUtils-Objekt (aus map.js) mergen.
   // toggleClustering/isClusteringEnabled registriert map.js.
   Object.assign(appContext.mapUtils, {
-    createConnectionLine: createConnectionLine,
-    removeConnectionLine: removeConnectionLine,
     clearStickyPopup: clearStickyPopup,
     setStickyPopup: setStickyPopup,
     isStickyMarker: (marker) => currentStickyMarker === marker && isPopupSticky,

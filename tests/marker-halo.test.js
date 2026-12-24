@@ -24,7 +24,6 @@ test('1: Schein: eigenes Element in Leaflets Schatten-Ebene (unter Linie und Pin
   // Mitte des Pin-Kopfs (12,5 | 12,5) ab dem Marker-Punkt (iconAnchor), minus halbe Größe
   const [ax, ay] = icon.iconAnchor;
   assert.ok(read('css/main-layout.css').includes(`.pin-halo-box { width: 220px; height: 220px; margin: ${12.5 - ay - 110}px 0 0 ${12.5 - ax - 110}px; }`));
-  assert.match(read('js/map/marker-manager.js'), /L\.polyline\(curvePoints, \{\s*pane: LINE_PANE,/);
 });
 
 test('1a: Pin: 1 px weißer Rand außerhalb des schwarzen, kein Schein im Pin selbst (er läge über der Linie und den Nachbar-Pins)', () => {

@@ -60,19 +60,6 @@
 }
 
 
-/* Invisible hitbox für bessere Hover-Area */
-.listing-item::before {
-  content: '';
-  position: absolute;
-  left: -40px;
-  top: 0;
-  bottom: 0;
-  width: 40px;
-  opacity: 0;
-  z-index: var(--z-controls);
-  pointer-events: none;
-}
-
 /* Content Container */
 .listing-item-content {
   flex-grow: 1;

@@ -63,7 +63,7 @@ test('Verkleinern des Umkreises: fällt der markierte Space heraus, wird NICHTS 
   const run = (ids, id, scrollHeight = 900) => {
     const calls = [], log = name => (...a) => calls.push([name, a[0]?.dataset?.locationId ?? null].filter(x => x !== null).join(':'));
     const items = ids.map(i => ({ dataset: { locationId: String(i) } }));
-    const listingCore = { keyboardIndex: 5, currentHoverItem: {}, updateKeyboardSelection: log('markiert'), removeHoverEffects: log('aufgeräumt'), removeConnectionLine: noop, cleanupHoverSVG: noop, scrollItemIntoContainer: log('scrollt') };
+    const listingCore = { keyboardIndex: 5, currentHoverItem: {}, updateKeyboardSelection: log('markiert'), removeHoverEffects: log('aufgeräumt'), clearConnection() { this.currentHoverItem = null; }, scrollItemIntoContainer: log('scrollt') };
     const self = { items, listingCore, list: { scrollHeight, clientHeight: 210, scrollTop: 77 }, indexOf: x => ids.indexOf(x) };
     NearbyPopover.prototype.reselect.call(self, id);
     return { calls, index: listingCore.keyboardIndex, hover: listingCore.currentHoverItem, top: self.list.scrollTop };

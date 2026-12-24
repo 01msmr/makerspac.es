@@ -72,9 +72,9 @@ Kein Build-Schritt nötig.
 Neue Module müssen auf die passende Phase warten: `await appContext.waitFor('phase')`.
 Module verbinden sich über Importe oder typisierte Felder in `app-context.js`, **nie** über eigene `window`-Variablen (nur `window.app` für Konsole/Tests; Wächter `tests/no-globals.test.js`); `tsc` meldet null Fehler (`tests/typecheck.test.js`).
 
-### Connection Line nach Item-Click
-Nach `flyTo()` redrawn `updateHoverSVGPosition()` die Linie — **nur wenn `listingCore.currentHoverItem` gesetzt**.
-Bei Item-Clicks im Desktop-Modus: `listingCore.currentHoverItem = activeItem` setzen.
+### Linie zum Pin
+Linie und Schweif sind ein Umriss (`connection-line.js`) und folgen der Karte selbst. Bewegt sich die Liste: `listingCore.updateConnection()` — wirkt **nur wenn `listingCore.currentHoverItem` gesetzt** ist
+(bei Item-Clicks im Desktop-Modus: `listingCore.currentHoverItem = activeItem`). Weg damit: `clearConnection()`.
 
 ### Dropdown — auf Touch-Geräten ABSOLUT NIEMALS schließen
 Auf Mobile + Tablet ist das `#suggestions-dropdown` das primäre Listing-UI. Es wird **niemals** geschlossen.
@@ -178,7 +178,7 @@ Konfiguration (Wächter `tests/structure.test.js`). Pfade in JS-Strings gelten a
 ```
 map.js              → Einstieg: Dienste, Karte + Daten + Texte parallel laden, Oberfläche starten (AppContext-Lifecycle)
 map-view.js         → legt die Leaflet-Karte an; map-tiles.js = Kacheln (Vektor/Raster, Hell/Dunkel), map-clusters.js = Pins bündeln,
-                       map-gestures.js = Klick ins Leere, Doppeltippen; popup-peek.js = flaches Popup unter der Maus (popup-morph.js = Wachsen/Schrumpfen, lazy), popup-place.js = Popup-Platzierung, cluster-names.js = Namensliste am Kreis; map-buttons.js = „zurück zum Ausschnitt“, Logo; pin-halo.js = Schein um den Pin + Ebene der Linie; marker-state.js = Zustand je Pin (Leaf)
+                       map-gestures.js = Klick ins Leere, Doppeltippen; popup-peek.js = flaches Popup unter der Maus (popup-morph.js = Wachsen/Schrumpfen, lazy), popup-place.js = Popup-Platzierung, cluster-names.js = Namensliste am Kreis; map-buttons.js = „zurück zum Ausschnitt“, Logo; pin-halo.js = Schein um den Pin; connection-line.js = Linie mit Schweif vom Listeneintrag zum Pin (Leaf); marker-state.js = Zustand je Pin (Leaf)
 main.js             → Orchestrierung, Module verknüpfen
 app-context.js      → Shared State, Phase-Barrieren
 tile-loader.js      → Tile-Mode-Erkennung, lazy MapLibre-Loader (map.js + embed.js)
@@ -188,7 +188,7 @@ favorite-greeting.js → Meldung für Favoriten mit Termin in ≤ 3 Std.: Karte 
 push-due.js         → Regel „fällige Favoriten“ (pure; Browser + Server, tools/lib/push-due.js re-exportiert)
 toast.js            → Info-Toast unter dem Logo (Leaf; Optionen center/sticky/action)
 update-notice.js    → „Veraltet“-Hinweis (neue SW-Version) als mittiger, bleibender Toast mit „Neu laden“ (lazy aus index.html; Knopf = normales Neuladen; Notausgang admin/reset.html)
-marker-manager.js   → Marker/Popup/Sticky/Connection-Line-Logik
+marker-manager.js   → Marker/Popup/Sticky-Logik
 
 config.js           → Zentrale Config (assembliert aus Sub-Modulen)
 colours.js          → Farbdefinitionen, applyCssColours(), Dark-Mode-Helpers
@@ -206,7 +206,7 @@ admin-shortcut.js   → „/admin“ im Suchfeld öffnet das Admin-Review sofort
 search-cursor.js    → Cursor blinkt am Desktop im Suchfeld, solange ihn nichts anderes braucht; kehrt nur nach Klick/Buchstabe zurück, nie von selbst (Leaf)
 search-pills.js     → Filter-Pills in der Suchleiste (SearchPillsManager)
 autocomplete-manager.js → Autocomplete-Dropdown, Städte/PLZ-Vorschläge
-listing-core.js     → Item-Rendering, Hover, Connection Line, i18n-Cache
+listing-core.js     → Item-Rendering, Hover, i18n-Cache
 layout-mode.js      → isMobileUI()/isTablet()/isPhone() + Grid-Maße (SSOT der Media-Queries, Leaf)
 dropdown-pager.js   → Blättern/Snap-Grid/Nummern im Dropdown (Phone/Tablet)
 mobile-filter.js    → Mobile Filter-Sheet
