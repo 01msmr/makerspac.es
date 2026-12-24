@@ -6,6 +6,7 @@
 import { appContext } from '../shared/app-context.js';
 import AppConfig from '../shared/config.js';
 import { workshopsTooltipVars } from '../data/workshop-types.js';
+import { fittingIcons } from '../shared/layout-mode.js';
 import { isWeeklyToday } from '../data/date-utils.js';
 
 const styleTranslationMap = {
@@ -127,4 +128,26 @@ export function buildPopupHTML(location, opts = {}) {
       </a>
       <a id="url" href="${linkUrl}" target="_blank"><b>${linkText}</b></a>
     `;
+}
+
+/**
+ * Symbole, die nicht in die Zeile passen, durch „+x“ ersetzen. Nach dem Öffnen aufrufen (braucht die fertige Breite), beliebig oft wiederholbar.
+ * @param {HTMLElement | null | undefined} popupElement
+ */
+export function fitWorkshopIcons(popupElement) {
+  const row = /** @type {HTMLElement | null | undefined} */ (popupElement?.querySelector('.popup-workshops-row'));
+  if (!row?.clientWidth) return;
+  row.querySelector('.popup-workshops-more')?.remove();
+  const icons = [...row.querySelectorAll('i')];
+  icons.forEach(i => { i.hidden = false; });
+  const start = icons[0].offsetLeft, gap = icons.length > 1 ? icons[1].offsetLeft - start - icons[0].offsetWidth : 0;
+  const rights = icons.map(i => i.offsetLeft + i.offsetWidth - start);
+  if (fittingIcons(rights, row.clientWidth, 0) === icons.length) return;
+  const more = document.createElement('span');
+  more.className = 'popup-workshops-more';
+  more.textContent = `+${icons.length}`;
+  row.append(more);
+  const shown = fittingIcons(rights, row.clientWidth, gap + more.offsetWidth);
+  icons.forEach((i, n) => { i.hidden = n >= shown; });
+  more.textContent = `+${icons.length - shown}`;
 }

@@ -39,7 +39,16 @@ test('Popup: Workshop-Icon-Zeile ganz oben trägt nicht zur Breite bei, endet mi
   assert.match(pb, /role="tooltip"[^>]*><span class="popup-workshops-row">/);                         // Tooltip außen, Icons innen
 });
 
-import { workshopTooltipShift, workshopTooltipOpensDown, workshopArrowShift } from '../js/shared/layout-mode.js';
+test('Popup: was nicht in die Symbol-Zeile passt, steht als „+x“ dahinter', () => {
+  const rights = [16, 40, 64, 88, 112];
+  assert.equal(fittingIcons(rights, 112, 34), 5);   // alle passen → kein „+x“
+  assert.equal(fittingIcons(rights, 111, 34), 3);   // 64 + 34 ≤ 111 → 3 Symbole und „+2“
+  assert.equal(fittingIcons(rights, 98, 34), 3);
+  assert.equal(fittingIcons(rights, 20, 34), 1);    // mindestens ein Symbol
+  assert.equal(fittingIcons([], 100, 34), 0);
+});
+
+import { workshopTooltipShift, workshopTooltipOpensDown, workshopArrowShift, fittingIcons } from '../js/shared/layout-mode.js';
 import { componentsCss } from './_css.js';
 
 test('Workshop-Tooltip: seitliche Verschiebung nur so weit wie nötig, nie über den Rand; bei Platzmangel kleinste verdeckte Fläche', () => {

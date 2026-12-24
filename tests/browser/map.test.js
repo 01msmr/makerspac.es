@@ -79,7 +79,11 @@ test('Karte', { concurrency: 4 }, async t => {
       // Aufnahme vom 24.12.: die kürzende Zeile (overflow) schnitt die Symbole oben ab
       const cut = await page.locator('.popup-workshops-row').evaluate(el => { const box = el.getBoundingClientRect(), i = el.querySelector('i').getBoundingClientRect(); return i.top < box.top || i.bottom > box.bottom; });
       assert.equal(cut, false, 'Symbole abgeschnitten');
-      const icons = await row.locator('i').evaluateAll(els => els.map(e => e.getBoundingClientRect()).map(r => [r.left, r.right]));
+      // Symbole + „+x“ = alle Werkstätten, nichts ragt über die Zeile
+      const all = await page.locator('.popup-workshops-row').evaluate(el => { const i = [...el.querySelectorAll('i')], more = el.querySelector('.popup-workshops-more'); return { total: i.length, shown: i.filter(x => !x.hidden).length, more: Number(more?.textContent ?? 0), over: el.scrollWidth - el.clientWidth }; });
+      assert.equal(all.shown + all.more, all.total, JSON.stringify(all));
+      assert.ok(all.over <= 0 && all.shown >= all.total / 2, JSON.stringify(all));
+      const icons = await row.locator('i, .popup-workshops-more').filter({ visible: true }).evaluateAll(els => els.map(e => e.getBoundingClientRect()).map(r => [r.left, r.right]));
       assert.ok(tip.mid > icons[0][0] && tip.mid < icons.at(-1)[1], 'Liste steht über den Symbolen');
       assert.ok(tip.mid - tip.half >= 0 && tip.mid + tip.half <= innerWidthOf(page), JSON.stringify(tip));
       // … und ganz im sichtbaren Teil der Karte: ohne freien Platz über der Zeile klappt die Liste nach unten auf

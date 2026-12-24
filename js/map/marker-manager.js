@@ -19,7 +19,7 @@ import { appContext } from '../shared/app-context.js';
 import { bookmarkManager } from '../data/bookmark-manager.js';
 import { consent } from '../settings/datasync.js';
 import { markerStateManager } from './marker-state.js';
-import { buildPopupHTML } from './popup-builder.js';
+import { buildPopupHTML, fitWorkshopIcons } from './popup-builder.js';
 import { isPhone, isTouch, safeTop, workshopTooltipShift, workshopTooltipOpensDown, workshopArrowShift } from '../shared/layout-mode.js';
 import { openOverlayTab } from '../overlay/overlay-loader.js';
 
@@ -299,6 +299,7 @@ function adjustPopupPosition(popup, map, pan = true) {
 
   const wrapper = el.querySelector('.leaflet-popup-content-wrapper');
   if (!wrapper) return;
+  fitWorkshopIcons(el);
 
   // Reset
   wrapper.style.transform = '';
@@ -778,8 +779,8 @@ function placeWorkshopTooltip(e) {
   if (!(w > 0 && h > 0)) return;
   const r = row.getBoundingClientRect();
   // Mittig über den Symbolen, nicht über der Zeile (die ist so breit wie das ganze Popup, die Symbole stehen links)
-  const icons = row.querySelectorAll('i'), visible = row.firstElementChild?.getBoundingClientRect() ?? r;
-  const iconsLeft = icons[0].getBoundingClientRect().left, iconsRight = Math.min(icons[icons.length - 1].getBoundingClientRect().right, visible.right);
+  const shown = row.querySelectorAll('.popup-workshops-row > :not([hidden])');     // Symbole und ggf. „+x“
+  const iconsLeft = shown[0].getBoundingClientRect().left, iconsRight = shown[shown.length - 1].getBoundingClientRect().right;
   const cx = (iconsLeft + iconsRight) / 2;
   const offset = cx - (r.left + r.width / 2);                                      // CSS setzt Tooltip und Pfeil in die Zeilenmitte
   const left = cx - w / 2, right = cx + w / 2;

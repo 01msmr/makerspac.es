@@ -131,3 +131,15 @@ export function placePopover(anchor, size, viewport, { gap = 8, margin = 8 } = {
   const maxHeight = Math.max(0, flip ? above : below);
   return { left, top: flip ? anchor.top - gap - Math.min(size.height, maxHeight) : anchor.bottom + gap, maxHeight };
 }
+
+/**
+ * Wie viele Werkstatt-Symbole passen in die Zeile? Passen nicht alle, muss dahinter noch die Zahl der weiteren („+x“) stehen.
+ * @param {number[]} rights rechte Kante je Symbol (px ab Zeilenanfang)
+ * @param {number} width Breite der Zeile
+ * @param {number} moreWidth Platz für „+x“ samt Abstand
+ * @returns {number}
+ */
+export function fittingIcons(rights, width, moreWidth) {
+  if (!rights.length || rights[rights.length - 1] <= width) return rights.length;
+  return Math.max(1, rights.filter(r => r + moreWidth <= width).length);
+}
