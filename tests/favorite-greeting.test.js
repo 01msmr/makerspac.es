@@ -67,7 +67,7 @@ test('Radien/Ränder: Pin-Popup, Einstellungen, Dropdown 20 px + 1 px Rand (--ou
   assert.match(comp, /--popover-radius: var\(--radius-panel\);/);
   assert.match(comp, /\.settings-popover \{[^}]*border: 1px solid var\(--outline-color\);/s);
   assert.match(comp, /\.leaflet-popup-content-wrapper \{[^}]*border-radius: var\(--radius-panel\);/s);
-  assert.match(comp, /\.leaflet-popup-content-wrapper::after \{[^}]*border: 1px solid var\(--outline-color\);[^}]*border-radius: var\(--radius-panel\);/s);
+  assert.match(comp, /\.leaflet-popup-content-wrapper::after \{[^}]*border: 1px solid var\(--outline-color\);[^}]*border-radius: inherit;/s);
   assert.match(comp, /\.leaflet-popup-tip \{\s*border: 1px solid var\(--outline-color\);/);
   assert.match(comp, /--modal-radius: var\(--radius-modal\);/);
   assert.match(search, /#suggestions-dropdown \{[^}]*border-radius: var\(--radius-panel\);[^}]*border: 1px solid var\(--outline-color\);/s);

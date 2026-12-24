@@ -42,6 +42,7 @@ export function showPeek(map, marker, location, { html, options, onOpen, onHide 
   clearTimeout(hideTimer);
   if (peek?.marker === marker) return;
   hidePeek();
+  if (!morph) import('./popup-morph.js').then(module => { morph = module.morph; });
 
   const latlng = marker.getLatLng(), [anchorX, anchorY] = marker.options.icon.options.popupAnchor;
   const offset = [anchorX + POPUP_OFFSET[0], anchorY + POPUP_OFFSET[1]];   // wie das ganze Popup: beim Aufklappen verrutscht nichts
@@ -83,32 +84,9 @@ export function hidePeek(marker) {
 
 const boxOf = (/** @type {HTMLElement} */ element) => /** @type {HTMLElement} */ (element.querySelector('.leaflet-popup-content-wrapper')).getBoundingClientRect();
 
-/**
- * Fläche des ganzen Popups zwischen dem Umriss des flachen und der eigenen Größe bewegen. Es ändert sich die echte Größe, nichts wird verzerrt: Rand, Ecken und
- * Schatten bleiben scharf, die Spitze steht still. Der Inhalt behält seine Breite (kein Umbruch), wird mit der Fläche beschnitten und blendet weich ein bzw. aus.
- * @param {HTMLElement} element das ganze Popup @param {DOMRect} small Umriss des flachen @param {'normal' | 'reverse'} direction
- */
-function morph(element, small, direction) {
-  const wrapper = /** @type {HTMLElement} */ (element.querySelector('.leaflet-popup-content-wrapper')), content = wrapper.firstElementChild;
-  const full = wrapper.getBoundingClientRect(), own = getComputedStyle(wrapper), isBelow = element.classList.contains('popup-flipped');
-  const less = { width: full.width - small.width, height: full.height - small.height, left: small.left - full.left };
-  const top = isBelow ? 0 : less.height, bottom = less.height - top, right = less.width - less.left;
-  const px = (/** @type {string} */ value, change = 0) => `${parseFloat(value) + change}px`;
-  /** @type {KeyframeAnimationOptions} */ const timing = { duration: AppConfig.settings.popupMorphMs, easing: 'ease-out', direction, fill: direction === 'reverse' ? 'forwards' : 'none' };
+/** Bewegung zwischen flachem und ganzem Popup, nachgeladen beim ersten flachen: Am Handy braucht sie niemand @type {typeof import('./popup-morph.js').morph | null} */ let morph = null;
 
-  // der Rahmen behält seine Maße, sonst wanderte die Spitze mit
-  const { offsetWidth, offsetHeight } = element;
-  const frame = { width: `${offsetWidth}px`, height: `${offsetHeight}px` };
-  element.animate([frame, frame], timing);
-  element.animate([{ inset: `${(isBelow ? 21 : 1) + top}px ${1 + right}px ${1 + bottom}px ${1 + less.left}px` }, { inset: `${isBelow ? 21 : 1}px 1px 1px` }], { ...timing, pseudoElement: '::before' });
-  content?.animate([{ opacity: 0, clipPath: `inset(0 ${less.width}px ${less.height}px 0)` }, { opacity: 1, clipPath: 'inset(0)' }], timing);
-  return wrapper.animate([
-    { width: px(own.width, -less.width), height: px(own.height, -less.height), marginLeft: px(own.marginLeft, less.left), marginTop: px(own.marginTop, top), borderRadius: '17px' },
-    { width: own.width, height: own.height, marginLeft: own.marginLeft, marginTop: own.marginTop, borderRadius: own.borderRadius },
-  ], timing);
-}
-
-const isCalm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const canMove = () => morph && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Schrumpfendes Abbild des eben geschlossenen Popups @type {HTMLElement | null} */ let ghost = null;
 
@@ -121,7 +99,7 @@ export function growFromPeek(popup, map) {
   if (!small) return false;
   element.classList.add('popup-growing');
   adjustPopupPosition(popup, map);
-  if (!isCalm()) morph(element, small, 'normal');
+  if (canMove()) morph?.(element, small, 'normal');
   setTimeout(() => element.classList.replace('popup-growing', 'popup-grown'), CLICK_GUARD_MS);   // nicht nur wegnehmen: dann liefe das normale Einblenden noch einmal (flackerte)
   return true;
 }
@@ -133,7 +111,7 @@ export function shrinkToPeek(marker, peekAgain) {
   element.remove();   // Leaflet ließe es noch 0,2 s zum Ausblenden stehen
   peekAgain();
   const flat = peek?.popup.getElement();
-  if (!flat || isCalm()) return;
+  if (!flat || !morph || !canMove()) return;
   ghost?.remove();
   ghost = image;
   image.classList.remove('popup-growing', 'popup-grown');

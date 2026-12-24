@@ -109,6 +109,7 @@ const STATIC_ASSETS = [
   '/js/map/map-clusters.js',
   '/js/map/cluster-names.js',
   '/js/map/popup-peek.js',
+  '/js/map/popup-morph.js',
   '/js/map/popup-place.js',
   '/js/map/map-gestures.js',
   '/js/map/map-tiles.js',
