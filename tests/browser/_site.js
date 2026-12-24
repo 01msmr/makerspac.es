@@ -13,7 +13,7 @@ export const DESKTOP = { viewport: { width: 1280, height: 800 } };
 export const PHONE = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
 export const TABLET = { viewport: { width: 820, height: 1180 }, hasTouch: true, isMobile: true };
 /** Mittwoch, 16:00 in Berlin: „heute“, Begrüßung und Wochentage sind damit fest */
-const NOON = new Date('2026-12-02T15:00:00Z');
+export const NOON = new Date('2026-12-02T15:00:00Z');
 
 /** Chrome der Maschine (GitHub-Runner) oder das mitgelieferte Chromium der Entwicklungsumgebung */
 export function launch() {

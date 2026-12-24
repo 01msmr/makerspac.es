@@ -24,21 +24,15 @@ export const formatZoom = z => (Number.isInteger(z) ? String(z) : (Math.round(z 
 // Teilrechteck passt.
 // ═══════════════════════════════════════════════════════════════════════════════
 
-/** Innenabstand zu UI-Flächen (Logo/Search/Dropdown), unabhängig vom Pin-Displayrand-Abstand (px) */
-const FIT_MARGIN = 8;
+/** Luft zwischen Pin/Gruppe und Kartenrand, Logo, Zahnrad, Suche (px) */
+const GAP = 8;
+/** So weit ragt ein Pin mit offenem Popup über seinen Punkt */
+const PIN_UP = -popupAnchorY();
 /**
- * Mindestabstand zwischen Pin und Displaykante (px): 50px vertikal (unten zur
- * Pin-Spitze, oben zur Pin-Oberkante/Kreis-Kopf), 25px horizontal (zur Icon-Seite).
+ * Rand der Karte, in dem kein Punkt liegen darf — für ALLE Geräte gleich; seitlich gilt derselbe Abstand auch zu Logo, Zahnrad und Suche.
+ * Oben kommt die Statusleiste/Dynamic Island dazu (safeTop); unten: halber großer Gruppen-Kreis (48 px, map-clusters.js) + Quellenangabe-Zeile.
  */
-const VERTICAL_MARGIN = 50;
-const HORIZONTAL_MARGIN = 25;
-/** Marker-Icon-Ausdehnung um den Ankerpunkt (Icon ~25×41, Anker unten Mitte) */
-const ICON_SIDE = 13;
-const ICON_UP = 41;
-/** Handy/Tablet: halber großer Gruppen-Kreis (48 px, map-clusters.js) — er sitzt mittig auf seinem Punkt und ist breiter als ein Pin */
-const CLUSTER_HALF = 24;
-/** Handy/Tablet unten: Gruppen-Kreis + Quellenangabe-Zeile */
-const AREA_BOTTOM = CLUSTER_HALF + 12;
+const FIT_MARGINS = { top: GAP + PIN_UP, right: POPUP_PIN_MARGIN, bottom: 36, left: POPUP_PIN_MARGIN };
 
 /**
  * Sucht eine Verschiebung t, sodass alle (fest skalierten) Punkte im Polygon
@@ -287,19 +281,14 @@ class ZoomManager {
   // ═══════════════════════════════════════════════════════════════════════════
 
   /**
-   * Handy/Tablet: Ausschnitt anfahren und für den Knopf „zurück“ merken. Jeder Pin bekommt genug Abstand zum Rand, dass sein Popup
-   * passt, ohne dass die Karte beim Antippen verrutscht; oben bleiben Statusleiste/Dynamic Island, Logo und Zahnrad frei
-   * (nur für Pins — die Karte selbst läuft bis zur Displaykante).
+   * Handy/Tablet: Ausschnitt ohne Zwischenbilder anfahren und für den Knopf „zurück“ merken.
    * @param {import('leaflet').LatLngBounds} bounds
    * @param {import('leaflet').LatLng[]|null} [latlngs] - Pin-Positionen, sonst zählen die 4 Ecken
    */
   showArea(bounds, latlngs = null) {
     this.previousZoomBounds = bounds;
     this._area = { bounds, latlngs };
-    const { center, zoom } = this._fitView(bounds, latlngs, {
-      top: safeTop() + FIT_MARGIN - popupAnchorY(),   // Pin mit offenem Popup ist größer
-      right: POPUP_PIN_MARGIN, bottom: AREA_BOTTOM, left: POPUP_PIN_MARGIN,
-    });
+    const { center, zoom } = this.fitView(bounds, latlngs);
     this._isAutoZooming = true;
     this.map.once('moveend', () => { this._isAutoZooming = false; });
     this.map.setView(center, zoom, { animate: true, duration: 0.35 });
@@ -323,22 +312,18 @@ class ZoomManager {
   flyToBoundsTight(bounds, options = {}, latlngs = null) {
     const origSnap = this.map.options.zoomSnap;
     this.map.options.zoomSnap = 0;
-    const { center, zoom } = this._fitView(bounds, latlngs, {
-      top: VERTICAL_MARGIN + ICON_UP,
-      right: HORIZONTAL_MARGIN + ICON_SIDE,
-      bottom: VERTICAL_MARGIN,
-      left: HORIZONTAL_MARGIN + ICON_SIDE,
-    });
+    const { center, zoom } = this.fitView(bounds, latlngs);
     this.map.flyTo(center, zoom, options);
     this.map.once('moveend', () => { this.map.options.zoomSnap = origSnap; });
   }
 
   /**
-   * Größter Maßstab, bei dem alle Punkte in der freien Kartenfläche liegen (ohne die Karte zu bewegen)
-   * @param {import('leaflet').LatLngBounds} bounds @param {import('leaflet').LatLng[]|null} latlngs
-   * @param {{top:number,right:number,bottom:number,left:number}} margins
+   * Mitte + Zoom mit dem größten Maßstab, bei dem alle Pins in der freien Kartenfläche liegen (bewegt die Karte nicht) — EINE Regel für
+   * Handy, Tablet und Desktop: Jeder Pin hat genug Abstand zum Rand, dass sein Popup passt, ohne dass die Karte verrutscht;
+   * Statusleiste/Dynamic Island, Logo, Zahnrad und Suche liegen nie über Pins (die Karte selbst läuft bis zur Displaykante).
+   * @param {import('leaflet').LatLngBounds} bounds @param {import('leaflet').LatLng[]|null} [latlngs] Pin-Positionen, sonst zählen die 4 Ecken
    */
-  _fitView(bounds, latlngs, margins) {
+  fitView(bounds, latlngs = null) {
     const mapSize = this.map.getSize();
     const zRef = this.map.getZoom();
     const lls = (latlngs && latlngs.length) ? latlngs : [
@@ -350,7 +335,8 @@ class ZoomManager {
     const { leftUI, rightUI } = this._getUIExclusionRects();
     const maxZoom = this.map.getMaxZoom();
     const fit = computePolygonFit(pts, mapSize.x, mapSize.y, leftUI, rightUI, {
-      ...margins,
+      ...FIT_MARGINS,
+      top: FIT_MARGINS.top + safeTop(),
       maxScale: Number.isFinite(maxZoom) ? 2 ** (maxZoom - zRef) : undefined,
     });
 
@@ -363,45 +349,29 @@ class ZoomManager {
   }
 
   /**
-   * Liefert die UI-Ausschluss-Rechtecke in Map-Container-Koordinaten,
-   * aufgeblasen um die Marker-Icon-Ausdehnung (Icon darf UI nicht berühren).
-   * leftUI: Logo/Title-Bar · rightUI: Search-Container ∪ aktives Dropdown ∪
-   * Language-Switcher. Nicht sichtbare Elemente → null.
+   * Flächen über der Karte, unter denen kein Pin liegen darf, in Karten-Koordinaten und um den nötigen Pin-Abstand vergrößert.
+   * leftUI: Logo · rightUI: Suche ∪ offene Liste ∪ Zahnrad-Leiste. Was nicht in der oberen Kartenhälfte beginnt, zählt nicht
+   * (Handy/Tablet: Suche und Liste liegen unter der Karte).
    * @returns {{leftUI: {right:number,bottom:number}|null, rightUI: {left:number,bottom:number}|null}}
    */
   _getUIExclusionRects() {
-    const mapEl = document.getElementById('map');
-    if (!mapEl) return { leftUI: null, rightUI: null };
-    const mapRect = mapEl.getBoundingClientRect();
+    const mapRect = document.getElementById('map')?.getBoundingClientRect();
+    if (!mapRect) return { leftUI: null, rightUI: null };
+    const rects = (/** @type {(Element | null | undefined)[]} */ ...elements) => elements
+      .map(el => el?.getBoundingClientRect())
+      .filter(r => r && r.width > 0 && r.height > 0 && r.top < mapRect.top + mapRect.height / 2);
+    const bottom = found => Math.max(...found.map(r => r.bottom)) - mapRect.top + GAP + PIN_UP;
 
-    const rel = (el) => {
-      if (!el) return null;
-      const r = el.getBoundingClientRect();
-      if (!r.width || !r.height) return null;
-      return { left: r.left - mapRect.left, right: r.right - mapRect.left, bottom: r.bottom - mapRect.top };
+    const left = rects(document.querySelector('.title-bar'));
+    const right = rects(
+      document.querySelector('.search-container'),
+      this.suggestionsDropdown?.classList.contains('is-active') ? this.suggestionsDropdown : null,
+      document.querySelector('.settings-switcher'),
+    );
+    return {
+      leftUI: left.length ? { right: Math.max(...left.map(r => r.right)) - mapRect.left + POPUP_PIN_MARGIN, bottom: bottom(left) } : null,
+      rightUI: right.length ? { left: Math.min(...right.map(r => r.left)) - mapRect.left - POPUP_PIN_MARGIN, bottom: bottom(right) } : null,
     };
-
-    const title = rel(document.querySelector('.title-bar'));
-    const mobile = isMobileUI();
-    const iconUp = mobile ? FIT_MARGIN - popupAnchorY() : ICON_UP;
-    const iconSide = mobile ? CLUSTER_HALF + FIT_MARGIN : ICON_SIDE;
-    const leftUI = title ? { right: title.right + iconSide, bottom: title.bottom + iconUp } : null;
-
-    // Handy/Tablet: Suche und Liste liegen unter der Karte (#map endet darüber) → oben rechts steht nur die Zahnrad-Leiste
-    let ru = mobile ? null : rel(document.querySelector('.search-container'));
-    if (!mobile && this.suggestionsDropdown?.classList.contains('is-active')) {
-      const dd = rel(this.suggestionsDropdown);
-      if (dd) ru = ru
-        ? { left: Math.min(ru.left, dd.left), right: Math.max(ru.right, dd.right), bottom: Math.max(ru.bottom, dd.bottom) }
-        : dd;
-    }
-    const switcher = rel(document.querySelector('.settings-switcher'));
-    if (switcher) ru = ru
-      ? { left: Math.min(ru.left, switcher.left), right: Math.max(ru.right, switcher.right), bottom: Math.max(ru.bottom, switcher.bottom) }
-      : switcher;
-
-    const rightUI = ru ? { left: ru.left - iconSide, bottom: ru.bottom + iconUp } : null;
-    return { leftUI, rightUI };
   }
 
   executeNormalZoom(bounds, markersToZoom) {

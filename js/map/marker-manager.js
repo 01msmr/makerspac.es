@@ -19,7 +19,7 @@ import { appContext } from '../shared/app-context.js';
 import { bookmarkManager } from '../data/bookmark-manager.js';
 import { consent } from '../settings/datasync.js';
 import { buildPopupHTML } from './popup-builder.js';
-import { isMobileUI, isPhone, isTouch, safeTop, workshopTooltipShift, workshopArrowShift } from '../shared/layout-mode.js';
+import { isPhone, isTouch, safeTop, workshopTooltipShift, workshopArrowShift } from '../shared/layout-mode.js';
 import { openOverlayTab } from '../overlay/overlay-loader.js';
 
 // ─── Injizierte Abhängigkeiten (in initMarkerManager gesetzt) ───────────────
@@ -330,8 +330,8 @@ function adjustPopupPosition(popup, map) {
   const hOverlap = r => r.right > popupRect.left + inset && r.left < popupRect.right + inset;
 
   // Obere Grenze: Unterkante der oberen UI-Elemente die horizontal mit dem Popup überlappen
-  // Handy/Tablet: auch Zahnrad-Leiste und Statusleiste/Dynamic Island sind für Popups gesperrt
-  const gear = isMobileUI() ? document.querySelector('.settings-switcher')?.getBoundingClientRect() : null;
+  // Auch Zahnrad-Leiste und Statusleiste/Dynamic Island
+  const gear = document.querySelector('.settings-switcher')?.getBoundingClientRect();
   const topBoundary = [...uiRects, ...(gear?.height ? [gear] : [])]
     .filter(r => r.top < midY && hOverlap(r))
     .reduce((acc, r) => Math.max(acc, r.bottom), Math.max(mapRect.top, safeTop())) + pad;
@@ -370,7 +370,7 @@ function adjustPopupPosition(popup, map) {
   // Rechte Grenze: Linkskante der rechten UI-Elemente, die vertikal mit dem Popup überlappen
   const rightBoundary = uiRects
     .filter(r => r.left > midX && vOverlap(r))
-    .reduce((acc, r) => Math.min(acc, r.left), mapRect.right - pad);
+    .reduce((acc, r) => Math.min(acc, r.left), mapRect.right) - pad;
 
   const overflowL = (mapRect.left + pad) - wrapperRect.left;
   const overflowR = wrapperRect.right - rightBoundary;
@@ -567,24 +567,6 @@ function _applyPopupOpenHandler(marker, location) {
       requestAnimationFrame(() => {
         if (popupElement.matches(':hover')) handlePopupEnter();
       });
-    }
-
-    // Map seitlich verschieben wenn Popup das Dropdown überlappt
-    if (popupElement && !wasOpenedByHover) {
-      setTimeout(() => {
-        const dropdown = document.getElementById('suggestions-dropdown');
-        if (!dropdown || !dropdown.classList.contains('is-active')) return;
-        const popupRect = popupElement.getBoundingClientRect();
-        // Nur gegen das Dropdown selbst prüfen, nicht gegen searchContainer:
-        // searchContainer.getBoundingClientRect() schließt die gesamte Dropdown-Höhe ein,
-        // was zu falsch-positivem Overlap führt wenn das Popup unterhalb des Dropdowns passt.
-        const dropdownRect = dropdown.getBoundingClientRect();
-        const isOverlapping = !(popupRect.right < dropdownRect.left || popupRect.left > dropdownRect.right ||
-          popupRect.bottom < dropdownRect.top || popupRect.top > dropdownRect.bottom);
-        if (isOverlapping) {
-          map.panBy([popupRect.right - dropdownRect.left + 12, 0], { animate: true, duration: 0.3 });
-        }
-      }, 350);
     }
 
     requestAnimationFrame(() => {

@@ -1,7 +1,7 @@
 // tests/browser/map.test.js — die Karte selbst im echten Browser: Kacheln, Cluster, Gesten, Knöpfe, Klick ins Leere, Einbettung als Hintergrund
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { launch, openPage, ready, serve, DESKTOP, PHONE, TABLET } from './_site.js';
+import { launch, NOON, openPage, ready, serve, DESKTOP, PHONE, TABLET } from './_site.js';
 
 let browser, site;
 before(async () => { [browser, site] = await Promise.all([launch(), serve()]); });
@@ -55,7 +55,9 @@ test('Karte', { concurrency: 4 }, async t => {
     }, { hash: '?tiles=vector' }),
 
     // Aufnahme vom 24.12.: Pins am Rand lagen so dicht an der Displaykante, dass die Karte beim Antippen jedes Mal nach innen rückte
-    ...[['Handy', PHONE], ['Tablet', TABLET]].map(([name, device]) => flow(`Startzoom ${name}: kein Popup verschiebt die Karte; Statusleiste/Dynamic Island und Logo bleiben frei von Pins und Popups`, device, async page => {
+    ...[['Handy', PHONE], ['Tablet', TABLET], ['Desktop', DESKTOP]].map(([name, device]) => flow(`Startzoom ${name}: kein Popup verschiebt die Karte; Statusleiste/Dynamic Island und Logo bleiben frei von Pins und Popups`, device, async page => {
+      await page.clock.setSystemTime(NOON);   // laufende Uhr: sonst endet der Flug am Desktop nie
+      await page.waitForTimeout(1500);
       await settledZoom(page);
       const result = await page.evaluate(async () => {
         const map = window.map, box = map.getContainer().getBoundingClientRect();
