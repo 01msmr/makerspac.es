@@ -154,6 +154,20 @@ test('Karte', { concurrency: 4 }, async t => {
       await until(async () => { assert.equal(await page.inputValue('#search-bar'), ''); assert.ok(await items.count() >= all); });
     }),
 
+    flow('Phone: Bei den längsten Namen bleibt das Lesezeichen-Symbol im Popup (Name wird gekürzt)', PHONE, async page => {
+      const gaps = await page.evaluate(async () => {
+        const { locations, searchHeader } = window.app, result = [];
+        for (const space of locations.toSorted((a, b) => b.name.length - a.name.length).slice(0, 5)) {
+          searchHeader.handleItemClick(space);
+          await new Promise(r => setTimeout(r, 450));
+          const popup = [...document.querySelectorAll('.leaflet-popup-content-wrapper')].at(-1);
+          result.push(popup.getBoundingClientRect().right - popup.querySelector('.popup-bookmark').getBoundingClientRect().right);
+        }
+        return result;
+      });
+      assert.ok(gaps.every(gap => gap >= 10), gaps.map(Math.round).join(' / '));
+    }),
+
     flow('Phone: Doppeltippen zoomt hinein, mit zwei Fingern heraus; einmal tippen und Wischen nicht', PHONE, async page => {
       const start = await settledZoom(page);
       await tap(page, 1, { move: true });

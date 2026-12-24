@@ -418,9 +418,10 @@ a#titleurl h3 {
 /* Lange Namen werden mit „…“ gekürzt (wie in der Liste), damit Stift und Lesezeichen in der Titelzeile immer sichtbar bleiben.
    Das Flex-Element (Link) darf schrumpfen, der h3 kürzt. */
 
-/* max-width: Leaflet misst die Popup-Breite am Inhalt (bis maxWidth 440) — ohne Deckel wüchse die Grid-Spalte über das Popup hinaus */
+/* max-width: Leaflet misst die Popup-Breite am Inhalt (bis maxWidth 440) — ohne Deckel wüchse die Grid-Spalte über das Popup hinaus.
+   123 px = Popup-Abstand zum Rand (24) + Innenabstände, Symbol links, Stift und Lesezeichen (Handy) */
 
-.popup-title-row > a#titleurl { display: flex; padding-block: 0; min-width: 0; flex: 0 1 auto; max-width: 360px; }
+.popup-title-row > a#titleurl { display: flex; padding-block: 0; min-width: 0; flex: 0 1 auto; max-width: min(360px, 100vw - 123px); }
 
 /* Styling für den Makerspace-Namen nach SpaceAPI-Status */
 
