@@ -63,7 +63,7 @@ export const getWorkshopNames = workshops => workshops.map(w => appContext.i18n?
 export function workshopColumns(names, viewport = globalThis.innerWidth, measure = textMeasure('12.5px Inter, sans-serif')) {
   if (!measure || !viewport) return 3;
   const widths = names.map(name => Math.ceil(measure(name)) + 18);               // 18 px Symbol samt Abstand (popup.css .popup-workshops)
-  const room = Math.min(viewport, 440) - 66;                                      // Popup-Abstand zum Rand + Innenabstände
+  const room = Math.min(viewport, 440) - 75;                                      // Popup-Abstand zum Rand + Innenabstände + Spalte des Symbols links vom Namen
   const total = (/** @type {number} */ n) => Array.from({ length: n }, (_, c) => Math.max(0, ...widths.filter((_, i) => i % n === c))).reduce((a, w) => a + w + 8, -8);
   return [3, 2].find(n => total(n) <= room) ?? 1;
 }

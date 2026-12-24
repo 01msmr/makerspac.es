@@ -299,8 +299,9 @@ a#titleurl:hover h3.space-unknown .fas {
   display: grid;
   grid-template-columns: repeat(var(--ws-cols, 3), auto);   /* Anzahl: workshopColumns() in workshop-types.js */
   gap: 1px 8px;
-  margin: 6px 0 5px;
-  padding: 0 6px;
+  grid-column: 2;              /* unter dem Namen: Symbole auf gleicher Linie wie die Namensfläche */
+  margin: 6px 0 1px;
+  padding: 0;
   list-style: none;
   font-size: 12.5px;
   line-height: 15px;

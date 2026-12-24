@@ -112,8 +112,8 @@ export function buildPopupHTML(location, opts = {}) {
           ${editBtn}
           ${bookmarkIcon}
         </div>
+        ${workshopsHtml}
       </div>
-      ${workshopsHtml}
       <div class="popup-visit">
         ${weeklyHtml}
         <a href="#" class="popup-visit-row popup-street-line navigation-icon" data-service="${navService}" aria-label="Route zu ${location.name || ''}" role="tooltip" data-microtip-position="bottom">
