@@ -4,7 +4,6 @@
 import { appContext } from '../shared/app-context.js';
 import AppConfig from '../shared/config.js';
 import { isMobileUI, isPhone } from '../shared/layout-mode.js';
-import { isWeeklyToday } from '../data/date-utils.js';
 
 /** @typedef {import('../shared/types.js').MakerSpace} MakerSpace */
 
@@ -13,10 +12,7 @@ const MAX_ITEMS = 6;            // Desktop: höchstens so viele Einträge sichtb
 const MAX_SCREEN_SHARE = 0.7;   // … und unten bleiben 30 % des Fensters frei
 const { itemHeight: ITEM_HEIGHT } = AppConfig.settings;
 
-/** Was man jetzt nutzen kann, zuerst: offen → heute offenes Treffen → übrige @param {MakerSpace} l */
-const rank = l => (l.isOpen === true ? 0 : isWeeklyToday(l) ? 1 : 2);
-
-/** @param {MakerSpace[]} locations @returns {[string, MakerSpace[]][]} größtes Land zuerst; darin offen, heute, übrige, jeweils von Nord nach Süd */
+/** @param {MakerSpace[]} locations @returns {[string, MakerSpace[]][]} größtes Land zuerst, darin von Nord nach Süd */
 export function groupByCountry(locations) {
   /** @type {Map<string, MakerSpace[]>} */
   const groups = new Map();
@@ -25,7 +21,7 @@ export function groupByCountry(locations) {
     const group = groups.get(country);
     if (group) group.push(location); else groups.set(country, [location]);
   }
-  for (const group of groups.values()) group.sort((a, b) => rank(a) - rank(b) || b.loc.lat - a.loc.lat);
+  for (const group of groups.values()) group.sort((a, b) => b.loc.lat - a.loc.lat);
   return [...groups].sort((a, b) => b[1].length - a[1].length);
 }
 

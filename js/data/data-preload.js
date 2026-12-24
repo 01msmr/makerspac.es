@@ -3,7 +3,7 @@
 // Die Fetches selbst startet ein Inline-Skript im <head> von index.html, damit sie beim Parsen laufen statt erst nach Auswertung von map.js.
 
 /**
- * Früh gestarteter Fetch: Das Inline-Skript ganz oben im <head> von index.html startet die Daten (spaces-all.json), den Türstatus
+ * Früh gestarteter Fetch: Das Inline-Skript ganz oben im <head> von index.html startet die Daten (spaces-all.json)
  * und die Sprachdatei SOFORT beim Parsen mit hoher Priorität (vorher: dynamisch erzeugte <link rel=preload>, die erst nach ~1,3 s
  * losliefen, weil sie hinter ~40 Modul-Anfragen warteten) und legt die Promises in `window.__early[<url ohne './'>]` ab.
  * Hier wird so ein Fetch EINMAL übernommen — sonst (kein Inline-Skript, andere URL) normaler fetch().
@@ -29,5 +29,5 @@ export function fetchEarly(url, init) {
  * @returns {string[]}
  */
 export function earlyUrls(lang = 'en') {
-  return ['data/spaces-all.json', `data/lang.${lang}.json`, 'status.json'];
+  return ['data/spaces-all.json', `data/lang.${lang}.json`];
 }

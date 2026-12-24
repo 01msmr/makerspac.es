@@ -116,14 +116,14 @@ test('Such-Kopf', { concurrency: 4 }, async t => {
     }),
 
     ...[['Desktop', DESKTOP], ['Phone', PHONE]].flatMap(([name, device]) => [
-      flow(`${name}: Offene Spaces stehen oben, dann heutige Treffen, dann von Nord nach Süd`, device, async page => {
-        const ranks = await page.evaluate(() => {
-          const country = document.querySelector('#suggestions-dropdown .country-group-header').dataset.countryName, day = new Date().getDay();
-          return [...document.querySelectorAll('#suggestions-dropdown .listing-item[data-location-id]')].map(el => window.app.locationById.get(Number(el.dataset.locationId)))
-            .filter(l => l.loc.country === country).map(l => [l.isOpen === true ? 0 : l.weekly?.weekday === day && l.weekly.time ? 1 : 2, -l.loc.lat]);
+      flow(`${name}: Reihenfolge im Land: immer von Nord nach Süd, unabhängig vom Türstatus`, device, async page => {
+        const lats = await page.evaluate(() => {
+          const country = document.querySelector('#suggestions-dropdown .country-group-header').dataset.countryName;
+          return [...document.querySelectorAll('#suggestions-dropdown .listing-item[data-location-id]')].map(el => window.app.locationById.get(Number(el.dataset.locationId)).loc)
+            .filter(loc => loc.country === country).map(loc => loc.lat);
         });
-        assert.ok(ranks.length > 100 && new Set(ranks.map(r => r[0])).size === 3);
-        assert.deepEqual(ranks, ranks.toSorted((a, b) => a[0] - b[0] || a[1] - b[1]));
+        assert.ok(lats.length > 100);
+        assert.deepEqual(lats, lats.toSorted((a, b) => b - a));
       }),
       flow(`${name}: Kein Treffer: Grund und Auswege; „Filter löschen“ behält die Suche, „Suche löschen“ zeigt wieder alles`, device, async page => {
         const message = page.locator('.no-results'), type = text => page.evaluate(text => {

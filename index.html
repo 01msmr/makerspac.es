@@ -32,9 +32,6 @@
           p.catch(function () { /* fetchEarly fällt auf einen normalen fetch zurück */ });
           early[u] = p;
         });
-        // Türstatus gleich mit: Die Liste beginnt mit den offenen Spaces und soll nicht umspringen (kleine Datei; Zeitstempel umgeht Zwischenspeicher)
-        early['status.json'] = fetch('status.json?' + Date.now());
-        early['status.json'].catch(function () { /* wie oben */ });
       } catch (e) { /* ohne frühen Fetch läuft alles wie bisher */ }
     })();
   </script>
