@@ -50,6 +50,9 @@ test('Workshop-Tooltip: seitliche Verschiebung nur so weit wie nötig, nie über
   assert.equal(workshopTooltipShift({ left: 150, right: 280, top: 0, bottom: 40 }, [logo], 400), 0);      // über dem Logo (vertikal frei)
   // Logo links berührt → minimal nach rechts: rechter Logo-Rand + gap − linke Tooltip-Kante
   assert.equal(workshopTooltipShift({ left: 143, right: 270, top: 20, bottom: 120 }, [logo], 400), 190 + 8 - 143);
+  // ragt links/rechts aus dem Bildschirm → bis auf 8 px herein
+  assert.equal(workshopTooltipShift({ left: -20, right: 90, top: 200, bottom: 300 }, [logo], 400), 28);
+  assert.equal(workshopTooltipShift({ left: 300, right: 410, top: 200, bottom: 300 }, [logo], 400), -18);
   // rechtes Hindernis (Zahnrad) → nach links
   assert.equal(workshopTooltipShift({ left: 300, right: 380, top: 10, bottom: 110 }, [gear], 400), -(380 - 320 + 8));
   // Lücke zwischen Logo (rechts 190) und Zahnrad (links 320) = 130 px, Tooltip 127 px breit: passt nur mit gap < 8 → schrumpfender Abstand (hier 4 → 3 px Luft links)
@@ -108,6 +111,8 @@ test('Workshop-Tooltip-Pfeil: rückt zur Seite, wenn er direkt an der nach oben 
   assert.equal(at(205, 200), 228);    // Spitze knapp links → nach rechts
   assert.equal(at(205, 210), 182);    // Spitze knapp rechts → nach links
   assert.equal(at(205, 240), 205);    // Abstand 35 px reicht
+  // beide Seiten möglich: die innerhalb der Symbole zählt, auch wenn sie weiter weg ist
+  assert.equal(205 + workshopArrowShift({ cx: 205, bubbleLeft: 150, bubbleRight: 260, popupLeft: 20, popupRight: 368, popupRadius: 20, tipX: 200, tipGap: 28, iconsLeft: 160, iconsRight: 220 }), 172);
   assert.equal(at(170, 175), 203);    // links am Rand der Liste kein Platz → andere Seite
 });
 

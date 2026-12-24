@@ -76,6 +76,8 @@ test('Karte', { concurrency: 4 }, async t => {
       await row.dispatchEvent('pointerdown', { bubbles: true });
       const tip = await row.evaluate(el => { const s = getComputedStyle(el, '::after'), r = el.getBoundingClientRect(); return { text: el.getAttribute('aria-label'), half: (parseFloat(s.width) + 16) / 2, mid: r.left + r.width / 2 + (parseFloat(el.style.getPropertyValue('--tip-dx')) || 0) }; });
       assert.match(tip.text, /\t/);
+      const icons = await row.locator('i').evaluateAll(els => els.map(e => e.getBoundingClientRect()).map(r => [r.left, r.right]));
+      assert.ok(tip.mid > icons[0][0] && tip.mid < icons.at(-1)[1], 'Liste steht über den Symbolen');
       assert.ok(tip.mid - tip.half >= 0 && tip.mid + tip.half <= innerWidthOf(page), JSON.stringify(tip));
       // … und ganz im sichtbaren Teil der Karte: ohne freien Platz über der Zeile klappt die Liste nach unten auf
       const y = await row.evaluate(el => { const s = getComputedStyle(el, '::after'), r = el.getBoundingClientRect(), h = parseFloat(s.height) + parseFloat(s.paddingTop) + parseFloat(s.paddingBottom), down = el.dataset.microtipPosition === 'bottom'; return { top: down ? r.bottom + 11 : r.top - 16 - h, bottom: down ? r.bottom + 11 + h : r.top - 16, map: document.getElementById('map').getBoundingClientRect().bottom }; });
@@ -102,7 +104,7 @@ test('Karte', { concurrency: 4 }, async t => {
         return seen;
       });
       assert.ok(seen.length > 0, 'kein Popup unter dem Pin');
-      assert.deepEqual(seen.filter(s => s.up && s.dist < 27), [], JSON.stringify(seen));   // die Liste bleibt stehen, nur ihr Pfeil weicht aus
+      assert.deepEqual(seen.filter(s => s.up && s.dist < 21), [], JSON.stringify(seen));   // halbe Pfeilbreite 9 + halbe Spitze 12 px: sie berühren sich nicht; die Liste bleibt stehen, nur ihr Pfeil weicht aus
       assert.ok(seen.some(s => s.up), 'Liste klappt nur bei Platzmangel nach unten auf')
     }, { hash: '#/?open' })),
 

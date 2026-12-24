@@ -777,7 +777,12 @@ function placeWorkshopTooltip(e) {
   const h = parseFloat(cs.height) + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
   if (!(w > 0 && h > 0)) return;
   const r = row.getBoundingClientRect();
-  const cx = r.left + r.width / 2, left = cx - w / 2, right = cx + w / 2;
+  // Mittig über den Symbolen, nicht über der Zeile (die ist so breit wie das ganze Popup, die Symbole stehen links)
+  const icons = row.querySelectorAll('i'), visible = row.firstElementChild?.getBoundingClientRect() ?? r;
+  const iconsLeft = icons[0].getBoundingClientRect().left, iconsRight = Math.min(icons[icons.length - 1].getBoundingClientRect().right, visible.right);
+  const cx = (iconsLeft + iconsRight) / 2;
+  const offset = cx - (r.left + r.width / 2);                                      // CSS setzt Tooltip und Pfeil in die Zeilenmitte
+  const left = cx - w / 2, right = cx + w / 2;
   const above = { left, right, top: r.top - 16 - h, bottom: r.top - 16 };          // microtip: 11 px Abstand + 5 px Hover-Versatz
   const below = { left, right, top: r.bottom + 11, bottom: r.bottom + 11 + h };    // … nach unten ohne Hover-Versatz
   const obstacles = [...document.querySelectorAll(TIP_OBSTACLES)].map((el) => el.getBoundingClientRect()).filter((o) => o.width > 0 && o.height > 0);
@@ -788,14 +793,14 @@ function placeWorkshopTooltip(e) {
   const down = workshopTooltipOpensDown({ top: above.top, covered }, below, { top: area.top + safeTop(), bottom: area.bottom });
   row.setAttribute('data-microtip-position', down ? 'bottom' : 'top');
   const bubble = down ? below : above, dx = down ? shift(below) : dxAbove;
-  row.style.setProperty('--tip-dx', dx + 'px');
+  row.style.setProperty('--tip-dx', offset + dx + 'px');
   // Pfeil mitziehen: am Tooltip angebunden, zeigt auf die gerade Oberkante des Popups (zwischen den oberen Rundungen)
   const wrap = row.closest('.leaflet-popup-content-wrapper');
   if (wrap) {
     const pr = wrap.getBoundingClientRect(), wcs = getComputedStyle(wrap);
     const radius = Math.max(parseFloat(wcs.borderTopLeftRadius) || 0, parseFloat(wcs.borderTopRightRadius) || 0);
     const tip = !down && row.closest('.popup-flipped')?.querySelector('.leaflet-popup-tip')?.getBoundingClientRect();   // Popup unter dem Pin: Spitze oben
-    row.style.setProperty('--tip-arrow-dx', workshopArrowShift({ cx, bubbleLeft: bubble.left + dx, bubbleRight: bubble.right + dx, popupLeft: pr.left, popupRight: pr.right, popupRadius: radius, tipX: tip ? tip.left + tip.width / 2 : null }) + 'px');
+    row.style.setProperty('--tip-arrow-dx', offset + workshopArrowShift({ cx, bubbleLeft: bubble.left + dx, bubbleRight: bubble.right + dx, popupLeft: pr.left, popupRight: pr.right, popupRadius: radius, iconsLeft, iconsRight, tipX: tip ? tip.left + tip.width / 2 : null }) + 'px');
   }
 }
 

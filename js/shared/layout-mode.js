@@ -62,10 +62,10 @@ export function workshopTooltipShift(bubble, obstacles, viewportW, gap = 8) {
     return w > 0 && h > 0 ? w * h : 0;
   };
   const area = (dx) => obstacles.reduce((a, o) => a + overlap(dx, o), 0);
-  if (area(0) === 0) return 0;
   const inView = (dx, g) => bubble.left + dx >= g && bubble.right + dx <= viewportW - g;
+  if (area(0) === 0 && inView(0, 0)) return 0;
   const cands = (g) => {
-    const c = [];
+    const c = [g - bubble.left, viewportW - g - bubble.right];   // an den linken/rechten Bildschirmrand
     for (const o of obstacles) { c.push(o.right + g - bubble.left, -(bubble.right - o.left + g)); }
     return c;
   };
@@ -75,7 +75,7 @@ export function workshopTooltipShift(bubble, obstacles, viewportW, gap = 8) {
     if (ok.length) return Math.round(ok[0]);
   }
   const best = [0, ...cands(0)].filter((dx) => inView(dx, 0)).sort((a, b) => area(a) - area(b) || byDistance(a, b))[0] ?? 0;
-  return area(best) < area(0) * 0.9 ? Math.round(best) : 0;   // nur verschieben, wenn es spürbar weniger verdeckt (sonst bleibt er mittig über der Zeile)
+  return !inView(0, 0) || area(best) < area(0) * 0.9 ? Math.round(best) : 0;   // nur verschieben, wenn es spürbar weniger verdeckt (sonst bleibt er mittig über der Zeile)
 }
 
 /**
@@ -95,11 +95,12 @@ export function workshopTooltipOpensDown(above, below, area) {
  * Seitlicher Versatz (px) des Tooltip-Pfeils gegenüber seiner Ruhelage (Mitte der Workshop-Zeile): zieht den Pfeil mit, wenn der Tooltip verschoben wurde.
  * Der Pfeil bleibt immer am Tooltip (zwischen dessen Rundungen) und zeigt auf die Oberkante des Popups im geraden Bereich (zwischen den oberen Rundungen);
  * innerhalb dessen so nah wie möglich an der Zeilenmitte. Gibt es keinen gemeinsamen Bereich, hat die Anbindung an den Tooltip Vorrang.
- * Liegt das Popup unter dem Pin, zeigt dessen Spitze (tipX) daneben nach oben: der Pfeil rückt dann so weit zur Seite, dass beide lesbar bleiben (der Tooltip selbst bleibt stehen).
- * @param {{cx:number, bubbleLeft:number, bubbleRight:number, popupLeft:number, popupRight:number, popupRadius:number, bubbleRadius?:number, arrowW?:number, tipX?:number|null, tipGap?:number}} g
+ * Liegt das Popup unter dem Pin, zeigt dessen Spitze (tipX) daneben nach oben: der Pfeil rückt dann so weit zur Seite, dass beide lesbar bleiben (der Tooltip selbst bleibt stehen),
+ * möglichst innerhalb der Breite der Symbole (iconsLeft … iconsRight).
+ * @param {{cx:number, bubbleLeft:number, bubbleRight:number, popupLeft:number, popupRight:number, popupRadius:number, bubbleRadius?:number, arrowW?:number, tipX?:number|null, tipGap?:number, iconsLeft?:number, iconsRight?:number}} g
  * @returns {number}
  */
-export function workshopArrowShift({ cx, bubbleLeft, bubbleRight, popupLeft, popupRight, popupRadius, bubbleRadius = 6, arrowW = 18, tipX = null, tipGap = 28 }) {
+export function workshopArrowShift({ cx, bubbleLeft, bubbleRight, popupLeft, popupRight, popupRadius, bubbleRadius = 6, arrowW = 18, tipX = null, tipGap = 28, iconsLeft = -Infinity, iconsRight = Infinity }) {
   const half = arrowW / 2;
   const bLo = bubbleLeft + bubbleRadius + half, bHi = bubbleRight - bubbleRadius - half;       // Pfeilmitte ganz am Tooltip
   const pLo = popupLeft + popupRadius + half, pHi = popupRight - popupRadius - half;            // … auf der geraden Oberkante des Popups
@@ -107,7 +108,8 @@ export function workshopArrowShift({ cx, bubbleLeft, bubbleRight, popupLeft, pop
   const [a, b] = lo <= hi ? [lo, hi] : [bLo, bHi];
   let x = a <= b ? Math.min(Math.max(cx, a), b) : (bLo + bHi) / 2;                             // Tooltip zu schmal für den Pfeil: Mitte
   if (tipX !== null && a <= b && Math.abs(x - tipX) < tipGap) {
-    const sides = [tipX - tipGap, tipX + tipGap].filter((s) => s >= a && s <= b).sort((s, t) => Math.abs(s - x) - Math.abs(t - x));
+    const outside = (/** @type {number} */ s) => Math.max(0, iconsLeft - s, s - iconsRight);
+    const sides = [tipX - tipGap, tipX + tipGap].filter((s) => s >= a && s <= b).sort((s, t) => outside(s) - outside(t) || Math.abs(s - x) - Math.abs(t - x));
     x = sides[0] ?? (tipX - a > b - tipX ? a : b);                                             // kein Platz für den vollen Abstand: das fernere Ende
   }
   return Math.round(x - cx);
