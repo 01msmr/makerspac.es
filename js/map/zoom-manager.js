@@ -35,6 +35,8 @@ const HORIZONTAL_MARGIN = 25;
 /** Marker-Icon-Ausdehnung um den Ankerpunkt (Icon ~25×41, Anker unten Mitte) */
 const ICON_SIDE = 13;
 const ICON_UP = 41;
+/** Handy/Tablet unten: halber großer Gruppen-Kreis (sitzt mittig auf seinem Punkt) + Quellenangabe-Zeile */
+const AREA_BOTTOM = 36;
 
 /**
  * Sucht eine Verschiebung t, sodass alle (fest skalierten) Punkte im Polygon
@@ -294,7 +296,7 @@ class ZoomManager {
     this._area = { bounds, latlngs };
     const { center, zoom } = this._fitView(bounds, latlngs, {
       top: safeTop() + FIT_MARGIN - popupAnchorY(),   // Pin mit offenem Popup ist größer
-      right: POPUP_PIN_MARGIN, bottom: FIT_MARGIN, left: POPUP_PIN_MARGIN,
+      right: POPUP_PIN_MARGIN, bottom: AREA_BOTTOM, left: POPUP_PIN_MARGIN,
     });
     this._isAutoZooming = true;
     this.map.once('moveend', () => { this._isAutoZooming = false; });
