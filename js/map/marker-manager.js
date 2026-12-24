@@ -780,9 +780,7 @@ function placeWorkshopTooltip(e) {
   const cx = r.left + r.width / 2, left = cx - w / 2, right = cx + w / 2;
   const above = { left, right, top: r.top - 16 - h, bottom: r.top - 16 };          // microtip: 11 px Abstand + 5 px Hover-Versatz
   const below = { left, right, top: r.bottom + 11, bottom: r.bottom + 11 + h };    // … nach unten ohne Hover-Versatz
-  // Popup unter dem Pin: seine Spitze zeigt nach oben → daneben ausweichen, sonst liegen Popup-Spitze und Tooltip-Pfeil unlesbar aneinander
-  const tips = row.closest('.popup-flipped')?.querySelectorAll('.leaflet-popup-tip') ?? [];
-  const obstacles = [...document.querySelectorAll(TIP_OBSTACLES), ...tips].map((el) => el.getBoundingClientRect()).filter((o) => o.width > 0 && o.height > 0);
+  const obstacles = [...document.querySelectorAll(TIP_OBSTACLES)].map((el) => el.getBoundingClientRect()).filter((o) => o.width > 0 && o.height > 0);
   const shift = (/** @type {typeof above} */ b) => workshopTooltipShift(b, obstacles, document.documentElement.clientWidth);
   const dxAbove = shift(above);
   const covered = obstacles.some((o) => above.left + dxAbove < o.right && above.right + dxAbove > o.left && above.top < o.bottom && above.bottom > o.top);
@@ -796,7 +794,8 @@ function placeWorkshopTooltip(e) {
   if (wrap) {
     const pr = wrap.getBoundingClientRect(), wcs = getComputedStyle(wrap);
     const radius = Math.max(parseFloat(wcs.borderTopLeftRadius) || 0, parseFloat(wcs.borderTopRightRadius) || 0);
-    row.style.setProperty('--tip-arrow-dx', workshopArrowShift({ cx, bubbleLeft: bubble.left + dx, bubbleRight: bubble.right + dx, popupLeft: pr.left, popupRight: pr.right, popupRadius: radius }) + 'px');
+    const tip = !down && row.closest('.popup-flipped')?.querySelector('.leaflet-popup-tip')?.getBoundingClientRect();   // Popup unter dem Pin: Spitze oben
+    row.style.setProperty('--tip-arrow-dx', workshopArrowShift({ cx, bubbleLeft: bubble.left + dx, bubbleRight: bubble.right + dx, popupLeft: pr.left, popupRight: pr.right, popupRadius: radius, tipX: tip ? tip.left + tip.width / 2 : null }) + 'px');
   }
 }
 

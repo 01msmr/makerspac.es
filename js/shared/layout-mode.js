@@ -95,16 +95,21 @@ export function workshopTooltipOpensDown(above, below, area) {
  * Seitlicher Versatz (px) des Tooltip-Pfeils gegenüber seiner Ruhelage (Mitte der Workshop-Zeile): zieht den Pfeil mit, wenn der Tooltip verschoben wurde.
  * Der Pfeil bleibt immer am Tooltip (zwischen dessen Rundungen) und zeigt auf die Oberkante des Popups im geraden Bereich (zwischen den oberen Rundungen);
  * innerhalb dessen so nah wie möglich an der Zeilenmitte. Gibt es keinen gemeinsamen Bereich, hat die Anbindung an den Tooltip Vorrang.
- * @param {{cx:number, bubbleLeft:number, bubbleRight:number, popupLeft:number, popupRight:number, popupRadius:number, bubbleRadius?:number, arrowW?:number}} g
+ * Liegt das Popup unter dem Pin, zeigt dessen Spitze (tipX) daneben nach oben: der Pfeil rückt dann so weit zur Seite, dass beide lesbar bleiben (der Tooltip selbst bleibt stehen).
+ * @param {{cx:number, bubbleLeft:number, bubbleRight:number, popupLeft:number, popupRight:number, popupRadius:number, bubbleRadius?:number, arrowW?:number, tipX?:number|null, tipGap?:number}} g
  * @returns {number}
  */
-export function workshopArrowShift({ cx, bubbleLeft, bubbleRight, popupLeft, popupRight, popupRadius, bubbleRadius = 6, arrowW = 18 }) {
+export function workshopArrowShift({ cx, bubbleLeft, bubbleRight, popupLeft, popupRight, popupRadius, bubbleRadius = 6, arrowW = 18, tipX = null, tipGap = 28 }) {
   const half = arrowW / 2;
   const bLo = bubbleLeft + bubbleRadius + half, bHi = bubbleRight - bubbleRadius - half;       // Pfeilmitte ganz am Tooltip
   const pLo = popupLeft + popupRadius + half, pHi = popupRight - popupRadius - half;            // … auf der geraden Oberkante des Popups
   const lo = Math.max(bLo, pLo), hi = Math.min(bHi, pHi);
   const [a, b] = lo <= hi ? [lo, hi] : [bLo, bHi];
-  const x = a <= b ? Math.min(Math.max(cx, a), b) : (bLo + bHi) / 2;                           // Tooltip zu schmal für den Pfeil: Mitte
+  let x = a <= b ? Math.min(Math.max(cx, a), b) : (bLo + bHi) / 2;                             // Tooltip zu schmal für den Pfeil: Mitte
+  if (tipX !== null && a <= b && Math.abs(x - tipX) < tipGap) {
+    const sides = [tipX - tipGap, tipX + tipGap].filter((s) => s >= a && s <= b).sort((s, t) => Math.abs(s - x) - Math.abs(t - x));
+    x = sides[0] ?? (tipX - a > b - tipX ? a : b);                                             // kein Platz für den vollen Abstand: das fernere Ende
+  }
   return Math.round(x - cx);
 }
 

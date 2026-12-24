@@ -101,6 +101,16 @@ test('Workshop-Tooltip-Pfeil: bleibt am Tooltip angebunden und zeigt auf die ger
   assert.ok(z >= 300 + 6 + 9 && z <= 421 - 6 - 9, `Pfeilmitte ${z}`);
 });
 
+test('Workshop-Tooltip-Pfeil: rückt zur Seite, wenn er direkt an der nach oben zeigenden Popup-Spitze läge', () => {
+  const at = (cx, tipX) => cx + workshopArrowShift({ cx, bubbleLeft: 150, bubbleRight: 260, popupLeft: 20, popupRight: 368, popupRadius: 20, tipX, tipGap: 28 });
+  assert.equal(at(205, null), 205);   // Popup über dem Pin: keine Spitze oben
+  assert.equal(at(205, 300), 205);    // weit genug weg
+  assert.equal(at(205, 200), 228);    // Spitze knapp links → nach rechts
+  assert.equal(at(205, 210), 182);    // Spitze knapp rechts → nach links
+  assert.equal(at(205, 240), 205);    // Abstand 35 px reicht
+  assert.equal(at(170, 175), 203);    // links am Rand der Liste kein Platz → andere Seite
+});
+
 test('Workshop-Tooltip-Pfeil: CSS verschiebt ::before per translate: var(--tip-arrow-dx), marker-manager setzt den Wert', () => {
   assert.match(componentsCss(), /\.popup-workshops::before \{[^}]*translate: var\(--tip-arrow-dx, 0px\) 0;/s);
   assert.match(read('js/map/marker-manager.js'), /--tip-arrow-dx/);

@@ -97,12 +97,13 @@ test('Karte', { concurrency: 4 }, async t => {
           if (!row) continue;
           row.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
           const r = row.getBoundingClientRect(), t = popup.querySelector('.leaflet-popup-tip').getBoundingClientRect();
-          seen.push({ up: row.dataset.microtipPosition === 'top', gap: Math.round(Math.abs(r.left + r.width / 2 + parseFloat(row.style.getPropertyValue('--tip-arrow-dx')) - (t.left + t.width / 2)) - 9 - t.width / 2) });
+          seen.push({ up: row.dataset.microtipPosition === 'top', dist: Math.round(Math.abs(r.left + r.width / 2 + parseFloat(row.style.getPropertyValue('--tip-arrow-dx')) - (t.left + t.width / 2))) });
         }
         return seen;
       });
       assert.ok(seen.length > 0, 'kein Popup unter dem Pin');
-      assert.deepEqual(seen.filter(s => s.up && s.gap < 8), [], JSON.stringify(seen));
+      assert.deepEqual(seen.filter(s => s.up && s.dist < 27), [], JSON.stringify(seen));   // die Liste bleibt stehen, nur ihr Pfeil weicht aus
+      assert.ok(seen.some(s => s.up), 'Liste klappt nur bei Platzmangel nach unten auf')
     }, { hash: '#/?open' })),
 
     // Aufnahme vom 24.12.: Pins am Rand lagen so dicht an der Displaykante, dass die Karte beim Antippen jedes Mal nach innen rückte
