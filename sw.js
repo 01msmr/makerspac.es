@@ -5,7 +5,7 @@
 //   Network-First → HTML (immer aktuelle Version)
 
 // Strategie-Update: status.json → Network-First (immer aktuell); Rest s.o.
-const VERSION = 'v214'; // Deploy-Bot erhöht sie bei JEDEM Deploy mit geänderten App-Dateien → neues sw.js → Geräte installieren neu + „Veraltet“-Hinweis
+const VERSION = 'v215'; // Deploy-Bot erhöht sie bei JEDEM Deploy mit geänderten App-Dateien → neues sw.js → Geräte installieren neu + „Veraltet“-Hinweis
 const TILES_VERSION = 'v1'; // Kartenkacheln unabhängig von VERSION: ein Deploy löscht sie NICHT (nur bei geänderter Kachel-Strategie von Hand erhöhen)
 const CACHE_STATIC = `ms-static-${VERSION}`;
 const CACHE_DATA = `ms-data-${VERSION}`;
@@ -16,16 +16,16 @@ const STATIC_ASSETS = [
   '/',
   '/index.html',
   // App CSS
-  '/css/tokens.css',
-  '/css/main-layout.css',
-  '/css/main-components.css',
-  '/css/settings.css',     // lazy (overlay-loader.js ensureCss)
-  '/css/overlay.css',      // lazy (overlay-loader.js ensureCss)
-  '/css/main-responsive.css',
-  '/css/listing-core.css',
-  '/css/search.css',
-  '/css/nearby.css',
-  '/css/styles-autocomplete.css',
+  '/css/tokens-6HKFHDOZ.css',
+  '/css/main-layout-DDOYOEIF.css',
+  '/css/main-components-6SYBBKQ4.css',
+  '/css/settings-TGGF7HAU.css',
+  '/css/overlay-Q5QBKLAL.css',
+  '/css/main-responsive-SZAJUTLC.css',
+  '/css/listing-core-ER4V24JA.css',
+  '/css/search-XEASSOU6.css',
+  '/css/nearby-MWUEH56E.css',
+  '/css/styles-autocomplete-SRCXMXID.css',
   // Libs CSS
   '/libs/leaflet/leaflet.css',
   '/libs/leaflet-markercluster/MarkerCluster.css',
@@ -42,48 +42,20 @@ const STATIC_ASSETS = [
   // → not precached here; SW caches them on first fetch via cacheFirst fallback
   '/libs/qrcode.min.js',
   // App JS
-  '/js/tile-loader.js',
-  '/js/data-preload.js',
-  '/js/toast.js',
-  '/js/date-utils.js',
-  '/js/app-context.js',
-  '/js/error-monitor.js',
-  '/js/colours.js',
-  '/js/workshop-types.js',
-  '/js/filter-config.js',
-  '/js/config.js',
-  '/js/spaceapi-static.js',
-  '/js/i18n.js',
-  '/js/datasync.js',
-  '/js/bookmark-manager.js',
-  '/js/data-store.js',
-  '/js/listing-core.js',
-  '/js/zoom-manager.js',
-  '/js/search-filter.js',
-  '/js/search-pills.js',
-  '/js/autocomplete-manager.js',
-  '/js/search-header.js',
-  '/js/admin-shortcut.js',
-  '/js/nearby-header.js',
-  '/js/embed.js',
+  '/js/map-O7DRD3SJ.js',
+  '/js/tile-loader-XVAWB6YQ.js',
+  '/js/chunk-OXQWEPML.js',
+  '/js/update-notice-7EG3BCD3.js',
+  '/js/chunk-ZZDRODQG.js',
+  '/js/embed-overlay-VZXZECD7.js',
+  '/js/chunk-EZZFLWVG.js',
+  '/js/push-notify-TOWAXO3C.js',
+  '/js/nearby-header-NQDVVMQZ.js',
+  '/js/chunk-ISO5TAHD.js',
+  '/js/demo-mode-2DXIKJV6.js',
+  '/js/favorite-greeting-UICSQCTZ.js',
+  '/js/chunk-JFJ65GYJ.js',
   '/js/embed-loader.js',
-  '/js/add-space-form.js',
-  '/js/embed-overlay.js',
-  '/js/changes-panel.js',
-  '/js/update-notice.js',
-  '/js/overlay-loader.js',
-  '/js/main.js',
-  '/js/mobile-filter.js',
-  '/js/dropdown-pager.js',
-  '/js/layout-mode.js',
-  '/js/popup-builder.js',
-  '/js/map.js',
-  '/js/marker-manager.js',
-  '/js/routing.js',
-  '/js/demo-mode.js',
-  '/js/push-notify.js',   // lazy (Einstellungen → Benachrichtigungen)
-  '/js/favorite-greeting.js',   // lazy (Begrüßungskarten + Glocke, map.js)
-  '/js/push-due.js',           // Regel „fällige Favoriten“ (Browser + Server)
   // Fonts
   '/fonts/Roboto-SemiBold.woff2',
   // FA Fonts

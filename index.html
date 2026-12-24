@@ -65,14 +65,14 @@
   <link rel="stylesheet" href="libs/fontawesome/css/subset.min.css" />
 
   <!-- App CSS -->
-  <link rel="stylesheet" href="css/tokens.css" />
-  <link rel="stylesheet" href="css/main-layout.css" />
-  <link rel="stylesheet" href="css/main-components.css" media="print" onload="this.media='all'" />
-  <link rel="stylesheet" href="css/main-responsive.css" />
-  <link rel="stylesheet" href="css/listing-core.css" media="print" onload="this.media='all'" />
-  <link rel="stylesheet" href="css/search.css" />
-  <link rel="stylesheet" href="css/nearby.css" media="print" onload="this.media='all'" />
-  <link rel="stylesheet" href="css/styles-autocomplete.css" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="css/tokens-6HKFHDOZ.css" />
+  <link rel="stylesheet" href="css/main-layout-DDOYOEIF.css" />
+  <link rel="stylesheet" href="css/main-components-6SYBBKQ4.css" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="css/main-responsive-SZAJUTLC.css" />
+  <link rel="stylesheet" href="css/listing-core-ER4V24JA.css" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="css/search-XEASSOU6.css" />
+  <link rel="stylesheet" href="css/nearby-MWUEH56E.css" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="css/styles-autocomplete-SRCXMXID.css" media="print" onload="this.media='all'" />
 
   <script>
     // Promise: alle nicht-blockierenden Stylesheets angewendet (load oder error → nie hängen bleiben); map.js wartet darauf
@@ -88,10 +88,10 @@
     <link rel="stylesheet" href="libs/leaflet-markercluster/MarkerCluster.Default.css" />
     <link rel="stylesheet" href="libs/microtip.css" />
     <link rel="stylesheet" href="libs/flag-icons/css/flag-icons.min.css" />
-    <link rel="stylesheet" href="css/main-components.css" />
-    <link rel="stylesheet" href="css/listing-core.css" />
-    <link rel="stylesheet" href="css/nearby.css" />
-    <link rel="stylesheet" href="css/styles-autocomplete.css" />
+    <link rel="stylesheet" href="css/main-components-6SYBBKQ4.css" />
+    <link rel="stylesheet" href="css/listing-core-ER4V24JA.css" />
+    <link rel="stylesheet" href="css/nearby-MWUEH56E.css" />
+    <link rel="stylesheet" href="css/styles-autocomplete-SRCXMXID.css" />
   </noscript>
 
   <!-- Bibliotheks-JS: defer → paralleler Download, Ausführung nach DOM-Parsing -->
@@ -104,47 +104,23 @@
 
   <!-- modulepreload: flacht den ES-Modul-Wasserfall (map.js → 3 Import-Ebenen) ab; Liste = Import-Graph von map.js,
        bei neuen/entfernten Imports mitpflegen (siehe docs/architektur.md) -->
-  <link rel="modulepreload" href="js/config.js" />
-  <link rel="modulepreload" href="js/routing.js" />
-  <link rel="modulepreload" href="js/bookmark-manager.js" />
-  <link rel="modulepreload" href="js/spaceapi-static.js" />
-  <link rel="modulepreload" href="js/i18n.js" />
-  <link rel="modulepreload" href="js/datasync.js" />
-  <link rel="modulepreload" href="js/zoom-manager.js" />
-  <link rel="modulepreload" href="js/data-store.js" />
-  <link rel="modulepreload" href="js/main.js" />
-  <link rel="modulepreload" href="js/popup-builder.js" />
-  <link rel="modulepreload" href="js/app-context.js" />
-  <link rel="modulepreload" href="js/tile-loader.js" />
-  <link rel="modulepreload" href="js/data-preload.js" />
-  <link rel="modulepreload" href="js/toast.js" />
-  <link rel="modulepreload" href="js/overlay-loader.js" />
-  <link rel="modulepreload" href="js/error-monitor.js" />
-  <link rel="modulepreload" href="js/marker-manager.js" />
-  <link rel="modulepreload" href="js/colours.js" />
-  <link rel="modulepreload" href="js/filter-config.js" />
-  <link rel="modulepreload" href="js/search-filter.js" />
-  <link rel="modulepreload" href="js/listing-core.js" />
-  <link rel="modulepreload" href="js/search-header.js" />
-  <link rel="modulepreload" href="js/admin-shortcut.js" />
-  <link rel="modulepreload" href="js/workshop-types.js" />
-  <link rel="modulepreload" href="js/date-utils.js" />
-  <link rel="modulepreload" href="js/mobile-filter.js" />
-  <link rel="modulepreload" href="js/dropdown-pager.js" />
-  <link rel="modulepreload" href="js/layout-mode.js" />
-  <link rel="modulepreload" href="js/search-pills.js" />
-  <link rel="modulepreload" href="js/autocomplete-manager.js" />
 
   <!-- Früher Start: MapLibre-Laden (die Startdaten holt das Inline-Skript ganz oben im <head>). Klassisches Inline-Script mit dynamic import() läuft SOFORT beim
        Parsen — ein <script type="module"> wäre deferred und liefe erst nach CSS + defer-Libs (gemessen: ~5,7 s statt
        ~0,2 s bei Slow-4G). tile-loader.js wartet vor dem Plugin selbst auf Leaflet. map.js init() erhält später
        dasselbe Promise (idempotent). -->
   <script>
-    import('./js/tile-loader.js').then(m => m.loadMaplibreAfterPins()).catch(() => {}); // erst nach den Pins; Fehler behandelt map.js erneut
+    import('./js/tile-loader-XVAWB6YQ.js').then(m => m.loadMaplibreAfterPins()).catch(() => {}); // erst nach den Pins; Fehler behandelt map.js erneut
   </script>
 
   <!-- App-JS: map.js als ES Module (importiert alle App-Module) -->
-  <script type="module" src="js/map.js"></script>
+  <link rel="modulepreload" href="js/map-O7DRD3SJ.js" />
+  <link rel="modulepreload" href="js/chunk-OXQWEPML.js" />
+  <link rel="modulepreload" href="js/chunk-ZZDRODQG.js" />
+  <link rel="modulepreload" href="js/chunk-EZZFLWVG.js" />
+  <link rel="modulepreload" href="js/chunk-ISO5TAHD.js" />
+  <link rel="modulepreload" href="js/chunk-JFJ65GYJ.js" />
+  <script type="module" src="js/map-O7DRD3SJ.js"></script>
 
   <!-- JSON-LD: WebApplication -->
   <script type="application/ld+json">
@@ -180,7 +156,7 @@
           // Deploy bis zu einem Tag (oder 5 Minuten offene Seite) den alten Stand. Ein bedingter Request, bei Gleichheit 304.
           reg.update().catch(function () {});
           // „Veraltet“-Hinweis mittig, wenn eine neue Version bereitsteht (Modul erst jetzt laden, nicht im Ladepfad der Karte)
-          import('/js/update-notice.js').then(function (m) { m.initUpdateNotice(reg); }).catch(function () {});
+          import('/js/update-notice-7EG3BCD3.js').then(function (m) { m.initUpdateNotice(reg); }).catch(function () {});
         });
       };
       var swCheck = function () {
