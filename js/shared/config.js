@@ -8,6 +8,7 @@
 // Alle bestehenden Imports (import AppConfig from './config.js') bleiben unverändert.
 
 import { appContext } from './app-context.js';
+import { calculateDistance, escapeHtml, zfill } from './place.js';
 import {
   COLOURS,
   isDarkMode,
@@ -143,51 +144,6 @@ function getStatusIcon(isOpen) {
  */
 function getCountryCode(country) {
   return COUNTRY_CODES[country] || 'un';
-}
-
-/**
- * Formatiert eine PLZ auf die landesspezifische Länge (mit führenden Nullen).
- * @param {string|number} plz
- * @param {string} country - Vollständiger Ländername (z.B. 'Germany')
- * @returns {string}
- */
-function zfill(plz, country) {
-  const expectedLengths = { Germany: 5, Austria: 4, Belgium: 4, Switzerland: 4, Poland: 5, USA: 5, Italy: 5, Spain: 5, France: 5, Luxemburg: 4, Netherlands: 4, Ukraine: 5 };
-  if (!plz) return '';   // unbekannt: nichts zeigen (nicht „00000“)
-  const plzStr = String(plz);
-  const expectedLength = expectedLengths[country] || plzStr.length;
-  return plzStr.padStart(expectedLength, '0');
-}
-
-/**
- * Berechnet die Entfernung zwischen zwei Koordinaten (Haversine)
- * @param {number} lat1
- * @param {number} lon1
- * @param {number} lat2
- * @param {number} lon2
- * @returns {number} Entfernung in km
- */
-function calculateDistance(lat1, lon1, lat2, lon2) {
-  const R = 6371;
-  const dLat = (lat2 - lat1) * Math.PI / 180;
-  const dLon = (lon2 - lon1) * Math.PI / 180;
-  const a = Math.sin(dLat / 2) ** 2 +
-            Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-            Math.sin(dLon / 2) ** 2;
-  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-}
-
-/**
- * Escaped HTML-Zeichen für sichere Ausgabe
- * @param {string} text
- * @returns {string}
- */
-function escapeHtml(text) {
-  return String(text ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
 }
 
 // ═══════════════════════════════════════════════════════════════════════════

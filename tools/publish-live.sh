@@ -9,7 +9,7 @@
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
-# Nicht auf den Webspace. locations.json (SW-Precache) und sitemap.xml gehören dazu und bleiben!
+# Nicht auf den Webspace. locations.json (SW-Precache) gehört dazu und bleibt!
 EXCLUDE='^(\.github|_OLD|tests|tools|adr|docs|images/origin|AI logs|\.claude|\.vscode|_design)/|^(package(-lock)?\.json|jsconfig\.json|globals\.d\.ts|status(-memory)?\.json)$|(^|/)(\.gitignore|\.DS_Store)$|\.(md|py|afdesign)$'
 # Ausnahmen aus tools/: Module, die die Admin-Seite im Browser importiert (Wächter: tests/publish-live.test.js)
 BROWSER_TOOLS=(tools/lib/weekly-extract.js tools/lib/crawl-original.js)
@@ -31,8 +31,9 @@ git add -f -- "${GENERATED[@]}" "${BROWSER_TOOLS[@]}"
 git checkout-index --all --prefix="$DIST/"
 if [ -z "${NO_BUILD:-}" ]; then
   node tools/build-site.js "$DIST"
-  (cd "$DIST" && git --git-dir="$GIT_DIR_ABS" --work-tree=. add -A -f .)
 fi
+node tools/build-pages.js "$DIST"   # Seiten je Land, Stadt, Werkstatt und Space + sitemap.xml (ADR-017)
+(cd "$DIST" && git --git-dir="$GIT_DIR_ABS" --work-tree=. add -A -f .)
 # version.txt: welcher Stand von main online ist (https://makerspac.es/version.txt); zählt unten nicht als Änderung
 BLOB=$(git log -1 --format='%H%n%cI%n%s' HEAD | git hash-object -w --stdin)
 git update-index --add --cacheinfo "100644,$BLOB,version.txt"

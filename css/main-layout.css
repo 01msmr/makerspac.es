@@ -157,6 +157,27 @@ body {
   }
 }
 
+/* Nur für Vorlese-Programme; Links erscheinen, sobald sie den Tastatur-Fokus haben */
+.visually-hidden:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.skip-links a:focus {
+  position: absolute;
+  z-index: var(--z-toast);
+  left: 1em;
+  top: 1em;
+  padding: .75em 1em;
+  border-radius: var(--radius-small);
+  background-color: var(--dropdown-bg);
+  color: var(--text-color);
+}
+
 .title-bar {
   position: absolute;
   z-index: var(--z-title);

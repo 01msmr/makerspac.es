@@ -4,6 +4,7 @@ import AppConfig from './config.js';
 import { showToast } from './toast.js';
 import { zfill } from '../map/marker-manager.js';
 import { isTouch } from './layout-mode.js';
+import { citySlug, slug } from './place.js';
 import { FILTER_LINKS, filtersFromLink } from '../search/filter-config.js';
 
 export class RoutingManager {
@@ -12,6 +13,8 @@ export class RoutingManager {
     this.styleFilterManager = styleFilterManager ?? appContext.searchFilter;
     this.searchManager = searchManager ?? appContext.searchHeader;
     this.json = json?.length ? json : appContext.locations;
+
+    this._homeMeta = { title: document.title || 'makerspac.es', description: document.querySelector('meta[name="description"]')?.getAttribute('content') || '' };
 
     this._countries = null;
     this._cityCountMap = null;
@@ -22,12 +25,6 @@ export class RoutingManager {
     this._ownHash = null;
     this._isOnLocationRoute = false;
     this._activeCountryFilter = null;
-
-    this._cityTranslationMap = {
-      'München': 'Munich', 'Köln': 'Cologne', 'Nürnberg': 'Nuremberg',
-      'Wien': 'Vienna', 'Zürich': 'Zurich', 'Genf': 'Geneva',
-      'Basel': 'Basel', 'Graz': 'Graz', 'Linz': 'Linz', 'Bern': 'Bern'
-    };
 
     // WICHTIG: Erst am Ende des Constructors aufrufen
     this.initRoutingListeners();
@@ -167,7 +164,8 @@ export class RoutingManager {
       filters.forEach(f => this.styleFilterManager?.setStyleFilter(f, true));
     }
     this.searchManager?.pillsManager?.loadPills(city ? [{ text: city, type: 'city', count: this._countLocationsByCity(city) }] : []);   // onChange startet den Filterlauf
-    if (!country) this.updatePageMeta(city ? `Makerspaces in ${city}` : 'Makerspace Map', city ? `Find makerspaces in ${city}` : 'Find makerspaces, fablabs and hackerspaces...');
+    if (city) this.updatePageMeta(`Makerspaces in ${city}`, `Find makerspaces in ${city}`);
+    else this.updatePageMeta(this._homeMeta.title, this._homeMeta.description);   // so steht die Startseite auch in Suchmaschinen (sie führen das Skript aus)
   }
 
   findCountryBySlug(slug) {
@@ -212,16 +210,9 @@ export class RoutingManager {
     return Array.from(countries).sort();
   }
 
-  countryToSlug(str) { return this.normalizeSlug(str); }
-  cityToSlug(str) { return this.normalizeSlug(this._cityTranslationMap[str] || str); }
-  normalizeSlug(str) {
-    return str.trim().toLowerCase()
-      // Deutsche Umlaute zuerst (ae/oe/ue, nicht nur a/o/u via NFD)
-      .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
-      // Andere Akzente via Unicode-Normalisierung (é→e, à→a, ç→c, ...)
-      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-      .replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
-  }
+  countryToSlug(str) { return slug(str); }
+  cityToSlug(str) { return citySlug(str); }
+  normalizeSlug(str) { return slug(str); }
 
   /** Mehrere Änderungen auf einmal: die Adresse erst danach nachführen (ein Verlaufseintrag statt mehrerer). */
   _withoutAddress(change) {
@@ -269,7 +260,7 @@ export class RoutingManager {
   }
 
   updatePageMeta(title, desc, loc = null) {
-    document.title = title.startsWith('makerspac.es') ? title : `${title} | makerspac.es`;
+    document.title = title.includes('makerspac.es') ? title : `${title} | makerspac.es`;
     let meta = /** @type {HTMLMetaElement | null} */ (document.querySelector('meta[name="description"]'));
     if (!meta) { meta = document.createElement('meta'); meta.name = 'description'; document.head.appendChild(meta); }
     meta.content = desc;
@@ -288,7 +279,7 @@ export class RoutingManager {
         '@context': 'https://schema.org',
         '@type': 'LocalBusiness',
         'name': loc.name,
-        'url': loc.link || undefined,
+        'url': loc.link?.url || undefined,
         'address': {
           '@type': 'PostalAddress',
           'streetAddress': street || undefined,

@@ -196,6 +196,7 @@ dropdown-pager.js   → Blättern/Snap-Grid/Nummern im Dropdown (Phone/Tablet)
 mobile-filter.js    → Mobile Filter-Sheet
 nearby-header.js    → „In der Nähe“ (Rechtsklick / langes Tippen): Ablauf + Zustand; nearby-popover.js = Desktop/Tablet, nearby-panel.js = Handy,
                        nearby-circle.js = Kreis, nearby-radius.js = Regler, nearby-hint.js = Hinweis am Mauszeiger, long-press.js (Leaf)
+place.js            → reine Regeln: Adress-Kürzel (slug), PLZ, Entfernung, escapeHtml (Karte UND tools/build-pages.js)
 routing.js          → Adresse ↔ Ansicht: Ort + Filter #/germany?open&laser&fav (viewHash/handleRoute; Namen: FILTER_LINKS); Favoriten/Farbe/Sprache stehen NIE in der Adresse, nur im Umzugslink #s=…
 zoom-manager.js     → Auto-Zoom, Three-Frame-Zoom, _isAutoZooming/_userMoved
 
@@ -224,7 +225,7 @@ tools/              → Crawler, Apply-Skripte (`apply-*-issues.js`, gemeinsamer
                        `tools/lib/crawl-original.js` = ursprünglicher Crawler-Fund eines im Admin geänderten Vorschlags (kein erneuter Vorschlag)
 docs/               → `architektur.md` (Pflichtlektüre), `architecture-diagram.md` (nur Abläufe), `CONTRIBUTING.md`, `readability-plan.md`, Vorlagen (`spaceapi-anfrage.md`, `add-makerspace.md`)
 tools/build-spaces.js → erzeugt `data/spaces-all.json` = alle Daten der Karte in einer Datei, keine zweite Stufe (`npm run generate`; ADR-005 Nachtrag 2026-12)
-tools/fetch-spaceapi-status.js → fragt die Türstatus-Endpunkte aus loc-enrichment.json ab, schreibt status.json (update-status.yml); tools/generate_sitemap.py → sitemap.xml
+tools/fetch-spaceapi-status.js → fragt die Türstatus-Endpunkte aus loc-enrichment.json ab, schreibt status.json (update-status.yml); tools/build-pages.js + tools/pages/ → erzeugte Seiten /makerspaces/… (Land, Stadt, Werkstatt, Space; de/en) + sitemap.xml, nur beim Veröffentlichen, nie eingecheckt (ADR-017)
 ```
 
 CSS-Ebenen: jede CSS-Datei liegt in `@layer vendor` (libs/) oder `@layer app` (eigene Dateien); Reihenfolge in `tokens.css`, Zuordnung `tools/wrap-css-layers.js` (neue CSS-Datei dort eintragen + ausführen; Wächter `tests/css-layers.test.js`). Kein neues `!important` (Ratsche `tests/css-debt.test.js`) — Dark-Mode-Unterschiede per Token, nicht per Gegen-Regel.

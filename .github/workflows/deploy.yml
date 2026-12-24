@@ -69,7 +69,7 @@ jobs:
           # Nur wenn sich Dateien änderten, die der Service Worker ausliefert — reine Daten-/Doku-/Tool-/Admin-Änderungen brauchen keinen neuen SW.
           APP=$(git diff --name-only ${{ steps.base.outputs.sha }} HEAD -- . \
             | grep -vE '^(\.github/|_OLD/|data/|tools/|tests/|docs/|admin/|adr/|AI logs/|images/origin/|\.claude/|\.vscode/|_design/)' \
-            | grep -vE '\.(md|py|afdesign)$|^(sw\.js|sitemap\.xml|locations\.json|loc-enrichment\.json|enrichment\.json|status\.json|package(-lock)?\.json)$' || true)
+            | grep -vE '\.(md|py|afdesign)$|^(sw\.js|robots\.txt|locations\.json|loc-enrichment\.json|enrichment\.json|status\.json|package(-lock)?\.json)$' || true)
           if [ -n "$APP" ]; then
             CURRENT=$(sed -n "s/const VERSION = 'v\([0-9]*\)'.*/\1/p" sw.js)
             NEW=$((CURRENT + 1))

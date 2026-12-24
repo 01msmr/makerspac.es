@@ -14,6 +14,8 @@ const git = (...a) => execFileSync('git', a, { cwd: work, encoding: 'utf8', stdi
 const publish = (env = {}) => execFileSync('bash', ['tools/publish-live.sh'], { cwd: work, encoding: 'utf8', env: { ...process.env, NO_BUILD: '1', ...env }, stdio: ['ignore', 'pipe', 'pipe'] });
 const write = (f, text) => { mkdirSync(path.dirname(path.join(work, f)), { recursive: true }); writeFileSync(path.join(work, f), text); };
 const commit = msg => { git('add', '-A'); git('commit', '-qm', msg); };
+/** Ein Space genügt: Übersicht und seine Seite entstehen (tools/build-pages.js) */
+const SPACE = { ID: 1, name: 'Testlabor', loc: { lat: 52, long: 13, plz: 10115, city: 'Berlin', street: { name: 'Weg', number: 1, ext: '' }, country: 'Germany' }, style: 'for all', link: { url: 'https://example.org' }, dates: {} };
 let files;
 
 before(() => {
@@ -29,13 +31,14 @@ before(() => {
   git('config', 'user.name', 't'); git('config', 'user.email', 't@example.org'); git('config', 'commit.gpgsign', 'false');
   git('remote', 'add', 'origin', remote);
   commit('erster');
-  for (const f of ['spaces-all', 'changes', 'push-plan', 'lang.de']) write(`data/${f}.json`, '{}');
+  for (const f of ['changes', 'push-plan', 'lang.de']) write(`data/${f}.json`, '{}');
+  write('data/spaces-all.json', JSON.stringify([SPACE]));
   files = new Set(publish({ DRY_RUN: '1' }).trim().split('\n'));
 });
 after(() => rmSync(tmp, { recursive: true, force: true }));
 
 test('live enthält erzeugte Daten, SW-Precache und alle Module, die Browser-Code importiert', () => {
-  for (const f of ['index.html', '.htaccess', 'push/data/.htaccess', 'push/subscribe.php', 'locations.json', 'sitemap.xml', 'data/spaces-all.json', 'data/lang.de.json', 'data/changes.json']) assert.ok(files.has(f), `${f} fehlt`);
+  for (const f of ['index.html', '.htaccess', 'push/data/.htaccess', 'push/subscribe.php', 'locations.json', 'sitemap.xml', 'makerspaces/index.html', 'en/makerspaces/germany/berlin/1-testlabor/index.html', 'data/spaces-all.json', 'data/lang.de.json', 'data/changes.json']) assert.ok(files.has(f), `${f} fehlt`);
   for (const [, f] of readFileSync(path.join(ROOT, 'sw.js'), 'utf8').matchAll(/^\s*'\/([^']+)'/gm)) {
     if (f === 'status.json' || /^(images|libs|fonts|icons|data)\//.test(f)) continue;
     assert.ok(files.has(f), `sw.js braucht ${f}`);

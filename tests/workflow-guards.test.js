@@ -14,7 +14,6 @@ const workflows = readdirSync(new URL('.github/workflows/', ROOT)).filter(f => f
 /** Workflows, die bewusst ohne Deploy-Dispatch nach git push/merge auskommen (mit Begründung) */
 const NO_DEPLOY_NEEDED = {
   'deploy.yml': 'ist der Deploy selbst (pusht nur Tag/SW-Bump mit [skip ci])',
-  'generate-sitemap.yml': 'pusht sitemap.xml mit [skip ci]; sitemap.xml wird bewusst nicht von deploy.yml hochgeladen',
 };
 const VALIDATE_ACTION = './.github/actions/validate-data';
 

@@ -3,8 +3,15 @@
 
 <head>
   <meta charset="UTF-8" />
-  <title>makerspac.es – Makerspaces, FabLabs &amp; Hackerspaces</title>
-  <meta name="description" content="Karte aller Makerspaces, FabLabs und Hackerspaces in Deutschland, Österreich und der Schweiz – mit Live-Status." />
+  <title>Makerspaces, FabLabs und Hackerspaces auf der Karte – makerspac.es</title>
+  <meta name="description" content="Karte der Makerspaces, FabLabs und Hackerspaces in Deutschland, Österreich, der Schweiz und Europa: Werkstätten, Termine und ob gerade offen ist." />
+  <link rel="canonical" href="https://makerspac.es/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="makerspac.es" />
+  <meta property="og:title" content="Makerspaces, FabLabs und Hackerspaces auf der Karte" />
+  <meta property="og:description" content="Karte der Makerspaces, FabLabs und Hackerspaces in Deutschland, Österreich, der Schweiz und Europa: Werkstätten, Termine und ob gerade offen ist." />
+  <meta property="og:url" content="https://makerspac.es/" />
+  <meta property="og:image" content="https://makerspac.es/icons/android-chrome-512x512.png" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <script>
     // Startdaten + Sprachdatei SOFORT beim Parsen holen, hohe Priorität (vorher: dynamisch erzeugte <link rel=preload>, die erst nach ~1,3 s
@@ -115,6 +122,7 @@
        bei neuen/entfernten Imports mitpflegen (siehe docs/architektur.md) -->
   <link rel="modulepreload" href="js/shared/config.js" />
   <link rel="modulepreload" href="js/shared/routing.js" />
+  <link rel="modulepreload" href="js/shared/place.js" />
   <link rel="modulepreload" href="js/data/bookmark-manager.js" />
   <link rel="modulepreload" href="js/data/spaceapi-static.js" />
   <link rel="modulepreload" href="js/shared/i18n.js" />
@@ -171,8 +179,8 @@
     "@context": "https://schema.org",
     "@type": "WebApplication",
     "name": "makerspac.es",
-    "url": "https://makerspac.es",
-    "description": "Karte aller Makerspaces, FabLabs und Hackerspaces in Deutschland, Österreich und der Schweiz – mit Live-Status.",
+    "url": "https://makerspac.es/",
+    "description": "Karte der Makerspaces, FabLabs und Hackerspaces in Deutschland, Österreich, der Schweiz und Europa: Werkstätten, Termine und ob gerade offen ist.",
     "applicationCategory": "Map",
     "inLanguage": ["de", "en", "fr", "nl", "it", "da", "uk"]
   }
@@ -216,6 +224,13 @@
 </head>
 
 <body>
+  <!-- Überschrift und Weg zu den Listen-Seiten (ADR-017): für Vorlese-Programme, Tastatur (sichtbar beim Fokus) und Suchmaschinen -->
+  <h1 class="visually-hidden">Makerspaces, FabLabs und Hackerspaces auf der Karte</h1>
+  <nav class="skip-links" aria-label="Makerspaces">
+    <a class="visually-hidden" href="/makerspaces/" hreflang="de" lang="de">Alle Makerspaces als Liste</a>
+    <a class="visually-hidden" href="/en/makerspaces/" hreflang="en" lang="en">All makerspaces as a list</a>
+  </nav>
+  <noscript><p>Die Karte braucht JavaScript. Ohne geht es hier weiter: <a href="/makerspaces/">Alle Makerspaces als Liste</a></p></noscript>
   <!-- Loading-Skeleton: statisch, damit er ab dem ersten Paint sichtbar ist (nicht erst nach dem Modul-Graph).
        Entfernt wird er vom Inline-Script darunter beim ersten filterResultsChanged. Texte: bewusst fest (i18n lädt erst später). -->
   <div id="loading-backdrop" class="map-backdrop show" style="--backdrop-opacity:0.3;--backdrop-duration:1s;z-index:9998"></div>
