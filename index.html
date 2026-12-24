@@ -3,8 +3,15 @@
 
 <head>
   <meta charset="UTF-8" />
-  <title>makerspac.es – Makerspaces, FabLabs &amp; Hackerspaces</title>
-  <meta name="description" content="Karte aller Makerspaces, FabLabs und Hackerspaces in Deutschland, Österreich und der Schweiz – mit Live-Status." />
+  <title>Makerspaces, FabLabs und Hackerspaces auf der Karte – makerspac.es</title>
+  <meta name="description" content="Karte der Makerspaces, FabLabs und Hackerspaces in Deutschland, Österreich, der Schweiz und Europa: Werkstätten, Termine und ob gerade offen ist." />
+  <link rel="canonical" href="https://makerspac.es/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="makerspac.es" />
+  <meta property="og:title" content="Makerspaces, FabLabs und Hackerspaces auf der Karte" />
+  <meta property="og:description" content="Karte der Makerspaces, FabLabs und Hackerspaces in Deutschland, Österreich, der Schweiz und Europa: Werkstätten, Termine und ob gerade offen ist." />
+  <meta property="og:url" content="https://makerspac.es/" />
+  <meta property="og:image" content="https://makerspac.es/icons/android-chrome-512x512.png" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <script>
     // Startdaten + Sprachdatei SOFORT beim Parsen holen, hohe Priorität (vorher: dynamisch erzeugte <link rel=preload>, die erst nach ~1,3 s
@@ -66,7 +73,7 @@
 
   <!-- App CSS -->
   <link rel="stylesheet" href="css/tokens-NUYLZSAC.css" />
-  <link rel="stylesheet" href="css/main-layout-LMWNFFVA.css" />
+  <link rel="stylesheet" href="css/main-layout-Q6HRYXC7.css" />
   <link rel="stylesheet" href="css/main-components-XMHS37QS.css" media="print" onload="this.media='all'" />
   <link rel="stylesheet" href="css/popup-4YIYELCJ.css" media="print" onload="this.media='all'" />
   <link rel="stylesheet" href="css/greeting-NZTF5ZMX.css" media="print" onload="this.media='all'" />
@@ -123,15 +130,15 @@
   </script>
 
   <!-- App-JS: map.js als ES Module (importiert alle App-Module) -->
-  <link rel="modulepreload" href="js/map-MDJNMWAM.js" />
+  <link rel="modulepreload" href="js/map-R5MPWOFO.js" />
   <link rel="modulepreload" href="js/chunk-RNCJJPVC.js" />
   <link rel="modulepreload" href="js/chunk-S5NBMGUI.js" />
-  <link rel="modulepreload" href="js/chunk-ER5NBV5H.js" />
+  <link rel="modulepreload" href="js/chunk-5WUTZOZJ.js" />
   <link rel="modulepreload" href="js/chunk-Y5LKJ4IP.js" />
-  <link rel="modulepreload" href="js/chunk-L4WDFP73.js" />
+  <link rel="modulepreload" href="js/chunk-U5CBF4B6.js" />
   <link rel="modulepreload" href="js/chunk-ZISQAPBN.js" />
   <link rel="modulepreload" href="js/chunk-TDJSPTPS.js" />
-  <script type="module" src="js/map-MDJNMWAM.js"></script>
+  <script type="module" src="js/map-R5MPWOFO.js"></script>
 
   <!-- JSON-LD: WebApplication -->
   <script type="application/ld+json">
@@ -139,8 +146,8 @@
     "@context": "https://schema.org",
     "@type": "WebApplication",
     "name": "makerspac.es",
-    "url": "https://makerspac.es",
-    "description": "Karte aller Makerspaces, FabLabs und Hackerspaces in Deutschland, Österreich und der Schweiz – mit Live-Status.",
+    "url": "https://makerspac.es/",
+    "description": "Karte der Makerspaces, FabLabs und Hackerspaces in Deutschland, Österreich, der Schweiz und Europa: Werkstätten, Termine und ob gerade offen ist.",
     "applicationCategory": "Map",
     "inLanguage": ["de", "en", "fr", "nl", "it", "da", "uk"]
   }
@@ -184,6 +191,13 @@
 </head>
 
 <body>
+  <!-- Überschrift und Weg zu den Listen-Seiten (ADR-017): für Vorlese-Programme, Tastatur (sichtbar beim Fokus) und Suchmaschinen -->
+  <h1 class="visually-hidden">Makerspaces, FabLabs und Hackerspaces auf der Karte</h1>
+  <nav class="skip-links" aria-label="Makerspaces">
+    <a class="visually-hidden" href="/makerspaces/" hreflang="de" lang="de">Alle Makerspaces als Liste</a>
+    <a class="visually-hidden" href="/en/makerspaces/" hreflang="en" lang="en">All makerspaces as a list</a>
+  </nav>
+  <noscript><p>Die Karte braucht JavaScript. Ohne geht es hier weiter: <a href="/makerspaces/">Alle Makerspaces als Liste</a></p></noscript>
   <!-- Loading-Skeleton: statisch, damit er ab dem ersten Paint sichtbar ist (nicht erst nach dem Modul-Graph).
        Entfernt wird er vom Inline-Script darunter beim ersten filterResultsChanged. Texte: bewusst fest (i18n lädt erst später). -->
   <div id="loading-backdrop" class="map-backdrop show" style="--backdrop-opacity:0.3;--backdrop-duration:1s;z-index:9998"></div>
