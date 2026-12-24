@@ -185,7 +185,7 @@
   margin: 0;
   border: 0;
   /* „kommt aus dem Kreis“: dort seine volle Farbe (keine Naht), zur Liste hin immer lichter. 40 px = Kreisrand, 80 px = Listenkante */
-  background: linear-gradient(var(--cone-direction), var(--popup-text) 40px, color-mix(in srgb, var(--popup-text) 20%, transparent) 80px);
+  background: linear-gradient(var(--cone-direction), var(--popup-text) 40px, color-mix(in srgb, var(--popup-text) 40%, transparent) 80px);
   clip-path: var(--cone);   /* gilt auch für die Maus */
   pointer-events: auto;      /* Weg der Maus zur Liste */
 }
