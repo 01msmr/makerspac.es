@@ -300,12 +300,14 @@ test('Karte', { concurrency: 4 }, async t => {
     flow('Desktop: Schweif und Linie zum Pin haben genau die Farbe des markierten Eintrags, hell und dunkel', DESKTOP, async page => {
       await settledZoom(page);
       const items = page.locator('#suggestions-dropdown .listing-item');
+      const head = await page.locator('.country-group-header').first().boundingBox();
+      await page.mouse.move(head.x + 150, head.y + 10);   // die Liste reagiert erst auf eine bewegte Maus
       for (const colorScheme of ['dark', 'light']) {
         await page.emulateMedia({ colorScheme });
         for (const index of [0, 1, 2]) {   // geschlossen, unbekannt, ohne Türstatus
           const row = await items.nth(index).boundingBox();
           await page.mouse.move(row.x + 60, row.y + 15);
-          await page.mouse.move(row.x + 90, row.y + 25, { steps: 3 });   // die Liste reagiert erst auf eine bewegte Maus
+          await page.mouse.move(row.x + 90, row.y + 25, { steps: 3 });
           await until(async () => {
             const colours = await page.evaluate(() => [
               getComputedStyle(document.querySelector('#suggestions-dropdown .listing-item.active')).backgroundColor,
