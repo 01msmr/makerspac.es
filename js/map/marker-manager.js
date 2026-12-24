@@ -324,8 +324,8 @@ export function createMarkerForLocation(location) {
 
   _applyMarkerClickHandler(marker);
   // Klick auf den Pin eines offenen Popups: Leaflet würde es schließen (Umschalter) → bleibt offen. Zu geht es per Esc, Klick ins Leere, anderen Pin oder Kreis
-  const openOnClick = marker._openPopup;
-  marker._openPopup = function (/** @type {any} */ e) { if (this.isPopupOpen()) L.DomEvent.stop(e); else openOnClick.call(this, e); };
+  const pin = /** @type {any} */ (marker), openOnClick = pin._openPopup;
+  pin._openPopup = function (/** @type {any} */ e) { if (this.isPopupOpen()) L.DomEvent.stop(e); else openOnClick.call(this, e); };
   marker.bindPopup(() => popupContent(location), POPUP_OPTIONS);
   _applyPopupOpenHandler(marker, location);
   _applyPopupCloseHandler(marker);
