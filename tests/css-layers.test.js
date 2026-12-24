@@ -18,6 +18,8 @@ test('2: jede CSS-Datei ist in ihre Ebene gewickelt (node tools/wrap-css-layers.
     const s = read(f);
     assert.ok(s.includes(`/* layer:${name} */\n@layer ${name} {`), `${f}: nicht in @layer ${name}`);
     assert.ok(/\n}\n$/.test(s), `${f}: schließende Klammer der Ebene fehlt`);
+    const code = s.replace(/\/\*[\s\S]*?\*\/|"[^"\n]*"|'[^'\n]*'/g, '');
+    assert.equal(code.split('{').length, code.split('}').length, `${f}: Klammern gehen nicht auf`);
   }
 });
 

@@ -1,10 +1,10 @@
-// tests/list-grid.test.js — Listen-Raster (Handy/Tablet): Maße im CSS (search.css) = gridSpec() in layout-mode.js (Blättern rechnet damit)
+// tests/list-grid.test.js — Listen-Raster (Handy/Tablet): Maße im CSS (result-list.css) = gridSpec() in layout-mode.js (Blättern rechnet damit)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { gridSpec } from '../js/shared/layout-mode.js';
 
-const css = readFileSync(new URL('../css/search.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+const css = readFileSync(new URL('../css/result-list.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 const LAYOUTS = [
   ['Handy', { tablet: false, landscape: false }, 'grid-template-columns: 1fr 1fr'],
   ['Tablet hochkant', { tablet: true, landscape: false }, 'grid-template-columns: repeat(4, 1fr)'],

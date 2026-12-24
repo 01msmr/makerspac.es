@@ -37,6 +37,21 @@
   --z-overlay: 100000;        /* „+“-Overlay, Sync-Dialog */
   --z-overlay-top: 100001;    /* Mittiger Toast, Sync-Meldung (über dem Overlay) */
 
+  /* ── Neutrale Grautöne (Zahl = Helligkeit in %) und feste Einzelfarben; Farben mit Hell/Dunkel-Wechsel: main-layout.css ── */
+  --grey-20: #333;
+  --grey-27: #444;
+  --grey-33: #555;
+  --grey-40: #666;
+  --grey-47: #777;
+  --grey-60: #999;
+  --grey-67: #aaa;
+  --grey-80: #ccc;
+  --grey-87: #ddd;
+  --grey-93: #eee;
+  --danger: #dd4444;      /* Entfernen (Pille unter der Maus) */
+  --tool-chip: #1f4d7a;   /* Werkzeug-Chips „/zoom“ */
+  --map-water: #aad3df;   /* Karte vor dem Laden der Kacheln (Handy/Tablet) */
+
   /* ── Dauern (transition/animation) ──────────────────── */
   --dur-fast: .15s;
   --dur-quick: .2s;

@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { overlayHtml, tabs } from './_overlay.js';
 import { readFileSync } from 'node:fs';
 import { urlBase64ToUint8Array, PUSH_PUBLIC_KEY, PUSH_ENDPOINT } from '../js/settings/push-notify.js';
+import { componentsCss } from './_css.js';
 
 const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 
@@ -79,13 +80,13 @@ test('Overlay: fünf feste Reiter in fester Reihenfolge, add/edit teilen ein Pan
   assert.deepEqual(tabs().map(t => t.id), ['addspace', 'editspace', 'embed', 'about', 'changes']);
   assert.match(o, /const PANEL_OF = \{ editspace: 'addspace' \}/);
   assert.match(o, /setEditMode\(tab === 'editspace'/);
-  assert.ok(!/addspace_mode|modeRadios|addspace-mode-toggle/.test(overlayHtml() + (read('css/main-components.css') + read('css/settings.css') + read('css/overlay.css'))), 'Umschalter ist entfernt');
+  assert.ok(!/addspace_mode|modeRadios|addspace-mode-toggle/.test(overlayHtml() + componentsCss()), 'Umschalter ist entfernt');
   assert.match(read('js/overlay/overlay-loader.js'), /openOverlayTab\('editspace', \{ editId: id \}\)/);
   for (const t of tabs()) assert.equal(t.aria, t.name, 'jeder Reiter hat ein aria-label (Icon-only auf dem Handy)');
 });
 
 test('Overlay-Reiter: bis 899 px nur Icons (aktiver zeigt sein Wort); Icon „new“ = Zeitung, im Subset; Intro-Text für edit in 7 Sprachen', () => {
-  const css = (read('css/main-components.css') + read('css/settings.css') + read('css/overlay.css'));
+  const css = componentsCss();
   assert.match(css, /@media \(max-width: 899px\) \{\s*\.tab-label-full \{ display: none; \}[\s\S]*?\.embed-tab\.active \.tab-label-short \{ display: inline; \}/);
   assert.equal(tabs().find(t => t.id === 'changes').icon, 'fa-newspaper');
   assert.match(read('libs/fontawesome/css/subset.min.css'), /\.fa-newspaper\{--fa:"\\f1ea"\}/);

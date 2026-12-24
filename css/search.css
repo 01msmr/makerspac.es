@@ -1,14 +1,11 @@
 /* layer:app */
 @layer app {
 /* =================================================================
-   SEARCH.CSS - Search UI Styles
-   Searchbar, Dropdown, Filters, Country Headers
+   SEARCH.CSS – Suchfeld (Eingabezeile), Treffer-Zähler, Anzeige und Knopf in der Karte
+   Liste → result-list.css · Filter-Leiste (Desktop) → category-bar.css · Filter-Fenster (Handy/Tablet) → mobile-filter.css
    ================================================================= */
 
-/* =================================================================
-   SEARCH CONTAINER & INPUT
-   ================================================================= */
-
+/* ═══ Container und Eingabezeile ═══ */
 .search-container {
   z-index: var(--z-panel);
   position: absolute;
@@ -18,18 +15,10 @@
   overflow: visible;
 }
 
-/* Nur auf Mobile/Tablet sichtbar — wird per @media eingeblendet */
-.dropdown-nav {
-  display: none;
-}
-
 .search-input-wrapper {
   position: relative;
   width: 100%;
 }
-
-
-
 
 @keyframes pulse {
   0% {
@@ -46,6 +35,7 @@
   }
 }
 
+/* ═══ Suchfeld ═══ */
 #search-bar {
   font-family: var(--font-family);
   width: 100%;
@@ -91,18 +81,12 @@
   animation: none;
 }
 
-
-
-
 #search-bar.has-suggestions {
   box-shadow: none;
   border: 1px solid var(--search-outline-active);
 }
 
-/* =================================================================
-   SEARCH COUNTER
-   ================================================================= */
-
+/* ═══ Treffer-Zähler im Suchfeld ═══ */
 .search-counter {
   position: absolute;
   right: 4px;
@@ -205,383 +189,7 @@
   }
 }
 
-/* =================================================================
-   SUGGESTIONS DROPDOWN
-   ================================================================= */
-
-#suggestions-dropdown {
-  background-color: var(--dropdown-bg);
-  color: var(--text-color);
-  border-radius: var(--radius-panel);
-  border: 1px solid var(--outline-color);   /* dünner Rand: schwarz, im Dark Mode gedämpft; im Mobile-UI-Block unten wieder aus (Phone/Tablet: Sheet unten) */
-  margin-top: -40px;
-  padding-top: 48px;
-  position: relative;
-  z-index: 1;
-  box-shadow: 0px 4px 8px 1px var(--shadow-color);
-  max-height: max(420px, 40vh);
-  overflow-y: auto;
-  overflow-x: visible;
-  display: none;
-  transition: opacity var(--dur-base) ease-in-out;
-  scroll-padding-top: 80px;
-}
-
-/* When filters section exists above, dropdown adjusts */
-.active-filters-section + #suggestions-dropdown {
-  margin-top: 0;
-  padding-top: 0;
-  border-radius: 0 0 var(--radius-panel) var(--radius-panel);
-  border-top: 0;   /* oben trägt die Filter-Leiste den Rand */
-  scroll-padding-top: 31.5px;
-}
-
-#suggestions-dropdown.is-active {
-  display: block;
-  opacity: 1;
-}
-
-#suggestions-dropdown.is-zooming {
-  pointer-events: auto;
-}
-
-/* =================================================================
-   ACTIVE FILTERS SECTION (Pills Bar)
-   ================================================================= */
-
-.active-filters-section {
-  padding: 6px 8px;
-  padding-top: 48px;
-  margin-top: -40px;
-  display: none;
-  flex-wrap: wrap;
-  gap: 4px;
-  background-color: var(--dropdown-bg);
-  min-height: 24px;
-  border: 1px solid var(--outline-color);
-  border-bottom: 1px solid var(--dropdown-border);
-  border-radius: var(--radius-panel) var(--radius-panel) 0 0;
-  box-shadow: 0px 4px 8px 1px var(--shadow-color);
-}
-
-.active-filters-section:has(+ #suggestions-dropdown.is-active) {
-  display: flex;
-}
-
-@media (prefers-color-scheme: dark) {
-  .active-filters-section {
-    background-color: var(--dropdown-bg);
-  }
-}
-
-/* =================================================================
-   FILTER PILLS
-   ================================================================= */
-
-.filter-pill {
-  font-family: var(--font-family);
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  padding: 2px 8px 2px 6px;
-  background-color: var(--space-hover);
-  color: white;
-  border-radius: 100px;
-  font-size: 0.8em;
-  font-weight: 300;
-  cursor: pointer;
-  white-space: nowrap;
-  position: relative;
-  flex-shrink: 0;
-  height: 16px;
-}
-
-.filter-pill:hover {
-  background-color: var(--text-color);
-  color: white;
-}
-
-/* Active filter pill: X-circle appears over the icon on hover → click clears that filter */
-.filter-pill-active .pill-clear-x {
-  position: absolute;
-  left: 1px;
-  top: 1px;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--space-closed);
-  color: white;
-  font-size: 0.72em;
-  opacity: 0;
-  cursor: pointer;
-  pointer-events: none;
-}
-
-.filter-pill-active:hover .pill-clear-x {
-  opacity: 1;
-  pointer-events: auto;
-}
-
-.filter-pill-passive {
-  background-color: #cccccc;
-  color: #333333;
-}
-
-@media (prefers-color-scheme: dark) {
-  .filter-pill-passive {
-    background-color: #444444;
-    color: #aaaaaa;
-  }
-
-  .filter-pill {
-    background-color: var(--space-hover);
-  }
-}
-
-.filter-pill-active {
-  background-color: var(--space-hover);
-}
-
-.filter-pill-open {
-  background-color: var(--space-open);
-}
-
-.filter-pill-closed {
-  background-color: var(--space-closed);
-}
-
-.filter-pill.filter-pill-clear-all {
-  background-color: #cccccc;
-  color: #666666;
-  width: 20px;
-  height: 20px;
-  padding: 0;
-  justify-content: center;
-  cursor: pointer;
-}
-
-.filter-pill-clear-all:hover {
-  background-color: red;
-  color: white;
-}
-
-.filter-pill-clear-all i {
-  font-size: 1.1em;
-  margin: 0;
-}
-
-.filter-pill i {
-  font-size: 0.9em;
-}
-
-.flag-in-pill {
-  display: inline-block;
-  width: 16px;
-  margin-right: 4px;
-}
-
-/* =================================================================
-   FILTER POPOVER
-   ================================================================= */
-
-.filter-popover {
-  font-family: var(--font-family);
-  position: fixed;
-  /* Platz setzt placePopover() (layout-mode.js); Breite = längster Eintrag, nie umbrechen */
-  left: 0;
-  top: 0;
-  box-sizing: border-box;
-  width: max-content;
-  max-width: calc(100vw - 16px);
-  white-space: nowrap;
-  overscroll-behavior: contain;
-  background-color: var(--dropdown-bg);
-  border: 1px solid var(--dropdown-border);
-  border-radius: var(--radius-small);
-  min-width: 150px;
-  max-height: none;
-  overflow-y: auto;
-  z-index: var(--z-toast);
-  box-shadow: 0px 4px 12px 2px var(--shadow-color);
-}
-
-.filter-popover-item {
-  font-family: var(--font-family);
-  padding: 4px 12px;
-  cursor: pointer;
-  font-size: 0.9em;
-  border-bottom: 1px solid var(--dropdown-border);
-  color: var(--text-color);
-  background-color: var(--dropdown-bg);
-}
-
-.filter-popover-item:last-child {
-  border-bottom: none;
-}
-
-.filter-popover-item:hover {
-  background-color: var(--hover-text-color-active);
-}
-
-.filter-popover-item.active {
-  background-color: var(--space-hover);
-  color: white;
-  font-weight: 600;
-}
-
-.country-total-count {
-  color: var(--hover-text-color);
-  font-size: 0.85em;
-  margin-left: 4px;
-}
-
-.filter-popover-item.active .country-total-count {
-  color: rgba(255, 255, 255, 0.7);
-}
-
-.filter-popover-item.filter-clear-option {
-  font-family: var(--font-family);
-  text-align: center;
-  font-weight: bold;
-  font-size: 0.8em;
-  color: #999999;
-  background-color: var(--dropdown-alt-bg);
-  border-bottom: 2px solid var(--dropdown-border);
-  padding: 0px 12px;
-}
-
-.filter-popover-item.filter-clear-option:hover {
-  background-color: rgba(128, 128, 128, 0.5);
-  color: #333333;
-}
-
-@media (prefers-color-scheme: dark) {
-  .filter-popover-item.filter-clear-option:hover {
-    background-color: rgba(128, 128, 128, 0.5);
-    color: #cccccc;
-  }
-}
-
-/* =================================================================
-   COUNTRY GROUP HEADERS
-   ================================================================= */
-
-.country-group-header {
-  font-family: var(--font-family);
-  font-size: 0.9em;
-  padding: 2px 16px;
-  background-color: var(--dropdown-alt-bg);
-  border-bottom: 2px solid var(--dropdown-border);
-  color: var(--text-color);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.country-group-header .country-title-content {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  flex-grow: 1;
-}
-
-.country-filter-button {
-  display: flex;
-  border: none;
-  outline: none;
-  gap: 3px;
-  padding: 5px 9px 4px 5px;
-  border-radius: 36px;
-  margin-left: 2px;
-  cursor: pointer;
-  font-weight: bold;
-}
-
-.country-filter-button:hover {
-  background-color: var(--space-hover);
-  color: var(--hover-text-color);
-}
-
-.country-filter-button.country-filter-active {
-  background-color: var(--space-hover);
-  color: white;
-}
-
-.country-filter-button .flag-in-header {
-  font-size: 20px;
-  line-height: 1;
-  flex-shrink: 0;
-}
-
-.country-filter-button .filter-icon-in-header {
-  color: var(--text-color);
-}
-
-.country-filter-button:hover .filter-icon-in-header,
-.country-filter-button.country-filter-active .filter-icon-in-header,
-.country-filter-button:hover .country-filter-name,
-.country-filter-button.country-filter-active .country-filter-name {
-  color: white;
-}
-
-.country-group-header .country-count {
-  color: var(--hover-text-color);
-  font-weight: normal;
-  font-size: 0.8em;
-  flex-grow: 1;
-  text-align: right;
-  padding-right: 4px;
-  margin-left: 0;
-  padding-left: 0;
-}
-
-@media (prefers-color-scheme: dark) {
-  .country-group-header {
-    background-color: var(--dropdown-alt-bg);
-  }
-}
-
-/* Country Navigation Carets */
-.country-nav-carets {
-  display: flex;
-  gap: 0px;
-}
-
-.country-nav-caret {
-  cursor: pointer;
-  color: var(--text-color);
-  opacity: 0.6;
-  font-size: 1.1em;
-  transition: opacity var(--dur-quick), transform 0.1s;
-}
-
-.country-nav-caret:hover {
-  opacity: 1;
-  transform: scale(1.2);
-}
-
-/* Filter-Indicator: global versteckt, mobile eingeblendet */
-.filter-active-indicator {
-  display: none;
-}
-
-/* Active listing item → nur mobile, Styles im @media (max-width: 767px) Block unten */
-
-/* =================================================================
-   DROPDOWN-NAV (standardmäßig versteckt, nur mobile)
-   ================================================================= */
-
-.dropdown-nav {
-  display: none;
-}
-
-/* =================================================================
-   FILTER-TOGGLE-BUTTON + LUPE (standardmäßig versteckt, nur mobile)
-   ================================================================= */
-
+/* ═══ Nur auf Handy/Tablet sichtbar (dort per @media eingeblendet) ═══ */
 #filter-toggle-btn {
   display: none;
 }
@@ -590,30 +198,12 @@
   display: none;
 }
 
-#search-open-btn {
-  display: none;
-}
-
 /* Treffer-Zähler in der Karte: nur Phone (siehe @media (max-width: 767px)) */
 .map-status {
   display: none;
 }
 
-/* =================================================================
-   MOBILE RESPONSIVE
-   ================================================================= */
-
-@media (max-width: 599px), (max-width: 768px) and (pointer: fine) {
-  .active-filters-section {
-    padding: 4px;
-  }
-
-  .filter-pill {
-    font-size: 0.7em;
-    padding: 2px 6px 2px 4px;
-  }
-}
-
+/* ── Handy, Tablet und schmales Fenster (Mobile-UI) ── */
 @media (max-width: 1024px), (min-width: 600px) and (pointer: coarse) {
   /* Search Container: unten fixiert, wächst nach oben */
   .search-container {
@@ -627,13 +217,6 @@
     flex-direction: column-reverse;
     background-color: black;
     padding-bottom: 0;
-  }
-
-  .active-filters-section {
-    margin-top: 0;
-    padding-top: 6px;
-    border-radius: 0;
-    border-top: 1px solid var(--dropdown-border);
   }
 
   /* Search input row: min 36px (collapsed bar), wächst wenn bar expandiert */
@@ -672,40 +255,7 @@
     justify-content: center;
     cursor: pointer;
     font-size: 1.15em;
-  }
-
-  /* #filter-toggle-btn:hover — color change disabled */
-
-  /* === FILTER-INDICATOR (aktiver Filter inline neben Filter-Button) === */
-  .filter-active-indicator {
-    display: none;
-    align-items: center;
-    gap: 4px;
-    background: var(--space-hover);
-    color: white;
-    font-weight: bold;
-    border-radius: 4px;
-    padding: 3px 7px;
-    font-size: 0.8em;
-    white-space: nowrap;
-    flex-shrink: 1;
-    overflow: hidden;
-    max-width: 44%;
-    cursor: pointer;
-  }
-
-  .filter-active-indicator.has-filters {
-    display: none; /* Aktiver Filter nur als Chip-Bar (#mobile-active-filters) anzeigen, nicht doppelt */
-  }
-
-  .filter-active-indicator .fi-sep {
-    opacity: 0.5;
-    margin: 0 2px;
-  }
-
-  .filter-active-indicator .fi-more {
-    opacity: 0.7;
-    margin-left: 3px;
+    transition: width var(--dur-quick) ease, height var(--dur-quick) ease;
   }
 
   .search-lupe {
@@ -729,6 +279,11 @@
 
   #search-bar {
     padding-left: 2.2em;
+    /* Expanded-Werte (Fokus) – explizit damit die Transition einen TO-Wert hat */
+    height: 36px;
+    padding-top: 6px;
+    padding-bottom: 6px;
+    transition: height var(--dur-quick) ease, padding var(--dur-quick) ease, border-color var(--dur-slow);
   }
 
   /* Pulse-Animation nur im Ruhezustand (nicht fokussiert) deaktivieren */
@@ -737,513 +292,7 @@
     opacity: 1;
   }
 
-  /* === MOBILE FILTER OVERLAY & SHEET === */
-  .mf-overlay {
-    position: fixed;
-    /* left/right/bottom via JS — bottom = window.innerHeight - searchContainer.top */
-    /* Overlay sits above the entire search-container: dropdown always fully visible below */
-    z-index: var(--z-sheet);
-    display: flex;
-    align-items: flex-end;
-  }
-
-  .mf-sheet {
-    display: flex;
-    flex-direction: row;
-    align-items: stretch;
-    width: 100%;
-    background: white;
-    border-radius: var(--radius-panel) var(--radius-panel) 0 0;
-    overflow: hidden;
-    opacity: 0.95;
-    position: relative;
-    transform: translateY(100%);
-    transition: transform 0.25s ease-out;
-  }
-
-  .mf-sheet.mf-sheet-open {
-    transform: translateY(0);
-  }
-
-  /* Closing countdown toast — centered in filter pane, microtip appearance */
-  .mf-closing-tip {
-    position: fixed;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    z-index: var(--z-sheet-top);
-    pointer-events: none;
-    background: var(--microtip-background-color);
-    color: var(--microtip-color);
-    border: 3px solid var(--microtip-border-color);
-    box-shadow: 3px 1px 10px 3px var(--microtip-shadow-color);
-    padding: 3px 8px;
-    border-radius: var(--radius-small);
-    font-size: 13px;
-    font-weight: 600;
-    white-space: nowrap;
-  }
-
-  .mf-sections-track {
-    display: flex; /* overridden to grid by JS */
-    flex-direction: row;
-    flex: 1;
-    overflow-x: auto;
-    scrollbar-width: none;
-    /* Table borders: black background + 1px gap = grid lines; padding = outer border */
-    background: #dddddd;
-    gap: 1px;
-    padding: 1px;
-    box-sizing: border-box;
-  }
-
-  .mf-sections-track::-webkit-scrollbar {
-    display: none;
-  }
-
-  .mf-section {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    box-sizing: border-box;
-    min-width: 0;
-  }
-
-  .mf-section-title {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    text-transform: uppercase;
-    font-size: 0.65em;
-    letter-spacing: 0.08em;
-    color: white;
-    font-weight: 600;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    flex-shrink: 0;
-    height: 21px;   /* −33 % (vorher 32 px): Filter-Pane soll möglichst komplett aufs Gerät passen */
-    box-sizing: border-box;
-    width: 100%;
-    background: #777;
-  }
-
-  .mf-section-title.mf-has-value {
-    background: #555;
-  }
-
-  .mf-opt-check {
-    opacity: 0;
-    font-size: 0.7em;
-    flex-shrink: 0;
-    width: 0.9em;
-  }
-
-  .mf-opt-item.mf-opt-active .mf-opt-check {
-    opacity: 1;
-    color: white;
-  }
-
-  /* Country sections have flags, no check icon needed */
-  .mf-section[data-key="country"] .mf-opt-check {
-    display: none;
-  }
-
-  .mf-nav-btn {
-    display: none;
-  }
-
-  /* Filter-Optionen als Tabellen-Zellen — fixed height for unified row alignment */
-  .mf-opt-item {
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 4px;
-    padding-left: 6px;
-    height: var(--mf-row-h, 32px);   /* _fitRows() in mobile-filter.js kürzt nur so weit wie nötig */
-    flex-shrink: 0;
-    border-radius: 0;
-    border: none;
-    cursor: pointer;
-    background: white;
-    color: black;
-    font-size: 0.82em;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    width: 100%;
-    box-sizing: border-box;
-  }
-
-  .mf-opt-item:hover {
-    opacity: 0.8;
-  }
-
-  .mf-opt-item.mf-opt-active {
-    background: var(--space-hover);
-    color: white;
-    font-weight: bold;
-    box-shadow: inset 0 0 0 2px var(--space-hover);
-  }
-
-  /* doorState: aktiv grün oder rot */
-  .mf-opt-item.mf-opt-door-open.mf-opt-active   { background: var(--space-open);   box-shadow: inset 0 0 0 2px var(--space-open); }
-  .mf-opt-item.mf-opt-door-closed.mf-opt-active { background: var(--space-closed); box-shadow: inset 0 0 0 2px var(--space-closed); }
-
-  /* mf-opt-user-country: no special styling */
-
-  /* Rechter Teil der Dropdown-Zeile: Chip-Leiste über der Liste */
-  .dropdown-main {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-  }
-
-  /* === MOBILE ACTIVE FILTERS CHIP BAR === */
-  .mobile-active-filters {
-    display: none; /* flex when active filters exist */
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px;
-    padding: 2px 10px;
-    background: black;
-  }
-
-  .mf-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    height: 24px;
-    background: var(--space-hover);
-    color: white;
-    border-radius: var(--radius-card);
-    border: 1px solid white;
-    padding: 0 0 0 8px;
-    font-size: 0.85em;
-  }
-
-  .mf-chip-label {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    flex: 1;
-    min-width: 0;
-  }
-
-  /* Länderflagge im Chip: exakter Kreis, konzentrisch links */
-  .mf-country-flag {
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    overflow: hidden;
-    flex-shrink: 0;
-    background-size: cover;
-    background-position: center;
-    margin-left: -8px;
-    margin-right: 4px;
-  }
-
-  /* Länderflagge in Tabellen-Zelle: kleiner Kreis links */
-  .mf-opt-flag {
-    width: 16px;
-    height: 16px;
-    border-radius: 50%;
-    overflow: hidden;
-    flex-shrink: 0;
-    background-size: cover;
-    background-position: center;
-  }
-
-  .mf-opt-today-dot {
-    font-size: 0.5em;
-    vertical-align: middle;
-    flex-shrink: 0;
-    margin-left: 2px;
-  }
-
-  .mf-opt-workshop-icon,
-  .mf-opt-style-icon,
-  .mf-opt-door-icon,
-  .mf-opt-bookmark-icon {
-    width: 16px;
-    text-align: center;
-    flex-shrink: 0;
-    font-size: 13px;
-  }
-
-  .mf-chip-remove {
-    cursor: pointer;
-    opacity: 0.7;
-    align-self: stretch;
-    display: flex;
-    align-items: center;
-    padding: 0 2px;
-    margin-left: 1px;
-    /* margin-right: -1px; */
-  }
-
-  .mf-chip-remove i {
-    font-size: 14px;
-  }
-
-  .mf-chip-remove:hover {
-    opacity: 1;
-  }
-
-  /* Status-Chip Farben */
-  .mf-chip.mf-chip-open   { background: var(--space-open);   }
-  .mf-chip.mf-chip-closed { background: var(--space-closed); }
-
-  /* Clear-All-Button: exakter Kreis */
-  .mobile-active-filters .filter-pill-clear-all {
-    width: 24px;
-    height: 24px;
-    min-width: 24px;
-    padding: 0;
-    border-radius: 50%;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .mobile-active-filters .filter-pill-clear-all i {
-    font-size: 17px;
-  }
-
-  /* === DESKTOP FILTER-BAR VERSTECKEN === */
-  .active-filters-section,
-  .active-filters-section:has(+ #suggestions-dropdown.is-active) {
-    display: none;
-  }
-
-  /* === DROPDOWN-WRAP: unsichtbar wenn leer (0px Platz über Searchbar) === */
-  .dropdown-wrap {
-    display: none; /* nur sichtbar wenn Dropdown aktiv */
-    flex-direction: row;
-    border-radius: 0;
-    border-top: 3px solid black;
-    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.65); /* Schatten nach oben zur Karte */
-  }
-
-  .dropdown-wrap:has(#suggestions-dropdown.is-active) {
-    display: flex;
-  }
-
-  /* === DROPDOWN: nur wenn aktiv, schwarzer HG, 2-Spalten-Grid === */
-  #suggestions-dropdown {
-    display: none; /* versteckt wenn leer → 0px Platz über Searchbar */
-  }
-
-  #suggestions-dropdown.is-active {
-    border: none;   /* kein Rand im Mobile-UI */
-    display: grid;
-    flex: 1;
-    min-width: 0;
-    background: black;
-    /* 2 Spalten × 3 Zeilen; Tablet: 4 × 4 bzw. 6 × 2 (Blöcke weiter unten). Maße müssen zu gridSpec() in layout-mode.js passen (Wächter: tests/list-grid.test.js) */
-    grid-template-columns: 1fr 1fr;
-    grid-auto-rows: 40px;
-    min-height: 120px;
-    max-height: 120px;
-    counter-reset: space;
-    overflow-y: auto;
-    scroll-snap-type: y mandatory;
-    scroll-padding-top: 0; /* Desktop-Wert (80px) zurücksetzen */
-    padding: 0;
-    gap: 0;
-    margin-top: 0;
-    padding-top: 0;
-    border-radius: 0;
-    box-shadow: none; /* kein Schatten nach unten */
-    /* border-bottom: 1px solid white; */
-    touch-action: pan-y;
-    overscroll-behavior: contain;
-  }
-
-  /* SVG-Objekte im Dropdown ausblenden */
-  #suggestions-dropdown svg {
-    display: none;
-  }
-
-  /* Country-Header: ausblenden (kein Platz in Grid) */
-  #suggestions-dropdown .country-group-header {
-    display: none;
-  }
-
-  /* Autocomplete-Container: volle Breite */
-  #suggestions-dropdown .autocomplete-container {
-    grid-column: 1 / -1;
-  }
-
-  /* Space-Badges: status-color als Hintergrund, weißer Text, keine Ränder */
-  #suggestions-dropdown .listing-item {
-    min-height: auto;
-    height: 40px;   /* Name + Stadtzeile, keine leere dritte Zeile (die laufende Nummer sitzt in der Stadtzeile) */
-    counter-increment: space;
-    flex-direction: column;
-    gap: 0;
-    padding: 4px 8px;
-    background: var(--status-color, var(--space-hover));
-    color: white;
-    overflow: hidden;
-    align-items: flex-start;
-    position: relative;
-  }
-
-  /* Raster: Linien, runde Außenecken und Seitenanfänge. Gezählt werden nur Einträge und Füll-Kacheln („of …“) — nicht die ausgeblendeten Länder-Überschriften,
-     sonst rastet die Liste auf der falschen Zeile ein. Spaltenabhängiges steht in den drei Layout-Blöcken am Dateiende. */
-  /* Unsichtbare Einträge nicht layouten/zeichnen (spart beim Start auf dem Handy ein Drittel der Arbeit). Am Inhalt statt am Eintrag: dort schnitte die Begrenzung
-     bei halben Pixeln (ungerade Breiten) die Trennlinie ab */
-  #suggestions-dropdown .listing-item-content { content-visibility: auto; contain-intrinsic-height: 26px; overflow-clip-margin: 8px; }
-  #suggestions-dropdown :is(.listing-item, .mf-ghost-item) {
-    box-sizing: border-box;
-    border: solid white;
-    border-width: 0 1px 1px 0;
-    border-radius: 0;
-  }
-  #suggestions-dropdown .mf-ghost-item { background: rgb(85 85 85); }
-  #suggestions-dropdown :nth-child(1 of .listing-item, .mf-ghost-item) { border-top-left-radius: var(--radius-card); }
-  #suggestions-dropdown :nth-last-child(1 of .listing-item, .mf-ghost-item) { border-bottom-right-radius: var(--radius-card); }
-
-  /* Laufende Nummer: unten rechts im Badge */
-  #suggestions-dropdown .listing-item::after {
-    content: counter(space);
-    position: absolute;
-    bottom: 4px;
-    right: 5px;
-    font-size: 0.7em;
-    font-style: italic;
-    color: white;
-    opacity: 0.66;
-    pointer-events: none;
-    line-height: 1;
-  }
-
-  /* Alle Kind-Elemente: weiß */
-  #suggestions-dropdown .listing-item * {
-    color: white;
-  }
-
-  /* Tap-Feedback: nur per .active-Klasse (kein :active-Flash beim Scrollen) */
-  #suggestions-dropdown .listing-item.active {
-    background: var(--bg-color);
-  }
-
-  #suggestions-dropdown .listing-item.active *,
-  #suggestions-dropdown .listing-item.active::after {
-    color: var(--status-color, var(--space-hover));
-  }
-
-  #suggestions-dropdown .listing-dist-badge { display: none; }
-  #suggestions-dropdown .listing-item-content { flex: 1; min-width: 0; width: 100%; }
-  #suggestions-dropdown .listing-item-name {
-    padding-bottom: 1px;
-    font-size: 12px;
-    gap: 0;
-  }
-  #suggestions-dropdown .listing-item-name > span {
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    max-width: 100%;
-  }
-  #suggestions-dropdown .listing-item-address { gap: 4px; }
-  #suggestions-dropdown .listing-item-details { font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  /* PLZ + Stadt: reicht der Platz nicht für beides, bricht die PLZ in eine (abgeschnittene) zweite Zeile um —
-     row-reverse + order: Stadt wird zuerst gesetzt, PLZ steht visuell davor; justify-content hält links bündig */
-  #suggestions-dropdown .listing-city-line {
-    display: flex;
-    flex-direction: row-reverse;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    column-gap: 0.3em;
-    height: 1.25em;
-    line-height: 1.25em;
-  }
-  #suggestions-dropdown .loc-city { order: -1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-  /* Status-Icon-Spalte so breit wie das Style-Icon im Titel → Stadt beginnt auf der x-Position des Titeltexts */
-  #suggestions-dropdown .listing-status-icon { width: 15px; justify-content: center; }
-  #suggestions-dropdown .listing-meeting-today { display: none; }
-  #suggestions-dropdown .listing-workshops     { display: none; }
-
-  /* Straße ausblenden, nur PLZ+Stadt sichtbar */
-  #suggestions-dropdown .listing-item-address-lines > div:first-child { display: none; }
-
-  /* === NEARBY (Mobile): kompaktes Panel fix über der Item-Liste === */
-  .nearby-mobile-panel {
-    background: black;
-    color: white;
-    padding: 6px 8px 8px;
-    border-bottom: 1px solid var(--dropdown-border);
-  }
-
-  .nearby-mobile-row-top {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding-bottom: 4px;
-  }
-
-  /* Einzeilig: "x Makerspaces nahe PLZ Ort" — lange Orte enden mit "…" */
-  .nearby-mobile-title {
-    flex: 1;
-    min-width: 0;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    font-size: 13px;
-  }
-
-  .nearby-mobile-close {
-    flex-shrink: 0;
-    background: none;
-    border: none;
-    color: white;
-    font-size: 15px;
-    padding: 2px 6px;
-    cursor: pointer;
-  }
-
-  /* Panel ist schwarz — --text-color des Popover-Kontexts wäre unsichtbar */
-  .nearby-mobile-panel .nearby-radius-label-prefix {
-    color: white;
-  }
-
-  /* === NEARBY (Mobile): Distanz-Pill als 3. Zeile unter PLZ/Stadt ===
-     Kontrast-Inversion zum Badge: weiß auf Statusfarbe / Statusfarbe auf weiß */
-  #suggestions-dropdown .listing-dist-line {
-    line-height: 1;
-    margin-top: 2px;
-  }
-
-  #suggestions-dropdown .listing-item .listing-dist-pill {
-    display: inline-block;
-    font-size: 10px;
-    font-weight: bold;
-    line-height: 1;
-    padding: 2px 7px 3px;
-    border-radius: var(--radius-small);
-    background: white;
-    color: var(--status-color, var(--space-hover));
-  }
-
-  #suggestions-dropdown .listing-item.active .listing-dist-pill {
-    background: var(--status-color, var(--space-hover));
-    color: white;
-  }
-
-  /* === SCROLL-NAV-BUTTONS (links vom Dropdown, weiß auf schwarz) === */
-  .dropdown-nav {
-    display: none; /* sichtbar wenn Dropdown Inhalt hat */
-    flex-direction: column;
-    background: black;
-    flex-shrink: 0;
-    width: 46px;
-    border-radius: 0;
-    overflow: visible;
-    position: relative;
-  }
-
+  /* === Knopf „herauszoomen“ unten links in der Karte (map-buttons.js) === */
   .map-zoom-out-btn {
     width: 46px;
     height: 46px;
@@ -1276,89 +325,15 @@
     opacity: 0.9;
   }
 
-  .dropdown-wrap:has(#suggestions-dropdown.is-active) .dropdown-nav {
-    display: flex;
-  }
-
-  .dropdown-nav-btn {
-    flex: 1;
-    box-sizing: border-box;
-    background: black;
-    color: white;
-    border: none;
-    border-radius: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    font-size: 1em;
-  }
-
-  /* Trenner unterhalb des UP-Buttons */
-  #dropdown-nav-up {
-    border-bottom: 1px solid grey;
-  }
-
-  #dropdown-nav-down {
-    border-top: 1px solid grey;
-  }
-
-  /* End-Indikatoren: Icon an den äußeren Rand des Buttons rücken — 6px vom Außenrand */
-  .dropdown-nav-btn {
-    position: relative; /* Anker für absolute Icon-Positionierung */
-  }
-
-  #dropdown-nav-up.at-end i {
-    position: absolute;
-    top: 16%;
-    color: #666;
-  }
-
-  #dropdown-nav-down.at-end i {
-    position: absolute;
-    bottom: 16%;
-    color: #666;
-  }
-
-  .dropdown-nav-btn:active {
-    background: #555;
-    color: white;
-  }
-
-  .dropdown-nav-btn:disabled {
-    pointer-events: none;
-  }
-
-  /* === NAV-ICON: sanfte Übergänge beim Icon-Wechsel === */
-  .dropdown-nav-btn i {
-    transition: opacity var(--dur-fast) ease;
-  }
-
-  /* === SEARCHBAR FOCUS-ANIMATION === */
-
-  /* Expanded-Werte (Fokus) – explizit damit die Transition einen TO-Wert hat */
-  #search-bar {
-    height: 36px;
-    padding-top: 6px;
-    padding-bottom: 6px;
-    transition: height var(--dur-quick) ease, padding var(--dur-quick) ease, border-color var(--dur-slow);
-  }
-
-  #filter-toggle-btn {
-    transition: width var(--dur-quick) ease, height var(--dur-quick) ease;
-  }
+  /* === Höhe der Eingabezeile === */
 
   .search-counter {
     transition: opacity var(--dur-base) ease-in-out, height var(--dur-quick) ease, padding var(--dur-quick) ease, font-size var(--dur-quick) ease, border-radius var(--dur-quick) ease;
   }
 }
 
-/* ═══════════════════════════════════════════════════════
-   TABLET-OVERRIDES (portrait + landscape, pointer: coarse)
-   ═══════════════════════════════════════════════════════ */
-
+/* ── Tablet ── */
 @media (min-width: 600px) and (pointer: coarse) {
-
   /* Search-Container ganz an den unteren Rand rücken */
   .search-container {
     bottom: 0;
@@ -1372,36 +347,6 @@
 
     transition: bottom var(--dur-base) ease;
   }
-
-  /* Filter-Pane: 6-column grid (applied by JS), limit height, allow scroll */
-  .mf-sheet {
-    max-height: 60vh;
-    overflow: hidden;
-  }
-
-  .mf-sections-track {
-    overflow-y: auto;
-    overflow-x: hidden;
-  }
-
-  /* 4 Spalten × 4 Zeilen Dropdown-Grid (Portrait) */
-  #suggestions-dropdown .listing-item { height: 44px; padding: 6px 8px; }
-  #suggestions-dropdown.is-active {
-    grid-template-columns: repeat(4, 1fr);
-    grid-auto-rows: 44px;
-    min-height: 176px;
-    /* 4 × 44px */
-    max-height: 176px;
-    /* (früher: bottom: 100% + margin-bottom: 10px — „wächst nach oben“; seit die Liste im Bottom-UI sitzt, hob das sie auf die Karte
-       und ließ im schwarzen Bereich eine leere Fläche: iPad Air M3, Portrait) */
-  }
-
-  /* Tasten-Spalte links: nur neben den Listenzeilen (nicht neben der Chip-Leiste darüber — sonst rutschte der Trenner in die Mitte der Gesamthöhe) und mit
-     Trennern GENAU auf den Zeilentrennern der Liste. Hoch/Runter je doppelte Zeilenhöhe (2 × 44 px): Portrait 4 Zeilen = Hoch 2 + Runter 2. */
-  .dropdown-nav { align-self: flex-end; }
-  .dropdown-nav .dropdown-nav-btn { flex: 0 0 88px; }
-  /* Laufende Nummer in der Stadtzeile, am Zeilenende (statt in einer fast leeren dritten Zeile — die Einträge sind dafür 44 statt 58 px hoch) */
-  #suggestions-dropdown .listing-item::after { bottom: 9px; }
 
   /* Searchbar: immer volle Höhe, kein Höhen-Transition */
   #search-bar {
@@ -1426,30 +371,16 @@
     font-size: 0.94em;
     right: 3px;
   }
+
   .search-counter,
   .search-counter.is-pill { border-radius: 999px; }
 }
 
-/* ═══════════════════════════════════════════════════════
-   PHONE-ONLY: Filter-Pane — 3×2 stacked grid (two tables), no scroll
-   Grid layout applied by JS (_applyUnifiedGrid)
-   ═══════════════════════════════════════════════════════ */
-
+/* ── Nur Handy ── */
 @media (max-width: 599px), (max-width: 767px) and (pointer: fine) {
-  /* === PHONE: Nav-Spalte = Hoch | Runter | Lupe (je 40px) neben dem 3-Zeilen-Grid (3×40px) === */
-  .dropdown-wrap { display: flex; }
-  .dropdown-nav  { display: flex; min-height: 40px; }
-  #search-open-btn {
-    display: flex;
-    border-top: 1px solid grey;
-    font-size: 1.1em;
-  }
-  /* Ohne Treffer: nur die Lupe */
-  .dropdown-wrap:not(:has(#suggestions-dropdown.is-active)) #dropdown-nav-up,
-  .dropdown-wrap:not(:has(#suggestions-dropdown.is-active)) #dropdown-nav-down { display: none; }
-
   /* Treffer-Zähler: statt in der Eingabezeile als Pille unten rechts in der Karte (über der Attribution) */
   .search-input-wrapper .search-counter { display: none; }
+
   .map-status {
     display: flex;
     position: fixed;
@@ -1462,7 +393,9 @@
     max-width: calc(100vw - 16px);
     pointer-events: none;
   }
+
   .map-terms { display: flex; gap: 4px; min-width: 0; }
+
   .map-term {
     max-width: 45vw;
     padding: 0 10px;
@@ -1479,10 +412,12 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
+
   /* Zoom-Chip „/zoom N“ (Werkzeug, kein Suchbegriff): antippbar, auch wenn .map-status sonst keine Klicks annimmt */
-  .map-term-tool { background: #1f4d7a; font-family: monospace; pointer-events: auto; cursor: pointer; }
+  .map-term-tool { background: var(--tool-chip); font-family: monospace; pointer-events: auto; cursor: pointer; }
   .map-term-tool::after { content: ' ×'; opacity: .7; }
   .map-status:has(.map-counter.is-clearable) { pointer-events: auto; cursor: pointer; }
+
   .map-counter {
     display: flex;
     flex-shrink: 0;
@@ -1504,6 +439,7 @@
     transition: opacity var(--dur-base) ease-in-out;
     -webkit-tap-highlight-color: transparent;
   }
+
   .map-counter.visible { opacity: 1; }
   .map-counter.is-clearable { pointer-events: auto; }
   .map-counter.is-pill { padding: 0 8px; }
@@ -1512,75 +448,5 @@
      Im Container ist sie unsichtbar — außer beim frühen Tipp auf die Lupe, bevor die Module geladen sind. */
   .search-container > .search-input-row { display: none; }
   .search-container.search-open > .search-input-row { display: flex; }
-  .mf-overlay { flex-direction: column; align-items: stretch; justify-content: flex-end; }
-  .mf-overlay > .search-input-row { flex-shrink: 0; }
-  /* Stadt-/PLZ-Vorschläge direkt über der Eingabezeile im Pane (statt fixed über dem Container → viel zu hoch) */
-  .mf-overlay > .search-input-row { position: relative; }
-  .mf-overlay .autocomplete-container {
-    position: absolute;
-    bottom: 100%;
-    left: 8px;
-    right: 8px;
-  }
-
-  /* Nav-Spalte bündig zu den 3 Listenzeilen (die Chip-Leiste darüber gehört nur zur Liste) */
-  .dropdown-nav { align-self: flex-end; }
-  .dropdown-nav .dropdown-nav-btn { flex: 0 0 40px; }
-
-  /* Pane grows to natural height — no clipping */
-  .mf-sheet {
-    max-height: none;
-    overflow: visible;
-  }
-
-  .mf-sections-track {
-    overflow: visible;
-  }
-}
-
-/* Tablet Landscape: 6 Spalten × 2 Zeilen (12 statt 15 Einträge: niedrigere Liste, mehr Karte) */
-@media (min-width: 600px) and (pointer: coarse) and (orientation: landscape) {
-  #suggestions-dropdown.is-active {
-    grid-template-columns: repeat(6, 1fr);
-    min-height: 88px;
-    /* 2 × 44px */
-    max-height: 88px;
-  }
-  /* 2 Zeilen: Hoch und Runter je 1 Zeile (44 px) — der Trenner liegt auf dem Zeilentrenner der Liste */
-  .dropdown-nav #dropdown-nav-up,
-  .dropdown-nav #dropdown-nav-down { flex: 0 0 44px; }
-}
-
-/* Raster 2 × 3 (Handy, schmales Desktop-Fenster) */
-@media (max-width: 599px), (max-width: 1024px) and (pointer: fine) {
-  #suggestions-dropdown :nth-child(6n+1 of .listing-item) { scroll-snap-align: start; scroll-snap-stop: always; }
-  #suggestions-dropdown :nth-child(2n of .listing-item, .mf-ghost-item) { border-right: none; }
-  #suggestions-dropdown :nth-last-child(-n+2 of .listing-item, .mf-ghost-item) { border-bottom: none; }
-  #suggestions-dropdown :nth-child(2 of .listing-item, .mf-ghost-item) { border-top-right-radius: var(--radius-card); }
-  #suggestions-dropdown :nth-last-child(2 of .listing-item, .mf-ghost-item) { border-bottom-left-radius: var(--radius-card); }
-}
-
-/* Raster 4 × 4 (Tablet hochkant) */
-@media (min-width: 600px) and (pointer: coarse) and (orientation: portrait) {
-  #suggestions-dropdown :nth-child(16n+1 of .listing-item) { scroll-snap-align: start; scroll-snap-stop: always; }
-  #suggestions-dropdown :nth-child(4n of .listing-item, .mf-ghost-item) { border-right: none; }
-  #suggestions-dropdown :nth-last-child(-n+4 of .listing-item, .mf-ghost-item) { border-bottom: none; }
-  #suggestions-dropdown :nth-child(4 of .listing-item, .mf-ghost-item) { border-top-right-radius: var(--radius-card); }
-  #suggestions-dropdown :nth-last-child(4 of .listing-item, .mf-ghost-item) { border-bottom-left-radius: var(--radius-card); }
-}
-
-/* Raster 6 × 2 (Tablet quer) */
-@media (min-width: 600px) and (pointer: coarse) and (orientation: landscape) {
-  #suggestions-dropdown :nth-child(12n+1 of .listing-item) { scroll-snap-align: start; scroll-snap-stop: always; }
-  #suggestions-dropdown :nth-child(6n of .listing-item, .mf-ghost-item) { border-right: none; }
-  #suggestions-dropdown :nth-last-child(-n+6 of .listing-item, .mf-ghost-item) { border-bottom: none; }
-  #suggestions-dropdown :nth-child(6 of .listing-item, .mf-ghost-item) { border-top-right-radius: var(--radius-card); }
-  #suggestions-dropdown :nth-last-child(6 of .listing-item, .mf-ghost-item) { border-bottom-left-radius: var(--radius-card); }
-}
-
-/* Desktop: Einträge außerhalb des sichtbaren Bereichs weder gestalten noch layouten (spart beim Start den größten Teil der Listenarbeit).
-   Der Eintrag unter der Maus ist ausgenommen, weil die Begrenzung sonst seine Tooltips abschnitte. 54 px Inhalt + 16 px Innenabstand = 70 px. */
-@media (min-width: 1025px) and (pointer: fine) {
-  #suggestions-dropdown .listing-item:not(:hover, :focus-within) { content-visibility: auto; contain-intrinsic-height: auto 54px; }
 }
 }

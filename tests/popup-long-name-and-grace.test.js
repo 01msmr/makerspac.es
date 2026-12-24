@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 
 test('Popup: langer Name wird mit Ellipse gekürzt, Stift/Lesezeichen bleiben sichtbar', () => {
-  const css = (read('css/main-components.css') + read('css/settings.css') + read('css/overlay.css'));
+  const css = componentsCss();
   assert.match(css, /a#titleurl h3 \{[^}]*overflow: hidden;[^}]*text-overflow: ellipsis;/s);
   assert.match(css, /\.popup-title-row > a#titleurl \{[^}]*min-width: 0;[^}]*max-width: min\(360px, 100vw - 123px\)/s);
   assert.match(read('js/map/popup-builder.js'), /id="titleurl"[^>]*title="\$\{AppConfig\.escapeHtml/);
@@ -22,7 +22,7 @@ test('Mobile Filter-Chip zeigt das Länderkürzel', () => {
 });
 
 test('Popup: Workshop-Icon-Zeile ganz oben trägt nicht zur Breite bei, endet mit „…“ (fett) und kürzt nie mehr als die Hälfte (--ws-min); der Tooltip wird NICHT abgeschnitten', () => {
-  const css = read('css/main-components.css');
+  const css = componentsCss();
   const outer = css.match(/\.popup-workshops \{([^}]*)\}/s)[1];
   const row = css.match(/\.popup-workshops-row \{([^}]*)\}/s)[1];
   // Äußeres Element trägt den Tooltip (microtip ::after ragt heraus): KEIN overflow — sonst öffnete die Workshop-Liste (iOS Tap) nicht mehr
@@ -41,6 +41,7 @@ test('Popup: Workshop-Icon-Zeile ganz oben trägt nicht zur Breite bei, endet mi
 });
 
 import { workshopTooltipShift, workshopArrowShift } from '../js/shared/layout-mode.js';
+import { componentsCss } from './_css.js';
 
 test('Workshop-Tooltip: seitliche Verschiebung nur so weit wie nötig, nie über den Rand; bei Platzmangel kleinste verdeckte Fläche', () => {
   const logo = { left: 15, top: 55, right: 190, bottom: 95 };
@@ -68,7 +69,7 @@ test('Workshop-Tooltip: seitliche Verschiebung nur so weit wie nötig, nie über
 test('Workshop-Tooltip: marker-manager richtet ihn bei Hover/Tippen aus, CSS verschiebt per translate: var(--tip-dx)', () => {
   assert.match(read('js/map/marker-manager.js'), /addEventListener\('pointerover', placeWorkshopTooltip, true\)/);
   assert.match(read('js/map/marker-manager.js'), /addEventListener\('pointerdown', placeWorkshopTooltip, true\)/);
-  assert.match(read('css/main-components.css'), /\.popup-workshops::after \{[^}]*translate: var\(--tip-dx, 0px\) 0;/s);
+  assert.match(componentsCss(), /\.popup-workshops::after \{[^}]*translate: var\(--tip-dx, 0px\) 0;/s);
 });
 
 test('Workshop-Tooltip-Pfeil: bleibt am Tooltip angebunden und zeigt auf die gerade Popup-Oberkante (zwischen den Rundungen)', () => {
@@ -91,7 +92,7 @@ test('Workshop-Tooltip-Pfeil: bleibt am Tooltip angebunden und zeigt auf die ger
 });
 
 test('Workshop-Tooltip-Pfeil: CSS verschiebt ::before per translate: var(--tip-arrow-dx), marker-manager setzt den Wert', () => {
-  assert.match(read('css/main-components.css'), /\.popup-workshops::before \{[^}]*translate: var\(--tip-arrow-dx, 0px\) 0;/s);
+  assert.match(componentsCss(), /\.popup-workshops::before \{[^}]*translate: var\(--tip-arrow-dx, 0px\) 0;/s);
   assert.match(read('js/map/marker-manager.js'), /--tip-arrow-dx/);
 });
 
@@ -99,7 +100,7 @@ test('Workshop-Tooltip: ab 8 Einträgen zweispaltig auf Desktop und iPad (auch H
   const pb = read('js/map/popup-builder.js');
   assert.match(pb, /const wsCols = kw\.length >= WORKSHOP_TIP_TWO_COLS_FROM && isRoomyDevice\(\) \? 2 : 1;/);
   assert.match(pb, /const wsTab = wsCols === 2 \? tooltipTabSize\(wsColW\) : 8;/);
-  const tip = read('css/main-components.css').match(/\.leaflet-container \.popup-workshops::after \{([^}]*)\}/s)[1];
+  const tip = componentsCss().match(/\.leaflet-container \.popup-workshops::after \{([^}]*)\}/s)[1];
   assert.match(tip, /white-space: pre !important;/);
   assert.match(tip, /tab-size: var\(--ws-tab, 8\);/);
   assert.doesNotMatch(tip, /column-count|column-fill|columns:/);      // kein Multicol: Safari setzte es auf dem ::after nicht um
@@ -120,7 +121,7 @@ test('getWorkshopsTooltip: Überschrift + Leerzeile (die Linie zeichnet das CSS)
 });
 
 test('Workshop-Tooltip: Unterstreichung als EINE gestrichelte CSS-Linie — gleiche Technik für Popup (breit) und Listeneintrag (schmal)', () => {
-  const css = read('css/main-components.css');
+  const css = componentsCss();
   const rule = css.match(/\.popup-workshops\[aria-label\]::after,\s*\.listing-workshops\[aria-label\]::after \{([^}]*)\}/s)[1];
   assert.match(rule, /background-image: repeating-linear-gradient\(to right, var\(--microtip-border-color\) 0 7px, transparent 7px 9px\);/);
   assert.match(rule, /background-size: calc\(100% - 16px\) 2px;/);

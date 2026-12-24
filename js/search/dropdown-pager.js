@@ -1,6 +1,6 @@
 // dropdown-pager.js — Seitenweises Blättern im Dropdown-Grid (Phone/Tablet)
 //
-// Zuständig für: Auffüllen der letzten Zeile (Raster, Nummern, Snap-Punkte: search.css), Hoch/Runter-Buttons
+// Zuständig für: Auffüllen der letzten Zeile (Raster, Nummern, Snap-Punkte: result-list.css), Hoch/Runter-Buttons
 // (1× Seite, 2× 4 Seiten, 3× zum Rand), Mausrad, Fast-Scroll-Erkennung per Touch und die Rand-Indikatoren.
 // Das Filter-Pane und die Chip-Leiste liegen in mobile-filter.js. Grid-Maße: layout-mode.js (`gridSpec`).
 
@@ -217,7 +217,7 @@ class DropdownPager {
 
   // ── Raster ──────────────────────────────────────────────────────────────
 
-  /** Füllt die letzte Zeile mit leeren Kacheln auf. Linien, Ecken, Nummern und Seitenanfänge macht das CSS (search.css „Raster“). */
+  /** Füllt die letzte Zeile mit leeren Kacheln auf. Linien, Ecken, Nummern und Seitenanfänge macht das CSS (result-list.css „Raster“). */
   fillLastRow(dropdown) {
     const ghosts = dropdown.querySelectorAll('.mf-ghost-item');
     const { cols } = currentGridSpec();

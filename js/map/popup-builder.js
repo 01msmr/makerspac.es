@@ -17,7 +17,7 @@ const styleTranslationMap = {
   'commercial':           'style.commercial'
 };
 
-/** Tooltip der Workshop-Liste: ab so vielen Einträgen zweispaltig (nur ab 768 px Breite, s. main-components.css; Phone bleibt einspaltig) */
+/** Tooltip der Workshop-Liste: ab so vielen Einträgen zweispaltig (nur ab 768 px Breite, s. popup.css; Phone bleibt einspaltig) */
 const WORKSHOP_TIP_TWO_COLS_FROM = 8;
 
 /**

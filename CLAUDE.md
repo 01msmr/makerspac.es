@@ -44,7 +44,7 @@ if (isTouch()) { ... }
 `colours.js` definiert alle Status-/Marker-Farben (`COLOURS`).
 `applyCssColours()` setzt daraus CSS-Vars (`--space-open`, `--space-closed`, `--space-hover`, `--space-unknown`, `--nearby-title`) — reagiert auf Dark Mode.
 
-UI-Farben (`--bg-color`, `--dropdown-bg`, `--text-color`, etc.) sind in `main-layout.css` `:root` definiert (CSS-only, kein `@media (prefers-color-scheme)` in main-layout.css — Dark-Mode-Overrides liegen in main-responsive.css, main-components.css, search.css, nearby.css u.a.).
+UI-Farben (`--bg-color`, `--dropdown-bg`, `--text-color`, etc.) sind in `main-layout.css` `:root` definiert (CSS-only, kein `@media (prefers-color-scheme)` in main-layout.css — Dark-Mode-Overrides liegen in main-responsive.css, search.css, nearby.css u.a.).
 
 **Regel:** Niemals Hex-Farben in JS hardcoden — immer `AppConfig.colours.*` verwenden.
 Niemals Hex-Farben in CSS hardcoden wenn eine passende CSS-Var existiert.
@@ -141,7 +141,7 @@ nur einmal gesetzt werden (`container._tooltipDirection`). Sonst summieren sich 
 - **Gestapelte PRs nie per Squash nacheinander mergen** (erzeugt Konflikte); vor jedem Merge `node --test 'tests/*.test.js'` UND CI-Check `validate` prüfen.
 
 ### Listen-Leistung — nicht wieder verlieren
-- Einträge außerhalb des sichtbaren Bereichs werden weder gestaltet noch layoutet (`content-visibility: auto`, `search.css`; Desktop: am Eintrag, außer unter der Maus;
+- Einträge außerhalb des sichtbaren Bereichs werden weder gestaltet noch layoutet (`content-visibility: auto`, `result-list.css`; Desktop: am Eintrag, außer unter der Maus;
   Handy/Tablet: am Inhalt). Wer Tooltips/Überhänge an Einträgen ergänzt: nur unter `:hover`/`:focus-within` sichtbar machen, sonst werden sie abgeschnitten.
 - Raster (Linien, Ecken, Nummern, Seitenanfänge) macht das CSS mit `:nth-child(… of .listing-item, .mf-ghost-item)`, nicht JavaScript; Maße = `gridSpec()` (Wächter `tests/list-grid.test.js`).
 - Nach dem Aufbau der Liste nichts sofort messen (`scrollTop`, `getBoundingClientRect` über alle Einträge) — das erzwingt ein zusätzliches Layout.
@@ -229,8 +229,8 @@ tools/fetch-spaceapi-status.js → fragt die Türstatus-Endpunkte aus loc-enrich
 
 CSS-Ebenen: jede CSS-Datei liegt in `@layer vendor` (libs/) oder `@layer app` (eigene Dateien); Reihenfolge in `tokens.css`, Zuordnung `tools/wrap-css-layers.js` (neue CSS-Datei dort eintragen + ausführen; Wächter `tests/css-layers.test.js`). Kein neues `!important` (Ratsche `tests/css-debt.test.js`) — Dark-Mode-Unterschiede per Token, nicht per Gegen-Regel.
 
-CSS-Tokens (Radien `--radius-*`, Ebenen `--z-*`, Dauern `--dur-*`, Breakpoint-Übersicht): **`tokens.css`** (blockierend zuerst; Wächter `tests/design-tokens.test.js`: z-index ≥ 100, Radien 8/12/20/30 px und Dauern .15/.2/.3/.5 s nur dort) · Farb-Vars: `main-layout.css` · Kern-Komponenten: `main-components.css` · lazy: `settings.css` (Einstellungen/Sync-Dialoge), `overlay.css` („+“-Overlay) via `ensureCss()` · Responsive: `main-responsive.css`
-Mobile/Search: `search.css` · Listing: `listing-core.css` · Nearby: `nearby.css`
+CSS-Tokens (Radien `--radius-*`, Ebenen `--z-*`, Dauern `--dur-*`, Breakpoint-Übersicht): **`tokens.css`** (blockierend zuerst; Wächter `tests/design-tokens.test.js`: z-index ≥ 100, Radien 8/12/20/30 px und Dauern .15/.2/.3/.5 s nur dort) · Grautöne `--grey-NN`: `tokens.css` · Farb-Vars: `main-layout.css` · eine Datei je Bauteil, Name wie das JS-Modul: `popup.css`, `greeting.css`, `search.css` (Eingabezeile), `result-list.css` (Liste, Raster, Blätter-Knöpfe), `category-bar.css` (Filter Desktop), `mobile-filter.css` (Filter Handy/Tablet), Rest `main-components.css` · lazy: `settings.css` (Einstellungen/Sync-Dialoge), `overlay.css` („+“-Overlay) via `ensureCss()` · Responsive: `main-responsive.css`
+Listeneinträge: `listing-core.css` · Nearby: `nearby.css`
 Vollständige Referenz: **`docs/architektur.md`** · Designentscheidungen: **`adr/`**
 
 ---

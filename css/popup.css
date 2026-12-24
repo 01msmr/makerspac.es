@@ -1,0 +1,525 @@
+/* layer:app */
+@layer app {
+/* =================================================================
+   POPUP.CSS – Popup am Pin: Rahmen, Titelzeile, Werkstätten, Termin, Adresse, Lesezeichen
+   JS: popup-builder.js (HTML), marker-manager.js (Platzierung) · auch von embed.html geladen
+   ================================================================= */
+
+/* ═══ Rahmen, Spitze, Schatten ═══ */
+/* Popup Animations */
+.leaflet-popup {
+  animation: popupFadeIn 0.10s ease-out;
+}
+
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background-color: rgba(188, 255, 222, .83);
+}
+
+/* Spitze mit demselben Rand wie das Popup (Leaflet: Raute 17 px + 1 px Polster → Rand ersetzt das Polster, Größe bleibt) */
+.leaflet-popup-tip {
+  border: 1px solid var(--outline-color);
+  padding: 0;
+  box-shadow: none;   /* Leaflets Spitzen-Schatten wird vom 40-px-Container eckig abgeschnitten (sichtbares Rechteck unter dem Popup); der Wrapper hat seinen eigenen */
+}
+
+.leaflet-popup-content-wrapper {
+  overflow: visible;
+  z-index: var(--z-popup);
+  width: auto;
+  border-radius: var(--radius-panel);   /* wie Dropdown und Einstellungen */
+  /* Rand als Ring (::after), damit er an der Spitze AUSGESCHNITTEN werden kann (s. u.); der transparente 1-px-Rand hält die Größe,
+     der Hintergrund endet an der Padding-Box — so malt die (halbtransparente) Spitze dort nichts doppelt */
+  border: 1px solid transparent;
+  background-clip: padding-box;
+  position: relative;
+  /* Schatten als eigenes Element (::before) statt box-shadow am Wrapper: der Wrapper (z-index 800) lag mit seinem Schatten ÜBER der Spitze und
+   dunkelte sie zu einem Verlauf ab. Hier ist der Schatten an der Spitze ausgeschnitten (Dreieck + Schlitz darunter, folgt --tip-dx) —
+   Wrapper und Spitze zeigen so dieselbe Fläche: gleiche Farbe, gleiche Deckkraft. Maße = Leaflet-Standard (0 3px 14px .4). */
+  box-shadow: none;
+}
+
+.leaflet-popup-content-wrapper::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--radius-panel);
+  pointer-events: none;
+  box-shadow: 0 3px 14px rgba(0, 0, 0, 0.4);
+  --tc: calc(50% + var(--tip-dx, 0px));
+  clip-path: polygon(
+    -60px -60px, calc(100% + 60px) -60px, calc(100% + 60px) calc(100% + 60px),
+    calc(var(--tc) + 0.5px) calc(100% + 60px), calc(var(--tc) + 0.5px) calc(100% + 12px), calc(var(--tc) + 14.9px) calc(100% - 3px),
+    calc(var(--tc) - 14.9px) calc(100% - 3px), calc(var(--tc) - 0.5px) calc(100% + 12px), calc(var(--tc) - 0.5px) calc(100% + 60px),
+    -60px calc(100% + 60px));
+}
+
+.leaflet-popup.popup-flipped .leaflet-popup-content-wrapper::before {
+  clip-path: polygon(
+    -60px calc(0% - 60px), calc(var(--tc) - 0.5px) -60px, calc(var(--tc) - 0.5px) -12px, calc(var(--tc) - 14.9px) 3px,
+    calc(var(--tc) + 14.9px) 3px, calc(var(--tc) + 0.5px) -12px, calc(var(--tc) + 0.5px) -60px, calc(100% + 60px) -60px,
+    calc(100% + 60px) calc(100% + 60px), -60px calc(100% + 60px));
+}
+
+.leaflet-popup-content-wrapper::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border: 1px solid var(--outline-color);   /* dünner Rand: schwarz, im Dark Mode gedämpft grau (--outline-color); auf dem Phone ohne (s. main-responsive.css) */
+  border-radius: var(--radius-panel);
+  pointer-events: none;
+  /* Ausschnitt in der Randlinie an der Spitze (24 px ≈ Außenbreite der Raute an der Popup-Kante, 3 px hoch): unten, beim gespiegelten Popup oben.
+     x = Wrapper-Mitte + --tip-dx (marker-manager.js adjustPopupPosition: der Pfeil bleibt am Marker, wenn das Popup am Rand seitlich verschoben wird).
+     Per clip-path statt mask: die Maske ließ an der Spitzenbasis eine Haarlinie stehen. */
+  --tc: calc(50% + var(--tip-dx, 0px));
+  clip-path: polygon(
+    -2px -2px, calc(100% + 2px) -2px, calc(100% + 2px) calc(100% + 2px),
+    calc(var(--tc) + 12px) calc(100% + 2px), calc(var(--tc) + 12px) calc(100% - 3px),
+    calc(var(--tc) - 12px) calc(100% - 3px), calc(var(--tc) - 12px) calc(100% + 2px), -2px calc(100% + 2px));
+}
+
+.leaflet-popup.popup-flipped .leaflet-popup-content-wrapper::after {
+  clip-path: polygon(
+    -2px -2px, calc(var(--tc) - 12px) -2px, calc(var(--tc) - 12px) 3px, calc(var(--tc) + 12px) 3px,
+    calc(var(--tc) + 12px) -2px, calc(100% + 2px) -2px, calc(100% + 2px) calc(100% + 2px), -2px calc(100% + 2px));
+}
+
+.leaflet-popup-content {
+  margin: 12px;
+}
+
+/* Popup-Flip: Popup unter den Marker wenn oben kein Platz */
+/* CSS `translate` ist unabhängig von Leaflet's `transform` — beide addieren sich */
+.leaflet-popup.popup-flipped {
+  translate: 0px var(--flip-dy, 0px);
+}
+
+.leaflet-popup.popup-flipped .leaflet-popup-tip-container {
+  position: absolute;
+  top: 0;
+  bottom: auto;
+  height: 22.5px;   /* 20 + 2,5 px: reicht wie unten (Leaflet: margin-top −1 px) über die Randzeile des Wrappers — kein Streifen im Ausschnitt der Randlinie */
+  transform: rotate(180deg);
+}
+
+.leaflet-popup.popup-flipped .leaflet-popup-content-wrapper {
+  margin-top: 20px; /* Platz für den nach oben gerichteten Pfeil */
+}
+
+/* ═══ Inhalt: Links, Name, Raster ═══ */
+a#url {
+  display: block;
+  width: 100%;
+  margin-left: -13px;
+  margin-top: 6px;
+  padding: 0.2em 1em;
+  color: var(--popup-link-color, var(--text-color));   /* Dark Mode: --popup-link-* in main-responsive.css */
+  background: transparent;
+  cursor: alias;
+  text-align: right;
+  text-decoration: none;
+}
+
+a#url:hover {
+  color: var(--popup-link-hover-color, white);
+  background: var(--text-color);
+  text-decoration: none;
+  text-align: left;
+}
+
+a h3 {
+  padding: 0.2em 0.3em 0.2em 2.4em;
+  display: inline;
+  color: var(--popup-title-color, white);   /* Dark Mode: --popup-title-color in main-responsive.css (statt konkurrierendem !important) */
+  text-decoration: none;
+  border-radius: .36em;
+  background-color: white;
+  background-image: linear-gradient(to bottom, var(--status-color, blue) 50%, transparent 50%);
+  background-size: 100% 400%;
+  background-position: 0 0;
+  border: .12em solid var(--status-color, blue);
+  cursor: none;
+  transition: background-position 130ms ease-in-out, color 130ms ease-in-out;
+}
+
+a:hover h3 {
+  color: var(--status-color, blue);
+  background-position: 0 100%;
+}
+
+a#titleurl {
+  padding: .2em .1em .2em 0;
+  text-decoration: none;
+}
+
+/* ID-Anzeige im Namensfeld: unsichtbar (gleiche Farbe wie Hintergrund), sichtbar beim Hover */
+a#titleurl h3 {
+  position: relative;
+  /* Allgemeines h3-Style: Name und Bookmark-Icon inline halten */
+  max-width: 100%;
+  white-space: nowrap;
+  /* inline-block, damit overflow/ellipsis wirken; „…“ übernimmt so die h3-Farbe (weiß, beim Hover Statusfarbe) */
+  display: inline-block;
+  box-sizing: border-box;
+  margin: -1.5px 0;   /* inline-block-Box statt Inline: Höhe wie zuvor (Zeilenhöhe 25 px) */
+  vertical-align: top;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+a#titleurl h3::before {
+  content: '#' attr(data-id);
+  position: absolute;
+  left: 0.7em;
+  bottom: 0.5px;
+  padding-bottom: inherit;
+  color: var(--status-color, blue);
+  opacity: 0.7;
+  font-size: 0.7em;
+  font-weight: normal;
+  font-style: italic;
+  z-index: 1;
+  pointer-events: none;
+}
+
+hr {
+  border: 0px solid white;
+}
+
+.popup-body-grid {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 8px;
+  row-gap: 2px;
+  margin-top: -8px;
+  margin-bottom: 4px;
+}
+
+.popup-style-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1em;
+  color: var(--status-color);
+}
+
+/* ═══ Titelzeile: Name (gekürzt), Stift ═══ */
+
+/* Lange Namen werden mit „…“ gekürzt (wie in der Liste), damit Stift und Lesezeichen in der Titelzeile immer sichtbar bleiben.
+   Das Flex-Element (Link) darf schrumpfen, der h3 kürzt. */
+/* max-width: Leaflet misst die Popup-Breite am Inhalt (bis maxWidth 440) — ohne Deckel wüchse die Grid-Spalte über das Popup hinaus.
+   123 px = Popup-Abstand zum Rand (24) + Innenabstände, Symbol links, Stift und Lesezeichen (Handy) */
+.popup-title-row > a#titleurl { display: flex; padding-block: 0; min-width: 0; flex: 0 1 auto; max-width: min(360px, 100vw - 123px); }
+
+/* Styling für den Makerspace-Namen nach SpaceAPI-Status */
+a#titleurl h3.space-unknown { border-color: var(--space-unknown); }
+
+/* Icon im Namen: weiß, korrekt ausgerichtet */
+a#titleurl h3.space-open .fas,
+a#titleurl h3.space-closed .fas,
+a#titleurl h3.space-unknown .fas {
+  color: white;
+  position: relative;
+  bottom: 1px;
+  transition: color 130ms ease-in-out;
+}
+
+/* === POPUP NAME HOVER-EFFEKTE === */
+a#titleurl:hover h3.space-open,
+a#titleurl:hover h3.space-closed,
+a#titleurl:hover h3.space-unknown {
+  color: var(--status-color);
+  border-color: var(--status-color);
+}
+
+a#titleurl:hover h3.space-open .fas,
+a#titleurl:hover h3.space-closed .fas,
+a#titleurl:hover h3.space-unknown .fas {
+  color: var(--status-color);
+}
+
+.popup-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  /* Eigene Stapelebene über den folgenden Blöcken (Adresse/Weekly …): sonst liegt die Microtip-Sprechblase des Stifts/Lesezeichens
+     (ragt nach unten in das Popup) UNTER dem nächsten Block und wirkt halb ausgegraut */
+  position: relative;
+  z-index: 3;
+}
+
+/* Stift „Eintrag bearbeiten“: 1. Zeile, direkt hinter dem Namen-Link. Links ist der gap der Zeile (8 px) bis auf 3 px zurückgenommen
+   (margin-left -5 px), rechts ganz (−8 px) und zum Lesezeichen bleiben 13 px (1 em − 3 px): der Stift sitzt etwas weiter vom Namen weg,
+   näher am Lesezeichen; das Lesezeichen selbst bleibt an seiner Stelle. */
+.popup-edit {
+  flex: none;
+  margin: 0 -8px 0 -5px;
+  padding: 0;
+  width: 16px;
+  border: 0;
+  background: none;
+  font-size: 14px;
+  line-height: 1;
+  text-align: center;
+  color: var(--status-color, var(--space-hover));
+  cursor: pointer;
+  transition: transform var(--dur-fast) ease;
+}
+
+.popup-edit:hover { transform: scale(1.2); }
+.popup-edit + .popup-bookmark { margin-left: calc(1em - 3px); }
+
+@media (pointer: coarse) {
+  /* Touch-Trefferfläche ≥ 44 px hoch per Innenabstand + gegenläufigem Außenabstand (Zeilenlayout bleibt gleich). NICHT per ::before/::after:
+       die gehören Microtip (Sprechblase + Pfeil) — eine eigene ::after-Regel machte die Blase auf Touch 1 px breit und leer. */
+  .popup-edit { box-sizing: border-box; width: 32px; padding: 15px 16px 15px 0; margin: -15px -24px -15px -5px; }
+}
+
+/* ═══ Termin und Werkstätten ═══ */
+.popup-weekly {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding-left: 6px;
+  font-size: 1.2em;
+  font-weight: bold;
+  margin-top: 8px;
+  width: fit-content;
+  justify-self: start;
+}
+
+.popup-workshops {
+  /* Icon-Zeile ganz oben im Popup: trägt NICHT zur Popup-Breite bei (width 0 + min-width 100% = so breit wie der Rest des Popups, den Name/Adresse bestimmen);
+     es werden aber nie mehr als die Hälfte der Icons weggekürzt (min-width über --ws-min = aufgerundet n/2, popup-builder.js).
+     ACHTUNG: dieses Element trägt den Tooltip (microtip ::after, ragt nach oben) — KEIN overflow hier, sonst wird er abgeschnitten (iOS: Liste öffnete nicht mehr);
+     Kürzen mit „…“ macht das innere .popup-workshops-row. */
+  display: block;
+  box-sizing: border-box;
+  width: 0;
+  min-width: max(100%, calc(var(--ws-min, 0) * (1.4em + 8px) + 1.2em));
+  justify-self: stretch;
+  /* Das „…“ steht auf der Schrift-Grundlinie, die Icon-Glyphen ragen aber ~0,14 em darunter: Zeile um 0,14 em nach unten (padding-top), Icons per top zurück
+     (Icons bleiben an Ort und Stelle, das „…“ rutscht auf die Unterkante der Icons); Zeilenhöhe unverändert (margin-bottom gleicht aus). */
+  margin: 4px 0 calc(4px - 0.14em);
+  padding-top: calc(2px + 0.14em);
+  padding-left: 6px;
+  font-size: 1em;
+  line-height: 1;
+  color: color-mix(in srgb, var(--text-color) 70%, transparent);
+}
+
+/* Innere Zeile: einzeilig, mit „…“ gekürzt (text-overflow braucht overflow:hidden — daher NICHT am Tooltip-Element) */
+.popup-workshops-row {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: bold;   /* das „…“ fett; die Icons bleiben unberührt (.fas setzt eigenes font-weight) */
+}
+
+.popup-workshops-row > i { margin-right: 8px; position: relative; top: -0.14em; }
+
+.leaflet-container .popup-workshops::after {
+  white-space: pre !important;                 /* Tabulatoren bleiben erhalten (zweispaltig: „links ⇥ rechts“, tab-size unten); Namen brechen nicht um */
+  tab-size: var(--ws-tab, 8);                  /* Tabulatorweite in Leerzeichen-Breiten = Spaltenbreite + Lücke (popup-builder.js) — Safari setzte Multicol hier nicht um */
+  width: calc(var(--ws-cols, 1) * var(--ws-colw, 105px) + (var(--ws-cols, 1) - 1) * 24px) !important;   /* Spaltenbreite = längste Beschriftung (--ws-colw, popup-builder.js), sonst 105 px; Lücke 20 px + 4 px Spiel */
+  translate: var(--tip-dx, 0px) 0;   /* seitlich nur so weit verschoben, dass Logo/Einstellungen/Suchspalte nicht abgedeckt werden (marker-manager.js placeWorkshopTooltip) */
+}
+
+/* Unterstreichung der Überschrift im Workshop-Tooltip — GLEICHE Technik für breit (Popup, ein-/zweispaltig) und schmal (Listeneintrag): EINE gestrichelte Linie über die
+   ganze Tooltip-Breite in der Leerzeile unter der Überschrift (Zeilenhöhe 16 px, Innenabstand oben 3 px → Zeile 2 liegt bei y = 19…35 px). [aria-label] hebt die Spezifität
+   über die globale Microtip-Regel (background-Kurzform). Der Text kommt aus getWorkshopsTooltip() (workshop-types.js): Überschrift, Leerzeile, Namen. */
+.popup-workshops[aria-label]::after,
+.listing-workshops[aria-label]::after {
+  background-image: repeating-linear-gradient(to right, var(--microtip-border-color) 0 7px, transparent 7px 9px);
+  background-repeat: no-repeat;
+  background-size: calc(100% - 16px) 2px;
+  background-position: 8px 25px;
+}
+
+/* Pfeil des Tooltips: zieht mit, wenn der Tooltip verschoben ist — bleibt am Tooltip angebunden und zeigt auf die gerade Oberkante des Popups */
+.leaflet-container .popup-workshops::before {
+  translate: var(--tip-arrow-dx, 0px) 0;
+}
+
+.country .fi {
+  margin-right: 4px;
+}
+
+/* ═══ Adresse und Navigations-Symbol ═══ */
+.popup-street-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background-color: rgba(255,255,255,0.66);
+  background-image: linear-gradient(to bottom, transparent 50%, var(--status-color, var(--space-hover)) 50%);
+  background-size: 100% 400%;
+  background-position: 0 0;
+  border-radius: 9px;
+  padding: 6px 10px;
+  margin: 6px 0;
+  cursor: pointer;
+  transition: background-position 160ms ease-in-out, color 160ms ease-in-out;
+  font-size: 1.05em;
+  line-height: 1.5;
+}
+
+.popup-address-lines {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  color: black;
+}
+
+.popup-street-line:hover .popup-address-lines {
+  color: white;
+}
+
+.popup-street-line:hover {
+  background-position: 0 100%;
+  color: white;
+}
+
+.popup-street-line:hover .country {
+  color: white;
+}
+
+/* Navigation Icon */
+.leaflet-container .navigation-icon {
+  text-decoration: none;
+  color: var(--status-color, var(--space-hover));
+  transition: color var(--dur-fast);
+}
+
+.leaflet-container .navigation-icon:hover {
+  color: white;
+}
+
+.navigation-icon[role~="tooltip"]::before,
+.navigation-icon[role~="tooltip"]::after {
+  pointer-events: none;
+}
+
+/* Accessibility: Focus States */
+.navigation-icon:focus {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+/* Click feedback */
+.navigation-icon:active {
+  transform: scale(0.9);
+  transition: transform 0.1s ease-in-out;
+}
+
+/* Icon Selection Based on Service Data Attribute */
+.navigation-icon[data-service="google"] i::before {
+  content: "\f1a0";
+  font-family: "Font Awesome 5 Brands";
+}
+
+.navigation-icon[data-service="apple"] i::before {
+  content: "\f179";
+  font-family: "Font Awesome 5 Brands";
+}
+
+/* Standard (OSM, „default“, kein/unbekannter Dienst): Karten-Symbol. \f279 ist im Font-Subset vorhanden — das frühere \f5eb für „default“
+   fehlte im Subset und zeigte ein leeres Kästchen mit X, sobald das Popup ohne data-service neu aufgebaut wurde (z. B. Antippen in der Liste). */
+.navigation-icon i::before {
+  content: "\f279";
+  font-family: "Font Awesome 5 Free";
+  font-weight: 900;
+}
+
+.navigation-icon i {
+  display: inline-block;
+  font-size: 1.5em;
+  font-style: normal;
+  font-variant: normal;
+  text-rendering: auto;
+  line-height: 1;
+}
+
+.country {
+  color: var(--grey-40);
+  font-weight: normal;
+  transition: color var(--dur-fast);
+}
+
+/* ═══ Lesezeichen-Symbol, Veranstaltungen ═══ */
+/* Bookmark-Icon im Popup */
+.popup-bookmark {
+  cursor: pointer;
+  color: var(--status-color, blue);
+  font-size: 16px;
+  vertical-align: middle;
+  display: inline-block;
+  width: 16px;
+  text-align: center;
+  transition: transform var(--dur-fast) ease;
+  /* Popup-spezifische Resets */
+  margin-right: 0;
+  position: static;
+  bottom: auto;
+}
+
+/* Beide FontAwesome Varianten auf gleiche Breite zwingen */
+.popup-bookmark::before {
+  display: inline-block;
+  width: 16px;
+  text-align: center;
+}
+
+.popup-bookmark:hover {
+  transform: scale(1.2);
+}
+
+.leaflet-container .popup-events-link {
+  color: var(--popup-link-color, var(--status-color, var(--space-hover)));
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  text-decoration: none;
+}
+
+.leaflet-container .popup-events-link:hover {
+  background: var(--status-color, var(--space-hover));
+  color: var(--popup-link-hover-color, white);
+  border-radius: 4px;
+  padding: 2px 4px;
+  margin: -2px -4px;
+}
+
+.leaflet-container .popup-events-line {
+  color: var(--popup-link-color, var(--status-color, var(--space-hover)));
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  text-decoration: none;
+}
+
+.leaflet-container .popup-events-line:hover {
+  background: var(--status-color, var(--space-hover));
+  color: var(--popup-link-hover-color, white);
+  border-radius: 4px;
+  padding: 2px 4px;
+  margin: -2px -4px;
+}
+
+@keyframes popupFadeIn {
+  0% {
+    opacity: 0;
+  }
+
+  50% {
+    opacity: .66;
+  }
+
+  100% {
+    opacity: 1;
+  }
+}
+}

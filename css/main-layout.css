@@ -184,7 +184,7 @@ body {
 
 .title:hover {
   box-shadow: .2em -.1em .6em .35em transparent;
-  outline: 1px solid #666666;
+  outline: 1px solid var(--grey-40);
 }
 
 .spac {
@@ -313,7 +313,7 @@ body {
 .map-backdrop {
   position: fixed;
   inset: 0;
-  background: #000;
+  background: black;
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--backdrop-duration, 0.7s);

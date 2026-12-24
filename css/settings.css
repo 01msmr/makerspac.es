@@ -115,7 +115,7 @@
 
 .settings-close-btn:hover {
   background: var(--close-hover-bg);
-  color: #fff;
+  color: white;
 }
 
 /* Zweizeilige Sprach-Sektion */
@@ -315,7 +315,7 @@
 
 .sync-btn-secondary {
   background: #e0e0e0;
-  color: #333;
+  color: var(--grey-20);
 }
 
 .sync-btn-secondary:hover {
@@ -355,16 +355,19 @@
 .settings-more-link {
   width: 100%; border-top: none; border-left: none; border-right: none;   /* Button-Rahmen weg; border-bottom kommt von .settings-header */
   font: inherit; text-align: left; cursor: pointer;
+  /* Zeilen etwas flacher als die Einstellungs-Zeilen (10 px → 7 px oben/unten); auf Touch 10 px für die Tipp-Fläche */
+  padding-top: 7px; padding-bottom: 7px;
 }
 
 /* Link-Optik: schwarzer Text (--text-color), blaues Icon (--space-hover), Schriftstärke 600 wie die Namen in der Liste; Überfahren/Fokus wie ein
    markierter Listeneintrag (.listing-item.active: Fläche in --space-hover, Text und Icon weiß). Nur Optik — Maße der Zeilen bleiben. */
 
-.settings-more-link .settings-header-content { color: var(--text-color); }
+.settings-more-link .settings-header-content {
+  color: var(--text-color);
+  font-weight: 600;
+}
 
 .settings-more-link .settings-header-content i { color: var(--space-hover); }
-
-.settings-more-link .settings-header-content { font-weight: 600; }
 
 .settings-more-link:hover,
 .settings-more-link:focus-visible { background: var(--space-hover); outline: none; }
@@ -387,10 +390,6 @@
 .settings-more-heading[aria-expanded="true"] .settings-more-chevron { transform: rotate(180deg); }
 
 .settings-more-heading.is-collapsed { border-bottom: none; border-radius: 0 0 calc(var(--popover-radius) - 1px) calc(var(--popover-radius) - 1px); }
-
-/* Zeilen etwas flacher als die Einstellungs-Zeilen (10 px → 7 px oben/unten); auf Touch 10 px für die Tipp-Fläche */
-
-.settings-more-link { padding-top: 7px; padding-bottom: 7px; }
 
 @media (pointer: coarse) {
   .settings-more-link { padding-top: 10px; padding-bottom: 10px; }

@@ -1,4 +1,4 @@
-// tests/css-split.test.js — main-components.css ist in Kern + settings.css + overlay.css aufgeteilt; die Lazy-Stylesheets werden vor dem Gebrauch geladen
+// tests/css-split.test.js — main-components.css ist in Kern + popup.css + greeting.css + settings.css + overlay.css aufgeteilt; die Lazy-Stylesheets werden vor dem Gebrauch geladen
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
@@ -8,7 +8,9 @@ const sel = css => [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/(?:^|\})\s
 
 test('1: Kern/Settings/Overlay enthalten je ihre Klassen und nicht die der anderen', () => {
   const core = read('css/main-components.css'), settings = read('css/settings.css'), overlay = read('css/overlay.css');
-  assert.ok(/\.leaflet-popup-content-wrapper/.test(core) && /\.settings-hash-toast/.test(core) && /\.greeting-card/.test(core), 'Kern: Popup, Toast, Begrüßung');
+  assert.ok(/\.settings-hash-toast/.test(core) && /\.marker-cluster/.test(core), 'Kern: Toast, Gruppen');
+  assert.ok(/\.leaflet-popup-content-wrapper/.test(read('css/popup.css')) && /\.greeting-card/.test(read('css/greeting.css')));
+  assert.ok(!/\.leaflet-popup|\.greeting-/.test(core), 'Popup und Begrüßung haben eigene Dateien');
   assert.ok(/\.settings-popover/.test(settings) && /\.sync-dialog/.test(settings) && /\.settings-more-link/.test(settings));
   assert.ok(/\.embed-modal/.test(overlay) && /\.addspace-form/.test(overlay) && /\.changes-day/.test(overlay));
   assert.ok(!/\.embed-modal|\.addspace-form|\.settings-popover|\.sync-dialog\b/.test(core), 'Kern enthält nichts von Overlay/Einstellungen');
@@ -39,6 +41,7 @@ test('4: settings.css und overlay.css stehen nicht als <link> in index.html/embe
   assert.ok(existsSync(new URL('../css/settings.css', import.meta.url)) && existsSync(new URL('../css/overlay.css', import.meta.url)));
 });
 
-test('5: der Kern ist deutlich kleiner als das alte main-components.css (70 KB)', () => {
-  assert.ok(read('css/main-components.css').length < 40 * 1024);
+test('5: der Kern ist deutlich kleiner als das alte main-components.css (70 KB) und search.css klein bleibt', () => {
+  assert.ok(read('css/main-components.css').length < 15 * 1024);
+  assert.ok(read('css/search.css').length < 20 * 1024);
 });

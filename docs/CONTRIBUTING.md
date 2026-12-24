@@ -86,19 +86,10 @@ Tests liegen in [tests/](../tests/):
 - CSS-Klammern nach jeder größeren Änderung prüfen (siehe unten)
 - Neue Browser-APIs mit Feature-Detection absichern
 
-### CSS-Sicherheitscheck
+### CSS ändern
 
-Nach CSS-Änderungen im `@media`-Block prüfen ob die Klammern korrekt sind:
-
-```bash
-node -e "
-  const fs = require('fs');
-  const css = fs.readFileSync('css/search.css', 'utf8');
-  let d = 0;
-  for (const c of css) { if (c === '{') d++; else if (c === '}') d--; }
-  console.log('depth:', d, d === 0 ? '✅' : '❌ FEHLER');
-"
-```
+Jedes Bauteil hat eine eigene Datei in `css/` mit demselben Namen wie sein JS-Modul (`popup.css`, `result-list.css`, `mobile-filter.css` …; Übersicht: `docs/architektur.md` → CSS).
+Klammern, Ebenen, feste Farben und `!important` prüfen die Unit-Tests; `npm run visual` zeigt, ob sich das Bild gegenüber `origin/main` ändert.
 
 ---
 

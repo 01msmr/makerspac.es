@@ -19,11 +19,16 @@ const STATIC_ASSETS = [
   '/css/tokens.css',
   '/css/main-layout.css',
   '/css/main-components.css',
+  '/css/popup.css',
+  '/css/greeting.css',
   '/css/settings.css',     // lazy (overlay-loader.js ensureCss)
   '/css/overlay.css',      // lazy (overlay-loader.js ensureCss)
   '/css/main-responsive.css',
   '/css/listing-core.css',
   '/css/search.css',
+  '/css/result-list.css',
+  '/css/category-bar.css',
+  '/css/mobile-filter.css',
   '/css/nearby.css',
   '/css/styles-autocomplete.css',
   // Libs CSS

@@ -170,8 +170,6 @@ class MobileFilterUI {
     const panel = overlay.querySelector('.mf-sheet');
     this.sheet = null;
     this._track = null;
-    this._prevBtn = null;
-    this._nextBtn = null;
     if (panel) {
       panel.classList.remove('mf-sheet-open');
       panel.addEventListener('transitionend', () => overlay.remove(), { once: true });
@@ -300,15 +298,6 @@ class MobileFilterUI {
 
     this._setupDragToClose(panel);
 
-    const prevBtn = document.createElement('button');
-    prevBtn.className = 'mf-nav-btn mf-nav-prev';
-    prevBtn.innerHTML = '&#8249;';
-    prevBtn.disabled = true;
-
-    const nextBtn = document.createElement('button');
-    nextBtn.className = 'mf-nav-btn mf-nav-next';
-    nextBtn.innerHTML = '&#8250;';
-
     const track = document.createElement('div');
     track.className = 'mf-sections-track';
 
@@ -318,19 +307,8 @@ class MobileFilterUI {
 
     this._applyUnifiedGrid(track);
 
-    prevBtn.addEventListener('click', () => this._navPrev());
-    nextBtn.addEventListener('click', () => this._navNext());
-    track.addEventListener('scroll', () => this._onTrackScroll(), { passive: true });
-
-    panel.appendChild(prevBtn);
     panel.appendChild(track);
-    panel.appendChild(nextBtn);
-
     this._track = track;
-    this._prevBtn = prevBtn;
-    this._nextBtn = nextBtn;
-
-    this._updateNavButtons();
 
     overlay.appendChild(panel);
     return overlay;
@@ -366,7 +344,6 @@ class MobileFilterUI {
       const item = document.createElement('div');
       item.className = 'mf-opt-item'
         + (isActive      ? ' mf-opt-active'      : '')
-        + (isUserCountry ? ' mf-opt-user-country' : '')
         + (isDoorOpen    ? ' mf-opt-door-open'    : '')
         + (isDoorClosed  ? ' mf-opt-door-closed'  : '');
 
@@ -504,24 +481,6 @@ class MobileFilterUI {
     this._toastTimer = setTimeout(() => this.close(), 1750);
   }
 
-  _navPrev() {
-    if (!this._track) return;
-    const sectionW = this._track.querySelector('.mf-section')?.offsetWidth || this._track.clientWidth;
-    this._track.scrollBy({ left: -sectionW, behavior: 'smooth' });
-    this._resetAutoClose();
-  }
-
-  _navNext() {
-    if (!this._track) return;
-    const sectionW = this._track.querySelector('.mf-section')?.offsetWidth || this._track.clientWidth;
-    this._track.scrollBy({ left: sectionW, behavior: 'smooth' });
-    this._resetAutoClose();
-  }
-
-  _onTrackScroll() {
-    this._updateNavButtons();
-  }
-
   // Build a real CSS Grid across all sections so horizontal borders align.
   // Phone: two 3-column tables stacked — second half on top, first half on bottom.
   // Tablet: one 6-column table in normal order.
@@ -587,13 +546,6 @@ class MobileFilterUI {
     });
   }
 
-  _updateNavButtons() {
-    if (!this._track || !this._prevBtn || !this._nextBtn) return;
-    const { scrollLeft, scrollWidth, clientWidth } = this._track;
-    this._prevBtn.disabled = scrollLeft <= 0;
-    this._nextBtn.disabled = scrollLeft >= scrollWidth - clientWidth - 1;
-  }
-
   translateValue(key, value) {
     if (key === 'bookmarks') return appContext.i18n?.t('filter.bookmarks') || 'Favoriten';
     // Delegate to SearchHeader's canonical translation (avoids duplication)
@@ -657,26 +609,6 @@ class MobileFilterUI {
       }
     }
 
-    // Inline-Indicator in der Search-Input-Row
-    const indicator = document.getElementById('filter-active-indicator');
-    if (indicator) {
-      if (activeEntries.length > 0) {
-        const first = activeEntries[0];
-        const more = activeEntries.length > 1 ? `<span class="fi-more">+${activeEntries.length - 1}</span>` : '';
-        indicator.innerHTML =
-          `<i class="${first.cfg.icon}"></i>` +
-          `<span class="fi-cat">${first.cfg.label}</span>` +
-          `<span class="fi-sep">|</span>` +
-          `<span class="fi-val">${this.translateValue(first.key, first.val)}</span>` +
-          more;
-        indicator.classList.add('has-filters');
-        indicator.onclick = () => this.open();
-      } else {
-        indicator.innerHTML = '';
-        indicator.classList.remove('has-filters');
-        indicator.onclick = null;
-      }
-    }
   }
 }
 

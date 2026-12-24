@@ -70,7 +70,7 @@ export function getWorkshopsTooltipParts(workshops) {
 
 export function getWorkshopsTooltip(workshops, cols = 1) {
   const { heading, names } = getWorkshopsTooltipParts(workshops);
-  // Zeile 2 ist eine Leerzeile: die Unterstreichung zeichnet das CSS (main-components.css, .popup-workshops::after) als EINE durchgehende Linie über die ganze Tooltip-Breite.
+  // Zeile 2 ist eine Leerzeile: die Unterstreichung zeichnet das CSS (popup.css, .popup-workshops::after) als EINE durchgehende Linie über die ganze Tooltip-Breite.
   if (cols === 2) {
     // Zweispaltig OHNE Multicol (Safari/WebKit setzte `column-count` auf diesem Pseudo-Element nicht um): je Zeile „Name links ⇥ Name rechts“, die Tabulatorweite (tab-size,
     // --ws-tab) ist Spaltenbreite + Lücke → die rechte Spalte beginnt in jeder Zeile an derselben Stelle. Links ⌈n/2⌉ Namen, rechts der Rest.

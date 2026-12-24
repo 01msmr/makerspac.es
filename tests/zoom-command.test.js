@@ -4,6 +4,7 @@ import { appContext } from '../js/shared/app-context.js';
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { componentsCss } from './_css.js';
 
 const noop = () => {};
 global.location = { hash: '', hostname: 'localhost', search: '' };
@@ -83,5 +84,5 @@ test('6: ZoomManager: Zahl am Mauszeiger (Desktop) bzw. letzten Berührpunkt (To
   assert.match(zm, /new CustomEvent\('zoomIndicatorChange'/);
   assert.ok(!/localStorage/.test(zm), 'nicht gespeichert: gilt nur für die aktuelle Sitzung');
   assert.match(zm, /if \(this\._updateZoomIndicator\) this\.map\.off\('zoom zoomend'/);   // off() nur mit Handler
-  assert.match((read('css/main-components.css') + read('css/settings.css') + read('css/overlay.css')), /#zoom-indicator\[data-pointer="touch"\] \{\s*transform: translate\(-50%, calc\(-100% - 36px\)\)/);
+  assert.match(componentsCss(), /#zoom-indicator\[data-pointer="touch"\] \{\s*transform: translate\(-50%, calc\(-100% - 36px\)\)/);
 });

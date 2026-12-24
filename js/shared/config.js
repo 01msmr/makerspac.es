@@ -208,7 +208,7 @@ const HALO_SIZE = 220;   // Durchmesser des Pin-Halos in px — FEST, unabhängi
 // Prinzip: Die Pfeilspitze liegt von Haus aus EXAKT auf dem Anker des Popups (Leaflets eigenes `offset`, hier hergeleitet).
 // Der Anker (popupAnchor) ist dann nur noch Pin-Geometrie: Pin-Oberkante (Popup über dem Pin) bzw. Pin-Spitze (gespiegelt).
 // Quellen: Leaflet 1.9.4 (Popup._updatePosition: container.style.bottom = −offset.y; translate auf Marker + popupAnchor),
-//          leaflet.css (Popup-/Pfeil-Maße), main-components.css (.popup-flipped). Alle Maße in px.
+//          leaflet.css (Popup-/Pfeil-Maße), popup.css (.popup-flipped). Alle Maße in px.
 export const POPUP_GEOMETRY = Object.freeze({
   MARGIN_BOTTOM: 20,               // .leaflet-popup { margin-bottom: 20px }
   TIP_CONTAINER_H: 20,             // .leaflet-popup-tip-container { height: 20px }

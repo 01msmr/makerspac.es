@@ -1,21 +1,26 @@
 // tests/css-debt.test.js — Ratsche gegen wachsende CSS-Schulden: `!important` und Hex-Farben je Datei dürfen NICHT mehr werden.
-// Sinkt ein Wert, den Eintrag hier senken (Ratsche nach unten). Neue Farben → CSS-Variable (main-layout.css :root / colours.js), neue Regeln → Spezifität
-// statt !important. Stand 2026-12-23: übrig sind nur !important gegen Inline-Stile aus JS und Hilfsklassen (.is-hidden).
+// Sinkt ein Wert, den Eintrag hier senken (Ratsche nach unten). Neue Farben → CSS-Variable (Grautöne: tokens.css, Hell/Dunkel: main-layout.css :root, Status: colours.js), neue Regeln → Spezifität
+// statt !important. Stand 2026-12-24: übrig sind nur !important gegen Inline-Stile aus JS und Hilfsklassen (.is-hidden).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 
 const BASELINE = {
-  'css/embed.css': { important: 1, hex: 4 },
-  'css/listing-core.css': { important: 0, hex: 2 },
-  'css/main-components.css': { important: 3, hex: 6 },
-  'css/main-layout.css': { important: 1, hex: 2 },
-  'css/main-responsive.css': { important: 0, hex: 13 },
-  'css/nearby.css': { important: 4, hex: 5 },
+  'css/category-bar.css': { important: 0, hex: 0 },
+  'css/embed.css': { important: 1, hex: 1 },
+  'css/greeting.css': { important: 0, hex: 0 },
+  'css/listing-core.css': { important: 0, hex: 0 },
+  'css/main-components.css': { important: 1, hex: 0 },
+  'css/main-layout.css': { important: 1, hex: 0 },
+  'css/main-responsive.css': { important: 0, hex: 0 },
+  'css/mobile-filter.css': { important: 0, hex: 0 },
+  'css/nearby.css': { important: 4, hex: 1 },
   'css/overlay.css': { important: 0, hex: 0 },
-  'css/search.css': { important: 0, hex: 16 },
-  'css/settings.css': { important: 0, hex: 7 },
-  'css/styles-autocomplete.css': { important: 0, hex: 21 },
+  'css/popup.css': { important: 2, hex: 0 },
+  'css/result-list.css': { important: 0, hex: 0 },
+  'css/search.css': { important: 0, hex: 0 },
+  'css/settings.css': { important: 0, hex: 4 },
+  'css/styles-autocomplete.css': { important: 0, hex: 0 },
 };
 // Variablen-Definitionen (`--x: #hex`) sind die Single Source und zählen nicht als Schuld
 const strip = s => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/--[\w-]+\s*:[^;{}]*;?/g, '');

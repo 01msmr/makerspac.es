@@ -67,6 +67,10 @@ a {
 
 .friends-dropdown .listing-item {
   scroll-snap-align: start;
+  min-height: auto;
+  padding: 7px 10px;
+  box-shadow: none;
+  border-bottom: 1px solid var(--dropdown-border);
 }
 
 .embed-dropdown.is-active {
@@ -86,7 +90,7 @@ a {
 /* 1. DER BASIS-ZUSTAND (Passiv und nicht gehovert) */
 .embed-dropdown .space-item:not(.active) {
   background: white;
-  color: #333;
+  color: var(--grey-20);
 }
 
 /* Badge nach rechts schieben */
@@ -143,13 +147,6 @@ a {
   border-radius: inherit;
 }
 
-.friends-dropdown .listing-item {
-  min-height: auto;
-  padding: 7px 10px;
-  box-shadow: none;
-  border-bottom: 1px solid var(--dropdown-border);
-}
-
 .friends-dropdown .listing-item:last-child {
   border-bottom: none;
 }
@@ -181,11 +178,8 @@ a {
   font-size: 0.75em;
   font-weight: 600;
   margin-bottom: 6px;
-}
-
-/* Zustandsfarbe steckt in --status-color (listing-core.js setzt sie je Eintrag: offen/geschlossen/unbekannt/Standard) → EINE Regel statt je Zustand.
+  /* Zustandsfarbe steckt in --status-color (listing-core.js setzt sie je Eintrag: offen/geschlossen/unbekannt/Standard) → EINE Regel statt je Zustand.
    Normal: Statusfarbe als Hintergrund, weißer Text; Active/Hover: invertiert. */
-.embed-dropdown .space-item .our-space-pill {
   background: var(--status-color, var(--space-hover));
   color: white;
 }
@@ -420,7 +414,7 @@ a {
 
 .embed-lang-btn.active {
   opacity: 1;
-  outline: 2px solid var(--space-open, #0a0);
+  outline: 2px solid var(--space-open);
   outline-offset: 1px;
 }
 

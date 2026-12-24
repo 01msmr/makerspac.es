@@ -389,7 +389,7 @@ function adjustPopupPosition(popup, map) {
 
   if (shift !== 0) {
     wrapper.style.transform = `translateX(${shift}px)`;
-    // Der Pfeil bleibt am Marker, das Popup wandert: die Pfeilmitte liegt jetzt −shift neben der Wrapper-Mitte → der Ausschnitt in der Randlinie folgt (main-components.css, ::after-Maske)
+    // Der Pfeil bleibt am Marker, das Popup wandert: die Pfeilmitte liegt jetzt −shift neben der Wrapper-Mitte → der Ausschnitt in der Randlinie folgt (popup.css, ::after-Maske)
     wrapper.style.setProperty('--tip-dx', `${-shift}px`);
   }
 }
@@ -572,7 +572,7 @@ function _applyPopupOpenHandler(marker, location) {
 
     requestAnimationFrame(() => {
       adjustPopupPosition(popup, map);
-      dimCoveredLogo(popup);
+      dimCoveredLogo();
     });
 
     const navLink = e.popup._container.querySelector('.navigation-icon');
@@ -585,12 +585,18 @@ function _applyPopupOpenHandler(marker, location) {
   });
 }
 
-/** Logo abdimmen, wenn das Popup es verdeckt — erst NACH dem Platzieren messen: umgeklappt liegt das Popup unter dem Pin und das Logo bleibt frei @param {any} popup */
-function dimCoveredLogo(popup) {
-  const logo = document.querySelector('.title'), box = popup._container?.querySelector('.leaflet-popup-content-wrapper');
-  if (!logo || !box || !popup.isOpen()) return;
-  const a = box.getBoundingClientRect(), b = logo.getBoundingClientRect();
-  logo.classList.toggle('popup-active', a.right >= b.left && a.left <= b.right && a.bottom >= b.top && a.top <= b.bottom);
+/**
+ * Logo abdimmen, solange ein offenes Popup es verdeckt. Erst NACH dem Platzieren messen (umgeklappt liegt das Popup unter dem Pin und das Logo bleibt frei)
+ * und nach jeder Kartenbewegung erneut: das Popup wandert mit der Karte.
+ */
+function dimCoveredLogo() {
+  const logo = document.querySelector('.title');
+  if (!logo) return;
+  const b = logo.getBoundingClientRect();
+  logo.classList.toggle('popup-active', [...openPopupMarkers].some(marker => {
+    const a = marker.getPopup()?._container?.querySelector('.leaflet-popup-content-wrapper')?.getBoundingClientRect();
+    return a && a.right >= b.left && a.left <= b.right && a.bottom >= b.top && a.top <= b.bottom;
+  }));
 }
 
 // --- Popup Close: URL zurücksetzen, Sticky-State aufräumen ---
@@ -611,7 +617,7 @@ function _applyPopupCloseHandler(marker) {
     marker._popupShown = false;
     syncPinBig(marker);
 
-    document.querySelector('.title').classList.remove('popup-active');
+    dimCoveredLogo();
 
     // Mobile: Marker zurück in Cluster geben (war temporär direkt auf Map)
     if (marker._isTemporarilyUnclustered) {
@@ -792,6 +798,7 @@ export function initMarkerManager({ map: mapInstance, icons: iconsRef }) {
   // Pin-Halo erst bei hohem Zoom (dichte Karte): Klasse am Karten-Container, das Einblenden (0,8 s) macht CSS
   const syncHalo = () => map.getContainer().classList.toggle('halo-on', map.getZoom() >= AppConfig.settings.haloMinZoom);
   map.on('zoomend', syncHalo);
+  map.on('moveend', dimCoveredLogo);
   syncHalo();
 
   // Pin-Größe aus dem Marker-Zustand ableiten (siehe syncPinBig)

@@ -1,6 +1,6 @@
 // layout-mode.js — Single Source of Truth für die Layout-Modi (Leaf-Modul, keine Abhängigkeiten)
 //
-// Die Queries spiegeln die CSS-Breakpoints (search.css / main-layout.css) und müssen mit ihnen übereinstimmen.
+// Die Queries spiegeln die CSS-Breakpoints (css/) und müssen mit ihnen übereinstimmen.
 // Touch-Erkennung per `'ontouchstart' in window` bleibt davon getrennt (siehe CLAUDE.md).
 
 /** Phone + Tablet (+ schmale Desktop-Fenster): Mobile-UI mit Dropdown-Grid statt Desktop-Popover */
@@ -31,7 +31,7 @@ export const isRoomyDevice = () => {
   return !s || Math.min(s.width, s.height) >= 768 || window.innerWidth >= 768;
 };
 
-// Zeilenhöhen der Dropdown-Items (search.css) — Phone 40px, Tablet 44px
+// Zeilenhöhen der Dropdown-Items (result-list.css) — Phone 40px, Tablet 44px
 const PHONE_ROW_H = 40;
 const TABLET_ROW_H = 44;
 

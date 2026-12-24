@@ -23,6 +23,8 @@
   transition: none;
   min-height: 70px;
   box-sizing: border-box;
+  /* Microtip-Tooltips: listing-item darf nicht clippen */
+  overflow: visible;
 }
 
 .listing-item:nth-child(2n) {
@@ -98,11 +100,6 @@
   min-width: 0;
 }
 
-/* Microtip-Tooltips: listing-item darf nicht clippen */
-.listing-item {
-  overflow: visible;
-}
-
 /* Detail-Zeile */
 .listing-item-details {
   font-size: 0.8em;
@@ -127,7 +124,7 @@
   white-space: nowrap;
   text-align: center;
   flex-shrink: 0;
-  color: #333;
+  color: var(--grey-20);
   min-width: 34px;
 }
 
@@ -135,7 +132,7 @@
 @media (prefers-color-scheme: dark) {
   .listing-dist-badge {
     background: rgba(100, 100, 100, 0.8);
-    color: #eee;
+    color: var(--grey-93);
   }
 }
 

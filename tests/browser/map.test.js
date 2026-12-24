@@ -154,6 +154,23 @@ test('Karte', { concurrency: 4 }, async t => {
       await until(async () => { assert.equal(await page.inputValue('#search-bar'), ''); assert.ok(await items.count() >= all); });
     }),
 
+    flow('Logo wird nur blass, solange ein Popup es verdeckt — auch nach dem Verschieben der Karte', PHONE, async page => {
+      const dimmed = () => page.evaluate(() => document.querySelector('.title').classList.contains('popup-active'));
+      await page.evaluate(() => {
+        const { map, markerById, clusterGroup, locations } = window.app, marker = markerById.get(locations[0].ID);
+        map.removeLayer(clusterGroup); marker.addTo(map); map.setView(marker.getLatLng(), 12, { animate: false }); marker.openPopup();
+      });
+      await page.locator('.leaflet-popup').waitFor();
+      const moveOver = side => page.evaluate(side => {   // Popup genau unter das Logo bzw. weit darunter schieben
+        const popup = document.querySelector('.leaflet-popup-content-wrapper').getBoundingClientRect(), logo = document.querySelector('.title').getBoundingClientRect();
+        window.app.map.panBy([popup.left - logo.left, popup.top - logo.top - side], { animate: false });
+      }, side);
+      await moveOver(0);
+      await until(async () => assert.equal(await dimmed(), true));
+      await moveOver(200);
+      await until(async () => assert.equal(await dimmed(), false));
+    }),
+
     flow('Phone: Bei den längsten Namen bleibt das Lesezeichen-Symbol im Popup (Name wird gekürzt)', PHONE, async page => {
       const gaps = await page.evaluate(async () => {
         const { locations, searchHeader } = window.app, result = [];

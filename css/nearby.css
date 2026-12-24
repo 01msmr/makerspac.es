@@ -350,7 +350,7 @@
   padding: 3px 8px;
   border-radius: 4px;
   pointer-events: auto;
-  color: #666;
+  color: var(--grey-40);
   font-size: 0.85em;
   font-weight: 600;
   line-height: 1;
@@ -365,14 +365,14 @@
 }
 
 .nearby-radius-label.active {
-  color: #666;
+  color: var(--grey-40);
   font-weight: 600;
   z-index: 5;
 }
 
 @media (prefers-color-scheme: dark) {
   .nearby-radius-label {
-    color: #999;
+    color: var(--grey-60);
   }
 
   .nearby-radius-label:hover {
@@ -380,7 +380,7 @@
   }
 
   .nearby-radius-label.active {
-    color: #999;
+    color: var(--grey-60);
   }
 }
 
@@ -417,6 +417,49 @@
 
   .nearby-resize-handle {
     display: none;
+  }
+}
+
+/* ── Handy, Tablet und schmales Fenster (Mobile-UI) ── */
+@media (max-width: 1024px), (min-width: 600px) and (pointer: coarse) {
+  /* === NEARBY (Mobile): kompaktes Panel fix über der Item-Liste === */
+  .nearby-mobile-panel {
+    background: black;
+    color: white;
+    padding: 6px 8px 8px;
+    border-bottom: 1px solid var(--dropdown-border);
+  }
+
+  .nearby-mobile-row-top {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding-bottom: 4px;
+  }
+
+  /* Einzeilig: "x Makerspaces nahe PLZ Ort" — lange Orte enden mit "…" */
+  .nearby-mobile-title {
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 13px;
+  }
+
+  .nearby-mobile-close {
+    flex-shrink: 0;
+    background: none;
+    border: none;
+    color: white;
+    font-size: 15px;
+    padding: 2px 6px;
+    cursor: pointer;
+  }
+
+  /* Panel ist schwarz — --text-color des Popover-Kontexts wäre unsichtbar */
+  .nearby-mobile-panel .nearby-radius-label-prefix {
+    color: white;
   }
 }
 }

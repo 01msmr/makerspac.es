@@ -73,7 +73,7 @@ test('9: Dark-Mode nur über isDarkMode() (colours.js) — kein eigenes prefers-
 
 test('10: die JS-Queries aus layout-mode.js stehen wörtlich in den CSS-Dateien (Breakpoints nicht auseinanderlaufen lassen)', async () => {
   const { readFileSync } = await import('node:fs');
-  const css = ['css/main-layout.css', 'css/search.css', 'css/main-responsive.css', 'css/nearby.css'].map(f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8')).join('\n');
+  const css = ['css/main-layout.css', 'css/search.css', 'css/result-list.css', 'css/category-bar.css', 'css/mobile-filter.css', 'css/main-responsive.css', 'css/nearby.css'].map(f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8')).join('\n');
   const norm = s => s.replace(/\s+/g, ' ');
   for (const [name, q] of [['MOBILE_UI_QUERY', MOBILE_UI_QUERY], ['TABLET_QUERY', TABLET_QUERY], ['PHONE_QUERY', PHONE_QUERY]]) {
     assert.ok(norm(css).includes(`@media ${q}`), `${name} (${q}) kommt in keiner CSS-Datei als @media-Block vor`);

@@ -58,7 +58,7 @@ export class NearbyPanel {
     if (!searchHeader || !dropdown) return;
 
     dropdown.querySelectorAll('.listing-item, .country-group-header, .id-match-separator, .nearby-empty').forEach(el => el.remove());
-    // showStreet: Das Handy-CSS versteckt die erste Adresszeile (search.css: address-lines > div:first-child); ohne Straße träfe es die PLZ-Zeile.
+    // showStreet: Das Handy-CSS versteckt die erste Adresszeile (result-list.css: address-lines > div:first-child); ohne Straße träfe es die PLZ-Zeile.
     dropdown.append(...spaces.map(space => listingCore.createItem(space, {
       distanceLine: true, distance: space.distance, showBookmark: true, showStreet: true, showFlag: true, zfill: searchHeader.zfill
     })));

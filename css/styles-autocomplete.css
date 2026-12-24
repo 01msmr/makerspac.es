@@ -131,8 +131,8 @@
 
 /* Einzelne Search Pill */
 .search-pill {
-  background: #000;
-  color: #fff;
+  background: black;
+  color: white;
   padding: 4px 8px;
   border-radius: var(--radius-card);
   font-size: 0.75em;
@@ -149,17 +149,18 @@
   user-select: none;
   position: relative; /* Wichtig für ::after-Positionierung */
   overflow: hidden; /* Verhindert, dass Text/X bei der Transformation überläuft */
+  animation: pillSlideIn var(--dur-quick) ease;
 }
 
 /* Werkzeug-Pill „/zoom N“ (kein Filter): abgesetzt vom schwarzen Standard, Hover/Tippen entfernt sie wie jede Pill */
 .search-pill[data-type="tool"]:not(:hover) {
-  background: #1f4d7a;
+  background: var(--tool-chip);
   font-family: monospace;
 }
 
 /* ✨ KORREKTUR: Roter Hover-Effekt (Löschen) */
 .search-pill:hover {
-  background: #dd4444;
+  background: var(--danger);
   /* Rot für Löschen */
   /* color: white; - Entfernt, da wir jetzt .search-pill-text verwenden */
 }
@@ -182,7 +183,7 @@
   font-size: 1.2em;
   font-weight: bold;
   opacity: 0;
-  color: #fff;
+  color: white;
   transition: transform var(--dur-quick) ease-out, opacity var(--dur-quick) ease-out;
 }
 
@@ -197,12 +198,12 @@
 /* Dark Mode */
 @media (prefers-color-scheme: dark) {
   .search-pill {
-    background: #fff;
-    color: #000;
+    background: white;
+    color: black;
   }
   
   .search-pill:hover {
-    background: #ddd;
+    background: var(--grey-87);
   }
 }
 
@@ -213,30 +214,12 @@
 
 /* Pill Type Colors */
 .search-input-wrapper .search-pill[data-type="city"] {
-  background-color: #000;
-  color: #fff;
+  background-color: black;
+  color: white;
 }
 
 .search-input-wrapper .search-pill[data-type="city"]:hover {
-  background-color: #dd4444;
-}
-
-.search-pill[data-type="zip"] {
-  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-  color: #fff;
-}
-
-.search-pill[data-type="zip"]:hover {
-  background: linear-gradient(135deg, #d97fe0 0%, #db4a5d 100%);
-}
-
-.search-pill[data-type="country"] {
-  background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
-  color: #fff;
-}
-
-.search-pill[data-type="country"]:hover {
-  background: linear-gradient(135deg, #3d8fd8 0%, #00d4e0 100%);
+  background-color: var(--danger);
 }
 
 /* Searchbar mit Pills - Text-Offset */
@@ -275,10 +258,6 @@
     opacity: 0;
     transform: scale(0.8) translateX(-10px);
   }
-}
-
-.search-pill {
-  animation: pillSlideIn var(--dur-quick) ease;
 }
 
 .search-pill.removing {

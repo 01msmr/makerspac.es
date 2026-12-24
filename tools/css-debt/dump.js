@@ -11,7 +11,7 @@ const PROPS = ['display','position','top','right','bottom','left','width','heigh
 async function dump(p) {
   return p.evaluate((PROPS) => {
     const out = {};
-    const path = (el) => { const a = []; while (el && el !== document.body) { const i = [...el.parentNode.children].indexOf(el); a.push(el.tagName + (el.id ? '#' + el.id : '') + ':' + i); el = el.parentNode; } return a.reverse().join('>'); };
+    const path = (el) => { const a = []; while (el && el !== document.body) { const i = el.parentNode === document.body ? el.className : [...el.parentNode.children].indexOf(el); a.push(el.tagName + (el.id ? '#' + el.id : '') + ':' + i); el = el.parentNode; } return a.reverse().join('>'); };
     const keepItems = new Set([...document.querySelectorAll('.listing-item')].slice(0, 8));
     for (const el of document.body.querySelectorAll('*')) {
       if (/^(SCRIPT|STYLE|LINK|PATH|SVG|CIRCLE|LINE|DEFS|G|USE)$/i.test(el.tagName)) continue;
@@ -50,6 +50,8 @@ async function indexSession(b, scheme, dev) {
   const nm = `${dev}-${scheme}`;
   // Begrüßungskarten laufen mit Zeitgebern (Ausblenden): nur im Zustand „start“ erfasst, danach entfernt — sonst nicht deterministisch
   const snap = async (s) => { await sleep(p); if (s !== 'start') await p.evaluate(() => document.querySelectorAll('.greeting-stack').forEach((e) => e.remove())); res[`${nm}-${s}`] = await dump(p); if (CASCADE) merge(cas, await p.evaluate(analyse), `${nm}-${s}`); };
+  // Begrüßung abwarten, Hinweis-Toast entfernen: beide kommen per Zeitgeber, die Reihenfolge im Dokument wäre sonst zufällig
+  await p.waitForSelector('.greeting-card'); await p.evaluate(() => document.querySelectorAll('.settings-hash-toast').forEach((e) => e.remove()));
   await snap('start');
   if (dev === 'p') { await p.click('#search-open-btn').catch(() => {}); await snap('open'); }
   await p.click('#search-bar', { force: true }).catch(() => {});
@@ -86,9 +88,8 @@ async function indexSession(b, scheme, dev) {
     }
     await p.evaluate(() => window.app.map.closePopup());
     await p.click('.settings-gear-button-solo:not(.desktop-rezoom-btn)').catch(() => {}); await sleep(p, 900); await snap('settings');
-    await p.keyboard.press('Escape'); await sleep(p);
-    await p.evaluate(() => window.app.dataStore.showSettingsQRCode()); await sleep(p, 1200); await snap('sync');
-    await p.evaluate(() => document.querySelector('.sync-dialog-overlay')?.remove());
+    await p.dispatchEvent('.settings-popover [data-action="qr-settings"]', 'click'); await p.waitForSelector('.sync-dialog-overlay'); await sleep(p, 900); await snap('sync');
+    await p.evaluate(() => document.querySelector('.sync-dialog-overlay')?.remove()); await p.keyboard.press('Escape');
     for (const tab of ['addspace', 'embed', 'about', 'changes']) {
       await p.evaluate(async (tab) => { const m = await import('/js/overlay/overlay-loader.js'); await m.openOverlayTab(tab); }, tab); await sleep(p, 900); await snap(`overlay-${tab}`);
       await p.keyboard.press('Escape'); await p.evaluate(() => document.querySelector('.embed-close-btn')?.click()); await sleep(p);
@@ -106,7 +107,8 @@ async function embedSession(b, scheme, [w, h]) {
   const p = await ctx.newPage();
   if (COV) await p.coverage.startCSSCoverage();
   await p.goto('http://localhost/embed.html?id=12&friends=48,55&minimap&noscroll=1', { waitUntil: 'domcontentloaded' });
-  await sleep(p, 4000);
+  await p.waitForFunction(() => document.querySelectorAll('.embed-dropdown .space-item').length > 1, null, { timeout: 40000 });
+  await sleep(p, 2500);
   // in der ersten Ebene: bei !important gewinnt die FRÜHERE Ebene — sonst schlägt jedes !important der App diese Regel und täuscht Unterschiede vor
   await p.addStyleTag({ content: '@layer vendor{*{animation:none!important;transition:none!important}.leaflet-container{background:#f8f4f0!important}}' });
   res[`e-${w}-${scheme}`] = await dump(p); if (CASCADE) merge(cas, await p.evaluate(analyse), `e-${w}-${scheme}`);
@@ -136,10 +138,11 @@ async function embedSession(b, scheme, [w, h]) {
 const onlyArg = process.argv.indexOf('--only');
 const ONLY = onlyArg > 0 ? process.argv[onlyArg + 1].split(',') : ['d', 'n', 'p', 't', 'l', 'e'];   // z. B. --only p,t (e = embed.html)
 const b = await chromium.launch();
-await Promise.all([
-  ...['light', 'dark'].flatMap((s) => ['d', 'n', 'p', 't', 'l'].filter((d) => ONLY.includes(d)).map((d) => indexSession(b, s, d))),
-  ...['light', 'dark'].flatMap((s) => (ONLY.includes('e') ? [[640, 640], [390, 700]] : []).map((v) => embedSession(b, s, v))),
+const jobs = ['light', 'dark'].flatMap((s) => [
+  ...['d', 'n', 'p', 't', 'l'].filter((d) => ONLY.includes(d)).map((d) => () => indexSession(b, s, d)),
+  ...(ONLY.includes('e') ? [[640, 640], [390, 700]] : []).map((v) => () => embedSession(b, s, v)),
 ]);
+await Promise.all(Array.from({ length: 5 }, async () => { while (jobs.length) await jobs.shift()(); }));   // höchstens 5 Seiten gleichzeitig: sonst reichen die festen Wartezeiten nicht
 await b.close();
 fs.writeFileSync(process.argv[2], JSON.stringify(res));
 if (COV) fs.writeFileSync(COV, JSON.stringify(cov));

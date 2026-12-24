@@ -128,7 +128,7 @@
   }
 
   .leaflet-popup-content {
-    --popup-title-color: var(--text-color);   /* Popup-Titel (a h3 in main-components.css) */
+    --popup-title-color: var(--text-color);   /* Popup-Titel (a h3 in popup.css) */
     --popup-link-color: #66b3ff;               /* Links im Popup (a#url, Termine) */
     --popup-link-hover-color: black;
   }
@@ -161,13 +161,13 @@
 
 @media (prefers-color-scheme: dark) {
   .sync-btn-secondary {
-    background: #444444;
-    color: #aaaaaa;
+    background: var(--grey-27);
+    color: var(--grey-67);
   }
 
   .sync-btn-secondary:hover {
-    background: #555555;
-    color: #cccccc;
+    background: var(--grey-33);
+    color: var(--grey-80);
   }
 
   .sync-qr-container {
@@ -222,22 +222,20 @@
   html, body {
     width: 100%;
     height: 100%;
-  }
-
-  /* Safe-Area-Zonen schwarz hinterlegen.
+    /* Safe-Area-Zonen schwarz hinterlegen.
      Map (inset:0) deckt den html-Hintergrund oben ab — nur unten sichtbar. */
-  html, body {
     background-color: black;
   }
 
   /* Kein weißer Hintergrund hinter der Statusbar sichtbar */
   .leaflet-container {
-    background: #aad3df;
+    background: var(--map-water);
   }
 
   /* Language-Switcher unabhängig von search-container */
   .settings-switcher {
     right: calc(1.5em + 7px);
+    top: calc(1em + 16px);
   }
 
   /* Obere UI-Elemente 24px tiefer (unterhalb der Statusbar) */
@@ -253,10 +251,6 @@
   .title-bar .tool-add::before,
   .title-bar .tool-add::after {
     display: none;
-  }
-
-  .settings-switcher {
-    top: calc(1em + 16px);
   }
 
   /* Home-Link: auf 140px verkleinert (proportional) */
@@ -312,7 +306,7 @@
   }
 
   .leaflet-container {
-    background: #aad3df;
+    background: var(--map-water);
   }
 
   /* Title wie Desktop, aber 12px mehr Abstand zu den Rändern */
