@@ -21,11 +21,15 @@ async function start(device) {
   const page = await openPage(browser, site.url, device, { hash: '#/germany' });
   await page.route('https://photon.komoot.io/reverse**', r => r.fulfill({ json: { features: [{ properties: { street: 'Testweg', housenumber: '5', postcode: '12345', city: 'Musterstadt' } }] } }));
   await ready(page);
-  await page.waitForTimeout(800);
-  await page.waitForFunction(() => !window.app.map._animatingZoom);   // laufender Startzoom überschriebe den Ausschnitt
-  await page.waitForTimeout(100);
-  await page.evaluate(() => window.app.map.setView([51.3, 7.2], 9, { animate: false }));   // Ruhrgebiet: viele Spaces in jedem Umkreis
-  await page.waitForTimeout(300);
+  // Ruhrgebiet: viele Spaces in jedem Umkreis. Der Startzoom kann unter Last erst danach kommen — so lange stellen, bis die Karte dort stehen bleibt
+  for (let calm = 0; calm < 4;) {
+    calm = await page.evaluate(() => {
+      const { map } = window.app, isThere = !map._animatingZoom && map.getZoom() === 9 && map.getCenter().distanceTo([51.3, 7.2]) < 1000;
+      if (!isThere && !map._animatingZoom) map.setView([51.3, 7.2], 9, { animate: false });
+      return isThere;
+    }) ? calm + 1 : 0;
+    await page.waitForTimeout(250);
+  }
   return page;
 }
 

@@ -69,7 +69,7 @@ test('3d: Navigations-Symbol vor der Adresse: data-service ab Aufbau (OSM-Standa
 
 test('4: Tooltip-Text in allen 7 Sprachen vorhanden', () => {
   const t = JSON.parse(read('lang.json')).tooltips.editSpace;
-  for (const l of ['de', 'en', 'fr', 'it', 'nl', 'da', 'uk']) assert.ok(t[l], `fehlt: ${l}`);
+  for (const l of ['de', 'en', 'fr', 'it', 'nl', 'da', 'uk']) assert.match(t[l] ?? '', /\{id\}/, `fehlt oder ohne Nummer: ${l}`);
 });
 
 test('3e: Abstände des Stifts (links 3 px, rechts zum Lesezeichen 13 px, Lesezeichen bleibt an seiner Stelle) und eigene Stapelebene der Titelzeile (Tooltip nicht unter dem nächsten Block)', () => {

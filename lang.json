@@ -1032,13 +1032,13 @@
       "uk": "синхронізувати улюблені"
     },
     "editSpace": {
-      "de": "Eintrag bearbeiten",
-      "en": "edit entry",
-      "fr": "modifier la fiche",
-      "it": "modifica scheda",
-      "nl": "gegevens bewerken",
-      "da": "rediger oplysninger",
-      "uk": "редагувати запис"
+      "de": "Eintrag #{id} bearbeiten",
+      "en": "edit entry #{id}",
+      "fr": "modifier la fiche n° {id}",
+      "it": "modifica scheda n. {id}",
+      "nl": "gegevens van #{id} bewerken",
+      "da": "rediger oplysninger for #{id}",
+      "uk": "редагувати запис №{id}"
     }
   },
   "sync": {

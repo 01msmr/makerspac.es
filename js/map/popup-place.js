@@ -3,6 +3,8 @@
 import { POPUP_EDGE_GAP, POPUP_TIP_HALF, popupFlipGap } from '../shared/config.js';
 import { safeTop } from '../shared/layout-mode.js';
 
+const HINT_FRAME = 48;   // Innenabstand und Rand des gelben Hinweises, soweit sie rechts über den Text hinausgehen
+
 // Positioniert das Popup smart:
 // - Horizontal: verschiebt content-wrapper seitlich (Pfeil bleibt am Marker)
 //   maxShift = wrapperBreite/2 − borderRadius (Pfeil bleibt auf der flachen Kante)
@@ -115,5 +117,12 @@ export function adjustPopupPosition(popup, map, { pan = true, tight = false, sid
     wrapper.style.transform = `translateX(${shift}px)`;
     // Der Pfeil bleibt am Marker, das Popup wandert: die Pfeilmitte liegt jetzt −shift neben der Wrapper-Mitte → der Ausschnitt in der Randlinie folgt (popup.css, ::after-Maske)
     el.style.setProperty('--tip-dx', `${-shift}px`);   // am Popup, nicht an der Fläche: die Unschärfe-Ebene (.leaflet-popup::before) braucht den Wert auch
+  }
+
+  // Hinweis am Stift: nach rechts, so verdeckt er wenig vom Popup; ohne Platz dort nach links
+  const pen = el.querySelector('.popup-edit');
+  if (pen) {
+    const hintRight = pen.getBoundingClientRect().left + parseFloat(getComputedStyle(pen, '::after').width) + HINT_FRAME;
+    pen.setAttribute('data-microtip-position', hintRight > rightBoundary ? 'bottom-left' : 'bottom-right');
   }
 }
