@@ -20,6 +20,7 @@ import { bookmarkManager } from '../data/bookmark-manager.js';
 import { consent } from '../settings/datasync.js';
 import { markerStateManager } from './marker-state.js';
 import { buildPopupHTML } from './popup-builder.js';
+import { initPinHalo, LINE_PANE } from './pin-halo.js';
 import { adjustPopupPosition } from './popup-place.js';
 import { CLICK_GUARD_MS, growFromPeek, hidePeek, hidePeekSoon, showPeek, shrinkToPeek } from './popup-peek.js';
 import { isPhone, isTouch } from '../shared/layout-mode.js';
@@ -233,6 +234,7 @@ function createConnectionLine(suggestionItem, targetMarker, color = null, weight
   }
 
   connectionLine = L.polyline(curvePoints, {
+    pane: LINE_PANE,
     color: color,
     weight: weight,  // ✅ Jetzt konfigurierbar (default: 6, nearby: 5)
     opacity: 1,
@@ -241,9 +243,6 @@ function createConnectionLine(suggestionItem, targetMarker, color = null, weight
     smoothFactor: 0.0,
     noClip: true,
   }).addTo(map);
-
-
-  connectionLine.bringToFront();
 
   return connectionLine;
 }
@@ -304,7 +303,7 @@ export function createMarkerForLocation(location) {
     return null;
   }
 
-  // Pin-Transparenz (settings.pinOpacity) steckt im SVG der Icons, nicht am Marker-Element: sonst würde der Halo mit abgedunkelt
+  // Pin-Transparenz (settings.pinOpacity) steckt im SVG der Icons, nicht am Marker-Element: sonst würde der Schein mit abgedunkelt
   const marker = L.marker([lat, lng], { icon: icons.defaultIcon });
   // setIcon: gleiches Icon → nichts tun (kein Neuaufbau des Elements, laufende Animation bleibt); sonst danach Pin-Größe neu ableiten
   const rawSetIcon = marker.setIcon.bind(marker);
@@ -611,9 +610,7 @@ export function initMarkerManager({ map: mapInstance, icons: iconsRef }) {
   map = mapInstance;
   icons = iconsRef;
 
-  // Pin-Halo erst bei hohem Zoom (dichte Karte): Klasse am Karten-Container, das Einblenden (0,8 s) macht CSS
-  const syncHalo = () => map.getContainer().classList.toggle('halo-on', map.getZoom() >= AppConfig.settings.haloMinZoom);
-  map.on('zoomend', syncHalo);
+  initPinHalo(map);
   // Fährt die Karte zum Pin (Adresse, Listenklick, Zoom), passt die beim Öffnen gewählte Verschiebung nicht mehr → neu einpassen.
   // Nach dem Ziehen von Hand nicht: das Popup soll dort bleiben, wo man es hingeschoben hat.
   let dragged = false;
@@ -623,7 +620,6 @@ export function initMarkerManager({ map: mapInstance, icons: iconsRef }) {
     dragged = false;
     dimCovered();
   });
-  syncHalo();
 
   // Pin-Größe aus dem Marker-Zustand ableiten (siehe syncPinBig)
   markerStateManager.onChange = (id) => syncPinBig(getMarkerByLocationId(id));

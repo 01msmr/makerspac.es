@@ -210,26 +210,26 @@ body {
   border: none;
 }
 
-/* Pin-Halo: Kreis mit Radialverlauf im Pin-SVG (config.js createLeafletIcon), fest 220 px, Mitte 70 % Deckung → außen 0 % (Smoothstep, ohne Knick) in 25 % Grau
-   (hell im Light-, dunkel im Dark Mode). Nur bei hohem Zoom (.halo-on am Karten-Container, marker-manager.js): dort blendet er über 0,8 s ein,
-   bei niedrigem Zoom zügig aus. */
+/* Schein um den Pin (pin-halo.js): eigenes Element unter Linie und Pins, Mitte des Kreises = Mitte des Pin-Kopfs (0,5 | −28,5 px ab der Pin-Spitze).
+   25 % Grau, hell im Light-, dunkel im Dark Mode. Nur bei hohem Zoom (.halo-on am Karten-Container): dort blendet er über 0,8 s ein, bei niedrigem zügig aus. */
+.pin-halo-box { width: 220px; height: 220px; margin: -138.5px 0 0 -109.5px; }
 :root { --close-hover-bg: #e53935; }   /* Schließen-Knopf (Overlay + Einstellungen): beim Überfahren roter Kreis */
-.pin-halo-s { stop-color: var(--pin-halo-color); }   /* Deckkraft je Stützstelle als stop-opacity-Attribut (config.js haloOpacity) */
-.ms-marker-icon .pin-halo {
+.pin-halo-s { stop-color: var(--pin-halo-color); }   /* Deckkraft je Stützstelle als stop-opacity-Attribut (pin-halo.js haloOpacity) */
+.pin-halo {
   opacity: 0;
   pointer-events: none;
   transition: opacity .4s ease;
 }
-.halo-on .ms-marker-icon .pin-halo {
+.halo-on .pin-halo {
   opacity: 1;
   transition: opacity .8s ease-out;
 }
 @media (prefers-reduced-motion: reduce) {
-  .ms-marker-icon .pin-halo, .halo-on .ms-marker-icon .pin-halo { transition: none; }
+  .pin-halo, .halo-on .pin-halo { transition: none; }
 }
 
 /* Pin groß: Maus auf dem Pin oder dem Listeneintrag, Popup offen (.pin-big; marker-manager.js syncPinBig).
-   Skalierung um die Pin-SPITZE (bleibt am Ort), nur der Pin-Körper — der Halo davor bleibt fest. Faktor = PIN_BIG_SCALE (config.js), muss zum
+   Skalierung um die Pin-SPITZE (bleibt am Ort), nur der Pin-Körper, der Schein bleibt fest. Faktor = PIN_BIG_SCALE (config.js), muss zum
    Popup-Anker passen. Spaces ohne SpaceAPI (.pin-nostatus) färben sich dabei in die Hover-Farbe, mit derselben schnellen Animation. */
 .ms-marker-icon .pin-body { transform-box: view-box; transform-origin: 12.5px 39px; transition: transform var(--dur-fast) ease-out; }
 .ms-marker-icon.pin-big .pin-body { transform: scale(1.4); }

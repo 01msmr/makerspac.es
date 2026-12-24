@@ -1,4 +1,4 @@
-// tests/marker-halo.test.js — Pin-Halo (SVG-Kreis mit Radialverlauf, fest 220 px, 70 % → 0 % nichtlinear ohne Knick, ab Zoom 14, 0,8 s Einblenden) und 1-px-Außenrand am Pin
+// tests/marker-halo.test.js — Schein um den Pin (pin-halo.js: SVG-Kreis mit Radialverlauf, fest 220 px, 70 % → 0 % nichtlinear ohne Knick, ab Zoom 14, 0,8 s Einblenden) und 1-px-Außenrand am Pin
 // Läuft mit: node --test tests/marker-halo.test.js
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
@@ -12,40 +12,38 @@ global.localStorage = { getItem: () => null, setItem: noop, removeItem: noop };
 Object.defineProperty(global, 'navigator', { value: { languages: ['de-DE'], language: 'de-DE' }, writable: true });
 global.L = { divIcon: o => o };
 
-let createLeafletIcon, AppConfig, cfg;
-before(async () => { const m = await import('../js/shared/config.js'); cfg = m; createLeafletIcon = m.createLeafletIcon; AppConfig = m.default; });
+let createLeafletIcon, AppConfig, cfg, halo;
+before(async () => { const m = await import('../js/shared/config.js'); cfg = m; createLeafletIcon = m.createLeafletIcon; AppConfig = m.default; halo = await import('../js/map/pin-halo.js'); });
 const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 
-test('1: Pin — Halo als Kreis mit Radialverlauf IM SVG, fest 220 px, zentriert auf dem Pin-Körper; 1 px weißer Rand, schwarzer Rand bleibt', () => {
-  const icon = createLeafletIcon('#0e9000');
-  // Kreis + Verlauf: Radius 110 (= 220 px / 2 bei scale 1), Mitte (12,5 | 12,5), Verlauf in Nutzerkoordinaten, ohne Maus-Treffer
-  assert.match(icon.html, /<radialGradient id="(pin-halo-g\d+)" gradientUnits="userSpaceOnUse" cx="12.5" cy="12.5" r="110">(?:<stop class="pin-halo-s" offset="[\d.]+" stop-opacity="[\d.]+"\/>){5}<\/radialGradient>/);
-  assert.match(icon.html, /<circle class="pin-halo" cx="12.5" cy="12.5" r="110" fill="url\(#pin-halo-g\d+\)" pointer-events="none"\/>/);
-  assert.ok(!/<span/.test(icon.html), 'kein span mit z-index:-1 mehr (auf iOS-Safari nicht sichtbar)');
-  assert.match(icon.html, /<path fill="#fff" stroke="#fff" stroke-width="3"/);                                       // 1 px außerhalb des 1-px-Randes
-  assert.match(icon.html, /<path class="pin-fill" fill="#0e9000" stroke="#000" stroke-width="1"/);
-  assert.match(icon.html, /<g class="pin-body">/);   // Gruppe für die Hover-/Popup-Vergrößerung (CSS .pin-big); Halo davor, ausserhalb
-  assert.ok(icon.html.indexOf('class="pin-halo"') < icon.html.indexOf('<path fill="#fff"'), 'Halo liegt im Quelltext vor dem Pin (= dahinter)');
-  assert.deepEqual(icon.iconSize, [25, 41]);
-  // Verlauf-IDs eindeutig je Pin
-  const ids = new Set([createLeafletIcon('#000'), createLeafletIcon('#000'), createLeafletIcon('#000')].map(i => i.html.match(/id="(pin-halo-g\d+)"/)[1]));
-  assert.equal(ids.size, 3);
-  // Durchmesser fest 220 px, unabhängig von der Pin-Größe: Radius in Pin-Einheiten × scale = 110 px
-  for (const sc of [1, 1.2, 1.5, 2]) {
-    const r = Number(createLeafletIcon('#000', sc).html.match(/<circle class="pin-halo" cx="12.5" cy="12.5" r="([\d.]+)"/)[1]);
-    assert.ok(Math.abs(r * sc - 110) < 0.01, `Halo-Durchmesser 220 px bei scale ${sc}`);
-  }
+test('1: Schein: eigenes Element in Leaflets Schatten-Ebene (unter Linie und Pins), fest 220 px, mittig hinter dem Pin-Kopf', () => {
+  assert.match(halo.HALO_SVG, /class="leaflet-marker-shadow pin-halo-box"/);
+  assert.match(halo.HALO_SVG, /<radialGradient id="pin-halo-g">(?:<stop class="pin-halo-s" offset="[\d.]+" stop-opacity="[\d.]+"\/>){5}<\/radialGradient>/);
+  const icon = halo.withHalo(createLeafletIcon('#000')), old = {};
+  assert.equal(icon.createShadow(old), old, 'Farbwechsel des Pins: dasselbe Element, kein neues Einblenden');
+  // Mitte des Pin-Kopfs (12,5 | 12,5) ab dem Marker-Punkt (iconAnchor), minus halbe Größe
+  const [ax, ay] = icon.iconAnchor;
+  assert.ok(read('css/main-layout.css').includes(`.pin-halo-box { width: 220px; height: 220px; margin: ${12.5 - ay - 110}px 0 0 ${12.5 - ax - 110}px; }`));
+  assert.match(read('js/map/marker-manager.js'), /L\.polyline\(curvePoints, \{\s*pane: LINE_PANE,/);
 });
 
-test('1b: Pin-Transparenz als <g opacity> im SVG, der Halo liegt außerhalb der Deckkraft-Gruppe; Marker selbst bleibt deckend', () => {
+test('1a: Pin: 1 px weißer Rand außerhalb des schwarzen, kein Schein im Pin selbst (er läge über der Linie und den Nachbar-Pins)', () => {
+  const icon = createLeafletIcon('#0e9000');
+  assert.match(icon.html, /<path fill="#fff" stroke="#fff" stroke-width="3"/);
+  assert.match(icon.html, /<path class="pin-fill" fill="#0e9000" stroke="#000" stroke-width="1"/);
+  assert.match(icon.html, /<g class="pin-body">/);   // Gruppe für die Hover-/Popup-Vergrößerung (CSS .pin-big)
+  assert.doesNotMatch(icon.html, /pin-halo/);
+  assert.deepEqual(icon.iconSize, [25, 41]);
+});
+
+test('1b: Pin-Transparenz als <g opacity> im SVG; Marker selbst bleibt deckend', () => {
   const po = AppConfig.settings.pinOpacity;
   assert.equal(po, 0.8);
   const html = createLeafletIcon('#f00', 1, po).html;
   const g = html.indexOf('<g class="pin-body" opacity="0.8">');
-  assert.ok(g > html.indexOf('class="pin-halo"'), 'Halo steht vor der Gruppe (nicht darin)');
   assert.ok(g > -1 && html.indexOf('</g>') > g && html.indexOf('</g>') < html.indexOf('</svg>'));
   assert.ok(!/<g class="pin-body" opacity/.test(createLeafletIcon('#f00').html), 'ohne pinOpacity (Embed) keine Deckkraft an der Gruppe');
-  // Marker-Element ohne opacity-Option (sonst würde der Halo mit abgedunkelt und von iOS-WebKit ggf. abgeschnitten)
+  // Marker-Element ohne opacity-Option (Leaflet gäbe sie auch an den Schein weiter)
   assert.match(read('js/map/marker-manager.js'), /L\.marker\(\[lat, lng\], \{ icon: icons\.defaultIcon \}\)/);
   assert.ok(!/L\.marker\(\[lat, lng\][^)]*opacity/.test(read('js/map/marker-manager.js')));
   // App-Icons tragen Pin-Transparenz UND Halo; ein Hover-Icon gibt es nicht mehr (Pin vergrößert sich per Klasse, s. tests/pin-big.test.js)
@@ -78,16 +76,16 @@ test('1c: Popup-Pfeil im Stamm hergeleitet: Spitze fällt auf den Anker, Anker =
   assert.match(read('js/map/popup-place.js'), /flipDy = markerScreenY - popupRect\.top \+ FLIP_GAP;/);
 });
 
-test('3: Zoom-Schwelle 14 — Klasse .halo-on wird im Marker-Manager am Karten-Container gesetzt', () => {
+test('3: Zoom-Schwelle 14 — Klasse .halo-on wird am Karten-Container gesetzt', () => {
   assert.equal(AppConfig.settings.haloMinZoom, 14);
-  const mm = read('js/map/marker-manager.js');
+  const mm = read('js/map/pin-halo.js');
   assert.match(mm, /classList\.toggle\('halo-on', map\.getZoom\(\) >= AppConfig\.settings\.haloMinZoom\)/);
   assert.match(mm, /map\.on\('zoomend', syncHalo\)/);
 });
 
 test('Halo-Verlauf: Mitte 0,7, Rand 0, Steigung 0 an beiden Enden (kein Knick), monoton fallend', () => {
-  const f = cfg.haloOpacity, e = 1e-4;
-  assert.equal(cfg.HALO_PEAK, 0.7);
+  const f = halo.haloOpacity, e = 1e-4;
+  assert.equal(halo.HALO_PEAK, 0.7);
   assert.equal(f(0), 0.7); assert.ok(Math.abs(f(1)) < 1e-12);
   assert.ok(Math.abs((f(e) - f(0)) / e) < 1e-3, 'Steigung in der Mitte ≈ 0');
   assert.ok(Math.abs((f(1) - f(1 - e)) / e) < 1e-3, 'Steigung am Rand ≈ 0');

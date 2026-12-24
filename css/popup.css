@@ -376,9 +376,10 @@ a#titleurl:hover h3.space-unknown .fas {
 .popup-visit-row:first-child { border-top-left-radius: 9px; border-top-right-radius: 9px; }
 .popup-visit-row:last-child { border-bottom-left-radius: 9px; border-bottom-right-radius: 9px; }
 
-.popup-visit-row > i { color: var(--visit-color); transition: color 160ms ease-in-out; }
+.popup-visit-row > i { flex: none; text-align: left; color: var(--visit-color); transition: color 160ms ease-in-out; }
 .popup-weekly { font-weight: bold; }
-.popup-weekly > i { width: 1.25em; font-size: 1.2em; text-align: center; }   /* so breit wie das Karten-Symbol: beide Texte beginnen gleich */
+/* Symbole linksbündig in einer gleich breiten Spalte (1,5 × Schrift), egal welche Karten-App: 1,2em × 1,25 hier, 1,5em × 1 beim Karten-Symbol. Beide Texte beginnen gleich */
+.popup-weekly > i { width: 1.25em; font-size: 1.2em; }
 
 .popup-address-lines {
   flex: 1;
@@ -434,6 +435,7 @@ a.popup-visit-row:active > i { color: white; }
 
 .navigation-icon i {
   display: inline-block;
+  width: 1em;
   font-size: 1.5em;
   font-style: normal;
   font-variant: normal;

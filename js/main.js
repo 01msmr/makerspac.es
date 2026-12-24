@@ -2,6 +2,7 @@
 // Initialisiert und verbindet alle Module
 
 import AppConfig, { createLeafletIcon, useEvenPopupWidth } from './shared/config.js';
+import { withHalo } from './map/pin-halo.js';
 import { ListingCore } from './search/listing-core.js';
 import { SearchFilter } from './search/search-filter.js';
 import { SearchHeader } from './search/search-header.js';
@@ -40,15 +41,15 @@ const CONFIG = AppConfig;
     const PO = CONFIG.settings.pinOpacity;   // Pin-Transparenz im SVG (nicht am Marker), auf allen Geräten gleich
     LeafletIcons = {
       // Standard Icon (Dark Mode aware)
-      defaultIcon: createLeafletIcon(CONFIG.getDefaultIconColor(), 1, PO),
+      defaultIcon: withHalo(createLeafletIcon(CONFIG.getDefaultIconColor(), 1, PO)),
 
       // Highlight Icon: gleiche Farbe wie das Standard-Icon → dasselbe Objekt (setIcon erkennt „unverändert“, kein Neuaufbau)
       get highlightIcon() { return this.defaultIcon; },
 
       // Status Icons
-      greenIcon: createLeafletIcon(CONFIG.colours.open, 1, PO),
-      redIcon: createLeafletIcon(CONFIG.colours.closed, 1, PO),
-      unknownStatusIcon: createLeafletIcon(CONFIG.colours.unknown, 1, PO)
+      greenIcon: withHalo(createLeafletIcon(CONFIG.colours.open, 1, PO)),
+      redIcon: withHalo(createLeafletIcon(CONFIG.colours.closed, 1, PO)),
+      unknownStatusIcon: withHalo(createLeafletIcon(CONFIG.colours.unknown, 1, PO))
     };
 
     return LeafletIcons;
