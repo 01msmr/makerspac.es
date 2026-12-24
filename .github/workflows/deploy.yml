@@ -50,6 +50,10 @@ jobs:
       - name: Änderungsprotokoll erzeugen (Reiter „new“)
         run: node tools/build-changelog.js
 
+      # Die Seite im echten Chrome bedienen wie ein Besucher. Zweiter Versuch, weil ein ausgelasteter Runner einzelne Wartezeiten reißen kann.
+      - name: Abläufe im Browser prüfen (npm run test:browser)
+        run: npm run test:browser || npm run test:browser
+
       - name: Termine und Texte für den Push-Versand erzeugen (push/send.php)
         run: node tools/build-push-plan.js
 

@@ -1,0 +1,221 @@
+// tests/browser/app.test.js — die wichtigsten Abläufe im echten Browser, so wie Besucher sie bedienen (npm run test:browser).
+// Läuft vor jedem Deploy (deploy.yml). Bewusst nur sichtbares Verhalten prüfen, keine internen Funktionen: Umbauten dürfen diese Tests nicht berühren.
+import { after, before, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { DESKTOP, PHONE, TABLET, launch, openPage, ready, serve, spaces } from './_site.js';
+
+// Beispiele aus den Daten: Spaces in Deutschland, die Städte mit den meisten Einträgen
+const german = spaces().filter(s => s.loc.country === 'Germany');
+const byCity = Object.entries(Object.groupBy(german, s => s.loc.city)).filter(([c]) => /^[A-Z][a-z]+$/.test(c)).sort((a, b) => b[1].length - a[1].length);
+const [[BIG], [CITY]] = byCity;
+const one = german.find(s => s.link?.url && /^[A-Za-z]{6,}$/.test(s.name));
+const [f1, f2, f3, f4] = german.map(s => s.ID);
+
+let browser, site;
+before(async () => { [browser, site] = await Promise.all([launch(), serve()]); });
+after(async () => { await browser?.close(); site?.close(); });
+
+const ITEMS = '#suggestions-dropdown .listing-item[data-location-id]';
+const gear = '.settings-gear-button-solo:has(.fa-gear)';
+const count = page => page.locator(ITEMS).count();
+const hash = page => page.evaluate(() => location.hash);
+/** Wiederholt eine Prüfung, bis sie stimmt (Filter, Animationen und Nachladen brauchen unterschiedlich lange) */
+async function eventually(check, ms = 8000) {
+  for (const end = Date.now() + ms; ;) {
+    try { return await check(); } catch (e) { if (Date.now() > end) throw e; await new Promise(r => setTimeout(r, 100)); }
+  }
+}
+const noSideways = async page => assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, 'Seite breiter als das Gerät');
+
+test('Abläufe', { concurrency: 4 }, async t => {
+  /** Ein Ablauf: eigene Seite, am Ende keine Skriptfehler und keine fehlenden Dateien */
+  const flow = (name, device, opts, run) => t.test(name, { timeout: 60000 }, async () => {
+    const page = await openPage(browser, site.url, device, opts);
+    try {
+      if (opts.wait !== false) await ready(page);
+      await run(page);
+      assert.deepEqual(page.problems, []);
+    } finally { await page.context().close(); }
+  });
+
+  await Promise.all([
+    flow('Start: Land aus der Browsersprache, Liste, Zähler, Pins', DESKTOP, {}, async page => {
+      await eventually(async () => assert.equal(await hash(page), '#/germany'));
+      const n = await count(page);
+      assert.ok(n > 200, `${n} Einträge`);
+      assert.equal(await page.locator('#search-counter').innerText(), String(n));
+      assert.ok(await page.locator('.leaflet-marker-icon').count() > 5);
+      await noSideways(page);
+    }),
+
+    flow('Suche: nach Stadt, leeren zeigt wieder alle', DESKTOP, {}, async page => {
+      const all = await count(page);
+      await page.fill('#search-bar', CITY);
+      await eventually(async () => {
+        const texts = await page.locator(ITEMS).allInnerTexts();   // Stadt, Name oder Straße
+        assert.ok(texts.length > 1 && texts.length < 30, `${texts.length} Treffer`);
+        assert.deepEqual(texts.filter(x => !x.toLowerCase().includes(CITY.toLowerCase())), []);
+      });
+      await page.fill('#search-bar', '');
+      await eventually(async () => assert.equal(await count(page), all));
+    }),
+
+    flow('Filter anklicken: Adresse zieht mit, Zurück und Neuladen behalten die Ansicht', DESKTOP, {}, async page => {
+      const all = await count(page);
+      await page.click('.filter-pill[data-category="workshops"]');
+      await page.locator('.filter-popover-item', { hasText: 'Laser' }).first().click();
+      await eventually(async () => assert.equal(await hash(page), '#/germany?laser'));
+      const laser = await count(page);
+      assert.ok(laser > 10 && laser < all);
+      await page.reload(); await ready(page);
+      await eventually(async () => assert.equal(await count(page), laser));
+      await page.keyboard.press('Escape');
+      await page.goBack();
+      await eventually(async () => { assert.equal(await hash(page), '#/germany'); assert.equal(await count(page), all); });
+    }),
+
+    flow('Link mit Filtern: Ansicht, Hinweis unter dem Logo', DESKTOP, { hash: '#/open/for-all' }, async page => {
+      await eventually(async () => assert.equal(await hash(page), '#/?open&for-all'));
+      await eventually(async () => { const n = await count(page); assert.ok(n > 2 && n < 60, `${n} offene`); });
+      assert.match(await page.locator('.settings-hash-toast').innerText(), /aktive Filter:\s+offen\s+für alle/);
+    }),
+
+    flow('Link auf einen Space: genau dieser Eintrag, Popup offen; Eintrag anklicken öffnet das Popup', DESKTOP, { hash: `#/${one.ID}` }, async page => {
+      await page.locator('.leaflet-popup').waitFor();
+      assert.equal(await page.locator(ITEMS).first().getAttribute('data-location-id'), String(one.ID));
+      assert.ok((await page.locator('.leaflet-popup').innerText()).includes(one.name));
+    }),
+
+    flow('Eintrag in der Liste anklicken: Popup mit Name und Link zur Website', DESKTOP, { hash: `#/germany/${BIG.toLowerCase()}` }, async page => {
+      const item = page.locator(ITEMS).first();
+      const name = (await item.locator('.listing-item-name > span').first().innerText()).trim();
+      await item.click();
+      await eventually(async () => assert.ok((await page.locator('.leaflet-popup').innerText()).includes(name)));
+      assert.match(await page.locator('.leaflet-popup #titleurl, .leaflet-popup a[target="_blank"]').first().getAttribute('href'), /^https?:/);
+    }),
+
+    flow('Favorit merken: bleibt nach dem Neuladen, eigener Filter zeigt nur ihn', DESKTOP, {}, async page => {
+      const item = page.locator(ITEMS).nth(2);
+      const id = await item.getAttribute('data-location-id');
+      await item.locator('.listing-bookmark').click();
+      await page.waitForTimeout(500);   // Speichern ist verzögert (debounce)
+      await page.reload(); await ready(page);
+      await page.click('.filter-pill[data-category="bookmarks"]');
+      await eventually(async () => {
+        assert.deepEqual(await page.locator(ITEMS).evaluateAll(l => l.map(e => e.dataset.locationId)), [id]);
+        assert.match(await hash(page), /\?fav$/);
+      });
+    }),
+
+    flow('Einstellungen: Sprache und Farbschema wechseln', DESKTOP, {}, async page => {
+      await page.locator(gear).first().click();
+      await page.click('.settings-flag-btn[data-lang="en"]');
+      await eventually(async () => assert.match(await page.locator('#search-bar').getAttribute('placeholder'), /city/i));
+      const background = () => page.evaluate(() => getComputedStyle(document.querySelector('#suggestions-dropdown')).backgroundColor);
+      const light = await background();
+      if (!await page.locator('[data-mode="dark"]').isVisible()) await page.locator(gear).first().click();
+      await page.click('[data-mode="dark"]');
+      await eventually(async () => assert.notEqual(await background(), light));
+    }),
+
+    flow('„+“-Fenster: alle Reiter öffnen, Vorlage kopieren, schließen', DESKTOP, { permissions: ['clipboard-read', 'clipboard-write'] }, async page => {
+      await page.click('.tool-add');
+      await page.locator('.embed-overlay').waitFor();
+      for (const tab of ['editspace', 'embed', 'about', 'changes', 'addspace']) {
+        await page.click(`.embed-tab[data-tab="${tab}"]`);
+        await eventually(async () => assert.ok((await page.locator('.embed-overlay').innerText()).length > 100, tab));
+      }
+      await page.click('.embed-tab[data-tab="embed"]');
+      await page.locator('.embed-copy-btn').first().click();
+      assert.match(await page.evaluate(() => navigator.clipboard.readText()), /<iframe[\s\S]*embed\.html\?id=/);
+      await page.keyboard.press('Escape');
+      await eventually(async () => assert.equal(await page.locator('.embed-overlay').count(), 0));
+    }),
+
+    flow('Eintrag bearbeiten: Suche nach dem Space füllt das Formular', DESKTOP, {}, async page => {
+      await page.click('.tool-add');
+      await page.click('.embed-tab[data-tab="editspace"]');
+      await page.fill('.addspace-lookup-input', one.name);
+      await page.locator('.addspace-lookup-item').first().click();
+      await eventually(async () => assert.ok((await page.locator('.embed-overlay input').evaluateAll(l => l.map(e => e.value))).some(v => v === one.name)));
+    }),
+
+    flow('Rechtsklick auf die Karte: Spaces in der Nähe, Radius ändern', DESKTOP, { hash: `#/germany/${BIG.toLowerCase()}` }, async page => {
+      await page.locator('.leaflet-popup, .leaflet-marker-icon').first().waitFor();
+      await page.waitForTimeout(1500);   // Auto-Zoom
+      await page.mouse.click(500, 420, { button: 'right' });
+      await page.locator('.nearby-popover').waitFor();
+      const before = await page.locator('.nearby-popover .listing-item').count();
+      assert.ok(before > 0);
+      await page.locator('.nearby-radius-clickarea').first().click();   // kleinster Umkreis
+      await eventually(async () => assert.ok(await page.locator('.nearby-popover .listing-item').count() < before));
+    }),
+
+    flow('Umzugslink: Favoriten und Sprache kommen auf dem neuen Gerät an', DESKTOP, { hash: `#s=0en-${f1}.${f2}` }, async page => {
+      await eventually(async () => assert.deepEqual((await page.evaluate(() => JSON.parse(localStorage.getItem('makerspace_bookmarks')))).map(Number).sort(), [f1, f2].sort()));
+      await eventually(async () => assert.match(await page.locator('#search-bar').getAttribute('placeholder'), /city/i));
+      assert.doesNotMatch(await hash(page), /s=/);
+    }),
+
+    flow('Phone: Liste, Filter-Pane öffnen und wählen, Seite nie breiter als das Gerät', PHONE, {}, async page => {
+      const all = await count(page);
+      assert.ok(all > 200);
+      await page.waitForTimeout(1000);
+      assert.equal(await page.evaluate(() => document.querySelector('#suggestions-dropdown').scrollTop), 0, 'Liste beginnt beim ersten Eintrag');
+      await noSideways(page);
+      await page.tap('#search-open-btn');
+      await page.locator('.mf-overlay').waitFor();
+      await page.locator('.mf-opt-item', { hasText: 'Laser' }).first().tap();
+      await eventually(async () => { const n = await count(page); assert.ok(n > 10 && n < all); });
+      assert.ok(await page.locator('#suggestions-dropdown').isVisible(), 'Liste bleibt auf Touch-Geräten immer offen');
+      await noSideways(page);
+    }),
+
+    flow('Phone: Eintrag antippen öffnet das Popup — sofort nach dem Start und auch, wenn die Karte woanders steht', PHONE, { hash: `#/germany/${CITY.toLowerCase()}` }, async page => {
+      await page.locator(ITEMS).first().tap();
+      await page.locator('.leaflet-popup').waitFor();
+      await page.evaluate(() => window.map.setView([41.4, 2.2], 12, { animate: false }));   // Barcelona
+      const item = page.locator(ITEMS).nth(1);
+      const name = (await item.locator('.listing-item-name > span').first().textContent()).trim();
+      await item.tap();
+      await eventually(async () => assert.ok((await page.locator('.leaflet-popup').innerText()).includes(name)));
+      assert.ok(await page.locator('#suggestions-dropdown').isVisible(), 'Liste bleibt auf Touch-Geräten immer offen');
+      await noSideways(page);
+    }),
+
+    flow('Tablet: Liste offen, Seite passt', TABLET, {}, async page => {
+      assert.ok(await count(page) > 200);
+      await noSideways(page);
+    }),
+
+    flow('Einbettung auf fremden Seiten: Pins und Status', { viewport: { width: 800, height: 500 } }, { hash: `embed.html?id=${f1}&friends=${f2},${f3},${f4}&minimap`, wait: false }, async page => {
+      await eventually(async () => assert.ok(await page.locator('.leaflet-marker-icon').count() >= 4));
+    }),
+
+    flow('Admin startet (Anmeldung sichtbar)', DESKTOP, { hash: 'admin/', wait: false }, async page => {
+      await eventually(async () => assert.match(await page.locator('body').innerText(), /PAT|Token/));
+      assert.doesNotMatch(await page.locator('body').innerText(), /konnte nicht starten/);
+    }),
+
+    t.test('kurze Adressen (/open, /germany?laser) führen zur Karte; fehlende Dateien nicht', { timeout: 60000 }, async () => {
+      const page = await openPage(browser, site.url, DESKTOP, { hash: 'germany/open?laser' });
+      await ready(page);
+      await eventually(async () => assert.equal(await hash(page), '#/germany?open&laser'));
+      await page.goto(`${site.url}/gibt-es-nicht.png`);
+      assert.match(await page.locator('h1').innerText(), /nicht gefunden/);
+      await page.context().close();
+    }),
+
+    t.test('Offline: nach dem ersten Besuch startet die Seite ohne Netz', { timeout: 60000 }, async () => {
+      const page = await openPage(browser, site.url, DESKTOP, { serviceWorkers: 'allow' });
+      await ready(page);
+      await page.evaluate(() => navigator.serviceWorker.ready);
+      await page.reload(); await ready(page);
+      await page.context().setOffline(true);
+      await page.reload();
+      await eventually(async () => assert.ok(await count(page) > 200), 15000);
+      assert.deepEqual(page.problems, []);
+      await page.context().close();
+    }),
+  ]);
+});

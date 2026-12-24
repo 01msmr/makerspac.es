@@ -14,9 +14,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # Änderungsprotokoll
 
       - name: Dev-Abhängigkeiten (typescript, @types/*) für den Typ-Check
         run: npm install --no-audit --no-fund --no-package-lock
 
       - name: Daten + alle Tests prüfen (npm run validate:ci)
         uses: ./.github/actions/validate-data
+
+      - name: Änderungsprotokoll erzeugen (Reiter „new“)
+        run: node tools/build-changelog.js
+
+      # Die Seite im echten Chrome bedienen wie ein Besucher. Zweiter Versuch, weil ein ausgelasteter Runner einzelne Wartezeiten reißen kann.
+      - name: Abläufe im Browser prüfen (npm run test:browser)
+        run: npm run test:browser || npm run test:browser

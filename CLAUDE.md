@@ -218,6 +218,8 @@ Vollständige Referenz: **`docs/architektur.md`** · Designentscheidungen: **`ad
 
 ```bash
 node --test 'tests/*.test.js'   # Unit-Tests (vor jedem Push)
+npm run test:browser             # die wichtigsten Abläufe im echten Browser (~10 s; läuft vor jedem Deploy) — nach jeder Änderung an Karte, Suche, Listen, Overlay
+npm run visual                   # Bildvergleich mit origin/main (28 Ansichten, ~1 min; anderer Stand: npm run visual -- <commit>) — bei Umbauten Pflicht: „kein Unterschied“
 node tests/validate-locations.js # Locations-Validierung
 npm run generate                 # Kartendaten (data/spaces-all.json) UND Sprachdateien (data/lang.<L>.json aus lang.json) neu erzeugen — nach Änderungen an lang.json nötig, nicht eingecheckt
 npm run sync:forms               # nach neuem/umbenanntem Workshop-Typ: workshop-labels.json + Issue-Vorlage erzeugen
@@ -233,4 +235,4 @@ npm run validate                 # locations.json + loc-enrichment.json prüfen
 - **Bot-Änderungen (GITHUB_TOKEN) lösen weder CI noch Deploy aus.** Workflows, die nach `main` pushen/mergen, validieren vorher (`./.github/actions/validate-data`) und starten `deploy.yml` selbst (`gh workflow run deploy.yml`, `actions: write`). Apply-Skripte prüfen jeden Vorschlag vor dem Schreiben (`validateProposal`). Wächter: `tests/workflow-guards.test.js`
 - Übernahme der Vorschläge: `apply-all-issues.yml` (alle Arten, 1 Commit, Issues erst nach dem Push geschlossen; Admin „Übernehmen“/Cron).
 - **Status (ADR-010):** „offen“ nur bei Zeitstempel < 24 h (`STATUS_MAX_AGE_HOURS`, global), „geschlossen“ bleibt; Gedächtnis (`status-memory.json`) nur im Actions-Cache, nie in `status.json`/git. Unbekannt heißt überall „unknown“.
-- Prüfen: `npm run validate` (locations + enrichment) · `npm run validate:ci` (wie CI: + erzeugen + ALLE Unit-Tests). `deploy.yml` führt es **vor** dem Veröffentlichen aus (rot = nichts geht online); `validate.yml` läuft nur für PRs
+- Prüfen: `npm run validate` (locations + enrichment) · `npm run validate:ci` (wie CI: + erzeugen + ALLE Unit-Tests). `deploy.yml` führt es **vor** dem Veröffentlichen aus, danach `npm run test:browser` (rot = nichts geht online); `validate.yml` läuft nur für PRs

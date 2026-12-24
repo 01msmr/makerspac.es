@@ -104,6 +104,7 @@ lang.json      ──► I18n.load() ──► i18n.t('key') überall nutzbar
 ```bash
 # Tests ausführen
 npm test
+npm run test:browser   # Abläufe im echten Browser
 
 # locations.json validieren
 npm run validate

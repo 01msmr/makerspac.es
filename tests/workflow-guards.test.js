@@ -60,8 +60,10 @@ test('Online geht nur Geprüftes: deploy.yml prüft vor SW-Bump und Veröffentli
   const text = n => workflows.find(w => w.name === n).text;
   const deploy = text('deploy.yml'), at = s => { const i = deploy.indexOf(s); assert.ok(i > 0, s); return i; };
   assert.ok(at(VALIDATE_ACTION) < at('name: SW-Version erhöhen') && at(VALIDATE_ACTION) < at('run: tools/publish-live.sh'));
+  assert.ok(at('npm run test:browser') < at('name: SW-Version erhöhen'), 'Browser-Tests vor dem Veröffentlichen');
   assert.doesNotMatch(deploy, /fail-on-error|continue-on-error/);
   assert.ok(text('validate.yml').includes(VALIDATE_ACTION));
+  assert.ok(text('validate.yml').includes('npm run test:browser'));
   assert.match(text('validate.yml'), /pull_request:/);
 });
 
