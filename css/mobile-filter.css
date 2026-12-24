@@ -244,6 +244,7 @@
   /* Status-Chip Farben */
   .mf-chip.mf-chip-open   { background: var(--space-open);   }
   .mf-chip.mf-chip-closed { background: var(--space-closed); }
+  .mf-chip.mf-chip-circle { background: var(--popup-text); color: var(--dropdown-bg); }
 
   /* Clear-All-Button: exakter Kreis */
   .mobile-active-filters .filter-pill-clear-all {

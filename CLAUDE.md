@@ -100,6 +100,7 @@ _isAutoZooming      → true während executeZoom() + executeThreeFrameZoom() (D
 - `searchFilter.lastFilteredLocations` — letztes Filter-Ergebnis (alle gefilterten Locations)
 - `searchFilter.lastLocationsForZoom` — letztes Zoom-Ziel (kann Subset sein, z.B. einzelner ID-Match)
 - `searchFilter.lastFilteredIds` — Set der IDs aus lastFilteredLocations (O(1)-Lookup für Marker-Icon-Updates)
+- `searchFilter.circle` — angeklickter Kreis (IDs): schränkt nur Liste und Zoom ein, die übrigen Pins bleiben (`lastFilteredIds` = Pins, nicht Liste); Chip „9 in Hamburg ×“ (`groupPlace`), auf mit `leaveCircle()`
 - `document.dispatchEvent(new Event('filterResultsChanged'))` — feuert nach jedem `_notifyResultsChange()`
 - Dropdown: alle gefilterten Locations werden gerendert (kein Cap) — `CONFIG.settings.maxListItems` gilt nur noch für das Nearby-Popover (nearby-popover.js), nicht für das Dropdown
 

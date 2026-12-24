@@ -4,9 +4,10 @@
 
 import { appContext } from '../shared/app-context.js';
 import AppConfig from '../shared/config.js';
+import { escapeHtml, groupPlace } from '../shared/place.js';
 import { WEEKLY_ANY, STATUS_ANY } from './filter-config.js';
 
-/** @typedef {'bookmarks'|'style'|'doorState'|'weekly'|'workshops'|'country'} CategoryKey */
+/** 'circle' = angeklickter Kreis der Karte, nur abwählbar @typedef {'circle'|'bookmarks'|'style'|'doorState'|'weekly'|'workshops'|'country'} CategoryKey */
 
 const CATEGORIES = AppConfig.filterCategories;
 
@@ -43,6 +44,7 @@ export class CategoryFilters {
 
   /** Aktive Werte in Optionsreihenfolge (Einzelauswahl: höchstens einer) @param {string} key @returns {string[]} */
   active(key) {
+    if (key === 'circle') return this.getSearchFilter()?.circle ? ['circle'] : [];
     if (key === 'country') {
       const country = appContext.routingManager?._activeCountryFilter;
       return country ? [country] : [];
@@ -79,6 +81,7 @@ export class CategoryFilters {
 
   /** Alle Werte der Kategorie abwählen @param {string} key */
   clear(key) {
+    if (key === 'circle') { appContext.searchHeader?.leaveCircle(); return; }
     if (key === 'country') {
       appContext.routingManager?.clearAllPillsAndFilters();
       return;
@@ -97,12 +100,22 @@ export class CategoryFilters {
 
   /** Übersetzter Name eines Werts @param {string} key @param {string} value @returns {string} */
   label(key, value) {
+    if (key === 'circle') return this.circleLabel();
     const path = LABEL_KEYS[value] ?? `${LABEL_SECTIONS[key]}.${value}`;
     return appContext.i18n?.t(path) || value;
   }
 
+  /** „9 in Hamburg“, „7 um Dresden“ */
+  circleLabel() {
+    const { circle, lastFilteredLocations } = this.getSearchFilter();
+    const { city, isWhole } = groupPlace([...circle].map(id => appContext.locationById.get(id)));
+    const place = appContext.i18n?.t(isWhole ? 'filter.circleIn' : 'filter.circleAround') || (isWhole ? 'in {city}' : 'around {city}');
+    return `${lastFilteredLocations.length} ${place.replace('{city}', escapeHtml(city))}`;
+  }
+
   /** Symbol eines Werts (null = das Symbol der Kategorie nehmen) @param {string} key @param {string} value @returns {string | null} */
   icon(key, value) {
+    if (key === 'circle') return 'fas fa-circle';
     if (key === 'workshops') return AppConfig.getWorkshopIcon(value);
     if (key === 'style') return AppConfig.getStyleIcon(value);
     if (key === 'doorState' && value === STATUS_ANY) return 'fas fa-circle-half-stroke';   // „mit Status“ = offen und geschlossen

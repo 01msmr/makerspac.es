@@ -49,8 +49,9 @@ export class CategoryBar {
     parent.querySelector('.active-filters-section')?.remove();
 
     const bar = element('div', 'active-filters-section');
+    if (filters.active('circle').length) bar.appendChild(this.circlePill());
     BAR.forEach((category, i) => bar.appendChild(this.pill(category, i < BAR.length / 2 ? 'top-right' : 'top-left')));
-    if (BAR.some(({ key }) => filters.active(key).length)) {
+    if (['circle', ...BAR.map(({ key }) => key)].some(key => filters.active(key).length)) {
       const clearAll = element('div', 'filter-pill filter-pill-clear-all', onClearAll);
       setTooltip(clearAll, appContext.i18n?.t('filter.clearAll') || 'Clear all filters', 'top-left');
       asButton(clearAll);
@@ -58,6 +59,17 @@ export class CategoryBar {
       bar.appendChild(clearAll);
     }
     parent.insertBefore(bar, before);
+  }
+
+  /** Angeklickter Kreis: „7 um Dresden“; Klick hebt ihn auf, Liste und Karte zeigen wieder alles */
+  circlePill() {
+    const { filters } = this.o;
+    const pill = element('div', 'filter-pill filter-pill-active filter-pill-circle', () => filters.clear('circle'));
+    pill.dataset.category = 'circle';
+    setTooltip(pill, appContext.i18n?.t('searchResults.clearFilters') || 'Clear filter', 'top-right');
+    asButton(pill, { name: `${filters.label('circle', 'circle')}, ${pill.getAttribute('aria-label')}` });
+    pill.innerHTML = `${filters.label('circle', 'circle')} <i class="${ICONS.close}"></i>`;
+    return pill;
   }
 
   /** @param {typeof BAR[number]} category @param {string} tooltipPosition */

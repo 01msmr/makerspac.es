@@ -182,7 +182,7 @@ export class SearchHeader {
       if (this.filters.active('bookmarks').length) this.triggerFilterUpdate();
     });
     appContext.spaceAPI?.onStatusUpdate(() => {
-      this._skipAutoZoom = !!appContext.routingManager?._isOnLocationRoute;   // ein Space wird gezeigt: neue Farben dürfen die Karte nicht wegfahren
+      this._skipAutoZoom = !!appContext.routingManager?._isOnLocationRoute || !!this.searchFilter.circle;   // ein Space oder Kreis wird gezeigt: neue Farben dürfen die Karte nicht wegfahren
       this.triggerFilterUpdate();
       this._skipAutoZoom = false;
     });
@@ -217,6 +217,7 @@ export class SearchHeader {
     if (e.code === 'Escape') {
       e.preventDefault();
       if (this.searchBar.value) this.clearSearch();
+      else if (!document.querySelector('.leaflet-popup') && this.searchFilter.circle) this.leaveCircle();
       else appContext.mapUtils?.clearStickyPopup();   // Popup am Pin (Leaflet schließt nur, wenn die Karte selbst den Fokus hat)
       return;
     }
@@ -242,6 +243,7 @@ export class SearchHeader {
 
   handleSearchInput() {
     this._leaveLocationRoute();
+    this.searchFilter.circle = null;   // eine neue Suche gilt überall, nicht nur im gewählten Kreis
     this.zoomManager?.resetUserMoved();
     this.triggerFilterUpdate();
   }
@@ -310,6 +312,28 @@ export class SearchHeader {
   afterFilterChange() {
     this.list?.scrollToTop();
     this.focusSearchBarIfDesktop();
+  }
+
+  /** Kreis angeklickt: Liste auf seine Spaces einschränken; hinfahren macht map-clusters.js @param {number[]} ids */
+  showCircle(ids) {
+    this.zoomManager?.cancelAutoZoom();
+    this.searchFilter.circle = new Set(ids);
+    this._filterWithoutZoom();
+  }
+
+  /** Kreis aufheben: Liste und Ausschnitt zeigen wieder alles, was zum Filter passt */
+  leaveCircle() {
+    this.searchFilter.circle = null;
+    this._filterWithoutZoom();
+    this.zoomManager?.resetUserMoved();
+    this.reZoom();   // sofort, nicht erst nach der Eingabepause
+  }
+
+  _filterWithoutZoom() {
+    this._skipAutoZoom = true;
+    this.triggerFilterUpdate();
+    this._skipAutoZoom = false;
+    this.afterFilterChange();
   }
 
   /** Die Eingabe bestimmt ab jetzt die Treffer, nicht mehr der geöffnete Orts-Link (sonst bliebe dessen Vorfilter bei leerer Suche aktiv) */

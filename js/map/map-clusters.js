@@ -51,16 +51,19 @@ export function initClusters(leafletMap) {
 
 /**
  * Hineinfahren, bis alle Pins der Gruppe nebeneinander in der freien Kartenfläche liegen: jeder an seinem echten Ort. Kein Auffächern — das setzte
- * die Pins in einen Kreis, weit draußen also viele Kilometer neben ihren Ort. Zurück führt der Knopf „zurück zum Ausschnitt“.
+ * die Pins in einen Kreis, weit draußen also viele Kilometer neben ihren Ort. Die Liste zeigt dann genau diese Spaces; zurück führt der Chip „9 in Hamburg ×“.
  * @param {any} cluster
  */
 function openCluster(cluster) {
   hideNames();
   clearStickyPopup();
-  const latlngs = cluster.getAllChildMarkers().map((/** @type {any} */ marker) => marker.getLatLng());
-  const { center, zoom } = appContext.searchHeader.zoomManager.fitView(cluster.getBounds(), latlngs);
+  /** @type {any[]} */ const markers = cluster.getAllChildMarkers();
+  const latlngs = markers.map(marker => marker.getLatLng()), bounds = cluster.getBounds();
+  const { zoomManager } = appContext.searchHeader;
+  appContext.searchHeader.showCircle(markers.map(marker => marker.locationId));   // vor dem Messen: ändert die freie Kartenfläche
+  const { center, zoom } = zoomManager.fitView(bounds, latlngs);
   const enough = Math.max(UNCLUSTERED_ZOOM, map.getZoom() + 1, separatingZoom(latlngs));   // näher als nötig verlöre man die Umgebung
-  map.flyTo(center, Math.min(Math.max(zoom, map.getZoom() + 1), enough), { duration: 0.6 });
+  zoomManager.flyToArea(bounds, latlngs, center, Math.min(Math.max(zoom, map.getZoom() + 1), enough));
 }
 
 /** Zoom, ab dem auch die zwei nächsten Pins eine Fingerbreite auseinander liegen @param {any[]} latlngs */

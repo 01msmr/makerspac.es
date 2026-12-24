@@ -101,6 +101,12 @@
   background-color: var(--space-hover);
 }
 
+.filter-pill-circle {   /* Farbe der Kreise auf der Karte */
+  background-color: var(--popup-text);
+  color: var(--dropdown-bg);
+  gap: 5px;
+}
+
 .filter-pill-open {
   background-color: var(--space-open);
 }

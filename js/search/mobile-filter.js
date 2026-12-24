@@ -561,7 +561,7 @@ class MobileFilterUI {
     const bar = document.getElementById('mobile-active-filters');
     if (!bar) return;
 
-    const categories = this.getCategories();
+    const categories = { circle: { icon: 'fas fa-circle' }, ...this.getCategories() };
     const activeEntries = Object.keys(categories).flatMap(key =>
       (appContext.searchHeader?.filters.active(key) ?? []).map(val => ({ key, cfg: categories[key], val })));
 
@@ -573,7 +573,7 @@ class MobileFilterUI {
       bar.innerHTML = '';
 
       activeEntries.forEach(({ key, cfg, val }) => {
-        const statusClass = key === 'doorState' ? ` mf-chip-${val}` : '';
+        const statusClass = key === 'doorState' || key === 'circle' ? ` mf-chip-${val}` : '';
         const countryCode = key === 'country' ? this.getCountryCode(val) : null;
         const specificIcon = appContext.searchHeader?.filters.icon(key, val);
         const iconHtml = countryCode

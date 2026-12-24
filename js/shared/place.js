@@ -64,3 +64,23 @@ export function escapeHtml(text) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
 }
+
+/**
+ * Kurzer Name für eine Gruppe von Spaces: „in Hamburg“, wenn alle dort liegen, sonst „um“ eine Stadt: Infrage kommen die mit
+ * vielen eigenen Spaces (bekannt: München statt Kirchseeon), davon zählt die mit den meisten in der Umgebung (mittendrin: Köln statt Aachen).
+ * Ohne Zusatz („Frankfurt am Main“ → „Frankfurt“), der Platz ist knapp.
+ * @param {Pick<import('./types.js').MakerSpace, 'loc'>[]} spaces @returns {{ city: string, isWhole: boolean }}
+ */
+export function groupPlace(spaces) {
+  const AROUND_KM = 40;
+  /** @type {Map<string, { own: number, near: number }>} */
+  const cities = new Map();
+  for (const { loc } of spaces) {
+    const near = spaces.filter(({ loc: other }) => calculateDistance(+loc.lat, +loc.long, +other.lat, +other.long) <= AROUND_KM).length;
+    const known = cities.get(loc.city);
+    cities.set(loc.city, { own: (known?.own ?? 0) + 1, near: Math.max(known?.near ?? 0, near) });
+  }
+  const most = Math.max(...[...cities.values()].map(({ own }) => own));
+  const [[city]] = [...cities].filter(([, { own }]) => own > most / 2).sort(([, a], [, b]) => b.near - a.near || b.own - a.own);
+  return { city: city.replace(/ (am|an der|im|ob der|bei|\().*/, ''), isWhole: cities.size === 1 };
+}

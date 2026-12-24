@@ -42,6 +42,8 @@ class SearchFilter {
     this.selectedStyles = new Set();
     this.styleStats = new Map();
     this.preFilteredLocations = null;
+    /** Angeklickter Kreis der Karte: Die Liste zeigt nur seine Spaces, auf der Karte bleiben auch die übrigen Pins @type {Set<number> | null} */
+    this.circle = null;
 
     // Marker-Visibility-Tracking für diff-basiertes updateMarkers()
     this._visibleMarkerIds = new Set();
@@ -162,6 +164,7 @@ class SearchFilter {
    */
   clearAllStyleFilters() {
     this.selectedStyles.clear();
+    this.circle = null;
   }
 
   /**
@@ -169,7 +172,7 @@ class SearchFilter {
    * @returns {boolean}
    */
   hasActiveFilters() {
-    return this.selectedStyles.size > 0;
+    return this.selectedStyles.size > 0 || !!this.circle;
   }
 
   /**
@@ -316,10 +319,15 @@ class SearchFilter {
       }
     }
 
-    // 2. Liste für Zoom (Priorisierung)
+    // 2. Liste und Zoom: nur der gewählte Kreis; passt darin nichts mehr zu den Filtern, gilt er nicht mehr
+    const { circle } = this;
+    const inCircle = circle ? finalFiltered.filter(location => circle.has(location.ID)) : [];
+    if (!inCircle.length) this.circle = null;
+    const listed = this.circle ? inCircle : finalFiltered;
+
     let locationsForZoom;
-    if (finalFiltered.length > 0) {
-      locationsForZoom = finalFiltered;
+    if (listed.length > 0) {
+      locationsForZoom = listed;
     } else if (this._currentIdMatch) {
       locationsForZoom = [this._currentIdMatch];
     } else {
@@ -332,18 +340,19 @@ class SearchFilter {
 
     appContext.routingManager?.onFiltersApplied();
     // Callback aufrufen
-    this._notifyResultsChange(finalFiltered, locationsForZoom);
+    this._notifyResultsChange(listed, locationsForZoom, finalFiltered);
   }
 
   /**
    * Benachrichtigt über Ergebnis-Änderungen
    * @param {MakerSpace[]} filteredLocations
    * @param {MakerSpace[]} locationsForZoom
+   * @param {MakerSpace[]} [onMap] zum Filter passende Pins (mehr als die Liste, wenn ein Kreis gewählt ist)
    */
-  _notifyResultsChange(filteredLocations, locationsForZoom) {
+  _notifyResultsChange(filteredLocations, locationsForZoom, onMap = filteredLocations) {
     this.lastFilteredLocations = filteredLocations;
     this.lastLocationsForZoom = locationsForZoom;
-    this.lastFilteredIds = new Set(filteredLocations.map(l => l.ID));
+    this.lastFilteredIds = new Set(onMap.map(l => l.ID));
     document.dispatchEvent(new Event('filterResultsChanged'));
     if (this._onResultsChange) {
       this._onResultsChange(filteredLocations, locationsForZoom,

@@ -299,6 +299,20 @@ class ZoomManager {
     this.map.setView(center, zoom, { animate: true, duration: 0.35 });
   }
 
+  /**
+   * Angeklickter Kreis: hinfliegen und als Ausschnitt merken, zu dem der Knopf „zurück“ führt.
+   * @param {import('leaflet').LatLngBounds} bounds @param {import('leaflet').LatLng[]} latlngs @param {import('leaflet').LatLng} center @param {number} zoom
+   */
+  flyToArea(bounds, latlngs, center, zoom) {
+    this.previousZoomBounds = bounds;
+    this._area = { bounds, latlngs };
+    this._userMoved = false;
+    this._run++;
+    this._isAutoZooming = true;
+    this.map.once('moveend', () => { this._isAutoZooming = false; });
+    this.map.flyTo(center, zoom, { duration: 0.6 });
+  }
+
   /** Wartenden Auto-Zoom verwerfen */
   cancelAutoZoom() {
     clearTimeout(this.zoomDebounceTimeout);

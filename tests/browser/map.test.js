@@ -298,6 +298,27 @@ test('Karte', { concurrency: 4 }, async t => {
       await until(async () => assert.deepEqual(await popups(), [0, 0], 'Maus weg: flaches Popup weg'));
     }),
 
+    flow('Klick auf einen Kreis: Liste zeigt nur seine Spaces (Chip mit Ort), die übrigen Pins bleiben; Chip und Escape stellen Liste und Ausschnitt wieder her', DESKTOP, async page => {
+      const start = await settledZoom(page);
+      const listed = () => page.locator('#suggestions-dropdown .listing-item').count();
+      const all = await listed();
+      const pins = () => page.evaluate(() => window.app.searchHeader.searchFilter._visibleMarkerIds.size);
+      const allPins = await pins();
+      for (const goBack of [() => page.locator('.filter-pill-circle').click(), () => page.keyboard.press('Escape')]) {
+        const circle = page.locator('.marker-cluster', { hasText: /^9 / }).first();
+        await circle.click();
+        await until(async () => assert.equal(await listed(), 9));
+        assert.match(await page.locator('.filter-pill-circle').innerText(), /^9 (in|um) \p{L}+/u);
+        assert.equal(await pins(), allPins);
+        assert.ok(await settledZoom(page) > start + 1);
+        await goBack();
+        await until(async () => assert.equal(await listed(), all));
+        assert.equal(await page.locator('.filter-pill-circle').count(), 0);
+        await until(async () => assert.ok(Math.abs(await zoom(page) - start) < 0.05, 'alter Ausschnitt'));
+        await settledZoom(page);
+      }
+    }),
+
     flow('Desktop: Maus auf einem Kreis nennt bis zu 9 Spaces; größere Kreise zeigen nur die Zahl', DESKTOP, async page => {
       await settledZoom(page);
       const circles = await page.evaluate(() => {
