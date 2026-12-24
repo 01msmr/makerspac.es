@@ -319,19 +319,39 @@ test('Karte', { concurrency: 4 }, async t => {
       }
     }),
 
-    flow('Desktop: Maus auf einem Kreis nennt bis zu 9 Spaces; größere Kreise zeigen nur die Zahl', DESKTOP, async page => {
+    flow('Desktop: Kleine Kreise nennen ihre Spaces; der Weg über den Kegel hält die Liste offen, ein Klick auf einen Namen öffnet ihn', DESKTOP, async page => {
       await settledZoom(page);
-      const circles = await page.evaluate(() => {
-        const { clusterGroup } = window.app, found = {};
-        clusterGroup._featureGroup.eachLayer(l => { const n = l.getChildCount?.(); if (n) found[n <= 9 ? 'small' : 'large'] ??= l; });
-        found.small.fire('mouseover', {}, true);
-        const names = document.querySelectorAll('.cluster-names-list > div').length;
-        found.small.fire('mouseout', {}, true); found.large.fire('mouseover', {}, true);
-        return { size: found.small.getChildCount(), names, large: document.querySelectorAll('.cluster-names').length };
-      });
-      assert.ok(circles.names > 1);
-      assert.equal(circles.names, circles.size);
-      assert.equal(circles.large, 0);
+      const names = page.locator('.cluster-name');
+      const center = async circle => { const box = await circle.boundingBox(); return { x: box.x + box.width / 2, y: box.y + box.height / 2 }; };
+
+      const large = await center(page.locator('.marker-cluster-large').first());
+      await page.mouse.move(large.x, large.y);
+      await page.waitForTimeout(400);
+      assert.equal(await names.count(), 0, 'große Kreise fahren nur hinein');
+
+      const circle = page.locator('.marker-cluster-small', { hasText: /^7 / }).first(), from = await center(circle);
+      await page.mouse.move(from.x, from.y);
+      await until(async () => assert.equal(await names.count(), 7));
+      const list = await page.locator('.cluster-names').boundingBox(), edge = list.x > from.x ? list.x : list.x + list.width;
+      for (let step = 1; step <= 5; step++) {   // langsamer als der Nachlauf (300 ms)
+        await page.mouse.move(from.x + (edge - from.x) * step / 5, from.y);
+        await page.waitForTimeout(100);
+      }
+      assert.equal(await names.count(), 7, 'auf dem Kegel bleibt die Liste');
+      const name = (await names.nth(2).innerText()).trim();
+      await names.nth(2).click();
+      await until(async () => assert.equal((await page.locator('.leaflet-popup h3').innerText()).trim(), name));
+      assert.equal(await names.count(), 0);
+      assert.equal(await page.locator('.marker-cluster.is-hovered').count(), 0);
+    }),
+
+    flow('Desktop: Verlässt die Maus Kreis und Liste, verschwinden die Namen', DESKTOP, async page => {
+      await settledZoom(page);
+      const box = await page.locator('.marker-cluster-small', { hasText: /^7 / }).first().boundingBox();
+      await page.mouse.move(box.x + 14, box.y + 14);
+      await until(async () => assert.equal(await page.locator('.cluster-name').count(), 7));
+      await page.mouse.move(5, 795);
+      await until(async () => assert.equal(await page.locator('.cluster-name, .marker-cluster.is-hovered').count(), 0));
     }),
 
     flow('Phone: Auch knapp neben einem kleinen Kreis zählt das Tippen (halbe Fingerbreite); weiter weg nicht', PHONE, async page => {

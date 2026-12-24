@@ -65,7 +65,7 @@ export class NearbyHint {
 
     // Nur auf der freien Karte sichtbar (nicht auf Knöpfen, Popups; auf Pins und Kreisen steht dort das Namensschild)
     const target = /** @type {HTMLElement} */ (e.target);
-    const isOverMap = document.getElementById('map')?.contains(target) && !target.closest('.leaflet-control-container, .leaflet-popup, .leaflet-marker-icon');
+    const isOverMap = document.getElementById('map')?.contains(target) && !target.closest('.leaflet-control-container, .leaflet-popup, .leaflet-marker-icon, .cluster-names');
     const settingsOpen = document.querySelector('.settings-switcher .settings-popover:not(.is-hidden)');
     if (!isOverMap || settingsOpen || this.isSuppressed()) { this.hide(); return; }
 

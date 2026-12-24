@@ -105,7 +105,8 @@ const SETTINGS = {
   debounceMs:             150,
   zoomDebounceMs:         800,
   peekOpenMs:            150,    // Maus so lange auf dem flachen Popup → klappt auf (kürzer wäre es beim Darüberfahren schon offen)
-  peekHideMs:            300,    // so lange bleibt es nach dem Verlassen stehen: Weg vom Pin zum flachen Popup
+  peekHideMs:            300,    // so lange bleiben flaches Popup und Namensliste nach dem Verlassen stehen: Weg vom Pin/Kreis dorthin
+  namesShowMs:            80,    // Maus so lange auf einem Kreis → Namensliste (beim Darüberstreichen blitzt so nichts auf; gefühlt noch sofort)
   popupDelayMs:           0,      // Popup öffnet sofort (Maus auf einem Listeneintrag; am Pin erst per Klick)
   popupGraceFromListMs: 1500,    // Karenz nach Verlassen eines LISTENEINTRAGS (Weg Dropdown → Pin/Popup ist länger als Pin → Popup); Betreten des Popups macht es sticky
   pinOpacity:            0.8,    // leichte Transparenz der Pins (alle Geräte; war 0,66); im SVG (nicht am Marker-Element), damit der Halo nicht mit abgedunkelt/abgeschnitten wird

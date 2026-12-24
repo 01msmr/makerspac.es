@@ -1,5 +1,6 @@
 // @ts-check
-// cluster-names.js — Namensliste beim Überfahren einer kleinen Gruppe (nur Maus), per Kegel mit dem Kreis verbunden. Reine Vorschau: Der Klick fährt hinein.
+// cluster-names.js — Namensliste beim Überfahren einer kleinen Gruppe (nur Maus), per Kegel mit dem Kreis verbunden.
+// Klick auf einen Namen öffnet den Space, Klick auf den Kreis fährt hinein. Der Kegel ist auch der Weg der Maus: Auf ihm bleibt die Liste stehen.
 
 /** @typedef {import('../shared/types.js').MakerSpace} MakerSpace */
 
@@ -7,7 +8,7 @@ import AppConfig from '../shared/config.js';
 import { statusColorVar } from '../shared/colours.js';
 
 /** Bis so viele Spaces zeigt eine Gruppe ihre Namen; darüber wäre es eine zweite Trefferliste */
-export const MAX_NAMES = 9;
+export const MAX_NAMES = 12;
 const EDGE_GAP = 8;
 const LEAFLET_GAP = 6;   // so viel Abstand bringt der Leaflet-Stil schon mit
 const CORNER = 8;        // runde Ecken des Schilds (--radius-small)
@@ -15,34 +16,60 @@ const CONE = 40;         // Abstand Kreis ↔ Liste
 const CONE_ANGLE = 15 * Math.PI / 180;
 const CONE_BOX = 80;     // so weit reicht die Zeichenfläche des Kegels über das Schild hinaus (main-components.css)
 
+/** @typedef {{ icon: HTMLElement, latlng: any, spaces: MakerSpace[], onPick: (space: MakerSpace) => void }} Circle */
+
 /** @type {any} */ let tooltip = null;
+/** Kreis, dessen Namen gerade zu sehen sind @type {HTMLElement | null} */ let shownIcon = null;
+/** @type {ReturnType<typeof setTimeout> | undefined} */ let showTimer;
+/** @type {ReturnType<typeof setTimeout> | undefined} */ let hideTimer;
 
 /** Türsymbol in der Statusfarbe, nur wo es einen Türstatus gibt @param {MakerSpace} space @returns {HTMLElement | ''} */
 export function doorIcon(space) {
   if (!space.spaceapi?.endpoint) return '';
   const icon = document.createElement('i');
   icon.className = AppConfig.getStatusIcon(space.isOpen);
-  icon.style.color = statusColorVar(space);
+  icon.style.setProperty('--status-color', statusColorVar(space));
   return icon;
 }
 
-/** Zeile der Liste: das Türsymbol hinter dem Namen, so entsteht bei Spaces ohne keine Lücke @param {MakerSpace} space */
-function row(space) {
+/** Zeile der Liste: das Türsymbol hinter dem Namen, so entsteht bei Spaces ohne keine Lücke @param {MakerSpace} space @param {() => void} onClick */
+function row(space, onClick) {
   const line = document.createElement('div');
+  line.className = 'cluster-name';
+  line.style.setProperty('--status-color', statusColorVar(space));
+  line.addEventListener('click', onClick);   // nur Maus: mit der Tastatur führt der Kreis zur Trefferliste mit denselben Namen
   line.append(space.name, doorIcon(space));   // Nutzerdaten: nie als HTML
   return line;
 }
 
-/**
- * Namen einer kleinen Gruppe: rechts neben dem Kreis, ohne Platz dort links; ein Kegel verbindet beide.
- * @param {any} map @param {any} latlng Kreismitte @param {MakerSpace[]} spaces @param {number} radius Kreis
- */
-export function showNames(map, latlng, spaces, radius) {
+/** Maus auf einem Kreis: hervorheben, gleich darauf die Namen @param {any} map @param {Circle} circle */
+export function enterCircle(map, circle) {
+  circle.icon.classList.add('is-hovered');
+  clearTimeout(showTimer);
+  if (shownIcon === circle.icon) clearTimeout(hideTimer);
+  else showTimer = setTimeout(() => showNames(map, circle), AppConfig.settings.namesShowMs);
+}
+
+/** Maus hat den Kreis verlassen: Die Liste bleibt noch kurz stehen, auf Kegel und Liste beliebig lang @param {HTMLElement | null} icon */
+export function leaveCircle(icon) {
+  clearTimeout(showTimer);
+  if (icon !== shownIcon) icon?.classList.remove('is-hovered');
+  hideNamesSoon();
+}
+
+function hideNamesSoon() {
+  clearTimeout(hideTimer);
+  hideTimer = setTimeout(hideNames, AppConfig.settings.peekHideMs);
+}
+
+/** Namen einer kleinen Gruppe: rechts neben dem Kreis, ohne Platz dort links; ein Kegel verbindet beide @param {any} map @param {Circle} circle */
+function showNames(map, { icon, latlng, spaces, onPick }) {
   hideNames();
   if (spaces.length > MAX_NAMES) return;
+  const radius = icon.offsetHeight / 2;
   const list = document.createElement('div');
   list.className = 'cluster-names-list';
-  list.append(...[...spaces].sort((a, b) => a.name.localeCompare(b.name)).map(row));
+  list.append(...[...spaces].sort((a, b) => a.name.localeCompare(b.name)).map(space => row(space, () => { hideNames(); onPick(space); })));
 
   const area = map.getContainer().getBoundingClientRect(), panel = document.querySelector('.search-container')?.getBoundingClientRect();
   const center = map.latLngToContainerPoint(latlng);
@@ -54,7 +81,11 @@ export function showNames(map, latlng, spaces, radius) {
   let element = place('right');
   const { width, height, right } = element.getBoundingClientRect();
   const hasRoom = right <= Math.min(area.right, panel?.left ?? Infinity) - EDGE_GAP || center.x - radius - CONE - width < EDGE_GAP;
-  if (!hasRoom) { hideNames(); element = place('left'); }
+  if (!hasRoom) { discard(); element = place('left'); }
+  shownIcon = icon;
+  L.DomEvent.disableClickPropagation(element);   // sonst gälte der Klick auch der Karte darunter
+  element.addEventListener('mouseenter', () => { clearTimeout(showTimer); clearTimeout(hideTimer); });
+  element.addEventListener('mouseleave', hideNamesSoon);
 
   // am oberen/unteren Kartenrand verschieben, aber nur so weit, dass der Kegel noch in die Kante der Liste läuft
   const reach = height / 2 - radius - CORNER, free = Math.max(0, reach);
@@ -91,6 +122,14 @@ export function conePath({ x, y }, radius, edge, height) {
 }
 
 export function hideNames() {
+  clearTimeout(showTimer);
+  clearTimeout(hideTimer);
+  shownIcon?.classList.remove('is-hovered');
+  shownIcon = null;
+  discard();
+}
+
+function discard() {
   const element = tooltip?.getElement();
   tooltip?.remove();
   element?.remove();   // Leaflet selbst ließe es noch 0,2 s stehen

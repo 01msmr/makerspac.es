@@ -162,11 +162,13 @@
 
 /* ═══ Namensliste beim Überfahren einer Gruppe (cluster-names.js) ═══ */
 .leaflet-tooltip.cluster-names {
-  padding: 5px 9px;
+  padding: 2.5px 3px;
   border: 1px solid var(--outline-color);
   border-radius: var(--radius-small);
   background: var(--popup-bg);
   backdrop-filter: blur(3px);   /* wie das Popup */
+  pointer-events: auto;
+  cursor: default;
   color: var(--popup-text);
   font: 600 13px/19px var(--font-family);
   box-shadow: 0 2px 8px var(--shadow-color);
@@ -184,13 +186,18 @@
   border: 0;
   /* „kommt aus dem Kreis“: dort seine volle Farbe (keine Naht), zur Liste hin immer lichter. 40 px = Kreisrand, 80 px = Listenkante */
   background: linear-gradient(var(--cone-direction), var(--popup-text) 40px, color-mix(in srgb, var(--popup-text) 20%, transparent) 80px);
-  clip-path: var(--cone);
+  clip-path: var(--cone);   /* gilt auch für die Maus */
+  pointer-events: auto;      /* Weg der Maus zur Liste */
 }
-.cluster-names-list {
-  display: grid;
-  gap: 5px;
+/* Zeilen ohne Lücken dazwischen: jeder Klick trifft einen Namen */
+.cluster-name {
+  padding: 2.5px 6px;
+  border-radius: 5px;
+  cursor: pointer;
 }
-.cluster-names-list i { margin-left: 6px; }
+.cluster-name i { margin-left: 6px; color: var(--status-color); }
+.cluster-name:hover { background: var(--status-color); color: white; }   /* wie Termin und Adresse im Popup */
+.cluster-name:hover i { color: inherit; }
 
 /* ═══ Gruppen (Cluster) ═══ */
 .marker-cluster {
@@ -229,6 +236,7 @@
   background-color: var(--popup-text);
 }
 .marker-cluster.is-hovered div { color: var(--dropdown-bg); }
+.marker-cluster-medium, .marker-cluster-large { cursor: zoom-in; }   /* ohne Namensliste: der Klick fährt hinein */
 
 .marker-cluster-small div,
 .marker-cluster-medium div,

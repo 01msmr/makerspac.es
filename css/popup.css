@@ -141,7 +141,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.popup-peek i { margin-right: 6px; }
+.popup-peek i { margin-right: 6px; color: var(--status-color); }
 
 /* s. CLICK_GUARD_MS */
 .popup-unfolding :is(a, button, .bookmark-icon, .popup-bookmark) { pointer-events: none; }

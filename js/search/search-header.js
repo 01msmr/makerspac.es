@@ -493,6 +493,10 @@ export class SearchHeader {
     }
     this.searchFilter.applyPreFilters([location]);
     this.searchBar.value = location.name;
+    // Der Pin steckte in einem Kreis: Jetzt steht er allein. Lag er außerhalb des Ausschnitts, zeichnet ihn Leaflet erst nach der Fahrt
+    const open = () => { if (marker && !marker.isPopupOpen() && this.searchBar.value === location.name) this._openPopup(marker); };
+    open();
+    if (marker && !marker.isPopupOpen()) this.map?.once('moveend', open);
     this.showOnly([location]);
     const item = this.list?.items[0];
     if (!item) return;
