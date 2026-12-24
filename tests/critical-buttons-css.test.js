@@ -51,13 +51,13 @@ test('Tablet (Touch ≥ 600 px): das 4×4-Dropdown-Grid sitzt IM Bottom-UI — k
   assert.match(rule, /max-height: 176px;/);
 });
 
-test('Tablet (Touch ≥ 600 px): Zahnrad/Glocke-Leiste oben RECHTS in der Ecke (keine 300-px-Suchspalte reservieren — die gibt es dort nicht), Begrüßungskarten darunter rechtsbündig', () => {
+test('Tablet (Touch ≥ 600 px): Zahnrad-Leiste oben RECHTS in der Ecke (keine 300-px-Suchspalte reservieren — die gibt es dort nicht), Meldung darunter rechtsbündig', () => {
   const css = readFileSync(new URL('../css/main-responsive.css', import.meta.url), 'utf8');
   const block = css.match(/@media \(min-width: 600px\) and \(pointer: coarse\) \{([\s\S]*?)\n\}\n/)[1];
   const bar = block.match(/\.settings-switcher \{([^}]*)\}/)[1];
   assert.match(bar, /right: calc\(1em \+ 12px\)/);
   assert.doesNotMatch(bar, /300px/);
-  assert.match(readFileSync(new URL('../js/extras/favorite-greeting.js', import.meta.url), 'utf8'), /isPhone\(\) \? '12px' : `\$\{Math\.max\(0, window\.innerWidth - r\.right\)\}px`/);
+  assert.match(readFileSync(new URL('../css/greeting.css', import.meta.url), 'utf8'), /@media [^{]*\(pointer: coarse\) \{[\s\S]*?\.greeting-stack \{ top: calc\(100% \+ 8px[^}]*right: 0; \}/);
 });
 
 test('Tablet: Tasten-Spalte links — Trenner auf den Zeilentrennern der Liste, Hoch/Runter je doppelte Zeilenhöhe (Portrait 2+2 Zeilen), Querformat 6×2 Einträge, Hoch 1 + Runter 1 Zeile; Spalte nur neben der Liste (nicht neben der Chip-Leiste)', () => {

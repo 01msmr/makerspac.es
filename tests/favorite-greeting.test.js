@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { embedPanel, snippets } from './_overlay.js';
 import { readFileSync } from 'node:fs';
-import { formatIn, formatClock, doorStatus, statusColorVar, readTimeMs, splitCards } from '../js/extras/favorite-greeting.js';
+import { formatIn, formatClock, statusColorVar, isUnseen } from '../js/extras/favorite-greeting.js';
 import { dueSpaces } from '../js/data/push-due.js';
 import { installI18n } from './_i18n.js';
 import { componentsCss, searchCss } from './_css.js';
@@ -20,22 +20,18 @@ test('formatIn: Dauer bis zum Termin je Sprache', () => {
   assert.equal(formatIn(30, 'xx'), 'in 30 min', 'Fallback en');
 });
 
-test('formatClock / readTimeMs / splitCards', () => {
+test('formatClock', () => {
   assert.equal(formatClock(19 * 60), '19:00');
   assert.equal(formatClock(7 * 60 + 5), '07:05');
-  assert.equal(readTimeMs(0), 8000, 'mindestens 8 s');
-  assert.equal(readTimeMs(10000), 20000, 'höchstens 20 s');
-  assert.equal(readTimeMs(100), 12000);
-  assert.deepEqual(splitCards([1, 2, 3, 4, 5], 3), { shown: [1, 2, 3], more: 2 });
-  assert.deepEqual(splitCards([1, 2], 3), { shown: [1, 2], more: 0 });
 });
 
-test('doorStatus: nur der ECHTE Türstatus, nie aus dem Termin', () => {
-  assert.equal(doorStatus({ isOpen: true }), 'open');
-  assert.equal(doorStatus({ isOpen: false }), 'closed');
-  assert.equal(doorStatus({ weekly: { weekday: 3, time: 1900 } }), 'unknown');
-  assert.equal(doorStatus({ isOpen: null }), 'unknown');
-  assert.equal(doorStatus(undefined), 'unknown');
+test('isUnseen: Karte bis zum Schließen; geschlossen gilt je Space und Tag, ein neuer Favorit bringt sie zurück', () => {
+  const a = { id: 1, date: '2026-12-02' }, b = { id: 2, date: '2026-12-02' };
+  assert.equal(isUnseen([a], {}), true);
+  assert.equal(isUnseen([a], { 1: '2026-12-02' }), false);
+  assert.equal(isUnseen([a], { 1: '2026-11-25' }), true, 'letzte Woche geschlossen');
+  assert.equal(isUnseen([a, b], { 1: '2026-12-02' }), true, 'zweiter Favorit kommt dazu');
+  assert.equal(isUnseen([], {}), false);
 });
 
 test('dueSpaces: ignoreQuiet zeigt auch nachts, Standard (Push) bleibt stumm', () => {
@@ -53,32 +49,16 @@ test('Wiring: lazy aus map.js, im SW-Precache, NICHT in modulepreload; Server im
   assert.match(sw, /'\/js\/data\/push-due\.js'/);
   assert.ok(!/favorite-greeting\.js/.test(read('index.html')), 'lazy: nicht in modulepreload');
   assert.match(read('tools/lib/push-due.js'), /export \* from '\.\.\/\.\.\/js\/data\/push-due\.js'/);
-  assert.match(read('js/settings/settings-menu.js'), /dispatchEvent\(new Event\('settingsPopoverOpened'\)\)/);
 });
 
-test('Glocke/Karten: Stil-Regeln (Farben, Anzahl, Logo-Abdimmen, Zoom-Reset aus dem Layout)', () => {
-  const css = componentsCss();
-  // Glocke: Farben wie das Zahnrad daneben, Anzahl steht darin; kein Hinweis-Popup
-  assert.match(css, /\.settings-bell i \{[^}]*color: var\(--dropdown-bg\);/s);
-  assert.match(css, /\.settings-bell span \{[^}]*color: var\(--text-color\);/s);
-  const bell = read('js/extras/favorite-greeting.js').match(/function syncBell\(\) \{.*?\n\}/s)?.[0] || '';
-  assert.match(bell, /textContent = String\(S\.due\.length\)/);
-  assert.ok(!/microtip/.test(bell));
-  // Karten: Hintergrund = Statusfarbe (--status-color, vom Skript je Space gesetzt), Text/Symbole weiß; Rückfall gelb
-  assert.match(css, /\.greeting-card \{[^}]*background: var\(--status-color, var\(--microtip-background-color\)\);[^}]*color: white;/s);
-  assert.match(css, /\.greeting-pin \{[^}]*color: white;/s);
-  assert.match(read('js/extras/favorite-greeting.js'), /card\.style\.setProperty\('--status-color', statusColorVar\(loc\)\)/);
-  assert.match(read('css/main-layout.css'), /\.title\.greeting-dim/);
+test('Stil-Regeln: Karte und Stapelkanten in der Statusfarbe, getrennt durch einen durchsichtigen Spalt; Namen nie als HTML', () => {
+  const css = read('css/greeting.css');
+  assert.match(css, /\.greeting-stack \{[^}]*gap: 2px;/s);
+  for (const part of ['card', 'edge']) assert.match(css, new RegExp(`\\.greeting-${part} \\{[^}]*background: var\\(--status-color, var\\(--space-hover\\)\\);`, 's'));
   assert.match(read('css/main-layout.css'), /\.desktop-rezoom-btn \{[^}]*position: absolute;[^}]*\}\s*\.desktop-rezoom-btn\.visible \{\s*position: static;/s);
-});
-
-test('Genie: nur transform/opacity (WAAPI), Reduced Motion nur Fade; Namen nie als HTML', () => {
   const js = read('js/extras/favorite-greeting.js');
-  assert.match(js, /translate: `\$\{dx\}px \$\{dy\}px`/);
-  assert.match(js, /scale: '0\.06 0\.03'/);
-  assert.match(js, /prefers-reduced-motion: reduce/);
   assert.match(js, /name\.textContent = d\.name/);
-  assert.ok(!/innerHTML\s*=\s*`[^`]*\$\{d\.name/.test(js));
+  assert.ok(!/innerHTML\s*=\s*`/.test(js));
 });
 
 test('Farbschema: Umschalten ohne wirksame Änderung (auto ↔ hell/dunkel) baut den Kartenstil nicht neu auf', () => {

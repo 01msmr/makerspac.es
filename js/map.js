@@ -154,7 +154,7 @@ function loadExtrasWhenIdle() {
 
   whenIdle(() => preloadStyles(), 3000);   // Einstellungen, Dialoge, „+“-Fenster
 
-  // Begrüßung: Favoriten mit Termin in ≤ 3 Std. als Karten + Glocke
+  // Begrüßung: Favoriten mit Termin in ≤ 3 Std. als Karte, geschlossen als kleiner Kreis
   whenIdle(async () => {
     const { initGreeting } = await import('./extras/favorite-greeting.js');
     initGreeting(appContext);

@@ -194,13 +194,6 @@ export class RoutingManager {
     this._withoutAddress(() => this._showPlace({ country: countryName }));
   }
 
-  /** Favoriten-Filter einschalten; Land und Stadt bleiben (UND). */
-  showFavorites() {
-    const city = this._cityPill()?.text;
-    this.styleFilterManager?.setStyleFilter('bookmarked', true);
-    this._withoutAddress(() => this._showPlace({ country: this._activeCountryFilter, city }));
-  }
-
   _findAllCountries() {
     const countries = new Set();
     this.json.forEach(loc => {

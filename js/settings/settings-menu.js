@@ -35,7 +35,6 @@ export class SettingsMenu {
     const byKeyboard = this.store.gearButton.matches(':focus-visible');
     this.el.classList.remove('is-hidden');
     hideToast();   // läge auf dem Handy über den ersten Zeilen
-    window.dispatchEvent(new Event('settingsPopoverOpened'));   // favorite-greeting.js: Begrüßungskarten schließen
     this.store.gearButton.style.visibility = 'hidden';
     this.refresh();
     if (byKeyboard) this.el.querySelector('.settings-close-btn').focus();

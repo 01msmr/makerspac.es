@@ -1,27 +1,23 @@
 // @ts-check
-// favorite-greeting.js — Begrüßung beim Seitenbesuch: Favoriten mit Wochentermin, der in ≤ 3 Std. beginnt (Regel = Push, push-due.js),
-// als kleine Karten oben + Glocke in der Leiste (.settings-switcher). Lazy (map.js, nach dem Start in Leerlaufzeit).
-//   Karten:  Desktop bis 3, Touch bis 2 (kompakt); darüber „+x weitere“ → Favoriten-Filter. Einfahren von oben, Schließen = „Genie“-Einschrumpfen
-//            in die Glocke (nur transform/opacity, WAAPI — billig auch auf schwachen Geräten). Gemeinsamer Lesezeit-Timer, pausiert bei Hover/Halten.
-//   Glocke:  nur solange etwas ansteht; zeigt die Anzahl, Farben wie das Zahnrad daneben.
-//            Klick = Karten zeigen/schließen (umgekehrt dasselbe); Einstellungen öffnen (Event 'settingsPopoverOpened') schließt sie.
+// favorite-greeting.js — Meldung beim Seitenbesuch: Favoriten mit Wochentermin, der in ≤ 3 Std. beginnt (Regel = Push, push-due.js).
+// Lazy (map.js, nach dem Start in Leerlaufzeit). Drei Zustände in einem Element (.greeting in der Leiste .settings-switcher, Platz: greeting.css):
+//   Karte:   die nächste Meldung bleibt stehen, bis sie geschlossen wird oder der Termin beginnt; „+2“ und Stapelkanten zeigen weitere an.
+//   Liste:   „+2“ klappt alle auf.
+//   Kreis:   nach dem Schließen (× oder Space geöffnet) ein kleiner roter Kreis unter dem Zahnrad, holt die Meldungen zurück.
+//            Gemerkt je Space und Tag; kommt ein weiterer Favorit dazu, erscheint wieder die Karte.
 //   Nicht in Embed/Demo (eigene Einstiege), nicht mit ?noui. Die System-Push-Meldung bleibt davon unberührt (sw.js).
 import { appContext } from '../shared/app-context.js';
 import { dueSpaces, markSent } from '../data/push-due.js';
-import { isTouch, isPhone } from '../shared/layout-mode.js';
 
-const SHOWN_KEY = 'greetShown';       // { <Space-ID>: 'YYYY-MM-DD' } — je Space und Tag nur einmal automatisch zeigen
-const MAX_DESKTOP = 3;
-const MAX_TOUCH = 2;
+const CLOSED_KEY = 'greetShown';      // { <Space-ID>: 'YYYY-MM-DD' } — heute geschlossene Meldungen
 const REFRESH_MS = 60_000;
-const IN_MS = 180, STAGGER_MS = 60, OUT_MS = 320;
-const READ_BASE_MS = 6000, READ_PER_CHAR_MS = 60, READ_MIN_MS = 8000, READ_MAX_MS = 20000;
+const MAX_EDGES = 2;                  // Stapelkanten unter der Karte
 
 /** Englischer Rückfall, falls die Sprachdatei fehlt (Texte je Sprache: lang.json → greeting) */
 const FALLBACK = { in: 'in', now: 'now', more: 'more', close: 'Close', h: 'h', min: 'min', bell: { one: 'Today: 1 reminder', other: 'Today: {n} reminders' } };
 const textFor = (/** @type {string|undefined} */ lang) => /** @type {typeof FALLBACK} */ (appContext.i18n?.get('greeting', lang) || FALLBACK);
-/** Beschriftung der Glocke für Vorleseprogramme: „Heute 3 Meldungen“ */
-const bellText = (t, n) => (n === 1 ? t.bell.one : t.bell.other).replace('{n}', String(n));
+/** Beschriftung des Kreises für Vorleseprogramme: „Heute 3 Meldungen“ */
+const countText = (/** @type {typeof FALLBACK} */ t, /** @type {number} */ n) => (n === 1 ? t.bell.one : t.bell.other).replace('{n}', String(n));
 
 // ── reine Helfer (getestet) ──────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -38,220 +34,117 @@ export function formatIn(minutes, lang) {
 export const formatClock = startMinutes =>
   `${String(Math.floor(startMinutes / 60)).padStart(2, '0')}:${String(startMinutes % 60).padStart(2, '0')}`;
 
-/** Echter Türstatus eines Spaces: 'open' | 'closed' | 'unknown' (nie aus dem Termin abgeleitet) */
-export const doorStatus = location => (location?.isOpen === true ? 'open' : location?.isOpen === false ? 'closed' : 'unknown');
+/** Statusfarbe als CSS-Variable (wie listing-core getStatusColor): offen / geschlossen / unbekannt (mit SpaceAPI) / sonst Standard; nie aus dem Termin abgeleitet */
+export const statusColorVar = location => location?.isOpen === true ? 'var(--space-open)' : location?.isOpen === false ? 'var(--space-closed)'
+  : location?.spaceapi?.endpoint ? 'var(--space-unknown)' : 'var(--space-hover)';
 
-/** Statusfarbe als CSS-Variable (wie listing-core getStatusColor): offen / geschlossen / unbekannt (mit SpaceAPI) / sonst Standard */
-export const statusColorVar = location => {
-  const d = doorStatus(location);
-  return d === 'open' ? 'var(--space-open)' : d === 'closed' ? 'var(--space-closed)' : location?.spaceapi?.endpoint ? 'var(--space-unknown)' : 'var(--space-hover)';
-};
-
-/** Lesezeit des Stapels: 6 s + 60 ms je Zeichen, 8–20 s */
-export const readTimeMs = chars => Math.min(READ_MAX_MS, Math.max(READ_MIN_MS, READ_BASE_MS + READ_PER_CHAR_MS * chars));
-
-/** Wie viele Karten gezeigt werden und wie viele „weitere“ bleiben */
-export function splitCards(due, max) {
-  return { shown: due.slice(0, max), more: Math.max(0, due.length - max) };
-}
+/** Karte zeigen? Ja, sobald eine anstehende Meldung heute noch nicht geschlossen wurde */
+export const isUnseen = (due, closed) => due.some(d => closed[d.id] !== d.date);
 
 // ── DOM ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-/** @typedef {{ locationById: Map<number, any>, bookmarks?: { getBookmarkedIds(): number[] }, routingManager?: any }} GreetCtx */
+/** @typedef {{ locationById: Map<number, any>, bookmarks?: { getBookmarkedIds(): number[] } }} GreetCtx */
 
-/** @type {{ ctx: GreetCtx|null, due: any[], stack: HTMLElement|null, bell: HTMLElement|null, timer: ReturnType<typeof setTimeout>|null, left: number, startedAt: number, open: boolean, swipeY: number|null }} */
-const S = { ctx: null, due: [], stack: null, bell: null, timer: null, left: 0, startedAt: 0, open: false, swipeY: null };
+/** @type {{ ctx: GreetCtx|null, el: HTMLElement|null, closed: Record<string, string>, expanded: boolean, shown: string }} */
+const S = { ctx: null, el: null, closed: {}, expanded: false, shown: '' };
 
 const lang = () => appContext.i18n?.currentLang;
-const reduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
 const toolbar = () => /** @type {HTMLElement|null} */ (document.querySelector('.settings-switcher'));
 
-function loadShown() { try { return JSON.parse(localStorage.getItem(SHOWN_KEY) || '{}') || {}; } catch { return {}; } }
-function saveShown(v) { try { localStorage.setItem(SHOWN_KEY, JSON.stringify(v)); } catch { /* ohne localStorage: ggf. erneut zeigen */ } }
+function loadClosed() { try { return JSON.parse(localStorage.getItem(CLOSED_KEY) || '{}') || {}; } catch { return {}; } }
+function saveClosed(v) { S.closed = v; try { localStorage.setItem(CLOSED_KEY, JSON.stringify(v)); } catch { /* ohne localStorage: gilt bis zum Neuladen */ } }
 
 function computeDue() {
-  const ctx = S.ctx;
-  const ids = ctx?.bookmarks?.getBookmarkedIds?.() || [];
-  return dueSpaces(ids, ctx?.locationById || new Map(), {}, new Date(), { ignoreQuiet: true });
+  const ids = S.ctx?.bookmarks?.getBookmarkedIds?.() || [];
+  return dueSpaces(ids, S.ctx?.locationById || new Map(), {}, new Date(), { ignoreQuiet: true });
 }
 
-// Glocke
-function syncBell() {
-  const tb = toolbar();
-  if (!tb || S.due.length === 0) { S.bell?.remove(); S.bell = null; return; }
-  if (!S.bell) {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'settings-bell';
-    b.innerHTML = '<i class="fas fa-bell" aria-hidden="true"></i><span aria-hidden="true"></span>';
-    b.addEventListener('click', e => { e.stopPropagation(); S.open ? hideAll() : showCards(); });
-    tb.insertBefore(b, tb.querySelector('.settings-gear-button-solo:not(.desktop-rezoom-btn)'));
-    S.bell = b;
-  }
-  /** @type {HTMLElement} */ (S.bell.querySelector('span')).textContent = String(S.due.length);
-  S.bell.setAttribute('aria-label', bellText(textFor(lang()), S.due.length));
+/** @param {string} className @param {string} label @param {() => void} onClick @param {string} [text] */
+function button(className, label, onClick, text = '') {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = className;
+  b.setAttribute('aria-label', label);
+  b.textContent = text;
+  b.addEventListener('click', e => { e.stopPropagation(); onClick(); });
+  return b;
 }
 
-// Karten
-function placeStack() {
-  const tb = toolbar(), st = S.stack;
-  if (!tb || !st) return;
-  const r = tb.getBoundingClientRect();
-  if (isTouch()) { st.style.top = `${r.bottom + 8}px`; st.style.right = isPhone() ? '12px' : `${Math.max(0, window.innerWidth - r.right)}px`; }   // unter der Leiste; Tablet: rechtsbündig mit ihr (Leiste oben rechts), Phone: wie bisher
-  else { st.style.top = `${r.top}px`; st.style.right = `${window.innerWidth - r.left + 10}px`; }
-}
-
-/** Logo abdimmen, solange der Stapel es überlappt (wie bei Pin-Popups: .popup-active) */
-function dimLogoIfOverlapping() {
-  const logo = document.querySelector('.title-bar .title') || document.querySelector('.title');
-  if (!logo || !S.stack) return;
-  const a = logo.getBoundingClientRect(), b = S.stack.getBoundingClientRect();
-  const overlap = a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
-  logo.classList.toggle('greeting-dim', overlap);
-}
+const metaText = d => `${formatClock(d.startMinutes)} · ${formatIn(d.inMinutes, lang())}`;
+const colorOf = d => statusColorVar(S.ctx?.locationById.get(d.id));
 
 function buildCard(d) {
-  const loc = S.ctx?.locationById.get(d.id);
-  const t = textFor(lang());
   const card = document.createElement('div');
   card.className = 'greeting-card';
-  card.dataset.id = String(d.id);
-  card.dataset.door = doorStatus(loc);
-  card.style.setProperty('--status-color', statusColorVar(loc));   // Karte in der Farbe des Space-Status (statt gelb)
-  const icon = document.createElement('i');
-  icon.className = `greeting-pin fas ${doorStatus(loc) === 'open' ? 'fa-door-open' : doorStatus(loc) === 'closed' ? 'fa-lock' : 'fa-calendar-day'}`;
-  icon.setAttribute('aria-hidden', 'true');
-  const text = document.createElement('div');
-  text.className = 'greeting-text';
+  card.style.setProperty('--status-color', colorOf(d));
+  const link = document.createElement('a');
+  link.className = 'greeting-text';
+  link.href = `#/${d.id}`;
+  link.addEventListener('click', close);
   const name = document.createElement('strong');
   name.textContent = d.name;                                   // Nutzerdaten: nie als HTML
   const meta = document.createElement('span');
-  meta.textContent = `${formatClock(d.startMinutes)} · ${formatIn(d.inMinutes, lang())}`;
-  text.append(name, meta);
-  const x = document.createElement('button');
-  x.type = 'button';
-  x.className = 'greeting-close';
-  x.setAttribute('aria-label', t.close);
-  x.innerHTML = '<i class="fas fa-xmark" aria-hidden="true"></i>';
-  x.addEventListener('click', e => { e.stopPropagation(); hideCard(card); });
-  card.append(icon, text, x);
-  card.addEventListener('click', () => { window.location.hash = `#/${d.id}`; hideCard(card); });
+  meta.textContent = metaText(d);
+  link.append(name, meta);
+  card.append(link);
   return card;
 }
 
-function showCards() {
-  S.due = computeDue();
-  syncBell();
-  if (S.due.length === 0) return;
-  hideAll(true);
-  const { shown, more } = splitCards(S.due, isTouch() ? MAX_TOUCH : MAX_DESKTOP);
-  const st = document.createElement('div');
-  st.className = 'greeting-stack';
-  st.setAttribute('role', 'status');
-  st.setAttribute('aria-live', 'polite');
-  shown.forEach(d => st.appendChild(buildCard(d)));
-  if (more > 0) {
-    const m = document.createElement('button');
-    m.type = 'button';
-    m.className = 'greeting-more';
-    m.textContent = `+${more} ${textFor(lang()).more}`;
-    m.addEventListener('click', () => {
-      S.ctx?.routingManager?.showFavorites();
-      hideAll();
-    });
-    st.appendChild(m);
-  }
-  document.body.appendChild(st);
-  S.stack = st;
-  S.open = true;
-  placeStack();
-  dimLogoIfOverlapping();
-
-  if (!reduced()) {
-    [...st.children].forEach((c, i) => c.animate(
-      [{ translate: '0 -120%', opacity: 0 }, { translate: '0 0', opacity: 1 }],
-      { duration: IN_MS, delay: i * STAGGER_MS, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }));
-  }
-
-  // gemeinsamer Lesezeit-Timer; Hover (Maus) / Halten (Touch) pausiert
-  S.left = readTimeMs(shown.reduce((n, d) => n + d.name.length + 24, 0));
-  runTimer();
-  st.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') pauseTimer(); });
-  st.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') runTimer(); });
-  st.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') { pauseTimer(); S.swipeY = e.clientY; } });
-  const endTouch = e => {
-    if (e.pointerType === 'mouse') return;
-    if (S.swipeY !== null && e.clientY - S.swipeY < -40) { hideAll(); return; }   // Wischen nach oben schließt alles
-    runTimer();
-  };
-  st.addEventListener('pointerup', endTouch);
-  st.addEventListener('pointercancel', runTimer);
-  document.addEventListener('keydown', onKey);
+function buildStack(due) {
+  const t = textFor(lang());
+  const stack = document.createElement('div');
+  stack.className = 'greeting-stack';
+  const cards = (S.expanded ? due : due.slice(0, 1)).map(buildCard);
+  const rest = due.slice(cards.length);
+  if (rest.length) cards[0].append(button('greeting-more', `+${rest.length} ${t.more}`, () => { S.expanded = true; render(); }, `+${rest.length}`));
+  const x = button('greeting-close', t.close, close);
+  x.innerHTML = '<i class="fas fa-xmark" aria-hidden="true"></i>';
+  cards[0].append(x);
+  stack.append(...cards, ...rest.slice(0, MAX_EDGES).map(d => {
+    const edge = document.createElement('i');
+    edge.className = 'greeting-edge';
+    edge.style.setProperty('--status-color', colorOf(d));
+    return edge;
+  }));
+  return stack;
 }
 
-function onKey(e) { if (e.key === 'Escape' && S.open) hideAll(); }
-function runTimer() {
-  if (!S.open) return;
-  if (S.timer) clearTimeout(S.timer);
-  S.startedAt = Date.now();
-  S.timer = setTimeout(() => hideAll(), S.left);
-}
-function pauseTimer() {
-  if (S.timer) { clearTimeout(S.timer); S.timer = null; S.left = Math.max(1500, S.left - (Date.now() - S.startedAt)); }
+/** Kleiner Kreis mit Anzahl (ab 2); der Knopf darum ist die größere Tippfläche */
+function buildDot(count) {
+  const b = button('greeting-dot', countText(textFor(lang()), count), open);
+  const dot = document.createElement('span');
+  dot.textContent = count > 1 ? String(count) : '';
+  b.append(dot);
+  return b;
 }
 
-/** „Genie“: Karte schrumpft diagonal in die Glocke (Weg als Kurve über 3 Stützpunkte, ungleiche Skalierung x/y), nur transform/opacity */
-function genieOut(card, index) {
-  const finish = () => card.remove();
-  if (reduced() || !S.bell || !card.animate) {
-    const a = card.animate?.([{ opacity: 1 }, { opacity: 0 }], { duration: 120, fill: 'forwards' });
-    a ? (a.onfinish = finish) : finish();
+function open() { saveClosed({}); render(); }
+
+function close() {
+  const due = computeDue();
+  saveClosed(markSent(S.closed, due, new Set(due.map(d => d.date))));
+  S.expanded = false;
+  render();
+}
+
+/** Zustand aus Terminen + „geschlossen“ ableiten. Neu gebaut wird nur, wenn sich mehr als die Restzeit ändert (Tastatur-Fokus bleibt, nichts blinkt). */
+function render() {
+  const tb = toolbar();
+  if (!tb) return;
+  const due = computeDue(), unseen = isUnseen(due, S.closed);
+  const next = JSON.stringify([unseen, S.expanded, lang(), due.map(d => [d.id, colorOf(d)])]);
+  if (next === S.shown) {
+    S.el?.querySelectorAll('.greeting-text span').forEach((span, i) => { span.textContent = metaText(due[i]); });
     return;
   }
-  const b = S.bell.getBoundingClientRect(), c = card.getBoundingClientRect();
-  const dx = b.left + b.width / 2 - (c.left + c.width / 2), dy = b.top + b.height / 2 - (c.top + c.height / 2);
-  const a = card.animate([
-    { translate: '0 0', scale: '1 1', opacity: 1 },
-    { translate: `${dx * 0.2}px ${dy * 0.55}px`, scale: '0.7 0.55', opacity: 0.95, offset: 0.4 },
-    { translate: `${dx}px ${dy}px`, scale: '0.06 0.03', opacity: 0 },
-  ], { duration: OUT_MS, delay: index * STAGGER_MS, easing: 'cubic-bezier(.55,0,.85,.45)', fill: 'forwards' });
-  a.onfinish = finish;
-}
-
-function cleanupIfEmpty() {
-  if (S.stack && !S.stack.querySelector('.greeting-card')) {
-    S.stack.remove();
-    S.stack = null;
-    S.open = false;
-    if (S.timer) { clearTimeout(S.timer); S.timer = null; }
-    document.removeEventListener('keydown', onKey);
-    document.querySelector('.title.greeting-dim')?.classList.remove('greeting-dim');
+  S.shown = next;
+  if (!due.length) { S.el?.remove(); S.el = null; return; }
+  if (!S.el) {
+    S.el = document.createElement('div');
+    S.el.className = 'greeting';
+    tb.prepend(S.el);                                            // vor dem Einstellungs-Menü: das liegt so darüber
   }
-}
-
-function hideCard(card) {
-  genieOut(card, 0);
-  setTimeout(() => { S.stack?.querySelector('.greeting-more')?.remove(); cleanupIfEmpty(); }, OUT_MS + 40);
-}
-
-/** Alle Karten gemeinsam schließen (Glocke, Esc, Wischen, Einstellungen, Timer); immediate: ohne Animation (vor einem Neuaufbau) */
-function hideAll(immediate = false) {
-  const st = S.stack;
-  if (S.timer) { clearTimeout(S.timer); S.timer = null; }
-  document.removeEventListener('keydown', onKey);
-  document.querySelector('.title.greeting-dim')?.classList.remove('greeting-dim');
-  S.open = false;
-  S.stack = null;
-  if (!st) return;
-  if (immediate) { st.remove(); return; }
-  st.querySelector('.greeting-more')?.remove();
-  [...st.querySelectorAll('.greeting-card')].forEach((c, i) => genieOut(c, i));
-  setTimeout(() => st.remove(), OUT_MS + STAGGER_MS * 4 + 60);
-}
-
-function refresh() {
-  S.due = computeDue();
-  syncBell();
+  S.el.replaceChildren(unseen ? buildStack(due) : buildDot(due.length));
 }
 
 /**
@@ -260,21 +153,10 @@ function refresh() {
 export async function initGreeting(ctx) {
   if (new URLSearchParams(window.location.search).has('noui')) return;
   S.ctx = ctx;
+  S.closed = loadClosed();
   // Die Leiste legt data-store.js an — ggf. erst nach dem Leerlauf-Start dieses Moduls: kurz warten (max. 10 s)
   for (let i = 0; i < 40 && !toolbar(); i++) await new Promise(r => setTimeout(r, 250));
-  if (!toolbar()) return;
-  window.addEventListener('settingsPopoverOpened', () => hideAll());
-  window.addEventListener('bookmarksChanged', refresh);
-  setInterval(refresh, REFRESH_MS);
-  autoGreet();
-}
-
-/** Aktuell Fälliges bestimmen, Glocke setzen und je Space und Tag einmal automatisch die Karten zeigen */
-function autoGreet() {
-  refresh();
-  const shown = loadShown();
-  if (S.due.some(d => shown[d.id] !== d.date)) {
-    saveShown(markSent(shown, S.due, new Set(S.due.map(d => d.date))));
-    if (!S.open) showCards();
-  }
+  window.addEventListener('bookmarksChanged', render);
+  setInterval(render, REFRESH_MS);
+  render();
 }

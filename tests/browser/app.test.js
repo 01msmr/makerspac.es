@@ -107,6 +107,43 @@ test('Abläufe', { concurrency: 4 }, async t => {
       });
     }),
 
+    // Mittwoch 16:00 Uhr: 53 beginnt um 17:00, 41 um 16:00, 37 um 19:00
+    ...[['Handy', PHONE, {}], ['installierte App', PHONE, { safeTop: 59 }], ['Tablet', TABLET, {}], ['Desktop', DESKTOP, {}]].map(([where, device, opts]) =>
+      flow(`Meldung (${where}): bleibt stehen, „+2“ klappt auf, × macht den Kreis daraus, der Kreis holt sie zurück`, device, { ...opts, storage: { makerspace_bookmarks: '[53,41,37]' } }, async page => {
+        const cards = page.locator('.greeting-card'), dot = page.locator('.greeting-dot');
+        const box = selector => page.locator(selector).first().boundingBox();
+        await cards.first().waitFor();
+        assert.deepEqual([await cards.count(), await page.locator('.greeting-edge').count(), await page.locator('.greeting-more').innerText()], [1, 2, '+2']);
+        const [stack, logo, gear] = [await box('.greeting-stack'), await box('.title'), await box('.settings-gear-button-solo:not(.desktop-rezoom-btn)')];
+        for (const other of [logo, gear]) {
+          assert.ok(stack.x >= other.x + other.width || stack.x + stack.width <= other.x || stack.y >= other.y + other.height, `Meldung überlappt: ${JSON.stringify([stack, other])}`);
+        }
+        assert.ok(stack.x >= 0);
+        await page.click('.greeting-more');
+        assert.equal(await cards.count(), 3);
+        await page.click('.greeting-close');
+        assert.deepEqual([await cards.count(), await dot.innerText(), await dot.getAttribute('aria-label')], [0, '3', 'Heute 3 Meldungen']);
+        const circle = await box('.greeting-dot span');
+        assert.ok(circle.y >= gear.y + gear.height && Math.abs(circle.x + circle.width / 2 - gear.x - gear.width / 2) < 1, 'mittig unter dem Zahnrad');
+        await page.reload(); await ready(page);
+        await dot.waitFor();
+        assert.equal(await cards.count(), 0, 'bleibt nach dem Neuladen geschlossen');
+        await dot.click();
+        await cards.first().locator('a').click();                         // Space öffnen: Meldung ist erledigt
+        await eventually(async () => assert.match(await hash(page), /\/41(\/|$)/));
+        await dot.waitFor({ state: 'attached' });
+        await noSideways(page);
+        // Schiebt man das Popup unter die Meldung, macht sie Platz; danach ist sie wieder da
+        await page.locator('.leaflet-popup-content-wrapper').waitFor();
+        const movePopup = down => page.evaluate(down => {
+          const popup = document.querySelector('.leaflet-popup-content-wrapper').getBoundingClientRect(), bar = document.querySelector('.settings-switcher').getBoundingClientRect();
+          window.app.map.panBy([popup.right - bar.right, popup.top - bar.top - down], { animate: false });
+        }, down);
+        const shown = () => page.evaluate(() => getComputedStyle(document.querySelector('.greeting')).visibility);
+        await eventually(async () => { await movePopup(0); assert.equal(await shown(), 'hidden'); });
+        await eventually(async () => { await movePopup(250); assert.equal(await shown(), 'visible'); });
+      })),
+
     flow('Einstellungen: Sprache und Farbschema wechseln', DESKTOP, {}, async page => {
       await page.locator(gear).first().click();
       await page.click('.settings-flag-btn[data-lang="en"]');

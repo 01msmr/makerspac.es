@@ -253,8 +253,8 @@
     left: calc(1em + 12px);
   }
 
-  /* Zahnrad, Glocke, Rezoom: oben RECHTS in der Ecke (Tablet hat keine rechte Suchspalte: die Suche liegt unten im Bottom-UI, die 300 px Spalte
-     gibt es hier nicht — sonst stand die Leiste mitten im Bild); Begrüßungskarten setzt favorite-greeting.js darunter (rechtsbündig) */
+  /* Zahnrad, Rezoom: oben RECHTS in der Ecke (Tablet hat keine rechte Suchspalte: die Suche liegt unten im Bottom-UI, die 300 px Spalte
+     gibt es hier nicht — sonst stand die Leiste mitten im Bild); die Meldung steht darunter (greeting.css) */
   .settings-switcher {
     top: calc(1.2em + 12px);
     right: calc(1em + 12px);

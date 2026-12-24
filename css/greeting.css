@@ -1,114 +1,123 @@
 /* layer:app */
 @layer app {
 /* =================================================================
-   GREETING.CSS – Begrüßung: Glocke und Karten für Favoriten mit Termin in ≤ 3 Std.
+   GREETING.CSS – Meldung: Favoriten mit Termin in ≤ 3 Std.
    JS: favorite-greeting.js
    ================================================================= */
 
-/* ═══ Glocke ═══ */
-/* Glocke in der Leiste (.settings-switcher) zwischen Zoom-Reset und Zahnrad: freistehend, Fläche wie deren Kreise, Zahl wie deren Symbole */
-.settings-bell {
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  margin: 0;
-  border: 0;
-  background: none;
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  opacity: 0.5;
-  filter: drop-shadow(0 2px 4px var(--shadow-color));
-  transition: opacity var(--dur-quick) ease;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.settings-bell > * { grid-area: 1 / 1; }
-.settings-bell i { font-size: 36px; color: var(--dropdown-bg); }
-.settings-bell span { font: 700 16px/1 var(--font-family); color: var(--text-color); }
-.settings-bell:hover { opacity: 0.9; }
-
-/* ── Handy, Tablet und schmales Fenster (Mobile-UI) ── */
-@media (max-width: 1024px), (min-width: 600px) and (pointer: coarse) {
-  .settings-bell { width: 44px; height: 44px; }
-}
-
-/* ═══ Karten ═══ */
-/* Karten-Stapel: Optik wie der Toast (gelb/schwarz); Position setzt das Skript (links der Leiste bzw. auf Touch darunter) */
+/* Teil der Leiste (.settings-switcher). Desktop: links neben den Knöpfen; Handy, Tablet, schmales Fenster: darunter */
 .greeting-stack {
-  position: fixed;
-  z-index: var(--z-notice);
+  position: absolute;
+  top: 0;
+  right: calc(100% + 10px);
   display: flex;
   flex-direction: column;
-  gap: 8px;
   align-items: flex-end;                       /* rechtsbündig: jede Karte hat ihre EIGENE Breite (Inhalt), höchstens 16rem */
+  gap: 2px;                                    /* durchsichtiger Spalt: trennt Karte und Stapelkanten */
   width: max-content;
   max-width: min(16rem, calc(100vw - 24px));
-  pointer-events: none;
+  filter: drop-shadow(0 3px 5px var(--shadow-color));
+  animation: greetingIn var(--dur-fast) ease-out;
 }
 
-.greeting-card,
-.greeting-more { pointer-events: auto; }
+@keyframes greetingIn { from { opacity: 0; translate: 0 -10px; } }
 
+/* Ein offenes Popup liegt an derselben Stelle: Meldung solange weg (marker-manager.js dimCovered) */
+.greeting.popup-active { visibility: hidden; }
+
+/* ═══ Karte ═══ */
 .greeting-card {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 5px 4px 5px 10px;
   border-radius: var(--radius-card);
-  background: var(--status-color, var(--microtip-background-color));   /* Farbe des Space-Status (--status-color setzt favorite-greeting.js), Rückfall gelb */
+  background: var(--status-color, var(--space-hover));   /* Farbe des Space-Status, wie in der Liste */
   color: white;
-  box-shadow: 0 4px 12px 2px var(--shadow-color);   /* kein Rand: die Statusfarbe trägt die Karte */
   font-family: var(--font-family);
-  cursor: pointer;
   box-sizing: border-box;
   max-width: 100%;                             /* lange Namen werden mit „…“ gekürzt (.greeting-text strong) */
 }
 
-.greeting-card:hover { filter: brightness(1.06); }
+.greeting-card + .greeting-card { margin-top: 4px; }
 
-.greeting-pin {
-  flex: none;
-  width: 22px;
-  text-align: center;
-  font-size: 18px;
-  color: white;   /* weiß auf der Statusfarbe (wie die Listeneinträge) */
+.greeting-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 6px 14px;
+  color: inherit;
+  text-decoration: none;
 }
-
-.greeting-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .greeting-text strong { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.greeting-text span { font-size: 12px; font-weight: 600; opacity: .85; }
+.greeting-text span { font-size: 12px; font-weight: 600; white-space: nowrap; }
 
+.greeting-more,
 .greeting-close {
   flex: none;
-  width: 28px;
-  height: 28px;
-  padding: 0;
   border: 0;
-  background: none;
   color: white;
-  font-size: 14px;
   cursor: pointer;
-  border-radius: 50%;
-}
-
-.greeting-close:hover { background: white; color: var(--status-color, var(--microtip-color)); }
-
-/* ── Handy, Tablet und schmales Fenster (Mobile-UI) ── */
-@media (max-width: 1024px), (min-width: 600px) and (pointer: coarse) {
-  .greeting-close { width: 44px; height: 44px; margin: -8px -4px -8px 0; }
 }
 
 .greeting-more {
-  align-self: flex-end;
-  padding: 3px 10px;
-  border-radius: var(--radius-card);
-  background: var(--microtip-background-color);
-  color: var(--microtip-color);
-  border: 3px solid var(--microtip-border-color);
-  font: var(--microtip-font-weight, 600) 12px var(--font-family);
-  cursor: pointer;
+  padding: 5px 9px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.25);
+  font: 700 13px/1 var(--font-family);
 }
 
-.greeting-more:hover { background: var(--microtip-color); color: var(--microtip-background-color); }
+.greeting-close {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  background: none;
+  font-size: 14px;
+}
+
+.greeting-card :is(a, button):focus-visible { outline: 2px solid white; outline-offset: -3px; border-radius: var(--radius-card); }
+
+/* ═══ Stapelkanten: weitere Meldungen, je in ihrer Statusfarbe ═══ */
+.greeting-edge {
+  align-self: stretch;
+  height: 5px;
+  margin-inline: 9px;
+  border-radius: 0 0 10px 10px;
+  background: var(--status-color, var(--space-hover));
+}
+.greeting-edge + .greeting-edge { margin-inline: 18px; }
+
+/* ═══ Kreis unter dem Zahnrad (nach dem Schließen) ═══ */
+/* Mit und ohne Zahl gleich klein; der Knopf darum ist die Tippfläche (so breit wie das Zahnrad) */
+.greeting-dot {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  width: 40px;
+  height: 36px;
+  padding: 3px 0 0;
+  border: 0;
+  background: none;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  cursor: pointer;
+}
+.greeting-dot span {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--space-closed);
+  color: white;
+  font: 700 10px/15px var(--font-family);
+  text-align: center;
+}
+
+/* ── Handy, Tablet und schmales Fenster (Mobile-UI) ── */
+@media (max-width: 1024px), (min-width: 600px) and (pointer: coarse) {
+  /* unter der Leiste, in der installierten App auch unter dem Logo (es sitzt dort tiefer als das Zahnrad, main-responsive.css) */
+  .greeting-stack { top: calc(100% + 8px + min(44px, var(--safe-top)) - min(18px, var(--safe-top))); right: 0; }
+  /* Kurzer Hinweis (toast.js) an derselben Stelle: erst er, dann die Meldung */
+  body:has(> .settings-hash-toast:not(.settings-hash-toast--center)) .greeting-stack { display: none; }
+}
 }

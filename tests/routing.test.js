@@ -217,13 +217,14 @@ test('Eigene Änderungen: genau ein Verlaufseintrag, ihr hashchange startet nich
 });
 
 test('Favoriten-Filter: UND mit dem Ort, beim Aus- und Einschalten bleibt der Ort', () => {
+  const favorites = () => { rm.styleFilterManager.setStyleFilter('bookmarked', true); rm.onFiltersApplied(); };
   const u = ui({ favorites: [2] });
   u.open('#/germany/berlin');
-  rm.showFavorites();
+  favorites();
   assert.equal(u.hash(), '#/germany/berlin?fav');
   u.styles.delete('bookmarked'); rm.onFiltersApplied();
   assert.equal(u.hash(), '#/germany/berlin');
-  u.open('#/austria'); rm.showFavorites();
+  u.open('#/austria'); favorites();
   assert.deepEqual([rm._activeCountryFilter, u.hash()], ['Austria', '#/austria?fav']);
 });
 

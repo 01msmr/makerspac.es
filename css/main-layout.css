@@ -254,8 +254,7 @@ body {
 }
 
 
-.title.popup-active,
-.title.greeting-dim {   /* auch: Begrüßungskarten überlappen das Logo (favorite-greeting.js) */
+.title.popup-active {
   opacity: 0.12;
   transition: opacity 0.25s ease-in-out;
 }
@@ -314,7 +313,7 @@ body {
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--dur-slow) ease;
-  position: absolute;   /* unsichtbar: kein Platz in der Leiste (sonst Lücke neben Glocke/Zahnrad); steht dort, wo er eingefügt würde: */
+  position: absolute;   /* unsichtbar: kein Platz in der Leiste (sonst Lücke neben dem Zahnrad); steht dort, wo er eingefügt würde: */
   top: 0;
   right: calc(100% + 6px);
 }

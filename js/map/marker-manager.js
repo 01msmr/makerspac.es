@@ -575,7 +575,7 @@ function _applyPopupOpenHandler(marker, location) {
 
     requestAnimationFrame(() => {
       adjustPopupPosition(popup, map);
-      dimCoveredLogo();
+      dimCovered();
     });
 
     const navLink = e.popup._container.querySelector('.navigation-icon');
@@ -589,17 +589,16 @@ function _applyPopupOpenHandler(marker, location) {
 }
 
 /**
- * Logo abdimmen, solange ein offenes Popup es verdeckt. Erst NACH dem Platzieren messen (umgeklappt liegt das Popup unter dem Pin und das Logo bleibt frei)
- * und nach jeder Kartenbewegung erneut: das Popup wandert mit der Karte.
+ * Logo abdimmen und Meldung (favorite-greeting.js) ausblenden, solange ein offenes Popup sie verdeckt. Erst NACH dem Platzieren messen (umgeklappt liegt
+ * das Popup unter dem Pin und beide bleiben frei) und nach jeder Kartenbewegung erneut: das Popup wandert mit der Karte.
  */
-function dimCoveredLogo() {
-  const logo = document.querySelector('.title');
-  if (!logo) return;
-  const b = logo.getBoundingClientRect();
-  logo.classList.toggle('popup-active', [...openPopupMarkers].some(marker => {
-    const a = marker.getPopup()?._container?.querySelector('.leaflet-popup-content-wrapper')?.getBoundingClientRect();
-    return a && a.right >= b.left && a.left <= b.right && a.bottom >= b.top && a.top <= b.bottom;
-  }));
+function dimCovered() {
+  const popups = [...openPopupMarkers].map(marker => marker.getPopup()?._container?.querySelector('.leaflet-popup-content-wrapper')?.getBoundingClientRect());
+  for (const [element, box] of [['.title', '.title'], ['.greeting', '.greeting > *']]) {
+    const b = document.querySelector(box)?.getBoundingClientRect();
+    document.querySelector(element)?.classList.toggle('popup-active',
+      !!b && popups.some(a => a && a.right >= b.left && a.left <= b.right && a.bottom >= b.top && a.top <= b.bottom));
+  }
 }
 
 // --- Popup Close: URL zurücksetzen, Sticky-State aufräumen ---
@@ -620,7 +619,7 @@ function _applyPopupCloseHandler(marker) {
     marker._popupShown = false;
     syncPinBig(marker);
 
-    dimCoveredLogo();
+    dimCovered();
 
     // Mobile: Marker zurück in Cluster geben (war temporär direkt auf Map)
     if (marker._isTemporarilyUnclustered) {
@@ -782,7 +781,7 @@ export function initMarkerManager({ map: mapInstance, icons: iconsRef }) {
   map.on('moveend', () => {
     if (!dragged) openPopupMarkers.forEach(m => m.getPopup() && adjustPopupPosition(m.getPopup(), map, false));
     dragged = false;
-    dimCoveredLogo();
+    dimCovered();
   });
   syncHalo();
 
