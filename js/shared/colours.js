@@ -84,6 +84,6 @@ export function applyCssColours() {
   root.style.setProperty('--space-open',    dark ? COLOURS.darkOpen    : COLOURS.open);
   root.style.setProperty('--space-closed',  dark ? COLOURS.darkClosed  : COLOURS.closed);
   root.style.setProperty('--space-unknown', dark ? COLOURS.darkUnknown : COLOURS.unknown);
-  root.style.setProperty('--fill-shade',    dark ? '28%' : '0%');   // Flächen mit weißer Schrift: dunkel so viel tiefer (--space-*-fill, main-layout.css)
+  root.style.setProperty('--fill-shade',    dark ? '9%' : '0%');   // Flächen mit weißer Schrift: dunkel so viel tiefer (--space-*-fill, main-layout.css)
   root.style.setProperty('--nearby-title',  COLOURS.nearbyTitle);
 }
