@@ -412,7 +412,8 @@ class ZoomManager {
     this.stopDropdownOverlapDetection();
 
     const firstFrameInfo = this.createZoomPreviewFrame(firstBounds);
-    let secondFrameInfo = null;
+    /** @type {{ layer: any, extendedBounds: any } | undefined} */
+    let secondFrameInfo;
 
     setTimeout(() => {
       if (run !== this._run) return;
