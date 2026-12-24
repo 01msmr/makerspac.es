@@ -209,6 +209,27 @@ test('Karte', { concurrency: 4 }, async t => {
       await until(async () => { await moveOver(200); assert.equal(await dimmed(), false); });
     }),
 
+    ...[['Phone', PHONE], ['Desktop', DESKTOP]].map(([name, device]) => flow(`${name}: Von einem Pin zum nächsten: erst verschwindet das alte Popup, dann erscheint das neue; ohne altes erscheint es sofort`, device, async page => {
+      await settledZoom(page);
+      const frames = await page.evaluate(async () => {
+        const { map, markerById } = window.app, view = map.getContainer().getBoundingClientRect();
+        const pins = [...markerById.values()].filter(pin => { const box = map.hasLayer(pin) && pin._icon?.getBoundingClientRect(); return box && box.left > view.left && box.right < view.right && box.top > view.top && box.bottom < view.bottom; });
+        const tap = async pin => {
+          const old = document.querySelector('.leaflet-popup'), seen = [], start = performance.now();
+          pin.fire('click', { latlng: pin.getLatLng(), originalEvent: new MouseEvent('click') });
+          const shown = popup => popup?.isConnected ? Number(getComputedStyle(popup).opacity) : 0;
+          while (performance.now() - start < 500) { await new Promise(requestAnimationFrame); seen.push([shown(old), shown(pin.getPopup()._container)]); }
+          return { seen, delay: getComputedStyle(pin.getPopup()._container).transitionDelay };
+        };
+        return [await tap(pins[0]), await tap(pins[1])];
+      });
+      assert.equal(frames[0].delay, '0s');
+      for (const { seen } of frames) {
+        assert.equal(seen.at(-1)[1], 1, 'das neue steht ganz da');
+        assert.deepEqual(seen.filter(([before, after]) => before > 0.05 && after > 0.05), [], 'nie beide zugleich');
+      }
+    }, { hash: '#/germany?laser' })),
+
     flow('Phone: Bei den längsten Namen bleibt das Lesezeichen-Symbol im Popup (Name wird gekürzt)', PHONE, async page => {
       const gaps = await page.evaluate(async () => {
         const { locations, searchHeader } = window.app, result = [];
@@ -264,7 +285,11 @@ test('Karte', { concurrency: 4 }, async t => {
         }
       });
       const popups = () => page.evaluate(() => [document.querySelectorAll('.popup-peek').length, document.querySelectorAll('.leaflet-popup:not(.popup-peek)').length]);
-      await page.evaluate(() => document.addEventListener('animationstart', e => { if (e.animationName === 'popupFadeIn' && !e.target.matches('.popup-peek')) window.fades++; }));
+      // kleinste Deckkraft des ganzen Popups über alle gezeigten Bilder: unter 1 hieße, es blendet nach dem flachen noch einmal ein
+      await page.evaluate(() => {
+        const watch = () => { for (const popup of document.querySelectorAll('.leaflet-popup:not(.popup-peek)')) window.faintest = Math.min(window.faintest, Number(getComputedStyle(popup).opacity)); requestAnimationFrame(watch); };
+        watch();
+      });
       const open = {
         'sofort geklickt': () => page.mouse.click(pin.x, pin.y),
         'lange auf dem Pin, dann geklickt': async () => { await page.waitForTimeout(1700); assert.deepEqual(await popups(), [1, 0]); await page.mouse.click(pin.x, pin.y); },
@@ -275,7 +300,7 @@ test('Karte', { concurrency: 4 }, async t => {
         await page.mouse.move(pin.x, pin.y, { steps: 3 });
         await until(async () => assert.deepEqual(await popups(), [1, 0], name));
         assert.equal(await page.locator('.popup-peek').innerText(), pin.name);
-        await page.evaluate(() => { window.fades = 0; });
+        await page.evaluate(() => { window.faintest = 1; });
         const tip = () => page.locator('.leaflet-popup-tip-container').first().boundingBox();
         assert.ok(await page.locator('.pin-big').count(), 'schon unter der Maus groß');
         await page.waitForTimeout(200);
@@ -285,7 +310,7 @@ test('Karte', { concurrency: 4 }, async t => {
         await page.waitForTimeout(450);
         const full = await tip();
         assert.ok(Math.abs(full.x - flat.x) <= 1 && Math.abs(full.y - flat.y) <= 1, `${name}: die Spitze bleibt beim Aufklappen am Pin (${flat.x}/${flat.y} → ${full.x}/${full.y})`);
-        assert.equal(await page.evaluate(() => window.fades), 0, `${name}: flackert nicht (kein zweites Einblenden)`);
+        assert.equal(await page.evaluate(() => window.faintest), 1, `${name}: flackert nicht (kein zweites Einblenden)`);
         await page.mouse.click(pin.x, pin.y);
         await until(async () => assert.deepEqual(await popups(), [1, 0], `${name}: weiterer Klick schließt es, das flache steht wieder da`));
         const back = await tip();

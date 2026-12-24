@@ -6,10 +6,12 @@
    ================================================================= */
 
 /* ═══ Rahmen, Spitze, Schatten ═══ */
-/* Popup Animations */
+/* Wechsel zum nächsten Pin: erst verschwindet das alte Popup, dann erscheint das neue. Leaflet setzt `opacity` am Element (0 = schließt gerade,
+   danach 0,2 s bis zum Entfernen) und hängt das neue hinter das alte; hier stehen nur Dauer und Reihenfolge. */
 .leaflet-popup {
-  animation: popupFadeIn 0.10s ease-out;
+  transition: opacity .1s linear;
 }
+.leaflet-popup[style*="opacity: 0"] ~ .leaflet-popup:not([style*="opacity: 0"]) { transition-delay: .1s; }
 
 /* Karte unter dem Popup leicht unscharf. Eigene Ebene UNTER Fläche und Spitze: direkt am Wrapper würde die Spitze mit verwischt (helle Naht). */
 .leaflet-popup::before {
@@ -144,7 +146,6 @@
 .popup-peek i { margin-right: 6px; color: var(--status-color); }
 
 /* Vom flachen zum ganzen Popup und zurück (popup-peek.js morph): Die Bewegung ersetzt das Ein- und Ausblenden, beides zusammen flackerte */
-.leaflet-popup:is(.popup-growing, .popup-grown, .popup-shrinking) { animation: none; }
 .leaflet-popup:is(.popup-growing, .popup-shrinking) { transition: none; }
 .popup-growing :is(a, button, .bookmark-icon, .popup-bookmark) { pointer-events: none; }   /* s. CLICK_GUARD_MS */
 .popup-shrinking, .popup-shrinking * { pointer-events: none; }
@@ -488,19 +489,5 @@ a.popup-visit-row:active > i { color: white; }
   border-radius: 4px;
   padding: 2px 4px;
   margin: -2px -4px;
-}
-
-@keyframes popupFadeIn {
-  0% {
-    opacity: 0;
-  }
-
-  50% {
-    opacity: .66;
-  }
-
-  100% {
-    opacity: 1;
-  }
 }
 }

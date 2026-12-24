@@ -95,12 +95,12 @@ export function growFromPeek(popup, map) {
   const small = peek && peek.marker === popup._source ? boxOf(peek.popup.getElement()) : null, element = popup.getElement();
   hidePeek();
   ghost?.remove();
-  element.classList.remove('popup-growing', 'popup-grown');
+  element.classList.remove('popup-growing');
   if (!small) return false;
   element.classList.add('popup-growing');
   adjustPopupPosition(popup, map);
   if (canMove()) morph?.(element, small, 'normal');
-  setTimeout(() => element.classList.replace('popup-growing', 'popup-grown'), CLICK_GUARD_MS);   // nicht nur wegnehmen: dann liefe das normale Einblenden noch einmal (flackerte)
+  setTimeout(() => element.classList.remove('popup-growing'), CLICK_GUARD_MS);
   return true;
 }
 
@@ -114,7 +114,7 @@ export function shrinkToPeek(marker, peekAgain) {
   if (!flat || !morph || !canMove()) return;
   ghost?.remove();
   ghost = image;
-  image.classList.remove('popup-growing', 'popup-grown');
+  image.classList.remove('popup-growing');
   image.classList.add('popup-shrinking');
   image.setAttribute('aria-hidden', 'true');
   pane.append(image);
