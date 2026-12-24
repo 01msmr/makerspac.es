@@ -14,8 +14,8 @@ const visible = html.replace(/<noscript>[\s\S]*?<\/noscript>/g, '');     // <nos
 const BUDGET = {
   startRaw: 162_000,           // Stand 151 558 B (alle Skripte, die der Start der Karte online lädt)
   startBrotli: 45_500,         // Stand ~42 500 B (so überträgt es der Server)
-  blockingCssRaw: 102_000,     // Stand ~94 600 B: nur <link rel=stylesheet> OHNE media=print (rendert-blockierend)
-  indexHtml: 20_000,           // Stand 17 569 B
+  blockingCssRaw: 87_000,      // Stand ~82,300 B (12/2026, CSS nach Bauteilen geteilt): nur <link rel=stylesheet> OHNE media=print (rendert-blockierend)
+  indexHtml: 21_500,           // Stand 20 278 B (12/2026: Angaben für Suchmaschinen und Vorlese-Programme, ADR-017)
 };
 
 const blocking = [...visible.matchAll(/<link rel="stylesheet" href="([^"]+\.css)"([^>]*)>/g)].filter((m) => !/media="print"/.test(m[2])).map((m) => m[1]);

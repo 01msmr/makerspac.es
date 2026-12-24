@@ -76,6 +76,6 @@ export async function openPage(browser, base, device = DESKTOP, { hash = '', sto
 
 /** Wartet, bis die Karte bedienbar ist: Liste da, Status verarbeitet, nachgeladene Module fertig */
 export async function ready(page) {
-  await page.waitForFunction(() => window.app?.nearbyHeader && (window.app.locations ?? window.json)?.some(l => l.isOpen === true) && document.querySelector('#suggestions-dropdown .listing-item, #search-counter.visible'), null, { timeout: 20000 });
+  await page.waitForFunction(() => window.app?.nearbyHeader && window.app.locations?.some(l => l.isOpen === true) && document.querySelector('#suggestions-dropdown .listing-item, #search-counter.visible'), null, { timeout: 20000 });
   return page;
 }
