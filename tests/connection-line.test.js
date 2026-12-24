@@ -13,11 +13,11 @@ const numbers = path => path.match(/-?\d+(\.\d+)?/g).map(Number);
 test('Schweif: volle Höhe an der Listenkante, am linken Ende so dick wie die Linie, oben und unten gespiegelt', () => {
   const path = line.tailPath(100, 200, 37, 3);
   assert.ok(path.startsWith('M100 163L100 163C'), path);
-  assert.ok(path.includes(' 44 197L44 203C'), path);   // 56 px weiter links: 6 px dick
+  assert.ok(path.includes(' 40 197L40 203C'), path);   // 60 px weiter links: 6 px dick
   assert.ok(line.tailPath(100, 200, 37, 3, '', 200).endsWith(' 100 237L300 237Z'), 'geht rechts auf voller Höhe weiter');
   const [top, bottom] = path.match(/C[^LZ]+/g).map(numbers);
-  assert.deepEqual([[69, 163], [82, 197], [44, 197]].flat(), top);
-  assert.deepEqual([[82, 203], [69, 237], [100, 237]].flat(), bottom);
+  assert.deepEqual([[73, 163], [73, 197], [40, 197]].flat(), top);
+  assert.deepEqual([[73, 203], [73, 237], [100, 237]].flat(), bottom);
 });
 
 test('Linie: beginnt waagerecht am Schweif und endet mit runder Kappe am Pin, überall gleich dick', () => {
