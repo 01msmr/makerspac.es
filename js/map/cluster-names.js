@@ -11,7 +11,7 @@ import { statusColorVar } from '../shared/colours.js';
 export const MAX_NAMES = 12;
 const EDGE_GAP = 8;
 const LEAFLET_GAP = 6;   // so viel Abstand bringt der Leaflet-Stil schon mit
-const CORNER = 8;        // runde Ecken des Schilds (--radius-small)
+const CORNER = 12;       // runde Ecken des Schilds (--radius-card)
 const CONE = 40;         // Abstand Kreis ↔ Liste
 const CONE_ANGLE = 15 * Math.PI / 180;
 const CONE_BOX = 80;     // so weit reicht die Zeichenfläche des Kegels über das Schild hinaus (main-components.css)

@@ -24,12 +24,12 @@ test('Kegel verlässt den Kreis als Tangente mit 15°, oben wie unten, rechts wi
     assert.ok(start[1] > bend[1] && bottomStart[1] < bottomBend[1], 'öffnet sich zur Liste');
     assert.ok(Math.abs(Math.hypot(start[0] - x, start[1] - 80) - RADIUS) < 0.1, 'beginnt auf dem Kreis');
     assert.ok(Math.abs((start[0] - x) * (bend[0] - start[0]) + (start[1] - 80) * (bend[1] - start[1])) < 5, 'Tangente: rechtwinklig zum Radius');
-    assert.deepEqual([bend[0], ...end], [edge, edge, 8], 'senkrecht in die Kante, bis zur Ecke');
+    assert.deepEqual([bend[0], ...end], [edge, edge, 12], 'senkrecht in die Kante, bis zur Ecke');
   }
 });
 
 test('kurze Liste (zwei Namen): kleinerer Winkel, der Kegel bleibt zwischen den runden Ecken', () => {
   const { top: [start, bend], bottom: [, bottomBend] } = parse(conePath({ x: -54, y: 27 }, RADIUS, 0, 54));
   assert.ok(angleOf(start, bend) < 15);
-  assert.ok(bend[1] >= 7.9 && bottomBend[1] <= 46.1);
+  assert.ok(bend[1] >= 11.9 && bottomBend[1] <= 42.1);
 });

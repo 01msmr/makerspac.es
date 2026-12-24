@@ -163,9 +163,9 @@
 /* ═══ Namensliste beim Überfahren einer Gruppe (cluster-names.js) ═══ */
 .leaflet-tooltip.cluster-names {
   --edge: color-mix(in srgb, var(--popup-text) 60%, var(--map-placeholder));   /* Rand = Ende des Kegels, deckend: beide fließen ohne Naht ineinander */
-  padding: 2.5px 3px;
+  padding: 3px;
   border: 3px solid var(--edge);
-  border-radius: var(--radius-small);
+  border-radius: var(--radius-card);
   background: var(--dropdown-bg);
   pointer-events: auto;
   cursor: default;
@@ -196,7 +196,7 @@
   gap: 6px;
   align-items: center;
   padding: 2.5px 6px;
-  border-radius: 5px;
+  border-radius: calc(var(--radius-card) - 6px);   /* konzentrisch zum Schild: minus Rand (3) und Abstand (3) */
   cursor: pointer;
 }
 .cluster-name i { color: var(--status-color); text-align: center; }
