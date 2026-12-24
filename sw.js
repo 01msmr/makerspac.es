@@ -278,7 +278,8 @@ async function networkFirstFresh(request, cacheName, timeoutMs = 2000) {
   });
   fresh.catch(() => {}); // Fehler nach einem Timeout nicht als unbehandelt melden
   const cached = await cache.match(request);
-  if (!cached) return fresh;
+  // Noch keine Kopie genau dieser Adresse: aufs Netz warten; offline hilft bei Sprachdateien notfalls die vorige Fassung (?v=…, data-preload.js withTexts)
+  if (!cached) return fresh.catch(async () => await cache.match(request, { ignoreSearch: true }) ?? Response.error());
   try {
     return await Promise.race([fresh, new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), timeoutMs))]);
   } catch {

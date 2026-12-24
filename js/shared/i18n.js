@@ -6,12 +6,12 @@
 // lang.json (alter Server-Stand ohne Sprachdateien). load('./lang.json') lädt wie früher alles (Embed).
 // EIN Mechanismus für alle Texte: t(pfad) für Texte, get(pfad[, sprache]) für strukturierte Werte (Listen/Objekte: about, changes, greeting, updateNotice …).
 import { appContext } from './app-context.js';
-import { fetchEarly } from '../data/data-preload.js';
+import { fetchEarly, withTexts } from '../data/data-preload.js';
 
 export const SUPPORTED_LANGS = ['de', 'en', 'fr', 'it', 'nl', 'da', 'uk'];
 
 /** Sprachdatei einer Sprache (relativ zur Seite) */
-export const langFileUrl = (lang, bundle) => `./data/lang.${lang}${bundle ? `.${bundle}` : ''}.json`;
+export const langFileUrl = (lang, bundle) => withTexts(`./data/lang.${lang}${bundle ? `.${bundle}` : ''}.json`);
 
 /** Mischt `src` rekursiv in `dst` (gleiche Objekt-Referenz bleibt erhalten) */
 function deepMerge(dst, src) {
@@ -84,7 +84,7 @@ export class I18n {
 
   /** Lädt die vollständige Datei (alle Sprachen) und mischt sie ein */
   async _loadFull(url) {
-    const response = await fetch(url);
+    const response = await fetch(withTexts(url));
     deepMerge(this.translations, await response.json());
     this._loaded = new Set(SUPPORTED_LANGS);
     this._full = true;   // alle Sprachen und Bundles sind da

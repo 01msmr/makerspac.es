@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { earlyUrls, fetchEarly } from '../js/data/data-preload.js';
-import { resolveLanguage } from '../js/shared/i18n.js';
+import { langFileUrl, resolveLanguage } from '../js/shared/i18n.js';
 
 test('1: EIN Datensatz, früh gestartet — auch mit Länder-Link; kein Nachladen in map.js', () => {
   assert.deepEqual(earlyUrls('uk'), ['data/spaces-all.json', 'data/lang.uk.json']);
@@ -37,13 +37,14 @@ test('3: fetchEarly übernimmt den früh gestarteten Fetch genau einmal, danach 
 });
 
 // ─── Inline-Skript in index.html: gleiche Dateien und Sprachwahl wie data-preload.js / i18n.js ──────────────────────────────────
-function runInline({ hash, saved, languages }) {
+function runInline({ hash, saved, languages, texts = null }) {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   const code = html.match(/<script>\s*\/\/ Startdaten \+ Sprachdatei SOFORT[\s\S]*?<\/script>/)[0].replace(/^<script>|<\/script>$/g, '');
   const fetched = [];
   const win = {};
   vm.runInNewContext(code, {
     window: win,
+    document: { documentElement: { getAttribute: () => texts } },
     location: { hash },
     localStorage: { getItem: () => saved ?? null },
     navigator: { languages, language: languages[0] || '' },
@@ -51,6 +52,15 @@ function runInline({ hash, saved, languages }) {
   });
   return { fetched, early: win.__early };
 }
+
+test('Prüfsumme der Texte (gebaute Fassung): Inline-Skript, earlyUrls() und I18n fragen dieselbe Adresse an', () => {
+  globalThis.document = /** @type {any} */ ({ documentElement: { dataset: { texts: 'ab12cd34' } } });
+  try {
+    assert.deepEqual(earlyUrls('de'), ['data/spaces-all.json', 'data/lang.de.json?v=ab12cd34']);
+    assert.deepEqual(runInline({ hash: '', saved: 'de', languages: [], texts: 'ab12cd34' }).fetched.map(f => f[0]), earlyUrls('de'));
+    assert.equal(langFileUrl('de'), './data/lang.de.json?v=ab12cd34');
+  } finally { delete globalThis.document; }
+});
 
 test('4: Inline-Skript startet dieselben Dateien wie earlyUrls() — mit hoher Priorität, Promises unter window.__early', () => {
   const cases = [

@@ -27,7 +27,8 @@
           b = String(cand[i] || '').substring(0, 2).toLowerCase();
           if (i === 0 ? langs.indexOf(cand[i]) > -1 : langs.indexOf(b) > -1) { lang = i === 0 ? cand[i] : b; break; }
         }
-        ['data/spaces-all.json', 'data/lang.' + lang + '.json'].forEach(function (u) {
+        var texts = document.documentElement.getAttribute('data-texts');   // Prüfsumme der Texte, setzt tools/build-site.js (lokal keine); wie data-preload.js withTexts()
+        ['data/spaces-all.json', 'data/lang.' + lang + '.json' + (texts ? '?v=' + texts : '')].forEach(function (u) {
           var p = fetch(u, { priority: 'high' });
           p.catch(function () { /* fetchEarly fällt auf einen normalen fetch zurück */ });
           early[u] = p;

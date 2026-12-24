@@ -23,11 +23,21 @@ export function fetchEarly(url, init) {
 }
 
 /**
+ * Adresse einer Sprachdatei samt Prüfsumme der Texte (`<html data-texts>`, setzt tools/build-site.js; lokal keine): Neuer Code bekommt so nie eine
+ * alte Kopie aus dem Gerätespeicher, der Texte fehlen (stand dann als „filter.circleAround“ in der Seite).
+ * @param {string} url
+ */
+export function withTexts(url) {
+  const texts = globalThis.document?.documentElement?.dataset?.texts;
+  return texts ? `${url}?v=${texts}` : url;
+}
+
+/**
  * Die URLs, die das Inline-Skript in index.html früh startet — hier als Referenz für den Wächtertest (das Inline-Skript spiegelt die
  * Sprachwahl von i18n.js resolveLanguage; tests/data-preload.test.js hält beides gleich).
  * @param {string} [lang] bereits aufgelöste UI-Sprache
  * @returns {string[]}
  */
 export function earlyUrls(lang = 'en') {
-  return ['data/spaces-all.json', `data/lang.${lang}.json`];
+  return ['data/spaces-all.json', withTexts(`data/lang.${lang}.json`)];
 }

@@ -3,8 +3,10 @@
 // Der Quelltext bleibt, wie er ist: lokal läuft die Seite weiter ohne Build-Schritt. Beim Veröffentlichen (tools/publish-live.sh) entsteht zusätzlich:
 //   css/<name>-<PRÜFSUMME>.css   jede eigene CSS-Datei verkleinert; bewusst NICHT zusammengefasst (die Reihenfolge der <link> bestimmt, welche Regel gewinnt)
 //   js/<name>-<PRÜFSUMME>.js     der Startpfad (map.js + Importe) in wenigen Dateien, Lazy-Module als eigene Dateien; dazu .map für die Fehlersuche
+//   <html data-texts="<PRÜFSUMME>">    Prüfsumme der Texte (lang.json): hängt als ?v=… an den Sprachdateien (js/data/data-preload.js withTexts)
 // Die Seiten und sw.js verweisen danach nur noch auf diese Namen. Neuer Inhalt = neuer Name → alte und neue Dateien können sich nicht mischen.
 // Die Quelldateien werden aus dem Ordner entfernt (sie stecken in den .map-Dateien), bis auf KEEP.
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -54,6 +56,7 @@ export async function buildSite(dir) {
 
   // CSS-Namen in den Modulen (ensureCss('css/settings.css')) beim Einlesen ersetzen
   const cssNames = { name: 'css-namen', setup(b) { b.onLoad({ filter: /[\\/]js[\\/](?:[\w-]+[\\/])?[\w-]+\.js$/ }, a => ({ contents: renameCss(readFileSync(a.path, 'utf8')), loader: 'js' })); } };
+  const texts = createHash('sha256').update(read('lang.json')).digest('hex').slice(0, 8);
   const bundled = new Set();
   let start = [], app = [];   // Skripte der Karte: sofort nötig · alle (auch Lazy-Module)
   for (const [page, entryPoints] of Object.entries(PAGES)) {
@@ -65,7 +68,7 @@ export async function buildSite(dir) {
     const needed = new Set([names[entryPoints[0]]]);
     for (const f of needed) for (const i of outputs[f].imports) if (i.kind === 'import-statement') needed.add(i.path);
 
-    let html = renameCss(read(page)).replace(/^[ \t]*<link rel="modulepreload"[^>]*>\n/gm, '');
+    let html = renameCss(read(page)).replace(/<html /, `<html data-texts="${texts}" `).replace(/^[ \t]*<link rel="modulepreload"[^>]*>\n/gm, '');
     // Einstiege und die Stylesheets neben der Seite (admin/) auf die neuen Namen umschreiben
     const folder = path.posix.dirname(page), local = f => path.posix.relative(folder, f);
     for (const f of [...entryPoints, ...css.filter(c => path.posix.dirname(c) === folder)]) {

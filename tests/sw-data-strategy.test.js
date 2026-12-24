@@ -42,6 +42,18 @@ test('Erster Besuch (kein Cache) → wartet auf das Netz', async () => {
   assert.equal((await nf('r', 'c')).body, 'neu');
 });
 
+test('Neue Texte (?v=…) noch nicht gespeichert: aufs Netz warten statt die alte Kopie zu zeigen; offline hilft die alte', async () => {
+  const run = fetchImpl => {
+    const ctx = { self: { addEventListener() {}, location: { origin: 'https://x' } }, fetch: fetchImpl, URL, Promise, setTimeout,
+      caches: { open: async () => ({ match: async (_, o) => (o?.ignoreSearch ? 'alt' : undefined), put() {} }) } };
+    vm.createContext(ctx);
+    vm.runInContext(readFileSync(new URL('../sw.js', import.meta.url), 'utf8') + '\nthis.nf = networkFirstFresh;', ctx);
+    return ctx.nf('r', 'c', 10);
+  };
+  assert.equal((await run(later(60, ok('neu')))).body, 'neu');
+  assert.equal(await run(() => Promise.reject(new Error('offline'))), 'alt');
+});
+
 test('sw.js: Daten-URLs laufen über networkFirstFresh; .htaccess: Daten-Splits no-cache + X-Accel-Expires (nginx-Stale-Eintrag ersetzen)', () => {
   const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
   assert.match(sw, /DATA_URLS\.some[\s\S]{0,200}networkFirstFresh\(request, CACHE_DATA\)/);

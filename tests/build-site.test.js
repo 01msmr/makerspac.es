@@ -15,7 +15,7 @@ let site;
 
 before(async () => {
   if (skip) return;
-  for (const f of ['js', 'css', 'admin', 'tools/lib', 'index.html', 'embed.html', 'sw.js']) cpSync(path.join(ROOT, f), path.join(dir, f), { recursive: true });
+  for (const f of ['js', 'css', 'admin', 'tools/lib', 'index.html', 'embed.html', 'sw.js', 'lang.json']) cpSync(path.join(ROOT, f), path.join(dir, f), { recursive: true });
   const { buildSite } = await import('../tools/build-site.js');
   site = await buildSite(dir);
 });
@@ -32,6 +32,11 @@ test('Seiten und Precache verweisen nur auf gebaute Dateien, und die gibt es', {
   }
   assert.match(read('index.html'), /import\('\.\/js\/map\/tile-loader-[A-Z0-9]{8}\.js'\)/);
   assert.ok(existsSync(path.join(dir, 'admin', read('admin/index.html').match(/import\('\.\/(admin-[A-Z0-9]{8}\.js)'\)/)[1])));
+});
+
+test('Sprachdateien hängen an der Prüfsumme der Texte: neuer Code erwischt nie eine alte Kopie', { skip }, () => {
+  for (const page of ['index.html', 'embed.html']) assert.match(read(page), /<html data-texts="[0-9a-f]{8}" lang=/, page);
+  assert.doesNotMatch(readFileSync(path.join(ROOT, 'index.html'), 'utf8'), /<html[^>]*data-texts/, 'nur in der gebauten Fassung');
 });
 
 test('von den Quelldateien geht nur online, was eine feste Adresse braucht', { skip }, () => {
