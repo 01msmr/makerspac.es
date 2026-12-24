@@ -119,14 +119,8 @@
   /* Platz für Counter + Padding */
   overflow-x: auto;
   scrollbar-width: none;
-  /* Firefox */
   pointer-events: none;
   /* Pills haben eigene pointer-events */
-}
-
-.search-pills-container::-webkit-scrollbar {
-  display: none;
-  /* Chrome/Safari */
 }
 
 /* Einzelne Search Pill */
@@ -262,61 +256,6 @@
 
 .search-pill.removing {
   animation: pillSlideOut var(--dur-fast) ease;
-}
-
-
-/* ============================================
-   AUTOCOMPLETE SCROLLBAR (nur wenn nötig)
-   ============================================ */
-
-.autocomplete-container::-webkit-scrollbar {
-  width: 6px;
-}
-
-.autocomplete-container::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.autocomplete-container::-webkit-scrollbar-thumb {
-  background: rgba(0, 0, 0, 0.3);
-  border-radius: 3px;
-}
-
-.autocomplete-container::-webkit-scrollbar-thumb:hover {
-  background: rgba(0, 0, 0, 0.5);
-}
-
-@media (prefers-color-scheme: dark) {
-  .autocomplete-container::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.3);
-  }
-  
-  .autocomplete-container::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.5);
-  }
-}
-
-
-/* ============================================
-   RESPONSIVE ADJUSTMENTS
-   ============================================ */
-
-@media (max-width: 599px), (max-width: 768px) and (pointer: fine) {
-  .autocomplete-container {
-    left: 2px;
-    right: 2px;
-  }
-  
-  .search-pills-container {
-    max-width: calc(100% - 60px);
-  }
-  
-  .search-pill {
-    font-size: 0.7em;
-    padding: 3px 6px;
-  }
-  
-  /* (frühere Phone-Größe der Pille — 0.8em / 5px 10px — war von !important überdeckt, also wirkungslos, und ist entfernt) */
 }
 
 

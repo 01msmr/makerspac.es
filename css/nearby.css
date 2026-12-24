@@ -384,38 +384,9 @@
   }
 }
 
-/* =================================================================
-   MOBILE RESPONSIVE
-   ================================================================= */
-
-@media (max-width: 599px), (max-width: 768px) and (pointer: fine) {
-  .nearby-popover {
-    position: fixed;
-    bottom: 0;
-    left: 0 !important;   /* gegen die Position aus nearby-popover.js (style.left/top) */
-    right: 0;
-    top: auto !important;
-    width: 100%;
-    max-width: 100%;
-    border-radius: var(--radius-panel) var(--radius-panel) 0 0;
-    max-height: 70vh;
-    animation: nearbySlideUp var(--dur-base) ease-out;
-  }
-
-  @keyframes nearbySlideUp {
-    from { transform: translateY(100%); }
-    to { transform: translateY(0); }
-  }
-
+/* ── Handy und schmales Fenster ── */
+@media (max-width: 599px), (max-width: 767px) and (pointer: fine) {
   .nearby-cursor-hint {
-    display: none !important;
-  }
-
-  .nearby-popover-list {
-    max-height: 50vh !important;
-  }
-
-  .nearby-resize-handle {
     display: none;
   }
 }

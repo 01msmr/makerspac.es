@@ -46,7 +46,6 @@ export class NearbyHint {
 
   /** Nach dem Schließen von „In der Nähe“: wieder in voller Länge */
   reset() {
-    this.el.style.display = 'flex';
     this.el.classList.remove('icon-only');
     this.shrinkLater();
   }

@@ -37,10 +37,6 @@
       padding: max(20px, env(safe-area-inset-top, 20px)) 8px 8px;
       align-items: flex-start;
     }
-  .embed-modal {
-      max-height: calc(100dvh - max(20px, env(safe-area-inset-top, 20px)) - 8px);
-      border-radius: 24px;
-    }
 }
 
 /* Modal shell — holds background + border-radius, never scrolls */
@@ -73,25 +69,10 @@
   position: relative;
   z-index: 1;
   overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
   flex: 1;
   /* Scrollbar visually inset from rounded corners */
   scrollbar-width: thin;
   scrollbar-color: var(--text-faint) transparent;
-}
-
-.embed-modal-scroll::-webkit-scrollbar {
-  width: 5px;
-}
-
-.embed-modal-scroll::-webkit-scrollbar-track {
-  background: transparent;
-  margin: 40px 0 36px;
-}
-
-.embed-modal-scroll::-webkit-scrollbar-thumb {
-  background: var(--text-faint);
-  border-radius: 3px;
 }
 
 .embed-modal-header {

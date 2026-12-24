@@ -136,7 +136,6 @@ body {
      der Long-Tap (Nearby) den contextmenu-Handler nicht sauber.
      user-select vererbt auf alle Kinder (Tiles, Canvas, Marker). */
   -webkit-user-select: none;
-  -moz-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
   -webkit-tap-highlight-color: transparent;

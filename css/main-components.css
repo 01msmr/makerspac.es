@@ -104,7 +104,6 @@
   transition: transform var(--dur-quick) ease-out;
   will-change: transform;
   backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
 }
 
 .leaflet-marker-pane .leaflet-marker-icon,
@@ -224,7 +223,6 @@
   transform: scale(.92);
   transform-origin: left top;
   pointer-events: none;   /* Hinweise sind nie klickbar (kein versehentliches Anklicken von Karte/Liste darunter); nur --active (Knopf) ist klickbar */
-  -webkit-user-select: none;
   user-select: none;
   padding: 6px 11px;
   border-radius: var(--radius-small);

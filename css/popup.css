@@ -44,6 +44,7 @@
   overflow: visible;
   z-index: var(--z-popup);
   width: auto;
+  max-width: calc(100vw - 24px);   /* kein overflow: würde die Sprechblasen (microtip) abschneiden */
   border-radius: var(--radius-panel);   /* wie Dropdown und Einstellungen */
   /* Rand als Ring (::after), damit er an der Spitze AUSGESCHNITTEN werden kann (s. u.); der transparente 1-px-Rand hält die Größe,
      der Hintergrund endet an der Padding-Box — so malt die (halbtransparente) Spitze dort nichts doppelt */

@@ -63,6 +63,5 @@
      Phone            @media (max-width: 599px), (max-width: 767px) and (pointer: fine)   → Touch bis 599 px; ohne Touch (schmales Desktop-Fenster) bis 767 px
      Mobile-UI        @media (max-width: 1024px), (min-width: 600px) and (pointer: coarse)   → Phone + Tablet + Touch-Geräte
      Tablet (nur)     @media (min-width: 600px) and (pointer: coarse)   → auch iPad im Hochformat mit offener Safari-Seitenleiste (756 px) und iPad mini (744 px)
-     Embed schmal     @media (max-width: 800px) / (max-height: 600px)  (embed.css)
-   Hinweis: einige Regeln nutzen (max-width: 768px) statt 767 — dort gilt dieselbe Weiche (Touch bis 599 px, sonst bis 768 px). */
+     Embed schmal     @media (max-width: 800px) / (max-height: 600px)  (embed.css) */
 }

@@ -264,7 +264,6 @@ git push                                    → Deploy (CI baut data/ automatisc
 | Breakpoint | Dateien |
 |-----------|---------|
 | Phone: `@media (max-width: 599px), (max-width: 767px) and (pointer: fine)` | mobile-filter.js, search.css, result-list.css, mobile-filter.css, main-responsive.css, nearby.css, overlay.css, styles-autocomplete.css |
-| `@media (max-width: 599px), (max-width: 768px) and (pointer: fine)` | nearby.css (Popover wird Sheet), category-bar.css, main-responsive.css, styles-autocomplete.css |
 | Tablet: `@media (min-width: 600px) and (pointer: coarse)` | main-layout.css, main-responsive.css, search.css, result-list.css, mobile-filter.css (Touch ab 600 px: auch iPad Hochformat mit Safari-Seitenleiste 756 px / iPad mini 744 px) |
 | `@media (max-width: 899px)` | overlay.css — Overlay-Reiter nur Icons (aktiver zeigt sein Wort); eigene Schwelle, weil die vollen Reiter-Wörter ≈ 790 px Modalbreite brauchen und auf Tablets hochkant überliefen |
 | `@media (prefers-color-scheme: dark)` | main-responsive.css, search.css, result-list.css, category-bar.css, nearby.css, listing-core.css, embed.css, styles-autocomplete.css — **nicht** main-layout.css (dessen `:root`-Vars sind fix) |

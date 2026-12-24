@@ -18,8 +18,7 @@ test('CSS: keine alten Schwellen mehr (nackte 767/768 px für Phone, 768 px + To
   for (const f of css) {
     const text = read(f).replace(/\/\*[\s\S]*?\*\//g, '');
     assert.doesNotMatch(text, /@media\s*\(max-width:\s*767px\)\s*\{/, `${f}: nacktes (max-width: 767px)`);
-    assert.doesNotMatch(text, /@media\s*\(max-width:\s*768px\)\s*\{/, `${f}: nacktes (max-width: 768px)`);
-    assert.doesNotMatch(text, /\(min-width:\s*768px\)\s*and\s*\(pointer:\s*coarse\)/, `${f}: Tablet ab 768 px`);
+    assert.doesNotMatch(text, /768px/, `${f}: 768 px (Handy/schmales Fenster endet überall bei 767 px, Tablet beginnt bei 600 px)`);
   }
 });
 

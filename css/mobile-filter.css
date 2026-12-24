@@ -66,10 +66,6 @@
     box-sizing: border-box;
   }
 
-  .mf-sections-track::-webkit-scrollbar {
-    display: none;
-  }
-
   .mf-section {
     flex: 1;
     display: flex;

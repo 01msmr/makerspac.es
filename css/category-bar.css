@@ -218,18 +218,6 @@
   }
 }
 
-/* ── Handy und schmales Fenster ── */
-@media (max-width: 599px), (max-width: 768px) and (pointer: fine) {
-  .active-filters-section {
-    padding: 4px;
-  }
-
-  .filter-pill {
-    font-size: 0.7em;
-    padding: 2px 6px 2px 4px;
-  }
-}
-
 /* ── Handy, Tablet und schmales Fenster (Mobile-UI) ── */
 @media (max-width: 1024px), (min-width: 600px) and (pointer: coarse) {
   /* === DESKTOP FILTER-BAR VERSTECKEN === */

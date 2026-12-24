@@ -177,36 +177,50 @@
 
 
 /* ═════════════════════════════════════════════════════════
-   RESPONSIVE – Mobile (max-width: 768px)
+   RESPONSIVE – Handy, Tablet und schmales Fenster (Mobile-UI)
    ═════════════════════════════════════════════════════════ */
 
-@media (max-width: 599px), (max-width: 768px) and (pointer: fine) {
+@media (max-width: 1024px), (min-width: 600px) and (pointer: coarse) {
+  /* Volle Bildschirmfläche; die Karte deckt den Hintergrund oben ab, schwarz ist nur die Safe-Area unten */
+  html, body {
+    height: 100%;
+    background-color: black;
+  }
 
+  /* Kein weißer Hintergrund hinter der Statusleiste */
+  .leaflet-container {
+    background: var(--map-water);
+  }
+
+  /* Namensfeld im Popup: Überstand der Fläche abschneiden */
+  .leaflet-popup-content a#titleurl {
+    overflow: hidden;
+  }
+
+  /* Website-Zeile im Popup: hier führt der Name zur Website */
+  a#url {
+    display: none;
+  }
+}
+
+/* ═════════════════════════════════════════════════════════
+   RESPONSIVE – Handy und schmales Fenster
+   ═════════════════════════════════════════════════════════ */
+
+@media (max-width: 599px), (max-width: 767px) and (pointer: fine) {
   /* Double-Tap-Zoom unterdrücken (Leaflet setzt auf Map-Canvas eigenen touch-action) */
   html {
     touch-action: manipulation;
-  }
-
-  /* Language Switcher & Settings */
-  .settings-switcher {
-    right: calc(1.5em + 300px + 8px);
   }
 
   .settings-popover {
     min-width: 240px;
   }
 
-  /* Navigation Icon */
   .navigation-icon {
     font-size: 1.2em;
-    right: 0px;
   }
 
-  .navigation-icon:hover {
-    right: -15px;
-  }
-
-  /* Bookmark Sync Dialog */
   .sync-dialog {
     max-width: 95%;
     padding: 20px;
@@ -214,22 +228,6 @@
 
   .sync-dialog h2 {
     font-size: 1.2em;
-  }
-}
-
-@media (max-width: 599px), (max-width: 767px) and (pointer: fine) {
-  /* Volle Bildschirmhöhe/-breite für iPhone (kein weißer Rand) */
-  html, body {
-    width: 100%;
-    height: 100%;
-    /* Safe-Area-Zonen schwarz hinterlegen.
-     Map (inset:0) deckt den html-Hintergrund oben ab — nur unten sichtbar. */
-    background-color: black;
-  }
-
-  /* Kein weißer Hintergrund hinter der Statusbar sichtbar */
-  .leaflet-container {
-    background: var(--map-water);
   }
 
   /* Language-Switcher unabhängig von search-container */
@@ -257,27 +255,6 @@
   .title {
     font-size: 0.945em;
   }
-
-  /* Space-URL im Marker-Popup ausblenden */
-  a#url {
-    display: none;
-  }
-
-  /* Popup: Breite begrenzen; kein overflow-y (würde microtips clippen) */
-  .leaflet-popup-content-wrapper {
-    max-width: calc(100vw - 24px);
-  }
-
-  /* Langer Makerspace-Name: mit "…" abschneiden statt Popup aufblasen */
-  .leaflet-popup-content a#titleurl {
-    min-width: 0;
-    flex: 1;
-    overflow: hidden;
-  }
-  .leaflet-popup-content a#titleurl h3 {
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
 }
 
 
@@ -286,17 +263,6 @@
    ═════════════════════════════════════════════════════════ */
 
 @media (min-width: 600px) and (pointer: coarse) {
-
-  /* Volle Bildschirmfläche, schwarze Safe-Area-Zonen */
-  html, body {
-    width: 100%;
-    height: 100%;
-    background-color: black;
-  }
-
-  .leaflet-container {
-    background: var(--map-water);
-  }
 
   /* Title wie Desktop, aber 12px mehr Abstand zu den Rändern */
   .title-bar {
@@ -309,27 +275,6 @@
   .settings-switcher {
     top: calc(1.2em + 12px);
     right: calc(1em + 12px);
-  }
-
-  /* Space-URL im Marker-Popup ausblenden */
-  a#url {
-    display: none;
-  }
-
-  /* Popup: Breite begrenzen; kein overflow-y (würde microtips clippen) */
-  .leaflet-popup-content-wrapper {
-    max-width: calc(100vw - 24px);
-  }
-
-  /* Langer Makerspace-Name: mit "…" abschneiden statt Popup aufblasen */
-  .leaflet-popup-content a#titleurl {
-    min-width: 0;
-    flex: 1;
-    overflow: hidden;
-  }
-  .leaflet-popup-content a#titleurl h3 {
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
 }
 }
