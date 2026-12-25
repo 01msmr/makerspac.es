@@ -225,7 +225,7 @@ datasync.js         → ConsentManager, Umzugslink #s=… beim Laden übernehmen
 bookmark-manager.js → Bookmark-State, debounced saveBookmarks()
 spaceapi-static.js  → SpaceAPI-Status-Verarbeitung
 popup-builder.js    → Leaflet-Popup HTML
-i18n.js             → Internationalisierung: EIN Mechanismus (lang.json → data/lang.<L>.json + Bundle overlay; t()/get()/loadBundle()); Texte NIE als Tabellen im Code
+i18n.js             → Internationalisierung: EIN Mechanismus (lang.json → data/lang.<L>.json + Bundle overlay; t()/get()/loadBundle()); Texte NIE als Tabellen im Code; einzige Ausnahme von lang.json: die einmaligen News-Texte in `lang-once.json`
 embed.js            → Embed-Modus (iframe)
 embed-loader.js     → Lädt Embed-Modus (tile-loader.js-Pendant für embed.js)
 embed-overlay.js    → „+“-Fenster: Rahmen und Reiter (lazy); overlay-panels.js = HTML der übrigen Reiter, overlay-texts.js = Text-Kurzformen

@@ -6,11 +6,12 @@ import { KIND_ORDER, changesText, changeLabel, changeSegments, statusOf, groupCh
 
 installI18n();   // appContext.i18n mit allen Sprachen aus lang.json (changes)
 
-test('Features: stehen an ihrem Tag, auch ohne Space-Änderung; jedes aus features.json hat in jeder Sprache einen Text', () => {
-  const [month] = groupChanges([{ d: '2026-12-23', id: 1, k: 'name', o: 'change' }], [{ d: '2026-12-24', f: 'popup' }]);
-  assert.deepEqual(month.days.map(d => [d.d, d.features, d.rows.length]), [['2026-12-24', ['popup'], 0], ['2026-12-23', undefined, 1]]);
-  const features = JSON.parse(readFileSync(new URL('../features.json', import.meta.url), 'utf8'));
-  for (const [lang, tx] of Object.entries(CHANGES_TEXT)) for (const x of features) assert.ok(tx.features?.[x.f], `${lang}: ${x.f}`);
+test('Funktionen: stehen an ihrem Tag, auch ohne Space-Änderung; jede aus lang-once.json hat alle Sprachen von lang.json', () => {
+  const [month] = groupChanges([{ d: '2026-12-23', id: 1, k: 'name', o: 'change' }], [{ d: '2026-12-24', f: 'Neu' }]);
+  assert.deepEqual(month.days.map(d => [d.d, d.features, d.rows.length]), [['2026-12-24', ['Neu'], 0], ['2026-12-23', undefined, 1]]);
+  for (const x of JSON.parse(readFileSync(new URL('../lang-once.json', import.meta.url), 'utf8'))) {
+    assert.deepEqual(Object.keys(x).filter(k => k !== 'd').sort(), Object.keys(CHANGES_TEXT).sort(), x.d);
+  }
 });
 const CHANGES_TEXT = LANG.changes;
 

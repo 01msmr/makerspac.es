@@ -1,5 +1,5 @@
 // tools/build-changelog.js — erzeugt data/changes.json (Daten für den Reiter „new“) aus der Git-Historie.
-// Dazu die besonderen Funktionen aus features.json ({ d: Tag, f: Schlüssel }; Text je Sprache: lang.json → changes.features; ohne Link).
+// Dazu die besonderen Funktionen aus lang-once.json (je Eintrag Tag `d` und der Text je Sprache; einmalige Texte, darum nicht in lang.json; ohne Link).
 // Läuft im Deploy nach „JSON-Splits generieren“ (fetch-depth: 0). Ohne Historie/Git bleibt die Liste leer.
 //
 // Usage: node tools/build-changelog.js [--out data/changes.json]
@@ -46,7 +46,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const out = path.resolve(ROOT, outArg !== -1 ? process.argv[outArg + 1] : 'data/changes.json');
   const entries = buildFromGit();
   fs.mkdirSync(path.dirname(out), { recursive: true });
-  const features = JSON.parse(fs.readFileSync(path.join(ROOT, 'features.json'), 'utf8'));
+  const features = JSON.parse(fs.readFileSync(path.join(ROOT, 'lang-once.json'), 'utf8'));
   fs.writeFileSync(out, JSON.stringify({ v: 1, entries, features }));
   console.log(`✅ ${path.relative(ROOT, out)}: ${entries.length} Einträge, ${features.length} Features`);
 }
