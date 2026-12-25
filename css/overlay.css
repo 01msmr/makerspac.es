@@ -195,9 +195,7 @@
 
 .embed-tab-intro {
   padding: 4px 0 2px;   /* war 16px 0: Infozeile direkt unter den Reitern rückt näher heran; unten nur noch ein Hauch, Abstand macht der nächste Block */
-  font-size: 1.1em;
-  font-family: Georgia, 'Times New Roman', serif;
-  font-style: italic;
+  font-size: 1em;
   line-height: 1.6;
   color: var(--overlay-intro-text);
 }
@@ -373,7 +371,10 @@
 }
 
 .embed-pill-required {
-  background: var(--danger-strong);
+  background: transparent;
+  color: var(--danger-strong);
+  font-weight: 600;
+  padding: 0 2px;
 }
 
 .embed-tab-panel[data-tab="addspace"] .embed-pill:not(.embed-pill-required) {

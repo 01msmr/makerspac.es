@@ -78,6 +78,25 @@
   cursor: pointer;
 }
 
+/* zweiter Weg heraus: nur Umriss, damit es einen Hauptknopf gibt */
+.no-results-btn ~ .no-results-btn {
+  border: 2px solid var(--space-hover-fill);
+  background-color: transparent;
+  color: inherit;
+}
+
+.no-results-add {
+  flex-basis: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 /* ═══ Länder-Überschriften ═══ */
 /* Umbruch Ende ↔ Anfang (Pfeiltasten): bei vollem Tempo liegt ein verwischtes Symbolbild von Einträgen über der Liste; darunter springt sie (list-rewind.js) */
 .rush-veil {

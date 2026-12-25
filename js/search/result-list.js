@@ -4,6 +4,7 @@
 import { appContext } from '../shared/app-context.js';
 import AppConfig from '../shared/config.js';
 import { isMobileUI, isPhone } from '../shared/layout-mode.js';
+import { openOverlayTab } from '../overlay/overlay-loader.js';
 
 /** @typedef {import('../shared/types.js').MakerSpace} MakerSpace */
 
@@ -79,6 +80,9 @@ export class ResultList {
       button.addEventListener('click', e => { e.stopPropagation(); action(); });
       box.append(button);
     }
+    const add = Object.assign(document.createElement('button'), { type: 'button', className: 'no-results-add', textContent: t('addSpace') });
+    add.addEventListener('click', e => { e.stopPropagation(); openOverlayTab('addspace'); });
+    box.append(add);
     return box;
   }
 
