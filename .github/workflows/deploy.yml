@@ -55,10 +55,12 @@ jobs:
 
       # Die gebaute Website (genau so geht sie online, ADR-016) im echten Chrome bedienen wie ein Besucher.
       # Zweiter Versuch, weil ein ausgelasteter Runner einzelne Wartezeiten reißen kann.
+      # Entfällt, wenn seit dem letzten Stand nur Farben, Deckkraft oder Texte geändert wurden (tools/only-values.js; spart rund 90 s).
       - name: Website bauen, Abläufe im Browser prüfen (npm run test:browser)
         env:
           SITE_DIR: ${{ runner.temp }}/site
         run: |
+          if node tools/only-values.js ${{ steps.base.outputs.sha }}; then exit 0; fi
           mkdir "$SITE_DIR"
           DRY_RUN=1 OUT="$SITE_DIR" tools/publish-live.sh > /dev/null
           npm run test:browser || npm run test:browser
