@@ -32,7 +32,7 @@ const snap = v => Math.round(v * devicePixelRatio) / devicePixelRatio;
 const xy = (/** @type {number} */ x, /** @type {number} */ y) => `${+x.toFixed(2)} ${+y.toFixed(2)}`;
 
 /** Obere Flanke des Schweifs als Bézierkurve, ab der Listenkante nach links: beide Griffe 32 px lang, ein S ohne flaches Stück */
-const flank = (/** @type {number} */ h, /** @type {number} */ w) => [{ x: 0, y: h }, { x: -32, y: h }, { x: -50, y: w }, { x: -TAIL_WIDTH, y: w }];
+const flank = (/** @type {number} */ h, /** @type {number} */ w) => [{ x: 0, y: h }, { x: -32, y: h }, { x: -30, y: w }, { x: -TAIL_WIDTH, y: w }];
 
 /** Parameter t der Flanke an der Stelle dx links der Listenkante (x fällt stetig mit t) @param {number} dx */
 function flankT(dx) {

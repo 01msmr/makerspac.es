@@ -16,8 +16,8 @@ test('Schweif: volle Höhe an der Listenkante, am linken Ende so dick wie die Li
   assert.ok(path.includes(' 18 197L18 203C'), path);   // 82 px weiter links: 6 px dick
   assert.ok(line.tailPath(100, 200, 37, 3, '', 200).endsWith(' 100 237L300 237Z'), 'geht rechts auf voller Höhe weiter');
   const [top, bottom] = path.match(/C[^LZ]+/g).map(numbers);
-  assert.deepEqual([[68, 163], [50, 197], [18, 197]].flat(), top);
-  assert.deepEqual([[50, 203], [68, 237], [100, 237]].flat(), bottom);
+  assert.deepEqual([[68, 163], [70, 197], [18, 197]].flat(), top);
+  assert.deepEqual([[70, 203], [68, 237], [100, 237]].flat(), bottom);
 });
 
 test('Linie: eine einzige Kurve als Strich; sie setzt dort an, wo der Schweif endet, und endet am Pin', () => {
