@@ -232,3 +232,17 @@ test('Such-Kopf', { concurrency: 4 }, async t => {
     }),
   ]);
 });
+
+test('Trefferliste: beim Rad rollt das Skript selbst, Schweif und Eintrag bleiben zusammen', async () => {
+  const page = await openPage(browser, site.url, DESKTOP);
+  await ready(page);
+  const list = page.locator('#suggestions-dropdown');
+  await list.hover();
+  await list.evaluate(el => el.addEventListener('wheel', e => { window.wheelHeld = e.defaultPrevented; }, { passive: true }));
+  const before = await list.evaluate(el => el.scrollTop);
+  await page.mouse.wheel(0, 300);
+  await page.waitForFunction(from => document.querySelector('#suggestions-dropdown').scrollTop === from + 300, before);
+  assert.equal(await page.evaluate(() => window.wheelHeld), true, 'der Browser darf nicht selbst rollen');
+  assert.deepEqual(page.problems, []);
+  await page.context().close();
+});

@@ -3,7 +3,7 @@
 // Ein <svg> in der Karten-Ebene LINE_PANE (Schein 500 → Linie 550 → Pins 600 → Popups 700) mit zwei Pfaden: der Schweif als Fläche, die Linie als Strich.
 // Rand und Schatten der Liste liegen über der Karte. Dieses Stück malt der Listenrahmen selbst (::after, main-components.css) mit derselben Form (--tail).
 
-import { isPhone, isTouch } from '../shared/layout-mode.js';
+import { isMobileUI, isPhone, isTouch } from '../shared/layout-mode.js';
 
 const LINE_PANE = 'linePane';
 const LINE_PANE_Z = 550;
@@ -189,6 +189,18 @@ export function connect(item, marker, color, weight) {
 export function disconnect() {
   current = null;
   clear();
+}
+
+/**
+ * Rad und Trackpad über der Trefferliste: das Skript rollt selbst, dann bewegen sich Einträge, Schweif und Linie im selben Bild.
+ * Rollt der Browser, ist die Liste schon weiter, bevor gezeichnet wird: bei schnellem Rollen reißt der Schweif ab. Listener mit `passive: false`.
+ * Nicht für Listen mit Rasten (Handy, Tablet, Fenster bis 1024 px): dort spränge jeder kleine Schritt zur Raste zurück.
+ * @param {HTMLElement} list @param {WheelEvent} e
+ */
+export function rollInStep(list, e) {
+  if (isTouch() || isMobileUI() || !e.cancelable || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+  e.preventDefault();
+  list.scrollTop += e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? list.clientHeight : 1);   // Pixel, Zeilen oder Seiten
 }
 
 /** @param {import('leaflet').Map} leafletMap */

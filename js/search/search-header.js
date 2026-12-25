@@ -11,6 +11,7 @@ import { isAdminCommand, openAdminTab } from './admin-shortcut.js';
 import { CategoryBar } from './category-bar.js';
 import { CategoryFilters } from './category-filters.js';
 import { isMobileUI, isPhone, isTouch } from '../shared/layout-mode.js';
+import { rollInStep } from '../map/connection-line.js';
 import { ResultList } from './result-list.js';
 import { SearchCounter } from './search-counter.js';
 import { keepCursorInSearch } from './search-cursor.js';
@@ -136,7 +137,7 @@ export class SearchHeader {
     dropdown.classList.add('listing-container');   // einheitliche Navigation (listing-core.js)
     this.listingCore.setupMouseTracking(dropdown);
     dropdown.addEventListener('scroll', () => this.listingCore.updateConnection());
-    dropdown.addEventListener('wheel', (e) => e.stopPropagation(), { passive: true });
+    dropdown.addEventListener('wheel', (e) => { e.stopPropagation(); rollInStep(dropdown, e); }, { passive: false });   // Schweif bleibt am Eintrag
     dropdown.addEventListener('mousedown', (e) => e.preventDefault());   // Suchfeld behält den Fokus
   }
 
