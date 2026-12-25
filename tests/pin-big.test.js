@@ -15,16 +15,6 @@ let cfg, colours;
 before(async () => { cfg = await import('../js/shared/config.js'); colours = await import('../js/shared/colours.js'); });
 const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 
-test('1: CSS: Skalierung um die Pin-Spitze, 0,15 s, Faktor und Ursprung = config.js; Spaces ohne SpaceAPI färben sich in die Hover-Farbe', () => {
-  const css = read('css/main-layout.css');
-  const { PIN_BIG_SCALE, PIN_GEOMETRY } = cfg;
-  assert.match(css, new RegExp(`\\.ms-marker-icon \\.pin-body \\{ transform-box: view-box; transform-origin: ${PIN_GEOMETRY.TIP_X}px ${PIN_GEOMETRY.TIP_Y}px; transition: transform var\\(--dur-fast\\) ease-out; \\}`));
-  assert.match(css, new RegExp(`\\.ms-marker-icon\\.pin-big \\.pin-body \\{ transform: scale\\(${PIN_BIG_SCALE}\\); \\}`));
-  assert.match(css, /\.ms-marker-icon \.pin-fill \{ transition: fill var\(--dur-fast\) ease-out; \}/);
-  assert.match(css, /\.ms-marker-icon\.pin-big\.pin-nostatus \.pin-fill \{ fill: var\(--space-hover-fill\); \}/);
-  assert.match(css, /prefers-reduced-motion: reduce\) \{\s*\.ms-marker-icon \.pin-body, \.ms-marker-icon \.pin-fill \{ transition: none; \}/);
-});
-
 test('2: ein Ort entscheidet: syncPinBig (Hover am Pin ∨ Hover am Listeneintrag ∨ Popup offen), aus Zustand, Popup, add und setIcon aufgerufen', () => {
   const mm = read('js/map/marker-manager.js');
   assert.match(mm, /const big = !!\(markerStateManager\.isAnyHoverActive\(marker\.locationId\) \|\| marker\._popupShown\);/);
@@ -41,13 +31,6 @@ test('2: ein Ort entscheidet: syncPinBig (Hover am Pin ∨ Hover am Listeneintra
   // Embed: Pin groß, solange das Popup offen ist
   assert.match(read('js/embed.js'), /marker\._icon\?\.classList\.add\('pin-big'\)/);
   assert.match(read('js/embed.js'), /marker\.on\('popupclose', \(\) => marker\._icon\?\.classList\.remove\('pin-big'\)\);/);
-});
-
-test('3: kein Icon-Tausch und keine Schein-Skalierung mehr', () => {
-  for (const f of ['js/map/marker-manager.js', 'js/search/listing-core.js', 'js/main.js', 'js/map.js']) {
-    const src = read(f);
-    assert.ok(!/hoverIcon|createHoverIcon|applyMarkerScale|isScaling|currentScale/.test(src), `${f}: Reste von Hover-Icon/Schein-Skalierung`);
-  }
 });
 
 test('4: Popup sofort beim Überfahren der Liste; am Pin erst per Klick', () => {

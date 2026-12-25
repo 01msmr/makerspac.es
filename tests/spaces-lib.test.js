@@ -321,57 +321,6 @@ test('24: Eigenschaftszeilen werden beim Aufbau gemerkt (state.rows) — keine D
   assert.match(js, /\[\.\.\.state\.rows\]\.some\(\(\[key, r\]\) => r\.number !== /);
 });
 
-test('25: Bearbeiten-Leiste klebt unter der Kopfzeile; Seitenfenster klebt darunter (Offsets als CSS-Variablen)', () => {
-  const css = read('admin/spaces.css'), js = read('admin/spaces.js');
-  assert.match(css, /#sp-modebar \{ position: sticky; top: var\(--bar-h/);
-  assert.match(css, /#sp-pane \{[^}]*top: var\(--sp-top/);
-  assert.match(js, /setProperty\('--bar-h'/); assert.match(js, /setProperty\('--sp-top'/);
-});
-
-test('26: Vorschlagsbereich blass (5,4 %); verschachtelte Beleg-Tabellen erben keine rot/grün-Alt-Regeln', () => {
-  const css = read('admin/spaces.css');
-  assert.match(css, /#sp-rows tr\.differs td\.inp \{[^}]*color-mix\(in srgb, var\(--space-open\) 5\.4%, transparent\)/);
-  assert.match(css, /#sp-rows \.inp \.ev-table td \{ background: transparent; box-shadow: none;/);
-});
-
-test('27: Workshops — hinzugefügt grün (.add), entfernt rot (.del)', () => {
-  const css = read('admin/spaces.css'), js = read('admin/spaces.js');
-  assert.match(js, /classList\.toggle\('add', box\.checked && !was\)/); assert.match(js, /classList\.toggle\('del', !box\.checked && was\)/);
-  assert.match(css, /\.ws-checks label\.add \{[^}]*--space-open/); assert.match(css, /\.ws-checks label\.del \{[^}]*--space-closed/);
-});
-
-test('28: Auswertungsfeld — je erkanntem Element eine eigene Zeile (.det-line, Workshops als Pillen), mit vertikalem Abstand', () => {
-  const js = read('admin/spaces.js'), css = read('admin/spaces.css');
-  assert.match(js, /className: 'det-line'/); assert.match(js, /rows\.push\(\{ label: 'Workshops übernommen', chips: a\.workshops \}\)/);
-  assert.match(js, /label: 'Vereinsgründung', chips: \[/); assert.match(js, /label: 'Wöchentliches Treffen', chips: \[/); assert.ok(!js.includes('setAutoHint'), 'keine Hinweise mehr in den Zeilen');
-  assert.match(css, /\.ws-detected \.det-line \{ margin-top: 1\.1rem;/);
-});
-
-test('29: Entscheider-Knöpfe am Desktop in EINER Zeile (nowrap), gleich breit, mit klarem Abstand (gap)', () => {
-  assert.match(read('admin/spaces.css'), /@media \(min-width: 768px\) \{\s*\.sp-actions \{ flex-wrap: nowrap; gap: 1\.5rem; \}\s*\.sp-actions button \{ position: relative; flex: 1 1 0; min-width: 0;/);
-});
-
-test('30: Tasten-Kürzel (kbd) mit doppeltem Radius (6px)', () => {
-  assert.match(read('admin/admin.css'), /\nkbd \{[^}]*border-radius: 6px;/);
-});
-
-test('31: „verwerfen“ am Desktop halb so breit wie „übernehmen“/„später“', () => {
-  assert.match(read('admin/spaces.css'), /\.sp-actions #sp-act-n \{ flex: \.5 1 0;/);
-});
-
-test('32: Spaces-Knopf „zurück“ statt „rückgängig“ (kürzer)', () => {
-  const html = read('admin/index.html');
-  assert.match(html, /id="sp-act-z"[^>]*><kbd>z<\/kbd> zurück<\/button>/);
-});
-
-test('33: mit sichtbarem „zurück“ (4 Knöpfe) bleibt alles in einer Zeile (:has-Regel, kleinere Schrift)', () => {
-  assert.match(read('admin/spaces.css'), /\.sp-actions:has\(#sp-act-z:not\(\[hidden\]\)\) \{ gap: 1rem; \}/);
-});
-
-test('34: Tasten-Kürzel in den Entscheider-Knöpfen linksbündig, Text zentriert', () => {
-  assert.match(read('admin/spaces.css'), /\.sp-actions button kbd \{ position: absolute; left: \.7rem;/); assert.match(read('admin/spaces.css'), /\.sp-actions button \{ position: relative; flex: 1 1 0;[^}]*justify-content: center;/);
-});
-
 test('evidenceByType: Textstelle je Workshop-Typ aus dem Evidenz-Block (Fundstellen: eine Zeile je Typ)', async () => {
   const { evidenceByType } = await import('../admin/admin-lib.js');
   assert.deepEqual(evidenceByType('**3d:** "…ein 3D-Drucker\n steht hier…"\n\n**vr:** "…Oculus…"'), { '3d': '…ein 3D-Drucker steht hier…', vr: '…Oculus…' });

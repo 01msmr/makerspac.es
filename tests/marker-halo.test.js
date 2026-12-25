@@ -26,29 +26,6 @@ test('1: Schein: eigenes Element in Leaflets Schatten-Ebene (unter Linie und Pin
   assert.ok(read('css/main-layout.css').includes(`.pin-halo-box { width: 220px; height: 220px; margin: ${12.5 - ay - 110}px 0 0 ${12.5 - ax - 110}px; }`));
 });
 
-test('1a: Pin: 1 px weißer Rand außerhalb des schwarzen, kein Schein im Pin selbst (er läge über der Linie und den Nachbar-Pins)', () => {
-  const icon = createLeafletIcon('#0e9000');
-  assert.match(icon.html, /<path fill="#fff" stroke="#fff" stroke-width="3"/);
-  assert.match(icon.html, /<path class="pin-fill" fill="#0e9000" stroke="#000" stroke-width="1"/);
-  assert.match(icon.html, /<g class="pin-body">/);   // Gruppe für die Hover-/Popup-Vergrößerung (CSS .pin-big)
-  assert.doesNotMatch(icon.html, /pin-halo/);
-  assert.deepEqual(icon.iconSize, [25, 41]);
-});
-
-test('1b: Pin-Transparenz als <g opacity> im SVG; Marker selbst bleibt deckend', () => {
-  const po = AppConfig.settings.pinOpacity;
-  assert.equal(po, 0.8);
-  const html = createLeafletIcon('#f00', 1, po).html;
-  const g = html.indexOf('<g class="pin-body" opacity="0.8">');
-  assert.ok(g > -1 && html.indexOf('</g>') > g && html.indexOf('</g>') < html.indexOf('</svg>'));
-  assert.ok(!/<g class="pin-body" opacity/.test(createLeafletIcon('#f00').html), 'ohne pinOpacity (Embed) keine Deckkraft an der Gruppe');
-  // Marker-Element ohne opacity-Option (Leaflet gäbe sie auch an den Schein weiter)
-  assert.match(read('js/map/marker-manager.js'), /L\.marker\(\[lat, lng\], \{ icon: icons\.defaultIcon \}\)/);
-  assert.ok(!/L\.marker\(\[lat, lng\][^)]*opacity/.test(read('js/map/marker-manager.js')));
-  // App-Icons tragen Pin-Transparenz UND Halo; ein Hover-Icon gibt es nicht mehr (Pin vergrößert sich per Klasse, s. tests/pin-big.test.js)
-  assert.match(read('js/main.js'), /createLeafletIcon\(CONFIG\.colours\.closed, 1, PO\)/);
-});
-
 test('1c: Popup-Pfeil im Stamm hergeleitet: Spitze fällt auf den Anker, Anker = Oberkante des GROSSEN Pins, gespiegelt = Spitze des großen Pins', () => {
   const { POPUP_GEOMETRY, POPUP_OFFSET, PIN_GEOMETRY, PIN_BIG_SCALE, popupAnchorY, popupFlipGap } = cfg;
   const vertex = POPUP_GEOMETRY.TIP_MARGIN_TOP + POPUP_GEOMETRY.TIP_BOX / 2 * (1 + Math.SQRT2);

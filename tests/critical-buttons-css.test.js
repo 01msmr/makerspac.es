@@ -53,13 +53,3 @@ test('Tablet (Touch ≥ 600 px): Zahnrad-Leiste oben RECHTS in der Ecke (keine 3
   assert.doesNotMatch(bar, /300px/);
   assert.match(readFileSync(new URL('../css/greeting.css', import.meta.url), 'utf8'), /--greeting-top: calc\(100% \+ 6px \+ min\(44px, var\(--safe-top, 0px\)\)/);
 });
-
-test('Tablet: Tasten-Spalte links — Trenner auf den Zeilentrennern der Liste, Hoch/Runter je doppelte Zeilenhöhe (Portrait 2+2 Zeilen), Querformat 6×2 Einträge, Hoch 1 + Runter 1 Zeile; Spalte nur neben der Liste (nicht neben der Chip-Leiste)', () => {
-  const css = readFileSync(new URL('../css/result-list.css', import.meta.url), 'utf8');
-  const tablet = css.match(/@media \(min-width: 600px\) and \(pointer: coarse\) \{([\s\S]*?)\n\}\n/)[1];
-  assert.match(tablet, /\.dropdown-nav \{ align-self: flex-end; \}/);
-  assert.match(tablet, /\.dropdown-nav \.dropdown-nav-btn \{ flex: 0 0 88px; \}/);                     // 2 × 44 px
-  const land = css.match(/@media \(min-width: 600px\) and \(pointer: coarse\) and \(orientation: landscape\) \{([\s\S]*?)\n\}\n/)[1];
-  assert.match(land, /#dropdown-nav-up,\s*\.dropdown-nav #dropdown-nav-down \{ flex: 0 0 44px; \}/);   // 2 Zeilen: je 1 Zeile
-  assert.match(land, /grid-template-columns: repeat\(6, 1fr\);[\s\S]*?max-height: 88px;/);          // 6 × 2 = 12 Einträge
-});

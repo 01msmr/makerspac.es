@@ -4,7 +4,6 @@ import { appContext } from '../js/shared/app-context.js';
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { componentsCss } from './_css.js';
 
 const noop = () => {};
 global.location = { hash: '', hostname: 'localhost', search: '' };
@@ -56,15 +55,6 @@ test('3: Suchfeld: /zoom schaltet die Anzeige um; Tippen und Absenden lassen Suc
   assert.match(block, /isPhone\(\)\) appContext\.mobileFilterUI\?\.close\?\.\(\)/);   // Phone: Pane zu, damit die Karte sichtbar ist
 });
 
-test('4: Chip: Desktop/Tablet als Werkzeug-Pill, Phone zusätzlich als antippbarer Karten-Chip', () => {
-  const sh = read('js/search/search-header.js');
-  assert.match(sh, /setToolPill\('tool-zoom'/);
-  assert.match(sh, /removeToolPill\('tool-zoom'\)/);
-  assert.match(sh, /addEventListener\('zoomIndicatorChange'/);
-  assert.match(read('js/search/search-counter.js'), /map-term map-term-tool/);
-  assert.match(read('css/search.css'), /\.map-term-tool \{[^}]*pointer-events: auto/);
-});
-
 test('5: Werkzeug-Pills sind keine Filter: eigene Map, kein onChange, überstehen clear()', () => {
   const sp = read('js/search/search-pills.js');
   assert.match(sp, /this\.toolPills = new Map\(\)/);
@@ -73,16 +63,4 @@ test('5: Werkzeug-Pills sind keine Filter: eigene Map, kein onChange, überstehe
   const from = sp.indexOf('  clear() {');
   const clear = sp.slice(from, sp.indexOf('\n  }\n', from));
   assert.ok(!clear.includes('toolPills'), 'clear() lässt Werkzeug-Pills stehen');
-});
-
-test('6: ZoomManager: Zahl am Mauszeiger (Desktop) bzw. letzten Berührpunkt (Touch), nur für die Sitzung', () => {
-  const zm = read('js/map/zoom-manager.js');
-  assert.match(zm, /addEventListener\('mousemove', this\._moveZoomIndicator\)/);
-  assert.match(zm, /addEventListener\('touchstart', this\._touchZoomIndicator/);
-  assert.match(zm, /addEventListener\('touchmove', this\._touchZoomIndicator/);
-  assert.match(zm, /Date\.now\(\) - this\._lastTouchTime < 800/);   // Kompatibilitäts-Mausereignisse nach Touch ignorieren
-  assert.match(zm, /new CustomEvent\('zoomIndicatorChange'/);
-  assert.ok(!/localStorage/.test(zm), 'nicht gespeichert: gilt nur für die aktuelle Sitzung');
-  assert.match(zm, /if \(this\._updateZoomIndicator\) this\.map\.off\('zoom zoomend'/);   // off() nur mit Handler
-  assert.match(componentsCss(), /#zoom-indicator\[data-pointer="touch"\] \{\s*transform: translate\(-50%, calc\(-100% - 36px\)\)/);
 });

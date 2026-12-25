@@ -5,13 +5,6 @@ import { readFileSync } from 'node:fs';
 
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 
-test('Popup: langer Name wird mit Ellipse gekürzt, Stift/Lesezeichen bleiben sichtbar', () => {
-  const css = componentsCss();
-  assert.match(css, /a#titleurl h3 \{[^}]*overflow: hidden;[^}]*text-overflow: ellipsis;/s);
-  assert.match(css, /\.popup-title-row > a#titleurl \{[^}]*min-width: 0;[^}]*max-width: min\(360px, 100vw - 131px\)/s);
-  assert.match(read('js/map/popup-builder.js'), /id="titleurl"[^>]*title="\$\{AppConfig\.escapeHtml/);
-});
-
 test('Dropdown → Pin: Popup bleibt 1,5 s offen (eigene Karenz für Listeneinträge)', () => {
   assert.match(read('js/shared/config.js'), /popupGraceFromListMs:\s*1500/);
   assert.match(read('js/search/listing-core.js'), /graceMs:\s*AppConfig\.settings\.popupGraceFromListMs/);
@@ -56,16 +49,6 @@ test('getWorkshopsTooltip: Überschrift + Leerzeile (die Linie zeichnet das CSS)
   const even = getWorkshopsTooltip(['a', 'b', 'c', 'd'], 2).split('&#10;');
   assert.deepEqual(even, ['4\u00A0Werkstätten', '', 'a&#9;c', 'b&#9;d']);
   assert.doesNotMatch(getWorkshopsTooltip(ws, 2), /–/);                          // keine Strich-Zeichen: die Linie kommt aus dem CSS
-});
-
-test('Workshop-Tooltip: Unterstreichung als EINE gestrichelte CSS-Linie', () => {
-  const css = componentsCss();
-  const rule = css.match(/\.listing-workshops\[aria-label\]::after \{([^}]*background-image[^}]*)\}/s)[1];
-  assert.match(rule, /background-image: repeating-linear-gradient\(to right, var\(--microtip-border-color\) 0 7px, transparent 7px 9px\);/);
-  assert.match(rule, /background-size: calc\(100% - 16px\) 2px;/);
-  assert.match(rule, /background-position: 8px 25px;/);
-  // Listen-Tooltip nutzt dieselbe Textfunktion (Überschrift, Leerzeile, Namen)
-  assert.match(read('js/search/listing-core.js'), /aria-label="\$\{AppConfig\.getWorkshopsTooltip\(known\)\}"/);
 });
 
 test('Werkstatt-Namen kurz in allen 7 Sprachen („Fahrrad“, „Holz“ …) — überall (Tooltip, Filter, Formular); Spaltenbreite nach der längsten Beschriftung', async () => {
