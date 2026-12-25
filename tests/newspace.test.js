@@ -110,6 +110,9 @@ test('Vorbefüllen: nur leere Felder, gefundene benannt; Verzeichnis und Links',
   const entries = [{ endpoint: 'https://a', data: { space: 'A', url: 'https://www.test.example/' } }, { endpoint: 'https://b', data: { space: 'B', url: 'https://b.example', location: { lat: 1, lon: 1 } } }];
   assert.equal(matchDirectory(DATA, entries).endpoint, 'https://a');
   assert.equal(matchDirectory({ ...DATA, website: 'https://andere.example' }, entries), null);
+  const next = [{ endpoint: 'https://n', data: { space: 'Bitlair', location: { lat: DATA.lat, lon: DATA.long } } }];
+  assert.equal(matchDirectory({ ...DATA, name: 'DJO', website: 'https://djo.example' }, next), null, 'Nachbar im selben Haus');
+  assert.equal(matchDirectory({ ...DATA, name: 'Bitlair Hackerspace', website: 'https://b.example' }, next).endpoint, 'https://n');
   const links = findLinks('<a href="/termine/">T</a> <a href="/spaceapi.json">API</a> <a href="https://calendar.google.com/calendar/embed?src=x">K</a>', 'https://test.example/');
   assert.deepEqual(links, { events: 'https://calendar.google.com/calendar/embed?src=x', spaceapi: 'https://test.example/spaceapi.json' });
   assert.equal(findLinks('<a href="https://test.example/public.ics">ICS</a>', 'https://test.example/').events, '');

@@ -21,7 +21,12 @@ const PARALLEL = 8;
 const hostOf = url => { try { return new URL(url).hostname.toLowerCase().replace(/^www\./, ''); } catch { return ''; } };
 const SHARED_HOSTS = /(^|\.)(facebook|instagram|meetup|google|wordpress|github|gitlab|wixsite)\.(com|io)$/;   // gemeinsame Adresse sagt nichts
 
-/** Eintrag im SpaceAPI-Verzeichnis: gleiche Website, oder einziger im Umkreis von 100 m */
+// Allerweltswörter sagen nicht, ob zwei Namen denselben Space meinen
+const GENERIC = /^(hackerspace|hacker|space|makerspace|maker|fablab|fab|lab|hacklab|the)$/;
+const nameWords = name => String(name).toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(w => w.length > 1 && !GENERIC.test(w));
+const sharesName = (a, b) => nameWords(a).some(w => nameWords(b).includes(w));
+
+/** Eintrag im SpaceAPI-Verzeichnis: gleiche Website, oder einziger im Umkreis von 100 m mit ähnlichem Namen (sonst ist es der Nachbar) */
 export function matchDirectory(data, entries) {
   const host = hostOf(data.website), valid = entries.filter(e => typeof e.data?.space === 'string');
   if (host && !SHARED_HOSTS.test(host)) {
@@ -29,7 +34,7 @@ export function matchDirectory(data, entries) {
     if (same.length === 1) return same[0];
   }
   const near = valid.filter(e => calculateDistance(data.lat, data.long, e.data.location?.lat, e.data.location?.lon) <= 0.1);
-  return near.length === 1 ? near[0] : null;
+  return near.length === 1 && sharesName(data.name, near[0].data.space) ? near[0] : null;
 }
 
 const CALENDAR_HOST = /calendar\.google\.com|meetup\.com\/[^/]+|pretix\.|\/apps\/calendar\/p\//i;
