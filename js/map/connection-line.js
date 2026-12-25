@@ -1,7 +1,7 @@
 // @ts-check
 // connection-line.js — Verbindung vom markierten Listeneintrag zu seinem Pin: Schweif und Linie (Desktop).
 // Ein <svg> in der Karten-Ebene LINE_PANE (Schein 500 → Linie 550 → Pins 600 → Popups 700) mit zwei Pfaden: der Schweif als Fläche, die Linie als Strich.
-// Beim Wechsel zum nächsten Eintrag gleiten Schweif und Linie dorthin (neu gezeichnet je Bild, kein Überblenden).
+// Beim Wechsel zum nächsten Eintrag sitzt der Schweif sofort an ihm (er darf der Liste nie nachlaufen); nur das Ende am Pin gleitet zum nächsten Pin.
 // Rand und Schatten der Liste liegen über der Karte. Dieses Stück malt der Listenrahmen selbst (::after, main-components.css) mit derselben Form (--tail).
 
 import { isMobileUI, isPhone, isTouch } from '../shared/layout-mode.js';
@@ -19,7 +19,7 @@ const GAP_MS = 150;      // so lange gilt die eben gelöste Verbindung noch als 
 
 /** @typedef {{ x: number, y: number }} Point */
 /** @typedef {{ item: HTMLElement, marker: any, color: string, weight: number }} Connection */
-/** Gezeichnete Lage: Liste, Mitte und halbe Höhe des Eintrags, Pin @typedef {{ box: HTMLElement, y: number, h: number, pin: Point }} Pose */
+/** Gezeichnetes Ende der Linie: welche Liste, wo am Pin @typedef {{ box: HTMLElement, pin: Point }} Pose */
 
 /** @type {import('leaflet').Map | null} */
 let map = null;
@@ -167,9 +167,9 @@ function draw() {
   if (h <= w) { clear(); return; }
 
   const area = map.getContainer().getBoundingClientRect(), edge = box.getBoundingClientRect();
-  const x = edge.left - area.left, origin = map.containerPointToLayerPoint([0, 0]);
-  shown = glided({ box, y: top + h - area.top, h, pin: pinPoint(marker, area) });
-  const { y, h: half, pin } = shown;
+  const x = edge.left - area.left, y = top + h - area.top, origin = map.containerPointToLayerPoint([0, 0]);
+  const pin = glided(box, pinPoint(marker, area));
+  shown = { box, pin };
   if (!line) {
     line = document.createElementNS(SVG, 'svg');
     line.setAttribute('class', 'connection-line');
@@ -179,26 +179,24 @@ function draw() {
   line.style.left = `${origin.x}px`;
   line.style.top = `${origin.y}px`;
   line.style.color = color;
-  const { bend, stroke } = linePath({ x: x - TAIL_WIDTH, y }, pin, w, half), [tail, rest] = line.children;
-  tail.setAttribute('d', tailPath(x, y, half, w, bend, 0, OVERLAP));
+  const { bend, stroke } = linePath({ x: x - TAIL_WIDTH, y }, pin, w, h), [tail, rest] = line.children;
+  tail.setAttribute('d', tailPath(x, y, h, w, bend, 0, OVERLAP));
   rest.setAttribute('d', stroke);
   rest.setAttribute('stroke-width', String(weight));
   frame = box;
-  frame.style.setProperty('--tail', `path("${tailPath(FRAME_LEFT, y + area.top - snap(edge.top), half, w, '', CORNER)}")`);
+  frame.style.setProperty('--tail', `path("${tailPath(FRAME_LEFT, top + h - snap(edge.top), h, w, '', CORNER)}")`);
   frame.style.setProperty('--tail-color', color);
 }
 
-/** Lage fürs nächste Bild: während des Gleitens zwischen Start und Ziel (das Ziel darf sich dabei bewegen) @param {Pose} to @returns {Pose} */
-function glided(to) {
+/** Ende der Linie fürs nächste Bild: während des Gleitens zwischen altem und neuem Pin (der darf sich dabei bewegen) @param {HTMLElement} box @param {Point} to @returns {Point} */
+function glided(box, to) {
   if (!glide) return to;
-  const { from, start } = glide, t = from.box === to.box ? (performance.now() - start) / GLIDE_MS : 1;
+  const { from, start } = glide, t = from.box === box ? (performance.now() - start) / GLIDE_MS : 1;
   if (t >= 1) { glide = null; return to; }
-  const k = 1 - (1 - Math.max(t, 0)) ** 3;   // schnell los, weich ankommen
-  const mix = (/** @type {number} */ a, /** @type {number} */ b) => a + (b - a) * k;
-  return { box: to.box, y: mix(from.y, to.y), h: mix(from.h, to.h), pin: lerp(from.pin, to.pin, k) };
+  return lerp(from.pin, to, 1 - (1 - Math.max(t, 0)) ** 3);   // schnell los, weich ankommen
 }
 
-/** Zum neuen Eintrag hingleiten, falls eben noch eine Verbindung stand */
+/** Zum neuen Pin hingleiten, falls eben noch eine Verbindung stand */
 function startGlide() {
   const from = current ? shown : gone && performance.now() - gone.at < GAP_MS ? gone.pose : null;
   glide = from && !window.matchMedia('(prefers-reduced-motion: reduce)').matches ? { from, start: performance.now() } : null;

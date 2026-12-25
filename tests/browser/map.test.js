@@ -448,7 +448,7 @@ test('Karte', { concurrency: 4 }, async t => {
     flow('Desktop: Von Eintrag zu Eintrag gleiten Schweif und Linie zum nächsten Pin', DESKTOP, async page => {
       await settledZoom(page);
       const items = page.locator('#suggestions-dropdown .listing-item[data-location-id]');
-      const d = () => page.evaluate(() => document.querySelector('.connection-line path')?.getAttribute('d'));
+      const d = () => page.evaluate(() => [...document.querySelectorAll('.connection-line path')].map(path => path.getAttribute('d')).join('|') || null);
       await items.nth(2).hover();   // die erste Mausbewegung zählt nicht (hasMouseMoved)
       await items.nth(1).hover();
       await page.waitForTimeout(600);
@@ -461,7 +461,7 @@ test('Karte', { concurrency: 4 }, async t => {
         const name = () => [...document.querySelectorAll('.leaflet-popup:not(.popup-leaving) .leaflet-popup-content')].map(e => e.textContent).join();
         const before = name();
         const watch = () => {
-          const path = document.querySelector('.connection-line path')?.getAttribute('d');
+          const path = [...document.querySelectorAll('.connection-line path')].map(path => path.getAttribute('d')).join('|') || null;
           if (path !== window.__paths.at(-1)) { window.__paths.push(path); window.__movedAt = performance.now(); }
           if (!window.__popupAt && name() && name() !== before) window.__popupAt = performance.now();
           const next = name() !== before && document.querySelector('.leaflet-popup:not(.popup-leaving)');
@@ -476,6 +476,10 @@ test('Karte', { concurrency: 4 }, async t => {
       assert.notEqual(from, to);
       assert.ok(steps.filter(path => path && path !== from && path !== to).length >= 2, `Zwischenlagen: ${steps.length}`);
       assert.ok(steps.every(Boolean), 'die Verbindung ist nie weg');
+      // Der Anfang des Schweifs (M x y) ist die Lage am Listeneintrag: ab dem ersten neuen Bild die des neuen
+      const atItem = path => path.split('L')[0];
+      assert.notEqual(atItem(from), atItem(to));
+      assert.deepEqual(steps.filter(path => path !== from && atItem(path) !== atItem(to)), [], 'der Schweif läuft dem Eintrag nie nach');
       const [popupAt, movedAt] = await page.evaluate(() => [window.__popupAt, window.__movedAt]);
       assert.ok(popupAt && popupAt >= movedAt - 40, `das Popup kommt erst, wenn die Linie steht (Popup ${popupAt | 0}, letzte Bewegung ${movedAt | 0})`);
       const grown = await page.evaluate(() => window.__grown);
