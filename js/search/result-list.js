@@ -82,7 +82,9 @@ export class ResultList {
     }
     const add = Object.assign(document.createElement('button'), { type: 'button', className: 'no-results-add', textContent: t('addSpace') });
     add.addEventListener('click', e => { e.stopPropagation(); openOverlayTab('addspace'); });
-    box.append(add);
+    const question = document.createElement('p');
+    question.append(`${t('addSpaceQuestion')} `, add);   // nur „Trag ihn ein“ ist der Link
+    box.append(question);
     return box;
   }
 

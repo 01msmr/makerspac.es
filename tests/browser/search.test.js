@@ -163,7 +163,7 @@ test('Such-Kopf', { concurrency: 4 }, async t => {
         assert.ok(lats.length > 100);
         assert.deepEqual(lats, lats.toSorted((a, b) => b - a));
       }),
-      flow(`${name}: Kein Treffer: Grund und Auswege; „Filter löschen“ behält die Suche, „Suche löschen“ zeigt wieder alles`, device, async page => {
+      flow(`${name}: Kein Treffer: Grund und Auswege; „Suchfilter löschen“ behält die Suche, „Suchbegriff löschen“ zeigt wieder alles`, device, async page => {
         const message = page.locator('.no-results'), type = text => page.evaluate(text => {
           const { searchHeader } = window.app; searchHeader.searchBar.value = text; searchHeader.handleSearchInput();
         }, text);
@@ -172,10 +172,10 @@ test('Such-Kopf', { concurrency: 4 }, async t => {
         await type('gibtsnicht');
         await until(async () => assert.match(await message.innerText(), /^Keine Treffer: gibtsnicht/));
         assert.equal(await message.locator('.no-results-btn').count(), 2);
-        await message.locator('button', { hasText: 'Filter löschen' }).click();
+        await message.locator('button', { hasText: 'Suchfilter löschen' }).click();
         await until(async () => assert.equal(await message.locator('.no-results-btn').count(), 1));
         assert.doesNotMatch(page.url(), /laser|germany/);
-        await message.locator('button', { hasText: 'Suche löschen' }).click();
+        await message.locator('button', { hasText: 'Suchbegriff löschen' }).click();
         await until(async () => assert.equal(await count(page), spaces().length));
         assert.equal(await message.count(), 0);
         await type('gibtsnicht');
