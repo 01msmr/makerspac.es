@@ -1,6 +1,7 @@
 // admin/spaces.js — Reiter „Spaces“ der Review-Seite: ein Space = eine Karte mit allen Eigenschaften (adr/009).
 // Läuft IM Admin (admin.js: Login/Token, Daten, Toasts, Übernehmen). Schreibt NUR Issues (Label/Body/Status/neu anlegen);
 // Daten schreibt ausschließlich der Apply-Workflow (adr/006).
+import { swap } from './swap.js';
 import { REPO, formatEditDate, detectFromText, looksLikeUrl, parseScanComment, problemReason, liveCompareRows, evidenceByType, weakEvidence, sourceLinks } from './admin-lib.js';
 import { WORKSHOP_TYPES } from '../js/data/workshop-types.js';
 import {
@@ -678,21 +679,22 @@ async function decide(kind) {
   ctx.bumpOk(done.filter(a => a.type !== 'reject').length);
   const count = t => done.filter(a => a.type === t).length;
   const next = state.queue[state.queue.indexOf(sp.id) + 1];
-  state.busy = false; state.pinned = null;
-  rebuild(next);
+  state.pinned = null;
   toast(`${sp.name}: ${[count('ok') && `${count('ok')} übernommen`, count('create') && `${count('create')} neu`, count('reject') && `${count('reject')} verworfen`].filter(Boolean).join(', ')}`, 'ok', { withUndo: true, onUndo: undo });
-  ctx.onChange?.();
-  show();
+  await swap(() => { rebuild(next); ctx.onChange?.(); show(); });
+  state.busy = false;
 }
 
-function later() {
-  if (state.current == null) return;
+async function later() {
+  if (state.busy || state.current == null) return;
+  state.busy = true;
   release();
   const known = state.groups.has(state.current); state.pinned = null;
   if (known) state.later = [...state.later.filter(i => i !== state.current), state.current]; store.set('spaces-later', state.later);
   const next = state.queue[state.queue.indexOf(state.current) + 1];
-  rebuild(next); show();
   if (known) toast('Space ans Ende der Warteschlange verschoben', 'info');
+  await swap(() => { rebuild(next); show(); });
+  state.busy = false;
 }
 
 async function revert(rec) {
@@ -719,8 +721,9 @@ async function revert(rec) {
 
 /** Rückgängig: GitHub-Stand zurücksetzen und den Space MIT allen zuletzt gesetzten Häkchen/Werten wieder öffnen */
 async function undo() {
+  if (state.busy) return;   // vor dem pop: sonst ginge der Eintrag verloren
   const entry = state.undo.pop();
-  if (!entry || state.busy) return;
+  if (!entry) return;
   state.busy = true;
   const warnings = [];
   try {

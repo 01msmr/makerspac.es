@@ -119,4 +119,7 @@ tr.warn th::after { content: " ⚠"; color: var(--space-unknown); }
 #cand input, #cand select { font: inherit; width: 100%; box-sizing: border-box; padding: .4rem .5rem; color: var(--text-color); background: var(--bg-color); border: 1px solid var(--dropdown-border); border-radius: 8px; }
 #cand-links a { margin-right: 1rem; }
 #cand-errors { color: var(--space-closed); font-weight: 700; min-height: 1.2em; margin: .3rem 0; }
+
+/* Wechsel zum nächsten Eintrag (swap.js): kurz leer; die Höhe bleibt, damit nichts springt */
+body.swap :is(#spaces-view, #inbox, #sp-title) { visibility: hidden; }
 }

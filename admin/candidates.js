@@ -2,6 +2,7 @@
 // Pflicht: Name, Website, Adresse (Straße, PLZ, Ort) und Koordinaten (Pin auf der Karte); fehlt davon etwas, wird sie aus den Koordinaten vorgeschlagen (Photon/OpenStreetMap).
 // Schreibt NUR Issues (Text + Label „ok“, oder schließen); die ID vergibt erst tools/apply-newspace-issues.js beim Übernehmen.
 import { candidateMap, coordsOfAddress } from './candidate-map.js';
+import { swap } from './swap.js';
 import { REPO, SPACE_STYLES, parseNewSpaceIssue, cleanSpaceData, newSpaceBody, newSpaceErrors, addressFromPhoton, OK_LABEL } from './admin-lib.js';
 
 /** [Feld, Beschriftung]: oben, was zum Bestätigen zu prüfen ist (wer und wo), der Rest eingeklappt */
@@ -103,7 +104,13 @@ async function complete(item, hint, check) {
 async function decide(kind) {
   const { ctx, item } = view;
   if (view.busy || !item) return;
-  if (kind === 'later') { later.delete(item.number); later.add(item.number); show(); return; }
+  if (kind === 'later') {
+    view.busy = true;
+    later.delete(item.number); later.add(item.number);
+    await swap(show);
+    view.busy = false;
+    return;
+  }
   const data = values(), errors = kind === 'ok' ? newSpaceErrors(data, ctx.locations()) : [];
   if (errors.length) { ctx.toast(errors[0], 'warn'); return; }
   const issue = ctx.items()?.find(i => i.number === item.number) || { labels: [] }, path = `/repos/${REPO}/issues/${item.number}`;
@@ -121,7 +128,7 @@ async function decide(kind) {
     ctx.audit(item.number, kind);
     ctx.toast(`${data.name}: ${kind === 'ok' ? 'freigegeben' : 'verworfen'}`, 'ok');
     ctx.decided(kind === 'ok');
-    show();
+    await swap(show);
   } catch (err) { ctx.toast(`Fehler: ${err.message}`, 'no'); }
   finally { view.busy = false; }
 }
