@@ -53,6 +53,7 @@ jobs:
       - name: Commit + Deploy
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BRANCH: ${{ github.event.pull_request.head.ref }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -60,7 +61,7 @@ jobs:
           if git diff --staged --quiet; then
             echo "Nichts zu ändern"
           else
-            git commit -m "data: space.edited.latest nach Merge von ${{ github.event.pull_request.head.ref }}"
+            git commit -m "data: space.edited.latest nach Merge von $BRANCH"
             git pull --rebase origin main
             git push
             gh workflow run deploy.yml --repo ${{ github.repository }}

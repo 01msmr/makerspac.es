@@ -93,3 +93,17 @@ test('alle Workflows nutzen dieselbe aktuelle Node-Version (22, wie lokal getest
   for (const f of files) for (const m of read(f).matchAll(/node-version: '(\d+)'/g)) assert.equal(m[1], '22', `${f}: node-version ${m[1]}`);
 });
 
+
+test('Von außen bestimmte Werte (Issue, PR, Kommentar) stehen nie in einer Befehlszeile, nur in env:', () => {
+  const FREMD = /\$\{\{[^}]*(event\.(issue|comment|pull_request)\.(title|body|head\.ref)|outputs\.space_name)[^}]*\}\}/;
+  for (const { name, text } of workflows) {
+    let block = null;   // Einrückung des offenen „run: |“
+    for (const line of text.split('\n')) {
+      const indent = line.search(/\S/);
+      if (block !== null && indent >= 0 && indent <= block) block = null;
+      const run = line.match(/^(\s*)(- )?run:(.*)$/);
+      if (run) block = run[1].length + (run[2]?.length || 0);
+      if (block !== null) assert.doesNotMatch(line, FREMD, `${name}: ${line.trim()}`);
+    }
+  }
+});

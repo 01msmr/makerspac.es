@@ -253,9 +253,12 @@ jobs:
         if: steps.commit.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Name stammt aus dem Issue: nur als Variable, nie in die Befehlszeile eingesetzt
+          SPACE_NAME: ${{ steps.update_script.outputs.space_name }}
+          SPACE_ID: ${{ steps.update_script.outputs.space_id }}
         run: |
           gh issue comment ${{ github.event.issue.number }} \
-            --body "✅ Update für **${{ steps.update_script.outputs.space_name }}** (ID \`${{ steps.update_script.outputs.space_id }}\`) wurde geprüft, nach main übernommen ([Commit ${{ steps.commit.outputs.sha }}](https://github.com/${{ github.repository }}/commit/${{ steps.commit.outputs.sha }})) und der Deploy wurde gestartet." \
+            --body "✅ Update für **$SPACE_NAME** (ID \`$SPACE_ID\`) wurde geprüft, nach main übernommen ([Commit ${{ steps.commit.outputs.sha }}](https://github.com/${{ github.repository }}/commit/${{ steps.commit.outputs.sha }})) und der Deploy wurde gestartet." \
             --repo ${{ github.repository }}
           gh issue close ${{ github.event.issue.number }} --reason completed --repo ${{ github.repository }}
 
