@@ -183,7 +183,7 @@
   padding: 3px;
   border: 3px solid transparent;   /* hält nur den Platz, gezeichnet wird er mit dem Kegel (::before) */
   border-radius: var(--radius-card);
-  background: color-mix(in srgb, var(--dropdown-bg) 66%, transparent) padding-box;   /* durchscheinend wie das Popup */
+  background: color-mix(in srgb, var(--dropdown-bg) 70%, transparent) padding-box;   /* durchscheinend wie das Popup */
   backdrop-filter: blur(3px);
   pointer-events: auto;
   cursor: default;

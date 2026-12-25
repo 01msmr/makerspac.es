@@ -47,10 +47,10 @@
   --border-color: #ccc;
   --shadow-color: rgba(0, 0, 0, 0.5);
   --cluster-color: rgb(50, 50, 50);   /* Kreise: Fläche (60–80 % je Größe) */
-  --popup-bg: rgba(188, 255, 222, .66);   /* Popup am Pin, auch das flache */
+  --popup-bg: rgba(188, 255, 222, .7);   /* Popup am Pin, auch das flache */
   --popup-text: black;
   --popup-muted: rgba(0, 0, 0, .75);         /* Werkstätten */
-  --popup-field: rgba(255, 255, 255, .3);   /* Feld für Termin und Adresse: liegt auf --popup-bg, deckt zusammen rund 75 % (dunkel ebenso) */
+  --popup-field: rgba(255, 255, 255, .3);   /* Feld für Termin und Adresse: liegt auf --popup-bg, deckt zusammen rund 79 % (dunkel ebenso) */
   --dropdown-bg: white;
   --dropdown-alt-bg: #f6f6f6;
   --dropdown-border: #bbb;
@@ -115,7 +115,7 @@
     --border-color: #444;
     --shadow-color: rgba(0, 0, 0, 0.7);
     --cluster-color: #999;   /* mit 60–80 % Deckkraft etwa das Grau der Pins */
-    --popup-bg: rgba(50, 50, 50, .66);
+    --popup-bg: rgba(50, 50, 50, .7);
     --popup-text: white;
     --popup-muted: rgba(255, 255, 255, .9);
     --popup-field: rgba(0, 0, 0, .25);   /* dunkler statt heller: Text und Symbole heben sich besser ab */
@@ -162,7 +162,7 @@
   --border-color: #444;
   --shadow-color: rgba(0, 0, 0, 0.7);
   --cluster-color: #999;   /* mit 60–80 % Deckkraft etwa das Grau der Pins */
-  --popup-bg: rgba(50, 50, 50, .66);
+  --popup-bg: rgba(50, 50, 50, .7);
   --popup-text: white;
   --popup-muted: rgba(255, 255, 255, .9);
   --popup-field: rgba(0, 0, 0, .25);   /* dunkler statt heller: Text und Symbole heben sich besser ab */
