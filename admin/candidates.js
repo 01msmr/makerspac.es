@@ -14,6 +14,8 @@ const OPTIONAL = [['style', 'Art']];
 const found = new Map();   // Issue-Nummer → Anschrift aus den Koordinaten (je Seitenaufruf nur eine Abfrage)
 let restOpen = false;
 
+const HOLD_MS = 10 * 60e3;   // so lange gilt die eigene Entscheidung mehr als ein neu geladener Stand: ein Neuladen, das dabei noch lief, ist älter
+const decided = new Map();   // Issue-Nummer → Zeitpunkt
 const later = new Set();   // „später“: ans Ende, bis die Seite neu geladen wird
 let view = null;           // { box, ctx, item, inputs, busy }
 
@@ -32,7 +34,7 @@ function values() {
 function show() {
   const { box, ctx } = view;
   if (!ctx.items()) return;   // inzwischen ein anderer Reiter
-  const list = ctx.items().map(parseNewSpaceIssue).sort((a, b) => later.has(a.number) - later.has(b.number) || a.number - b.number);
+  const list = ctx.items().map(parseNewSpaceIssue).filter(p => !(Date.now() - decided.get(p.number) < HOLD_MS)).sort((a, b) => later.has(a.number) - later.has(b.number) || a.number - b.number);
   view.item = list[0] || null;
   box.replaceChildren(el('h2', { textContent: `Neue Spaces prüfen (${list.length})` }));
   if (!view.item) { box.append('Nichts offen.'); clearPane(); return; }
@@ -132,6 +134,7 @@ async function decide(kind) {
       await ctx.gh(path, { method: 'PATCH', body: { state: 'closed', state_reason: 'not_planned' } });
       issue.title = '';   // fällt damit aus der Liste, bis sie neu geladen wird
     }
+    decided.set(item.number, Date.now());
     ctx.audit(item.number, kind);
     ctx.toast(`${data.name}: ${kind === 'ok' ? 'freigegeben' : 'verworfen'}`, 'ok');
     ctx.decided(kind === 'ok');
