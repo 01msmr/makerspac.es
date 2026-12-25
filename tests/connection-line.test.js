@@ -27,7 +27,7 @@ test('Linie: beginnt waagerecht am Schweif und endet mit runder Kappe am Pin, ü
     lower.reverse();
     assert.equal(upper.length, lower.length);
     upper.forEach(([x, y], i) => assert.ok(Math.abs(Math.hypot(x - lower[i][0], y - lower[i][1]) - 6) < 0.05));
-    assert.ok(Math.abs(upper[0][0] - 900) < 0.6 && Math.abs(upper[0][1] - 297) < 0.1, `Anfang ${upper[0]}`);
+    assert.ok(Math.abs(upper[0][0] - 928) < 0.6 && Math.abs(upper[0][1] - 297) < 0.1, `Anfang ${upper[0]}`);   // 28 px vor dem Schweifende
     assert.ok(Math.hypot((upper.at(-1)[0] + lower.at(-1)[0]) / 2 - to.x, (upper.at(-1)[1] + lower.at(-1)[1]) / 2 - to.y) < 0.02, 'Ende am Pin');
   }
 });
@@ -53,4 +53,13 @@ test('Linie: der zweite Bogen ist 20 % der Breite, aber mindestens 60 px und hö
   assert.ok(Math.abs(secondBow(200) - 140) < 1, '700 px breit: 20 %');
   assert.ok(Math.abs(secondBow(700) - 60) < 1, '200 px breit: Untergrenze');
   assert.ok(Math.abs(secondBow(800) - 50) < 1, '100 px breit: Hälfte');
+});
+
+test('Linie: beginnt vor dem Ende der Verengung und schließt dort ohne Stufe an den Schweif an', () => {
+  const x = 100, y = 200, h = 37, w = 3;   // Listenkante, Mitte und halbe Höhe des Eintrags
+  const path = line.tailPath(x, y, h, w, line.linePath({ x: x - 82, y }, { x: -600, y: 500 }, w, h), 0, 28);
+  const [before, after] = path.split(/L(.+)/);                  // Flanke des Schweifs | Linie und Rest
+  const cut = numbers(before).slice(-2), first = numbers(after).slice(0, 2);
+  assert.ok(Math.hypot(cut[0] - first[0], cut[1] - first[1]) < 0.05, `${cut} gegen ${first}`);
+  assert.ok(cut[0] > x - 82 + 27 && y - cut[1] > 2 * w, 'beim Start noch dicker als die Linie');
 });

@@ -11,6 +11,7 @@ const TAIL_WIDTH = 82;   // Schweif von der Listenkante bis zur Linie
 const CORNER = 30;       // Umriss des Rahmens reicht so weit in die Liste (runde Ecke unten; wie viel davon gemalt wird, regelt das CSS)
 const FRAME_LEFT = 14;   // so weit reicht das ::after des Rahmens nach links (= Schattenbreite, main-components.css)
 const STEPS = 60;        // Stützstellen der Linie
+const OVERLAP = 28;      // so weit vor dem Ende der Verengung beginnt schon der erste Bogen: der Schweif biegt mit
 const SWING = 1.4;       // Schwung am Start: so viel früher biegt die Linie nach dem Schweif ab (0 = reine Bézierkurve)
 
 /** @typedef {{ x: number, y: number }} Point */
@@ -30,16 +31,30 @@ let isZooming = false;
 const snap = v => Math.round(v * devicePixelRatio) / devicePixelRatio;
 const xy = (/** @type {number} */ x, /** @type {number} */ y) => `${+x.toFixed(2)} ${+y.toFixed(2)}`;
 
+/** Obere Flanke des Schweifs als Bézierkurve, ab der Listenkante nach links: beide Griffe 32 px lang, ein S ohne flaches Stück */
+const flank = (/** @type {number} */ h, /** @type {number} */ w) => [{ x: 0, y: h }, { x: -32, y: h }, { x: -50, y: w }, { x: -TAIL_WIDTH, y: w }];
+
+/** Parameter t der Flanke an der Stelle dx links der Listenkante (x fällt stetig mit t) @param {number} dx */
+function flankT(dx) {
+  let low = 0, high = 1;
+  for (let i = 0; i < 24; i++) { const t = (low + high) / 2; if (onCurve(flank(0, 0), t).x > dx) low = t; else high = t; }
+  return (low + high) / 2;
+}
+
 /**
  * Umriss des Schweifs: volle Höhe an der Listenkante (x), TAIL_WIDTH weiter links so dick wie die Linie. Je Seite EINE S-Kurve, dadurch kein Knick und kein Umschlag.
  * @param {number} x @param {number} y Mitte des Eintrags @param {number} h halbe Höhe des Eintrags @param {number} w halbe Dicke der Linie
  * @param {string} [rest] Umriss der Linie, wird am linken Ende eingefügt @param {number} [right] so weit geht die Fläche rechts von x weiter
+ * @param {number} [cut] so viel fehlt am linken Ende: dort übernimmt die Linie (`linePath`), die schon abbiegen darf
  */
-export function tailPath(x, y, h, w, rest = '', right = 0) {
-  const p = (/** @type {number} */ dx, /** @type {number} */ dy) => xy(x + dx, y + dy);
-  // Beide Griffe sind gleich lang (32 px: −32 an der Liste, −50 an der Linie): gleichmäßiges S ohne flaches Stück vor der Linie. TAIL_WIDTH größer = weicher
-  return `M${p(right, -h)}L${p(0, -h)}C${p(-32, -h)} ${p(-50, -w)} ${p(-TAIL_WIDTH, -w)}${rest}` +
-    `L${p(-TAIL_WIDTH, w)}C${p(-50, w)} ${p(-32, h)} ${p(0, h)}L${p(right, h)}Z`;
+export function tailPath(x, y, h, w, rest = '', right = 0, cut = 0) {
+  // Flanke bis zum Schnitt (de Casteljau); ohne Schnitt die ganze Kurve
+  const [a, b, c] = flank(h, w), t = cut ? flankT(cut - TAIL_WIDTH) : 1;
+  const mid = (/** @type {Point} */ from, /** @type {Point} */ to) => ({ x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t });
+  const c1 = mid(a, b), c2 = mid(c1, mid(b, c)), end = onCurve(flank(h, w), t);
+  const p = (/** @type {Point} */ q, /** @type {number} */ side) => xy(x + q.x, y + side * q.y);
+  return `M${xy(x + right, y - h)}L${p(a, -1)}C${p(c1, -1)} ${p(c2, -1)} ${p(end, -1)}${rest}` +
+    `L${p(end, 1)}C${p(c2, 1)} ${p(c1, 1)} ${p(a, 1)}L${xy(x + right, y + h)}Z`;
 }
 
 /** Sichtbare Breite des zweiten Bogens (vom Wendepunkt bis zum Pin): Anteil an der ganzen Breite (Schweif bis Pin) … */
@@ -80,16 +95,30 @@ function onCurve(points, t) {
   return onCurve(points.slice(1).map((b, i) => ({ x: points[i].x + (b.x - points[i].x) * t, y: points[i].y + (b.y - points[i].y) * t })), t);
 }
 
-/** Umriss der Linie: obere Kante bis zum Pin, runde Kappe, untere Kante zurück @param {Point} from @param {Point} to @param {number} w halbe Dicke */
-export function linePath(from, to, w) {
-  const guides = guidePoints(from, to), points = Array.from({ length: STEPS + 1 }, (_, i) => {
+/**
+ * Umriss der Linie: obere Kante bis zum Pin, runde Kappe, untere Kante zurück. Sie beginnt OVERLAP px vor dem Ende der Verengung und übernimmt
+ * dort deren Dicke. Die Griffe zählen ab dem Ende des Schweifs, die Ankunft am Pin hängt also nicht von OVERLAP ab.
+ * @param {Point} from Ende des Schweifs @param {Point} to Pin @param {number} w halbe Dicke @param {number} [h] halbe Höhe des Eintrags
+ */
+export function linePath(from, to, w, h = w) {
+  const guides = [{ x: from.x + OVERLAP, y: from.y }, ...guidePoints(from, to).slice(1)];
+  // Am Anfang dichter abtasten: dort läuft die Verengung zu Ende
+  const near = Math.min(0.5, OVERLAP / (3 * Math.abs(guides[1].x - guides[0].x)));
+  const ts = [...Array.from({ length: 12 }, (_, i) => near * i / 12), ...Array.from({ length: STEPS + 1 }, (_, i) => i / STEPS).filter(t => t >= near)];
+  const points = ts.map(t => {
     // t²(1−t)³ wirkt nur im vorderen Teil und ist an beiden Enden null: Anlauf und Ankunft bleiben waagerecht
-    const t = i / STEPS, { x, y } = onCurve(guides, t);
+    const { x, y } = onCurve(guides, t);
     return { x, y: y + (to.y - from.y) * SWING * t * t * (1 - t) ** 3 };
+  });
+  let run = 0;   // zurückgelegter Weg: so weit ist die Verengung noch nicht fertig
+  const half = points.map((q, i) => {
+    run += i ? Math.hypot(q.x - points[i - 1].x, q.y - points[i - 1].y) : 0;
+    return run < OVERLAP ? onCurve(flank(h, w), flankT(OVERLAP - TAIL_WIDTH - run)).y : w;
   });
   const edge = (/** @type {number} */ side) => points.map(({ x, y }, i) => {
     // am Anfang genau waagerecht nach links, sonst stieße die Linie schief an den Schweif
-    const a = points[Math.max(0, i - 1)], b = i ? points[Math.min(STEPS, i + 1)] : { x: x - 1, y }, dx = b.x - a.x, dy = b.y - a.y, scale = side * w / (Math.hypot(dx, dy) || 1);
+    const a = points[Math.max(0, i - 1)], b = i ? points[Math.min(points.length - 1, i + 1)] : { x: x - 1, y }, dx = b.x - a.x, dy = b.y - a.y;
+    const scale = side * half[i] / (Math.hypot(dx, dy) || 1);
     return xy(x - dy * scale, y + dx * scale);
   });
   const back = edge(-1).reverse();
@@ -132,7 +161,7 @@ function draw() {
   line.style.left = `${origin.x}px`;
   line.style.top = `${origin.y}px`;
   line.style.background = color;
-  line.style.clipPath = `path("${tailPath(x, y, h, w, linePath({ x: x - TAIL_WIDTH, y }, pinPoint(marker, area), w))}")`;
+  line.style.clipPath = `path("${tailPath(x, y, h, w, linePath({ x: x - TAIL_WIDTH, y }, pinPoint(marker, area), w, h), 0, OVERLAP)}")`;
   frame = box;
   frame.style.setProperty('--tail', `path("${tailPath(FRAME_LEFT, top + h - snap(edge.top), h, w, '', CORNER)}")`);
   frame.style.setProperty('--tail-color', color);
