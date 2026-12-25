@@ -158,8 +158,8 @@
 }
 
 .embed-tab:not(.active) {
-  color: var(--overlay-tab-text);
-  box-shadow: inset 0 -4px 16px rgba(0, 0, 0, 0.4);
+  color: var(--text-color);   /* lesbar statt „deaktiviert“ */
+  box-shadow: inset 0 -2px 6px rgba(0, 0, 0, 0.2);
 }
 
 .embed-tab:not(.active):hover {
@@ -232,11 +232,10 @@
 
 .embed-h3 {
   font-size: 1.1em;
-  margin: 3em 0 0;
-  background: var(--btn-primary);
-  color: white;
-  padding: 6px 10px;
-  border-radius: var(--radius-card);
+  margin: 2.5em 0 6px;
+  color: var(--text-color);
+  padding: 0 0 4px;
+  border-bottom: 2px solid var(--btn-primary);
 }
 
 .embed-cta-link {
