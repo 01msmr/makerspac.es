@@ -187,6 +187,14 @@
   flex-shrink: 0;
 }
 
+.addspace-note {   /* Hinweis vorab: Absenden braucht ein GitHub-Konto */
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--outline-color);
+  border-radius: var(--radius-card);
+  font-size: 0.9em;
+}
+
 .embed-tab-intro {
   margin: 0;
   font-size: 0.95em;
