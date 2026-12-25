@@ -23,6 +23,8 @@ const PARSERS = [parseIssue, parseWorkshopIssue, parseCalendarIssue, parseWeekly
 const PROPOSAL_LABELS = ['data-update', 'workshop-data', 'weekly-data', NEW_LABEL];
 const APPLY_WORKFLOW = 'apply-all-issues.yml'; // übernimmt ALLE Arten in einem Lauf (1 Commit, 1 Deploy)
 let autoTimer = null;
+const LAST_APPLY_KEY = 'admin-last-apply';
+let lastStart = 0;   // letzter Start der Übernahme aus diesem Tab
 
 let token = '';
 try { token = localStorage.getItem('admin-pat') || ''; } catch { /* privater Modus */ }
@@ -372,7 +374,9 @@ function scheduleAutoApply() {
   clearTimeout(autoTimer);
   if (!canApply()) return;   // Reviewer: übernommen wird per Cron (ab 10 ok oder 1 h Ruhe)
   const { count, last } = state.ok;
-  const delay = autoApplyDelay(count, last, Date.now());
+  let started = 0;
+  try { started = Number(localStorage.getItem(LAST_APPLY_KEY)) || 0; } catch { /* privater Modus */ }
+  const delay = autoApplyDelay(count, last, Date.now(), Math.max(started, lastStart));
   if (delay === null) return;
   autoTimer = setTimeout(() => applyNow(true), Math.min(delay, 2 ** 31 - 1));
 }
@@ -382,11 +386,13 @@ async function applyNow(auto = false) {
   const n = state.ok.count;
   if (!n || state.busy || !canApply()) return;
   state.busy = true;
+  lastStart = Date.now();   // auch wenn der Start scheitert; gilt über localStorage auch nach Neuladen und in weiteren Tabs
+  try { localStorage.setItem(LAST_APPLY_KEY, String(lastStart)); } catch { /* privater Modus */ }
   try {
     await gh(`/repos/${REPO}/actions/workflows/${APPLY_WORKFLOW}/dispatches`, { method: 'POST', body: { ref: 'main', inputs: { mode: 'apply' } } });
     state.ok = { count: 0, last: 0 };
     setTimeout(() => refreshData(), 45000); setTimeout(() => refreshData(), 120000); // Apply + Deploy brauchen ~1 min
-    toast(`${auto ? 'Automatisch: ' : ''}${n} Vorschläge übernommen, Workflow gestartet`, 'ok');
+    toast(`${auto ? 'Automatisch: ' : ''}${n} Vorschläge: Übernahme gestartet`, 'ok');
   } catch (err) { toast(`Fehler: ${err.message}`, 'no'); }
   state.busy = false;
   updateBar();

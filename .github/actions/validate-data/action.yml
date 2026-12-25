@@ -26,6 +26,10 @@ runs:
       with:
         node-version: '22'
 
+    # Die Unit-Tests brauchen Pakete (esbuild im Startpfad-Test): hier installieren, nicht in jedem Workflow einzeln
+    - shell: bash
+      run: npm install --no-audit --no-fund --no-package-lock
+
     - id: run
       shell: bash
       env:

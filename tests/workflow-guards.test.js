@@ -37,6 +37,12 @@ test('Workflows, die per PR/Merge Daten ändern, validieren vorher (CI-Check fü
   }
 });
 
+test('Validate-Action installiert die Pakete selbst, bevor sie die Tests startet (Vorfall: „Cannot find package esbuild“ → nichts wurde übernommen)', () => {
+  const action = read('.github/actions/validate-data/action.yml');
+  const install = action.indexOf('npm install'), run = action.indexOf('npm run validate:ci >');
+  assert.ok(install > 0 && install < run);
+});
+
 test('Validate-Action wird erst nach actions/checkout verwendet', () => {
   for (const { name, text } of workflows) {
     const use = text.indexOf(VALIDATE_ACTION);

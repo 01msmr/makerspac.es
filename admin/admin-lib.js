@@ -191,6 +191,8 @@ export function itemPage(item, locations) {
 
 export const AUTO_APPLY_COUNT = 10;          // so viele ok-Vorschläge → sofort übernehmen
 export const AUTO_APPLY_IDLE_MS = 60 * 60 * 1000; // oder 1 h ohne neuen ok-Vorschlag
+// Frühestens so lange nach einem Start wieder: Scheitert der Lauf, bleiben die Vorschläge „ok“ und lösten sonst sofort den nächsten aus
+export const AUTO_APPLY_RETRY_MS = 15 * 60 * 1000;
 
 /**
  * Wann soll automatisch übernommen werden?
@@ -199,10 +201,10 @@ export const AUTO_APPLY_IDLE_MS = 60 * 60 * 1000; // oder 1 h ohne neuen ok-Vors
  * @param {number} now
  * @returns {number|null} null = nichts zu übernehmen, sonst Wartezeit in ms (0 = jetzt)
  */
-export function autoApplyDelay(okCount, lastOkAt, now) {
+export function autoApplyDelay(okCount, lastOkAt, now, lastStartAt = 0) {
   if (okCount <= 0) return null;
-  if (okCount >= AUTO_APPLY_COUNT) return 0;
-  return Math.max(0, lastOkAt + AUTO_APPLY_IDLE_MS - now);
+  const wanted = okCount >= AUTO_APPLY_COUNT ? 0 : Math.max(0, lastOkAt + AUTO_APPLY_IDLE_MS - now);
+  return lastStartAt ? Math.max(wanted, lastStartAt + AUTO_APPLY_RETRY_MS - now) : wanted;   // nie dicht nacheinander starten
 }
 
 /** Ersetzt spaceapi.endpoint im JSON-Block des Bodys; null wenn kein Block / ungültige URL. */

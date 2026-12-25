@@ -51,7 +51,14 @@ test('distanceMeters ~111 km pro Breitengrad', () => {
   assert.ok(Math.abs(distanceMeters(0, 0, 1, 0) - 111195) < 200);
 });
 
-import { autoApplyDelay, AUTO_APPLY_COUNT, AUTO_APPLY_IDLE_MS } from '../admin/admin-lib.js';
+import { autoApplyDelay, AUTO_APPLY_COUNT, AUTO_APPLY_IDLE_MS, AUTO_APPLY_RETRY_MS } from '../admin/admin-lib.js';
+
+test('autoApplyDelay: nach einem Start frühestens nach der Sperrzeit wieder (fehlgeschlagener Lauf → keine Schleife)', () => {
+  const now = 10 * AUTO_APPLY_IDLE_MS;
+  assert.equal(autoApplyDelay(AUTO_APPLY_COUNT, now, now, now), AUTO_APPLY_RETRY_MS);
+  assert.equal(autoApplyDelay(AUTO_APPLY_COUNT, now, now, now - AUTO_APPLY_RETRY_MS), 0);
+  assert.equal(autoApplyDelay(1, now, now, now), AUTO_APPLY_IDLE_MS, 'die längere Wartezeit gilt');
+});
 
 test('autoApplyDelay: nichts zu tun → null', () => {
   assert.equal(autoApplyDelay(0, 0, 1000), null);
