@@ -126,7 +126,9 @@ export class ResultList {
   scrollToNeighbour(header, step) {
     const headers = /** @type {HTMLElement[]} */ ([...this.el.querySelectorAll('.country-group-header:not(.id-match-header)')]);
     const target = headers[headers.indexOf(header) + step];
-    if (target) this.el.scrollTo({ top: target.offsetTop, behavior: 'instant' });
+    // Nicht target.offsetTop: eine oben haftende Überschrift meldet ihre haftende Lage, nicht ihren Platz in der Liste
+    const first = /** @type {HTMLElement | null} */ (target?.nextElementSibling);
+    if (first) this.el.scrollTo({ top: first.offsetTop - target.offsetHeight, behavior: 'instant' });
   }
 
   scrollToTop() {

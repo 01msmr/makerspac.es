@@ -92,6 +92,27 @@ test('Such-Kopf', { concurrency: 4 }, async t => {
       assert.equal(await isActive(page, 'country'), 1);
     }),
 
+    flow('Trefferliste: die Länder-Zeile bleibt oben, bis die nächste sie ablöst; Pfeile führen hin und zurück', DESKTOP, async page => {
+      const list = page.locator('#suggestions-dropdown');
+      const pinned = () => list.evaluate(el => {   // welches Land steht ganz oben?
+        const box = el.getBoundingClientRect();
+        return document.elementFromPoint(box.left + 20, box.top + 8)?.closest('.country-group-header')?.dataset.countryName ?? null;
+      });
+      const first = await pinned();
+      assert.ok(first);
+      await list.evaluate(el => { el.scrollTop = 600; });
+      await until(async () => assert.equal(await pinned(), first));
+      const caret = direction => page.evaluate(([name, direction]) => document.querySelector(`.country-group-header[data-country-name="${name}"] [data-direction="${direction}"]`).click(), [direction === 'next' ? first : second, direction]);
+      await list.evaluate(el => { el.scrollTop = 0; });
+      let second;
+      await caret('next');
+      await until(async () => { second = await pinned(); assert.ok(second && second !== first); });
+      await list.evaluate(el => { el.scrollTop += 200; });
+      await until(async () => assert.equal(await pinned(), second));
+      await caret('prev');
+      await until(async () => assert.deepEqual([await pinned(), await list.evaluate(el => el.scrollTop)], [first, 0]));
+    }),
+
     flow('Tastatur: ↓ + Enter wählt den Eintrag, Zähler leert die Suche, Escape auch', DESKTOP, async page => {
       const all = await count(page);
       await page.fill('#search-bar', 'fablab');

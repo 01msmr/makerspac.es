@@ -153,9 +153,10 @@ function draw() {
   if (!box) { disconnect(); return; }   // Eintrag gibt es nicht mehr
   if (box !== frame) clear();
 
-  // Nur der sichtbare Teil des Eintrags zählt (halb aus der Liste gescrollt)
-  const own = item.getBoundingClientRect(), list = /** @type {HTMLElement} */ (item.parentElement).getBoundingClientRect();
-  const top = snap(Math.max(own.top, list.top)), h = (snap(Math.min(own.bottom, list.bottom)) - top) / 2, w = weight / 2;
+  // Nur der sichtbare Teil des Eintrags zählt (halb aus der Liste gescrollt oder unter die haftende Länder-Zeile)
+  const own = item.getBoundingClientRect(), parent = /** @type {HTMLElement} */ (item.parentElement), list = parent.getBoundingClientRect();
+  const pinned = /** @type {HTMLElement | null} */ (parent.querySelector('.country-group-header'))?.offsetHeight ?? 0;
+  const top = snap(Math.max(own.top, list.top + pinned)), h = (snap(Math.min(own.bottom, list.bottom)) - top) / 2, w = weight / 2;
   if (h <= w) { clear(); return; }
 
   const area = map.getContainer().getBoundingClientRect(), edge = box.getBoundingClientRect();

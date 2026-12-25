@@ -85,6 +85,9 @@
   background-color: var(--dropdown-alt-bg);
   border-bottom: 2px solid var(--dropdown-border);
   color: var(--text-color);
+  position: sticky;   /* bleibt oben, bis die des nächsten Landes sie überdeckt */
+  top: 0;
+  z-index: 9;
   display: flex;
   justify-content: space-between;
   align-items: center;
