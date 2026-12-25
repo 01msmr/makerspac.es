@@ -39,11 +39,6 @@ const spaceInfo = () => `
 const location = () => `
   ${heading(t('sectionLocation', 'Location'))}
   <div class="addspace-row">
-    <div>${requiredText('lat', t('labelLatitude', 'Latitude'))}</div>
-    <div>${requiredText('long', t('labelLongitude', 'Longitude'))}</div>
-  </div>
-  <div class="addspace-map-preview"></div>
-  <div class="addspace-row">
     <div>
       ${label(ti('filter.country', 'Country'), required(), 'country')}
       <select id="space-country" name="country" class="addspace-input">${options([...COUNTRIES.map(c => [c, ti(`countries.${c}`, c)]), ['other', t('countryOther', 'other')]])}</select>
@@ -58,7 +53,12 @@ const location = () => `
       ${label(t('labelAddressAddition', 'Address addition'), '', 'street_ext')}
       <input type="text" id="space-street_ext" name="street_ext" class="addspace-input" autocomplete="off">
     </div>
-  </div>`;
+  </div>
+  <div class="addspace-row">
+    <div>${requiredText('lat', t('labelLatitude', 'Latitude'))}</div>
+    <div>${requiredText('long', t('labelLongitude', 'Longitude'))}</div>
+  </div>
+  <div class="addspace-map-preview"></div>`;
 
 const workshops = () => `
   ${heading(ti('filter.workshops', 'Workshops'), optional())}
@@ -95,6 +95,7 @@ export const spacePanel = () => `
   <div class="embed-tab-panel" data-tab="addspace">
     <p class="embed-tab-intro addspace-intro">${t('tabIntro', 'Submit your makerspace to the map. A maintainer will review and publish it.')}</p>
     <div class="addspace-top-area">
+      <p class="addspace-note">${t('githubHint', 'To submit, GitHub opens in a new tab — you need a free GitHub account.')}</p>
       <div class="addspace-lookup" hidden>
         <div class="addspace-lookup-field">
           <input type="text" class="addspace-input addspace-lookup-input" aria-label="${t('lookupPlaceholder', 'Name, city, postal code or ID')}" placeholder="${t('lookupPlaceholder', 'Name, city, postal code or ID')}" autocomplete="off" spellcheck="false">
