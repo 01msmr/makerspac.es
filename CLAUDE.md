@@ -274,7 +274,7 @@ npm run validate                 # locations.json + loc-enrichment.json prüfen
 - Text oder Farbe (Texte in `lang.json`, Farbwerte in CSS): nur die Unit-Tests
 - Eine CSS-Regel, ein Wert, ein Test: Unit-Tests + der betroffene Browser-Test (`SITE_DIR` wie sonst, `--test-name-pattern`)
 - Umbau, Ladepfad, `sw.js`, Verhalten mehrerer Bauteile: alles (`npm run test:browser`, `npm run visual`)
-- Neuer oder korrigierter Browser-Test: mehrmals hintereinander laufen lassen (Zeitfehler zeigen sich nicht beim ersten Mal)
+- Neuer oder korrigierter Browser-Test: nur seine Datei mehrmals hintereinander (`node --test tests/browser/<name>.test.js`; Zeitfehler zeigen sich nicht beim ersten Mal), die ganze Suite einmal am Ende
 
 ## Deployment
 
