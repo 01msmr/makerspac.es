@@ -67,13 +67,29 @@ const compare = (x, y) => judge.evaluate(async ([x, y]) => {
   return { n, png: c.toDataURL('image/png').split(',')[1] };
 }, [x, y].map(s => s.toString('base64')));
 
+/** Karte in Ruhe: kein Auto-Zoom wartet oder läuft, kein Vorschau-Rahmen, Ausschnitt 1,5 s unverändert — sonst trifft jede Aufnahme einen anderen Moment der Kamerafahrt */
+async function calm(page) {
+  for (let same = 0, last = '', tries = 0; same < 6 && tries < 80; tries++) {
+    const now = await page.evaluate(() => {
+      const { map, zoomManager } = window.app ?? {};
+      if (!map) return 'ohne Karte';
+      const moving = map._animatingZoom || zoomManager?.isBusy || document.querySelector('.zoom-preview-overlay');
+      return moving ? null : `${map.getZoom()} ${map.getCenter()}`;
+    });
+    same = now !== null && now === last ? same + 1 : 0;
+    last = now;
+    await page.waitForTimeout(250);
+  }
+}
+
 async function shoot(site, [, device, { embed, ...opts }, steps]) {
   const page = await openPage(browser, site.url, device, opts);
   try {
     if (!embed) await ready(page);
     await page.addStyleTag({ content: FREEZE });
-    await page.waitForTimeout(2500);   // Auto-Zoom, nachgeladene Module, Hinweise
-    if (steps) { await steps(page); await page.waitForTimeout(1200); }
+    await page.waitForTimeout(2500);   // nachgeladene Module, Hinweise
+    await calm(page);
+    if (steps) { await steps(page); await page.waitForTimeout(1200); await calm(page); }
     return await page.screenshot();
   } finally { await page.context().close(); }
 }
