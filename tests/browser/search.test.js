@@ -93,7 +93,10 @@ test('Such-Kopf', { concurrency: 4 }, async t => {
     }),
 
     flow('Trefferliste: die Länder-Zeile bleibt oben, bis die nächste sie ablöst; Pfeile führen hin und zurück', DESKTOP, async page => {
+      await page.click('.filter-pill-clear-all');
+      await until(async () => assert.ok(await page.locator('#suggestions-dropdown .country-group-header').count() > 3));
       const list = page.locator('#suggestions-dropdown');
+      assert.equal(await list.evaluate(el => getComputedStyle(el).overscrollBehaviorY), 'none');
       const pinned = () => list.evaluate(el => {   // welches Land steht ganz oben?
         const box = el.getBoundingClientRect();
         return document.elementFromPoint(box.left + 20, box.top + 8)?.closest('.country-group-header')?.dataset.countryName ?? null;
@@ -111,6 +114,20 @@ test('Such-Kopf', { concurrency: 4 }, async t => {
       await until(async () => assert.equal(await pinned(), second));
       await caret('prev');
       await until(async () => assert.deepEqual([await pinned(), await list.evaluate(el => el.scrollTop)], [first, 0]));
+
+      // Eintrag halb unter der Zeile: der Schweif setzt darunter an
+      const row = await page.locator(ITEM).nth(1).boundingBox();
+      await page.mouse.move(row.x + 60, row.y - 20);
+      await page.mouse.move(row.x + 90, row.y + row.height - 8, { steps: 3 });
+      await list.evaluate((el, by) => { el.scrollTop = by; }, Math.round(row.height * 1.4));
+      await until(async () => {
+        const [top, head] = await page.evaluate(() => {
+          const svg = document.querySelector('.connection-line'), header = document.querySelector('#suggestions-dropdown .country-group-header');
+          const start = svg.querySelector('path').getAttribute('d').match(/-?\d+(\.\d+)?/g).map(Number)[3];
+          return [svg.getBoundingClientRect().top + start, header.getBoundingClientRect().bottom];
+        });
+        assert.ok(Math.abs(top - head) < 1.5, `Schweif beginnt bei ${top}, Zeile endet bei ${head}`);
+      });
     }),
 
     flow('Tastatur: ↓ + Enter wählt den Eintrag, Zähler leert die Suche, Escape auch', DESKTOP, async page => {

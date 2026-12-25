@@ -152,6 +152,7 @@
   padding: 0;
   max-height: 210px;
   overflow-y: auto;
+  overscroll-behavior-y: none;   /* wie die Trefferliste: die Linie zum Pin bleibt am Eintrag */
   scroll-snap-type: y mandatory;
   scrollbar-width: thin;
 }

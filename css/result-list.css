@@ -28,6 +28,7 @@
   display: none;
   transition: opacity var(--dur-base) ease-in-out;
   scroll-padding-top: 80px;
+  overscroll-behavior-y: none;   /* kein Nachfedern: dabei verschöben sich die Einträge, ohne dass Schweif und Linie es erfahren */
 }
 
 /* When filters section exists above, dropdown adjusts */
