@@ -84,6 +84,15 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       assert.ok(await page.locator('.nearby-radius-pill.at-min').count());
     }),
 
+    desktop('Klick ins Suchfeld: ↓ geht an die Trefferliste, „In der Nähe“ verschwindet', async page => {
+      await page.click('#search-bar');
+      assert.equal(await page.locator(POP).count(), 1, 'der Klick allein lässt das Fenster offen');
+      await page.keyboard.press('ArrowDown');
+      await page.locator(POP).waitFor({ state: 'detached' });
+      await page.locator('#suggestions-dropdown .listing-item.active').waitFor();
+      assert.equal(await page.locator('path.nearby-circle-draggable').count(), 0);
+    }),
+
     desktop('Tastatur: ↓ markiert, Auswahl bleibt beim Vergrößern, Enter fliegt zum Space und öffnet sein Popup', async page => {
       await page.keyboard.press('ArrowDown');
       const activeId = () => page.locator(`${POP} .listing-item.active`).evaluateAll(l => l.map(e => e.dataset.locationId));

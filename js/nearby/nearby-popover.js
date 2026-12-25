@@ -58,6 +58,11 @@ export class NearbyPopover {
     /** @type {number | null} Eintrag, der nach dem Wechsel des Umkreises wieder markiert wird */
     this.reselectId = null;
     this.onKeydown = this.onKeydown.bind(this);
+    /** true = zuletzt ins Suchfeld geklickt: die Tasten gehören der Suche */
+    this.keysToSearch = false;
+    this.onPointerdown = (/** @type {Event} */ e) => {
+      this.keysToSearch = !!/** @type {HTMLElement} */ (e.target).closest?.('.search-input-row');
+    };
   }
 
   get isOpen() { return this.el !== null; }
@@ -82,6 +87,8 @@ export class NearbyPopover {
     L.DomEvent.disableScrollPropagation(this.el);
     document.body.appendChild(this.el);
     document.addEventListener('keydown', this.onKeydown, true);
+    document.addEventListener('pointerdown', this.onPointerdown, true);
+    this.keysToSearch = false;
     this.map.keyboard.disable();
     this.listingCore.keyboardIndex = -1;
 
@@ -113,6 +120,7 @@ export class NearbyPopover {
 
   close() {
     document.removeEventListener('keydown', this.onKeydown, true);
+    document.removeEventListener('pointerdown', this.onPointerdown, true);
     this.el?.remove();
     this.el = null;
     this.isDragging = false;
@@ -198,9 +206,12 @@ export class NearbyPopover {
 
   // ── Tastatur ────────────────────────────────────────────────────────────
 
-  /** Capture-Phase: solange das Popover offen ist, bekommt es alle Tasten (nicht die Suche) @param {KeyboardEvent} e */
+  /**
+   * Capture-Phase: solange das Popover offen ist, bekommt es alle Tasten (nicht die Suche) — außer nach einem Klick ins Suchfeld:
+   * dann schließt die erste Bedientaste „In der Nähe“ und wirkt gleich auf die Trefferliste (Escape schließt nur).
+   * @param {KeyboardEvent} e
+   */
   onKeydown(e) {
-    e.stopImmediatePropagation();
     /** @type {Record<string, () => void>} */
     const actions = {
       ArrowDown: () => this.listingCore.navigateDropdown('down', this.list),
@@ -212,6 +223,11 @@ export class NearbyPopover {
       Escape: () => this.o.onClose(),
     };
     const action = actions[e.key];
+    if (this.keysToSearch && e.key !== 'Escape') {
+      if (action) this.o.onClose();   // Buchstaben: das Tippen schließt ohnehin (nearby-header.js)
+      return;
+    }
+    e.stopImmediatePropagation();
     if (!action) return;
     e.preventDefault();
     action();
