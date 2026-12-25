@@ -9,7 +9,6 @@ const LINE_PANE = 'linePane';
 const LINE_PANE_Z = 550;
 const TAIL_WIDTH = 82;   // Schweif von der Listenkante bis zur Linie
 const CORNER = 30;       // Umriss des Rahmens reicht so weit in die Liste (runde Ecke unten; wie viel davon gemalt wird, regelt das CSS)
-const RUN_UP = 24;       // danach läuft die Linie erst gerade weiter: böge sie gleich ab, wirkte der Schweif schief
 const FRAME_LEFT = 14;   // so weit reicht das ::after des Rahmens nach links (= Schattenbreite, main-components.css)
 const STEPS = 60;        // Stützstellen der Linie
 
@@ -37,9 +36,9 @@ const xy = (/** @type {number} */ x, /** @type {number} */ y) => `${+x.toFixed(2
  */
 export function tailPath(x, y, h, w, rest = '', right = 0) {
   const p = (/** @type {number} */ dx, /** @type {number} */ dy) => xy(x + dx, y + dy);
-  // Beide Griffe enden fast an derselben Stelle (−32, −28): gleichmäßiger Schwung. Erster näher an 0 = an der Liste enger; TAIL_WIDTH größer = weicherer Auslauf
-  return `M${p(right, -h)}L${p(0, -h)}C${p(-32, -h)} ${p(-28, -w)} ${p(-TAIL_WIDTH, -w)}${rest}` +
-    `L${p(-TAIL_WIDTH, w)}C${p(-28, w)} ${p(-32, h)} ${p(0, h)}L${p(right, h)}Z`;
+  // Beide Griffe sind gleich lang (32 px: −32 an der Liste, −50 an der Linie): gleichmäßiges S ohne flaches Stück vor der Linie. TAIL_WIDTH größer = weicher
+  return `M${p(right, -h)}L${p(0, -h)}C${p(-32, -h)} ${p(-50, -w)} ${p(-TAIL_WIDTH, -w)}${rest}` +
+    `L${p(-TAIL_WIDTH, w)}C${p(-50, w)} ${p(-32, h)} ${p(0, h)}L${p(right, h)}Z`;
 }
 
 /** Sichtbare Breite des zweiten Bogens (vom Wendepunkt bis zum Pin): Anteil an der ganzen Breite (Schweif bis Pin) … */
@@ -82,9 +81,10 @@ function onCurve(points, t) {
 
 /** Umriss der Linie: obere Kante bis zum Pin, runde Kappe, untere Kante zurück @param {Point} from @param {Point} to @param {number} w halbe Dicke */
 export function linePath(from, to, w) {
-  const guides = guidePoints({ x: from.x - RUN_UP, y: from.y }, to), points = [from, ...Array.from({ length: STEPS }, (_, i) => onCurve(guides, i / (STEPS - 1)))];
+  const guides = guidePoints(from, to), points = Array.from({ length: STEPS + 1 }, (_, i) => onCurve(guides, i / STEPS));
   const edge = (/** @type {number} */ side) => points.map(({ x, y }, i) => {
-    const a = points[Math.max(0, i - 1)], b = points[Math.min(STEPS, i + 1)], dx = b.x - a.x, dy = b.y - a.y, scale = side * w / (Math.hypot(dx, dy) || 1);
+    // am Anfang genau waagerecht nach links, sonst stieße die Linie schief an den Schweif
+    const a = points[Math.max(0, i - 1)], b = i ? points[Math.min(STEPS, i + 1)] : { x: x - 1, y }, dx = b.x - a.x, dy = b.y - a.y, scale = side * w / (Math.hypot(dx, dy) || 1);
     return xy(x - dy * scale, y + dx * scale);
   });
   const back = edge(-1).reverse();
