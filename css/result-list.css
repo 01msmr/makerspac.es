@@ -527,6 +527,9 @@
 /* Desktop: Einträge außerhalb des sichtbaren Bereichs weder gestalten noch layouten (spart beim Start den größten Teil der Listenarbeit).
    Der Eintrag unter der Maus ist ausgenommen, weil die Begrenzung sonst seine Tooltips abschnitte. 54 px Inhalt + 16 px Innenabstand = 70 px. */
 @media (min-width: 1025px) and (pointer: fine) {
-  #suggestions-dropdown .listing-item:not(:hover, :focus-within) { content-visibility: auto; contain-intrinsic-height: auto 54px; }
+  /* `auto` = gemerkte echte Höhe. Sie gilt an JEDEM Eintrag: stünde sie nur an denen ohne Maus, vergäße der Browser sie beim Überfahren, der eben
+     verlassene Eintrag wäre kurz 70 statt 74 px hoch („heute“) und Linie + Schweif zum nächsten säßen versetzt */
+  #suggestions-dropdown .listing-item { contain-intrinsic-height: auto 54px; }
+  #suggestions-dropdown .listing-item:not(:hover, :focus-within) { content-visibility: auto; }
 }
 }
