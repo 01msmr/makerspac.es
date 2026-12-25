@@ -39,7 +39,7 @@ test('Schattenbreite im CSS passt zum Umriss (FRAME_LEFT)', () => {
 });
 
 test('Linie: der zweite Bogen ist 20 % der Breite, aber mindestens 60 px und höchstens die Hälfte', () => {
-  // am fertigen Bogen nachgemessen: vom Wendepunkt (die Krümmung wechselt die Seite) bis zum Pin
+  // an der Bézierkurve nachgemessen: vom Wendepunkt (die Krümmung wechselt die Seite) bis zum Pin
   const secondBow = (x) => {
     const p = line.guidePoints({ x: 900, y: 300 }, { x, y: 500 });
     const d1 = (t, k) => 3 * (1 - t) ** 2 * (p[1][k] - p[0][k]) + 6 * (1 - t) * t * (p[2][k] - p[1][k]) + 3 * t * t * (p[3][k] - p[2][k]);

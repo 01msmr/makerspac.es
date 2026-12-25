@@ -11,6 +11,7 @@ const TAIL_WIDTH = 82;   // Schweif von der Listenkante bis zur Linie
 const CORNER = 30;       // Umriss des Rahmens reicht so weit in die Liste (runde Ecke unten; wie viel davon gemalt wird, regelt das CSS)
 const FRAME_LEFT = 14;   // so weit reicht das ::after des Rahmens nach links (= Schattenbreite, main-components.css)
 const STEPS = 60;        // Stützstellen der Linie
+const SWING = 1.4;       // Schwung am Start: so viel früher biegt die Linie nach dem Schweif ab (0 = reine Bézierkurve)
 
 /** @typedef {{ x: number, y: number }} Point */
 /** @typedef {{ item: HTMLElement, marker: any, color: string, weight: number }} Connection */
@@ -81,7 +82,11 @@ function onCurve(points, t) {
 
 /** Umriss der Linie: obere Kante bis zum Pin, runde Kappe, untere Kante zurück @param {Point} from @param {Point} to @param {number} w halbe Dicke */
 export function linePath(from, to, w) {
-  const guides = guidePoints(from, to), points = Array.from({ length: STEPS + 1 }, (_, i) => onCurve(guides, i / STEPS));
+  const guides = guidePoints(from, to), points = Array.from({ length: STEPS + 1 }, (_, i) => {
+    // t²(1−t)³ wirkt nur im vorderen Teil und ist an beiden Enden null: Anlauf und Ankunft bleiben waagerecht
+    const t = i / STEPS, { x, y } = onCurve(guides, t);
+    return { x, y: y + (to.y - from.y) * SWING * t * t * (1 - t) ** 3 };
+  });
   const edge = (/** @type {number} */ side) => points.map(({ x, y }, i) => {
     // am Anfang genau waagerecht nach links, sonst stieße die Linie schief an den Schweif
     const a = points[Math.max(0, i - 1)], b = i ? points[Math.min(STEPS, i + 1)] : { x: x - 1, y }, dx = b.x - a.x, dy = b.y - a.y, scale = side * w / (Math.hypot(dx, dy) || 1);
