@@ -11,7 +11,7 @@ describe('Erzeugte Seiten', () => {
   const dir = mkdtempSync(path.join(tmpdir(), 'pages-'));
   let browser, site;
   before(async () => {
-    for (const f of ['404.html', 'loc-enrichment.json', 'icons', 'data/spaces-all.json']) cpSync(path.join(REPO, f), path.join(dir, f), { recursive: true });
+    for (const f of ['404.html', 'loc-enrichment.json', 'icons', 'fonts', 'data/spaces-all.json']) cpSync(path.join(REPO, f), path.join(dir, f), { recursive: true });
     for (const [f, text] of buildPages(spaces(REPO), { now: NOON })) { mkdirSync(path.dirname(path.join(dir, f)), { recursive: true }); writeFileSync(path.join(dir, f), text); }
     [browser, site] = [await launch(), await serve(dir)];
   });
