@@ -153,6 +153,15 @@ function loadExtrasWhenIdle() {
     new TodayDemoMode(appContext)._handoffTo = demoMode;   // nach der Tagesrunde weiter mit der Städtetour
   });
 
+  // Versuch: stufenloser Zoom nur auf Wunsch („?smooth“ oder „?smooth=1.5“ für das Tempo)
+  const smooth = new URLSearchParams(location.search).get('smooth');
+  if (smooth !== null) {
+    whenIdle(async () => {
+      const { toggleSmoothZoom } = await import('./map/smooth-zoom.js');
+      toggleSmoothZoom(appContext, Number(smooth) || 1);
+    }, 1500);
+  }
+
   whenIdle(() => preloadStyles(), 3000);   // Einstellungen, Dialoge, „+“-Fenster
 
   // Begrüßung: Favoriten mit Termin in ≤ 3 Std. als Karte, geschlossen als kleiner Kreis

@@ -216,6 +216,7 @@ keyboard.js         → Knöpfe ohne Maus bedienbar: asButton() für jedes klick
 place.js            → reine Regeln: Adress-Kürzel (slug), PLZ, Entfernung, escapeHtml (Karte UND tools/build-pages.js)
 routing.js          → Adresse ↔ Ansicht: Ort + Filter #/germany?open&laser&fav (viewHash/handleRoute; Namen: FILTER_LINKS); Favoriten/Farbe/Sprache stehen NIE in der Adresse, nur im Umzugslink #s=…
 zoom-manager.js     → Auto-Zoom, Three-Frame-Zoom, _isAutoZooming/_userMoved
+smooth-zoom.js      → Versuch: stufenloser Mausrad-Zoom, nur mit ?smooth[=Tempo] oder /smooth im Suchfeld (lazy)
 
 data-store.js       → Einstellungen: Zustand (Sprache, Farbschema), Zahnrad + Rezoom-Button, Umzugslink #s=…
 settings-menu.js    → Einstellungs-Menü (lazy beim ersten Klick): öffnen/schließen, Verhalten; settings-view.js = HTML (neue Zeile nur dort, Texte per data-label/data-aria); settings-dialogs.js = QR-Code, „Alle löschen?“

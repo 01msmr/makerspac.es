@@ -237,6 +237,10 @@
 .cluster-name:hover i { color: inherit; }
 
 /* ═══ Gruppen (Cluster) ═══ */
+/* Stufenloser Zoom (smooth-zoom.js) bewegt die Pins in jedem Bild selbst: beim Neu-Gruppieren unterwegs nur blenden, sonst schwimmen sie nach */
+.smooth-zooming .leaflet-cluster-anim .leaflet-marker-icon,
+.smooth-zooming .leaflet-cluster-anim .leaflet-marker-shadow { transition: opacity var(--dur-quick) ease-in; }
+
 .marker-cluster {
   display: flex;
   align-items: center;
