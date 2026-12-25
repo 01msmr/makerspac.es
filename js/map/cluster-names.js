@@ -15,9 +15,8 @@ const CORNER = 12;       // runde Ecken des Schilds (--radius-card)
 const BORDER = 3;        // sein Rand
 const CONE = 40;         // Abstand Kreis ↔ Liste
 // Schwung des Kegels, gleiche Formel für jede Listenhöhe:
-const CONE_BEND = 0.24;  // Anfangswinkel als Teil der geraden Verbindung: 1 = Gerade, kleiner = am Kreis schlanker
-const CONE_HUG = 0.76;   // wie eng der Bogen seinen Tangenten folgt: 0 = Gerade, 1 = fast eine Ecke
-const CONE_FOOT = 0.5;   // wie weit er an kurzen Listen auf die runde Ecke läuft: 1 = wie ein Kreisbogen, 0 = immer senkrecht in die Kante
+const CONE_BEND = 0.19;  // Anfangswinkel als Teil der geraden Verbindung: 1 = Gerade, kleiner = am Kreis schlanker
+const CONE_HUG = 0.7;    // wie eng der Bogen seinen Tangenten folgt: 0 = Gerade, 1 = fast eine Ecke
 const CONE_BOX = 80;     // so weit reicht die Zeichenfläche des Kegels über das Schild hinaus (main-components.css)
 
 /** @typedef {{ icon: HTMLElement, latlng: any, spaces: MakerSpace[], onPick: (space: MakerSpace) => void }} Circle */
@@ -128,7 +127,7 @@ export function conePath({ x, y }, radius, width, height) {
     const cornerU = distance + CORNER;
     const straight = Math.atan2(reach, cornerU) + Math.asin((CORNER - radius) / Math.hypot(cornerU, reach));   // Winkel der Geraden, die beide Rundungen berührt
     const angle = straight * CONE_BEND, sin = Math.sin(angle), cos = Math.cos(angle);
-    const tilt = Math.max(0, Math.PI / 2 - 2 * straight + angle) * CONE_FOOT;   // so weit auf der Ecke, von der Kante aus; ohne CONE_FOOT endete dort ein Kreisbogen
+    const tilt = Math.max(0, Math.PI / 2 - 2 * straight + angle);   // so weit auf der Ecke, von der Kante aus: dort endete ein Kreisbogen
     const [u, v] = [Math.cos(tilt), Math.sin(tilt)], onCorner = (/** @type {number} */ r) => at(cornerU - r * u, reach + r * v);
     const [startU, startV, endU, endV] = [-radius * sin, radius * cos, cornerU - CORNER * u, reach + CORNER * v];
     // Schnittpunkt der Tangenten an beiden Enden; die Griffe des Bogens liegen auf dem Weg dorthin
