@@ -95,6 +95,7 @@ async function loadStartDates(urls) {
   if (!parts.length) return new Map();
   const json = await getJson(OVERPASS_URL, { method: 'POST', timeout: 90000, headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({ data: `[out:json][timeout:80];(${parts.join('')});out tags;` }).toString() });
+  if (!json) console.log('OSM (Overpass) nicht erreichbar — Gründungsdaten aus OSM fehlen in diesem Lauf');
   return new Map((json?.elements || []).filter(e => initNumber(e.tags?.start_date)).map(e => [`https://www.openstreetmap.org/${e.type}/${e.id}`, e.tags.start_date]));
 }
 
@@ -105,7 +106,7 @@ async function crawl(data, directory, startDates) {
   if (!/^https?:\/\//.test(data.website)) return found;
   try {
     const res = await fetch(data.website, { headers: AGENT, signal: AbortSignal.timeout(15000) });
-    if (!res.ok) return found;
+    if (!res.ok) { console.log(`   ${data.website}: HTTP ${res.status}`); return found; }
     const links = findLinks(await res.text(), res.url || data.website);
     found.events ||= links.events;
     if (!found.spaceapi && links.spaceapi && typeof (await getJson(links.spaceapi))?.space === 'string') found.spaceapi = links.spaceapi;
