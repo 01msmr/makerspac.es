@@ -186,7 +186,7 @@ data-preload.js     → fetchEarly(): übernimmt die vom Inline-Skript in index.
 push-notify.js      → Web-Push-Abo (Einstellungen → „Meldungen: Favoriten“; Leaf, lazy; Server: push/subscribe.php (PHP), Versand: push/send.php als Netcup-Cron, Termine/Texte aus data/push-plan.json; ADR-011)
 favorite-greeting.js → Meldung für Favoriten mit Termin in ≤ 3 Std.: Karte (bleibt bis ×), weitere als „+2“/Stapelkanten, geschlossen = roter Kreis unter dem Zahnrad (Leaf, lazy aus map.js; Regel: push-due.js, gleiche wie Push)
 push-due.js         → Regel „fällige Favoriten“ (pure; Browser + Server, tools/lib/push-due.js re-exportiert)
-toast.js            → Info-Toast unter dem Logo (Leaf; Optionen center/sticky/action)
+toast.js            → Info-Toast unter dem Logo (Leaf; Optionen quiet/center/sticky/action)
 update-notice.js    → „Veraltet“-Hinweis (neue SW-Version) als mittiger, bleibender Toast mit „Neu laden“ (lazy aus index.html; Knopf = normales Neuladen; Notausgang admin/reset.html)
 marker-manager.js   → Marker/Popup/Sticky-Logik
 

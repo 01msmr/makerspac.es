@@ -17,12 +17,12 @@ export function hideToast() {
 
 /**
  * Zeigt einen Toast. Standard: unter dem Logo, linksbündig, blendet nach 3 s aus; ein laufender Toast wird wiederverwendet.
- * Optionen: `center` (mittig auf der Seite), `sticky` (kein Ausblenden), `action` (Knopf, invertiert, optional mit führendem Symbol `icon`).
+ * Optionen: `quiet` (zurückhaltend statt gelb, für Nebensachen), `center` (mittig auf der Seite), `sticky` (kein Ausblenden), `action` (Knopf, invertiert, optional mit führendem Symbol `icon`).
  * @param {string} html feste, eigene Texte (kein Nutzerinhalt)
- * @param {{ center?: boolean, sticky?: boolean, action?: { label: string, icon?: string, onClick: () => void } }} [opts]
+ * @param {{ quiet?: boolean, center?: boolean, sticky?: boolean, action?: { label: string, icon?: string, onClick: () => void } }} [opts]
  */
 export function showToast(html, opts = {}) {
-  const { center = false, sticky = false, action = null } = opts;
+  const { center = false, sticky = false, quiet = false, action = null } = opts;
   /** @type {(HTMLElement & { _hideTimer?: ReturnType<typeof setTimeout>, _removeTimer?: ReturnType<typeof setTimeout> })|null} */
   let toast = center ? (centerToast?.isConnected ? centerToast : null) : document.querySelector(`.${TOAST_CLASS}:not(.${TOAST_CLASS}--center)`);
   if (toast) {
@@ -43,6 +43,8 @@ export function showToast(html, opts = {}) {
     document.body.appendChild(toast);
     if (center) centerToast = toast;
   }
+
+  toast.classList[quiet ? 'add' : 'remove'](`${TOAST_CLASS}--quiet`);   // der Toast wird wiederverwendet
 
   const logo = center ? null : document.querySelector('.title-bar .title');
   if (logo) {

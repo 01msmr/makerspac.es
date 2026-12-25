@@ -339,6 +339,13 @@
 /* Folge-Toast (vorheriger noch sichtbar): ohne Übergang austauschen */
 .settings-hash-toast--instant { transition: none !important; }
 
+/* Nebensache (Land automatisch erkannt): kein Gelb, dünner Rand */
+.settings-hash-toast--quiet {
+  background: var(--bg-color);
+  color: var(--text-color);
+  border: 1px solid var(--outline-color);
+}
+
 /* Mittiger, bleibender Toast (showToast(html, { center, sticky, action }) — z. B. „Veraltet“) */
 .settings-hash-toast--center {
   top: 50%;

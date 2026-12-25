@@ -72,7 +72,7 @@ export class RoutingManager {
       const i18n = appContext.i18n;
       const countryLabel = i18n?.t(`countries.${detectedCountry}`) || detectedCountry;
       const message = i18n?.t('filter.autoDetected').replace('{country}', countryLabel) || countryLabel;
-      showToast(message);
+      showToast(message, { quiet: true });
     } else {
       this._showPlace();
     }
