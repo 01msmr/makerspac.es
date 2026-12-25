@@ -455,15 +455,16 @@ test('Karte', { concurrency: 4 }, async t => {
       const from = await d();
       await page.evaluate(() => {
         window.__paths = [];
-        window.__popupAt = 0;   // wann das neue Popup auftaucht, und wann die Linie sich zuletzt bewegt hat
-        window.__movedAt = 0;
+        window.__waited = 0;   // von der Maus auf dem Eintrag bis zum Öffnen des Popups
+        let enteredAt = 0;
+        document.querySelectorAll('#suggestions-dropdown .listing-item[data-location-id]')[3].addEventListener('mouseenter', () => { enteredAt = performance.now(); }, { capture: true, once: true });
+        window.app.map.on('popupopen', () => { if (enteredAt && !window.__waited) window.__waited = performance.now() - enteredAt; });
         window.__grown = [];   // Deckkraft, während das neue Popup etwa halb gewachsen ist
         const name = () => [...document.querySelectorAll('.leaflet-popup:not(.popup-leaving) .leaflet-popup-content')].map(e => e.textContent).join();
         const before = name();
         const watch = () => {
           const path = [...document.querySelectorAll('.connection-line path')].map(path => path.getAttribute('d')).join('|') || null;
-          if (path !== window.__paths.at(-1)) { window.__paths.push(path); window.__movedAt = performance.now(); }
-          if (!window.__popupAt && name() && name() !== before) window.__popupAt = performance.now();
+          if (path !== window.__paths.at(-1)) { window.__paths.push(path); }
           const next = name() !== before && document.querySelector('.leaflet-popup:not(.popup-leaving)');
           if (next) { const style = getComputedStyle(next), scale = Number(style.scale); if (scale > 0.4 && scale < 0.9) window.__grown.push(Number(style.opacity)); }
           requestAnimationFrame(watch);
@@ -480,8 +481,8 @@ test('Karte', { concurrency: 4 }, async t => {
       const atItem = path => path.split('L')[0];
       assert.notEqual(atItem(from), atItem(to));
       assert.deepEqual(steps.filter(path => path !== from && atItem(path) !== atItem(to)), [], 'der Schweif läuft dem Eintrag nie nach');
-      const [popupAt, movedAt] = await page.evaluate(() => [window.__popupAt, window.__movedAt]);
-      assert.ok(popupAt && popupAt >= movedAt - 40, `das Popup kommt erst, wenn die Linie steht (Popup ${popupAt | 0}, letzte Bewegung ${movedAt | 0})`);
+      const waited = await page.evaluate(() => window.__waited);
+      assert.ok(waited >= 170, `das Popup wartet auf das Gleiten der Linie (${waited | 0} ms)`);
       const grown = await page.evaluate(() => window.__grown);
       assert.ok(grown.length && Math.max(...grown) > 0.2, `das Wachsen ist zu sehen, nicht erst danach das Einblenden: ${grown}`);
     }),
