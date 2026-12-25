@@ -118,7 +118,7 @@ test('Such-Kopf', { concurrency: 4 }, async t => {
       // Eintrag halb unter der Zeile: der Schweif setzt darunter an (die Maus bleibt dabei auf demselben Eintrag)
       const row = await page.locator(ITEM).first().boundingBox();
       await page.mouse.move(row.x + 60, row.y - 20);
-      await page.mouse.move(row.x + 90, row.y + row.height * 0.75, { steps: 3 });
+      await page.mouse.move(row.x + 90, row.y + row.height * 0.25, { steps: 3 });
       await list.evaluate((el, by) => { el.scrollTop = by; }, Math.round(row.height / 2));
       await until(async () => {
         const [top, head] = await page.evaluate(() => {
