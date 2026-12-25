@@ -1,12 +1,14 @@
 // admin/candidates.js — Reiter „Kandidaten“: neue Spaces nacheinander prüfen (y übernehmen · n verwerfen · ä später).
-// Pflicht: Name, Website und Adresse (Straße, PLZ, Ort); fehlt davon etwas, wird sie aus den Koordinaten vorgeschlagen (Photon/OpenStreetMap).
+// Pflicht: Name, Website, Adresse (Straße, PLZ, Ort) und Koordinaten (Pin auf der Karte); fehlt davon etwas, wird sie aus den Koordinaten vorgeschlagen (Photon/OpenStreetMap).
 // Schreibt NUR Issues (Text + Label „ok“, oder schließen); die ID vergibt erst tools/apply-newspace-issues.js beim Übernehmen.
+import { candidateMap, coordsOfAddress } from './candidate-map.js';
 import { REPO, SPACE_STYLES, parseNewSpaceIssue, cleanSpaceData, newSpaceBody, newSpaceErrors, addressFromPhoton, OK_LABEL } from './admin-lib.js';
 
 /** [Feld, Beschriftung]: oben, was zum Bestätigen zu prüfen ist (wer und wo), der Rest eingeklappt */
 const REQUIRED = [['name', 'Name'], ['website', 'Website']];
 const ADDRESS = [['street', 'Straße'], ['number', 'Hausnummer'], ['ext', 'Zusatz'], ['plz', 'PLZ'], ['city', 'Ort'], ['country', 'Land']];
-const OPTIONAL = [['style', 'Art'], ['lat', 'Breite'], ['long', 'Länge']];
+const PIN = [['lat', 'Breite'], ['long', 'Länge']];
+const OPTIONAL = [['style', 'Art']];
 const found = new Map();   // Issue-Nummer → Anschrift aus den Koordinaten (je Seitenaufruf nur eine Abfrage)
 let restOpen = false;
 
@@ -41,18 +43,31 @@ function show() {
     view.inputs[key] = input;
     return el('label', {}, el('span', { textContent: label }), input);
   };
-  const rest = el('details', { open: restOpen }, el('summary', { textContent: 'Art und Koordinaten (auch später)' }),
+  const rest = el('details', { open: restOpen }, el('summary', { textContent: 'Art (auch später)' }),
     el('div', { className: 'cand-grid' }, ...OPTIONAL.map(field)));
   rest.addEventListener('toggle', () => { restOpen = rest.open; });
   const hint = el('p', { className: 'hint' });
+  const mapBox = el('div', { id: 'cand-map' });
+  const fromAddress = el('button', { type: 'button', textContent: 'Pin aus Adresse' });
+  const pin = el('fieldset', {}, el('legend', { textContent: 'Pin auf der Karte' }),
+    el('div', { className: 'cand-grid' }, ...PIN.map(field), el('label', {}, el('span', { textContent: 'ziehen, klicken oder' }), fromAddress)), mapBox);
   const form = el('form', { id: 'cand' }, el('div', { className: 'cand-grid' }, ...REQUIRED.map(field)),
-    el('fieldset', {}, el('legend', { textContent: 'Adresse' }), el('div', { className: 'cand-grid' }, ...ADDRESS.map(field))), rest, el('button', { type: 'submit', hidden: true }));
+    el('fieldset', {}, el('legend', { textContent: 'Adresse' }), el('div', { className: 'cand-grid' }, ...ADDRESS.map(field))), pin, rest, el('button', { type: 'submit', hidden: true }));
   const check = () => {
+    movePin();
     const v = values();
     errors.textContent = newSpaceErrors(v, ctx.locations()).join(' · ');
     links.replaceChildren(webLink(v.website, 'Website'), ' ', webLink(v.osm, 'OpenStreetMap'), ' ',
       webLink(`https://www.openstreetmap.org/?mlat=${v.lat}&mlon=${v.long}#map=18/${v.lat}/${v.long}`, 'Pin'), ' ', webLink(view.item.url, `#${view.item.number}`));
   };
+  const movePin = candidateMap(mapBox, view.inputs.lat, view.inputs.long, () => check());
+  fromAddress.addEventListener('click', async () => {
+    const v = values(), position = await coordsOfAddress([`${v.street} ${v.number}`, `${v.plz} ${v.city}`, v.country].join(', '));
+    if (!mapBox.isConnected) return;
+    if (!position) { ctx.toast('Adresse nicht gefunden', 'warn'); return; }
+    [view.inputs.lat.value, view.inputs.long.value] = position.map(String);
+    check();
+  });
   form.addEventListener('input', check);
   form.addEventListener('submit', e => { e.preventDefault(); decide('ok'); });
   const button = (kind, key, text, tone) => {
