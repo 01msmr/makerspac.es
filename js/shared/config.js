@@ -89,6 +89,7 @@ const COUNTRY_CODES = {
   'Ukraine':     'ua',
   'Denmark':     'dk',
   'Poland':      'pl',
+  'Czechia':     'cz',
   'Luxembourg':  'lu',
 };
 

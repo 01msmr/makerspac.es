@@ -93,6 +93,15 @@ jobs:
           ARGS=""; if [ "${{ inputs.mode }}" = "apply" ]; then ARGS="--apply"; fi
           node tools/apply-disabled-issues.js $ARGS
 
+      - name: Neue Spaces
+        id: newspace
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ARGS=""; if [ "${{ inputs.mode }}" = "apply" ]; then ARGS="--apply"; fi
+          node tools/apply-newspace-issues.js $ARGS
+
       - name: Validate
         if: ${{ inputs.mode == 'apply' }}
         uses: ./.github/actions/validate-data
@@ -107,7 +116,7 @@ jobs:
           if git diff --staged --quiet; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
-            git commit -m "data: apply reviewed proposals (spaceapi, workshops, calendar, weekly, disabled)"
+            git commit -m "data: apply reviewed proposals (spaceapi, workshops, calendar, weekly, disabled, new spaces)"
             git pull --rebase origin main
             git push
             echo "changed=true" >> "$GITHUB_OUTPUT"
@@ -128,7 +137,7 @@ jobs:
         run: node tools/close-deferred.js "$DEFERRED_CLOSE_FILE"
 
       - name: Fehler einzelner Arten melden
-        if: ${{ always() && (steps.spaceapi.outcome == 'failure' || steps.workshops.outcome == 'failure' || steps.calendar.outcome == 'failure' || steps.weekly.outcome == 'failure' || steps.disabled.outcome == 'failure') }}
+        if: ${{ always() && (steps.spaceapi.outcome == 'failure' || steps.workshops.outcome == 'failure' || steps.calendar.outcome == 'failure' || steps.weekly.outcome == 'failure' || steps.disabled.outcome == 'failure' || steps.newspace.outcome == 'failure') }}
         run: |
           echo "::error::Mindestens eine Art ist fehlgeschlagen (siehe Schritte oben)."
           exit 1

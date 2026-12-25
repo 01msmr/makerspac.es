@@ -3,6 +3,7 @@
 import { WORKSHOP_TYPES } from '../js/data/workshop-types.js';
 import { WEEKDAY_NAMES } from '../js/data/date-utils.js';
 import { detectTypesLoose } from '../js/data/workshop-keywords.js';
+import { calculateDistance } from '../js/shared/place.js';
 
 export const REPO = '01msmr/makerspac.es';
 export const OK_LABEL = 'ok';
@@ -57,6 +58,93 @@ export function parseDisabledIssue(issue) {
 }
 /** Setzt den Wert im JSON-Block; null = kein Block */
 export const replaceDisabled = (body, value) => (RE_JSON.test(body) ? body.replace(RE_JSON, () => '```json\n' + JSON.stringify({ disabled: value }) + '\n```') : null);
+
+// ─── Neue Spaces („Neuer Space:“-Issues, Label new-space) — Reiter „Kandidaten“, übernommen von tools/apply-newspace-issues.js ───
+export const NEW_PREFIX = 'Neuer Space:';
+export const NEW_LABEL = 'new-space';
+export const SPACE_STYLES = ['for all', 'for youth', 'for students', 'commercial'];
+const DUPLICATE_M = 50;   // näher als das an einem vorhandenen Space = derselbe Ort
+
+/** „Neuer Space:“-Issue: JSON-Block mit den Angaben (flach). Eine ID gibt es erst beim Übernehmen. */
+export function parseNewSpaceIssue(issue) {
+  if (!issue?.title?.startsWith(NEW_PREFIX) || issue.pull_request) return null;
+  const js = (issue.body || '').match(RE_JSON);
+  if (!js) return null;
+  let data;
+  try { data = JSON.parse(js[1]); } catch { return null; }
+  if (!data || typeof data.name !== 'string') return null;
+  const has = n => (issue.labels || []).some(l => (typeof l === 'string' ? l : l?.name) === n);
+  return {
+    number: issue.number, title: issue.title, data, labelled: has(NEW_LABEL),
+    ok: has(OK_LABEL), problem: has(PROBLEM_LABEL), url: issue.html_url, assignees: assigneesOf(issue), updated: Date.parse(issue.updated_at) || 0,
+  };
+}
+
+const oneLine = v => String(v ?? '').replace(/[\s`]+/g, ' ').trim();
+const plainMarkdown = v => oneLine(v).replace(/([\\*_[\]()<>|~])/g, '\\$1').replace(/([@#])/g, '$1\u200b');
+
+const RE_STREET_NUMBER = /^(.*[^\d\s])\s+(\d+)(\s?[a-zA-Z]?(?:\s?[-/]\s?\d+[a-zA-Z]?)?|\s(?:bis|ter))$/;
+
+/** Angaben säubern: nur bekannte Felder, einzeilig; lat/long als Zahl */
+export function cleanSpaceData(d) {
+  const out = Object.fromEntries(['name', 'style', 'website', 'country', 'city', 'plz', 'street', 'number', 'ext', 'osm'].map(k => [k, oneLine(d?.[k])]));
+  out.style ||= 'for all';
+  for (const k of ['lat', 'long']) out[k] = Number(String(d?.[k] ?? '').replace(',', '.') || NaN);
+  const split = !out.number && RE_STREET_NUMBER.exec(out.street);   // „Zielona 30a“ → Straße, Hausnummer, Zusatz
+  if (split) Object.assign(out, { street: split[1].replace(/,$/, ''), number: split[2], ext: split[3].trim() || out.ext });
+  return out;
+}
+
+/** Text des Issues: lesbar oben, maschinenlesbar im JSON-Block */
+export function newSpaceBody(data) {
+  const d = cleanSpaceData(data);
+  return [
+    `**Neuer Space:** ${plainMarkdown(d.name)}`,
+    `**Adresse:** ${plainMarkdown(`${d.street} ${d.number}${d.ext}, ${d.plz} ${d.city}, ${d.country}`)}`,
+    /^https?:\/\/[^\s<>]+$/.test(d.website) ? `**Website:** <${d.website}>` : '**Website:** fehlt',
+    /^https:\/\/www\.openstreetmap\.org\/[\w/]+$/.test(d.osm) ? `**Quelle:** [OpenStreetMap](${d.osm}), © OpenStreetMap-Mitwirkende (ODbL)` : '',
+    '', '```json', JSON.stringify(d, null, 2), '```',
+  ].join('\n');
+}
+
+const sameText = (a, b) => oneLine(a).toLocaleLowerCase('de') === oneLine(b).toLocaleLowerCase('de');
+
+/** @returns {string[]} warum dieser Space so nicht übernommen werden kann ([] = in Ordnung) */
+export function newSpaceErrors(data, locations) {
+  const d = cleanSpaceData(data), errors = [];
+  // Pflicht: Name, Website und eine klare Adresse (Hausnummer nicht: manche Orte haben keine). Koordinaten bringt der Vorschlag mit.
+  for (const [k, label] of [['name', 'Name'], ['website', 'Website'], ['street', 'Straße'], ['plz', 'PLZ'], ['city', 'Ort'], ['country', 'Land']]) if (!d[k]) errors.push(`${label} fehlt`);
+  if (!SPACE_STYLES.includes(d.style)) errors.push(`Art „${d.style}“ gibt es nicht`);
+  if (!(d.lat >= 34 && d.lat <= 72) || !(d.long >= -11 && d.long <= 45)) errors.push('Koordinaten fehlen oder liegen außerhalb Europas');
+  if (d.website && !/^https?:\/\/[^\s<>]+$/.test(d.website)) errors.push('Website muss mit http:// oder https:// beginnen');
+  const twin = !errors.length && [...locations].find(l => (sameText(l.name, d.name) && sameText(l.loc?.city, d.city))
+    || calculateDistance(d.lat, d.long, l.loc?.lat, l.loc?.long) * 1000 < DUPLICATE_M);
+  if (twin) errors.push(`gibt es schon: #${twin.ID} ${twin.name}`);
+  return errors;
+}
+
+const asNumber = v => (/^[1-9]\d*$/.test(v) ? Number(v) : v);   // führende Null („06000“) und Buchstaben bleiben Text
+
+/** Eintrag für locations.json; today = YYYYMMDD als Zahl */
+export function newSpaceEntry(data, id, today) {
+  const d = cleanSpaceData(data);
+  const nl = d.country === 'Netherlands' && /^(\d{4})\s?([A-Z]{2})$/i.exec(d.plz);   // wie im Bestand: „1234 AB Leiden“ = PLZ 1234, Ort „AB Leiden“
+  if (nl) Object.assign(d, { plz: nl[1], city: `${nl[2].toUpperCase()} ${d.city}` });
+  return {
+    name: d.name, ID: id,
+    loc: { lat: d.lat, long: d.long, plz: asNumber(d.plz), city: d.city, street: { name: d.street, number: asNumber(d.number), ext: d.ext }, country: d.country },
+    style: d.style,
+    ...(d.website ? { link: { url: d.website, text: d.website.replace(/^https?:\/\/(www\.)?/, '').split('/')[0] } } : {}),
+    dates: { 'space.init': 20010000, 'space.edited.latest': today },
+  };
+}
+
+/** Anschrift aus einem Photon-Treffer (Umkehrsuche zu den Koordinaten); nur Gefundenes */
+export function addressFromPhoton(properties = {}) {
+  const p = /** @type {Record<string, string>} */ (properties);
+  const found = { city: p.city || p.town || p.village || p.locality || '', plz: p.postcode || '', street: p.street || '', number: p.housenumber || '' };
+  return Object.fromEntries(Object.entries(found).filter(([, v]) => v));
+}
 
 export const AUTO_APPLY_COUNT = 10;          // so viele ok-Vorschläge → sofort übernehmen
 export const AUTO_APPLY_IDLE_MS = 60 * 60 * 1000; // oder 1 h ohne neuen ok-Vorschlag
@@ -375,6 +463,7 @@ export function replaceWeekly(body, text) {
 
 /** [Schlüssel, Reiter-Name, Überschrift] */
 export const INBOX_GROUPS = [
+  ['candidate', 'Kandidaten', 'Neue Spaces prüfen'],
   ['pr', 'PRs', 'Pull Requests'],
   ['add', 'Neu', 'Neuer Space (Formular)'],
   ['update', 'Änderung', 'Änderung an Space (Formular)'],
@@ -390,6 +479,10 @@ export function classifyItem(item) {
   const title = item?.title || '';
   if (item.pull_request) return 'pr';
   if (title.startsWith('SpaceAPI:') || title.startsWith('[Workshop-Daten]')) return null;
+  if (title.startsWith(NEW_PREFIX)) {   // nur mit Label (setzen kann es nur, wer Schreibrechte hat)
+    const p = parseNewSpaceIssue(item);
+    return !p ? 'data' : !p.labelled ? 'other' : p.ok ? null : 'candidate';
+  }
   if (title.startsWith('Deaktiviert:')) return parseDisabledIssue(item) ? null : 'data';
   if (title.startsWith('Kalenderlink:')) return parseCalendarIssue(item) ? null : 'calendar0';
   if (title.startsWith('Treffen-Daten:')) return parseWeeklyIssue(item) ? null : 'data';

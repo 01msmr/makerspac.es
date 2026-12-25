@@ -1,0 +1,77 @@
+// tests/newspace.test.js — „Neuer Space:“-Issues: lesen, prüfen, IDs vergeben (Admin-Reiter „Kandidaten“ + apply-newspace-issues)
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { NEW_PREFIX, parseNewSpaceIssue, newSpaceBody, newSpaceErrors, newSpaceEntry, addressFromPhoton, classifyItem } from '../admin/admin-lib.js';
+import { planNewSpaces, reservedIds } from '../tools/apply-newspace-issues.js';
+import { validateEntry } from './validate-locations.js';
+
+const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
+const DATA = { name: 'Testwerk', style: 'for all', website: 'https://www.test.example/x', country: 'Austria', city: 'Graz', plz: '8010', street: 'Hauptplatz', number: '1', ext: 'a', lat: 47.07, long: 15.43, osm: 'https://www.openstreetmap.org/node/1' };
+const OLD = [{ name: 'Alt', ID: 10, loc: { lat: 48.2, long: 16.4, plz: 1020, city: 'Wien', country: 'Austria' } }];
+const issue = (number, data = DATA, labels = ['new-space', 'ok']) => ({ number, title: `${NEW_PREFIX} ${data.name}`, body: newSpaceBody(data), labels: labels.map(name => ({ name })) });
+
+test('Text und Parser passen zusammen; fremder Text bleibt ohne Erwähnung und Codeblock', () => {
+  const p = parseNewSpaceIssue(issue(1, { ...DATA, name: 'A @jemand ``` #5' }));
+  assert.equal(p.data.name, 'A @jemand #5');
+  assert.ok(p.ok && p.labelled);
+  const body = newSpaceBody({ ...DATA, name: '@jemand', website: 'javascript:alert(1)' });
+  assert.match(body, /\*\*Neuer Space:\*\* @\u200bjemand/);
+  assert.match(body, /\*\*Website:\*\* fehlt/);
+});
+
+test('IDs der Reihe nach, offene Formular-Zweige zählen mit, Einträge bestehen die Prüfung', () => {
+  const second = { ...DATA, name: 'Zweitwerk', lat: 47.5 };
+  const { accepted, locations, rejected } = planNewSpaces([issue(7, second), issue(3)], OLD, { today: 20261225, reserved: reservedIds(['refs/heads/add-space-id-12']) });
+  assert.deepEqual(accepted.map(a => [a.number, a.id]), [[3, 13], [7, 14]]);
+  assert.deepEqual(rejected, []);
+  assert.equal(locations.length, 3);
+  for (const l of locations.slice(0)) if (l.ID > 10) assert.deepEqual(validateEntry(l, 0), []);
+  const entry = locations.find(l => l.ID === 13);
+  assert.equal(entry.loc.plz, 8010);
+  assert.equal(entry.loc.street.number, 1);
+  assert.deepEqual(entry.link, { url: DATA.website, text: 'test.example' });
+});
+
+test('ohne ok oder ohne Label nichts; doppelt und unvollständig wird abgelehnt und verbraucht keine ID', () => {
+  const issues = [issue(1, DATA, ['new-space']), issue(2, DATA, ['ok']), issue(3, { ...DATA, city: '' }), issue(4), issue(5, { ...DATA, name: 'Gleicher Ort' })];
+  const { accepted, rejected } = planNewSpaces(issues, OLD, { today: 20261225 });
+  assert.deepEqual(accepted.map(a => [a.number, a.id]), [[4, 11]]);
+  assert.deepEqual(rejected.map(r => r.number), [3, 5]);
+  assert.match(rejected[1].errors[0], /gibt es schon: #11/);
+  assert.match(newSpaceErrors({ ...DATA, lat: 'x' }, OLD)[0], /Koordinaten/);
+});
+
+test('Admin: nur mit Label im Reiter „Kandidaten“; freigegebene verschwinden', () => {
+  assert.equal(classifyItem(issue(1, DATA, ['new-space'])), 'candidate');
+  assert.equal(classifyItem(issue(1)), null);
+  assert.equal(classifyItem(issue(1, DATA, [])), 'other');
+  assert.equal(classifyItem({ title: `${NEW_PREFIX} x`, body: '', labels: [] }), 'data');
+});
+
+test('Workflows: Übernahme läuft mit, die Formular-Prüfung nicht', () => {
+  assert.match(read('.github/workflows/apply-all-issues.yml'), /node tools\/apply-newspace-issues\.js \$ARGS/);
+  assert.match(read('.github/workflows/validate-makerspace-issue.yml'), /!startsWith\(github\.event\.issue\.title, 'Neuer Space:'\)/);
+});
+
+test('Schnell bestätigen: Name, Website und klare Adresse genügen; der Rest darf leer sein', () => {
+  const quick = { name: 'Kurz', website: 'https://kurz.example', street: 'Markt', plz: '8010', city: 'Graz', country: 'Austria', lat: 47.3, long: 15.4 };
+  assert.deepEqual(newSpaceErrors(quick, OLD), []);
+  const entry = newSpaceEntry(quick, 11, 20261225);
+  assert.deepEqual(validateEntry(entry, 0), []);
+  assert.equal(entry.loc.plz, 8010);
+  assert.equal(entry.style, 'for all');
+  for (const key of ['name', 'website', 'street', 'plz', 'city']) assert.equal(newSpaceErrors({ ...quick, [key]: '' }, OLD).length, 1, key);
+  assert.deepEqual(addressFromPhoton({ town: 'Weiz', postcode: '8160', street: 'Markt', country: 'Austria' }), { city: 'Weiz', plz: '8160', street: 'Markt' });
+});
+
+test('Hausnummer wird von der Straße getrennt; niederländische PLZ wie im Bestand', () => {
+  const at = street => { const { loc } = newSpaceEntry({ ...DATA, street, number: '', ext: '' }, 11, 20261225); return [loc.street.name, loc.street.number, loc.street.ext]; };
+  assert.deepEqual(at('Zielona 30'), ['Zielona', 30, '']);
+  assert.deepEqual(at('Żelazna 103A'), ['Żelazna', 103, 'A']);
+  assert.deepEqual(at('Quai de Brazza 10-16'), ['Quai de Brazza', 10, '-16']);
+  assert.deepEqual(at('Rue Montplaisir 13 bis'), ['Rue Montplaisir', 13, 'bis']);
+  assert.deepEqual(at('Straße des 17. Juni'), ['Straße des 17. Juni', '', '']);
+  const nl = newSpaceEntry({ ...DATA, country: 'Netherlands', plz: '2312 pg', city: 'Leiden' }, 11, 20261225).loc;
+  assert.deepEqual([nl.plz, nl.city], [2312, 'PG Leiden']);
+});

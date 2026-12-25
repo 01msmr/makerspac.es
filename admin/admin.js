@@ -2,10 +2,11 @@
 // Geprüft wird im Reiter „Spaces“ (spaces.js). Die Seite schreibt NUR Issues und löst den Apply-Workflow aus; Daten schreibt ausschließlich GitHub (adr/006).
 import {
   REPO, AUTO_APPLY_COUNT, autoApplyDelay,
-  parseIssue, parseWorkshopIssue, parseCalendarIssue, parseWeeklyIssue, parseDisabledIssue,
+  parseIssue, parseWorkshopIssue, parseCalendarIssue, parseWeeklyIssue, parseDisabledIssue, parseNewSpaceIssue, NEW_LABEL,
   INBOX_GROUPS, groupInbox, roleFromPermissions, auditComment, failedRuns, stuckOk,
 } from './admin-lib.js';
 import { applyCssColours } from '../js/shared/colours.js';
+import { renderCandidates } from './candidates.js';
 import { initSpaces, activate as spacesActivate, deactivate as spacesDeactivate, openCount as spacesOpenCount, reload as spacesReload } from './spaces.js';
 
 // Status-Farben (--space-open/-closed/-unknown) aus colours.js (SSOT), reagiert auf Dark Mode
@@ -16,8 +17,8 @@ const API = 'https://api.github.com';
 const $ = id => document.getElementById(id);
 
 /** Alle Vorschlags-Arten; nur freigegebene (ok) zählen für „Übernehmen“ */
-const PARSERS = [parseIssue, parseWorkshopIssue, parseCalendarIssue, parseWeeklyIssue, parseDisabledIssue];
-const PROPOSAL_LABELS = ['data-update', 'workshop-data', 'weekly-data'];
+const PARSERS = [parseIssue, parseWorkshopIssue, parseCalendarIssue, parseWeeklyIssue, parseDisabledIssue, parseNewSpaceIssue];
+const PROPOSAL_LABELS = ['data-update', 'workshop-data', 'weekly-data', NEW_LABEL];
 const APPLY_WORKFLOW = 'apply-all-issues.yml'; // übernimmt ALLE Arten in einem Lauf (1 Commit, 1 Deploy)
 let autoTimer = null;
 
@@ -206,6 +207,15 @@ async function loadInbox() {
 
 function renderList(key) {
   const box = $('inbox');
+  if (key === 'candidate') {
+    renderCandidates(box, {
+      items: () => (state.list === 'candidate' ? groupInbox(state.inboxItems).candidate || [] : null),
+      locations: () => state.locations.values(),
+      gh, toast, audit,
+      decided: ok => { if (ok) state.ok = { count: state.ok.count + 1, last: Date.now() }; updateBar(); },
+    });
+    return;
+  }
   box.replaceChildren();
   const [, label, heading] = INBOX_GROUPS.find(g => g[0] === key);
   const list = groupInbox(state.inboxItems)[key] || [];
@@ -326,7 +336,7 @@ function updateBar() {
   if (state.list !== 'spaces') $('counter').textContent = '';
   const btn = $('apply');
   const total = state.ok.count;
-  btn.hidden = !canApply() || total === 0 || state.list !== 'spaces';
+  btn.hidden = !canApply() || total === 0 || !['spaces', 'candidate'].includes(state.list);
   btn.textContent = `Übernehmen (${total})`;
   btn.title = `Übernimmt alle ok-Vorschläge in einem Lauf. Automatisch bei ${AUTO_APPLY_COUNT} Vorschlägen oder 1 h ohne neuen ok-Vorschlag`;
 }

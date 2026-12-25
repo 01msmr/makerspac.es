@@ -1,0 +1,121 @@
+// admin/candidates.js — Reiter „Kandidaten“: neue Spaces nacheinander prüfen (y übernehmen · n verwerfen · ä später).
+// Pflicht: Name, Website und Adresse (Straße, PLZ, Ort); fehlt davon etwas, wird sie aus den Koordinaten vorgeschlagen (Photon/OpenStreetMap).
+// Schreibt NUR Issues (Text + Label „ok“, oder schließen); die ID vergibt erst tools/apply-newspace-issues.js beim Übernehmen.
+import { REPO, SPACE_STYLES, parseNewSpaceIssue, cleanSpaceData, newSpaceBody, newSpaceErrors, addressFromPhoton, OK_LABEL } from './admin-lib.js';
+
+/** [Feld, Beschriftung]: oben, was zum Bestätigen zu prüfen ist (wer und wo), der Rest eingeklappt */
+const REQUIRED = [['name', 'Name'], ['website', 'Website']];
+const ADDRESS = [['street', 'Straße'], ['number', 'Hausnummer'], ['ext', 'Zusatz'], ['plz', 'PLZ'], ['city', 'Ort'], ['country', 'Land']];
+const OPTIONAL = [['style', 'Art'], ['lat', 'Breite'], ['long', 'Länge']];
+const found = new Map();   // Issue-Nummer → Anschrift aus den Koordinaten (je Seitenaufruf nur eine Abfrage)
+let restOpen = false;
+
+const later = new Set();   // „später“: ans Ende, bis die Seite neu geladen wird
+let view = null;           // { box, ctx, item, inputs, busy }
+
+const el = (tag, props = {}, ...children) => { const e = Object.assign(document.createElement(tag), props); e.append(...children); return e; };
+const webLink = (url, text) => (/^https?:\/\//.test(url) ? el('a', { href: url, target: '_blank', rel: 'noopener noreferrer', textContent: `${text} ↗` }) : '');
+
+export function renderCandidates(box, ctx) {
+  view = { box, ctx, item: null, inputs: {}, busy: false };
+  show();
+}
+
+function values() {
+  return cleanSpaceData({ ...view.item.data, ...Object.fromEntries(Object.entries(view.inputs).map(([k, i]) => [k, i.value])) });
+}
+
+function show() {
+  const { box, ctx } = view;
+  if (!ctx.items()) return;   // inzwischen ein anderer Reiter
+  const list = ctx.items().map(parseNewSpaceIssue).sort((a, b) => later.has(a.number) - later.has(b.number) || a.number - b.number);
+  view.item = list[0] || null;
+  box.replaceChildren(el('h2', { textContent: `Neue Spaces prüfen (${list.length})` }));
+  if (!view.item) { box.append('Nichts offen.'); return; }
+  const d = cleanSpaceData(view.item.data), errors = el('p', { id: 'cand-errors', role: 'status' }), links = el('p', { id: 'cand-links' });
+  view.inputs = {};
+  const field = ([key, label]) => {
+    const input = key === 'style' ? el('select', {}, ...SPACE_STYLES.map(s => el('option', { value: s, textContent: s }))) : el('input', { autocomplete: 'off', spellcheck: false });
+    input.value = Number.isNaN(d[key]) ? '' : String(d[key]);
+    input.name = key;
+    view.inputs[key] = input;
+    return el('label', {}, el('span', { textContent: label }), input);
+  };
+  const rest = el('details', { open: restOpen }, el('summary', { textContent: 'Art und Koordinaten (auch später)' }),
+    el('div', { className: 'cand-grid' }, ...OPTIONAL.map(field)));
+  rest.addEventListener('toggle', () => { restOpen = rest.open; });
+  const hint = el('p', { className: 'hint' });
+  const form = el('form', { id: 'cand' }, el('div', { className: 'cand-grid' }, ...REQUIRED.map(field)),
+    el('fieldset', {}, el('legend', { textContent: 'Adresse' }), el('div', { className: 'cand-grid' }, ...ADDRESS.map(field))), rest, el('button', { type: 'submit', hidden: true }));
+  const check = () => {
+    const v = values();
+    errors.textContent = newSpaceErrors(v, ctx.locations()).join(' · ');
+    links.replaceChildren(webLink(v.website, 'Website'), ' ', webLink(v.osm, 'OpenStreetMap'), ' ',
+      webLink(`https://www.openstreetmap.org/?mlat=${v.lat}&mlon=${v.long}#map=18/${v.lat}/${v.long}`, 'Pin'), ' ', webLink(view.item.url, `#${view.item.number}`));
+  };
+  form.addEventListener('input', check);
+  form.addEventListener('submit', e => { e.preventDefault(); decide('ok'); });
+  const button = (kind, key, text, tone) => {
+    const b = el('button', { type: 'button' }, el('kbd', { textContent: key }), ` ${text}`);
+    b.dataset.tone = tone;
+    b.addEventListener('click', () => decide(kind));
+    return b;
+  };
+  box.append(links, form, hint, errors, el('div', { className: 'sp-actions' },
+    button('ok', 'y', 'übernehmen', 'ok'), button('later', 'ä', 'später', 'warn'), button('reject', 'n', 'verwerfen', 'no')));
+  check();
+  complete(view.item, hint, check);
+}
+
+/** Leere Felder der Anschrift aus den Koordinaten ergänzen (Eingetipptes bleibt) */
+async function complete(item, hint, check) {
+  const d = cleanSpaceData(item.data);
+  if ((d.city && d.street && d.number && d.plz) || Number.isNaN(d.lat) || Number.isNaN(d.long)) return;
+  if (!found.has(item.number)) {
+    found.set(item.number, fetch(`https://photon.komoot.io/reverse?${new URLSearchParams({ lat: String(d.lat), lon: String(d.long), lang: 'de' })}`)
+      .then(res => (res.ok ? res.json() : {})).then(json => addressFromPhoton(json.features?.[0]?.properties)).catch(() => ({})));
+  }
+  const address = await found.get(item.number);
+  if (view.item !== item) return;   // schon beim nächsten
+  // Hausnummer nur zur selben Straße: die Umkehrsuche trifft auch mal das Nachbarhaus
+  if (view.inputs.street.value && address.street !== view.inputs.street.value) delete address.number;
+  const filled = Object.entries(address).filter(([key]) => view.inputs[key] && !view.inputs[key].value);
+  for (const [key, value] of filled) view.inputs[key].value = value;
+  if (filled.length) hint.textContent = `Aus den Koordinaten ergänzt: ${filled.map(([key]) => ADDRESS.find(f => f[0] === key)[1]).join(', ')} — bitte kurz prüfen.`;
+  check();
+}
+
+async function decide(kind) {
+  const { ctx, item } = view;
+  if (view.busy || !item) return;
+  if (kind === 'later') { later.delete(item.number); later.add(item.number); show(); return; }
+  const data = values(), errors = kind === 'ok' ? newSpaceErrors(data, ctx.locations()) : [];
+  if (errors.length) { ctx.toast(errors[0], 'warn'); return; }
+  const issue = ctx.items()?.find(i => i.number === item.number) || { labels: [] }, path = `/repos/${REPO}/issues/${item.number}`;
+  view.busy = true;
+  try {
+    if (kind === 'ok') {
+      const body = newSpaceBody(data);
+      await ctx.gh(path, { method: 'PATCH', body: { body } });
+      await ctx.gh(`${path}/labels`, { method: 'POST', body: { labels: [OK_LABEL] } });
+      Object.assign(issue, { body, labels: [...issue.labels, { name: OK_LABEL }] });
+    } else {
+      await ctx.gh(path, { method: 'PATCH', body: { state: 'closed', state_reason: 'not_planned' } });
+      issue.title = '';   // fällt damit aus der Liste, bis sie neu geladen wird
+    }
+    ctx.audit(item.number, kind);
+    ctx.toast(`${data.name}: ${kind === 'ok' ? 'freigegeben' : 'verworfen'}`, 'ok');
+    ctx.decided(kind === 'ok');
+    show();
+  } catch (err) { ctx.toast(`Fehler: ${err.message}`, 'no'); }
+  finally { view.busy = false; }
+}
+
+document.addEventListener('keydown', e => {
+  if (!view?.item || !view.ctx.items() || view.box.hidden || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+  const kind = { y: 'ok', n: 'reject', ä: 'later' }[e.key.toLowerCase()];
+  if (!kind) return;
+  e.preventDefault();
+  decide(kind);
+});

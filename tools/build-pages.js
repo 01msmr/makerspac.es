@@ -83,7 +83,7 @@ export function buildPages(spaces, { now = new Date() } = {}) {
 
   const card = (l, t, s, extra) => {
     const m = meeting(s);
-    return `<li class="space">${link(t.base + spacePath(s), s.name)} ${door(s)}<p>${esc(extra || `${street(s)}, ${cityName(cityOf(s), l)}`)}</p>`
+    return `<li class="space">${link(t.base + spacePath(s), s.name)} ${door(s)}<p>${esc(extra || [street(s), cityName(cityOf(s), l)].filter(Boolean).join(', '))}</p>`
       + (m ? `<p data-day="${m.day}">${t.meeting}: ${weekday(l, m)}, ${t.time(m.time)}</p>` : '')
       + (s.workshops?.length ? `<p>${esc(workshopList(l, s).join(', '))}</p>` : '') + '</li>';
   };
@@ -181,7 +181,7 @@ export function buildPages(spaces, { now = new Date() } = {}) {
         body: `<h1>${esc(s.name)} ${door(s)}</h1><p class="lead">${esc(lead)}</p>`
           + actions([[`/#/${s.ID}`, t.onMap], s.link?.url && [s.link.url, t.website], s.events && [s.events, t.events]].filter(Boolean))
           + definitions([
-            [t.address, `${esc(street(s))}<br>${esc(`${postcode(s)} ${cityOf(s)}`)}<br>${esc(country)}`],
+            [t.address, [street(s), `${postcode(s)} ${cityOf(s)}`.trim(), country].filter(Boolean).map(esc).join('<br>')],
             [t.meeting, m && `<span data-day="${m.day}">${weekday(l, m)}, ${t.time(m.time)}</span>`],
             [t.workshops, getSortedWorkshops(s.workshops).map(w => workshops.get(w).length >= MIN_GROUP ? link(`${t.base}${workshopSlug(w)}/`, lang.workshops[w][l]) : esc(lang.workshops[w][l])).join(', ')],
             [t.openFor, esc(style)], [t.since, founded],

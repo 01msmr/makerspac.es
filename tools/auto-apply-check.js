@@ -30,6 +30,7 @@ export const KINDS = [
   { name: 'Kalender', prefix: 'Kalenderlink:' },
   { name: 'Treffen', prefix: 'Treffen-Daten:' },
   { name: 'Deaktiviert', prefix: 'Deaktiviert:' },
+  { name: 'Neue Spaces', prefix: 'Neuer Space:' },
 ];
 export const APPLY_WORKFLOW = 'apply-all-issues.yml';
 

@@ -10,7 +10,8 @@ on:
 jobs:
   validate:
     # Nur Issues vom Makerspace-Template validieren
-    if: contains(github.event.issue.title, 'makerspace') || contains(github.event.issue.title, 'Makerspace')
+    # „Neuer Space: …“ (Kandidaten für den Admin-Reiter) auch dann nicht, wenn der Name „Makerspace“ enthält
+    if: (contains(github.event.issue.title, 'makerspace') || contains(github.event.issue.title, 'Makerspace')) && !startsWith(github.event.issue.title, 'Neuer Space:')
     runs-on: ubuntu-latest
     permissions:
       issues: write
