@@ -6,7 +6,7 @@
     if (!box || !spaces.length) return;
     spaces.forEach(function (li, i) {
       var link = li.querySelector('a').cloneNode(true);
-      box.append(i ? ', ' : ' ', link);
+      box.append(' ', link);
     });
     box.hidden = false;
   };
