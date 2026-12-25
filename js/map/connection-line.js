@@ -1,6 +1,7 @@
 // @ts-check
 // connection-line.js — Verbindung vom markierten Listeneintrag zu seinem Pin: Schweif und Linie (Desktop).
 // Ein <svg> in der Karten-Ebene LINE_PANE (Schein 500 → Linie 550 → Pins 600 → Popups 700) mit zwei Pfaden: der Schweif als Fläche, die Linie als Strich.
+// Beim Wechsel zum nächsten Eintrag gleiten Schweif und Linie dorthin (neu gezeichnet je Bild, kein Überblenden).
 // Rand und Schatten der Liste liegen über der Karte. Dieses Stück malt der Listenrahmen selbst (::after, main-components.css) mit derselben Form (--tail).
 
 import { isMobileUI, isPhone, isTouch } from '../shared/layout-mode.js';
@@ -13,9 +14,12 @@ const FRAME_LEFT = 14;   // so weit reicht das ::after des Rahmens nach links (=
 const BEND_STEPS = 12;   // Stützstellen des mitbiegenden Schweifendes
 const SVG = 'http://www.w3.org/2000/svg';
 const OVERLAP = 28;      // so weit vor dem Ende der Verengung beginnt schon der erste Bogen: der Schweif biegt mit
+const GLIDE_MS = 180;    // so lange gleiten Schweif und Linie zum nächsten Eintrag
+const GAP_MS = 150;      // so lange gilt die eben gelöste Verbindung noch als Start (Maus zwischen zwei Einträgen)
 
 /** @typedef {{ x: number, y: number }} Point */
 /** @typedef {{ item: HTMLElement, marker: any, color: string, weight: number }} Connection */
+/** Gezeichnete Lage: Liste, Mitte und halbe Höhe des Eintrags, Pin @typedef {{ box: HTMLElement, y: number, h: number, pin: Point }} Pose */
 
 /** @type {import('leaflet').Map | null} */
 let map = null;
@@ -26,6 +30,9 @@ let line = null;
 /** @type {HTMLElement | null} */
 let frame = null;
 let isZooming = false;
+/** @type {Pose | null} */ let shown = null;
+/** @type {{ pose: Pose, at: number } | null} */ let gone = null;
+/** Laufendes Gleiten: von wo und seit wann @type {{ from: Pose, start: number } | null} */ let glide = null;
 
 /** Auf ganze Gerätepixel, wie der Browser die Fläche des Eintrags zeichnet @param {number} v */
 const snap = v => Math.round(v * devicePixelRatio) / devicePixelRatio;
@@ -160,7 +167,9 @@ function draw() {
   if (h <= w) { clear(); return; }
 
   const area = map.getContainer().getBoundingClientRect(), edge = box.getBoundingClientRect();
-  const x = edge.left - area.left, y = top + h - area.top, origin = map.containerPointToLayerPoint([0, 0]);
+  const x = edge.left - area.left, origin = map.containerPointToLayerPoint([0, 0]);
+  shown = glided({ box, y: top + h - area.top, h, pin: pinPoint(marker, area) });
+  const { y, h: half, pin } = shown;
   if (!line) {
     line = document.createElementNS(SVG, 'svg');
     line.setAttribute('class', 'connection-line');
@@ -170,24 +179,48 @@ function draw() {
   line.style.left = `${origin.x}px`;
   line.style.top = `${origin.y}px`;
   line.style.color = color;
-  const { bend, stroke } = linePath({ x: x - TAIL_WIDTH, y }, pinPoint(marker, area), w, h), [tail, rest] = line.children;
-  tail.setAttribute('d', tailPath(x, y, h, w, bend, 0, OVERLAP));
+  const { bend, stroke } = linePath({ x: x - TAIL_WIDTH, y }, pin, w, half), [tail, rest] = line.children;
+  tail.setAttribute('d', tailPath(x, y, half, w, bend, 0, OVERLAP));
   rest.setAttribute('d', stroke);
   rest.setAttribute('stroke-width', String(weight));
   frame = box;
-  frame.style.setProperty('--tail', `path("${tailPath(FRAME_LEFT, top + h - snap(edge.top), h, w, '', CORNER)}")`);
+  frame.style.setProperty('--tail', `path("${tailPath(FRAME_LEFT, y + area.top - snap(edge.top), half, w, '', CORNER)}")`);
   frame.style.setProperty('--tail-color', color);
+}
+
+/** Lage fürs nächste Bild: während des Gleitens zwischen Start und Ziel (das Ziel darf sich dabei bewegen) @param {Pose} to @returns {Pose} */
+function glided(to) {
+  if (!glide) return to;
+  const { from, start } = glide, t = from.box === to.box ? (performance.now() - start) / GLIDE_MS : 1;
+  if (t >= 1) { glide = null; return to; }
+  const k = 1 - (1 - Math.max(t, 0)) ** 3;   // schnell los, weich ankommen
+  const mix = (/** @type {number} */ a, /** @type {number} */ b) => a + (b - a) * k;
+  return { box: to.box, y: mix(from.y, to.y), h: mix(from.h, to.h), pin: lerp(from.pin, to.pin, k) };
+}
+
+/** Zum neuen Eintrag hingleiten, falls eben noch eine Verbindung stand */
+function startGlide() {
+  const from = current ? shown : gone && performance.now() - gone.at < GAP_MS ? gone.pose : null;
+  glide = from && !window.matchMedia('(prefers-reduced-motion: reduce)').matches ? { from, start: performance.now() } : null;
+  const own = glide;
+  const step = () => { if (own && glide === own) { draw(); requestAnimationFrame(step); } };
+  if (own) requestAnimationFrame(step);
 }
 
 /** Eintrag mit seinem Pin verbinden; erneut aufrufen, wenn sich die Liste bewegt hat. Der Karte folgt die Linie von selbst. @param {HTMLElement} item @param {any} marker @param {string} color @param {number} weight */
 export function connect(item, marker, color, weight) {
   if (isTouch() || isPhone()) return;
+  if (current?.item !== item) startGlide();
   current = { item, marker, color, weight };
   draw();
 }
 
+/** So lange gleitet die Verbindung noch (ms): das Popup wächst erst, wenn sie angekommen ist */
+export const glideRest = () => (glide ? Math.max(0, glide.start + GLIDE_MS - performance.now()) : 0);
+
 export function disconnect() {
-  current = null;
+  if (current && shown) gone = { pose: shown, at: performance.now() };
+  current = glide = shown = null;
   clear();
 }
 

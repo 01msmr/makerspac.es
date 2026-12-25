@@ -75,6 +75,7 @@ Module verbinden sich über Importe oder typisierte Felder in `app-context.js`, 
 ### Linie zum Pin
 Schweif (Fläche) und Linie (Strich) sind ein SVG (`connection-line.js`) und folgen der Karte selbst. Bewegt sich die Liste: `listingCore.updateConnection()` — wirkt **nur wenn `listingCore.currentHoverItem` gesetzt** ist
 (bei Item-Clicks im Desktop-Modus: `listingCore.currentHoverItem = activeItem`). Weg damit: `clearConnection()`.
+Beim Wechsel des Eintrags gleiten beide (180 ms) zum nächsten Pin; das Popup wächst erst danach (`glideRest()`).
 
 ### Dropdown — auf Touch-Geräten ABSOLUT NIEMALS schließen
 Auf Mobile + Tablet ist das `#suggestions-dropdown` das primäre Listing-UI. Es wird **niemals** geschlossen.

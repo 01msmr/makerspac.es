@@ -16,7 +16,12 @@ export function initPopupScale(map) {
     element.classList.toggle('popup-leaving', leaving);   // sofort: ein schwindendes Popup fängt nichts mehr ab
     // Erst wenn Öffnen/Schließen ganz durch ist (Klassen); was dann schon wieder anders ist, bleibt unbewegt.
     // Beim Öffnen misst marker-manager.js noch ein Bild später (Platz, Logo): erst danach verkleinern, sonst misst es das kleine
-    const run = () => { if (map.hasLayer(popup) !== leaving) scale(element, leaving); };
+    const run = () => {
+      if (map.hasLayer(popup) === leaving) return;
+      const animation = scale(element, leaving);
+      // Geschrumpft heißt weg: bliebe es stehen (Leaflet: 200 ms), wartete ein gleich danach geöffnetes unnötig (popup.css)
+      if (leaving) animation?.finished.then(() => { if (!map.hasLayer(popup)) element.remove(); }, () => {});
+    };
     queueMicrotask(leaving ? run : () => requestAnimationFrame(run));
   };
   map.on('popupopen', (/** @type {any} */ e) => react(e.popup, false));
@@ -30,12 +35,14 @@ function scale(element, leaving) {
   if (!tip || !element.isConnected || element.matches('.popup-growing, .popup-shrinking, .is-waiting')) return;
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   // Fester Punkt ist die Pfeilspitze. `scale` wirkt vor Leaflets Verschiebung (transform), darum zählt sie zum Ursprung dazu.
+  // Gewartet wird wie beim laufenden Einblenden (popup.css: erst schrumpft das alte), auch wenn das alte inzwischen weg ist
+  const fade = leaving ? null : element.getAnimations().find(a => /** @type {any} */ (a).transitionProperty === 'opacity');
   const box = element.getBoundingClientRect(), point = tip.getBoundingClientRect(), shift = L.DomUtil.getPosition(element) ?? { x: 0, y: 0 };
   const apex = element.classList.contains('popup-flipped') ? point.top : point.bottom;
   element.style.transformOrigin = `${shift.x + point.left + point.width / 2 - box.left}px ${shift.y + apex - box.top}px`;
-  element.animate([{ scale: SMALL }, { scale: 1 }], {
+  return element.animate([{ scale: SMALL }, { scale: 1 }], {
     id: ID, duration: AppConfig.settings.popupScaleMs, easing: 'ease-out',
     direction: leaving ? 'reverse' : 'normal', fill: leaving ? 'forwards' : 'backwards',
-    delay: leaving ? 0 : parseFloat(getComputedStyle(element).transitionDelay) * 1000 || 0,   // wartet mit dem Popup auf das Verschwinden des alten
+    delay: Number(fade?.effect?.getTiming().delay) || 0,
   });
 }

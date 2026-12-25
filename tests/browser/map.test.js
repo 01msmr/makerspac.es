@@ -445,6 +445,43 @@ test('Karte', { concurrency: 4 }, async t => {
       assert.ok(layers.off.every(d => Math.abs(d) <= 0.5), `Schein mittig hinter dem Pin-Kopf: ${layers.off}`);
     }),
 
+    flow('Desktop: Von Eintrag zu Eintrag gleiten Schweif und Linie zum nächsten Pin', DESKTOP, async page => {
+      await settledZoom(page);
+      const items = page.locator('#suggestions-dropdown .listing-item[data-location-id]');
+      const d = () => page.evaluate(() => document.querySelector('.connection-line path')?.getAttribute('d'));
+      await items.nth(2).hover();   // die erste Mausbewegung zählt nicht (hasMouseMoved)
+      await items.nth(1).hover();
+      await page.waitForTimeout(600);
+      const from = await d();
+      await page.evaluate(() => {
+        window.__paths = [];
+        window.__popupAt = 0;   // wann das neue Popup auftaucht, und wann die Linie sich zuletzt bewegt hat
+        window.__movedAt = 0;
+        window.__grown = [];   // Deckkraft, während das neue Popup etwa halb gewachsen ist
+        const name = () => [...document.querySelectorAll('.leaflet-popup:not(.popup-leaving) .leaflet-popup-content')].map(e => e.textContent).join();
+        const before = name();
+        const watch = () => {
+          const path = document.querySelector('.connection-line path')?.getAttribute('d');
+          if (path !== window.__paths.at(-1)) { window.__paths.push(path); window.__movedAt = performance.now(); }
+          if (!window.__popupAt && name() && name() !== before) window.__popupAt = performance.now();
+          const next = name() !== before && document.querySelector('.leaflet-popup:not(.popup-leaving)');
+          if (next) { const style = getComputedStyle(next), scale = Number(style.scale); if (scale > 0.4 && scale < 0.9) window.__grown.push(Number(style.opacity)); }
+          requestAnimationFrame(watch);
+        };
+        watch();
+      });
+      await items.nth(3).hover();
+      await page.waitForTimeout(600);
+      const to = await d(), steps = await page.evaluate(() => window.__paths);
+      assert.notEqual(from, to);
+      assert.ok(steps.filter(path => path && path !== from && path !== to).length >= 2, `Zwischenlagen: ${steps.length}`);
+      assert.ok(steps.every(Boolean), 'die Verbindung ist nie weg');
+      const [popupAt, movedAt] = await page.evaluate(() => [window.__popupAt, window.__movedAt]);
+      assert.ok(popupAt && popupAt >= movedAt - 40, `das Popup kommt erst, wenn die Linie steht (Popup ${popupAt | 0}, letzte Bewegung ${movedAt | 0})`);
+      const grown = await page.evaluate(() => window.__grown);
+      assert.ok(grown.length && Math.max(...grown) > 0.2, `das Wachsen ist zu sehen, nicht erst danach das Einblenden: ${grown}`);
+    }),
+
     flow('Desktop: Schweif und Linie zum Pin haben genau die Farbe des markierten Eintrags, hell und dunkel', DESKTOP, async page => {
       await settledZoom(page);
       const items = page.locator('#suggestions-dropdown .listing-item');

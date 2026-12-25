@@ -37,7 +37,7 @@ test('4: Popup sofort beim Überfahren der Liste; am Pin erst per Klick', () => 
   const { settings } = cfg.default;
   assert.equal(settings.popupDelayMs, 0);
   assert.doesNotMatch(read('js/map/marker-manager.js').match(/function _applyMarkerHoverHandlers[\s\S]*?\n\}/)[0], /_openedByHover|setTimeout/, 'kein Öffnen von selbst am Pin');
-  assert.match(read('js/search/listing-core.js'), /\}, AppConfig\.settings\.popupDelayMs\);/);
+  assert.match(read('js/search/listing-core.js'), /\}, Math\.max\(AppConfig\.settings\.popupDelayMs, glideRest\(\)\)\);/, 'nur das Gleiten der Linie geht vor');
 });
 
 test('5: Status → Icon: eine Funktion (colours.js statusIconKey) statt vier Kopien; highlightIcon = defaultIcon', () => {

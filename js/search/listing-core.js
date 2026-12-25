@@ -7,7 +7,7 @@ import { appContext } from '../shared/app-context.js';
 import { isWeeklyToday } from '../data/date-utils.js';
 import { isPhone, isTouch } from '../shared/layout-mode.js';
 import { announce } from '../shared/keyboard.js';
-import { connect, disconnect } from '../map/connection-line.js';
+import { connect, disconnect, glideRest } from '../map/connection-line.js';
 
 // listing-core.js - Gemeinsame Item-Darstellung, Navigation und Hover-Effekte
 // Wird von search-header.js und nearby-header.js genutzt
@@ -459,13 +459,13 @@ class ListingCore {
 
       this.updateConnection();
 
-      // Popup nach Verzögerung öffnen
+      // Popup nach Verzögerung öffnen, frühestens wenn die Linie beim Pin angekommen ist
       this.popupTimeout = setTimeout(() => {
         if (this.isDropdownHovering) {
           targetMarker._openedByHover = true;
           targetMarker.openPopup();
         }
-      }, AppConfig.settings.popupDelayMs);
+      }, Math.max(AppConfig.settings.popupDelayMs, glideRest()));
     }
   }
 
