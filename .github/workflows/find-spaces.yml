@@ -1,0 +1,29 @@
+name: "🔍 Spaces in Nachbarländern suchen"
+
+# Läuft nur auf dem Such-Branch: schreibt eine Kandidatenliste nach kandidaten/, ändert keine Daten der Karte, legt keine Issues an.
+on:
+  push:
+    branches: [claude/spaces-suche]
+    paths: [tools/find-spaces.js, .github/workflows/find-spaces.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  suchen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tools/find-spaces.js
+      - name: Kandidaten in den Branch schreiben
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add kandidaten
+          git diff --cached --quiet || git commit -m "Kandidaten aus OpenStreetMap"
+          git push
