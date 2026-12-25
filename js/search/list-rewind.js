@@ -5,6 +5,13 @@
 const DURATION_MS = 600;
 const SCREENS = 4;   // so viele Listenhöhen werden von der Strecke gezeigt
 
+// Symbolbild: drei Einträge je Kachel (Symbol, Name, Anschrift, Lesezeichen), senkrecht verwischt; Zeilen oben und unten doppelt → nahtlos.
+// Hier statt in einer CSS-Datei, damit es den Start nicht belastet (erst mit dieser Datei geladen).
+const ROW = "<circle cx='22' cy='24' r='11'/><path d='M44 14h210v16H44zM324 14h14v19h-14z'/><path opacity='.6' d='M44 40h165v9H44zm0 16h125v9H44z'/><path opacity='.4' d='M10 76h340v2H10z'/>";
+const IMAGE = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 240'><filter id='v' filterUnits='userSpaceOnUse' x='0' y='-60' width='360' height='360'>"
+  + "<feGaussianBlur stdDeviation='0 7'/></filter><g filter='url(#v)' fill='gray' opacity='.75'>"
+  + [-80, 0, 80, 160, 240].map(y => `<g transform='translate(0 ${y})'>${ROW}</g>`).join('') + '</g></svg>';
+
 /**
  * @param {HTMLElement} list @param {() => number} remaining Weg bis zum Ziel, jedes Mal neu gemessen (Einträge bekommen erst beim Zeichnen ihre Höhe)
  * @returns {() => void} beendet die Fahrt sofort am Ziel; weitere Aufrufe tun nichts
@@ -13,9 +20,11 @@ export function rewind(list, remaining) {
   const from = list.scrollTop, way = remaining(), shown = Math.sign(way) * Math.min(Math.abs(way), SCREENS * list.clientHeight);
   const veil = document.createElement('div'), box = list.getBoundingClientRect(), outer = /** @type {HTMLElement} */ (list.parentElement),
     at = outer.getBoundingClientRect(), head = /** @type {HTMLElement | null} */ (list.querySelector('.country-group-header'))?.offsetHeight ?? 0;
-  veil.className = 'rush-veil';   // Aussehen: result-list.css
+  veil.className = 'rush-veil';
   veil.setAttribute('aria-hidden', 'true');
-  veil.style.cssText = `top:${box.top - at.top + head}px;left:${box.left - at.left + 1}px;width:${box.width - 2}px;height:${box.height - head - 1}px`;
+  veil.style.cssText = 'position:absolute;z-index:2;pointer-events:none;opacity:0;border-radius:0 0 var(--radius-panel) var(--radius-panel);'
+    + `top:${box.top - at.top + head}px;left:${box.left - at.left + 1}px;width:${box.width - 2}px;height:${box.height - head - 1}px;`
+    + `background:var(--dropdown-bg) url("data:image/svg+xml,${encodeURIComponent(IMAGE)}") 0 0/100% auto repeat-y`;
   outer.append(veil);
 
   let start = 0, frame = 0, over = false;
