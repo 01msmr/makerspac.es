@@ -172,17 +172,26 @@
 
 /* ═══ Namensliste beim Überfahren einer Gruppe (cluster-names.js) ═══ */
 .leaflet-tooltip.cluster-names {
-  --edge: color-mix(in srgb, var(--popup-text) 60%, var(--map-placeholder));   /* Rand = Ende des Kegels, deckend: beide fließen ohne Naht ineinander */
   width: max-content;   /* sonst fiele die Liste mit gekürzten Namen auf die Symbolspalte zusammen */
   padding: 3px;
-  border: 3px solid var(--edge);
+  border: 3px solid transparent;   /* hält nur den Platz, gezeichnet wird er mit dem Kegel (::before) */
   border-radius: var(--radius-card);
-  background: var(--dropdown-bg);
+  background: color-mix(in srgb, var(--dropdown-bg) 66%, transparent) padding-box;   /* durchscheinend wie das Popup */
+  backdrop-filter: blur(3px);
   pointer-events: auto;
   cursor: default;
   color: var(--popup-text);
   font: 600 13px/19px var(--font-family);
-  box-shadow: 0 2px 8px var(--shadow-color);
+  box-shadow: none;   /* s. ::after */
+}
+.cluster-names::after {   /* Schatten: beginnt schon unter dem Rand (3 px), so haben Rand und Kegel, beide durchscheinend, an der Naht denselben Ton */
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: calc(var(--radius-card) - 3px);
+  box-shadow: 0 2px 8px 3px var(--shadow-color);
+  pointer-events: none;
 }
 @media (prefers-reduced-motion: no-preference) {
   .cluster-names.is-growing { animation: cluster-names-in 0.1s ease-out; }
@@ -190,13 +199,13 @@
 @keyframes cluster-names-in {
   from { transform: var(--from); opacity: 0; }
 }
-/* Kegel vom hervorgehobenen Kreis zur Liste; die Form (--cone) rechnet cluster-names.js aus. Rand 80 px = CONE_BOX (+ 3 px Rand der Liste) */
+/* Kegel vom hervorgehobenen Kreis zur Liste und deren Rand, ein Stück; die Form (--cone) rechnet cluster-names.js aus. Rand 80 px = CONE_BOX (+ 3 px Rand der Liste) */
 .cluster-names::before {
   inset: -83px;
   margin: 0;
   border: 0;
-  /* „kommt aus dem Kreis“: dort seine volle Farbe (keine Naht), zur Liste hin lichter bis zur Farbe ihres Rands. 40 px = Kreisrand, 80 px = Listenkante */
-  background: linear-gradient(var(--cone-direction), var(--popup-text) 40px, var(--edge) 80px);
+  /* „kommt aus dem Kreis“: dort seine volle Farbe (keine Naht), zur Liste hin durchscheinend, wie dann auch ihr Rand. 40 px = Kreisrand, 80 px = Listenkante */
+  background: linear-gradient(var(--cone-direction), var(--popup-text) 40px, color-mix(in srgb, var(--popup-text) 66%, transparent) 80px);
   clip-path: var(--cone);   /* gilt auch für die Maus */
   pointer-events: auto;      /* Weg der Maus zur Liste */
 }
