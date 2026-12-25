@@ -25,6 +25,18 @@ test('Such-Kopf', { concurrency: 4 }, async t => {
   });
 
   await Promise.all([
+    ...[DESKTOP, PHONE].map(device => flow(`Orts-Pille per Enter (${device === PHONE ? 'Phone' : 'Desktop'}): nur die Pille, der einzige Space wird nicht mitgewählt`, device, async page => {
+      const all = spaces(), alone = all.find(s => s.loc.city.length > 6 && all.filter(o => o.loc.city.toLowerCase().startsWith(s.loc.city.slice(0, 6).toLowerCase())).length === 1);
+      if (device === PHONE) await page.click('#search-open-btn');
+      await page.click('#search-bar');
+      await page.keyboard.type(alone.loc.city.slice(0, 6));
+      await page.locator('.autocomplete-pill').first().waitFor();
+      await page.keyboard.press('Enter');
+      await until(async () => assert.equal(await page.locator('.search-pill').count(), 1));
+      await page.waitForTimeout(800);
+      assert.deepEqual([await page.inputValue('#search-bar'), await page.locator('.leaflet-popup').count()], ['', 0]);
+    })),
+
     flow('Filter-Leiste: Auswahl, Mehrfachauswahl, einzeln und ganz löschen', DESKTOP, async page => {
       const all = await count(page);
       assert.deepEqual(await page.locator('.active-filters-section .filter-pill[data-category]').evaluateAll(l => l.map(e => e.dataset.category)),

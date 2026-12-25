@@ -196,6 +196,7 @@ export class SearchHeader {
 
   /** @param {KeyboardEvent} e */
   handleGlobalKeydown(e) {
+    if (e.defaultPrevented) return;   // die Vorschlagsliste hat die Taste schon verbraucht (war: Enter wählte den Ort UND öffnete den einzigen Treffer)
     if (e.code === 'Escape') {
       e.preventDefault();
       if (this.searchBar.value) this.clearSearch();
