@@ -14,8 +14,10 @@ const LEAFLET_GAP = 6;   // so viel Abstand bringt der Leaflet-Stil schon mit
 const CORNER = 12;       // runde Ecken des Schilds (--radius-card)
 const BORDER = 3;        // sein Rand
 const CONE = 40;         // Abstand Kreis ↔ Liste
-const CONE_BEND = 0.19;  // Anfangswinkel als Teil der geraden Verbindung: 1 = Gerade, kleiner = stärker gebogen
-const CONE_HUG = 0.76;   // hohe Listen: wie eng der Bogen an Achse und Kante bleibt (0 = Gerade, 1 = fast eine Ecke)
+// Schwung des Kegels, gleiche Formel für jede Listenhöhe:
+const CONE_BEND = 0.24;  // Anfangswinkel als Teil der geraden Verbindung: 1 = Gerade, kleiner = am Kreis schlanker
+const CONE_HUG = 0.76;   // wie eng der Bogen seinen Tangenten folgt: 0 = Gerade, 1 = fast eine Ecke
+const CONE_FOOT = 0.5;   // wie weit er an kurzen Listen auf die runde Ecke läuft: 1 = wie ein Kreisbogen, 0 = immer senkrecht in die Kante
 const CONE_BOX = 80;     // so weit reicht die Zeichenfläche des Kegels über das Schild hinaus (main-components.css)
 
 /** @typedef {{ icon: HTMLElement, latlng: any, spaces: MakerSpace[], onPick: (space: MakerSpace) => void }} Circle */
@@ -108,8 +110,9 @@ function showNames(map, { icon, latlng, spaces, onPick }) {
 }
 
 /**
- * Kegel zwischen Kreis und Liste samt deren Rand, in einem Stück: Beide sind durchscheinend, zwei Teile wären dort dunkler, wo sie sich überlappen. Jede Flanke verlässt den Kreis als Tangente und geht ebenso glatt in den Rand der Liste über — bei hohen Listen in die
- * senkrechte Kante, bei kurzen auf der runden Ecke. Immer ein Bogen, der Winkel am Kreis ergibt sich aus der Höhe der Liste. Gerechnet wird je Flanke von der Kreismitte aus: u zur Liste hin, v nach außen.
+ * Kegel zwischen Kreis und Liste samt deren Rand, in einem Stück: Beide sind durchscheinend, zwei Teile wären dort dunkler, wo sie sich überlappen. Jede Flanke
+ * verlässt den Kreis als Tangente und geht ebenso glatt in den Rand der Liste über — bei hohen Listen in die senkrechte Kante, je kürzer, desto weiter auf der
+ * runden Ecke. Gerechnet wird je Flanke von der Kreismitte aus: u zur Liste hin, v nach außen.
  * @param {{x: number, y: number}} center Kreismitte, relativ zur linken oberen Ecke des Schilds @param {number} radius Kreis
  * @param {number} width @param {number} height des Schilds
  */
@@ -122,24 +125,18 @@ export function conePath({ x, y }, radius, width, height) {
   /** @param {number} up -1 = oben, 1 = unten @param {number} reach von der Kreismitte bis zur Mitte der runden Ecke */
   const flank = (up, reach) => {
     const at = (/** @type {number} */ u, /** @type {number} */ v) => `${(x + toList * u + CONE_BOX).toFixed(2)} ${(y + up * v + CONE_BOX).toFixed(2)}`;
-    const cornerU = distance + CORNER, gap = Math.hypot(cornerU, reach);
-    const straight = Math.atan2(reach, cornerU) + Math.asin((CORNER - radius) / gap);   // Winkel der Geraden, die beide Rundungen berührt
+    const cornerU = distance + CORNER;
+    const straight = Math.atan2(reach, cornerU) + Math.asin((CORNER - radius) / Math.hypot(cornerU, reach));   // Winkel der Geraden, die beide Rundungen berührt
     const angle = straight * CONE_BEND, sin = Math.sin(angle), cos = Math.cos(angle);
-    const onCircle = (/** @type {number} */ r) => at(-r * sin, r * cos);
-    const start = onCircle(radius), inner = onCircle(radius - 2);
-    const onCorner = (/** @type {number} */ r, /** @type {number} */ u, /** @type {number} */ v) => at(cornerU - r * u, reach + r * v);   // Richtung (u, v) ab Eckenmitte
-
-    // Bogen, der den Kreis von außen und die runde Ecke von außen berührt
-    const room = CORNER - radius - cornerU * sin + reach * cos;
-    const bow = ((-radius * sin - cornerU) ** 2 + (radius * cos - reach) ** 2 - CORNER ** 2) / (2 * room), rise = (radius + bow) * cos - reach;
-    if (rise <= 0) {   // hohe Liste: senkrecht in die Kante, bis zum Beginn der Ecke
-      const bend = distance * Math.tan(angle) + radius / cos, hug = (/** @type {number} */ from, /** @type {number} */ to) => from + (to - from) * CONE_HUG;
-      const near = at(hug(-radius * sin, distance), hug(radius * cos, bend)), far = at(distance, hug(reach, bend)), corner = at(distance, reach);
-      return { angle, out: `${start} C ${near} ${far} ${corner}`, back: `${corner} C ${far} ${near} ${start} L ${inner}`, inner };
-    }
-    const u = (cornerU + (radius + bow) * sin) / (CORNER + bow), v = rise / (CORNER + bow);
-    const touch = onCorner(CORNER, u, v), under = onCorner(inset, u, v), side = onCorner(inset, 1, 0);
-    return { angle, out: `${start} ${arc(bow, touch)} L ${under} ${arc(inset, side)}`, back: `${side} ${arc(inset, under)} L ${touch} ${arc(bow, start)} L ${inner}`, inner };
+    const tilt = Math.max(0, Math.PI / 2 - 2 * straight + angle) * CONE_FOOT;   // so weit auf der Ecke, von der Kante aus; ohne CONE_FOOT endete dort ein Kreisbogen
+    const [u, v] = [Math.cos(tilt), Math.sin(tilt)], onCorner = (/** @type {number} */ r) => at(cornerU - r * u, reach + r * v);
+    const [startU, startV, endU, endV] = [-radius * sin, radius * cos, cornerU - CORNER * u, reach + CORNER * v];
+    // Schnittpunkt der Tangenten an beiden Enden; die Griffe des Bogens liegen auf dem Weg dorthin
+    const way = ((endU - startU) * u - (endV - startV) * v) / (cos * u - sin * v), meetU = startU + way * cos, meetV = startV + way * sin;
+    const handle = (/** @type {number} */ fromU, /** @type {number} */ fromV) => at(fromU + (meetU - fromU) * CONE_HUG, fromV + (meetV - fromV) * CONE_HUG);
+    const start = at(startU, startV), inner = at(-(radius - 2) * sin, (radius - 2) * cos), end = onCorner(CORNER), under = onCorner(inset), side = at(cornerU - inset, reach);
+    const near = handle(startU, startV), far = handle(endU, endV);
+    return { angle, out: `${start} C ${near} ${far} ${end} L ${under} ${arc(inset, side)}`, back: `${side} ${arc(inset, under)} L ${end} C ${far} ${near} ${start} L ${inner}`, inner };
   };
   // Rand der Liste: außen im Drehsinn des Kegels, innen dagegen — so bleibt die Mitte frei
   const frame = (/** @type {number} */ inset, /** @type {number} */ turn) => {
