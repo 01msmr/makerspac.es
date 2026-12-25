@@ -1,5 +1,8 @@
 /* layer:app */
 @layer app {
+/* Flaggen überall gleich: schmaler Rand direkt am Flaggen-Element — sonst verschwimmen helle und dunkle Streifen mit dem Grund */
+.fi { border: var(--flag-border); }
+
 /* ═════════════════════════════════════════════════════════
    MAIN-LAYOUT.CSS – CSS Variables, Page Layout, Utilities
    ═════════════════════════════════════════════════════════ */

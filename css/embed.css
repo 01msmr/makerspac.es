@@ -382,7 +382,6 @@ a {
   flex-shrink: 0;
   background-size: cover;
   background-position: center;
-  border: 2px solid var(--dropdown-bg);
   box-sizing: border-box;
 }
 
@@ -398,6 +397,7 @@ a {
 }
 
 .embed-lang-btn {
+  box-sizing: border-box;
   width: 22px;
   height: 22px;
   border-radius: 50%;

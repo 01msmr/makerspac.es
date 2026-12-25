@@ -208,10 +208,12 @@
 
 .settings-flag-btn {
   font-size: 20px;
-  width: 24px;
-  height: 24px;
+  width: 28px;
+  height: 21px;          /* 4 : 3 wie das Bild: der Flaggenrand liegt direkt an der Flagge */
+  margin-block: 3.5px;   /* Zeile bleibt 30 px hoch */
+  border-radius: 0;      /* Ecken wie bei allen rechteckigen Flaggen */
   opacity: 0.25;
-  padding: 2px;
+  padding: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
