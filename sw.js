@@ -5,7 +5,7 @@
 //   Network-First → HTML (immer aktuelle Version)
 
 // Strategie-Update: status.json → Network-First (immer aktuell); Rest s.o.
-const VERSION = 'v267'; // Deploy-Bot erhöht sie bei JEDEM Deploy mit geänderten App-Dateien → neues sw.js → Geräte installieren neu + „Veraltet“-Hinweis
+const VERSION = 'v268'; // Deploy-Bot erhöht sie bei JEDEM Deploy mit geänderten App-Dateien → neues sw.js → Geräte installieren neu + „Veraltet“-Hinweis
 const TILES_VERSION = 'v1'; // Kartenkacheln unabhängig von VERSION: ein Deploy löscht sie NICHT (nur bei geänderter Kachel-Strategie von Hand erhöhen)
 const CACHE_STATIC = `ms-static-${VERSION}`;
 const CACHE_DATA = `ms-data-${VERSION}`;
@@ -16,19 +16,19 @@ const STATIC_ASSETS = [
   '/',
   '/index.html',
   // App CSS
-  '/css/tokens-WKDPGLAZ.css',
-  '/css/main-layout-OZVKUDH2.css',
+  '/css/tokens-5DNNQWSZ.css',
+  '/css/main-layout-FWHNMZCG.css',
   '/css/main-components-GLPQE5LY.css',
   '/css/popup-4N4R3PRA.css',
   '/css/greeting-P2CX3TSA.css',
-  '/css/settings-AQLUKHEG.css',
+  '/css/settings-2D2WKI65.css',
   '/css/overlay-YOWFVFKX.css',
   '/css/main-responsive-X7YUTAZX.css',
   '/css/listing-core-5LRYPKIJ.css',
   '/css/search-HPOHBTRD.css',
   '/css/result-list-TIQLTI47.css',
-  '/css/category-bar-ZZ6WEH2I.css',
-  '/css/mobile-filter-TC4BAYTW.css',
+  '/css/category-bar-24U6UEVX.css',
+  '/css/mobile-filter-GJKEQ7SD.css',
   '/css/nearby-WRWYNUHN.css',
   '/css/styles-autocomplete-TK6TSDDV.css',
   // Libs CSS
@@ -50,18 +50,18 @@ const STATIC_ASSETS = [
   '/js/popup-morph-QOAJ3KMY.js',
   '/js/demo-mode-MFGPCZBQ.js',
   '/js/favorite-greeting-XNJUD37H.js',
-  '/js/map-NG36WL3A.js',
+  '/js/map-BLZHSIHV.js',
   '/js/map/tile-loader-S5UPQJFU.js',
   '/js/chunk-YRL2P3AG.js',
   '/js/extras/update-notice-HE77RXFZ.js',
   '/js/embed-overlay-TERXAFZ5.js',
   '/js/chunk-S5NBMGUI.js',
   '/js/push-notify-IJ4CKNLP.js',
-  '/js/settings-menu-HOCQEKV6.js',
-  '/js/chunk-NBAUGPQ2.js',
+  '/js/settings-menu-HZDXQGYB.js',
+  '/js/chunk-B5XRSB2T.js',
   '/js/chunk-Y6BYSTQ4.js',
   '/js/list-rewind-NOWEHV6S.js',
-  '/js/nearby-header-S2T6BBH3.js',
+  '/js/nearby-header-ADCSFNAD.js',
   '/js/chunk-OMIJVZQU.js',
   '/js/chunk-JRNQC65W.js',
   '/js/chunk-TDJSPTPS.js',

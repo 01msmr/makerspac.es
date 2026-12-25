@@ -72,6 +72,56 @@
     }
   },
   {
+    "name": "Mz* Baltazar's Laboratory",
+    "ID": 289,
+    "loc": {
+      "lat": 48.233181,
+      "long": 16.370439,
+      "plz": 1200,
+      "city": "Wien",
+      "street": {
+        "name": "Jägerstraße",
+        "number": 52,
+        "ext": "-54"
+      },
+      "country": "Austria"
+    },
+    "style": "for all",
+    "link": {
+      "url": "https://www.mzbaltazarslaboratory.org/",
+      "text": "mzbaltazarslaboratory.org"
+    },
+    "dates": {
+      "space.init": 20010000,
+      "space.edited.latest": 20261225
+    }
+  },
+  {
+    "name": "machbar",
+    "ID": 288,
+    "loc": {
+      "lat": 48.1537,
+      "long": 16.315623,
+      "plz": 1230,
+      "city": "Wien",
+      "street": {
+        "name": "Anton-Baumgartner-Straße",
+        "number": 44,
+        "ext": ""
+      },
+      "country": "Austria"
+    },
+    "style": "for all",
+    "link": {
+      "url": "https://machbar.cc",
+      "text": "machbar.cc"
+    },
+    "dates": {
+      "space.init": 20010000,
+      "space.edited.latest": 20261225
+    }
+  },
+  {
     "name": "HAND.WERK.STADT",
     "ID": 237,
     "loc": {
@@ -145,6 +195,31 @@
     }
   },
   {
+    "name": "MakerSpace A",
+    "ID": 279,
+    "loc": {
+      "lat": 48.120538,
+      "long": 14.880661,
+      "plz": 3300,
+      "city": "Amstetten",
+      "street": {
+        "name": "Eggersdorfer Straße",
+        "number": 23,
+        "ext": ""
+      },
+      "country": "Austria"
+    },
+    "style": "for all",
+    "link": {
+      "url": "https://makerspace-amstetten.at/",
+      "text": "makerspace-amstetten.at"
+    },
+    "dates": {
+      "space.init": 20010000,
+      "space.edited.latest": 20261225
+    }
+  },
+  {
     "name": "/dev/lol",
     "ID": 240,
     "loc": {
@@ -166,6 +241,31 @@
     },
     "dates": {
       "space.edited.latest": 20261122
+    }
+  },
+  {
+    "name": "GRAND GARAGE",
+    "ID": 286,
+    "loc": {
+      "lat": 48.31256,
+      "long": 14.299482,
+      "plz": 4020,
+      "city": "Linz",
+      "street": {
+        "name": "Peter-Behrens-Platz",
+        "number": 6,
+        "ext": ""
+      },
+      "country": "Austria"
+    },
+    "style": "commercial",
+    "link": {
+      "url": "https://grandgarage.eu/",
+      "text": "grandgarage.eu"
+    },
+    "dates": {
+      "space.init": 20010000,
+      "space.edited.latest": 20261225
     }
   },
   {
@@ -266,6 +366,31 @@
     }
   },
   {
+    "name": "Happylab Salzburg",
+    "ID": 287,
+    "loc": {
+      "lat": 47.823021,
+      "long": 13.042425,
+      "plz": 5020,
+      "city": "Salzburg",
+      "street": {
+        "name": "Jakob-Haringer-Straße",
+        "number": 8,
+        "ext": ""
+      },
+      "country": "Austria"
+    },
+    "style": "commercial",
+    "link": {
+      "url": "http://www.happylab.at",
+      "text": "happylab.at"
+    },
+    "dates": {
+      "space.init": 20120101,
+      "space.edited.latest": 20261225
+    }
+  },
+  {
     "name": "IT-Syndikat",
     "ID": 245,
     "loc": {
@@ -290,6 +415,56 @@
     }
   },
   {
+    "name": "OpenLab Vorarlberg",
+    "ID": 284,
+    "loc": {
+      "lat": 47.304865,
+      "long": 9.646181,
+      "plz": 6833,
+      "city": "Klaus",
+      "street": {
+        "name": "Treietstraße",
+        "number": 17,
+        "ext": ""
+      },
+      "country": "Austria"
+    },
+    "style": "for all",
+    "link": {
+      "url": "https://open-lab.at/",
+      "text": "open-lab.at"
+    },
+    "dates": {
+      "space.init": 20010000,
+      "space.edited.latest": 20261225
+    }
+  },
+  {
+    "name": "PanLab – Pannonian Laboratories",
+    "ID": 280,
+    "loc": {
+      "lat": 47.850511,
+      "long": 16.514585,
+      "plz": 7000,
+      "city": "Eisenstadt",
+      "street": {
+        "name": "Feiersteigweg",
+        "number": 1,
+        "ext": ""
+      },
+      "country": "Austria"
+    },
+    "style": "for all",
+    "link": {
+      "url": "https://www.panlab.at/",
+      "text": "panlab.at"
+    },
+    "dates": {
+      "space.init": 20010000,
+      "space.edited.latest": 20261225
+    }
+  },
+  {
     "name": "eLab HTU Graz",
     "ID": 246,
     "loc": {
@@ -311,6 +486,106 @@
     },
     "dates": {
       "space.edited.latest": 20251230
+    }
+  },
+  {
+    "name": "realraum Graz",
+    "ID": 282,
+    "loc": {
+      "lat": 47.065595,
+      "long": 15.450637,
+      "plz": 8010,
+      "city": "Graz",
+      "street": {
+        "name": "Brockmanngasse",
+        "number": 15,
+        "ext": ""
+      },
+      "country": "Austria"
+    },
+    "style": "for all",
+    "link": {
+      "url": "http://realraum.at/",
+      "text": "realraum.at"
+    },
+    "dates": {
+      "space.init": 20010000,
+      "space.edited.latest": 20261225
+    }
+  },
+  {
+    "name": "Schumpeter Labor",
+    "ID": 283,
+    "loc": {
+      "lat": 47.059466,
+      "long": 15.463988,
+      "plz": 8010,
+      "city": "Graz",
+      "street": {
+        "name": "Inffeldgasse",
+        "number": 11,
+        "ext": ""
+      },
+      "country": "Austria"
+    },
+    "style": "for students",
+    "link": {
+      "url": "https://www.tugraz.at/institute/iim/infrastruktur/schumpeter-labor",
+      "text": "tugraz.at"
+    },
+    "dates": {
+      "space.init": 20010000,
+      "space.edited.latest": 20261225
+    }
+  },
+  {
+    "name": "Comakers",
+    "ID": 281,
+    "loc": {
+      "lat": 47.03294,
+      "long": 15.444467,
+      "plz": 8055,
+      "city": "Graz",
+      "street": {
+        "name": "Puntigamer Straße",
+        "number": 127,
+        "ext": ""
+      },
+      "country": "Austria"
+    },
+    "style": "commercial",
+    "link": {
+      "url": "https://www.comakers.at/",
+      "text": "comakers.at"
+    },
+    "dates": {
+      "space.init": 20010000,
+      "space.edited.latest": 20261225
+    }
+  },
+  {
+    "name": "Fablab Leoben",
+    "ID": 285,
+    "loc": {
+      "lat": 47.380994,
+      "long": 15.096421,
+      "plz": 8700,
+      "city": "Leoben",
+      "street": {
+        "name": "Langgasse",
+        "number": 11,
+        "ext": ""
+      },
+      "country": "Austria"
+    },
+    "style": "for all",
+    "link": {
+      "url": "https://www.fablab-leoben.at/",
+      "text": "fablab-leoben.at"
+    },
+    "dates": {
+      "space.init": 20010000,
+      "space.edited.latest": 20261225
     }
   },
   {
