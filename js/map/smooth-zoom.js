@@ -1,33 +1,17 @@
 // @ts-check
-// smooth-zoom.js — Versuch: Mausrad und Trackpad zoomen stufenlos (Bild für Bild) statt in Stufen. Nur mit „?smooth[=Tempo]“ in der Adresse
-// oder „/smooth“ im Suchfeld (lazy). Die Kreise gruppieren schon während der Bewegung neu, je erreichter Stufe.
-// Nutzt interne Funktionen (Leaflet 1.9.4: _stop, _moveStart, _move, _moveEnd; markercluster: _zoomEnd): bei einem Update prüfen.
+// smooth-zoom.js — Mausrad und Trackpad zoomen stufenlos (Bild für Bild) statt in Stufen (lazy aus map.js; bis dahin zoomt Leaflet in Stufen).
+// Die Kreise gruppieren schon während der Bewegung neu, je erreichter Stufe. Nutzt interne Funktionen (Leaflet 1.9.4: _stop, _moveStart, _move, _moveEnd; markercluster: _zoomEnd): bei einem Update prüfen.
 
 const PX_PER_LEVEL = 120;        // eine Mausrad-Raste (≈ 100 px) ≈ 0,8 Stufen
 const PINCH_PX_PER_LEVEL = 60;   // Spreizen auf dem Trackpad: kommt als Rad mit ctrlKey und kleinen Werten
 const MAX_STEP_PX = 240;         // ein einzelnes Ereignis springt nie weiter als zwei Stufen
 const EASE_MS = 60;              // so weich läuft die Karte dem Ziel nach
 
-/** @type {(() => void) | null} */
-let stop = null;
-
-/**
- * An bzw. aus. Steht die Karte fest (eingebetteter Hintergrund), bleibt sie es.
- * @param {{ map: any, zoomManager: any, clusterGroup: any }} app
- * @param {number} [speed] 1 = Grundtempo
- * @returns {boolean} true = jetzt stufenlos
- */
-export function toggleSmoothZoom(app, speed = 1) {
-  if (stop) { stop(); stop = null; return false; }
-  if (!app.map.scrollWheelZoom.enabled()) return false;
-  stop = start(app, speed);
-  return true;
-}
-
-/** @param {{ map: any, zoomManager: any, clusterGroup: any }} app @param {number} speed */
-function start({ map, zoomManager, clusterGroup }, speed) {
+/** Steht die Karte fest (eingebetteter Hintergrund), bleibt sie es. @param {{ map: any, zoomManager: any, clusterGroup: any }} app */
+export function initSmoothZoom({ map, zoomManager, clusterGroup }) {
+  if (!map.scrollWheelZoom.enabled()) return;
   map.scrollWheelZoom.disable();
-  const snap = zoomManager.setZoomSnap(0);   // sonst rundet der nächste setView die Zwischenstufe weg
+  zoomManager.setZoomSnap(0);   // sonst rundet der nächste setView die Zwischenstufe weg
   let target = 0, frame = 0, last = 0, level = 0;
   let anchor = /** @type {any} */ (null), latlng = /** @type {any} */ (null), own = /** @type {any} */ (null);
 
@@ -68,16 +52,9 @@ function start({ map, zoomManager, clusterGroup }, speed) {
     }
     anchor = map.mouseEventToContainerPoint(e);
     latlng = map.containerPointToLatLng(anchor);
-    target = Math.max(map.getMinZoom(), Math.min(map.getMaxZoom(), target - px * speed / (e.ctrlKey ? PINCH_PX_PER_LEVEL : PX_PER_LEVEL)));
+    target = Math.max(map.getMinZoom(), Math.min(map.getMaxZoom(), target - px / (e.ctrlKey ? PINCH_PX_PER_LEVEL : PX_PER_LEVEL)));
     if (begin) frame = requestAnimationFrame(step);
   };
 
   container.addEventListener('wheel', onWheel, { passive: false });
-  return () => {
-    finish();
-    container.removeEventListener('wheel', onWheel);
-    zoomManager.setZoomSnap(snap);
-    map.scrollWheelZoom.enable();
-    if (snap) map.setZoom(Math.round(map.getZoom()), { animate: false });   // zurück auf eine ganze Stufe
-  };
 }

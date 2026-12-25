@@ -153,14 +153,8 @@ function loadExtrasWhenIdle() {
     new TodayDemoMode(appContext)._handoffTo = demoMode;   // nach der Tagesrunde weiter mit der Städtetour
   });
 
-  // Versuch: stufenloser Zoom nur auf Wunsch („?smooth“ oder „?smooth=1.5“ für das Tempo)
-  const smooth = new URLSearchParams(location.search).get('smooth');
-  if (smooth !== null) {
-    whenIdle(async () => {
-      const { toggleSmoothZoom } = await import('./map/smooth-zoom.js');
-      toggleSmoothZoom(appContext, Number(smooth) || 1);
-    }, 1500);
-  }
+  // Mausrad und Trackpad zoomen stufenlos
+  whenIdle(async () => (await import('./map/smooth-zoom.js')).initSmoothZoom(appContext), 1500);
 
   // Popups wachsen aus der Pfeilspitze und schrumpfen dorthin zurück
   whenIdle(async () => (await import('./map/popup-scale.js')).initPopupScale(appContext.map), 1500);

@@ -177,7 +177,7 @@ test('Karte', { concurrency: 4 }, async t => {
       await until(async () => assert.doesNotMatch(await button.getAttribute('class'), /visible/));
     }),
 
-    flow('Während des Startflugs suchen: Die Karte landet beim neuen Ziel, kein Knopf „zurück“, das Mausrad rastet wieder ein', DESKTOP, async page => {
+    flow('Während des Startflugs suchen: Die Karte landet beim neuen Ziel, kein Knopf „zurück“, das Mausrad bleibt stufenlos', DESKTOP, async page => {
       await page.clock.setSystemTime(NOON);
       await page.evaluate(() => {
         const { zoomManager: z, map } = window.app, to = (lat, lng) => [{ getLatLng: () => L.latLng(lat, lng) }];
@@ -188,7 +188,7 @@ test('Karte', { concurrency: 4 }, async t => {
       await page.waitForTimeout(4500);
       const { lat, zoom: end, snap, auto, moved } = await page.evaluate(() => ({ lat: window.app.map.getCenter().lat, zoom: window.app.map.getZoom(), snap: window.app.map.options.zoomSnap, auto: window.app.zoomManager._isAutoZooming, moved: window.app.zoomManager._userMoved }));
       assert.ok(Math.abs(lat - 53.55) < .05 && end === 13, `${lat} / Zoom ${end}`);
-      assert.deepEqual({ snap, auto, moved }, { snap: 1, auto: false, moved: false });
+      assert.deepEqual({ snap, auto, moved }, { snap: 0, auto: false, moved: false });
     }),
 
     flow('Klick auf die Karte und Rechtsklick schließen das Popup; Klick auf das Logo löscht Suche und Filter', DESKTOP, async page => {

@@ -8,7 +8,6 @@
 import { appContext } from '../shared/app-context.js';
 import { AutocompleteManager } from './autocomplete-manager.js';
 import { isAdminCommand, openAdminTab } from './admin-shortcut.js';
-import { showToast } from '../shared/toast.js';
 import { CategoryBar } from './category-bar.js';
 import { CategoryFilters } from './category-filters.js';
 import { isMobileUI, isPhone, isTouch } from '../shared/layout-mode.js';
@@ -18,7 +17,7 @@ import { SearchCounter } from './search-counter.js';
 import { keepCursorInSearch } from './search-cursor.js';
 import { SearchPillsManager } from './search-pills.js';
 import { markerStateManager } from '../map/marker-state.js';
-import { isZoomCommand, isZoomCommandPrefix, isSmoothCommand, isSmoothCommandPrefix } from '../map/zoom-manager.js';
+import { isZoomCommand, isZoomCommandPrefix } from '../map/zoom-manager.js';
 
 const DOUBLE_TAP_MS = 400;
 const ITEM_ZOOM = 13;               // Zoomstufe nach dem Klick auf einen Eintrag (Desktop)
@@ -129,19 +128,8 @@ export class SearchHeader {
       return;
     }
     if (isZoomCommandPrefix(value)) return;
-    if (isSmoothCommand(value)) {
-      this.searchBar.value = this._valueBeforeCommand ?? '';
-      this._toggleSmoothZoom();
-      return;
-    }
-    if (isSmoothCommandPrefix(value)) return;
     this._valueBeforeCommand = value;
     this.handleSearchInput();
-  }
-
-  async _toggleSmoothZoom() {
-    const { toggleSmoothZoom } = await import('../map/smooth-zoom.js');
-    showToast(`/smooth: ${toggleSmoothZoom(appContext) ? 'on' : 'off'}`);
   }
 
   _bindDropdown() {

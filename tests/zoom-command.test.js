@@ -22,15 +22,9 @@ global.document = {
   body: { appendChild: noop, classList: { contains: () => false } },
 };
 
-let isZoomCommand, isZoomCommandPrefix, isSmoothCommand, isSmoothCommandPrefix, formatZoom;
-before(async () => { ({ isZoomCommand, isZoomCommandPrefix, isSmoothCommand, isSmoothCommandPrefix, formatZoom } = await import('../js/map/zoom-manager.js')); });
+let isZoomCommand, isZoomCommandPrefix, formatZoom;
+before(async () => { ({ isZoomCommand, isZoomCommandPrefix, formatZoom } = await import('../js/map/zoom-manager.js')); });
 const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
-
-test('„/smooth“: Befehl und Anfangsbuchstaben bleiben aus der Suche, anderes nicht', () => {
-  for (const v of ['/smooth', ' /SMOOTH ']) assert.equal(isSmoothCommand(v), true, v);
-  for (const v of ['/s', '/sm', '/smoot', '/smooth']) assert.equal(isSmoothCommandPrefix(v), true, v);
-  for (const v of ['smooth', '/smoothx', '/st', '/zoom']) assert.equal(isSmoothCommandPrefix(v), false, v);
-});
 
 test('1: isZoomCommand — nur „/zoom“ (Groß-/Kleinschreibung und Leerzeichen egal)', () => {
   for (const v of ['/zoom', '/ZOOM', '  /zoom  ']) assert.equal(isZoomCommand(v), true, v);

@@ -207,20 +207,14 @@ test('Such-Kopf', { concurrency: 4 }, async t => {
       await until(async () => assert.equal(await page.locator('.search-pill, .tool-pill').filter({ hasText: 'zoom' }).count(), 0));
     }),
 
-    flow('/smooth und ?smooth: Mausrad zoomt stufenlos um den Punkt unter der Maus; /smooth schaltet wieder ab', DESKTOP, async page => {
+    flow('Mausrad zoomt stufenlos um den Punkt unter der Maus; die Kreise gruppieren schon unterwegs neu', DESKTOP, async page => {
       const state = () => page.evaluate(() => ({ zoom: window.app.map.getZoom(), wheel: window.app.map.scrollWheelZoom.enabled(), at: window.app.map.containerPointToLatLng([300, 500]) }));
-      const command = async on => {
-        await page.click('#search-bar');
-        await page.keyboard.type('/smooth');
-        await until(async () => assert.equal((await state()).wheel, !on));
-        assert.equal(await page.locator('#search-bar').inputValue(), '');
-      };
       await page.waitForTimeout(1500);   // Start-Zoom abwarten
-      await command(true);
+      await until(async () => assert.equal((await state()).wheel, false));   // Leaflets Stufen sind abgelöst
       const before = await state();
       await page.mouse.move(300, 500);
       await page.mouse.wheel(0, -60);
-      await until(async () => assert.equal((await state()).zoom, before.zoom + 0.5));
+      await until(async () => assert.ok(Math.abs((await state()).zoom - before.zoom - 0.5) < 0.001));
       const after = await state();
       assert.ok(Math.abs(after.at.lat - before.at.lat) < 0.02 && Math.abs(after.at.lng - before.at.lng) < 0.02, 'Punkt unter der Maus bleibt');
       assert.ok(await page.evaluate(() => window.app.zoomManager._userMoved), 'zählt als eigene Bewegung');
@@ -234,11 +228,6 @@ test('Such-Kopf', { concurrency: 4 }, async t => {
       await until(async () => assert.ok(await page.evaluate(() => window.__ended)));
       const early = await page.evaluate(start => window.__seen.slice(0, window.__ended).filter(([, level]) => level > Math.round(start)).length, after.zoom);
       assert.ok(early > 1, `neu gruppiert vor dem Ende: ${early} Bilder`);
-      await command(false);
-      assert.ok(Number.isInteger((await state()).zoom));
-      await page.goto(`${site.url}/?smooth`);
-      await ready(page);
-      await until(async () => assert.equal((await state()).wheel, false));
     }),
 
     flow('Phone: Tippen auf einen Eintrag öffnet sein Popup, Liste, Suchfeld und Adresse bleiben', PHONE, async page => {
