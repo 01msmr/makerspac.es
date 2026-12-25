@@ -171,13 +171,16 @@ test('Such-Kopf', { concurrency: 4 }, async t => {
         await until(async () => assert.match(page.url(), /laser/));
         await type('gibtsnicht');
         await until(async () => assert.match(await message.innerText(), /^Keine Treffer: gibtsnicht/));
-        assert.equal(await message.locator('button').count(), 2);
+        assert.equal(await message.locator('.no-results-btn').count(), 2);
         await message.locator('button', { hasText: 'Filter löschen' }).click();
-        await until(async () => assert.equal(await message.locator('button').count(), 1));
+        await until(async () => assert.equal(await message.locator('.no-results-btn').count(), 1));
         assert.doesNotMatch(page.url(), /laser|germany/);
         await message.locator('button', { hasText: 'Suche löschen' }).click();
         await until(async () => assert.equal(await count(page), spaces().length));
         assert.equal(await message.count(), 0);
+        await type('gibtsnicht');
+        await message.locator('.no-results-add').click();   // dritter Weg: fehlenden Space eintragen
+        await page.locator('.addspace-form').waitFor();
       }),
     ]),
 

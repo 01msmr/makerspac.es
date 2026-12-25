@@ -1,6 +1,8 @@
 /* tools/pages/page.css — Stil der erzeugten Seiten; steht in jeder Seite im <head> (keine weitere Anfrage). Farben des Status: colours.js */
 :root { color-scheme: light dark; --bg: #fff; --text: #1a1a1a; --soft: #555; --line: #ccc; --card: #f6f6f6; --link: #00f; }
 @media (prefers-color-scheme: dark) { :root { --bg: #1a1a1a; --text: #eee; --soft: #aaa; --line: #444; --card: #262626; --link: #8ab4ff; } }
+/* dieselbe Schrift wie die Karte (dort ist nur dieser Schnitt ausgeliefert) */
+@font-face { font-family: 'Roboto'; src: url('/fonts/Roboto-SemiBold.woff2') format('woff2'); font-weight: 600; font-display: swap; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--text); font: 1rem/1.55 Roboto, system-ui, sans-serif; overflow-wrap: break-word; }
 header, main, footer { max-width: 60rem; margin: 0 auto; padding: 1rem; }
