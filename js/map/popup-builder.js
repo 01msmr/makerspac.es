@@ -16,6 +16,12 @@ const styleTranslationMap = {
   'commercial':           'style.commercial'
 };
 
+/** Tooltip am Veranstaltungskalender mit dem Hinweis des Spaces (nur bei unbekanntem Status). Fremder Text: immer maskieren. */
+function hintAttributes(location) {
+  if (location.isOpen === true || location.isOpen === false || !location.statusMessage) return '';
+  return ` aria-label="${AppConfig.escapeHtml(location.statusMessage)}" role="tooltip" data-microtip-position="bottom"`;
+}
+
 /**
  * Build the Leaflet popup HTML for a makerspace marker.
  * Aufbau: Was? = Name, darunter die Werkstätten · Wann/Wo? = weißes Feld mit zwei getrennten Links (Termin → Kalender, Adresse → Route) · Website.
@@ -71,10 +77,10 @@ export function buildPopupHTML(location, opts = {}) {
     const _evLabel  = _t('weekly.eventsCalendar');
     const _weeklyText = `${_label} — ${_timeStr}${_suf}`;
     weeklyHtml = location.events
-      ? `<a href="${location.events}" target="_blank" class="popup-visit-row popup-weekly" aria-label="${_evLabel}, ${_weeklyText}"><i class="fas fa-calendar-day"></i> ${_weeklyText}</a>`
+      ? `<a href="${location.events}" target="_blank" class="popup-visit-row popup-weekly"${hintAttributes(location) || ` aria-label="${_evLabel}, ${_weeklyText}"`}><i class="fas fa-calendar-day"></i> ${_weeklyText}</a>`
       : `<div class="popup-visit-row popup-weekly"><i class="fas fa-calendar-day"></i> ${_weeklyText}</div>`;
   } else if (location.events) {
-    weeklyHtml = `<a href="${location.events}" target="_blank" class="popup-visit-row popup-weekly"><i class="fas fa-calendar-day"></i> ${_t('weekly.eventsCalendar')}</a>`;
+    weeklyHtml = `<a href="${location.events}" target="_blank" class="popup-visit-row popup-weekly"${hintAttributes(location)}><i class="fas fa-calendar-day"></i> ${_t('weekly.eventsCalendar')}</a>`;
   }
 
   // Stift „Eintrag bearbeiten“ (nur Hauptkarte): 1. Zeile, direkt hinter dem Namen-Link, vor dem Lesezeichen

@@ -408,6 +408,13 @@ a.popup-visit-row:active > i { color: white; }
 .popup-tight .popup-visit { line-height: 1.35; }
 .leaflet-container .popup-tight .popup-visit-row { padding-block: 2px; }
 
+/* Hinweis eines Spaces am Veranstaltungskalender (bis 80 Zeichen): umbrechen statt eine lange Zeile */
+.popup-weekly[aria-label][role~="tooltip"]::after {
+  white-space: normal;
+  width: max-content;
+  max-width: 220px;
+}
+
 /* ═══ Karten-Symbol vor der Adresse ═══ */
 .navigation-icon[role~="tooltip"]::before,
 .navigation-icon[role~="tooltip"]::after {

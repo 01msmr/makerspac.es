@@ -77,7 +77,11 @@ test('Popup: Name, darunter alle Werkstätten mit Symbol und Name; Termin und Ad
   assert.doesNotMatch(buildPopupHTML(/** @type {any} */ ({ ID: 2, name: 'Y', loc: { country: 'germany' } })), /popup-workshops|popup-weekly/);
 });
 
-test('Fremder Freitext zum Status kommt nicht ins Popup', () => {
-  const html = buildPopupHTML(/** @type {any} */ ({ ...base, isOpen: null, spaceapi: { endpoint: 'https://x' }, statusMessage: 'a"><u id="probe">' }));
-  assert.ok(!html.includes('probe'));
+test('Hinweis eines Spaces: nur am Veranstaltungskalender, nur bei unbekanntem Status, immer als reiner Text', () => {
+  const space = { ...base, events: 'https://example.org/e', spaceapi: { endpoint: 'https://x' }, statusMessage: 'a"><u id="probe">' };
+  const html = buildPopupHTML(/** @type {any} */ ({ ...space, isOpen: null }));
+  assert.match(html, /aria-label="a&quot;&gt;&lt;u id=&quot;probe&quot;&gt;" role="tooltip"/);
+  assert.ok(!html.includes('<u id='));
+  assert.ok(!buildPopupHTML(/** @type {any} */ ({ ...space, isOpen: false })).includes('probe'));
+  assert.ok(!buildPopupHTML(/** @type {any} */ ({ ...space, isOpen: null, events: undefined })).includes('probe'));
 });

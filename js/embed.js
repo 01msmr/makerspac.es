@@ -97,6 +97,7 @@ class EmbedMapExtended {
           const entry = statusData.spaces[space.spaceapi?.endpoint];
           if (entry && entry.status !== undefined) {
             space.isOpen = entry.status;
+            if (entry.message) space.statusMessage = entry.message;
           }
         });
       }

@@ -1,7 +1,7 @@
 // tests/status-plan.test.js — Takt der Statusabfragen und Fortschreiben dazwischen (ADR-012 A + B)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { afterQuery, isDue, shiftMinutes, shownStatus } from '../tools/lib/status-plan.js';
+import { afterQuery, isDue, shiftMinutes, shownStatus, plainHint } from '../tools/lib/status-plan.js';
 
 const B = 'Europe/Berlin', MIN = 60e3;
 const at = (hhmm, day = '2026-12-23') => Date.parse(`${day}T${hhmm}:30+01:00`);   // Winterzeit; 30 s nach dem Auslöser
@@ -87,6 +87,14 @@ test('„offen“ ohne Bestätigung: tags höchstens 30 Min, 19–4 Uhr nur bis 
   assert.equal(shownStatus(shut, at('12:05'), B), null);
 });
 
-test('Freitext eines fremden Endpunkts wird nicht gespeichert', () => {
-  assert.equal(afterQuery(undefined, { status: null, message: '<b>x</b>' }, at('10:00')).m, undefined);
+test('Hinweistext bleibt erhalten und verschwindet mit dem nächsten Status', () => {
+  const e = afterQuery(undefined, { status: null, message: 'nur mittwochs' }, at('10:00'));
+  assert.equal(afterQuery(e, { failed: true }, at('10:15')).m, 'nur mittwochs');
+  assert.equal(afterQuery(e, { status: false }, at('10:15')).m, undefined);
+});
+
+test('Hinweistext: einzeilig, ohne Steuerzeichen, höchstens 80 Zeichen', () => {
+  assert.equal(plainHint('  Open\n\tevery\u0000 Tuesday  '), 'Open every Tuesday');
+  assert.equal(plainHint('x'.repeat(200)).length, 80);
+  for (const v of ['', '   ', 5, null, undefined, {}]) assert.equal(plainHint(v), null);
 });
