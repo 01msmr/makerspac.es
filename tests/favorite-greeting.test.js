@@ -143,8 +143,8 @@ test('Pin-Popup: Schatten als ::before mit Dreiecks-Ausschnitt an der Spitze (fo
 
 test('Embed-Reiter: die Live-Vorschau „b) mit Minikarte“ zeigt die Minikarte (&minimap), die Vorschau „a) ohne“ nicht; embed.css bleibt unverändert', () => {
   const o = embedPanel();
-  assert.match(o, /<iframe src="embed\.html\?id=1&friends=2,45,67&noscroll=1&minimap"/);
-  assert.match(o, /<iframe src="embed\.html\?id=1&friends=73,187,45,67&noscroll=1" /);
+  assert.match(o, /<iframe src="embed\.html\?id=1&friends=2,45,67&noscroll=1&minimap&lang=[a-z]{2}"/);
+  assert.match(o, /<iframe src="embed\.html\?id=1&friends=73,187,45,67&noscroll=1&lang=[a-z]{2}" /);
   assert.match(read('css/embed.css'), /@media \(max-height: 600px\) \{\s*#minimap-container \{\s*display: none !important;/, 'echtes Embed: Verhalten wie bisher');
 });
 

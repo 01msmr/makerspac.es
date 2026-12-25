@@ -78,7 +78,7 @@ test('Embed-Reiter vollständig übersetzt: embedGuide in 7 Sprachen mit identis
   assert.deepEqual(Object.keys(LANG.embedGuide).sort(), [...ORDER].sort());
   const enKeys = Object.keys(LANG.embedGuide.en);
   for (const lang of ORDER) assert.deepEqual(Object.keys(LANG.embedGuide[lang]), enKeys, `${lang}: gleiche Schlüssel wie en`);
-  assert.equal(enKeys.length, 23);
+  assert.equal(enKeys.length, 24);
   for (const lang of ORDER) for (const [k, text] of Object.entries(LANG.embedGuide[lang])) if (k !== 'copied') assert.ok(inLang(lang, embedPanel).includes(text), `${lang}.${k} steht im Reiter`);
   assert.ok(JSON.stringify(LANG.embedGuide.de).includes('Zeige auf Deiner Webseite Deine <b>Position</b>, den <b>Status</b> Deines Makerspace (offen/geschlossen)'));
   assert.match(read('js/overlay/overlay-loader.js'), /loadBundle\?\.\('overlay'\)/);
