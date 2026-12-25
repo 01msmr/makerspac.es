@@ -630,17 +630,18 @@ class ListingCore {
     const topOffset = scrollPadding > 0 ? scrollPadding : (parseFloat(style.paddingTop) || 0);
     const visibleTop = containerRect.top + topOffset;
 
-    if (itemRect.top < visibleTop) {
-      container.scrollTo({
-        top: container.scrollTop + (itemRect.top - visibleTop),
-        behavior: 'smooth'
-      });
-    } else if (itemRect.bottom > containerRect.bottom) {
-      container.scrollTo({
-        top: container.scrollTop + (itemRect.bottom - containerRect.bottom),
-        behavior: 'smooth'
-      });
+    // Weg, bis der Eintrag ganz zu sehen ist (0 = ist er schon)
+    const delta = () => {
+      const r = item.getBoundingClientRect();
+      return r.top < visibleTop ? r.top - visibleTop : r.bottom > containerRect.bottom ? r.bottom - containerRect.bottom : 0;
+    };
+    const way = delta();
+    if (!way) return;
+    // Weiter Sprung (Umbruch Ende ↔ Anfang): die lange Fahrt zeigt nichts — bis kurz davor springen, nur den Rest gleiten
+    if (Math.abs(way) > containerRect.height) {
+      container.scrollTo({ top: container.scrollTop + way - Math.sign(way) * itemRect.height, behavior: 'instant' });
     }
+    container.scrollTo({ top: container.scrollTop + delta(), behavior: 'smooth' });
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
