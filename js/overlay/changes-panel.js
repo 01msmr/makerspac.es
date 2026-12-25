@@ -74,17 +74,19 @@ export function dayLabel(d, lang) {
 /**
  * Einträge (neueste zuerst) → Monate → Tage → Zeilen. Mehrere Einträge desselben Spaces am selben Tag werden EINE Zeile
  * (`items` nach KIND_ORDER); die Zeilen eines Tages behalten die Reihenfolge der Einträge (nach Space-ID).
- * @returns {{ ym:string, days:{ d:string, rows:{ id:number, items:any[] }[] }[] }[]}
+ * `features` ({ d, f }) stehen als Schlüssel an ihrem Tag (`day.features`), auch wenn sich dort kein Space geändert hat.
+ * @returns {{ ym:string, days:{ d:string, features?:string[], rows:{ id:number, items:any[] }[] }[] }[]}
  */
-export function groupChanges(entries) {
+export function groupChanges(entries, features = []) {
   const months = [];
-  for (const raw of entries) {
+  for (const raw of [...features, ...entries].sort((a, b) => b.d.localeCompare(a.d))) {
     const e = raw.k === 'position' ? { ...raw, k: 'address' } : raw;   // ältere changes.json: Position = Adresse
     const ym = e.d.slice(0, 7);
     let m = months[months.length - 1];
     if (!m || m.ym !== ym) { m = { ym, days: [] }; months.push(m); }
     let day = m.days[m.days.length - 1];
     if (!day || day.d !== e.d) { day = { d: e.d, rows: [] }; m.days.push(day); }
+    if (e.f) { (day.features ??= []).push(e.f); continue; }
     let row = day.rows.find(r => r.id === e.id);
     if (!row) { row = { id: e.id, items: [] }; day.rows.push(row); }
     if (!row.items.some(i => i.k === e.k && i.o === e.o)) row.items.push(e);   // „Adresse geändert“ nicht doppelt
@@ -102,16 +104,18 @@ export const rowLabel = (row, lang) => row.items.map(e => changeLabel(e, lang)).
  * Zeichnet die Liste in `container` (nur textContent/DOM-API, kein innerHTML).
  * @param {HTMLElement} container
  * @param {{d:string,id:number,k:string,o?:string,n?:number,more?:number}[]} entries
- * @param {{ lang:string, locationById: Map<number, any>, onOpen: (loc:any)=>void }} opts
+ * @param {{ lang:string, locationById: Map<number, any>, onOpen: (loc:any)=>void, features?: {d:string,f:string}[] }} opts
  */
-export function renderChanges(container, entries, { lang, locationById, onOpen }) {
+export function renderChanges(container, entries, { lang, locationById, onOpen, features = [] }) {
   container.replaceChildren();
   const shown = entries.filter(e => locationById.has(e.id));
-  if (!shown.length) {
+  const texts = changesText(lang).features ?? {};
+  const news = features.filter(x => texts[x.f]);
+  if (!shown.length && !news.length) {
     container.append(Object.assign(document.createElement('p'), { className: 'changes-empty', textContent: changesText(lang).empty }));
     return;
   }
-  for (const month of groupChanges(shown)) {
+  for (const month of groupChanges(shown, news)) {
     container.append(Object.assign(document.createElement('h3'), { className: 'embed-h3 changes-month-title', textContent: monthLabel(month.ym, lang) }));
     for (const day of month.days) {
       // Je Tag eine Gruppe: nur das Tagesdatum bleibt (sticky) unter der Reiterleiste stehen, bis die Gruppe endet — dann
@@ -120,6 +124,13 @@ export function renderChanges(container, entries, { lang, locationById, onOpen }
       group.className = 'changes-day-group';
       container.append(group);
       group.append(Object.assign(document.createElement('time'), { className: 'changes-day', dateTime: day.d, textContent: dayLabel(day.d, lang) }));
+      for (const key of day.features ?? []) {   // Neue Funktionen: nur Text, kein Link
+        const note = Object.assign(document.createElement('p'), { className: 'changes-feature' });
+        const icon = Object.assign(document.createElement('i'), { className: 'fas fa-wand-magic-sparkles' });
+        icon.setAttribute('aria-hidden', 'true');
+        note.append(icon, Object.assign(document.createElement('span'), { textContent: texts[key] }));
+        group.append(note);
+      }
       const ol = document.createElement('ol');
       ol.className = 'changes-list-day';
       for (const row of day.rows) {

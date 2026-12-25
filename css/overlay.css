@@ -742,6 +742,10 @@
 
 .changes-list-day { list-style: none; counter-reset: change; margin: 0; padding: 0; }
 
+/* Neue Funktion: Zeichen in der Spalte der Nummern, Text wie bei den Spaces */
+.changes-feature { display: grid; grid-template-columns: 2em 1fr; column-gap: .5em; align-items: baseline; margin: 0; padding: .45em 0; font-weight: 600; }
+.changes-feature i { justify-self: end; color: var(--hover-text-color); }
+
 .changes-list-day li {
   counter-increment: change;
   display: grid;

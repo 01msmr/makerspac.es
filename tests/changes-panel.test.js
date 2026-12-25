@@ -1,9 +1,17 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { LANG, installI18n } from './_i18n.js';
+import { readFileSync } from 'node:fs';
 import { KIND_ORDER, changesText, changeLabel, changeSegments, statusOf, groupChanges, rowLabel, monthLabel, dayLabel } from '../js/overlay/changes-panel.js';
 
 installI18n();   // appContext.i18n mit allen Sprachen aus lang.json (changes)
+
+test('Features: stehen an ihrem Tag, auch ohne Space-Änderung; jedes aus features.json hat in jeder Sprache einen Text', () => {
+  const [month] = groupChanges([{ d: '2026-12-23', id: 1, k: 'name', o: 'change' }], [{ d: '2026-12-24', f: 'popup' }]);
+  assert.deepEqual(month.days.map(d => [d.d, d.features, d.rows.length]), [['2026-12-24', ['popup'], 0], ['2026-12-23', undefined, 1]]);
+  const features = JSON.parse(readFileSync(new URL('../features.json', import.meta.url), 'utf8'));
+  for (const [lang, tx] of Object.entries(CHANGES_TEXT)) for (const x of features) assert.ok(tx.features?.[x.f], `${lang}: ${x.f}`);
+});
 const CHANGES_TEXT = LANG.changes;
 
 test('alle Sprachen: Arten wie Englisch, Verb-Formen vollständig, Reiter „news“ = en', () => {

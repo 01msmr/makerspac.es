@@ -146,8 +146,8 @@ function initCopyButtons(overlay) {
 
 /** Daten erst beim ersten Anzeigen (data/changes.json, über den Service Worker Netz zuerst) */
 async function loadNews(list) {
-  const entries = await fetch('./data/changes.json').then(async res => (res.ok ? (await res.json()).entries : null)).catch(() => null) ?? [];   // offline → leere Liste
-  renderChanges(list, entries, { lang: appContext.i18n?.currentLang || 'en', locationById: appContext.locationById, onOpen: openSpaceOnMap });
+  const data = await fetch('./data/changes.json').then(async res => (res.ok ? await res.json() : null)).catch(() => null);   // offline → leere Liste
+  renderChanges(list, data?.entries ?? [], { features: data?.features, lang: appContext.i18n?.currentLang || 'en', locationById: appContext.locationById, onOpen: openSpaceOnMap });
 }
 
 /**
