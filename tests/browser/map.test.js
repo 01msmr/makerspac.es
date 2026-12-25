@@ -448,53 +448,48 @@ test('Karte', { concurrency: 4 }, async t => {
     flow('Desktop: Von Eintrag zu Eintrag gleiten Schweif und Linie zum nächsten Pin', DESKTOP, async page => {
       await settledZoom(page);
       const items = page.locator('#suggestions-dropdown .listing-item[data-location-id]');
-      const d = () => page.evaluate(() => [...document.querySelectorAll('.connection-line path')].map(path => path.getAttribute('d')).join('|') || null);
       await items.nth(2).hover();   // die erste Mausbewegung zählt nicht (hasMouseMoved)
       await items.nth(1).hover();
       await page.waitForTimeout(600);
-      const from = await d();
-      await page.evaluate(() => {
-        window.__paths = [];
-        window.__waited = 0;   // von der Maus auf dem Eintrag bis zum Öffnen des Popups
-        let enteredAt = 0;
-        document.querySelectorAll('#suggestions-dropdown .listing-item[data-location-id]')[3].addEventListener('mouseenter', () => { enteredAt = performance.now(); }, { capture: true, once: true });
-        window.app.map.on('popupopen', () => { if (enteredAt && !window.__waited) window.__waited = performance.now() - enteredAt; });
-        window.__pinWaited = 0;   // dasselbe für den großen Pin am Ziel
-        const oldPin = document.querySelector('.pin-big');
-        const seePin = () => {
-          const pin = document.querySelector('.pin-big');
-          if (enteredAt && pin && pin !== oldPin) window.__pinWaited = performance.now() - enteredAt;
-          else requestAnimationFrame(seePin);
+      // Ab hier läuft die Uhr der Seite nur in Schritten: wie viele Zwischenbilder es gibt, hinge sonst am Tempo des Rechners
+      await page.clock.pauseAt(await page.evaluate(() => Date.now()) + 1000);
+      await page.clock.runFor(500);
+      await page.evaluate(() => {   // das Wachsen des neuen Popups beim Start anhalten, damit es sich ansehen lässt
+        const animate = Element.prototype.animate;
+        Element.prototype.animate = function (frames, options) {
+          const animation = animate.call(this, frames, options);
+          if (options?.id === 'popup-scale' && options.direction === 'normal') { window.__grow = this; this.getAnimations().forEach(a => a.pause()); }
+          return animation;
         };
-        seePin();
-        window.__grown = [];   // Deckkraft, während das neue Popup etwa halb gewachsen ist
-        const name = () => [...document.querySelectorAll('.leaflet-popup:not(.popup-leaving) .leaflet-popup-content')].map(e => e.textContent).join();
-        const before = name();
-        const watch = () => {
-          const path = [...document.querySelectorAll('.connection-line path')].map(path => path.getAttribute('d')).join('|') || null;
-          if (path !== window.__paths.at(-1)) { window.__paths.push(path); }
-          const next = name() !== before && document.querySelector('.leaflet-popup:not(.popup-leaving)');
-          if (next) { const style = getComputedStyle(next), scale = Number(style.scale); if (scale > 0.4 && scale < 0.9) window.__grown.push(Number(style.opacity)); }
-          requestAnimationFrame(watch);
-        };
-        watch();
       });
-      await items.nth(3).hover();
-      await page.waitForTimeout(600);
-      const to = await d(), steps = await page.evaluate(() => window.__paths);
-      assert.notEqual(from, to);
-      assert.ok(steps.filter(path => path && path !== from && path !== to).length >= 2, `Zwischenlagen: ${steps.length}`);
-      assert.ok(steps.every(Boolean), 'die Verbindung ist nie weg');
-      // Der Anfang des Schweifs (M x y) ist die Lage am Listeneintrag: ab dem ersten neuen Bild die des neuen
-      const atItem = path => path.split('L')[0];
-      assert.notEqual(atItem(from), atItem(to));
-      assert.deepEqual(steps.filter(path => path !== from && atItem(path) !== atItem(to)), [], 'der Schweif läuft dem Eintrag nie nach');
-      const waited = await page.evaluate(() => window.__waited);
-      assert.ok(waited >= 110, `das Popup wartet auf das Gleiten der Linie (${waited | 0} ms)`);
-      const pinWaited = await page.evaluate(() => window.__pinWaited);
-      assert.ok(pinWaited >= 110, `auch der Pin wird erst groß, wenn die Linie da ist (${pinWaited | 0} ms)`);
-      const grown = await page.evaluate(() => window.__grown);
-      assert.ok(grown.length && Math.max(...grown) > 0.2, `das Wachsen ist zu sehen, nicht erst danach das Einblenden: ${grown}`);
+      const look = () => page.evaluate(() => ({
+        line: [...document.querySelectorAll('.connection-line path')].map(path => path.getAttribute('d')).join('|'),
+        pin: !!document.querySelector('.pin-big'),
+        popup: [...document.querySelectorAll('.leaflet-popup:not(.popup-leaving) .leaflet-popup-content')].map(e => e.textContent).join(),
+      }));
+      const before = await look(), row = await items.nth(3).boundingBox();
+      await page.mouse.move(row.x + 60, row.y + 10);
+      const steps = [await look()];   // noch im Bild, in dem die Maus den Eintrag erreicht
+      for (let t = 16; t <= 192; t += 16) { await page.clock.runFor(16); steps.push(await look()); }
+      const last = steps.at(-1), early = steps.slice(0, 7);   // die ersten 96 ms
+
+      // Der Anfang des Schweifs (M x y) ist die Lage am Listeneintrag: ab dem ersten Bild die des neuen
+      const atItem = step => step.line.split('L')[0];
+      assert.notEqual(atItem(before), atItem(last));
+      assert.deepEqual(steps.map(atItem), steps.map(() => atItem(last)), 'der Schweif läuft dem Eintrag nie nach');
+      assert.ok(new Set(steps.map(step => step.line)).size >= 4, 'das Pin-Ende gleitet in Zwischenschritten');
+      assert.deepEqual(early.map(step => step.pin), early.map(() => false), 'der Pin wird erst groß, wenn die Linie da ist');
+      assert.deepEqual(early.filter(step => step.popup && step.popup !== before.popup), [], 'das neue Popup wartet auf die Linie');
+      assert.ok(last.pin && last.popup && last.popup !== before.popup, 'danach sind Pin und Popup da');
+
+      await page.clock.runFor(32);
+      const [scale, opacity] = await page.evaluate(() => {
+        const animations = window.__grow.getAnimations(), at = animations.find(a => a.id === 'popup-scale').effect.getTiming().delay + 60;
+        animations.forEach(a => { a.currentTime = at; });
+        const style = getComputedStyle(window.__grow);
+        return [Number(style.scale), Number(style.opacity)];
+      });
+      assert.ok(scale > 0 && scale < 1 && opacity > 0.1, `das Wachsen ist zu sehen, nicht erst danach das Einblenden (${scale}, ${opacity})`);
     }),
 
     flow('Desktop: Schweif und Linie zum Pin haben genau die Farbe des markierten Eintrags, hell und dunkel', DESKTOP, async page => {

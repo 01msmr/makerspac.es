@@ -259,7 +259,7 @@ Vollständige Referenz: **`docs/architektur.md`** · Designentscheidungen: **`ad
 
 ```bash
 node --test 'tests/*.test.js'   # Unit-Tests (vor jedem Push, ~8 s)
-npm run test:browser             # die wichtigsten Abläufe im echten Browser (~3 min; läuft vor jedem Deploy) — Umfang: siehe „Testumfang“
+npm run test:browser             # die wichtigsten Abläufe im echten Browser (~1,5 min; läuft vor jedem Deploy) — Umfang: siehe „Testumfang“
 npm run perf                     # Startarbeit auf gedrosselter CPU messen; Vergleich: npm run perf -- <Ordner-alt> .
 npm run visual                   # Bildvergleich mit origin/main (28 Ansichten, ~1 min; anderer Stand: npm run visual -- <commit>) — bei Umbauten Pflicht: „kein Unterschied“
 node tests/validate-locations.js # Locations-Validierung
@@ -270,11 +270,12 @@ npm run validate                 # locations.json + loc-enrichment.json prüfen
 
 **Größen-Grenzen sind Ziele, keine Messerkante** — bis 5 % darüber nur ein Hinweis (`tests/_limits.js`). Dafür weder Kommentare streichen noch Code verrenken; mehr als das vorher fragen.
 
-**Testumfang lokal** — `deploy.yml` prüft vor dem Veröffentlichen ohnehin alles, bei Rot geht nichts online:
-- Text oder Farbe (Texte in `lang.json`, Farbwerte in CSS): nur die Unit-Tests
-- Eine CSS-Regel, ein Wert, ein Test: Unit-Tests + der betroffene Browser-Test (`SITE_DIR` wie sonst, `--test-name-pattern`)
-- Umbau, Ladepfad, `sw.js`, Verhalten mehrerer Bauteile: alles (`npm run test:browser`, `npm run visual`)
-- Neuer oder korrigierter Browser-Test: nur seine Datei mehrmals hintereinander (`node --test tests/browser/<name>.test.js`; Zeitfehler zeigen sich nicht beim ersten Mal), die ganze Suite einmal am Ende
+**Testumfang lokal: so wenig wie nötig** — übermäßiges Testen stört den Nutzer. `deploy.yml` prüft vor dem Veröffentlichen ohnehin alles (bei Rot geht nichts online), lokal wird das nicht verdoppelt:
+- Text, Farbe, Deckkraft (ohne Bezug zu Animation, Zeiten oder Verhalten): nur die Unit-Tests
+- Eine CSS-Regel, ein Wert, ein Verhalten: Unit-Tests + die betroffene Browser-Datei (`node --test tests/browser/<name>.test.js`), einmal
+- Neuer oder korrigierter Browser-Test: höchstens zwei Läufe seiner Datei; misst er Zeiten, einen davon mit gebremstem Rechner (CDP `Emulation.setCPUThrottlingRate` 6)
+- Ganze Suite (`npm run test:browser`) und Bildvergleich (`npm run visual`) nur bei Umbau, Ladepfad oder `sw.js`, je einmal
+- Nichts „zur Sicherheit“ wiederholen; was länger als 2 Minuten dauert, vorher in einem Satz begründen
 
 ## Deployment
 
