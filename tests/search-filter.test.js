@@ -106,6 +106,12 @@ test('filterByText: Namenssuche Wortanfang', () => {
   assert.equal(result[0].name, 'Hackerspace München');
 });
 
+test('filterByText: im Namen ab 3 Zeichen auch mitten im Wort, kürzer nur Wortanfang', () => {
+  const sf = new SearchFilter(MOCK_LOCATIONS, [], MOCK_ICONS);
+  assert.ok(sf.filterByText('cker').some(l => l.name === 'Hackerspace München'));
+  assert.equal(sf.filterByText('ck').length, 0);
+});
+
 test('filterByText: keine Treffer bei unbekanntem Begriff', () => {
   const sf = new SearchFilter(MOCK_LOCATIONS, [], MOCK_ICONS);
   const result = sf.filterByText('zzznonexistent');

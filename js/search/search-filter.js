@@ -416,7 +416,10 @@ class SearchFilter {
         const plz = location.loc.plz && zfill(location.loc.plz, location.loc.country);
         if (plz && plz.startsWith(normalizedQuery)) return true;
 
-        // Wortanfang-Match
+        // Name: ab 3 Zeichen auch mitten im Wort („box“ findet „Toolbox“); kürzer wäre fast alles ein Treffer
+        if (normalizedQuery.length >= 3 && location.name?.toLowerCase().includes(normalizedQuery)) return true;
+
+        // Wortanfang-Match (Ort, Land, Straße und kurze Eingaben)
         const fieldsToSearch = [
           location.name,
           location.loc.city,
