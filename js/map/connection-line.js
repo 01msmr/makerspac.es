@@ -42,13 +42,23 @@ export function tailPath(x, y, h, w, rest = '', right = 0) {
     `L${p(-TAIL_WIDTH, w)}C${p(-28, w)} ${p(-32, h)} ${p(0, h)}L${p(right, h)}Z`;
 }
 
-/** Leitpunkte der Linie: waagerecht aus dem Schweif, seitlich an den Pin. Pin rechts vom Schweif: Bogen außen herum @param {Point} from @param {Point} to @returns {Point[]} */
+const clamp = (/** @type {number} */ v, /** @type {number} */ min, /** @type {number} */ max) => Math.max(min, Math.min(max, v));
+
+/**
+ * Leitpunkte der Linie (eine Bézierkurve). Die ersten drei liegen auf einer Waagerechten: Nach der Verengung läuft die Linie ohne Krümmung an und
+ * biegt dann weich ab, egal wohin. Pin links: ein S, das waagerecht am Pin ankommt. Pin rechts davon: runde Kehre statt Haarnadel. Dazwischen
+ * wird stufenlos gemischt, beim Verschieben der Karte springt nichts.
+ * @param {Point} from @param {Point} to @returns {Point[]}
+ */
 export function guidePoints(from, to) {
-  const isRight = to.x > from.x - 80;
-  const points = [from, { x: isRight ? from.x - 60 : to.x, y: from.y }];
-  if (isRight) points.push({ x: to.x - 240, y: (from.y + to.y) / 2 });
-  if (Math.abs(to.x - from.x) > 30) points.push({ x: to.x + (isRight ? -80 : 80), y: to.y });
-  return [...points, to];
+  const dist = Math.hypot(to.x - from.x, to.y - from.y), side = to.y < from.y ? -1 : 1;
+  const run = clamp(dist * 0.22, 70, 110), into = clamp(dist * 0.32, 100, 190);
+  const t = clamp((to.x - (from.x - 300)) / 260, 0, 1), behind = t * t * (3 - 2 * t);
+  const near = Math.min(run, Math.max(0, from.x - to.x) / 3);
+  const left = [from, { x: from.x - near, y: from.y }, { x: from.x - 2 * near, y: from.y }, { x: to.x + into, y: to.y }, { x: to.x + into / 2, y: to.y }, to];
+  const turn = [from, { x: from.x - run, y: from.y }, { x: from.x - 2 * run, y: from.y },
+    { x: from.x - 2.5 * run, y: from.y + side * Math.max(Math.abs(to.y - from.y), 220) }, { x: to.x - into, y: to.y }, to];
+  return left.map((p, i) => ({ x: p.x + (turn[i].x - p.x) * behind, y: p.y + (turn[i].y - p.y) * behind }));
 }
 
 /** Punkt auf der Bézierkurve (de Casteljau, beliebig viele Leitpunkte) @param {Point[]} points @param {number} t @returns {Point} */
