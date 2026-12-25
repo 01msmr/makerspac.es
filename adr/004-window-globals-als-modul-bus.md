@@ -1,6 +1,6 @@
 # ADR-004: window.xxx globals als Modul-Kommunikationsbus
 
-**Status:** Akzeptiert (Legacy-Muster, wird schrittweise durch appContext ersetzt)
+**Status:** Abgelöst — Module verbinden sich über Importe und `app-context.js`; nur `window.app` bleibt für Konsole und Tests (Wächter `tests/no-globals.test.js`). Der Text unten ist der frühere Stand.
 **Datum:** (retroaktiv dokumentiert)
 
 ---

@@ -1,6 +1,6 @@
 # ADR-002: Kein Build-Step / kein Bundler
 
-**Status:** Akzeptiert (gilt für die Entwicklung; beim Veröffentlichen seit 2026-12: ADR-016)
+**Status:** Teilweise abgelöst — lokal weiterhin kein Build; veröffentlicht wird gebaut ([ADR-016](016-ausliefern-gebaut.md)) und per Git geholt statt FTPS ([ADR-013](013-deploy-per-git-pull.md)). Der Text unten ist der frühere Stand.
 **Datum:** (retroaktiv dokumentiert)
 
 ---

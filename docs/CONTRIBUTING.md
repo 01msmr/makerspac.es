@@ -2,7 +2,7 @@
 
 ## Makerspace hinzufügen (einfachster Weg)
 
-1. GitHub Issue öffnen: [➕ Makerspace hinzufügen](https://github.com/uli-hh/makerspac.es/issues/new?template=add-makerspace.yml)
+1. GitHub Issue öffnen: [➕ Makerspace hinzufügen](https://github.com/01msmr/makerspac.es/issues/new?template=add-makerspace.yml)
 2. Formular ausfüllen (Name, Koordinaten, Website sind Pflichtfelder)
 3. Ein automatischer PR wird erstellt — nach Review wird er gemerged
 
