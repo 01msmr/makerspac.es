@@ -37,3 +37,11 @@ test('Schattenbreite im CSS passt zum Umriss (FRAME_LEFT)', () => {
   const left = read('js/map/connection-line.js').match(/const FRAME_LEFT = (\d+);/)[1];
   assert.match(read('css/main-components.css'), new RegExp(`\\.nearby-popover::after \\{[^}]*inset: 0 auto 0 -${left}px;`));
 });
+
+test('Linie: zweiter Griff ein Drittel der Breite, aber nie kürzer als 60 px', () => {
+  const from = { x: 900, y: 300 };
+  const [, first, second] = line.guidePoints(from, { x: 200, y: 500 });
+  assert.equal(first.x, 200);                  // erster Griff: die ganze Breite, bis über den Pin
+  assert.equal(second.x, 200 + 0.34 * 700);
+  assert.equal(line.guidePoints(from, { x: 740, y: 500 })[2].x, 740 + 60);
+});
