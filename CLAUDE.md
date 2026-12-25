@@ -256,16 +256,17 @@ Vollständige Referenz: **`docs/architektur.md`** · Designentscheidungen: **`ad
 ## Befehle
 
 ```bash
-node --test 'tests/*.test.js'   # Unit-Tests (vor jedem Push)
-npm run test:browser             # die wichtigsten Abläufe im echten Browser (~10 s; läuft vor jedem Deploy) — nach jeder Änderung an Karte, Suche, Listen, Overlay
+node --test 'tests/*.test.js'   # Unit-Tests (vor jedem Push, ~8 s)
+npm run test:browser             # die wichtigsten Abläufe im echten Browser (~3 min; läuft vor jedem Deploy) — nach Änderungen am Verhalten von Karte, Suche, Listen, Overlay, Ladepfad
 npm run perf                     # Startarbeit auf gedrosselter CPU messen; Vergleich: npm run perf -- <Ordner-alt> .
-npm run visual                   # Bildvergleich mit origin/main (28 Ansichten, ~1 min; anderer Stand: npm run perf                     # Startarbeit auf gedrosselter CPU messen; Vergleich: npm run perf -- <Ordner-alt> .
-npm run visual -- <commit>) — bei Umbauten Pflicht: „kein Unterschied“
+npm run visual                   # Bildvergleich mit origin/main (28 Ansichten, ~1 min; anderer Stand: npm run visual -- <commit>) — bei Umbauten Pflicht: „kein Unterschied“
 node tests/validate-locations.js # Locations-Validierung
 npm run generate                 # Kartendaten (data/spaces-all.json) UND Sprachdateien (data/lang.<L>.json aus lang.json) neu erzeugen — nach Änderungen an lang.json nötig, nicht eingecheckt
 npm run sync:forms               # nach neuem/umbenanntem Workshop-Typ: workshop-labels.json + Issue-Vorlage erzeugen
 npm run validate                 # locations.json + loc-enrichment.json prüfen
 ```
+
+**Reine Text- und Farbänderungen** (Texte in `lang.json`, Farbwerte in CSS): lokal nur die Unit-Tests, keine Browser-Tests — die laufen beim Veröffentlichen ohnehin, bei Rot geht nichts online.
 
 ## Deployment
 
