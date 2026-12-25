@@ -14,7 +14,7 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const isLeaf = v => v && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).length > 0 && Object.keys(v).every(k => SUPPORTED_LANGS.includes(k));
 
 /** Bundles: Name → Top-Level-Schlüssel von lang.json (lazy geladen). Alles andere ist Kern. */
-export const BUNDLES = { overlay: ['about', 'embedGuide', 'changes'] };
+export const BUNDLES = { overlay: ['about', 'embedGuide', 'embedMap', 'changes'] };
 /** Nur serverseitig genutzt (Push-Meldungen) — nie in Browser-Dateien */
 export const SERVER_ONLY = ['push'];
 

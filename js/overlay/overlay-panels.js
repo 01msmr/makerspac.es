@@ -63,6 +63,7 @@ export const snippets = [snippet440, snippet640];
 
 export function embedPanel() {
   const e = embedText();
+  const lang = appContext.i18n?.currentLang || 'en';   // Vorschau in der eingestellten Sprache
   return `
         <div class="embed-tab-panel" data-tab="embed" hidden>
           <p class="embed-tab-intro">${e.lead}</p>
@@ -70,12 +71,12 @@ export function embedPanel() {
 
           <h4 class="embed-h4">${e.m440}</h4>
           <div class="embed-preview embed-preview-440">
-            <iframe src="embed.html?id=1&friends=73,187,45,67&noscroll=1" width="100%" height="100%" frameborder="0" loading="lazy"></iframe>
+            <iframe src="embed.html?id=1&friends=73,187,45,67&noscroll=1&lang=${lang}" width="100%" height="100%" frameborder="0" loading="lazy"></iframe>
           </div>
 
           <h4 class="embed-h4">${e.m640}</h4>
           <div class="embed-preview embed-preview-640">
-            <iframe src="embed.html?id=1&friends=2,45,67&noscroll=1&minimap" width="100%" height="100%" frameborder="0" loading="lazy"></iframe>
+            <iframe src="embed.html?id=1&friends=2,45,67&noscroll=1&minimap&lang=${lang}" width="100%" height="100%" frameborder="0" loading="lazy"></iframe>
           </div>
 
           <h3 class="embed-h3">${e.iframeH}</h3>
@@ -106,6 +107,11 @@ export function embedPanel() {
                 <td><code>friends</code> <span class="embed-pill">${e.optional}</span></td>
                 <td>${e.friendsDesc}</td>
                 <td><code>friends=12,34,56</code></td>
+              </tr>
+              <tr>
+                <td><code>lang</code> <span class="embed-pill">${e.optional}</span></td>
+                <td>${e.langDesc}</td>
+                <td><code>lang=fr</code></td>
               </tr>
             </tbody>
           </table>

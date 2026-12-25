@@ -1,11 +1,14 @@
 // embed.js - Präzise Zentrierung mit Sidebar-Offset
 
 import { appContext } from './shared/app-context.js';
-import { I18n } from './shared/i18n.js';
+import { I18n, SUPPORTED_LANGS } from './shared/i18n.js';
 import AppConfig, { createLeafletIcon, POPUP_OFFSET, useEvenPopupWidth } from './shared/config.js';
 import { buildPopupHTML } from './map/popup-builder.js';
 import { getTileMode, loadMaplibreIfNeeded, loadTrimmedStyle, MAPLIBRE_STYLE_URL } from './map/tile-loader.js';
 import { isWeeklyToday } from './data/date-utils.js';
+
+/** Text aus lang.json → embedMap.<key> */
+const text = (key) => appContext.i18n.t(`embedMap.${key}`);
 
 class EmbedMapExtended {
   constructor() {
@@ -18,10 +21,8 @@ class EmbedMapExtended {
     this.friendsRows = parseInt(params.get('friendsrows')) || 0;
     this.showMinimap = params.has('minimap');
 
-    if (!this.targetId || isNaN(this.targetId)) {
-      this.showError('Invalid or missing space ID');
-      return;
-    }
+    /** Sprache aus der Adresse (&lang=fr); ohne gilt die des Landes, in dem der Space liegt */
+    this.wantedLang = SUPPORTED_LANGS.includes(params.get('lang')) ? params.get('lang') : null;
 
     this.allIds = [this.targetId, ...this.friendIds];
     this.targetSpace = null;
@@ -42,7 +43,12 @@ class EmbedMapExtended {
       // i18n laden
       appContext.i18n = new I18n();
       await appContext.i18n.load('./lang.json');   // Embed: alle Sprachen auf einmal (Startsprache = Land des Spaces, Umschalter ohne Nachladen)
+      if (this.wantedLang) appContext.i18n.setLanguage(this.wantedLang);
+      if (!this.targetId) { this.showError(text('badId')); return; }
       await this.loadData();
+      if (!this.targetSpace) { this.showError(text('notFound').replace('{id}', String(this.targetId))); return; }
+      this.currentLang = this.wantedLang || this.getLanguageForCountry(this.targetSpace.loc?.country);   // vor Popups und Listen: sie werden gleich in dieser Sprache gebaut
+      appContext.i18n.setLanguage(this.currentLang);
       await this.createMap();
       this.createMarkers();
       this.showLogo();
@@ -66,7 +72,7 @@ class EmbedMapExtended {
       document.getElementById('loading').style.display = 'none';
     } catch (error) {
       console.error('❌ Extended Embed Map error:', error);
-      this.showError('Failed to load map: ' + error.message);
+      this.showError(text('loadError'));
     }
   }
 
@@ -80,7 +86,7 @@ class EmbedMapExtended {
       .map(id => allSpaces.find(s => s.ID === id))
       .filter(Boolean);
 
-    if (!this.targetSpace) throw new Error(`Target space not found: ID ${this.targetId}`);
+    if (!this.targetSpace) return;
 
     try {
       const statusResponse = await fetch('status.json');
@@ -256,11 +262,12 @@ class EmbedMapExtended {
     item.className = `space-item listing-item ${statusClass} ${isTarget ? 'target' : ''}`;
     item.style.setProperty('--status-color', statusColorMap[statusClass] || 'var(--space-hover)');
     item.dataset.spaceId = space.ID;
+    const country = appContext.i18n.get(`countries.${space.loc?.country}`) || space.loc?.country || '';
     const addressLines = (isTarget && this.friendIds.length === 0) ? `
       <div class="listing-item-details">${space.loc?.street?.name || ''} ${space.loc?.street?.number || ''}</div>
       <div class="listing-item-details">${AppConfig.zfill(space.loc?.plz, space.loc?.country)} <b>${space.loc?.city || ''}</b></div>
-      <div class="listing-item-details"><span class="fi fi-${AppConfig.getCountryCode(space.loc?.country)}"></span> ${space.loc?.country || ''}</div>` : `
-      <div class="listing-item-details"><b>${space.loc?.city || ''}</b>, ${space.loc?.country || ''}</div>`;
+      <div class="listing-item-details"><span class="fi fi-${AppConfig.getCountryCode(space.loc?.country)}"></span> ${country}</div>` : `
+      <div class="listing-item-details"><b>${space.loc?.city || ''}</b>, ${country}</div>`;
     // Weekly Meeting Badge
     let meetingHtml = '';
     if (isWeeklyToday(space)) {
@@ -280,7 +287,7 @@ class EmbedMapExtended {
 
     item.innerHTML = `
       <div class="listing-item-content">
-        ${isTarget ? '<div class="our-space-pill">Our Space</div>' : ''}
+        ${isTarget ? `<div class="our-space-pill">${text('ourSpace')}</div>` : ''}
         <div class="listing-item-name"><span>${styleIconHtml}${space.name}</span></div>
         <div class="listing-item-address">
           <span class="listing-status-icon">${statusIconHtml}</span>
@@ -337,10 +344,7 @@ class EmbedMapExtended {
       { code: 'uk', flag: 'ua' }
     ];
 
-    // Startsprache = Land des Makerspaces
-    const startLang = this.getLanguageForCountry(this.targetSpace.loc?.country);
-    if (appContext.i18n) appContext.i18n.setLanguage(startLang);
-    this.currentLang = startLang;
+    const startLang = this.currentLang;
 
     const switcher = document.createElement('div');
     switcher.className = 'embed-lang-switcher';
@@ -433,7 +437,7 @@ class EmbedMapExtended {
     // Friends-Dropdown neu bauen (inkl. Header — innerHTML='' löscht ihn sonst dauerhaft)
     const friendsDropdown = document.querySelector('.friends-dropdown');
     if (friendsDropdown) {
-      friendsDropdown.innerHTML = '<div class="dropdown-header">friends of our makerspace</div>';
+      friendsDropdown.innerHTML = `<div class="dropdown-header">${text('friends')}</div>`;
       this.friendSpaces.forEach(space => {
         const item = this.createDropdownItem(space, false);
         item.addEventListener('click', () => this.selectSpace(space.ID));
@@ -475,7 +479,7 @@ class EmbedMapExtended {
   createFriendsDropdown() {
     const dropdown = document.createElement('div');
     dropdown.className = 'embed-dropdown friends-dropdown is-active';
-    dropdown.innerHTML = '<div class="dropdown-header">friends of our makerspace</div>';
+    dropdown.innerHTML = `<div class="dropdown-header">${text('friends')}</div>`;
     this.friendSpaces.forEach(space => {
       const item = this.createDropdownItem(space, false);
       item.addEventListener('click', () => this.selectSpace(space.ID));
@@ -601,12 +605,11 @@ class EmbedMapExtended {
   showError(message) {
     const load = document.getElementById('loading'); if (load) load.style.display = 'none';
     const errorDiv = document.createElement('div'); errorDiv.className = 'error';
-    errorDiv.innerHTML = `<div class="error-title">⚠️ Error</div><div class="error-message">${message}</div>`;
+    errorDiv.innerHTML = `<div class="error-title">⚠️ ${text('errorTitle')}</div><div class="error-message">${message}</div>`;
     document.body.appendChild(errorDiv);
   }
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  const embedMap = new EmbedMapExtended();
-  if (embedMap.targetId) embedMap.init();
+  new EmbedMapExtended().init();
 });

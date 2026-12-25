@@ -253,6 +253,16 @@ test('Abläufe', { concurrency: 4 }, async t => {
       await eventually(async () => assert.ok(await page.locator('.leaflet-marker-icon').count() >= 4));
     }),
 
+    flow('Einbettung ist übersetzt: Sprache aus &lang=, sonst Landessprache', { viewport: { width: 1000, height: 700 } }, { hash: `embed.html?id=${f1}&friends=${f2},${f3}&lang=fr`, wait: false }, async page => {
+      const sidebar = () => page.locator('#embed-sidebar').innerText();
+      await eventually(async () => assert.match(await sidebar(), /Notre espace[\s\S]*les amis de notre makerspace/i));
+      await page.goto(page.url().replace('&lang=fr', ''));
+      await eventually(async () => assert.match(await sidebar(), /Unser Space[\s\S]*Freunde unseres Makerspace/i));
+      assert.doesNotMatch(await sidebar(), /Germany/);
+      await page.goto(page.url().replace(/id=\d+/, 'id=999999') + '&lang=nl');
+      await eventually(async () => assert.match(await page.locator('.error').innerText(), /Er is geen space met de ID 999999/));
+    }),
+
     flow('Einbettung folgt Hell/Dunkel des Geräts, auch im laufenden Betrieb', { viewport: { width: 1000, height: 700 } }, { hash: `embed.html?id=${f1}&friends=${f2},${f3}&minimap`, wait: false }, async page => {
       await page.locator('.leaflet-popup-content-wrapper').waitFor();
       const look = () => page.evaluate(() => {
