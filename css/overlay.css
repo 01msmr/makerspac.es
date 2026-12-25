@@ -44,7 +44,7 @@
 .embed-modal {
   --modal-radius: var(--radius-modal);   /* Außenradius: Kopfzeile (−2 px Rand) und Fußzeile (= Radius) richten sich daran aus */
   background: var(--bg-color);
-  border: 2px solid black;
+  border: 2px solid var(--outline-color);   /* wie Popup und Einstellungen: schwarz, im Dark Mode grau */
   border-radius: var(--modal-radius);
   max-width: 860px;
   width: 100%;
@@ -262,7 +262,7 @@
 }
 
 [data-tab="embed"] .embed-h4 {
-  background: var(--grey-67);
+  background: var(--filter-head-bg);   /* wie die Überschriften im Filter-Fenster */
   color: white;
   padding: 6px 10px;
   border-radius: var(--radius-card);
