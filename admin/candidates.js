@@ -3,7 +3,7 @@
 // Schreibt NUR Issues (Text + Label „ok“, oder schließen); die ID vergibt erst tools/apply-newspace-issues.js beim Übernehmen.
 import { candidateMap, coordsOfAddress } from './candidate-map.js';
 import { swap } from './swap.js';
-import { REPO, SPACE_STYLES, parseNewSpaceIssue, cleanSpaceData, newSpaceBody, newSpaceErrors, addressFromPhoton, OK_LABEL } from './admin-lib.js';
+import { REPO, SPACE_STYLES, parseNewSpaceIssue, cleanSpaceData, newSpaceBody, newSpaceErrors, newSpaceNeighbours, addressFromPhoton, OK_LABEL } from './admin-lib.js';
 
 /** [Feld, Beschriftung]: oben, was zum Bestätigen zu prüfen ist (wer und wo), der Rest eingeklappt */
 const REQUIRED = [['name', 'Name'], ['website', 'Website']];
@@ -52,12 +52,15 @@ function show() {
   const fromAddress = el('button', { type: 'button', textContent: 'Pin aus Adresse' });
   const pin = el('fieldset', {}, el('legend', { textContent: 'Pin auf der Karte' }),
     el('div', { className: 'cand-grid' }, ...PIN.map(field), el('label', {}, el('span', { textContent: 'ziehen, klicken oder' }), fromAddress)), mapBox);
+  const neighbours = el('p', { className: 'hint' });
   const form = el('form', { id: 'cand' }, el('div', { className: 'cand-grid' }, ...REQUIRED.map(field)),
     el('fieldset', {}, el('legend', { textContent: 'Adresse' }), el('div', { className: 'cand-grid' }, ...ADDRESS.map(field))), pin, rest, el('button', { type: 'submit', hidden: true }));
   const check = () => {
     movePin();
     const v = values();
     errors.textContent = newSpaceErrors(v, ctx.locations()).join(' · ');
+    const near = newSpaceNeighbours(v, ctx.locations());
+    neighbours.textContent = near.length ? `Schon an dieser Adresse: ${near.join(', ')} — nur übernehmen, wenn es ein anderer Space ist.` : '';
     links.replaceChildren(webLink(v.website, 'Website'), ' ', webLink(v.osm, 'OpenStreetMap'), ' ',
       webLink(`https://www.openstreetmap.org/?mlat=${v.lat}&mlon=${v.long}#map=18/${v.lat}/${v.long}`, 'Pin'), ' ', webLink(view.item.url, `#${view.item.number}`));
   };
@@ -77,7 +80,7 @@ function show() {
     b.addEventListener('click', () => decide(kind));
     return b;
   };
-  box.append(links, form, hint, errors, el('div', { className: 'sp-actions' },
+  box.append(links, form, hint, neighbours, errors, el('div', { className: 'sp-actions' },
     button('ok', 'y', 'übernehmen', 'ok'), button('later', 'ä', 'später', 'warn'), button('reject', 'n', 'verwerfen', 'no')));
   check();
   complete(view.item, hint, check);

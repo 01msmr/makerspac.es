@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { NEW_PREFIX, parseNewSpaceIssue, newSpaceBody, newSpaceErrors, newSpaceEntry, addressFromPhoton, classifyItem } from '../admin/admin-lib.js';
+import { NEW_PREFIX, parseNewSpaceIssue, newSpaceBody, newSpaceErrors, newSpaceEntry, addressFromPhoton, classifyItem, newSpaceNeighbours } from '../admin/admin-lib.js';
 import { planNewSpaces, reservedIds } from '../tools/apply-newspace-issues.js';
 import { validateEntry } from './validate-locations.js';
 
@@ -74,4 +74,12 @@ test('Hausnummer wird von der Straße getrennt; niederländische PLZ wie im Best
   assert.deepEqual(at('Straße des 17. Juni'), ['Straße des 17. Juni', '', '']);
   const nl = newSpaceEntry({ ...DATA, country: 'Netherlands', plz: '2312 pg', city: 'Leiden' }, 11, 20261225).loc;
   assert.deepEqual([nl.plz, nl.city], [2312, 'PG Leiden']);
+});
+
+test('Selbes Haus: andere Website und anderer Name sind erlaubt, nur ein Hinweis', () => {
+  const house = [{ name: 'Nachbarverein', ID: 7, loc: { lat: DATA.lat, long: DATA.long, city: 'Graz' }, link: { url: 'https://nachbar.example' } }];
+  assert.deepEqual(newSpaceErrors(DATA, house), []);
+  assert.deepEqual(newSpaceNeighbours(DATA, house), ['#7 Nachbarverein']);
+  assert.match(newSpaceErrors(DATA, [{ ...house[0], link: { url: 'http://test.example/' } }])[0], /gibt es schon: #7/);
+  assert.match(newSpaceErrors(DATA, [{ ...house[0], name: 'testwerk' }])[0], /gibt es schon: #7/);
 });

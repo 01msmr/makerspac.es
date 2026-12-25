@@ -63,7 +63,7 @@ export const replaceDisabled = (body, value) => (RE_JSON.test(body) ? body.repla
 export const NEW_PREFIX = 'Neuer Space:';
 export const NEW_LABEL = 'new-space';
 export const SPACE_STYLES = ['for all', 'for youth', 'for students', 'commercial'];
-const DUPLICATE_M = 50;   // näher als das an einem vorhandenen Space = derselbe Ort
+const NEAR_M = 50;   // näher als das: dasselbe Haus — derselbe Space nur, wenn auch die Website (oder der Name) passt
 
 /** „Neuer Space:“-Issue: JSON-Block mit den Angaben (flach). Eine ID gibt es erst beim Übernehmen. */
 export function parseNewSpaceIssue(issue) {
@@ -109,6 +109,15 @@ export function newSpaceBody(data) {
 
 const sameText = (a, b) => oneLine(a).toLocaleLowerCase('de') === oneLine(b).toLocaleLowerCase('de');
 
+const isNear = (d, l) => calculateDistance(d.lat, d.long, l.loc?.lat, l.loc?.long) * 1000 < NEAR_M;
+const siteOf = url => String(url || '').replace(/^https?:\/\/(www\.)?/i, '').replace(/[/?#].*$/, '').toLowerCase();
+
+/** Andere Spaces im selben Haus: nur ein Hinweis (Vereine teilen sich oft eine Adresse) */
+export function newSpaceNeighbours(data, locations) {
+  const d = cleanSpaceData(data);
+  return [...locations].filter(l => isNear(d, l)).map(l => `#${l.ID} ${l.name}`);
+}
+
 /** @returns {string[]} warum dieser Space so nicht übernommen werden kann ([] = in Ordnung) */
 export function newSpaceErrors(data, locations) {
   const d = cleanSpaceData(data), errors = [];
@@ -117,8 +126,8 @@ export function newSpaceErrors(data, locations) {
   if (!SPACE_STYLES.includes(d.style)) errors.push(`Art „${d.style}“ gibt es nicht`);
   if (!(d.lat >= 34 && d.lat <= 72) || !(d.long >= -11 && d.long <= 45)) errors.push('Koordinaten fehlen oder liegen außerhalb Europas');
   if (d.website && !/^https?:\/\/[^\s<>]+$/.test(d.website)) errors.push('Website muss mit http:// oder https:// beginnen');
-  const twin = !errors.length && [...locations].find(l => (sameText(l.name, d.name) && sameText(l.loc?.city, d.city))
-    || calculateDistance(d.lat, d.long, l.loc?.lat, l.loc?.long) * 1000 < DUPLICATE_M);
+  const twin = !errors.length && [...locations].find(l => (sameText(l.name, d.name) && (sameText(l.loc?.city, d.city) || isNear(d, l)))
+    || (isNear(d, l) && siteOf(d.website) !== '' && siteOf(d.website) === siteOf(l.link?.url)));
   if (twin) errors.push(`gibt es schon: #${twin.ID} ${twin.name}`);
   return errors;
 }
