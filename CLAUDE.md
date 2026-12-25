@@ -257,7 +257,7 @@ Vollständige Referenz: **`docs/architektur.md`** · Designentscheidungen: **`ad
 
 ```bash
 node --test 'tests/*.test.js'   # Unit-Tests (vor jedem Push, ~8 s)
-npm run test:browser             # die wichtigsten Abläufe im echten Browser (~3 min; läuft vor jedem Deploy) — nach Änderungen am Verhalten von Karte, Suche, Listen, Overlay, Ladepfad
+npm run test:browser             # die wichtigsten Abläufe im echten Browser (~3 min; läuft vor jedem Deploy) — Umfang: siehe „Testumfang“
 npm run perf                     # Startarbeit auf gedrosselter CPU messen; Vergleich: npm run perf -- <Ordner-alt> .
 npm run visual                   # Bildvergleich mit origin/main (28 Ansichten, ~1 min; anderer Stand: npm run visual -- <commit>) — bei Umbauten Pflicht: „kein Unterschied“
 node tests/validate-locations.js # Locations-Validierung
@@ -266,7 +266,11 @@ npm run sync:forms               # nach neuem/umbenanntem Workshop-Typ: workshop
 npm run validate                 # locations.json + loc-enrichment.json prüfen
 ```
 
-**Reine Text- und Farbänderungen** (Texte in `lang.json`, Farbwerte in CSS): lokal nur die Unit-Tests, keine Browser-Tests — die laufen beim Veröffentlichen ohnehin, bei Rot geht nichts online.
+**Testumfang lokal** — `deploy.yml` prüft vor dem Veröffentlichen ohnehin alles, bei Rot geht nichts online:
+- Text oder Farbe (Texte in `lang.json`, Farbwerte in CSS): nur die Unit-Tests
+- Eine CSS-Regel, ein Wert, ein Test: Unit-Tests + der betroffene Browser-Test (`SITE_DIR` wie sonst, `--test-name-pattern`)
+- Umbau, Ladepfad, `sw.js`, Verhalten mehrerer Bauteile: alles (`npm run test:browser`, `npm run visual`)
+- Neuer oder korrigierter Browser-Test: mehrmals hintereinander laufen lassen (Zeitfehler zeigen sich nicht beim ersten Mal)
 
 ## Deployment
 
