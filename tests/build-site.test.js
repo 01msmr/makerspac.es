@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
+import { within } from './_limits.js';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const skip = !existsSync(path.join(ROOT, 'node_modules/esbuild')) && 'esbuild nicht installiert (npm install)';
@@ -59,6 +60,6 @@ test('nachgeladene Stylesheets heißen auch im JavaScript richtig', { skip }, ()
 test('Start der Karte: höchstens 8 Skripte und 58 KB (gzip); Selteneres bleibt nachgeladen', { skip }, () => {
   const kb = site.start.reduce((n, f) => n + gzipSync(read(f)).length, 0) / 1024;
   assert.ok(site.start.length <= 8, site.start.join(', '));
-  assert.ok(kb <= 58, `${kb.toFixed(1)} KB`);
+  within(kb, 58, 'Skripte beim Start (KB, gzip)');
   for (const lazy of ['js/overlay/embed-overlay.js', 'js/extras/demo-mode.js', 'js/nearby/nearby-header.js', 'js/settings/push-notify.js']) assert.ok(!site.start.includes(site.names[lazy]), lazy);
 });

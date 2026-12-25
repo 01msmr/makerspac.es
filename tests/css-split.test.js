@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
+import { within } from './_limits.js';
 
 const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const sel = css => [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/(?:^|\})\s*([^{}@]+)\{/g)].map(m => m[1].trim());
@@ -42,6 +43,6 @@ test('4: settings.css und overlay.css stehen nicht als <link> in index.html/embe
 });
 
 test('5: der Kern ist deutlich kleiner als das alte main-components.css (70 KB) und search.css klein bleibt', () => {
-  assert.ok(read('css/main-components.css').length < 15 * 1024);
-  assert.ok(read('css/search.css').length < 20 * 1024);
+  within(read('css/main-components.css').length, 15 * 1024, 'main-components.css');
+  within(read('css/search.css').length, 20 * 1024, 'search.css');
 });

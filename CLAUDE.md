@@ -266,6 +266,8 @@ npm run sync:forms               # nach neuem/umbenanntem Workshop-Typ: workshop
 npm run validate                 # locations.json + loc-enrichment.json prüfen
 ```
 
+**Größen-Grenzen sind Ziele, keine Messerkante** — bis 5 % darüber nur ein Hinweis (`tests/_limits.js`). Dafür weder Kommentare streichen noch Code verrenken; mehr als das vorher fragen.
+
 **Testumfang lokal** — `deploy.yml` prüft vor dem Veröffentlichen ohnehin alles, bei Rot geht nichts online:
 - Text oder Farbe (Texte in `lang.json`, Farbwerte in CSS): nur die Unit-Tests
 - Eine CSS-Regel, ein Wert, ein Test: Unit-Tests + der betroffene Browser-Test (`SITE_DIR` wie sonst, `--test-name-pattern`)

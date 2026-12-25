@@ -295,7 +295,7 @@
   font-size: 2.3em;
 }
 
-/* Zu jeder Statusfarbe aus JS (--status-color) die Fläche für weiße Schrift */
+/* Jedes Element, dem JavaScript eine Statusfarbe gibt (--status-color: Schrift, Symbole), bekommt dazu die passende Fläche für weiße Schrift */
 [style*="--status-color: var(--space-hover)"] { --status-fill: var(--space-hover-fill); }
 [style*="--status-color: var(--space-open)"] { --status-fill: var(--space-open-fill); }
 [style*="--status-color: var(--space-closed)"] { --status-fill: var(--space-closed-fill); }
@@ -307,7 +307,7 @@
   position: fixed;
   transform: scale(.92);
   transform-origin: left top;
-  pointer-events: none;   /* nie klickbar, nur --active (Knopf) */
+  pointer-events: none;   /* Hinweise sind nie klickbar (kein versehentliches Anklicken von Karte/Liste darunter); nur --active (Knopf) ist klickbar */
   user-select: none;
   padding: 6px 11px;
   border-radius: var(--radius-small);
@@ -339,7 +339,7 @@
 /* Folge-Toast (vorheriger noch sichtbar): ohne Übergang austauschen */
 .settings-hash-toast--instant { transition: none !important; }
 
-/* Nebensache: kein Gelb */
+/* Nebensache (Land automatisch erkannt): kein Gelb, dünner Rand */
 .settings-hash-toast--quiet {
   background: var(--bg-color);
   color: var(--text-color);
@@ -364,7 +364,7 @@
 
 .settings-hash-toast--active { pointer-events: auto; }
 
-/* Knopf im Toast invertiert; Größen wie am Desktop, auch auf Touch */
+/* Knopf im Toast invertiert (Schrift = Toast-Hintergrund, Fläche = Toast-Schrift); Größen wie am Desktop, auch auf Touch */
 .settings-hash-toast--active .settings-confirm-yes {
   background: var(--microtip-color);
   color: var(--microtip-background-color);
