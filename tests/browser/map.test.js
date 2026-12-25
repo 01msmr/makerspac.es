@@ -459,6 +459,14 @@ test('Karte', { concurrency: 4 }, async t => {
         let enteredAt = 0;
         document.querySelectorAll('#suggestions-dropdown .listing-item[data-location-id]')[3].addEventListener('mouseenter', () => { enteredAt = performance.now(); }, { capture: true, once: true });
         window.app.map.on('popupopen', () => { if (enteredAt && !window.__waited) window.__waited = performance.now() - enteredAt; });
+        window.__pinWaited = 0;   // dasselbe für den großen Pin am Ziel
+        const oldPin = document.querySelector('.pin-big');
+        const seePin = () => {
+          const pin = document.querySelector('.pin-big');
+          if (enteredAt && pin && pin !== oldPin) window.__pinWaited = performance.now() - enteredAt;
+          else requestAnimationFrame(seePin);
+        };
+        seePin();
         window.__grown = [];   // Deckkraft, während das neue Popup etwa halb gewachsen ist
         const name = () => [...document.querySelectorAll('.leaflet-popup:not(.popup-leaving) .leaflet-popup-content')].map(e => e.textContent).join();
         const before = name();
@@ -483,6 +491,8 @@ test('Karte', { concurrency: 4 }, async t => {
       assert.deepEqual(steps.filter(path => path !== from && atItem(path) !== atItem(to)), [], 'der Schweif läuft dem Eintrag nie nach');
       const waited = await page.evaluate(() => window.__waited);
       assert.ok(waited >= 170, `das Popup wartet auf das Gleiten der Linie (${waited | 0} ms)`);
+      const pinWaited = await page.evaluate(() => window.__pinWaited);
+      assert.ok(pinWaited >= 170, `auch der Pin wird erst groß, wenn die Linie da ist (${pinWaited | 0} ms)`);
       const grown = await page.evaluate(() => window.__grown);
       assert.ok(grown.length && Math.max(...grown) > 0.2, `das Wachsen ist zu sehen, nicht erst danach das Einblenden: ${grown}`);
     }),

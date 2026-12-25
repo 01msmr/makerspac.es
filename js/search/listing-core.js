@@ -433,35 +433,30 @@ class ListingCore {
     // NUR visuelle Effekte - CSS-Klassen werden woanders verwaltet!
     const targetMarker = this.findMarkerByLocation(location);
 
+    clearTimeout(this.popupTimeout);   // ein noch wartender voriger Eintrag öffnet nichts mehr
     if (targetMarker) {
-      const clusterGroup = appContext.clusterGroup;
-      const isClusteringActive = appContext.mapUtils?.isClusteringEnabled();
+      this.updateConnection();   // zuerst: danach ist bekannt, wie lange die Linie noch gleitet
 
-      // Marker aus Cluster holen wenn nötig
-      if (isClusteringActive && clusterGroup) {
-        const visibleParent = clusterGroup.getVisibleParent(targetMarker);
-        if (visibleParent && visibleParent !== targetMarker) {
-          targetMarker.addTo(appContext.map);
-          targetMarker._isTemporarilyUnclustered = true;
+      // Pin aus dem Cluster holen und groß zeigen (Marker-Zustand → syncPinBig, kein Icon-Tausch)
+      const showPin = () => {
+        const clusterGroup = appContext.clusterGroup;
+        if (appContext.mapUtils?.isClusteringEnabled() && clusterGroup) {
+          const visibleParent = clusterGroup.getVisibleParent(targetMarker);
+          if (visibleParent && visibleParent !== targetMarker) {
+            targetMarker.addTo(appContext.map);
+            targetMarker._isTemporarilyUnclustered = true;
+          }
         }
-      }
+        appContext.markerStateManager?.setState(targetMarker.locationId, { isDropdownHovering: true });
+        appContext.mapUtils?.setMarkerDropdownHover?.(targetMarker, true);
+      };
 
-      // Marker-State setzen
-      if (appContext.markerStateManager) {
-        appContext.markerStateManager.setState(targetMarker.locationId, { isDropdownHovering: true });
-      }
-
-      if (appContext.mapUtils?.setMarkerDropdownHover) {
-        appContext.mapUtils.setMarkerDropdownHover(targetMarker, true);
-      }
-
-      // Pin vergrößert sich über den Marker-Zustand (isDropdownHovering → syncPinBig), kein Icon-Tausch
-
-      this.updateConnection();
-
-      // Popup nach Verzögerung öffnen, frühestens wenn die Linie beim Pin angekommen ist
+      // Pin und Popup erst, wenn die Linie angekommen ist; ohne Gleiten ist der Pin sofort da
+      const wait = glideRest();
+      if (!wait) showPin();
       this.popupTimeout = setTimeout(() => {
         if (this.isDropdownHovering) {
+          if (wait) showPin();
           targetMarker._openedByHover = true;
           targetMarker.openPopup();
         }
