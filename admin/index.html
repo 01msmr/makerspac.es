@@ -9,8 +9,8 @@
   <link rel="stylesheet" href="/css/main-layout-OZVKUDH2.css">
   <link rel="stylesheet" href="/css/main-responsive-X7YUTAZX.css">
   <link rel="stylesheet" href="/libs/fontawesome/css/subset.min.css">
-  <link rel="stylesheet" href="admin-MNO7WO27.css">
-  <link rel="stylesheet" href="spaces-G6PHQQOO.css">
+  <link rel="stylesheet" href="admin-P5O7BGRD.css">
+  <link rel="stylesheet" href="spaces-ZIHCJZRI.css">
 </head>
 <body>
   <header id="bar">
@@ -54,7 +54,7 @@
       <datalist id="sp-find-list"></datalist>
       <div id="sp-meta-slot"></div>   <!-- Zähler, Prüfer, Datenstand, ↻ wandern im Spaces-Reiter hierher (admin.js placeMeta) -->
     </div>
-    <div id="sp-layout">
+    <div id="sp-layout" class="sp-layout">
       <div id="sp-main">
         <main id="sp-card" hidden>
           <p id="sp-meta"></p>
@@ -81,13 +81,15 @@
     </div>
   </section>
 
-  <section id="inbox" hidden></section>
+  <div id="in-layout" class="sp-layout" hidden>
+    <section id="inbox"></section>
+  </div>
 
   <p id="done" hidden></p>
   <footer id="foot"><a class="aux-link " href="https://github.com/01msmr/makerspac.es/issues?q=is%3Aissue+is%3Aclosed+label%3Adata-update%2Cworkshop-data%2Cweekly-data" target="_blank" rel="noopener noreferrer" title="Geschlossene Vorschläge auf GitHub (übernommen = completed, abgelehnt = not planned)">Erledigt ↗</a><a class="aux-link " href="/?overlay=changes" target="_blank" rel="noopener noreferrer" title="Letzte Änderungen an den Daten: Reiter „news“ im Overlay der Karte">Änderungen ↗</a><a id="reset-app-foot" href="reset.html?next=/admin/">App zurücksetzen</a><button id="logout2" type="button" hidden title="Meldet dich ab und löscht den Token aus diesem Browser">abmelden</button></footer>
   <div id="toasts" aria-live="polite"></div>
   <script type="module">
-    try { await import('./admin-NTS5ARUP.js'); } catch (err) {
+    try { await import('./admin-RD7WNOCH.js'); } catch (err) {
       const box = document.getElementById('done'); box.hidden = false;
       box.textContent = `Admin konnte nicht starten: ${err.message} — bitte neu laden; hilft das nicht, unten „App zurücksetzen“.`;
     }
