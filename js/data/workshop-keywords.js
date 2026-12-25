@@ -99,6 +99,27 @@ export const WORKSHOP_KEYWORDS = {
   ],
 };
 
+// Weitere Sprachen der Länder auf der Karte (es, ca, it, fr, pl, cs, da, uk). Eindeutige Wendungen statt Einzelwörtern:
+// „sede electrónica“ (Behördenportal) oder „posta elettronica“ (E-Mail) sind keine Elektronikwerkstatt.
+const MORE_LANGUAGES = {
+  '3d': ['impresora 3d', 'impresoras 3d', 'impresión 3d', 'impresion 3d', 'impressora 3d', 'impressores 3d', 'impressió 3d', 'stampante 3d', 'stampanti 3d', 'stampa 3d', 'imprimante 3d', 'imprimantes 3d', 'impression 3d', 'drukarka 3d', 'drukarki 3d', 'drukarek 3d', 'druk 3d', 'druku 3d', '3d tisk', '3d принтер', '3d друк'],
+  'laser': ['corte láser', 'corte laser', 'cortadora láser', 'cortadora laser', 'cortadoras láser', 'tall làser', 'talladora làser', 'taglio laser', 'découpe laser', 'decoupe laser', 'découpeuse laser', 'wycinarka laserowa', 'ploter laserowy', 'laserová řezačka', 'laserové řezání', 'laserskærer', 'laserskæring', 'лазерний різак', 'лазерна різка'],
+  'cnc': ['fresadora cnc', 'fresa cnc', 'router cnc', 'fresatrice cnc', 'fraiseuse cnc', 'fraiseuse numérique', 'frezarka cnc', 'ploter cnc', 'cnc fréza', 'cnc frézka', 'cnc fræser', 'чпу', 'чпк'],
+  'electronics': ['taller de electrónica', 'laboratorio de electrónica', 'banco de electrónica', 'soldador de estaño', 'osciloscopio', 'laboratorio di elettronica', 'saldatore a stagno', 'stazione saldante', 'oscilloscopio', 'atelier électronique', "atelier d'électronique", 'atelier d’électronique', 'fer à souder', 'oscilloscope', 'station de soudage', 'lutownica', 'lutowanie', 'oscyloskop', 'pracownia elektroniczna', 'pracownia elektroniki', 'pájecí stanice', 'páječka', 'elektrodílna', 'loddestation', 'loddekolbe', 'паяльна станція', 'паяльник', 'осцилограф'],
+  'coding': ['taller de programación', 'curso de programación', 'corso di programmazione', 'corso di coding', 'atelier de programmation', 'warsztaty programowania', 'nauka programowania', 'kurz programování', 'coderdojo'],
+  'vr': ['realidad virtual', 'realitat virtual', 'gafas vr', 'realtà virtuale', 'visore vr', 'réalité virtuelle', 'casque vr', 'wirtualna rzeczywistość', 'wirtualnej rzeczywistości', 'gogle vr', 'virtuální realit', 'віртуальна реальність'],
+  'music': ['estudio de grabación', 'studio di registrazione', 'sala prove', 'sala de ensayo', "studio d'enregistrement", 'studio d’enregistrement', 'studio nagrań', 'nahrávací studio', 'øvelokale', 'lydstudie'],
+  'wood': ['carpintería', 'carpinteria', 'taller de madera', 'sierra de cinta', 'falegnameria', 'lavorazione del legno', 'sega a nastro', 'menuiserie', 'travail du bois', 'scie à ruban', 'stolarnia', 'stolarska', 'stolarski', 'obróbka drewna', 'fusteria', 'truhlárna', 'truhlářsk', 'træværksted', 'snedkerværksted', 'drejebænk', 'столярна', 'столярка', 'деревообробк'],
+  'metal': ['taller de metal', 'herrería', 'soldadura mig', 'soldadura tig', 'saldatura mig', 'saldatura tig', 'lavorazione dei metalli', 'lavorazione del metallo', 'métallerie', 'travail du métal', 'soudure mig', 'soudure tig', 'spawarka', 'spawalnia', 'obróbka metalu', 'kovodílna', 'svařování', 'metalværksted', 'svejsning', 'зварювання', 'слюсарн'],
+  'textile': ['máquina de coser', 'máquinas de coser', 'maquina de coser', 'taller de costura', 'màquina de cosir', 'màquines de cosir', 'macchina da cucire', 'macchine da cucire', 'sartoria', 'machine à coudre', 'machines à coudre', 'atelier couture', 'maszyna do szycia', 'maszyny do szycia', 'szwalnia', 'šicí stroj', 'šicí dílna', 'symaskine', 'syværksted', 'швейна машин', 'швейні машин'],
+  'screenprint': ['serigrafía', 'serigrafia', 'sérigraphie', 'sitodruk', 'sítotisk', 'silketryk', 'serigrafi værksted', 'шовкодрук', 'шовкографі'],
+  'ceramics': ['taller de cerámica', 'horno de cerámica', 'alfarería', 'torno alfarero', 'laboratorio di ceramica', 'forno per ceramica', 'atelier céramique', 'atelier de céramique', 'tour de potier', 'pracownia ceramiczna', 'piec ceramiczny', 'koło garncarskie', 'keramická dílna', 'hrnčířský kruh', 'lerværksted', 'drejeskive', 'гончарн'],
+  'photo': ['cuarto oscuro', 'laboratorio fotográfico', 'estudio fotográfico', 'camera oscura', 'studio fotografico', 'chambre noire', 'labo photo', 'studio photo', 'ciemnia', 'studio fotograficzne', 'fotokomora', 'mørkekammer', 'фотостудія'],
+  'bike': ['taller de bicicletas', 'taller de bicis', 'reparación de bicicletas', 'ciclofficina', 'ciclofficine', 'atelier vélo', 'réparation de vélos', 'warsztat rowerowy', 'naprawa rowerów', 'cyklodílna', 'cykelværksted', 'веломайстерн'],
+  'repair': ['café de reparación', 'café reparación', 'caffè delle riparazioni', 'café de réparation', 'kawiarenka naprawcza', 'opravárna', 'reparationscafé', 'reparationscafe', 'restart party'],
+};
+for (const [type, more] of Object.entries(MORE_LANGUAGES)) WORKSHOP_KEYWORDS[type].push(...more);
+
 /**
  * Erkennt Workshop-Typen in einem Freitext (Teilstring-Treffer, Groß-/Kleinschreibung egal).
  * @param {string} text

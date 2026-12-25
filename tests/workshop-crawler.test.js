@@ -25,3 +25,16 @@ test('kurze Stichwörter nur am Wortanfang (Fehltreffer aus dem Lauf vom 23.12.2
   assert.deepEqual(detectWorkshops('QElectroTech-Kurs, Allianzen werden geschmiedet, Flöten', 'homepage'), {});
   assert.deepEqual(Object.keys(detectWorkshops('Trotec Speedy, SMD-Löten, Schmiede; welding and sewing', 'homepage')).sort(), ['electronics', 'laser', 'metal', 'textile']);
 });
+
+test('Weitere Sprachen: eindeutige Wendungen treffen, Behördenportal und E-Mail nicht', () => {
+  const found = text => Object.keys(detectWorkshops(text, '/x')).sort();
+  assert.deepEqual(found('Impresoras 3D, corte láser y taller de madera'), ['3d', 'laser', 'wood']);
+  assert.deepEqual(found('Stampante 3D, taglio laser, macchina da cucire'), ['3d', 'laser', 'textile']);
+  assert.deepEqual(found('Imprimante 3D et menuiserie; drukarka 3D i stolarnia'), ['3d', 'wood']);
+  assert.deepEqual(found('3D tisk, šicí dílna og vores træværksted med symaskine'), ['3d', 'textile', 'wood']);
+  assert.deepEqual(found('Sede electrónica · correo electrónico · posta elettronica certificata · programación cultural'), []);
+  assert.deepEqual(equipmentLinks('<a href="/equipamiento">x</a><a href="/vaerkstedet">Værksted</a><a href="/eines-jahres">eines Jahres</a>', 'https://s.example/').sort(),
+    ['https://s.example/equipamiento', 'https://s.example/vaerkstedet']);
+  assert.equal(htmlToText('<p>impresi&oacute;n 3d</p>'), 'impresión 3d');
+  assert.equal(detectWorkshops('We have a 3D printer', '/x')['3d'].matches.length, 1, 'eine Erwähnung zählt nicht doppelt');
+});

@@ -47,7 +47,7 @@ const EQUIPMENT_PATHS = [
 ];
 
 // Links der Startseite, die zu Ausstattung/Werkstätten führen (Adresse oder Linktext)
-const EQUIPMENT_LINK = /ausstattung|equipment|maschine|machine|werkzeug|werkst[aä]tt|werkstaett|workshop|\btools?\b|ger[aä]te|geraete|infrastruktur|infrastructure|technik|hardware|r[aä]um(e|lichkeiten)|raeume|facilit|labor|\blabs?\b|\bwiki\b|3d.?druck|laser|holz|metall|elektronik|textil|inventar|apparatuur|werkplaats|machinepark/i;
+const EQUIPMENT_LINK = /ausstattung|equipment|maschine|machine|werkzeug|werkst[aä]tt|werkstaett|workshop|\btools?\b|ger[aä]te|geraete|infrastruktur|infrastructure|technik|hardware|r[aä]um(e|lichkeiten)|raeume|facilit|labor|\blabs?\b|\bwiki\b|3d.?druck|laser|holz|metall|elektronik|textil|inventar|apparatuur|werkplaats|machinepark|equipamiento|maquinaria|m[aá]quinas|herramientas|taller(es)?\b|instalaciones|attrezzatur|macchinari|strumenti|laboratori|officina|[ée]quipement|outils|atelier|wyposa[zż]enie|sprz[eę]t|maszyny|narz[eę]dzia|pracowni|warsztat|vybaven|d[ií]lny|n[aá]stroje|udstyr|v[aæ]rksted|maskiner|maquines|обладнання|майстерн/i;
 // schwächere Hinweise: nur, wenn noch Platz ist
 const MAYBE_LINK = /makerspace|fablab|[üu]ber.uns|ueber.uns|about|angebot/i;
 const NO_PAGE = /\.(pdf|jpe?g|png|gif|svg|webp|zip|ics|mp[34]|docx?|xlsx?)$|\/(impressum|datenschutz|privacy|login|wp-admin|feed|tags?|category|events?|veranstaltung(en)?|termine?|kalender|calendar|blog|news|aktuelles)\b|\/20\d\d\//i;
@@ -187,7 +187,9 @@ async function fetchWithRetry(url, retries = MAX_RETRIES) {
   }
 }
 
-const UMLAUTS = { auml: 'ä', ouml: 'ö', uuml: 'ü', Auml: 'Ä', Ouml: 'Ö', Uuml: 'Ü', szlig: 'ß', eacute: 'é' };
+const UMLAUTS = { auml: 'ä', ouml: 'ö', uuml: 'ü', Auml: 'Ä', Ouml: 'Ö', Uuml: 'Ü', szlig: 'ß', eacute: 'é',
+  aacute: 'á', iacute: 'í', oacute: 'ó', uacute: 'ú', ntilde: 'ñ', agrave: 'à', egrave: 'è', igrave: 'ì', ograve: 'ò', ugrave: 'ù', ccedil: 'ç', ecirc: 'ê', aelig: 'æ', oslash: 'ø', aring: 'å', rsquo: '’' };
+const NAMED_ENTITY = new RegExp(`&(${Object.keys(UMLAUTS).join('|')});`, 'g');
 
 export function htmlToText(html) {
   let text = html;
@@ -200,7 +202,7 @@ export function htmlToText(html) {
   text = text.replace(/<[^>]+>/g, ' ');
   text = text.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
              .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&nbsp;/g, ' ')
-             .replace(/&(auml|ouml|uuml|Auml|Ouml|Uuml|szlig|eacute);/g, (_, n) => UMLAUTS[n]).replace(/&shy;/g, '')
+             .replace(NAMED_ENTITY, (_, n) => UMLAUTS[n]).replace(/&shy;/g, '')
              .replace(/&#(\d+);/g, (_, n) => (+n >= 192 && +n <= 591 ? String.fromCharCode(+n) : '')).replace(/&\w+;/g, '');
   text = text.replace(/[ \t]+/g, ' ').replace(/\n\s*\n/g, '\n').trim();
   return text;

@@ -124,7 +124,7 @@ async function crawl(data, directory, startDates) {
     const workshops = await crawlWorkshops({ link: { url: data.website } });
     found.workshops = Object.entries(workshops.detections || {}).filter(([, d]) => calcConfidence(d) === 'high').map(([type]) => type);
     const regular = await crawlWeekly(data.website);
-    if (regular.weekly?.confidence === 'high') found.weekly = regular.weekly;
+    if (regular.weekly?.confidence === 'high' && regular.weekly.time % 100 % 15 === 0) found.weekly = regular.weekly;   // „20:11“ ist eine verlesene Zahl
     if (regular.init) found.init ||= regular.init.date;
   } catch (err) { console.log(`   ${data.website}: ${err.message.split('\n')[0]}`); }
   return found;
@@ -168,7 +168,9 @@ async function main() {
   await pool(todo, PARALLEL, async p => {
     const found = await crawl(cleanSpaceData(p.data), directory, startDates);
     try {
-      const result = apply ? await write(p.number, found, today) : mergeFound(p.data, found).added.join(', ') || 'nichts';
+      // nichts Neues und schon geprüft → nicht schreiben (spart Anfragen und Benachrichtigungen)
+      const { added } = mergeFound(p.data, found);
+      const result = apply && (added.length || !p.data.checked) ? await write(p.number, found, today) : added.join(', ') || 'nichts';
       console.log(`${++done}/${todo.length} #${p.number} ${p.data.name}: ${result}`);
     } catch (err) { failed++; console.log(`#${p.number}: ${err.message}`); }
   });
