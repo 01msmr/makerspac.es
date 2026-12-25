@@ -42,23 +42,17 @@ export function tailPath(x, y, h, w, rest = '', right = 0) {
     `L${p(-TAIL_WIDTH, w)}C${p(-28, w)} ${p(-32, h)} ${p(0, h)}L${p(right, h)}Z`;
 }
 
-const clamp = (/** @type {number} */ v, /** @type {number} */ min, /** @type {number} */ max) => Math.max(min, Math.min(max, v));
-
 /**
- * Leitpunkte der Linie (eine Bézierkurve). Die ersten drei liegen auf einer Waagerechten: Nach der Verengung läuft die Linie ohne Krümmung an und
- * biegt dann weich ab, egal wohin. Pin links: ein S, das waagerecht am Pin ankommt. Pin rechts davon: runde Kehre statt Haarnadel. Dazwischen
- * wird stufenlos gemischt, beim Verschieben der Karte springt nichts.
+ * Leitpunkte der Linie — EINE Regel für jede Lage des Pins, eine Bézierkurve mit vier Punkten:
+ * 1. Sie läuft waagerecht an, mit langem Griff (weicher erster Bogen).
+ * 2. Sie schwingt in einem vollen zweiten Bogen waagerecht in den Pin ein. `side` sagt von wo: -1 = Pin weit links (von rechts), +1 = Pin unter,
+ *    über oder rechts vom Schweif (von links, runde Kehre). Dazwischen stufenlos, beim Verschieben der Karte springt nichts.
  * @param {Point} from @param {Point} to @returns {Point[]}
  */
 export function guidePoints(from, to) {
-  const dist = Math.hypot(to.x - from.x, to.y - from.y), side = to.y < from.y ? -1 : 1;
-  const run = clamp(dist * 0.22, 70, 110), into = clamp(dist * 0.32, 100, 190);
-  const t = clamp((to.x - (from.x - 300)) / 260, 0, 1), behind = t * t * (3 - 2 * t);
-  const near = Math.min(run, Math.max(0, from.x - to.x) / 3);
-  const left = [from, { x: from.x - near, y: from.y }, { x: from.x - 2 * near, y: from.y }, { x: to.x + into, y: to.y }, { x: to.x + into / 2, y: to.y }, to];
-  const turn = [from, { x: from.x - run, y: from.y }, { x: from.x - 2 * run, y: from.y },
-    { x: from.x - 2.5 * run, y: from.y + side * Math.max(Math.abs(to.y - from.y), 220) }, { x: to.x - into, y: to.y }, to];
-  return left.map((p, i) => ({ x: p.x + (turn[i].x - p.x) * behind, y: p.y + (turn[i].y - p.y) * behind }));
+  const side = Math.max(-1, Math.min(1, (to.x - from.x) / 80 + 2));
+  const run = Math.max(220, from.x - to.x, 0.5 * Math.abs(to.y - from.y));
+  return [from, { x: from.x - run, y: from.y }, { x: Math.min(from.x, to.x) - side * (170 + 80 * side), y: to.y }, to];
 }
 
 /** Punkt auf der Bézierkurve (de Casteljau, beliebig viele Leitpunkte) @param {Point[]} points @param {number} t @returns {Point} */
