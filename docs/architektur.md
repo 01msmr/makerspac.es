@@ -196,7 +196,7 @@ Adressen, die es nicht mehr gibt, führen über `404.html` zur Karte. Die Starts
 
 | Datei | Verantwortung | Definiert CSS-Vars? |
 |-------|--------------|---------------------|
-| `main-layout.css` | Basis-Layout, `#map`, `.title-bar`, `.search-container` | **Ja — zentrale Vars** (`--space-hover`, `--dropdown-bg`, etc.; Overlay add/embed/about: `--overlay-header-bg`, `--overlay-tab-bg`, `--overlay-tab-text`, `--overlay-tab-border`, `--overlay-intro-text`, `--overlay-sep` ; **hell und dunkel in drei Blöcken**, Regel: CLAUDE.md „Farben“, Wächter `tests/color-scheme.test.js`) |
+| `main-layout.css` | Basis-Layout, `#map`, `.title-bar`, `.search-container` | **Ja — zentrale Vars** (`--space-hover`, `--dropdown-bg`, etc.; Overlay add/embed/about: `--overlay-header-bg`, `--overlay-tab-bg`, `--overlay-tab-border`, `--overlay-intro-text`, `--overlay-sep` ; **hell und dunkel in drei Blöcken**, Regel: CLAUDE.md „Farben“, Wächter `tests/color-scheme.test.js`) |
 | `tokens.css` | Design-Tokens (Radien, z-index-Leiter, Dauern, Grautöne `--grey-NN`, Breakpoint-Übersicht) | **Ja** (zuerst) |
 | `main-components.css` | Sprechblasen (Microtip), Pins, Gruppen, Verbindungslinie, Statusfarben, Toasts, Zoom-Anzeige | Nein |
 | `popup.css` | Popup am Pin (`popup-builder.js`): Rahmen, Titelzeile, Werkstätten, Termin, Adresse, Lesezeichen — auch `embed.html` | Nein |
