@@ -42,14 +42,24 @@ export function tailPath(x, y, h, w, rest = '', right = 0) {
     `L${p(-TAIL_WIDTH, w)}C${p(-28, w)} ${p(-32, h)} ${p(0, h)}L${p(right, h)}Z`;
 }
 
-/** Zweiter Griff als Anteil der Breite; sichtbar nimmt der zweite Bogen damit 20 % ein, der erste 80 %. */
-const LANDING = 0.34;
-/** Untergrenze für diesen Griff: darunter wird der zweite Bogen zum Knick. */
-const LANDING_MIN = 60;
+/** Sichtbare Breite des zweiten Bogens (vom Wendepunkt bis zum Pin): Anteil an der ganzen Breite (Schweif bis Pin) … */
+const SECOND_SHARE = 0.2;
+/** … aber mindestens so viele Pixel, und nie mehr als die Hälfte: der erste Bogen bleibt der größere. */
+const SECOND_MIN = 60;
 
 /**
- * Leitpunkte der Linie: eine Bézierkurve mit vier Punkten, an beiden Enden waagerecht. Alles ist Anteil der Breite (Schweif bis Pin), darum hat
- * sie in jeder Entfernung dieselbe Form: erster Griff bis über den Pin, zweiter ein Drittel zurück.
+ * Länge des zweiten Griffs (Anteil der Breite) zu einem sichtbaren Anteil des zweiten Bogens. Bei erstem Griff = ganze Breite und Griff k liegt der
+ * Wendepunkt bei t = 1/(1+√k), der zweite Bogen nimmt dann 4·(√k/(1+√k))³ der Breite ein; hier nach k aufgelöst.
+ * @param {number} share
+ */
+function handleFor(share) {
+  const c = Math.cbrt(share / 4);
+  return (c / (1 - c)) ** 2;
+}
+
+/**
+ * Leitpunkte der Linie: eine Bézierkurve mit vier Punkten, an beiden Enden waagerecht (ohne gerades Stück am Pin). Erster Griff bis über den Pin,
+ * der zweite so lang, dass der zweite Bogen die gewünschte Breite bekommt. Über 300 px Breite hat die Linie darum überall dieselbe Form.
  * Ohne Breite (Pin unter, über oder rechts vom Schweif) gibt es nichts aufzuteilen: dort eine runde Kehre, zwischen 100 und 20 px Breite
  * stufenlos gemischt, damit beim Verschieben der Karte nichts springt.
  * @param {Point} from @param {Point} to @returns {Point[]}
@@ -58,8 +68,9 @@ export function guidePoints(from, to) {
   const width = from.x - to.x;
   const s = Math.max(0, Math.min(1, (100 - width) / 80)), turn = s * s * (3 - 2 * s);
   const mix = (/** @type {number} */ a, /** @type {number} */ b) => a + (b - a) * turn;
+  const share = Math.min(0.5, Math.max(SECOND_SHARE, SECOND_MIN / Math.max(width, 1)));
   const first = mix(to.x, from.x - Math.max(220, 0.5 * Math.abs(to.y - from.y)));
-  const second = mix(to.x + Math.max(LANDING_MIN, LANDING * width), Math.min(from.x, to.x) - 250);
+  const second = mix(to.x + handleFor(share) * width, Math.min(from.x, to.x) - 250);
   return [from, { x: first, y: from.y }, { x: second, y: to.y }, to];
 }
 

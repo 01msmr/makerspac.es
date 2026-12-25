@@ -38,10 +38,19 @@ test('Schattenbreite im CSS passt zum Umriss (FRAME_LEFT)', () => {
   assert.match(read('css/main-components.css'), new RegExp(`\\.nearby-popover::after \\{[^}]*inset: 0 auto 0 -${left}px;`));
 });
 
-test('Linie: zweiter Griff ein Drittel der Breite, aber nie kürzer als 60 px', () => {
-  const from = { x: 900, y: 300 };
-  const [, first, second] = line.guidePoints(from, { x: 200, y: 500 });
-  assert.equal(first.x, 200);                  // erster Griff: die ganze Breite, bis über den Pin
-  assert.equal(second.x, 200 + 0.34 * 700);
-  assert.equal(line.guidePoints(from, { x: 740, y: 500 })[2].x, 740 + 60);
+test('Linie: der zweite Bogen ist 20 % der Breite, aber mindestens 60 px und höchstens die Hälfte', () => {
+  // am fertigen Bogen nachgemessen: vom Wendepunkt (die Krümmung wechselt die Seite) bis zum Pin
+  const secondBow = (x) => {
+    const p = line.guidePoints({ x: 900, y: 300 }, { x, y: 500 });
+    const d1 = (t, k) => 3 * (1 - t) ** 2 * (p[1][k] - p[0][k]) + 6 * (1 - t) * t * (p[2][k] - p[1][k]) + 3 * t * t * (p[3][k] - p[2][k]);
+    const d2 = (t, k) => 6 * (1 - t) * (p[2][k] - 2 * p[1][k] + p[0][k]) + 6 * t * (p[3][k] - 2 * p[2][k] + p[1][k]);
+    const side = (t) => Math.sign(d1(t, 'x') * d2(t, 'y') - d1(t, 'y') * d2(t, 'x'));
+    let t = 0.01;
+    while (t < 1 && side(t) === side(0.01)) t += 0.0001;
+    const at = (1 - t) ** 3 * p[0].x + 3 * (1 - t) ** 2 * t * p[1].x + 3 * (1 - t) * t * t * p[2].x + t ** 3 * p[3].x;
+    return at - x;
+  };
+  assert.ok(Math.abs(secondBow(200) - 140) < 1, '700 px breit: 20 %');
+  assert.ok(Math.abs(secondBow(700) - 60) < 1, '200 px breit: Untergrenze');
+  assert.ok(Math.abs(secondBow(800) - 50) < 1, '100 px breit: Hälfte');
 });
