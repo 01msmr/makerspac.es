@@ -66,6 +66,7 @@ const STATIC_ASSETS = [
   '/js/settings/settings-view.js',
   '/js/settings/settings-dialogs.js',
   '/js/search/listing-core.js',
+  '/js/search/list-rewind.js',
   '/js/map/zoom-manager.js',
   '/js/search/search-filter.js',
   '/js/search/search-cursor.js',

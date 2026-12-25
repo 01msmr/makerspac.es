@@ -37,6 +37,9 @@ import { connect, disconnect } from '../map/connection-line.js';
 // Hover-Effekte nur auf Desktop ohne Touch (nicht Smartphone/Tablet)
 const isDesktopNonTouch = () => !isPhone() && !(isTouch());
 
+/** Die Fahrt beim Umbruch (list-rewind.js), geladen bei der ersten Pfeiltaste @type {typeof import('./list-rewind.js').rewind | null} */
+let rewind = null;
+
 /**
  * Gemeinsame Rendering- und Interaktions-Logik für Listing-Items.
  * Wird von SearchHeader (Suchdropdown) und NearbyHeader (Nearby-Popover) geteilt.
@@ -632,16 +635,20 @@ class ListingCore {
 
     // Weg, bis der Eintrag ganz zu sehen ist (0 = ist er schon)
     const delta = () => {
+      if (!item.isConnected) return 0;   // Liste inzwischen neu aufgebaut
       const r = item.getBoundingClientRect();
       return r.top < visibleTop ? r.top - visibleTop : r.bottom > containerRect.bottom ? r.bottom - containerRect.bottom : 0;
     };
+    if (!rewind) import('./list-rewind.js').then(m => { rewind = m.rewind; });
+    this._stopRewind?.();   // eine noch laufende Fahrt erst abschließen, sonst zählt der Weg ab der Mitte
     const way = delta();
     if (!way) return;
-    // Weiter Sprung (Umbruch Ende ↔ Anfang): die lange Fahrt zeigt nichts — bis kurz davor springen, nur den Rest gleiten
-    if (Math.abs(way) > containerRect.height) {
-      container.scrollTo({ top: container.scrollTop + way - Math.sign(way) * itemRect.height, behavior: 'instant' });
+    // Weiter Sprung (Umbruch Ende ↔ Anfang): die ganze Fahrt zeigen, aber gerafft. In Listen mit Rasten springt jeder Zwischenschritt zurück.
+    if (rewind && Math.abs(way) > containerRect.height && style.scrollSnapType === 'none' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      this._stopRewind = rewind(container, delta);
+      return;
     }
-    container.scrollTo({ top: container.scrollTop + delta(), behavior: 'smooth' });
+    container.scrollTo({ top: container.scrollTop + way, behavior: 'smooth' });
   }
 
   // ═══════════════════════════════════════════════════════════════════════════

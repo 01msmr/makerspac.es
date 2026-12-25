@@ -246,3 +246,23 @@ test('Trefferliste: beim Rad rollt das Skript selbst, Schweif und Eintrag bleibe
   assert.deepEqual(page.problems, []);
   await page.context().close();
 });
+
+test('Trefferliste: Pfeil hoch am Anfang fährt gerafft ans Ende, unter einem Symbolbild', async () => {
+  const page = await openPage(browser, site.url, DESKTOP);
+  await ready(page);
+  const loaded = page.waitForResponse(/list-rewind/);   // erst bei der ersten Pfeiltaste geladen
+  await page.keyboard.press('ArrowDown');
+  await loaded;
+  await page.waitForTimeout(100);   // Datei da → noch auswerten lassen
+  await page.keyboard.press('ArrowUp');
+  await page.locator('.rush-veil').waitFor({ state: 'attached' });
+  await page.locator('.rush-veil').waitFor({ state: 'detached' });
+  const end = await page.evaluate(() => {
+    const list = document.querySelector('#suggestions-dropdown'), items = [...list.querySelectorAll('.listing-item[data-location-id]')], last = items.at(-1);
+    const a = last.getBoundingClientRect(), r = list.getBoundingClientRect();
+    return { active: last.classList.contains('active'), visible: a.top >= r.top && a.bottom <= r.bottom + 1 };
+  });
+  assert.deepEqual(end, { active: true, visible: true });
+  assert.deepEqual(page.problems, []);
+  await page.context().close();
+});
