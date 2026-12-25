@@ -3,6 +3,7 @@
 // Schreibt NUR Issues (Text + Label „ok“, oder schließen); die ID vergibt erst tools/apply-newspace-issues.js beim Übernehmen.
 import { candidateMap, coordsOfAddress } from './candidate-map.js';
 import { swap } from './swap.js';
+import { paneEnabled, loadPane, clearPane, pageLink } from './pane.js';
 import { REPO, SPACE_STYLES, parseNewSpaceIssue, cleanSpaceData, newSpaceBody, newSpaceErrors, newSpaceNeighbours, addressFromPhoton, OK_LABEL } from './admin-lib.js';
 
 /** [Feld, Beschriftung]: oben, was zum Bestätigen zu prüfen ist (wer und wo), der Rest eingeklappt */
@@ -34,7 +35,7 @@ function show() {
   const list = ctx.items().map(parseNewSpaceIssue).sort((a, b) => later.has(a.number) - later.has(b.number) || a.number - b.number);
   view.item = list[0] || null;
   box.replaceChildren(el('h2', { textContent: `Neue Spaces prüfen (${list.length})` }));
-  if (!view.item) { box.append('Nichts offen.'); return; }
+  if (!view.item) { box.append('Nichts offen.'); clearPane(); return; }
   const d = cleanSpaceData(view.item.data), errors = el('p', { id: 'cand-errors', role: 'status' }), links = el('p', { id: 'cand-links' });
   view.inputs = {};
   const field = ([key, label]) => {
@@ -61,7 +62,7 @@ function show() {
     errors.textContent = newSpaceErrors(v, ctx.locations()).join(' · ');
     const near = newSpaceNeighbours(v, ctx.locations());
     neighbours.textContent = near.length ? `Schon an dieser Adresse: ${near.join(', ')} — nur übernehmen, wenn es ein anderer Space ist.` : '';
-    links.replaceChildren(webLink(v.website, 'Website'), ' ', webLink(v.osm, 'OpenStreetMap'), ' ',
+    links.replaceChildren(/^https?:\/\//.test(v.website) ? pageLink('Website ↗', v.website, 'Webseite') : '', ' ', webLink(v.osm, 'OpenStreetMap'), ' ',
       webLink(`https://www.openstreetmap.org/?mlat=${v.lat}&mlon=${v.long}#map=18/${v.lat}/${v.long}`, 'Pin'), ' ', webLink(view.item.url, `#${view.item.number}`));
   };
   const movePin = candidateMap(mapBox, view.inputs.lat, view.inputs.long, () => check());
@@ -73,6 +74,8 @@ function show() {
     check();
   });
   form.addEventListener('input', check);
+  const showSite = url => { if (!paneEnabled()) return; if (/^https?:\/\/\S+$/.test(url)) loadPane(url, 'Webseite'); else clearPane('Keine Website eingetragen'); };
+  view.inputs.website.addEventListener('change', () => { showSite(values().website); check(); });
   form.addEventListener('submit', e => { e.preventDefault(); decide('ok'); });
   const button = (kind, key, text, tone) => {
     const b = el('button', { type: 'button' }, el('kbd', { textContent: key }), ` ${text}`);
@@ -82,6 +85,7 @@ function show() {
   };
   box.append(links, form, hint, neighbours, errors, el('div', { className: 'sp-actions' },
     button('ok', 'y', 'übernehmen', 'ok'), button('later', 'ä', 'später', 'warn'), button('reject', 'n', 'verwerfen', 'no')));
+  showSite(d.website);
   check();
   complete(view.item, hint, check);
 }

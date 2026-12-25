@@ -155,6 +155,14 @@ export function addressFromPhoton(properties = {}) {
   return Object.fromEntries(Object.entries(found).filter(([, v]) => v));
 }
 
+/** Webseite zu einem Listen-Eintrag: die des genannten Space („ID: 158“), sonst der erste fremde Link im Text (GitHub & Co. lassen sich nicht einbetten) */
+export function itemPage(item, locations) {
+  const id = /\bID:?\*{0,2}\s*(\d+)/.exec(`${item.title}\n${item.body || ''}`)?.[1];
+  const known = id && locations.get(Number(id))?.link?.url;
+  if (known) return known;
+  return (item.body || '').match(/https?:\/\/[^\s<>()[\]"'`|]+/g)?.find(u => !/\/\/([\w-]+\.)*(github\.com|claude\.ai|claude\.com|openstreetmap\.org)(\/|$)/.test(u)) || '';
+}
+
 export const AUTO_APPLY_COUNT = 10;          // so viele ok-Vorschläge → sofort übernehmen
 export const AUTO_APPLY_IDLE_MS = 60 * 60 * 1000; // oder 1 h ohne neuen ok-Vorschlag
 

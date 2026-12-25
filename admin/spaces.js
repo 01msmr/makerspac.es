@@ -2,11 +2,12 @@
 // Läuft IM Admin (admin.js: Login/Token, Daten, Toasts, Übernehmen). Schreibt NUR Issues (Label/Body/Status/neu anlegen);
 // Daten schreibt ausschließlich der Apply-Workflow (adr/006).
 import { swap } from './swap.js';
+import { paneEnabled, loadPane, clearPane, movePane, initPane } from './pane.js';
 import { REPO, formatEditDate, detectFromText, looksLikeUrl, parseScanComment, problemReason, liveCompareRows, evidenceByType, weakEvidence, sourceLinks } from './admin-lib.js';
 import { WORKSHOP_TYPES } from '../js/data/workshop-types.js';
 import {
   FIELDS, currentValue, proposalValue, displayValue, isEmptyValue, sameValue, isImportantEmpty, fillRates,
-  groupBySpace, buildQueue, planDecision, lockedSpaces, spaceLock, analyzeFreeText, TIME_STEP_MINUTES, clampPaneWidth, spaceLabel, findSpaceId,
+  groupBySpace, buildQueue, planDecision, lockedSpaces, spaceLock, analyzeFreeText, TIME_STEP_MINUTES, spaceLabel, findSpaceId,
 } from './spaces-lib.js';
 
 const $ = id => document.getElementById(id);
@@ -451,37 +452,6 @@ function show(restore = null) {
   window.scrollTo?.(0, 0);
 }
 
-// ─── Seitenfenster (Webseite zum Space) ──────────────────────────────────
-// Links der Karte (ID + Name, Quell-Icons) öffnen die Seite in einem Seitenfenster rechts, nicht in einem neuen Tab. Auf Touch/schmalen
-// Fenstern (< 1100 px) gibt es kein Seitenfenster: dort bleibt es ein neuer Tab. Trenner ziehbar (oder ← → bei Fokus), Breite wird gemerkt.
-const paneEnabled = () => !window.matchMedia?.('(pointer: coarse), (max-width: 1099px)').matches;
-let paneUrl = '';
-function loadPane(url, title = '') {
-  if (!isHttp(url)) return;
-  paneUrl = url;
-  $('sp-frame').src = url;
-  $('sp-pane-title').textContent = `${title ? title + ': ' : ''}${url.replace(/^https?:\/\/(www\.)?/, '').slice(0, 60)}`;
-  document.querySelectorAll('#sp-sources .src').forEach(a => a.setAttribute('aria-pressed', String(a.href === url)));
-}
-const setPaneWidth = px => { const w = clampPaneWidth(px, $('sp-layout').clientWidth); $('sp-layout').style.setProperty('--sp-pane-w', `${w}px`); store.set('spaces-pane-w', w); };
-function initPane() {
-  const saved = store.get('spaces-pane-w', 0);
-  if (saved) $('sp-layout').style.setProperty('--sp-pane-w', `${clampPaneWidth(saved, $('sp-layout').clientWidth)}px`);
-  const split = $('sp-split');
-  split.addEventListener('pointerdown', e => {
-    e.preventDefault(); split.setPointerCapture(e.pointerId); $('sp-layout').classList.add('dragging');
-    const move = ev => { const box = $('sp-layout').getBoundingClientRect(); setPaneWidth(box.right - ev.clientX - split.offsetWidth / 2); };
-    const up = () => { $('sp-layout').classList.remove('dragging'); split.removeEventListener('pointermove', move); split.removeEventListener('pointerup', up); split.removeEventListener('pointercancel', up); };
-    split.addEventListener('pointermove', move); split.addEventListener('pointerup', up); split.addEventListener('pointercancel', up);
-  });
-  split.addEventListener('keydown', e => {
-    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-    e.preventDefault(); e.stopPropagation();
-    setPaneWidth($('sp-pane').offsetWidth + (e.key === 'ArrowLeft' ? 24 : -24));
-  });
-  $('sp-pane-tab').addEventListener('click', () => { if (paneUrl) window.open(paneUrl, '_blank', 'noopener'); });
-}
-
 // ─── Freitext (alle Eigenschaften) ───────────────────────────────────────
 // Text/URLs einfügen → beim Verlassen des Feldes ausgewertet: Workshops angehakt, Wöchentliches Treffen (30-min-Raster) + Gründung gesetzt, Kalender-/SpaceAPI-URL
 // erkannt (spaces-lib analyzeFreeText). Eine einzelne Website-URL löst per Server-Scan die Workshop-Erkennung aus (braucht ein
@@ -764,12 +734,13 @@ function onKey(e) {
 export async function activate() {
   state.active = true;
   $('spaces-view').hidden = false;
+  clearPane(); movePane($('sp-layout'));   // das Seitenfenster war vielleicht in einem anderen Reiter
   buildModeBar();
   if (!state.loaded) { $('sp-done').hidden = false; $('sp-done').textContent = 'Lade …'; $('sp-card').hidden = true; $('sp-title').hidden = true; await reload({ quiet: true }); }
   else { rebuild(); show(); reload({ quiet: true, rerender: false }); }   // still nachladen: Formular bleibt, Pläne nutzen frische Bodys
   ctx.onChange?.();
 }
-export function deactivate() { state.active = false; release(); $('spaces-view').hidden = true; if (paneUrl) { $('sp-frame').src = 'about:blank'; paneUrl = ''; } }
+export function deactivate() { state.active = false; release(); $('spaces-view').hidden = true; }
 /** Anzahl Spaces mit offenen Vorschlägen (Zähler am Reiter) */
 export const openCount = () => buildQueue(state.groups, [], 'all').length;
 export { reload };

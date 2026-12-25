@@ -3,10 +3,12 @@
 import {
   REPO, AUTO_APPLY_COUNT, autoApplyDelay,
   parseIssue, parseWorkshopIssue, parseCalendarIssue, parseWeeklyIssue, parseDisabledIssue, parseNewSpaceIssue, NEW_LABEL,
+  itemPage,
   INBOX_GROUPS, groupInbox, roleFromPermissions, auditComment, failedRuns, stuckOk,
 } from './admin-lib.js';
 import { applyCssColours } from '../js/shared/colours.js';
 import { renderCandidates } from './candidates.js';
+import { paneEnabled, loadPane, clearPane, movePane, pageLink } from './pane.js';
 import { initSpaces, activate as spacesActivate, deactivate as spacesDeactivate, openCount as spacesOpenCount, reload as spacesReload } from './spaces.js';
 
 // Status-Farben (--space-open/-closed/-unknown) aus colours.js (SSOT), reagiert auf Dark Mode
@@ -224,6 +226,7 @@ function renderList(key) {
   box.append(h);
   if (!list.length) { box.append('Nichts offen.'); return; }
   const ul = document.createElement('ul');
+  let first = null;   // die erste Seite steht gleich rechts
   for (const it of list) {
     const li = document.createElement('li');
     const a = document.createElement('a');
@@ -233,16 +236,23 @@ function renderList(key) {
     meta.className = 'meta';
     meta.textContent = ` · ${it.user?.login ?? '?'} · ${(it.updated_at || '').slice(0, 10)}`;
     li.append(a, meta);
+    const page = itemPage(it, state.locations);
+    if (page) {
+      li.append(' · ', pageLink(`${page.replace(/^https?:\/\/(www\.)?/, '').split('/')[0]} ↗`, page, `#${it.number}`));
+      first ??= [page, `#${it.number}`];
+    }
     ul.append(li);
   }
   box.append(ul);
+  if (first && paneEnabled()) loadPane(...first);
+  else clearPane('Keine Webseite zu diesen Einträgen');
 }
 
 /** Reiter „Spaces“ (Standard): ein Space = eine Karte mit allen Eigenschaften (spaces.js) */
 async function showSpaces() {
   state.list = 'spaces';
   $('done').hidden = true;
-  $('inbox').hidden = true;
+  $('in-layout').hidden = true;
   $('counter').textContent = '';
   updateBar();
   await spacesActivate();
@@ -251,7 +261,8 @@ async function showSpaces() {
 async function showList(key) {
   state.list = key;
   $('done').hidden = true;
-  $('inbox').hidden = false;
+  $('in-layout').hidden = false;
+  clearPane(); movePane($('in-layout'));
   $('inbox').textContent = 'Lade …';
   updateBar();
   try { await loadInbox(); } catch (err) { $('inbox').textContent = `Fehler: ${err.message}`; return; }
@@ -296,7 +307,8 @@ function renderProblems() {
 async function showProblems() {
   state.list = 'problems';
   $('done').hidden = true;
-  $('inbox').hidden = false;
+  $('in-layout').hidden = false;
+  clearPane(); movePane($('sp-layout'));   // Läufe und Vorschläge sind GitHub-Seiten: kein Seitenfenster
   $('inbox').textContent = 'Lade …';
   updateBar();
   try { await loadInbox(); await loadProblems(); } catch (err) { $('inbox').textContent = `Fehler: ${err.message}`; return; }

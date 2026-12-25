@@ -55,7 +55,7 @@ tr.warn td:nth-child(2), tr.warn td:nth-child(3) { background: color-mix(in srgb
 tr.warn th::after { content: " ⚠"; color: var(--space-unknown); }
 
 /* ── Listen-Reiter + Probleme ─────────────────────────────── */
-#inbox { margin: .75rem; padding: 1rem; overflow: auto; background: var(--dropdown-bg); border: 1px solid var(--dropdown-border); border-radius: 8px; }
+#inbox { margin: .75rem 0; padding: 1rem; overflow: auto; background: var(--dropdown-bg); border: 1px solid var(--dropdown-border); border-radius: 8px; }
 #inbox ul { margin: 0; padding-left: 1.2rem; }
 #inbox li { margin: .25rem 0; }
 #inbox .meta { color: var(--hover-text-color); }
@@ -113,6 +113,7 @@ tr.warn th::after { content: " ⚠"; color: var(--space-unknown); }
 #cand fieldset { margin: .75rem 0 0; padding: .5rem .75rem .75rem; border: 1px solid var(--dropdown-border); border-radius: 8px; }
 #cand legend { font-weight: 700; padding: 0 .3rem; }
 #cand-map { height: 18rem; margin-top: .6rem; border-radius: 8px; z-index: 0; }
+#inbox .pane-link[aria-pressed="true"] { font-weight: 700; }
 .cand-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: .6rem 1rem; }
 #cand label { display: flex; flex-direction: column; gap: .2rem; min-width: 0; color: var(--hover-text-color); }
 #cand label button { font: inherit; padding: .4rem .5rem; border-radius: 8px; }
@@ -121,5 +122,5 @@ tr.warn th::after { content: " ⚠"; color: var(--space-unknown); }
 #cand-errors { color: var(--space-closed); font-weight: 700; min-height: 1.2em; margin: .3rem 0; }
 
 /* Wechsel zum nächsten Eintrag (swap.js): kurz leer; die Höhe bleibt, damit nichts springt */
-body.swap :is(#spaces-view, #inbox, #sp-title) { visibility: hidden; }
+body.swap :is(#spaces-view, #in-layout, #sp-title) { visibility: hidden; }
 }
