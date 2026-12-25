@@ -301,7 +301,7 @@ function mergeDetections(acc, detected) {
   }
 }
 
-function calcConfidence(data) {
+export function calcConfidence(data) {
   const fromEquipment = data.sources.some(s => s !== 'homepage');
   if (data.matches.length >= 2 || fromEquipment) return 'high';
   return 'medium';

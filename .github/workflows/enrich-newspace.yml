@@ -1,0 +1,41 @@
+name: 🔎 Kandidaten anreichern
+
+# Füllt offene „Neuer Space:“-Issues mit öffentlich Auffindbarem (SpaceAPI, OSM, Website) — tools/enrich-newspace-issues.js.
+# Schreibt nur Issue-Texte; freigegebene bleiben unberührt. Von Hand starten.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "apply = Issues schreiben"
+        type: choice
+        options: [dry-run, apply]
+        default: dry-run
+      limit:
+        description: "Höchstzahl (0 = alle noch nicht geprüften)"
+        default: "0"
+        type: string
+
+concurrency:
+  group: enrich-newspace
+  cancel-in-progress: false
+
+jobs:
+  enrich:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    permissions:
+      issues: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Anreichern
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MODE: ${{ inputs.mode }}
+          LIMIT: ${{ inputs.limit }}
+        run: |
+          ARGS=(--limit "$LIMIT"); if [ "$MODE" = "apply" ]; then ARGS+=(--apply); fi
+          node tools/enrich-newspace-issues.js "${ARGS[@]}"

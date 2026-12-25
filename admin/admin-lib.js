@@ -83,12 +83,17 @@ export function parseNewSpaceIssue(issue) {
 const oneLine = v => String(v ?? '').replace(/[\s`]+/g, ' ').trim();
 const plainMarkdown = v => oneLine(v).replace(/([\\*_[\]()<>|~])/g, '\\$1').replace(/([@#])/g, '$1\u200b');
 
+const EXTRA_TEXT = ['linkText', 'init', 'weekday', 'time', 'events', 'spaceapi'];   // „auch später“
 const RE_STREET_NUMBER = /^(.*[^\d\s])\s+(\d+)(\s?[a-zA-Z]?(?:\s?[-/]\s?\d+[a-zA-Z]?)?|\s(?:bis|ter))$/;
 
 /** Angaben säubern: nur bekannte Felder, einzeilig; lat/long als Zahl */
 export function cleanSpaceData(d) {
-  const out = Object.fromEntries(['name', 'style', 'website', 'country', 'city', 'plz', 'street', 'number', 'ext', 'osm'].map(k => [k, oneLine(d?.[k])]));
+  const out = Object.fromEntries(['name', 'style', 'website', 'country', 'city', 'plz', 'street', 'number', 'ext', 'osm', ...EXTRA_TEXT].map(k => [k, oneLine(d?.[k])]));
   out.style ||= 'for all';
+  const wanted = [d?.workshops ?? []].flat();
+  out.workshops = Object.keys(WORKSHOP_TYPES).filter(k => wanted.includes(k));
+  out.found = [d?.found ?? []].flat().map(oneLine).filter(Boolean);   // automatisch ausgefüllt (tools/enrich-newspace-issues.js)
+  out.checked = oneLine(d?.checked);
   for (const k of ['lat', 'long']) out[k] = Number(String(d?.[k] ?? '').replace(',', '.') || NaN);
   const split = !out.number && RE_STREET_NUMBER.exec(out.street);   // „Zielona 30a“ → Straße, Hausnummer, Zusatz
   if (split) Object.assign(out, { street: split[1].replace(/,$/, ''), number: split[2], ext: split[3].trim() || out.ext });
@@ -103,7 +108,8 @@ export function newSpaceBody(data) {
     `**Adresse:** ${plainMarkdown(`${d.street} ${d.number}${d.ext}, ${d.plz} ${d.city}, ${d.country}`)}`,
     /^https?:\/\/[^\s<>]+$/.test(d.website) ? `**Website:** <${d.website}>` : '**Website:** fehlt',
     /^https:\/\/www\.openstreetmap\.org\/[\w/]+$/.test(d.osm) ? `**Quelle:** [OpenStreetMap](${d.osm}), © OpenStreetMap-Mitwirkende (ODbL)` : '',
-    '', '```json', JSON.stringify(d, null, 2), '```',
+    d.found.length ? `**Automatisch gefunden (bitte prüfen):** ${plainMarkdown(d.found.join(', '))}` : '',
+    '', '```json', JSON.stringify(Object.fromEntries(Object.entries(d).filter(([k, v]) => ![...EXTRA_TEXT, 'workshops', 'found', 'checked'].includes(k) || v.length)), null, 2), '```',
   ].join('\n');
 }
 
@@ -125,11 +131,31 @@ export function newSpaceErrors(data, locations) {
   for (const [k, label] of [['name', 'Name'], ['website', 'Website'], ['street', 'Straße'], ['plz', 'PLZ'], ['city', 'Ort'], ['country', 'Land']]) if (!d[k]) errors.push(`${label} fehlt`);
   if (!SPACE_STYLES.includes(d.style)) errors.push(`Art „${d.style}“ gibt es nicht`);
   if (!(d.lat >= 34 && d.lat <= 72) || !(d.long >= -11 && d.long <= 45)) errors.push('Koordinaten fehlen oder liegen außerhalb Europas');
-  if (d.website && !/^https?:\/\/[^\s<>]+$/.test(d.website)) errors.push('Website muss mit http:// oder https:// beginnen');
+  for (const [k, label] of [['website', 'Website'], ['events', 'Kalender-URL'], ['spaceapi', 'SpaceAPI-URL']]) if (d[k] && !/^https?:\/\/[^\s<>]+$/.test(d[k])) errors.push(`${label} muss mit http:// oder https:// beginnen`);
+  if (d.init && !initNumber(d.init)) errors.push('Gründung: Jahr („2015“) oder Datum („2015-03-01“)');
+  if ((d.weekday !== '') !== (d.time !== '')) errors.push('Treffen: Wochentag und Uhrzeit gehören zusammen');
+  else if (d.time && (!/^[0-6]$/.test(d.weekday) || !/^([01]?\d|2[0-3]):[0-5]\d$/.test(d.time))) errors.push('Treffen: Uhrzeit als „19:00“');
   const twin = !errors.length && [...locations].find(l => (sameText(l.name, d.name) && (sameText(l.loc?.city, d.city) || isNear(d, l)))
     || (isNear(d, l) && siteOf(d.website) !== '' && siteOf(d.website) === siteOf(l.link?.url)));
   if (twin) errors.push(`gibt es schon: #${twin.ID} ${twin.name}`);
   return errors;
+}
+
+/** „2015“, „2015-03-01“ oder „20150301“ → 20150301; sonst 0 */
+export function initNumber(text) {
+  const m = /^(19\d\d|20\d\d)(?:-?(0[1-9]|1[0-2])(?:-?(0[1-9]|[12]\d|3[01]))?)?$/.exec(oneLine(text));
+  return m ? Number(`${m[1]}${m[2] || '01'}${m[3] || '01'}`) : 0;
+}
+
+/** Was nach loc-enrichment.json gehört (Werkstätten, Treffen, Kalender, SpaceAPI) — nur Ausgefülltes */
+export function newSpaceEnrichment(data) {
+  const d = cleanSpaceData(data);
+  return {
+    ...(d.workshops.length ? { workshops: d.workshops } : {}),
+    ...(d.events ? { events: d.events } : {}),
+    ...(d.spaceapi ? { spaceapi: { endpoint: d.spaceapi } } : {}),
+    ...(d.weekday !== '' && d.time ? { weekly: { weekday: Number(d.weekday), time: Number(d.time.replace(':', '')) } } : {}),
+  };
 }
 
 const asNumber = v => (/^[1-9]\d*$/.test(v) ? Number(v) : v);   // führende Null („06000“) und Buchstaben bleiben Text
@@ -143,8 +169,8 @@ export function newSpaceEntry(data, id, today) {
     name: d.name, ID: id,
     loc: { lat: d.lat, long: d.long, plz: asNumber(d.plz), city: d.city, street: { name: d.street, number: asNumber(d.number), ext: d.ext }, country: d.country },
     style: d.style,
-    ...(d.website ? { link: { url: d.website, text: d.website.replace(/^https?:\/\/(www\.)?/, '').split('/')[0] } } : {}),
-    dates: { 'space.init': 20010000, 'space.edited.latest': today },
+    ...(d.website ? { link: { url: d.website, text: d.linkText || d.website.replace(/^https?:\/\/(www\.)?/, '').split('/')[0] } } : {}),
+    dates: { 'space.init': initNumber(d.init) || 20010000, 'space.edited.latest': today },
   };
 }
 

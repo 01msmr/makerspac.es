@@ -2,9 +2,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { NEW_PREFIX, parseNewSpaceIssue, newSpaceBody, newSpaceErrors, newSpaceEntry, addressFromPhoton, classifyItem, newSpaceNeighbours } from '../admin/admin-lib.js';
+import { NEW_PREFIX, parseNewSpaceIssue, newSpaceBody, newSpaceErrors, newSpaceEntry, addressFromPhoton, classifyItem, newSpaceNeighbours, newSpaceEnrichment, cleanSpaceData } from '../admin/admin-lib.js';
 import { planNewSpaces, reservedIds } from '../tools/apply-newspace-issues.js';
 import { validateEntry } from './validate-locations.js';
+import { validateEnrichment } from './validate-enrichment.js';
+import { matchDirectory, findLinks, mergeFound } from '../tools/enrich-newspace-issues.js';
 
 const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const DATA = { name: 'Testwerk', style: 'for all', website: 'https://www.test.example/x', country: 'Austria', city: 'Graz', plz: '8010', street: 'Hauptplatz', number: '1', ext: 'a', lat: 47.07, long: 15.43, osm: 'https://www.openstreetmap.org/node/1' };
@@ -82,4 +84,32 @@ test('Selbes Haus: andere Website und anderer Name sind erlaubt, nur ein Hinweis
   assert.deepEqual(newSpaceNeighbours(DATA, house), ['#7 Nachbarverein']);
   assert.match(newSpaceErrors(DATA, [{ ...house[0], link: { url: 'http://test.example/' } }])[0], /gibt es schon: #7/);
   assert.match(newSpaceErrors(DATA, [{ ...house[0], name: 'testwerk' }])[0], /gibt es schon: #7/);
+});
+
+const FULL = { ...DATA, linkText: 'Testwerk online', init: '2015', weekday: '4', time: '19:00', events: 'https://test.example/termine', spaceapi: 'https://test.example/spaceapi.json', workshops: ['laser', 'wood', 'quatsch'] };
+
+test('Alle Eigenschaften landen beim Übernehmen in locations.json und loc-enrichment.json', () => {
+  const { accepted, locations, extra } = planNewSpaces([issue(1, FULL)], OLD, { today: 20261225 });
+  assert.equal(accepted.length, 1);
+  const entry = locations.find(l => l.ID === 11);
+  assert.equal(entry.dates['space.init'], 20150101);
+  assert.equal(entry.link.text, 'Testwerk online');
+  assert.deepEqual(extra[11], { workshops: ['laser', 'wood'], events: FULL.events, spaceapi: { endpoint: FULL.spaceapi }, weekly: { weekday: 4, time: 1900 } });
+  assert.deepEqual(validateEnrichment(extra, new Set([11])), []);
+  assert.deepEqual(newSpaceEnrichment(DATA), {});
+  assert.match(newSpaceErrors({ ...FULL, time: '' }, OLD)[0], /gehören zusammen/);
+  assert.match(newSpaceErrors({ ...FULL, init: 'früher' }, OLD)[0], /Gründung/);
+  assert.match(newSpaceErrors({ ...FULL, events: 'kalender' }, OLD)[0], /Kalender-URL/);
+});
+
+test('Vorbefüllen: nur leere Felder, gefundene benannt; Verzeichnis und Links', () => {
+  const { data, added } = mergeFound({ ...DATA, init: '2012' }, { init: 20200101, workshops: ['3d'], weekly: { weekday: 2, time: 930 }, events: '', spaceapi: 'https://x.example/api' });
+  assert.deepEqual(added, ['Werkstätten', 'Treffen', 'SpaceAPI']);
+  assert.deepEqual([data.init, data.weekday, data.time, data.found], ['2012', '2', '09:30', added]);
+  assert.deepEqual(cleanSpaceData(parseNewSpaceIssue(issue(1, data)).data).workshops, ['3d']);
+  const entries = [{ endpoint: 'https://a', data: { space: 'A', url: 'https://www.test.example/' } }, { endpoint: 'https://b', data: { space: 'B', url: 'https://b.example', location: { lat: 1, lon: 1 } } }];
+  assert.equal(matchDirectory(DATA, entries).endpoint, 'https://a');
+  assert.equal(matchDirectory({ ...DATA, website: 'https://andere.example' }, entries), null);
+  const links = findLinks('<a href="/termine/">T</a> <a href="/spaceapi.json">API</a> <a href="https://calendar.google.com/calendar/embed?src=x">K</a>', 'https://test.example/');
+  assert.deepEqual(links, { events: 'https://calendar.google.com/calendar/embed?src=x', spaceapi: 'https://test.example/spaceapi.json' });
 });

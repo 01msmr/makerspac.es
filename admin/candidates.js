@@ -4,13 +4,16 @@
 import { candidateMap, coordsOfAddress } from './candidate-map.js';
 import { swap } from './swap.js';
 import { paneEnabled, loadPane, clearPane, pageLink } from './pane.js';
+import { WORKSHOP_TYPES } from '../js/data/workshop-types.js';
 import { REPO, SPACE_STYLES, parseNewSpaceIssue, cleanSpaceData, newSpaceBody, newSpaceErrors, newSpaceNeighbours, addressFromPhoton, OK_LABEL } from './admin-lib.js';
 
 /** [Feld, Beschriftung]: oben, was zum Bestätigen zu prüfen ist (wer und wo), der Rest eingeklappt */
 const REQUIRED = [['name', 'Name'], ['website', 'Website']];
 const ADDRESS = [['street', 'Straße'], ['number', 'Hausnummer'], ['ext', 'Zusatz'], ['plz', 'PLZ'], ['city', 'Ort'], ['country', 'Land']];
 const PIN = [['lat', 'Breite'], ['long', 'Länge']];
-const OPTIONAL = [['style', 'Art']];
+const OPTIONAL = [['style', 'Art'], ['linkText', 'Link-Text'], ['init', 'Gründung (Jahr oder Datum)'], ['weekday', 'Wöchentliches Treffen'], ['time', 'Uhrzeit'],
+  ['events', 'Kalender-URL'], ['spaceapi', 'SpaceAPI-URL']];
+const CHOICES = { style: SPACE_STYLES.map(s => [s, s]), weekday: [['', '–'], ['1', 'Montag'], ['2', 'Dienstag'], ['3', 'Mittwoch'], ['4', 'Donnerstag'], ['5', 'Freitag'], ['6', 'Samstag'], ['0', 'Sonntag']] };
 const found = new Map();   // Issue-Nummer → Anschrift aus den Koordinaten (je Seitenaufruf nur eine Abfrage)
 let restOpen = false;
 
@@ -28,7 +31,8 @@ export function renderCandidates(box, ctx) {
 }
 
 function values() {
-  return cleanSpaceData({ ...view.item.data, ...Object.fromEntries(Object.entries(view.inputs).map(([k, i]) => [k, i.value])) });
+  const workshops = [...view.box.querySelectorAll('#cand input[name=ws]:checked')].map(i => i.value);
+  return cleanSpaceData({ ...view.item.data, ...Object.fromEntries(Object.entries(view.inputs).map(([k, i]) => [k, i.value])), workshops });
 }
 
 function show() {
@@ -41,15 +45,19 @@ function show() {
   const d = cleanSpaceData(view.item.data), errors = el('p', { id: 'cand-errors', role: 'status' }), links = el('p', { id: 'cand-links' });
   view.inputs = {};
   const field = ([key, label]) => {
-    const input = key === 'style' ? el('select', {}, ...SPACE_STYLES.map(s => el('option', { value: s, textContent: s }))) : el('input', { autocomplete: 'off', spellcheck: false });
+    const input = CHOICES[key] ? el('select', {}, ...CHOICES[key].map(([value, textContent]) => el('option', { value, textContent })))
+      : el('input', { autocomplete: 'off', spellcheck: false, type: key === 'time' ? 'time' : 'text' });
     input.value = Number.isNaN(d[key]) ? '' : String(d[key]);
     input.name = key;
     view.inputs[key] = input;
     return el('label', {}, el('span', { textContent: label }), input);
   };
-  const rest = el('details', { open: restOpen }, el('summary', { textContent: 'Art (auch später)' }),
-    el('div', { className: 'cand-grid' }, ...OPTIONAL.map(field)));
-  rest.addEventListener('toggle', () => { restOpen = rest.open; });
+  const workshops = el('div', { className: 'cand-workshops' }, ...Object.entries(WORKSHOP_TYPES).map(([value, { label }]) =>
+    el('label', {}, el('input', { type: 'checkbox', name: 'ws', value, checked: d.workshops.includes(value) }), ` ${label}`)));
+  const rest = el('details', { open: restOpen || d.found.length > 0 },
+    el('summary', { textContent: `Weitere Eigenschaften (auch später)${d.found.length ? ` — automatisch gefunden, bitte prüfen: ${d.found.join(', ')}` : ''}` }),
+    el('div', { className: 'cand-grid' }, ...OPTIONAL.map(field)), el('p', { className: 'hint', textContent: 'Werkstätten' }), workshops);
+  rest.querySelector('summary').addEventListener('click', () => { restOpen = !rest.open; });
   const hint = el('p', { className: 'hint' });
   const mapBox = el('div', { id: 'cand-map' });
   const fromAddress = el('button', { type: 'button', textContent: 'Pin aus Adresse' });
@@ -64,7 +72,8 @@ function show() {
     errors.textContent = newSpaceErrors(v, ctx.locations()).join(' · ');
     const near = newSpaceNeighbours(v, ctx.locations());
     neighbours.textContent = near.length ? `Schon an dieser Adresse: ${near.join(', ')} — nur übernehmen, wenn es ein anderer Space ist.` : '';
-    links.replaceChildren(/^https?:\/\//.test(v.website) ? pageLink('Website ↗', v.website, 'Webseite') : '', ' ', webLink(v.osm, 'OpenStreetMap'), ' ',
+    const inPane = (url, text, title) => (/^https?:\/\//.test(url) ? pageLink(text, url, title) : '');
+    links.replaceChildren(inPane(v.website, 'Website ↗', 'Webseite'), ' ', inPane(v.events, 'Kalender ↗', 'Kalender'), ' ', webLink(v.spaceapi, 'SpaceAPI'), ' ', webLink(v.osm, 'OpenStreetMap'), ' ',
       webLink(`https://www.openstreetmap.org/?mlat=${v.lat}&mlon=${v.long}#map=18/${v.lat}/${v.long}`, 'Pin'), ' ', webLink(view.item.url, `#${view.item.number}`));
   };
   const movePin = candidateMap(mapBox, view.inputs.lat, view.inputs.long, () => check());
@@ -145,7 +154,7 @@ async function decide(kind) {
 
 document.addEventListener('keydown', e => {
   if (!view?.item || !view.ctx.items() || view.box.hidden || e.ctrlKey || e.metaKey || e.altKey) return;
-  if (/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+  if (/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) && e.target.type !== 'checkbox') return;
   const kind = { y: 'ok', n: 'reject', ä: 'later' }[e.key.toLowerCase()];
   if (!kind) return;
   e.preventDefault();

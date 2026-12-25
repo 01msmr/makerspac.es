@@ -116,6 +116,10 @@ tr.warn th::after { content: " ⚠"; color: var(--space-unknown); }
 #inbox .pane-link[aria-pressed="true"] { font-weight: 700; }
 .cand-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: .6rem 1rem; }
 #cand label { display: flex; flex-direction: column; gap: .2rem; min-width: 0; color: var(--hover-text-color); }
+#cand details > .hint { margin: .9rem 0 .35rem; }
+.cand-workshops { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: .3rem 1rem; }
+#cand .cand-workshops label { flex-direction: row; align-items: center; color: var(--text-color); }
+#cand .cand-workshops input { width: auto; }
 #cand label button { font: inherit; padding: .4rem .5rem; border-radius: 8px; }
 #cand input, #cand select { font: inherit; width: 100%; box-sizing: border-box; padding: .4rem .5rem; color: var(--text-color); background: var(--bg-color); border: 1px solid var(--dropdown-border); border-radius: 8px; }
 #cand-links a { margin-right: 1rem; }
