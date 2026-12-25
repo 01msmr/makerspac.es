@@ -14,7 +14,7 @@ const FRAME_LEFT = 14;   // so weit reicht das ::after des Rahmens nach links (=
 const BEND_STEPS = 12;   // Stützstellen des mitbiegenden Schweifendes
 const SVG = 'http://www.w3.org/2000/svg';
 const OVERLAP = 28;      // so weit vor dem Ende der Verengung beginnt schon der erste Bogen: der Schweif biegt mit
-const GLIDE_MS = 180;    // so lange gleiten Schweif und Linie zum nächsten Eintrag
+const GLIDE_MS = 120;    // so lange gleiten Schweif und Linie zum nächsten Eintrag
 const GAP_MS = 150;      // so lange gilt die eben gelöste Verbindung noch als Start (Maus zwischen zwei Einträgen)
 
 /** @typedef {{ x: number, y: number }} Point */

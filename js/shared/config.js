@@ -107,7 +107,7 @@ const SETTINGS = {
   peekOpenMs:            150,    // Maus so lange auf dem flachen Popup → wächst zum ganzen (kürzer wäre es beim Darüberfahren schon offen)
   peekHideMs:            300,    // so lange bleiben flaches Popup und Namensliste nach dem Verlassen stehen: Weg vom Pin/Kreis dorthin
   popupMorphMs:          150,    // flaches Popup ↔ ganzes Popup
-  popupScaleMs:          150,    // Popup wächst aus der Pfeilspitze bzw. schrumpft hinein
+  popupScaleMs:          120,    // Popup wächst aus der Pfeilspitze bzw. schrumpft hinein
   namesShowMs:            150,   // Maus so lange auf einem Kreis → Namensliste (beim Darüberstreichen blitzt so nichts auf; gefühlt noch sofort)
   popupDelayMs:           0,      // Popup öffnet sofort (Maus auf einem Listeneintrag; am Pin erst per Klick)
   popupGraceFromListMs: 1500,    // Karenz nach Verlassen eines LISTENEINTRAGS (Weg Dropdown → Pin/Popup ist länger als Pin → Popup); Betreten des Popups macht es sticky

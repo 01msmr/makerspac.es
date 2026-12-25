@@ -490,9 +490,9 @@ test('Karte', { concurrency: 4 }, async t => {
       assert.notEqual(atItem(from), atItem(to));
       assert.deepEqual(steps.filter(path => path !== from && atItem(path) !== atItem(to)), [], 'der Schweif läuft dem Eintrag nie nach');
       const waited = await page.evaluate(() => window.__waited);
-      assert.ok(waited >= 170, `das Popup wartet auf das Gleiten der Linie (${waited | 0} ms)`);
+      assert.ok(waited >= 110, `das Popup wartet auf das Gleiten der Linie (${waited | 0} ms)`);
       const pinWaited = await page.evaluate(() => window.__pinWaited);
-      assert.ok(pinWaited >= 170, `auch der Pin wird erst groß, wenn die Linie da ist (${pinWaited | 0} ms)`);
+      assert.ok(pinWaited >= 110, `auch der Pin wird erst groß, wenn die Linie da ist (${pinWaited | 0} ms)`);
       const grown = await page.evaluate(() => window.__grown);
       assert.ok(grown.length && Math.max(...grown) > 0.2, `das Wachsen ist zu sehen, nicht erst danach das Einblenden: ${grown}`);
     }),
