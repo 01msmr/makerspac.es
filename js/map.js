@@ -162,6 +162,9 @@ function loadExtrasWhenIdle() {
     }, 1500);
   }
 
+  // Popups wachsen aus der Pfeilspitze und schrumpfen dorthin zurück
+  whenIdle(async () => (await import('./map/popup-scale.js')).initPopupScale(appContext.map), 1500);
+
   whenIdle(() => preloadStyles(), 3000);   // Einstellungen, Dialoge, „+“-Fenster
 
   // Begrüßung: Favoriten mit Termin in ≤ 3 Std. als Karte, geschlossen als kleiner Kreis

@@ -24,7 +24,8 @@ export function adjustPopupPosition(popup, map, { pan = true, tight = false, sid
   const wrapper = el.querySelector('.leaflet-popup-content-wrapper');
   if (!wrapper) return;
 
-  // Reset
+  // Reset. Ein laufendes Wachsen (popup-scale.js) endet hier: gemessen wird das ganze Popup
+  el.getAnimations?.().forEach(animation => { if (animation.id === 'popup-scale') animation.cancel(); });
   wrapper.style.transform = '';
   el.style.removeProperty('--tip-dx');
   el.classList.remove('popup-flipped');
