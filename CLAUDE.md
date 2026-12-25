@@ -271,7 +271,7 @@ npm run validate                 # locations.json + loc-enrichment.json prüfen
 **Größen-Grenzen sind Ziele, keine Messerkante** — bis 5 % darüber nur ein Hinweis (`tests/_limits.js`). Dafür weder Kommentare streichen noch Code verrenken; mehr als das vorher fragen.
 
 **Testumfang lokal: so wenig wie nötig** — übermäßiges Testen stört den Nutzer. `deploy.yml` prüft vor dem Veröffentlichen ohnehin alles (bei Rot geht nichts online), lokal wird das nicht verdoppelt:
-- Text, Farbe, Deckkraft (ohne Bezug zu Animation, Zeiten oder Verhalten): nur die Unit-Tests
+- Text, Farbe, Deckkraft (ohne Bezug zu Animation, Zeiten oder Verhalten): nur die Unit-Tests — kein Browser-Test, kein Bild; `deploy.yml` lässt die Browser-Tests dann selbst weg (`tools/only-values.js`, im Zweifel mit). Nach dem Wunsch ändern, Unit-Tests, fragen, online.
 - Eine CSS-Regel, ein Wert, ein Verhalten: Unit-Tests + die betroffene Browser-Datei (`node --test tests/browser/<name>.test.js`), einmal
 - Neuer oder korrigierter Browser-Test: höchstens zwei Läufe seiner Datei; misst er Zeiten, einen davon mit gebremstem Rechner (CDP `Emulation.setCPUThrottlingRate` 6)
 - Ganze Suite (`npm run test:browser`) und Bildvergleich (`npm run visual`) nur bei Umbau, Ladepfad oder `sw.js`, je einmal

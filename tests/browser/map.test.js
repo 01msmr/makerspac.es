@@ -448,6 +448,7 @@ test('Karte', { concurrency: 4 }, async t => {
     flow('Desktop: Von Eintrag zu Eintrag gleiten Schweif und Linie zum nächsten Pin', DESKTOP, async page => {
       await settledZoom(page);
       const items = page.locator('#suggestions-dropdown .listing-item[data-location-id]');
+      await page.waitForTimeout(1800);   // popup-scale.js wird in Leerlaufzeit nachgeladen
       await items.nth(2).hover();   // die erste Mausbewegung zählt nicht (hasMouseMoved)
       await items.nth(1).hover();
       await page.waitForTimeout(600);
