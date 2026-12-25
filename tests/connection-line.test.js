@@ -1,4 +1,4 @@
-// tests/connection-line.test.js — Linie vom Listeneintrag zum Pin: ein Umriss mit dem Schweif (Zusammenspiel mit Karte und Liste: tests/browser/map.test.js)
+// tests/connection-line.test.js — Linie vom Listeneintrag zum Pin: Schweif als Fläche, Linie als Strich (Zusammenspiel mit Karte und Liste: tests/browser/map.test.js)
 // Läuft mit: node --test tests/connection-line.test.js
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
@@ -20,15 +20,17 @@ test('Schweif: volle Höhe an der Listenkante, am linken Ende so dick wie die Li
   assert.deepEqual([[50, 203], [68, 237], [100, 237]].flat(), bottom);
 });
 
-test('Linie: beginnt waagerecht am Schweif und endet mit runder Kappe am Pin, überall gleich dick', () => {
+test('Linie: eine einzige Kurve als Strich; sie setzt dort an, wo der Schweif endet, und endet am Pin', () => {
   for (const to of [{ x: 200, y: 500 }, { x: 880, y: 90 }, { x: 1100, y: 640 }]) {   // links unten, nah am Schweif, rechts davon
-    const from = { x: 900, y: 300 }, path = line.linePath(from, to, 3);
-    const [upper, lower] = path.split('A3 3 0 0 0 ').map(half => half.replace(/^L/, '').split('L').map(point => point.split(' ').map(Number)));
-    lower.reverse();
-    assert.equal(upper.length, lower.length);
-    upper.forEach(([x, y], i) => assert.ok(Math.abs(Math.hypot(x - lower[i][0], y - lower[i][1]) - 6) < 0.05));
-    assert.ok(Math.abs(upper[0][0] - 928) < 0.6 && Math.abs(upper[0][1] - 297) < 0.1, `Anfang ${upper[0]}`);   // 28 px vor dem Schweifende
-    assert.ok(Math.hypot((upper.at(-1)[0] + lower.at(-1)[0]) / 2 - to.x, (upper.at(-1)[1] + lower.at(-1)[1]) / 2 - to.y) < 0.02, 'Ende am Pin');
+    const from = { x: 900, y: 300 }, { bend, stroke } = line.linePath(from, to, 3, 37);
+    assert.match(stroke, /^M[^C]+C[^CL]+$/, 'genau ein Kurvenbefehl');
+    assert.deepEqual(numbers(stroke).slice(-2), [to.x, to.y]);
+    const points = bend.split('L').slice(1).map(point => point.split(' ').map(Number)), half = points.length / 2;
+    const [upper, lower] = [points.slice(0, half), points.slice(half).reverse()];
+    assert.ok(Math.abs(upper[0][0] - 928) < 0.1, `beginnt 28 px vor dem Schweifende: ${upper[0]}`);
+    const a = upper.at(-1), b = lower.at(-1), start = numbers(stroke).slice(0, 2);
+    assert.ok(Math.hypot((a[0] + b[0]) / 2 - start[0], (a[1] + b[1]) / 2 - start[1]) < 0.05, 'Strich setzt am Ende der Fläche an');
+    assert.ok(Math.abs(Math.hypot(a[0] - b[0], a[1] - b[1]) - 6) < 0.05, 'dort so dick wie der Strich');
   }
 });
 
@@ -57,7 +59,7 @@ test('Linie: der zweite Bogen ist 20 % der Breite, aber mindestens 60 px und hö
 
 test('Linie: beginnt vor dem Ende der Verengung und schließt dort ohne Stufe an den Schweif an', () => {
   const x = 100, y = 200, h = 37, w = 3;   // Listenkante, Mitte und halbe Höhe des Eintrags
-  const path = line.tailPath(x, y, h, w, line.linePath({ x: x - 82, y }, { x: -600, y: 500 }, w, h), 0, 28);
+  const path = line.tailPath(x, y, h, w, line.linePath({ x: x - 82, y }, { x: -600, y: 500 }, w, h).bend, 0, 28);
   const [before, after] = path.split(/L(.+)/);                  // Flanke des Schweifs | Linie und Rest
   const cut = numbers(before).slice(-2), first = numbers(after).slice(0, 2);
   assert.ok(Math.hypot(cut[0] - first[0], cut[1] - first[1]) < 0.05, `${cut} gegen ${first}`);

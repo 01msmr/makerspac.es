@@ -73,7 +73,7 @@ Neue Module müssen auf die passende Phase warten: `await appContext.waitFor('ph
 Module verbinden sich über Importe oder typisierte Felder in `app-context.js`, **nie** über eigene `window`-Variablen (nur `window.app` für Konsole/Tests; Wächter `tests/no-globals.test.js`); `tsc` meldet null Fehler (`tests/typecheck.test.js`).
 
 ### Linie zum Pin
-Linie und Schweif sind ein Umriss (`connection-line.js`) und folgen der Karte selbst. Bewegt sich die Liste: `listingCore.updateConnection()` — wirkt **nur wenn `listingCore.currentHoverItem` gesetzt** ist
+Schweif (Fläche) und Linie (Strich) sind ein SVG (`connection-line.js`) und folgen der Karte selbst. Bewegt sich die Liste: `listingCore.updateConnection()` — wirkt **nur wenn `listingCore.currentHoverItem` gesetzt** ist
 (bei Item-Clicks im Desktop-Modus: `listingCore.currentHoverItem = activeItem`). Weg damit: `clearConnection()`.
 
 ### Dropdown — auf Touch-Geräten ABSOLUT NIEMALS schließen

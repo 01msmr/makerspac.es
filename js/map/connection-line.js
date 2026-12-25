@@ -1,6 +1,6 @@
 // @ts-check
-// connection-line.js — Verbindung vom markierten Listeneintrag zu seinem Pin: Linie und Schweif sind EIN Umriss (Desktop).
-// Ein <div> in der Karten-Ebene LINE_PANE (Schein 500 → Linie 550 → Pins 600 → Popups 700), in Form geschnitten per clip-path.
+// connection-line.js — Verbindung vom markierten Listeneintrag zu seinem Pin: Schweif und Linie (Desktop).
+// Ein <svg> in der Karten-Ebene LINE_PANE (Schein 500 → Linie 550 → Pins 600 → Popups 700) mit zwei Pfaden: der Schweif als Fläche, die Linie als Strich.
 // Rand und Schatten der Liste liegen über der Karte. Dieses Stück malt der Listenrahmen selbst (::after, main-components.css) mit derselben Form (--tail).
 
 import { isPhone, isTouch } from '../shared/layout-mode.js';
@@ -10,9 +10,9 @@ const LINE_PANE_Z = 550;
 const TAIL_WIDTH = 82;   // Schweif von der Listenkante bis zur Linie
 const CORNER = 30;       // Umriss des Rahmens reicht so weit in die Liste (runde Ecke unten; wie viel davon gemalt wird, regelt das CSS)
 const FRAME_LEFT = 14;   // so weit reicht das ::after des Rahmens nach links (= Schattenbreite, main-components.css)
-const STEPS = 60;        // Stützstellen der Linie
+const BEND_STEPS = 12;   // Stützstellen des mitbiegenden Schweifendes
+const SVG = 'http://www.w3.org/2000/svg';
 const OVERLAP = 28;      // so weit vor dem Ende der Verengung beginnt schon der erste Bogen: der Schweif biegt mit
-const SWING = 1.4;       // Schwung am Start: so viel früher biegt die Linie nach dem Schweif ab (0 = reine Bézierkurve)
 
 /** @typedef {{ x: number, y: number }} Point */
 /** @typedef {{ item: HTMLElement, marker: any, color: string, weight: number }} Connection */
@@ -21,7 +21,7 @@ const SWING = 1.4;       // Schwung am Start: so viel früher biegt die Linie na
 let map = null;
 /** @type {Connection | null} */
 let current = null;
-/** @type {HTMLElement | null} */
+/** @type {SVGSVGElement | null} */
 let line = null;
 /** @type {HTMLElement | null} */
 let frame = null;
@@ -50,8 +50,7 @@ function flankT(dx) {
 export function tailPath(x, y, h, w, rest = '', right = 0, cut = 0) {
   // Flanke bis zum Schnitt (de Casteljau); ohne Schnitt die ganze Kurve
   const [a, b, c] = flank(h, w), t = cut ? flankT(cut - TAIL_WIDTH) : 1;
-  const mid = (/** @type {Point} */ from, /** @type {Point} */ to) => ({ x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t });
-  const c1 = mid(a, b), c2 = mid(c1, mid(b, c)), end = onCurve(flank(h, w), t);
+  const c1 = lerp(a, b, t), c2 = lerp(c1, lerp(b, c, t), t), end = onCurve(flank(h, w), t);
   const p = (/** @type {Point} */ q, /** @type {number} */ side) => xy(x + q.x, y + side * q.y);
   return `M${xy(x + right, y - h)}L${p(a, -1)}C${p(c1, -1)} ${p(c2, -1)} ${p(end, -1)}${rest}` +
     `L${p(end, 1)}C${p(c2, 1)} ${p(c1, 1)} ${p(a, 1)}L${xy(x + right, y + h)}Z`;
@@ -89,40 +88,48 @@ export function guidePoints(from, to) {
   return [from, { x: first, y: from.y }, { x: second, y: to.y }, to];
 }
 
+const between = (/** @type {Point} */ to, /** @type {Point} */ from) => ({ x: to.x - from.x, y: to.y - from.y });
+const lerp = (/** @type {Point} */ a, /** @type {Point} */ b, /** @type {number} */ t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+
 /** Punkt auf der Bézierkurve (de Casteljau, beliebig viele Leitpunkte) @param {Point[]} points @param {number} t @returns {Point} */
 function onCurve(points, t) {
   if (points.length === 1) return points[0];
-  return onCurve(points.slice(1).map((b, i) => ({ x: points[i].x + (b.x - points[i].x) * t, y: points[i].y + (b.y - points[i].y) * t })), t);
+  return onCurve(points.slice(1).map((b, i) => lerp(points[i], b, t)), t);
 }
 
 /**
- * Umriss der Linie: obere Kante bis zum Pin, runde Kappe, untere Kante zurück. Sie beginnt OVERLAP px vor dem Ende der Verengung und übernimmt
- * dort deren Dicke. Die Griffe zählen ab dem Ende des Schweifs, die Ankunft am Pin hängt also nicht von OVERLAP ab.
+ * Die Linie in zwei Teilen. `bend`: die ersten OVERLAP px, in denen der Schweif noch schmaler wird und schon abbiegt (Umriss, gehört in `tailPath`).
+ * `stroke`: der Rest als Strich fester Dicke, eine Bézierkurve aus vier Punkten, abgeschnitten an der Stelle, an der die Verengung endet.
+ * Die Griffe zählen ab dem Ende des Schweifs, die Ankunft am Pin hängt also nicht von OVERLAP ab.
  * @param {Point} from Ende des Schweifs @param {Point} to Pin @param {number} w halbe Dicke @param {number} [h] halbe Höhe des Eintrags
  */
 export function linePath(from, to, w, h = w) {
-  const guides = [{ x: from.x + OVERLAP, y: from.y }, ...guidePoints(from, to).slice(1)];
-  // Am Anfang dichter abtasten: dort läuft die Verengung zu Ende
-  const near = Math.min(0.5, OVERLAP / (3 * Math.abs(guides[1].x - guides[0].x)));
-  const ts = [...Array.from({ length: 12 }, (_, i) => near * i / 12), ...Array.from({ length: STEPS + 1 }, (_, i) => i / STEPS).filter(t => t >= near)];
-  const points = ts.map(t => {
-    // t²(1−t)³ wirkt nur im vorderen Teil und ist an beiden Enden null: Anlauf und Ankunft bleiben waagerecht
-    const { x, y } = onCurve(guides, t);
-    return { x, y: y + (to.y - from.y) * SWING * t * t * (1 - t) ** 3 };
+  const curve = [{ x: from.x + OVERLAP, y: from.y }, ...guidePoints(from, to).slice(1)];
+  const [p0, p1, p2, p3] = curve;
+  // Abtasten, bis der zurückgelegte Weg OVERLAP erreicht; den letzten Punkt genau dorthin setzen
+  const step = Math.min(0.5, OVERLAP / (3 * Math.abs(p1.x - p0.x))) / BEND_STEPS;
+  const points = [{ ...p0, t: 0, run: 0 }];
+  let last = points[0];
+  while (last.run < OVERLAP && last.t < 1) {
+    const t = Math.min(1, last.t + step), q = onCurve(curve, t);
+    last = { ...q, t, run: last.run + Math.hypot(q.x - last.x, q.y - last.y) };
+    points.push(last);
+  }
+  const before = points[points.length - 2];
+  const cut = last.run > OVERLAP ? before.t + (last.t - before.t) * (OVERLAP - before.run) / (last.run - before.run) : last.t;
+  points[points.length - 1] = { ...onCurve(curve, cut), t: cut, run: Math.min(last.run, OVERLAP) };
+
+  const slope = [between(p1, p0), between(p2, p1), between(p3, p2)];   // Richtung der Kurve
+  const edge = (/** @type {number} */ side) => points.map(({ x, y, t, run }) => {
+    const d = onCurve(slope, t), half = onCurve(flank(h, w), flankT(OVERLAP - TAIL_WIDTH - run)).y, scale = side * half / (Math.hypot(d.x, d.y) || 1);
+    return xy(x - d.y * scale, y + d.x * scale);
   });
-  let run = 0;   // zurückgelegter Weg: so weit ist die Verengung noch nicht fertig
-  const half = points.map((q, i) => {
-    run += i ? Math.hypot(q.x - points[i - 1].x, q.y - points[i - 1].y) : 0;
-    return run < OVERLAP ? onCurve(flank(h, w), flankT(OVERLAP - TAIL_WIDTH - run)).y : w;
-  });
-  const edge = (/** @type {number} */ side) => points.map(({ x, y }, i) => {
-    // am Anfang genau waagerecht nach links, sonst stieße die Linie schief an den Schweif
-    const a = points[Math.max(0, i - 1)], b = i ? points[Math.min(points.length - 1, i + 1)] : { x: x - 1, y }, dx = b.x - a.x, dy = b.y - a.y;
-    const scale = side * half[i] / (Math.hypot(dx, dy) || 1);
-    return xy(x - dy * scale, y + dx * scale);
-  });
-  const back = edge(-1).reverse();
-  return `L${edge(1).join('L')}A${w} ${w} 0 0 0 ${back.join('L')}`;
+  // Rest der Kurve ab `cut` (de Casteljau)
+  const a = lerp(p0, p1, cut), b = lerp(p1, p2, cut), c = lerp(p2, p3, cut), d = lerp(a, b, cut), e = lerp(b, c, cut), start = lerp(d, e, cut);
+  return {
+    bend: `L${edge(1).join('L')}L${edge(-1).reverse().join('L')}`,
+    stroke: `M${xy(start.x, start.y)}C${xy(e.x, e.y)} ${xy(c.x, c.y)} ${xy(p3.x, p3.y)}`,
+  };
 }
 
 /** Wo der Pin gerade steht. Während des Zoomens schiebt ihn das CSS, dann zählt seine Lage auf dem Bildschirm @param {any} marker @param {DOMRect} area @returns {Point} */
@@ -154,14 +161,18 @@ function draw() {
   const area = map.getContainer().getBoundingClientRect(), edge = box.getBoundingClientRect();
   const x = edge.left - area.left, y = top + h - area.top, origin = map.containerPointToLayerPoint([0, 0]);
   if (!line) {
-    line = document.createElement('div');
-    line.className = 'connection-line';
+    line = document.createElementNS(SVG, 'svg');
+    line.setAttribute('class', 'connection-line');
+    line.append(document.createElementNS(SVG, 'path'), document.createElementNS(SVG, 'path'));
     /** @type {HTMLElement} */ (map.getPane(LINE_PANE)).append(line);
   }
   line.style.left = `${origin.x}px`;
   line.style.top = `${origin.y}px`;
-  line.style.background = color;
-  line.style.clipPath = `path("${tailPath(x, y, h, w, linePath({ x: x - TAIL_WIDTH, y }, pinPoint(marker, area), w, h), 0, OVERLAP)}")`;
+  line.style.color = color;
+  const { bend, stroke } = linePath({ x: x - TAIL_WIDTH, y }, pinPoint(marker, area), w, h), [tail, rest] = line.children;
+  tail.setAttribute('d', tailPath(x, y, h, w, bend, 0, OVERLAP));
+  rest.setAttribute('d', stroke);
+  rest.setAttribute('stroke-width', String(weight));
   frame = box;
   frame.style.setProperty('--tail', `path("${tailPath(FRAME_LEFT, top + h - snap(edge.top), h, w, '', CORNER)}")`);
   frame.style.setProperty('--tail-color', color);

@@ -81,12 +81,19 @@
   border-color: transparent transparent transparent var(--space-open);
 }
 
-/* ═══ Linie vom markierten Eintrag zum Pin (Umriss: connection-line.js) ═══ */
+/* ═══ Linie vom markierten Eintrag zum Pin (SVG: connection-line.js) ═══ */
 .connection-line {
   position: absolute;
   width: 100vw;
   height: 100vh;
+  overflow: visible;
   pointer-events: none;
+  fill: currentColor;          /* Schweif */
+}
+.connection-line path + path {  /* Linie, Dicke setzt das JS */
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
 }
 
 /* Rand und Schatten der Liste liegen über der Karte, also auch über dem Anfang des Schweifs. Dieses Stück malt der Rahmen der Liste selbst,
