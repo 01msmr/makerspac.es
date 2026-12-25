@@ -112,4 +112,5 @@ test('Vorbefüllen: nur leere Felder, gefundene benannt; Verzeichnis und Links',
   assert.equal(matchDirectory({ ...DATA, website: 'https://andere.example' }, entries), null);
   const links = findLinks('<a href="/termine/">T</a> <a href="/spaceapi.json">API</a> <a href="https://calendar.google.com/calendar/embed?src=x">K</a>', 'https://test.example/');
   assert.deepEqual(links, { events: 'https://calendar.google.com/calendar/embed?src=x', spaceapi: 'https://test.example/spaceapi.json' });
+  assert.equal(findLinks('<a href="https://test.example/public.ics">ICS</a>', 'https://test.example/').events, '');
 });

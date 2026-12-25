@@ -14,6 +14,10 @@ on:
         description: "Höchstzahl (0 = alle noch nicht geprüften)"
         default: "0"
         type: string
+      force:
+        description: "Auch schon geprüfte noch einmal (füllt weiter nur leere Felder)"
+        type: boolean
+        default: false
 
 concurrency:
   group: enrich-newspace
@@ -36,6 +40,8 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           MODE: ${{ inputs.mode }}
           LIMIT: ${{ inputs.limit }}
+          FORCE: ${{ inputs.force }}
         run: |
           ARGS=(--limit "$LIMIT"); if [ "$MODE" = "apply" ]; then ARGS+=(--apply); fi
+          if [ "$FORCE" = "true" ]; then ARGS+=(--force); fi
           node tools/enrich-newspace-issues.js "${ARGS[@]}"

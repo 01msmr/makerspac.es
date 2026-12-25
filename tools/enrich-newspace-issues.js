@@ -13,7 +13,7 @@ import { crawlSpace as crawlWorkshops, calcConfidence } from './workshop-crawler
 import { crawlSpace as crawlWeekly } from './weekly-crawler.js';
 
 const DIRECTORY_URL = 'https://raw.githubusercontent.com/SpaceApi/directory/master/directory.json';
-const OVERPASS_URL = 'https://overpass-api.de/api/interpreter';
+const OSM_URL = 'https://api.openstreetmap.org/api/0.6';
 const REPO_API = 'repos/{owner}/{repo}/issues';
 const AGENT = { 'User-Agent': 'makerspaces-crawler/1.0 (https://makerspac.es; data enrichment)' };
 const PARALLEL = 8;
@@ -32,7 +32,7 @@ export function matchDirectory(data, entries) {
   return near.length === 1 ? near[0] : null;
 }
 
-const CALENDAR_HOST = /calendar\.google\.com|meetup\.com\/[^/]+|pretix\.|\.ics(\?|$)|\/apps\/calendar\/p\//i;
+const CALENDAR_HOST = /calendar\.google\.com|meetup\.com\/[^/]+|pretix\.|\/apps\/calendar\/p\//i;
 const CALENDAR_PATH = /\/(kalender|calendar|termine|events?|veranstaltungen|agenda|calendrier|calendario|agenda-2\d{3})\/?$/i;
 
 /** Kalender- und SpaceAPI-Adresse, die die Startseite selbst verlinkt */
@@ -41,7 +41,7 @@ export function findLinks(html, pageUrl) {
   for (const [, href] of html.matchAll(/(?:href|src)\s*=\s*["']([^"'<>\s]+)["']/gi)) {
     let url;
     try { url = new URL(href.replace(/&amp;/g, '&'), pageUrl); } catch { continue; }
-    if (!/^https?:$/.test(url.protocol)) continue;
+    if (!/^https?:$/.test(url.protocol) || !calendarPage(url.href)) continue;
     if (!spaceapi && /space-?api[^/]*\.json$|\/space-?api\/?$/i.test(url.pathname)) spaceapi = url.href;
     else if (!events && CALENDAR_HOST.test(url.href) && !/\/embed\.js/.test(url.pathname)) events = url.href;
     else if (!ownEvents && hostOf(url.href) === hostOf(pageUrl) && CALENDAR_PATH.test(url.pathname)) ownEvents = url.href;
@@ -87,22 +87,28 @@ async function loadDirectory() {
   return entries;
 }
 
-/** OSM „start_date“ je Objekt-Adresse */
+/** OSM „start_date“ je Objekt-Adresse (offizielle Schnittstelle, 200 Objekte je Anfrage) */
 async function loadStartDates(urls) {
-  const ids = { node: [], way: [], relation: [] };
-  for (const u of urls) { const m = /openstreetmap\.org\/(node|way|relation)\/(\d+)/.exec(u); if (m) ids[m[1]].push(m[2]); }
-  const parts = Object.entries(ids).filter(([, v]) => v.length).map(([k, v]) => `${k}(id:${v.join(',')});`);
-  if (!parts.length) return new Map();
-  const json = await getJson(OVERPASS_URL, { method: 'POST', timeout: 90000, headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({ data: `[out:json][timeout:80];(${parts.join('')});out tags;` }).toString() });
-  if (!json) console.log('OSM (Overpass) nicht erreichbar — Gründungsdaten aus OSM fehlen in diesem Lauf');
-  return new Map((json?.elements || []).filter(e => initNumber(e.tags?.start_date)).map(e => [`https://www.openstreetmap.org/${e.type}/${e.id}`, e.tags.start_date]));
+  const ids = { node: new Set(), way: new Set(), relation: new Set() }, dates = new Map();
+  for (const u of urls) { const m = /openstreetmap\.org\/(node|way|relation)\/(\d+)/.exec(u); if (m) ids[m[1]].add(m[2]); }
+  for (const [type, set] of Object.entries(ids)) {
+    const list = [...set];
+    for (let i = 0; i < list.length; i += 200) {
+      const json = await getJson(`${OSM_URL}/${type}s.json?${type}s=${list.slice(i, i + 200).join(',')}`, { timeout: 60000 });
+      if (!json) console.log(`OSM nicht erreichbar (${type}) — Gründungsdaten aus OSM fehlen`);
+      for (const e of json?.elements || []) if (initNumber(e.tags?.start_date)) dates.set(`https://www.openstreetmap.org/${e.type}/${e.id}`, e.tags.start_date);
+    }
+  }
+  return dates;
 }
+
+/** Nur Seiten: eine .ics-Datei würde beim Klick auf der Karte bloß heruntergeladen */
+const calendarPage = url => (url && !/^webcal:|\.ics($|\?)/i.test(url) ? url : '');
 
 async function crawl(data, directory, startDates) {
   const found = { init: startDates.get(data.osm) || '' };
   const entry = matchDirectory(data, directory);
-  if (entry) Object.assign(found, { spaceapi: entry.endpoint, events: entry.data.feeds?.calendar?.url || '' });
+  if (entry) Object.assign(found, { spaceapi: entry.endpoint, events: calendarPage(entry.data.feeds?.calendar?.url) });
   if (!/^https?:\/\//.test(data.website)) return found;
   try {
     const res = await fetch(data.website, { headers: AGENT, signal: AbortSignal.timeout(15000) });
