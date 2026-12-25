@@ -325,7 +325,10 @@ test('Karte', { concurrency: 4 }, async t => {
         await until(async () => assert.deepEqual(await popups(), [1, 0], name));
         assert.equal(await page.locator('.popup-peek').innerText(), pin.name);
         await page.evaluate(() => { window.faintest = 1; });
-        const tip = () => page.locator('.leaflet-popup-tip-container').first().boundingBox();
+        const tip = async () => {   // gemessen wird nach dem Wachsen (popup-scale.js)
+          await page.evaluate(() => Promise.all(document.getAnimations().filter(a => a.id === 'popup-scale').map(a => a.finished.catch(() => {}))));
+          return page.locator('.leaflet-popup-tip-container').first().boundingBox();
+        };
         assert.ok(await page.locator('.pin-big').count(), 'schon unter der Maus groß');
         await page.waitForTimeout(200);
         const flat = await tip();

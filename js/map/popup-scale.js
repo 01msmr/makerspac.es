@@ -4,7 +4,7 @@
 
 import AppConfig from '../shared/config.js';
 
-const SMALL = 0.15;
+const SMALL = 0;   // ganz in die Spitze hinein
 const ID = 'popup-scale';
 
 /** @param {any} map */

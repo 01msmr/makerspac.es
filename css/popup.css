@@ -12,6 +12,7 @@
   transition: opacity .1s linear;
 }
 .leaflet-popup[style*="opacity: 0"] ~ .leaflet-popup:not([style*="opacity: 0"]) { transition-delay: var(--dur-fast); }   /* so lange schrumpft das alte */
+.leaflet-popup[style*="opacity: 0"] ~ .popup-peek:not([style*="opacity: 0"]) { transition-delay: 0s; }   /* das flache folgt der Maus ohne Wartezeit */
 
 /* Karte unter dem Popup leicht unscharf. Eigene Ebene UNTER Fläche und Spitze: direkt am Wrapper würde die Spitze mit verwischt (helle Naht). */
 .leaflet-popup::before {
