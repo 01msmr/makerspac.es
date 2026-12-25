@@ -115,11 +115,11 @@ test('Such-Kopf', { concurrency: 4 }, async t => {
       await caret('prev');
       await until(async () => assert.deepEqual([await pinned(), await list.evaluate(el => el.scrollTop)], [first, 0]));
 
-      // Eintrag halb unter der Zeile: der Schweif setzt darunter an
-      const row = await page.locator(ITEM).nth(1).boundingBox();
+      // Eintrag halb unter der Zeile: der Schweif setzt darunter an (die Maus bleibt dabei auf demselben Eintrag)
+      const row = await page.locator(ITEM).first().boundingBox();
       await page.mouse.move(row.x + 60, row.y - 20);
-      await page.mouse.move(row.x + 90, row.y + row.height - 8, { steps: 3 });
-      await list.evaluate((el, by) => { el.scrollTop = by; }, Math.round(row.height * 1.4));
+      await page.mouse.move(row.x + 90, row.y + row.height * 0.75, { steps: 3 });
+      await list.evaluate((el, by) => { el.scrollTop = by; }, Math.round(row.height / 2));
       await until(async () => {
         const [top, head] = await page.evaluate(() => {
           const svg = document.querySelector('.connection-line'), header = document.querySelector('#suggestions-dropdown .country-group-header');
