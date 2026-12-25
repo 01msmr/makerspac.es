@@ -50,13 +50,13 @@ const LANDING_MIN = 60;
 /**
  * Leitpunkte der Linie: eine Bézierkurve mit vier Punkten, an beiden Enden waagerecht. Alles ist Anteil der Breite (Schweif bis Pin), darum hat
  * sie in jeder Entfernung dieselbe Form: erster Griff bis über den Pin, zweiter ein Drittel zurück.
- * Ohne Breite (Pin unter, über oder rechts vom Schweif) gibt es nichts aufzuteilen: dort eine runde Kehre, zwischen 150 und 30 px Breite
+ * Ohne Breite (Pin unter, über oder rechts vom Schweif) gibt es nichts aufzuteilen: dort eine runde Kehre, zwischen 100 und 20 px Breite
  * stufenlos gemischt, damit beim Verschieben der Karte nichts springt.
  * @param {Point} from @param {Point} to @returns {Point[]}
  */
 export function guidePoints(from, to) {
   const width = from.x - to.x;
-  const s = Math.max(0, Math.min(1, (150 - width) / 120)), turn = s * s * (3 - 2 * s);
+  const s = Math.max(0, Math.min(1, (100 - width) / 80)), turn = s * s * (3 - 2 * s);
   const mix = (/** @type {number} */ a, /** @type {number} */ b) => a + (b - a) * turn;
   const first = mix(to.x, from.x - Math.max(220, 0.5 * Math.abs(to.y - from.y)));
   const second = mix(to.x + Math.max(LANDING_MIN, LANDING * width), Math.min(from.x, to.x) - 250);
