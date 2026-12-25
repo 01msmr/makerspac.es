@@ -87,8 +87,6 @@ test('„offen“ ohne Bestätigung: tags höchstens 30 Min, 19–4 Uhr nur bis 
   assert.equal(shownStatus(shut, at('12:05'), B), null);
 });
 
-test('Hinweistext bleibt erhalten und verschwindet mit dem nächsten Status', () => {
-  const e = afterQuery(undefined, { status: null, message: 'nur mittwochs' }, at('10:00'));
-  assert.equal(afterQuery(e, { failed: true }, at('10:15')).m, 'nur mittwochs');
-  assert.equal(afterQuery(e, { status: false }, at('10:15')).m, undefined);
+test('Freitext eines fremden Endpunkts wird nicht gespeichert', () => {
+  assert.equal(afterQuery(undefined, { status: null, message: '<b>x</b>' }, at('10:00')).m, undefined);
 });

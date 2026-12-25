@@ -29,7 +29,7 @@ const MAX_PARALLEL = 15;       // nicht alle 102 auf einmal: sonst scheitert run
 const BUDGET_MS = 90000;       // ganzer Lauf; danach gelten offene Abfragen als fehlgeschlagen
 
 // Helper: Parst SpaceAPI-JSON, Plaintext "0"/"1", ThingSpeak-JSON
-// Gibt { status, message } zurück
+// Gibt { status } zurück. Freitexte fremder Endpunkte (state.message) werden bewusst nicht übernommen: sie landeten ungeprüft in der Seite.
 function parseOpenStatus(text) {
   const trimmed = text.trim();
   if (trimmed === '0') return { status: false };
@@ -45,8 +45,6 @@ function parseOpenStatus(text) {
       if (data.field1 === '1' || data.field1 === 1 || data.field1 === true) return { status: true };
       if (data.field1 === '0' || data.field1 === 0 || data.field1 === false) return { status: false };
     }
-    const message = (typeof data.state?.message === 'string' && data.state.message.trim()) || null;
-    return { status: null, message };
   } catch (e) {}
   return { status: null };
 }
@@ -77,13 +75,13 @@ async function fetchSpaceStatus(space, budget) {
     // Spaces ohne SpaceAPI: Adapter aus loc-enrichment.json (spaceapi.adapter, z. B. „html-style“) — nur der aktuelle Stand,
     // zu alt/unlesbar → unbekannt (nie raten). Ohne Adapter: SpaceAPI/0-1/ThingSpeak wie bisher.
     const adapter = space.adapter && adapterFor(space.adapter);
-    let isOpen, message = null, adapterError = null;
+    let isOpen, adapterError = null;
     if (adapter) {
       const r = adapter(text);   // Alter-Grenze: globale Konstante STATUS_MAX_AGE_HOURS (nicht je Space)
       isOpen = r.status;
       adapterError = r.reason || null;
     } else {
-      ({ status: isOpen, message } = parseOpenStatus(text));
+      ({ status: isOpen } = parseOpenStatus(text));
       // Alters-Regel (ADR-010): „offen“ nur, wenn der Sende-/Zeitstempel < 24 h alt ist; „geschlossen“ bleibt; Gedächtnis nur wo unumgänglich
       const fresh = decideFreshness({ status: isOpen, text, lastModified: response.headers.get('last-modified') || '' }, MEMORY, space.endpoint);
       if (fresh.status !== isOpen) { isOpen = fresh.status; adapterError = fresh.reason || null; }
@@ -93,13 +91,12 @@ async function fetchSpaceStatus(space, budget) {
     const statusEmoji = isOpen === true ? '🟢 OPEN' :
       isOpen === false ? '🔴 CLOSED' :
         '🟠 UNKNOWN';
-    console.log(`✅ ${space.name}: ${statusEmoji}${message ? ' – ' + message : ''}`);
+    console.log(`✅ ${space.name}: ${statusEmoji}`);
 
     return {
       name: space.name,
       endpoint: space.endpoint,
       status: isOpen,
-      ...(isOpen === null && message ? { message } : {}),
       lastUpdate: new Date().toISOString(),
       error: adapterError
     };
@@ -190,7 +187,7 @@ async function main() {
   for (const r of queried) STATE[r.endpoint] = afterQuery(STATE[r.endpoint], r, startTime);   // Laufbeginn, damit die 5-Min-Schlitze stimmen
   const results = SPACE_APIS.map(s => {
     const e = STATE[s.endpoint], status = shownStatus(e, startTime, s.tz);
-    return { name: s.name, endpoint: s.endpoint, status, ...(status === null && e.m ? { message: e.m } : {}) };
+    return { name: s.name, endpoint: s.endpoint, status };
   });
 
   const duration = ((Date.now() - startTime) / 1000).toFixed(1);
@@ -207,14 +204,13 @@ async function main() {
     duration: `${duration}s`
   };
 
-  // Ergebnis — spaces als Map (endpoint → { status, name, message? }) für O(1)-Lookup
+  // Ergebnis — spaces als Map (endpoint → { status, name }) für O(1)-Lookup
   const output = {
     stats,
     spaces: Object.fromEntries(
       results.map(r => [r.endpoint, {
         status: r.status,
         name:   r.name,
-        ...(r.message ? { message: r.message } : {}),
       }])
     ),
   };

@@ -36,12 +36,12 @@ export function isDue(e, now, tz) {
   return slot(now) - slot(e.q) >= intervalMinutes(e, now, tz) * MIN / SLOT_MS;
 }
 
-/** Zustand nach einer Abfrage. r = { status, message?, failed } — failed: Server nicht erreichbar oder HTTP-Fehler, sagt nichts über den Space */
+/** Zustand nach einer Abfrage. r = { status, failed } — failed: Server nicht erreichbar oder HTTP-Fehler, sagt nichts über den Space */
 export function afterQuery(e, r, now) {
   const old = valid(e) ? e : null;
   if (r.failed) return { s: null, ok: 0, n: 2, ...old, q: now, f: (old?.f || 0) + 1 };
   const changed = old !== null && old.ok > 0 && old.s !== r.status;
-  return { s: r.status, ...(r.message ? { m: r.message } : {}), ok: now, q: now, n: changed ? 0 : Math.min((old?.n ?? 2) + 1, 2), f: 0 };
+  return { s: r.status, ok: now, q: now, n: changed ? 0 : Math.min((old?.n ?? 2) + 1, 2), f: 0 };
 }
 
 /** Angezeigter Status: ohne neue Bestätigung gilt „offen“ höchstens 30 Min (19–4 Uhr nur bis zur zweiten gescheiterten Abfrage), „geschlossen“ 24 Std. */

@@ -110,3 +110,8 @@ test('Popup: Name, darunter alle Werkstätten mit Symbol und Name; Termin und Ad
   assert.match(html, /<a href="https:\/\/example\.org\/kalender"[^>]*class="popup-visit-row popup-weekly"[\s\S]*?<\/a>\s*<a href="#" class="popup-visit-row popup-street-line navigation-icon"/);
   assert.doesNotMatch(buildPopupHTML(/** @type {any} */ ({ ID: 2, name: 'Y', loc: { country: 'germany' } })), /popup-workshops|popup-weekly/);
 });
+
+test('Fremder Freitext zum Status kommt nicht ins Popup', () => {
+  const html = buildPopupHTML(/** @type {any} */ ({ ...base, isOpen: null, spaceapi: { endpoint: 'https://x' }, statusMessage: 'a"><u id="probe">' }));
+  assert.ok(!html.includes('probe'));
+});
