@@ -61,7 +61,7 @@ export function showPeek(map, marker, location, { html, options, onOpen, onHide 
   });
   element.addEventListener('mouseleave', hidePeekSoon);
   element.addEventListener('click', (/** @type {Event} */ e) => { e.stopPropagation(); onOpen(); });
-  map.once('zoomstart', () => hidePeek(marker));
+  map.once('zoomstart', () => hidePeek(marker, { instant: true }));   // beim Zoomen wanderte ein schwindendes davon
 }
 
 /** Maus hat Pin oder flaches Popup verlassen: kurz stehen lassen, damit sie den Weg vom einen zum anderen schafft */
@@ -71,14 +71,14 @@ export function hidePeekSoon() {
   hideTimer = setTimeout(hidePeek, AppConfig.settings.peekHideMs);
 }
 
-/** @param {any} [marker] nur, wenn es zu diesem Pin gehört */
-export function hidePeek(marker) {
+/** @param {any} [marker] nur, wenn es zu diesem Pin gehört @param {{ instant?: boolean }} [opts] ohne Ausblenden (popup-scale.js schrumpft es sonst) */
+export function hidePeek(marker, { instant = false } = {}) {
   if (!peek || (marker && peek.marker !== marker)) return;
   clearTimeout(openTimer);
   clearTimeout(hideTimer);
   const { popup, onHide } = peek;
   peek = null;
-  discard(popup);
+  if (instant) discard(popup); else popup.remove();
   onHide();
 }
 
@@ -93,7 +93,7 @@ const canMove = () => morph && !window.matchMedia('(prefers-reduced-motion: redu
 /** Das ganze Popup ist offen: aus dem flachen heraus wachsen lassen @param {any} popup @param {any} map @returns {boolean} true = kam aus dem flachen und steht schon richtig */
 export function growFromPeek(popup, map) {
   const small = peek && peek.marker === popup._source ? boxOf(peek.popup.getElement()) : null, element = popup.getElement();
-  hidePeek();
+  hidePeek(undefined, { instant: !!small });   // aus ihm wächst das ganze; ein fremdes verschwindet für sich
   ghost?.remove();
   element.classList.remove('popup-growing');
   if (!small) return false;
