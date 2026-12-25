@@ -119,6 +119,7 @@ test('Karte', { concurrency: 4 }, async t => {
         for (const { pin } of pins) {
           pin.openPopup();
           await new Promise(r => setTimeout(r, 400));
+          await Promise.all([...document.querySelectorAll('.leaflet-popup')].flatMap(el => el.getAnimations()).map(animation => animation.finished.catch(() => {})));   // gemessen wird das ausgewachsene Popup
           const popup = document.querySelector('.leaflet-popup-content-wrapper').getBoundingClientRect();
           popupTops.push(popup.top);
           const middle = sel => { const b = document.querySelector(sel).getBoundingClientRect(); return b.left + b.width / 2; };
@@ -225,6 +226,7 @@ test('Karte', { concurrency: 4 }, async t => {
 
     ...[['Phone', PHONE], ['Desktop', DESKTOP]].map(([name, device]) => flow(`${name}: Von einem Pin zum nächsten: erst verschwindet das alte Popup, dann erscheint das neue; ohne altes erscheint es sofort`, device, async page => {
       await settledZoom(page);
+      await page.waitForTimeout(1800);   // popup-scale.js kommt in der Leerlaufzeit
       const frames = await page.evaluate(async () => {
         const { map, markerById } = window.app, view = map.getContainer().getBoundingClientRect();
         const pins = [...markerById.values()].filter(pin => { const box = map.hasLayer(pin) && pin._icon?.getBoundingClientRect(); return box && box.left > view.left && box.right < view.right && box.top > view.top && box.bottom < view.bottom; });
@@ -232,12 +234,20 @@ test('Karte', { concurrency: 4 }, async t => {
           const old = document.querySelector('.leaflet-popup'), seen = [], start = performance.now();
           pin.fire('click', { latlng: pin.getLatLng(), originalEvent: new MouseEvent('click') });
           const shown = popup => popup?.isConnected ? Number(getComputedStyle(popup).opacity) : 0;
+          await new Promise(requestAnimationFrame);
+          await new Promise(requestAnimationFrame);   // das Wachsen beginnt ein Bild nach dem Öffnen
+          const scales = popup => popup.getAnimations().some(animation => animation.id === 'popup-scale');
+          const grows = scales(pin.getPopup()._container), leaves = old ? [scales(old), getComputedStyle(old).pointerEvents, getComputedStyle(old.querySelector('.leaflet-popup-content-wrapper')).pointerEvents] : null;
           while (performance.now() - start < 500) { await new Promise(requestAnimationFrame); seen.push([shown(old), shown(pin.getPopup()._container)]); }
-          return { seen, delay: getComputedStyle(pin.getPopup()._container).transitionDelay };
+          const element = pin.getPopup()._container;
+          await Promise.all(element.getAnimations().map(animation => animation.finished));   // auf einem langsamen Rechner dauert es länger als die 500 ms oben
+          return { seen, grows, leaves, delay: getComputedStyle(element).transitionDelay, rest: getComputedStyle(element).scale };
         };
         return [await tap(pins[0]), await tap(pins[1])];
       });
       assert.equal(frames[0].delay, '0s');
+      assert.deepEqual(frames.map(f => [f.grows, f.rest]), [[true, 'none'], [true, 'none']], 'wächst aus der Spitze und steht dann in voller Größe');
+      assert.deepEqual(frames[1].leaves, [true, 'none', 'none'], 'das alte schrumpft und fängt nichts ab');
       for (const { seen } of frames) {
         assert.equal(seen.at(-1)[1], 1, 'das neue steht ganz da');
         assert.deepEqual(seen.filter(([before, after]) => before > 0.05 && after > 0.05), [], 'nie beide zugleich');

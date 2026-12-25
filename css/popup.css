@@ -11,7 +11,7 @@
 .leaflet-popup {
   transition: opacity .1s linear;
 }
-.leaflet-popup[style*="opacity: 0"] ~ .leaflet-popup:not([style*="opacity: 0"]) { transition-delay: .1s; }
+.leaflet-popup[style*="opacity: 0"] ~ .leaflet-popup:not([style*="opacity: 0"]) { transition-delay: var(--dur-fast); }   /* so lange schrumpft das alte */
 
 /* Karte unter dem Popup leicht unscharf. Eigene Ebene UNTER Fläche und Spitze: direkt am Wrapper würde die Spitze mit verwischt (helle Naht). */
 .leaflet-popup::before {
@@ -144,6 +144,11 @@
   white-space: nowrap;
 }
 .popup-peek i { margin-right: 6px; color: var(--status-color); }
+
+/* popup-scale.js: Das schwindende Popup fängt weder Klick noch Maus und blendet so lange aus, wie es schrumpft */
+.leaflet-popup.popup-leaving,
+.leaflet-popup.popup-leaving * { pointer-events: none; }
+.leaflet-popup.popup-leaving { transition: opacity var(--dur-fast) ease-in; }
 
 /* Vom flachen zum ganzen Popup und zurück (popup-peek.js morph): Die Bewegung ersetzt das Ein- und Ausblenden, beides zusammen flackerte */
 .leaflet-popup:is(.popup-growing, .popup-shrinking) { transition: none; }

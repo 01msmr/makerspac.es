@@ -1,0 +1,41 @@
+// @ts-check
+// popup-scale.js — Popups (flach und ganz) wachsen aus der Pfeilspitze und schrumpfen samt Spitze dorthin zurück (lazy aus map.js).
+// Reine Verzierung: hängt nur an Leaflets popupopen/popupclose und ändert nichts am Öffnen und Schließen. Den Wechsel flach ↔ ganz bewegt popup-morph.js.
+
+import AppConfig from '../shared/config.js';
+
+const SMALL = 0.15;
+const ID = 'popup-scale';
+
+/** @param {any} map */
+export function initPopupScale(map) {
+  /** @param {any} popup @param {boolean} leaving */
+  const react = (popup, leaving) => {
+    const element = popup.getElement();
+    if (!element) return;
+    element.classList.toggle('popup-leaving', leaving);   // sofort: ein schwindendes Popup fängt nichts mehr ab
+    // Erst wenn Öffnen/Schließen ganz durch ist (Klassen); was dann schon wieder anders ist, bleibt unbewegt.
+    // Beim Öffnen misst marker-manager.js noch ein Bild später (Platz, Logo): erst danach verkleinern, sonst misst es das kleine
+    const run = () => { if (map.hasLayer(popup) !== leaving) scale(element, leaving); };
+    queueMicrotask(leaving ? run : () => requestAnimationFrame(run));
+  };
+  map.on('popupopen', (/** @type {any} */ e) => react(e.popup, false));
+  map.on('popupclose', (/** @type {any} */ e) => react(e.popup, true));
+}
+
+/** @param {HTMLElement} element @param {boolean} leaving */
+function scale(element, leaving) {
+  element.getAnimations().forEach(animation => { if (animation.id === ID) animation.cancel(); });
+  const tip = element.querySelector('.leaflet-popup-tip');
+  if (!tip || !element.isConnected || element.matches('.popup-growing, .popup-shrinking, .is-waiting')) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  // Fester Punkt ist die Pfeilspitze. `scale` wirkt vor Leaflets Verschiebung (transform), darum zählt sie zum Ursprung dazu.
+  const box = element.getBoundingClientRect(), point = tip.getBoundingClientRect(), shift = L.DomUtil.getPosition(element) ?? { x: 0, y: 0 };
+  const apex = element.classList.contains('popup-flipped') ? point.top : point.bottom;
+  element.style.transformOrigin = `${shift.x + point.left + point.width / 2 - box.left}px ${shift.y + apex - box.top}px`;
+  element.animate([{ scale: SMALL }, { scale: 1 }], {
+    id: ID, duration: AppConfig.settings.popupScaleMs, easing: 'ease-out',
+    direction: leaving ? 'reverse' : 'normal', fill: leaving ? 'forwards' : 'backwards',
+    delay: leaving ? 0 : parseFloat(getComputedStyle(element).transitionDelay) * 1000 || 0,   // wartet mit dem Popup auf das Verschwinden des alten
+  });
+}

@@ -124,6 +124,7 @@ const STATIC_ASSETS = [
   '/js/shared/keyboard.js',
   '/js/extras/demo-mode.js',
   '/js/map/smooth-zoom.js',
+  '/js/map/popup-scale.js',
   '/js/settings/push-notify.js',   // lazy (Einstellungen → Benachrichtigungen)
   '/js/extras/favorite-greeting.js',   // lazy (Begrüßungskarten + Glocke, map.js)
   '/js/data/push-due.js',           // Regel „fällige Favoriten“ (Browser + Server)
