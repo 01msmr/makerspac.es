@@ -434,7 +434,7 @@ export function enable(header) {
   };
   hint.foundAt = header.foundAt;
   const isSuppressed = hint.isSuppressed;
-  hint.isSuppressed = () => !!tooltip || isSuppressed();
+  hint.isSuppressed = () => !!tooltip || !!framed || isSuppressed();   // auch während der Fahrt zum Kreis
 
   circle.onGrab = () => { select(-1); map.closePopup(); map.fire('closepopups'); };
   const moveTo = (/** @type {{ lat: number, lng: number }} */ to) => {
