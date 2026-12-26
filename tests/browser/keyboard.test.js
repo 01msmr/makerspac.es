@@ -110,7 +110,7 @@ test('Tastatur und Vorlese-Programme', { concurrency: 4 }, async t => {
       const gear = page.locator('.settings-gear-button-solo:has(.fa-gear)');
       await page.keyboard.press('Tab');
       await gear.press('Enter');
-      await until(async () => assert.equal(await page.evaluate(() => document.activeElement.className), 'settings-close-btn'));
+      await until(async () => assert.match(await page.evaluate(() => document.activeElement.className), /settings-close-btn/));
       await page.locator('[data-lang="en"]').press('Enter');
       await until(async () => assert.equal(await page.locator('[data-lang="en"]').getAttribute('aria-pressed'), 'true'));
       await page.keyboard.press('Escape');

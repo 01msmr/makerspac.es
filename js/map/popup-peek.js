@@ -73,6 +73,9 @@ function show(map, marker, location, { html, options, onHide }) {
   map.once('zoomstart', () => hidePeek(marker, { instant: true }));   // beim Zoomen wanderte ein schwindendes davon
 }
 
+/** Steht das Namensschild dieses Pins gerade? @param {any} marker */
+export const isPeeked = marker => peek?.marker === marker;
+
 /** Maus hat Pin oder Schild verlassen: kurz stehen lassen, damit sie den Weg vom einen zum anderen schafft */
 export function hidePeekSoon() {
   cancelNext();

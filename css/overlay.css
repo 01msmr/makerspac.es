@@ -208,29 +208,7 @@
   color: var(--overlay-intro-text);
 }
 
-.embed-close-btn {
-  background: none;
-  border: none;
-  cursor: pointer;
-  color: var(--close-hover-bg);   /* × dauerhaft rot, wie in den Einstellungen */
-  font-size: 1.5em;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: absolute;
-  top: 20px;
-  right: 20px;
-  transition: background-color 0.08s ease-in-out, color 0.08s ease-in-out;
-}
-
-.embed-close-btn:hover {
-  background: var(--close-hover-bg);
-  color: var(--on-accent);
-}
+.embed-close-btn { --close-d: 40px; --close-icon: 1.5em; position: absolute; top: 20px; right: 20px; }   /* .close-btn, hier größer */
 
 /* Section headings */
 

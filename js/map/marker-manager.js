@@ -23,7 +23,8 @@ import { buildPopupHTML } from './popup-builder.js';
 import { initPinHalo } from './pin-halo.js';
 import { initConnectionLine } from './connection-line.js';
 import { adjustPopupPosition } from './popup-place.js';
-import { CLICK_GUARD_MS, growFromPeek, hidePeek, hidePeekSoon, showPeek, shrinkToPeek } from './popup-peek.js';
+import { onRealHover } from '../shared/pointer.js';
+import { CLICK_GUARD_MS, growFromPeek, hidePeek, hidePeekSoon, isPeeked, showPeek, shrinkToPeek } from './popup-peek.js';
 import { isPhone, isTouch } from '../shared/layout-mode.js';
 import { openOverlayTab } from '../overlay/overlay-loader.js';
 
@@ -402,7 +403,7 @@ function _applyMarkerHoverHandlers(marker, location) {
   // Touch-Geräte simulieren mouseover/mouseout beim Tippen
   if (isTouch()) return;
 
-  marker.on('mouseover', () => { if (!marker.isPopupOpen()) peekAt(marker, location); });
+  marker.on('mouseover', e => onRealHover(e.originalEvent, marker._icon, () => { if (!marker.isPopupOpen()) peekAt(marker, location); }, isPeeked(marker)));
   marker.on('mouseout', () => hidePeekSoon());
   marker.on('remove', () => hidePeek(marker));
 }

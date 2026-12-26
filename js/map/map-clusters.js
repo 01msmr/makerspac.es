@@ -134,7 +134,7 @@ function separatingZoom(latlngs) {
 function nameOnHover() {
   clusterGroup.on('clustermouseover', (/** @type {any} */ e) => {
     const spaces = e.layer.getAllChildMarkers().map((/** @type {any} */ marker) => appContext.locationById.get(marker.locationId)).filter(Boolean);
-    enterCircle(map, { icon: e.layer._icon, latlng: e.layer.getLatLng(), spaces, onPick: space => appContext.searchHeader.handleItemClick(space) });
+    enterCircle(map, { icon: e.layer._icon, latlng: e.layer.getLatLng(), spaces, onPick: space => appContext.searchHeader.handleItemClick(space) }, e.originalEvent);
   });
   clusterGroup.on('clustermouseout', (/** @type {any} */ e) => leaveCircle(e.layer._icon));
   map.on('zoomstart closepopups', hideNames);

@@ -99,41 +99,8 @@
   margin-right: calc(23px - var(--popover-radius));
 }
 
-/* Close-Button (X) in der Titelzeile – gleiche Größe/Form wie Zahnrad */
-
-.settings-close-btn {
-  /* Optik wie der Schließen-Knopf im Overlay (.embed-close-btn): nur das ×, beim Überfahren roter Kreis.
-     Größe: KONZENTRISCH zur Außenrundung des Popovers — Kreismitte = Mittelpunkt der Ecke (Radius R vom Rand), Kreisradius R − Abstand
-     (--close-gap, 3 px) → überall 3 px Luft zur Kante/Rundung; bei R = 17 px ein Kreis mit 28 px Durchmesser. */
-  --close-d: calc(2 * (var(--popover-radius) - 1px - var(--close-gap)));   /* Innenradius = R − 1 px Rand */
-  width: var(--close-d);
-  height: var(--close-d);
-  border-radius: 50%;
-  background: none;
-  border: none;
-  box-shadow: none;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  font-size: inherit;
-  color: var(--close-hover-bg);   /* × dauerhaft rot (auch am Desktop), Überfahren: roter Kreis + weißes × */
-  transition: background-color 0.08s ease-in-out, color 0.08s ease-in-out;
-  position: absolute;
-  right: var(--close-gap);
-  top: var(--close-gap);
-  z-index: 10;
-}
-
-.settings-close-btn i {
-  font-size: 14px;
-}
-
-.settings-close-btn:hover {
-  background: var(--close-hover-bg);
-  color: white;
-}
+/* Schließen-Knopf (.close-btn) in der Ecke */
+.settings-close-btn { --corner-r: calc(var(--popover-radius) - 1px); }   /* Innenradius = R − 1 px Rand */
 
 /* Zweizeilige Sprach-Sektion */
 

@@ -1,6 +1,6 @@
 // @ts-check
 // pin-halo.js — grauer Schein um einen Pin, damit er sich ab Stadt-Zoom von der dichten Karte abhebt.
-// Ebenen von unten: Schein (Leaflets Schatten-Ebene, 500) → Linie zur Liste (connection-line.js, 550) → Pins (600). So verdeckt kein Schein die Linie oder einen Nachbar-Pin.
+// Ebenen von unten: Schein (Leaflets Schatten-Ebene, 500) → Pins (600) → Linie zur Liste samt Ziel-Pin (connection-line.js, 645). So verdeckt kein Schein die Linie oder einen Nachbar-Pin.
 
 import AppConfig from '../shared/config.js';
 

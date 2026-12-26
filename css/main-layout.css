@@ -85,7 +85,7 @@
   --qr-bg: #f5f5f5;
   --badge-bg: rgba(248, 248, 248, 0.85); --badge-text: var(--grey-20);   /* Entfernung am Listeneintrag */
   --track-bg: white; --track-text: var(--grey-40); --track-empty: var(--grey-80);                       /* Regler „Umkreis“ */
-  --nearby-title: rgba(111, 233, 166, .66); --nearby-muted: var(--hover-text-color);                       /* Mint-Kopf von „In der Nähe“, graue Schrift darauf */
+  --nearby-title: rgba(111, 233, 166, .66); --nearby-text: var(--text-color); --nearby-muted: var(--hover-text-color); --nearby-close: var(--close-hover-bg);   /* Mint-Kopf von „In der Nähe“, Schrift und graue Schrift darauf */
   --chip-bg: black; --chip-text: white; --chip-bg-hover: var(--danger);  /* Pills im Suchfeld */
   --suggestion-focus-text: var(--focus-color); --suggestion-focus-weight: inherit; --suggestion-focus-outline: none;   /* Vorschlag mit Tastatur gewählt */
   --filter-idle-bg: var(--grey-80); --filter-idle-text: var(--grey-20); --filter-clear-text: var(--grey-20);           /* Filter-Leiste ohne Auswahl */
@@ -145,7 +145,7 @@
     --button-quiet-text: var(--grey-67); --button-quiet-text-hover: var(--grey-80);
     --qr-bg: white;
     --badge-bg: rgba(100, 100, 100, 0.8); --badge-text: var(--grey-93);
-    --track-bg: var(--dropdown-alt-border); --track-text: var(--grey-80); --track-empty: var(--grey-47); --nearby-title: rgba(36, 86, 56, .94); --nearby-muted: var(--grey-80);
+    --track-bg: var(--dropdown-alt-border); --track-text: var(--grey-80); --track-empty: var(--grey-47); --nearby-title: rgba(54, 122, 86, .95); --nearby-text: white; --nearby-muted: var(--grey-93); --nearby-close: #ffc4c0;
     --chip-bg: white; --chip-text: black; --chip-bg-hover: var(--grey-87);
     --suggestion-focus-text: #000; --suggestion-focus-weight: 700; --suggestion-focus-outline: 2px solid var(--focus-color);
     --filter-idle-bg: var(--grey-27); --filter-idle-text: var(--grey-67); --filter-clear-text: var(--grey-80);
@@ -194,7 +194,7 @@
   --button-quiet-text: var(--grey-67); --button-quiet-text-hover: var(--grey-80);
   --qr-bg: white;
   --badge-bg: rgba(100, 100, 100, 0.8); --badge-text: var(--grey-93);
-  --track-bg: var(--dropdown-alt-border); --track-text: var(--grey-80); --track-empty: var(--grey-47); --nearby-title: rgba(36, 86, 56, .94); --nearby-muted: var(--grey-80);
+  --track-bg: var(--dropdown-alt-border); --track-text: var(--grey-80); --track-empty: var(--grey-47); --nearby-title: rgba(54, 122, 86, .95); --nearby-text: white; --nearby-muted: var(--grey-93); --nearby-close: #ffc4c0;
   --chip-bg: white; --chip-text: black; --chip-bg-hover: var(--grey-87);
   --suggestion-focus-text: #000; --suggestion-focus-weight: 700; --suggestion-focus-outline: 2px solid var(--focus-color);
   --filter-idle-bg: var(--grey-27); --filter-idle-text: var(--grey-67); --filter-clear-text: var(--grey-80);
@@ -228,7 +228,7 @@ body {
 /* Schein um den Pin (pin-halo.js): eigenes Element unter Linie und Pins, Mitte des Kreises = Mitte des Pin-Kopfs (0,5 | −28,5 px ab der Pin-Spitze).
    25 % Grau, hell im Light-, dunkel im Dark Mode. Nur bei hohem Zoom (.halo-on am Karten-Container): dort blendet er über 0,8 s ein, bei niedrigem zügig aus. */
 .pin-halo-box { width: 220px; height: 220px; margin: -138.5px 0 0 -109.5px; }
-:root { --close-hover-bg: #e53935; }   /* Schließen-Knopf (Overlay + Einstellungen): beim Überfahren roter Kreis */
+:root { --close-hover-bg: #e53935; }   /* Schließen-Knopf (.close-btn): beim Überfahren roter Kreis */
 .pin-halo-s { stop-color: var(--pin-halo-color); }   /* Deckkraft je Stützstelle als stop-opacity-Attribut (pin-halo.js haloOpacity) */
 .pin-halo {
   opacity: 0;

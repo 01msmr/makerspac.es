@@ -131,6 +131,7 @@
 }
 
 .leaflet-marker-pane .leaflet-marker-icon,
+.leaflet-linePin-pane .leaflet-marker-icon,   /* Ziel-Pin der Linie (connection-line.js) */
 .leaflet-shadow-pane img {
   transition: opacity var(--dur-quick) ease-in-out;
 }
@@ -195,7 +196,7 @@
   font: 600 13px/19px var(--font-family);
   box-shadow: none;   /* s. ::after */
 }
-.cluster-names::after {   /* Schatten: beginnt schon unter dem Rand (3 px), so haben Rand und Kegel, beide durchscheinend, an der Naht denselben Ton */
+.cluster-names::after {   /* Schatten: beginnt schon unter dem Rand (3 px): an der Naht zum Kegel derselbe Ton */
   content: '';
   position: absolute;
   z-index: -1;
@@ -215,7 +216,7 @@
   inset: -83px;
   margin: 0;
   border: 0;
-  /* „kommt aus dem Kreis“: dort seine volle Farbe (keine Naht), zur Liste hin durchscheinend, wie dann auch ihr Rand. 40 px = Kreisrand, 80 px = Listenkante */
+  /* „aus dem Kreis“: dort volle Farbe, zur Liste hin durchscheinend wie ihr Rand. 40 px = Kreisrand, 80 px = Listenkante */
   background: linear-gradient(var(--cone-direction), var(--popup-text) 40px, color-mix(in srgb, var(--popup-text) 66%, transparent) 80px);
   clip-path: var(--cone);   /* gilt auch für die Maus */
   pointer-events: auto;      /* Weg der Maus zur Liste */

@@ -279,10 +279,12 @@ test('Karte', { concurrency: 4 }, async t => {
           const old = document.querySelector('.leaflet-popup'), seen = [], start = performance.now();
           pin.fire('click', { latlng: pin.getLatLng(), originalEvent: new MouseEvent('click') });
           const shown = popup => popup?.isConnected ? Number(getComputedStyle(popup).opacity) : 0;
+          const scales = popup => popup.getAnimations().some(animation => animation.id === 'popup-scale');
+          await null;   // das Schrumpfen startet sofort; zwei Bilder später kann es auf einem langsamen Rechner schon vorbei sein
+          const leaves = old ? [scales(old), getComputedStyle(old).pointerEvents, getComputedStyle(old.querySelector('.leaflet-popup-content-wrapper')).pointerEvents] : null;
           await new Promise(requestAnimationFrame);
           await new Promise(requestAnimationFrame);   // das Wachsen beginnt ein Bild nach dem Öffnen
-          const scales = popup => popup.getAnimations().some(animation => animation.id === 'popup-scale');
-          const grows = scales(pin.getPopup()._container), leaves = old ? [scales(old), getComputedStyle(old).pointerEvents, getComputedStyle(old.querySelector('.leaflet-popup-content-wrapper')).pointerEvents] : null;
+          const grows = scales(pin.getPopup()._container);
           while (performance.now() - start < 500) { await new Promise(requestAnimationFrame); seen.push([shown(old), shown(pin.getPopup()._container)]); }
           const element = pin.getPopup()._container;
           await Promise.all(element.getAnimations().map(animation => animation.finished));   // auf einem langsamen Rechner dauert es länger als die 500 ms oben
@@ -908,6 +910,19 @@ test('Karte', { concurrency: 4 }, async t => {
       await until(async () => assert.equal((await page.locator('.leaflet-popup h3').innerText()).trim(), name));
       assert.equal(await names.count(), 0);
       assert.equal(await page.locator('.marker-cluster.is-hovered').count(), 0);
+    }),
+
+    flow('Desktop: Rutscht ein Kreis unter den ruhenden Zeiger, öffnet erst die eigene Mausbewegung seine Namen', DESKTOP, async page => {
+      await settledZoom(page);
+      await page.waitForTimeout(500);
+      const at = await page.locator('.marker-cluster').evaluateAll(list => list.map(c => { const b = c.getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; })
+        .find(c => c.x > 300 && c.x < innerWidth - 300 && c.y > 250 && c.y < 550));
+      await page.mouse.move(at.x + 150, at.y);
+      await page.evaluate(() => window.app.map.panBy([-150, 0], { animate: false }));   // der Kreis kommt zur Maus, sie bleibt stehen
+      await page.waitForTimeout(800);
+      assert.equal(await page.locator('.cluster-names').count(), 0, 'keine Liste ohne Mausbewegung');
+      await page.mouse.move(at.x + 152, at.y);
+      await until(async () => assert.equal(await page.locator('.cluster-names').count(), 1));
     }),
 
     flow('Desktop: Von einem Kreis schnell zum nächsten: auch der zweite zeigt seine Namen', DESKTOP, async page => {

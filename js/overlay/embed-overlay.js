@@ -6,6 +6,7 @@ import { aboutPanel, embedPanel, newsPanel, snippets, tabBar } from './overlay-p
 import { embedText, ts } from './overlay-texts.js';
 import { initSpaceEditor } from './space-editor.js';
 import { spacePanel } from './space-form-view.js';
+import { closeButtonHtml } from '../shared/close-button.js';
 
 /** „add“ und „edit“ sind zwei Reiter, aber EIN Bereich (Formular + Suche): der Reiter bestimmt den Modus. */
 const PANEL_OF = { editspace: 'addspace' };
@@ -53,7 +54,7 @@ function showOverlay(tab, editId) {
           <h2>${ts('moreTitle', 'more on makerspac.es')}</h2>
           ${tabBar()}
         </div>
-        <button class="embed-close-btn" aria-label="${ts('close', 'close')}"><i class="fas fa-times"></i></button>
+        ${closeButtonHtml(ts('close', 'close'), 'embed-close-btn')}
       </div>
       <hr class="embed-modal-divider">
       <div class="embed-modal-scroll">

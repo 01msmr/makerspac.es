@@ -8,6 +8,7 @@ import AppConfig from '../shared/config.js';
 import { statusColorVar } from '../shared/colours.js';
 import { appContext } from '../shared/app-context.js';
 import { groupLabel } from '../shared/place.js';
+import { onRealHover } from '../shared/pointer.js';
 
 /** So viele Zeilen hat die Liste höchstens; bei mehr Spaces liegt auf der letzten der Knopf (und darüber ist der Kreis größer) */
 export const MAX_NAMES = 12;
@@ -119,12 +120,14 @@ function paged(rows) {
   return { box, view, point };
 }
 
-/** Maus auf einem Kreis: hervorheben, gleich darauf die Namen @param {any} map @param {Circle} circle */
-export function enterCircle(map, circle) {
-  circle.icon.classList.add('is-hovered');
-  clearTimeout(showTimer);
-  if (shownIcon === circle.icon) clearTimeout(hideTimer);
-  else showTimer = setTimeout(() => showNames(map, circle), AppConfig.settings.namesShowMs);
+/** Maus auf einem Kreis: hervorheben, gleich darauf die Namen @param {any} map @param {Circle} circle @param {MouseEvent} [event] */
+export function enterCircle(map, circle, event) {
+  onRealHover(event, circle.icon, () => {
+    circle.icon.classList.add('is-hovered');
+    clearTimeout(showTimer);
+    if (shownIcon === circle.icon) clearTimeout(hideTimer);
+    else showTimer = setTimeout(() => showNames(map, circle), AppConfig.settings.namesShowMs);
+  }, shownIcon === circle.icon);
 }
 
 /** Maus hat den Kreis verlassen: Die Liste bleibt noch kurz stehen, auf Kegel und Liste beliebig lang @param {HTMLElement | null} icon */

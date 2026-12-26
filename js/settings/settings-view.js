@@ -1,4 +1,5 @@
 // settings-view.js - HTML des Einstellungs-Menüs (nur Markup, kein Verhalten; lazy über settings-menu.js)
+import { closeButtonHtml } from '../shared/close-button.js';
 //
 // Beschriftungen tragen ihren Schlüssel im Markup: data-label (Text) und data-aria (Tooltip/Vorlesename), jeweils settings.<key> aus lang.json.
 // settings-menu.js refresh() setzt sie beim Sprachwechsel neu — eine neue Zeile braucht deshalb nur hier einen Eintrag.
@@ -51,7 +52,7 @@ const row = (t, icon, key, buttons) => `
 const titleRow = t => `
   <div class="settings-header settings-title-header">
     ${heading(t, 'fa-gear', 'title')}
-    <button class="settings-close-btn" aria-label="${t('close')}" data-aria="close"><i class="fas fa-xmark"></i></button>
+    ${closeButtonHtml(t('close'), 'settings-close-btn is-corner')}
   </div>`;
 
 /** @param {Translate} t */

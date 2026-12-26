@@ -81,7 +81,7 @@
 | `map-gestures.js` | Klick/Rechtsklick ins Leere schließt das Popup (Touch: erst, wenn innerhalb 0,3 s kein zweiter Tipp folgt; `popupdismiss`/`popupstay` lassen das Popup solange schon schrumpfen) und meldet `singletap` für „In der Nähe“; Touch: Doppeltippen (1 Finger hinein, 2 heraus); Doppeltippen und ziehen zoomt stufenlos (runter hinein) | `initGestures` |
 | `map-buttons.js` | Knopf „‹“ (Phone unten links in der Karte, Desktop neben dem Zahnrad): nach dem Verschieben zurück zum Ausschnitt, sonst einen Kreis zurück (Ausschnitt + Liste; Verlauf gilt nur, solange Kreis und Filter unverändert sind; `map-clusters.js` meldet jeden Schritt an `recordStep`, Esc ruft `stepBack`), Logo-Klick setzt alles zurück | `initMapButtons`, `recordStep`, `stepBack` |
 | `marker-state.js` | Leaf: Zustand je Pin (Hover am Pin/Listeneintrag, Timer); `onChange` → Pin-Größe | `markerStateManager` |
-| `pin-halo.js` | Schein um den Pin ab Stadt-Zoom (eigene Ebene unter Linie und Pins) | `withHalo`, `initPinHalo` |
+| `pin-halo.js` | Schein um den Pin ab Stadt-Zoom (eigene Ebene unter Pins und Linie) | `withHalo`, `initPinHalo` |
 | `connection-line.js` | Schweif und Linie vom markierten Listeneintrag zum Pin (ein SVG: Fläche + Strich); folgt der Karte selbst, beim Wechsel des Eintrags sitzt der Schweif sofort dort, das Pin-Ende gleitet zum nächsten Pin (`glideRest`: so lange wartet `listing-core` mit dem Popup) (Desktop) | `initConnectionLine` (legt `linePane` an), `connect`, `disconnect`; `tailPath`, `linePath`, `guidePoints` (rein, getestet) |
 | `app-context.js` | Lifecycle-Phasen, Shared State | `appContext` (import) |
 | `main.js` | Orchestrierung, Leaflet-Icons, Module verknüpfen | `initApp()`, `appContext.mobileFilterUI`, `appContext.nearbyHeader` |
@@ -122,6 +122,8 @@
 | `autocomplete-manager.js` | Autocomplete-Dropdown, Städte/PLZ-Vorschläge | `AutocompleteManager` (export) |
 | `listing-core.js` | Item-Rendering, Hover-Effekte (`updateConnection`/`clearConnection` → `connection-line.js`) | `ListingCore` class |
 | `keyboard.js` | Bedienung ohne Maus (Leaf): `asButton()` macht `<div>`/`<span>` zu benannten Knöpfen mit Tabulator-Halt, `initKeyboard()` = Enter/Leertaste → Klick, `arrowKeys()` für Auswahlfelder, `announce()` für Vorlese-Programme. Wächter: `tests/browser/keyboard.test.js` | `asButton`, `initKeyboard`, `arrowKeys`, `announce` |
+| `close-button.js` | Das eine Schließen-× aller Fenster (Leaf, nur von nachgeladenen Fenstern importiert; Aussehen `css/close-button.css`) | `closeButtonHtml` |
+| `pointer.js` | Hover nur durch eigene Mausbewegung, nicht wenn etwas unter den ruhenden Zeiger rutscht (Leaf; Pins und Kreise) | `onRealHover` |
 | `place.js` | Reine Regeln: Adress-Kürzel (`slug`, `citySlug`), Postleitzahl (`zfill`), Entfernung, `escapeHtml` — gemeinsam für Karte und erzeugte Seiten (Leaf, kein DOM) | exports |
 | `routing.js` | Adresse ↔ Ansicht, Auto-Geolocation. **Adresse = was man sieht** (`viewHash()`): `#/land`, `#/land/stadt`, `#/` = bewusst alle Länder, dazu alle aktiven Filter `?open&laser&mon&for-youth&fav` (UND mit dem Ort; Namen: `FILTER_LINKS` in `filter-config.js`; Kurzform `#/open`, `#/germany/laser`, auch `makerspac.es/open` über `404.html`; neuer Filterwert → Name kommt automatisch, darf aber keiner Stadt gleichen), offener Space `#/land/stadt/ID/name` (Link darauf = wie ein Tipp in der Liste, `showSpace()`: Karte hin, Popup auf; die Liste wird **nie** auf ihn eingeschränkt, sondern zeigt beim Laden sein Land); ganz ohne Adresse wird das Land automatisch erkannt. **Was mir gehört** (Favoriten, Farbe, Sprache) bleibt in `localStorage` und steht **nie** in der Adresse. Suchtext und PLZ stehen bewusst nicht darin; Demos schreiben keine Adresse. **Umzugslink** `#s=<0 auto\|1 hell\|2 dunkel><Sprache>-<IDs mit Punkt>` (QR-Code, Zwischenablage: `dataStore.settingsLink()`): `datasync.js` übernimmt ihn beim Laden (Farbe + Sprache gelten, Favoriten werden ergänzt, auf diesem Gerät gelöschte übersprungen) und entfernt ihn aus der Adresse. Nur gelesen, nie mehr erzeugt: `#/bookmarks/12,234` (zeigt genau diese Spaces, speichert nichts), `?bookmarks=12,234` (Favoriten ergänzen), Kurz-Link `#/<ID>` (Push, Begrüßungskarte), `#/stadt`. Ablauf: `handleRoute()` liest, `updateAddress()` schreibt; eigene Änderungen erkennt `_ownHash`, zusammengehörige Änderungen klammert `_withoutAddress()` (ein Verlaufseintrag). Entscheidung: ADR-014. Wächter: `tests/routing.test.js`, `tests/route-hash.test.js` | `RoutingManager`, `appContext.routingManager` |
 | `data-store.js` **Zahnrad, Zoom-Reset und `.settings-switcher` (Leiste oben rechts; Teil des Settings-Designs, enthält Zoom-Reset, Zahnrad und die Meldung (`.greeting`); das aufgeklappte Menü darin heißt `.settings-popover`) sind Teil des ersten Paints:** ihre Basis-Regeln stehen in `main-layout.css` (blockierend), nicht in `main-components.css` (lädt nicht-blockierend) — sonst erscheinen die per JS angelegten Knöpfe kurz als eckige Standard-Knöpfe oben links. | Zustand der Einstellungen (Sprache, Farbschema), Knöpfe oben rechts, Umzugslink `#s=…`; lädt das Menü beim ersten Klick nach | `DataStore` |
@@ -147,7 +149,8 @@
 | `popup-scale.js` | lazy: Popups wachsen aus der Pfeilspitze und schrumpfen dorthin (nur über `popupopen`/`popupclose`/`popupdismiss`/`popupstay`, ohne Bedienlogik; `.popup-leaving` fängt nichts ab) | `initPopupScale` |
 | `smooth-zoom.js` | Lazy: Mausrad/Trackpad zoomen stufenlos (setzt `zoomSnap` auf 0); nutzt interne Leaflet-Funktionen (`_move` u. a.) | `initSmoothZoom` |
 | `demo-mode.js` | Attract-/Kiosk-Demo (DemoMode, OpenDemoMode, TodayDemoMode) | `DemoMode`, `OpenDemoMode`, `TodayDemoMode` (export) |
-| `error-monitor.js` | Dev-Tool, Fehler-Overlay, globales Error-Logging | `errorMonitor` (export) |
+| `error-monitor.js` | Globales Error-Logging | `errorMonitor` (export) |
+| `error-overlay.js` | Fehler-Anzeige für die Entwicklung (nur localhost, nachgeladen) | `showErrors` |
 | `spaceapi-static.js` | SpaceAPI-Status-Verarbeitung | `StaticSpaceAPI` (export) |
 | `space-form-view.js` | HTML des Formulars, aus wenigen Bausteinen (`heading`, `label`, `requiredText`, `options`) und einer Funktion je Abschnitt; `WORKSHOPS` aus `workshop-types.js` | `spacePanel`, `WORKSHOPS` |
 | `space-editor.js` | Verhalten des Formulars: `searchSpaces` (ID, PLZ, Name, Stadt), Trefferliste, `chooseSpace` (merken und sofort vorbelegt öffnen; neue Eingabe verwirft die Auswahl und blendet das Formular aus), `setEditMode` (vom Reiter), Schnappschuss für den Vergleich beim Absenden | `initSpaceEditor`, `searchSpaces` |
@@ -306,12 +309,15 @@ Eigene `window`-Variablen gibt es nur noch eine: `window.app` = `appContext`, f�
 (Wächter `tests/no-globals.test.js`). Die Typprüfung (`jsconfig.json`, `globals.d.ts`) meldet nichts und muss bei null bleiben (`tests/typecheck.test.js`) — sie findet
 umbenannte oder vergessene Felder, bevor jemand sie im Browser bemerkt.
 
-### Schein um den Pin (Halo), Linie und Pins: drei Ebenen
+### Schein um den Pin (Halo), Pins, Umkreis und Linie: die Ebenen
 | Ebene | z-index | Inhalt |
 |---|---|---|
 | Leaflets Schatten-Ebene | 500 | Schein (`pin-halo.js`) |
-| `linePane` | 550 | Linie zwischen Listeneintrag und Pin mit Schweif (`connection-line.js`) |
 | Leaflets Pin-Ebene | 600 | Pins und Kreise |
+| `nearby` | 640 | Suchkreis „In der Nähe“ (`nearby-circle.js`): über Pins und Kreisen |
+| `linePane` | 645 | Linie zwischen Listeneintrag und Pin mit Schweif (`connection-line.js`) |
+| `linePinPane` | 648 | der Pin, an dem die Linie gerade endet; ohne Linie ist er zurück in der Pin-Ebene |
+| Schilder, Popups | 650, 700 | Namensliste am Kreis, Popup und Namensschild |
 
 - **Schein:** `withHalo(icon)` gibt ihn als Leaflet-Schatten mit (`icon.createShadow`), ein SVG-Kreis mit Verlauf, 220 px, mittig hinter dem Pin-Kopf (Lage: `.pin-halo-box` in `main-layout.css`). Früher steckte er im Pin-SVG und lag damit über der Linie und über Nachbar-Pins. **SVG statt CSS-Verlauf:** ein `span` mit `z-index:-1`, Farbfunktion im Verlauf und `visibility`-Übergang war auf iOS-Safari nicht zu sehen.
 - Farbe `--pin-halo-color` (hell 25 % Schwarz, dunkel 25 % Weiß), Deckkraft je Stützstelle aus `haloOpacity` (Smoothstep 0,7 → 0, ohne Knick). Sichtbar nur mit `.halo-on` am Karten-Container: `initPinHalo` schaltet bei `zoomend` ab `haloMinZoom` (14, wie `disableClusteringAtZoom`). Einblenden 0,8 s, Ausblenden 0,4 s. Beim Farbwechsel des Pins bleibt das Element.

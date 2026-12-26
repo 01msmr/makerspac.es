@@ -1,0 +1,14 @@
+/* layer:app */
+@layer app {
+/* Schließen-Knopf aller Fenster (closeButtonHtml in shared/close-button.js). Je Fenster nur: --close-d (Durchmesser), --close-icon, Platz */
+.close-btn {
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  width: var(--close-d, 28px); height: var(--close-d, 28px); padding: 0; border: none; border-radius: 50%;
+  background: none; box-shadow: none; cursor: pointer; font-size: inherit; color: var(--close-hover-bg);
+  transition: background-color 0.08s ease-in-out, color 0.08s ease-in-out;
+}
+.close-btn i { font-size: var(--close-icon, 14px); }
+.close-btn:hover { background: var(--close-hover-bg); color: var(--on-accent); }
+/* In der Ecke eines Fensters: Kreismitte = Mittelpunkt der Rundung (--corner-r = Innenradius), rundum --close-gap Luft */
+.close-btn.is-corner { position: absolute; top: var(--close-gap, 3px); right: var(--close-gap, 3px); z-index: 10; --close-d: calc(2 * (var(--corner-r) - var(--close-gap, 3px))); }
+}

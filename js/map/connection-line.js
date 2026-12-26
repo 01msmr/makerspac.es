@@ -1,13 +1,23 @@
 // @ts-check
 // connection-line.js — Verbindung vom markierten Listeneintrag zu seinem Pin: Schweif und Linie (Desktop).
-// Ein <svg> in der Karten-Ebene LINE_PANE (Schein 500 → Linie 550 → Pins 600 → Popups 700) mit zwei Pfaden: der Schweif als Fläche, die Linie als Strich.
+// Ein <svg> in der Karten-Ebene LINE_PANE (Schein 500 → Pins 600 → Umkreis 640 → Linie 645 → Ziel-Pin 648 → Popups 700) mit zwei Pfaden: der Schweif als Fläche, die Linie als Strich.
 // Beim Wechsel zum nächsten Eintrag sitzt der Schweif sofort an ihm (er darf der Liste nie nachlaufen); nur das Ende am Pin gleitet zum nächsten Pin.
 // Rand und Schatten der Liste liegen über der Karte. Dieses Stück malt der Listenrahmen selbst (::after, main-components.css) mit derselben Form (--tail).
 
 import { isMobileUI, isPhone, isTouch } from '../shared/layout-mode.js';
 
 const LINE_PANE = 'linePane';
-const LINE_PANE_Z = 550;
+const LINE_PANE_Z = 645;              // über Pins (600) und Umkreis „In der Nähe“ (640)
+const PIN_PANE = 'linePinPane';       // darüber der Pin, an dem die Linie gerade endet (unter Namensschildern 650 und Popups 700)
+/** @type {HTMLElement | null} */ let lifted = null;
+
+/** Der Ziel-Pin tritt hervor, solange die Linie steht; danach zurück zu den anderen @param {HTMLElement | null} icon */
+function lift(icon) {
+  const front = /** @type {HTMLElement} */ (map?.getPane(PIN_PANE));
+  if (lifted && lifted !== icon && lifted.parentElement === front) map?.getPane('markerPane')?.append(lifted);
+  lifted = icon;
+  if (icon && icon.parentElement !== front) front.append(icon);
+}
 const TAIL_WIDTH = 82;   // Schweif von der Listenkante bis zur Linie
 const CORNER = 30;       // Umriss des Rahmens reicht so weit in die Liste (runde Ecke unten; wie viel davon gemalt wird, regelt das CSS)
 const FRAME_LEFT = 14;   // so weit reicht das ::after des Rahmens nach links (= Schattenbreite, main-components.css)
@@ -148,6 +158,7 @@ function pinPoint(marker, area) {
 }
 
 function clear() {
+  lift(null);
   line?.remove();
   frame?.style.removeProperty('--tail');
   line = frame = null;
@@ -184,6 +195,7 @@ function draw() {
   rest.setAttribute('d', stroke);
   rest.setAttribute('stroke-width', String(weight));
   frame = box;
+  lift(marker._icon ?? null);
   frame.style.setProperty('--tail', `path("${tailPath(FRAME_LEFT, top + h - snap(edge.top), h, w, '', CORNER)}")`);
   frame.style.setProperty('--tail-color', color);
 }
@@ -238,6 +250,7 @@ export function rollInStep(list, e) {
 export function initConnectionLine(leafletMap) {
   map = leafletMap;
   map.createPane(LINE_PANE).style.zIndex = String(LINE_PANE_Z);
+  map.createPane(PIN_PANE).style.zIndex = String(LINE_PANE_Z + 3);
   const follow = () => { if (isZooming) { draw(); requestAnimationFrame(follow); } };
   // Direkt im Ereignis zeichnen, nicht erst im nächsten Bild: sonst hinkt die Linie der gezogenen Karte nach
   map.on('move moveend', draw);

@@ -82,6 +82,18 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       for (const [value, isEmpty] of await page.locator('.nearby-radius-label').evaluateAll(l => l.map(e => [Number(e.textContent), e.classList.contains('is-empty')]))) {
         assert.equal(isEmpty, value < nearest, `${value} km, nächster Space ${nearest} km`);
       }
+      // Das × sitzt in der Ecke oben rechts, ganz im Fenster
+      const pop = await page.locator('.nearby-popover').boundingBox(), x = await page.locator('.nearby-popover-close').boundingBox();
+      assert.ok(x.width > 20 && Math.abs(pop.x + pop.width - (x.x + x.width) - 3) < 1.5 && Math.abs(x.y - pop.y - 3) < 1.5, '× in der Ecke');
+      // Markierter Eintrag: Linie und sein Pin liegen über dem Umkreis, danach ist der Pin zurück bei den anderen
+      await page.keyboard.press('ArrowDown');
+      const stack = () => page.evaluate(() => {
+        const z = name => Number(window.app.map.getPane(name)?.style.zIndex);
+        return { line: z('linePane'), pin: z('linePinPane'), circle: z('nearby'), lifted: window.app.map.getPane('linePinPane').children.length };
+      });
+      await until(async () => assert.equal((await stack()).lifted, 1));
+      const z = await stack();
+      assert.ok(z.circle < z.line && z.line < z.pin, JSON.stringify(z));
       // Umkreis ändern schließt ein offenes Popup
       await page.evaluate(() => [...window.app.markerById.values()].find(marker => marker._icon).openPopup());
       await page.locator('.leaflet-popup').waitFor();

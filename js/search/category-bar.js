@@ -82,7 +82,8 @@ export class CategoryBar {
     const pill = element('div', `filter-pill ${active.length ? 'filter-pill-active' : 'filter-pill-passive'}`,
       () => { if (isBookmarks) filters.select('bookmarks', 'bookmarked'); else this.togglePopover(pill, key); });
     pill.dataset.category = key;
-    setTooltip(pill, isBookmarks ? `${name} (${appContext.bookmarks?.getCount() || 0})` : name, tooltipPosition);
+    const hint = (appContext.i18n?.t('filter.tooltip') || '{name}').replace('{name}', name);   // „Favoriten-Filter“
+    setTooltip(pill, isBookmarks ? `${hint} (${appContext.bookmarks?.getCount() || 0})` : hint, tooltipPosition);
     asButton(pill, { pressed: active.length > 0 });
     pill.innerHTML = active.length && !isBookmarks ? this.activeHtml(key, active, icon) : `<i class="${icon}"></i>`;   // ohne Auswahl: Name nur im Tooltip
     if (!active.length || isBookmarks) return pill;

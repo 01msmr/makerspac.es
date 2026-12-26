@@ -5,11 +5,12 @@ import AppConfig from '../shared/config.js';
 import { appContext } from '../shared/app-context.js';
 import { isTouch } from '../shared/layout-mode.js';
 import { radiusSliderHtml, connectSlider } from './nearby-radius.js';
+import { closeButtonHtml } from '../shared/close-button.js';
 
 const { settings, icons } = AppConfig;
 const EDGE = 8;             // Abstand zu Fensterrand und Suchspalte
 const CURSOR_OFFSET = 15;   // Abstand zum Klickpunkt
-const NOT_A_DRAG_HANDLE = '.nearby-radius-track, .nearby-radius-pill, .nearby-radius-clickarea, .listing-item, .nearby-resize-handle';
+const NOT_A_DRAG_HANDLE = '.close-btn, .nearby-radius-track, .nearby-radius-pill, .nearby-radius-clickarea, .listing-item, .nearby-resize-handle';
 
 /** @typedef {import('../shared/types.js').MakerSpace & { distance: number }} NearbySpace */
 /** @typedef {{ spaces: NearbySpace[], radius: number, addressHtml: string, nearest?: number }} NearbyView */
@@ -80,6 +81,7 @@ export class NearbyPopover {
     this.el.className = 'nearby-popover settings-popover';
     this.el.innerHTML = `
       <div class="nearby-popover-header">${this.headerHtml(view)}</div>
+      ${closeButtonHtml(appContext.i18n?.t('close') || 'close', 'nearby-popover-close is-corner')}
       <div class="nearby-popover-list listing-container">${this.listHtml(view.spaces)}</div>
       <div class="nearby-resize-handle"><i class="${icons.ui.grip}"></i></div>
     `;
@@ -92,6 +94,7 @@ export class NearbyPopover {
     this.map.keyboard.disable();
     this.listingCore.keyboardIndex = -1;
 
+    this.el.querySelector('.close-btn')?.addEventListener('click', () => this.o.onClose());
     this.setupDrag();
     this.setupResize();
     this.setupMouseTracking();

@@ -4,6 +4,7 @@
 import AppConfig from '../shared/config.js';
 import { appContext } from '../shared/app-context.js';
 import { radiusSliderHtml, connectSlider } from './nearby-radius.js';
+import { closeButtonHtml } from '../shared/close-button.js';
 
 export class NearbyPanel {
   /**
@@ -30,7 +31,7 @@ export class NearbyPanel {
     this.el.innerHTML = `
       <div class="nearby-mobile-row-top">
         <span class="nearby-mobile-title"><b>${spaces.length} ${appContext.i18n?.spacesWord(spaces.length) || 'Makerspaces'}</b>&nbsp;${t('nearLocation') || 'nahe'}&nbsp;<span class="nearby-mobile-place"></span></span>
-        <button class="nearby-mobile-close" aria-label="Schließen"><i class="fas fa-xmark"></i></button>
+        ${closeButtonHtml(appContext.i18n?.t('close') || 'close', 'nearby-mobile-close')}
       </div>
       ${radiusSliderHtml(this.o.radii, radius, nearest)}
     `;
