@@ -1,5 +1,5 @@
 // @ts-check
-// nearest-mode.js — Testentwurf „die 5 nächsten“ als Liste am Klickpunkt, im Schild der Namensliste (Schalter: „/lc“ im Suchfeld oder ?lc). Nur mit Maus; ohne Maus bleibt „In der Nähe“.
+// nearest-mode.js — Testentwurf „die 5 nächsten“ als Liste neben dem Umkreis, im Schild der Namensliste (Schalter: „/lc“ im Suchfeld oder ?lc). Nur mit Maus; ohne Maus bleibt „In der Nähe“.
 // Eine Zeile je Space (Tür, Name, km), (−)/(+) im Titel ändern Listenlänge und damit den Umkreis, ↑↓ Eintrag, ←→ Länge, Enter Popup, Esc zu.
 
 import AppConfig from '../shared/config.js';
@@ -10,16 +10,16 @@ import { showToast } from '../shared/toast.js';
 const KEY = 'lc';                  // sessionStorage und ?lc: gilt für diesen Tab
 const COUNTS = [5, 10, 15, 20];
 const FAR_KM = 50;                 // ist schon der nächste weiter weg, sagt der Titel das
-const DOT = 22;                    // Kegel beginnt am Kreuz des Kreises (nearby-circle.js)
-const CONE_GAPS = [DOT + 40, DOT + 56];   // Abstand Klickpunkt ↔ Liste mit Kegel; weiter weg steht sie ohne
-const EDGE = 8, SHIFT = 24, CORNER = 12, LEAFLET_GAP = 6;
+const GAP = 16;                    // Abstand Umkreis ↔ Liste
+const FURTHER = [0, 60, 140];      // so viel weiter weg, wenn dort fremde Pins oder das Popup liegen
+const EDGE = 8, TOP = 40, SHIFT = 24, LEAFLET_GAP = 6;
 const PIN = { x: 14, top: 40, bottom: 4 };   // so viel Platz braucht ein Pin um seine Spitze
 const DRAG_UPDATE_MS = 100, ANIM_MS = 320;
 const LINE_PANE = 'nearestLine', SVG = 'http://www.w3.org/2000/svg';
 
 /** @typedef {{ x: number, y: number }} Point */
 /** @typedef {{ left: number, top: number, right: number, bottom: number }} Box */
-/** @typedef {{ gap: number, side: number, shift: number }} Spot side: 1 = rechts vom Klickpunkt, -1 = links */
+/** @typedef {{ gap: number, side: number, shift: number }} Spot side: 1 = rechts, -1 = links; gap = Klickpunkt ↔ Liste, shift = aus der Höhenmitte */
 
 /** Die `n` nächsten, nächster zuerst, mit Entfernung in km (Luftlinie)
  *  @param {any[]} spaces @param {number} lat @param {number} lon @param {number} n @returns {any[]} */
@@ -35,27 +35,30 @@ export const circleKm = (found) => Math.max(1, (found.at(-1)?.distance ?? 10) * 
 const short = (km) => (km < 10 ? km.toFixed(1).replace('.', appContext.i18n?.t('nearbySpaces.lcDecimal') || ',') : String(Math.round(km)));
 
 /**
- * Platz für die Liste: so nah am Klickpunkt wie möglich, ohne etwas zu verdecken — erst mit Kegel, sonst gleich außerhalb.
- * @param {Point} center Klickpunkt @param {{ width: number, height: number }} size der Liste @param {Box[]} blocked Pins, Kreise, Popup @param {Box} area erlaubte Fläche
- * @param {Spot | null} [previous] bleibt, solange er noch passt
- * @returns {Spot | null} null = nirgends frei
+ * Platz für die Liste: außerhalb des Umkreises, rechts oder links daneben, möglichst auf Höhe des Klickpunkts.
+ * @param {Point} center Klickpunkt @param {number} radius Umkreis in px @param {{ width: number, height: number }} size der Liste
+ * @param {Box[]} blocked fremde Pins, Popup @param {Box} area erlaubte Fläche @param {Spot | null} [previous] seine Seite kommt zuerst dran
+ * @returns {Spot | null} null = neben dem Kreis ist nicht genug Platz
  */
-export function findSpot(center, { width, height }, blocked, area, previous) {
-  const reach = Math.max(0, height / 2 - DOT - CORNER);   // so weit verschoben läuft der Kegel noch in die Kante
-  const shifts = [0];
-  for (let s = SHIFT; s < reach; s += SHIFT) shifts.push(s, -s);
-  if (reach) shifts.push(reach, -reach);
-  const outside = (/** @type {number} */ side) => Math.max(CONE_GAPS[0], ...blocked.map(b => (side > 0 ? b.right - center.x : center.x - b.left) + EDGE));
-  const spots = [
-    ...(previous ? [previous] : []),
-    ...CONE_GAPS.flatMap(gap => [1, -1].flatMap(side => shifts.map(shift => ({ gap, side, shift })))),
-    ...[1, -1].map(side => ({ gap: outside(side), side, shift: 0 })).sort((a, b) => a.gap - b.gap),
-  ];
-  return spots.find(({ gap, side, shift }) => {
-    const left = side > 0 ? center.x + gap : center.x - gap - width, top = center.y - height / 2 + shift;
-    return left >= area.left && left + width <= area.right && top >= area.top && top + height <= area.bottom
-      && !blocked.some(b => b.right > left && b.left < left + width && b.bottom > top && b.top < top + height);
-  }) ?? null;
+export function findSpot(center, radius, { width, height }, blocked, area, previous) {
+  const middle = center.y - height / 2;
+  const base = Math.max(area.top, Math.min(middle, area.bottom - height)) - middle;   // am oberen/unteren Rand nachrücken
+  const shifts = [base];
+  for (let s = SHIFT; s <= height / 2; s += SHIFT) shifts.push(base + s, base - s);
+  const sides = previous ? [previous.side, -previous.side] : [1, -1];
+  for (const further of FURTHER) {
+    for (const side of sides) {
+      const gap = radius + GAP + further, left = side > 0 ? center.x + gap : center.x - gap - width;
+      if (left < area.left || left + width > area.right) continue;
+      const shift = shifts.find((s) => {
+        const top = middle + s;
+        return top >= area.top && top + height <= area.bottom
+          && !blocked.some(b => b.right > left && b.left < left + width && b.bottom > top && b.top < top + height);
+      });
+      if (shift !== undefined) return { gap, side, shift };
+    }
+  }
+  return null;
 }
 
 /** Test aus- oder einschalten. Aus = Seite neu laden, dann ist alles wie ohne Test @param {any} header NearbyHeader (null = noch nicht geladen) */
@@ -78,7 +81,7 @@ export function enable(header) {
   header.isNearestMode = true;
   sessionStorage.setItem(KEY, '1');
   header.hide();
-  const { nameRow, conePath, ensureCss } = header.listParts;   // aus main.js: ein eigener Import zerlegte das Startpaket in mehr Dateien
+  const { nameRow, ensureCss } = header.listParts;   // aus main.js: ein eigener Import zerlegte das Startpaket in mehr Dateien
   const styles = ensureCss('css/nearest-mode.css');
 
   const { map, circle, listingCore, hint } = header;
@@ -150,42 +153,40 @@ export function enable(header) {
     }, ANIM_MS);
   };
 
-  // ── Liste am Klickpunkt ─────────────────────────────────────────────────
+  // ── Liste neben dem Umkreis ─────────────────────────────────────────────────
 
-  /** Neben den Klickpunkt setzen, ohne Treffer (und Popup) zu verdecken @param {DOMRect} [popup] @param {boolean} [mayMove] */
+  /** Neben den Umkreis setzen; im Kreis bleibt alles frei, die Linie führt hinein @param {DOMRect} [popup] @param {boolean} [mayMove] */
   const place = (popup, mayMove = true) => {
     const element = /** @type {HTMLElement} */ (tooltip.getElement()), rect = map.getContainer().getBoundingClientRect();
     const { offsetWidth: width, offsetHeight: height } = element;
     const at = map.latLngToContainerPoint(center);
+    const radius = map.latLngToContainerPoint(circle.layer.getBounds().getNorthEast()).x - at.x;
     const right = (document.querySelector('.search-container')?.getBoundingClientRect().left || window.innerWidth) - rect.left - EDGE;
     const area = { left: EDGE, top: EDGE, right, bottom: rect.height - EDGE };
-    const hits = found.map((space) => {
-      const { x, y } = map.latLngToContainerPoint([space.loc.lat, space.loc.long]);
-      return { left: x - PIN.x, right: x + PIN.x, top: y - PIN.top, bottom: y + PIN.bottom };
-    });
     const onMap = (/** @type {DOMRect} */ r) => ({ left: r.left - rect.left, right: r.right - rect.left, top: r.top - rect.top, bottom: r.bottom - rect.top });
-    if (popup) hits.push(onMap(popup));
-    const others = [...map.getPane('markerPane').children].map((/** @type {Element} */ icon) => onMap(icon.getBoundingClientRect()));   // fremde Pins und Kreise
-    const next = findSpot(at, { width, height }, [...hits, ...others], area, spot) ?? findSpot(at, { width, height }, hits, area, spot);
-    if (!next && mayMove && !popup) {   // nirgends frei: Treffer nach rechts rücken, links wird Platz
-      const bounds = L.latLngBounds(found.map(s => [s.loc.lat, s.loc.long])).extend(center);
-      const zoom = appContext.zoomManager;
+    const needed = popup ? [onMap(popup)] : [];
+    const others = [...map.getPane('markerPane').children].map((/** @type {Element} */ icon) => onMap(icon.getBoundingClientRect()));   // Pins und Kreise
+    const size = { width, height };
+    const next = findSpot(at, radius, size, [...needed, ...others], area, spot) ?? findSpot(at, radius, size, needed, area, spot);
+    const side = spot?.side ?? (at.x > (area.left + area.right) / 2 ? -1 : 1);
+    if (!next && mayMove && !popup) {   // kein Platz neben dem Kreis: die Karte rückt ihn zur Seite
+      const zoom = appContext.zoomManager, room = width + GAP + EDGE, searchSide = rect.width - right;
       if (zoom) { zoom._isAutoZooming = true; zoom._userMoved = false; }
+      spot = { gap: 0, side, shift: 0 };
       map.once('moveend', () => { if (zoom) zoom._isAutoZooming = false; if (tooltip) place(undefined, false); });
-      map.fitBounds(bounds, { paddingTopLeft: L.point(width + CONE_GAPS[0] + PIN.x + 2 * EDGE, PIN.top + EDGE), paddingBottomRight: L.point(rect.width - right + PIN.x, 24), animate: true });
+      map.fitBounds(circle.layer.getBounds(), {
+        paddingTopLeft: L.point(EDGE + (side < 0 ? room : 0), TOP), paddingBottomRight: L.point(searchSide + (side > 0 ? room : 0), 24), animate: true,
+      });
       return;
     }
-    spot = next ?? spot ?? { gap: CONE_GAPS[0], side: -1, shift: 0 };
-    const { gap, side, shift } = spot, hasCone = CONE_GAPS.includes(gap);
-    tooltip.options.direction = side > 0 ? 'right' : 'left';
-    tooltip.options.offset = L.point((gap - LEAFLET_GAP) * side, 0);
+    // von Hand so weit hineingezoomt, dass daneben kein Platz ist: an den Rand
+    spot = next ?? { side, shift: 0, gap: side > 0 ? area.right - width - at.x : at.x - width - area.left };
+    const { gap, shift } = spot;
+    tooltip.options.direction = spot.side > 0 ? 'right' : 'left';
+    tooltip.options.offset = L.point((gap - LEAFLET_GAP) * spot.side, 0);
     tooltip.update();
     element.style.translate = `0 ${shift}px`;
-    element.classList.toggle('is-free', !hasCone);
-    const x = side > 0 ? -gap : width + gap, y = height / 2 - shift;
-    element.style.setProperty('--cone-direction', side > 0 ? 'to right' : 'to left');
-    if (hasCone) element.style.setProperty('--cone', conePath({ x, y }, DOT, width, height, /** @type {HTMLElement} */ (element.querySelector('.cluster-names-title')).offsetHeight));
-    element.style.transformOrigin = `${x}px ${y}px`;
+    element.style.transformOrigin = `${spot.side > 0 ? -gap : width + gap}px ${height / 2 - shift}px`;   // wächst aus dem Klickpunkt
     draw();
   };
 
@@ -325,6 +326,7 @@ export function enable(header) {
   };
 
   map.on('move zoom', () => { if (tooltip && active >= 0) draw(); });
+  map.on('zoomend', () => { if (tooltip && !circle.isDragging) place(undefined, false); });   // der Kreis ist jetzt größer oder kleiner
   document.addEventListener('filterResultsChanged', () => {
     if (!tooltip || circle.isDragging) return;
     const before = found.map(s => s.ID).join();

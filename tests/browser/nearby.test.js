@@ -1,7 +1,7 @@
 // tests/browser/nearby.test.js — „Spaces in der Nähe“ im echten Browser: Popover (Desktop) und Panel (Phone), Umkreis, Kreis, Tastatur
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { launch, openPage, ready, serve, DESKTOP, PHONE, TABLET } from './_site.js';
+import { launch, openPage, ready, serve, DESKTOP, PHONE, TABLET, spaces } from './_site.js';
 
 let browser, site;
 before(async () => { [browser, site] = await Promise.all([launch(), serve()]); });
@@ -64,7 +64,7 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
   });
 
   await Promise.all([
-    flow('Testentwurf „/lc“: Liste am Klickpunkt mit den 5 nächsten, Filter bleiben, (+) verlängert, Popup erst mit Enter, nichts verdeckt; „/lc“ stellt zurück', DESKTOP, async page => {
+    flow('Testentwurf „/lc“: Liste neben dem Umkreis mit den 5 nächsten, Filter bleiben, (+) verlängert, Popup erst mit Enter, nichts verdeckt; „/lc“ stellt zurück', DESKTOP, async page => {
       const LIST = '.nearest-list', rows = () => page.locator(`${LIST} .cluster-name`);
       await page.evaluate(() => { location.hash = '#/germany?laser'; });
       await page.waitForTimeout(1500);
@@ -77,12 +77,17 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       assert.equal(await rows().count(), 5);
       assert.ok((await rows().allTextContents()).every(text => text.endsWith(' km')), 'je Zeile Name und Entfernung');
       assert.equal(await page.locator(POP).count(), 0, 'kein Fenster daneben');
-      assert.ok(await page.evaluate(async () => {
-        const { appContext } = await import('/js/shared/app-context.js');
-        return appContext.searchFilter.hasActiveFilters();
-      }), 'der Laser-Filter gilt weiter');
+      const lasers = new Set(spaces().filter(space => space.workshops?.includes('laser')).map(space => space.name));
+      const names = await page.locator(`${LIST} .cluster-name span`).allTextContents();
+      assert.ok(names.every(name => lasers.has(name)), `der Laser-Filter gilt weiter: ${names}`);
+      const outside = async () => {
+        const list = await page.locator(LIST).boundingBox(), circle = await page.locator('.nearby-circle-draggable').boundingBox();
+        assert.ok(list.x >= circle.x + circle.width - 1 || list.x + list.width <= circle.x + 1, JSON.stringify({ list, circle }));
+      };
+      await until(outside);
       await page.locator(`${LIST} .nearest-step`).last().click();
       await until(async () => assert.equal(await rows().count(), 10));
+      await until(outside);
       await page.keyboard.press('ArrowLeft');
       await until(async () => assert.equal(await rows().count(), 5));
       await page.waitForTimeout(800);
