@@ -1,5 +1,5 @@
 // @ts-check
-// long-press.js - „Lange tippen“ auf der Karte (Phone + Tablet; Leaf)
+// long-press.js - Finger-Gesten auf der Karte: „lange tippen“ und „einzeln tippen“ (Phone + Tablet; Leaf)
 
 const HOLD_MS = 500;
 const DOUBLE_TAP_MS = 350;
@@ -34,4 +34,26 @@ export function onLongPress(container, callback) {
   }, { passive: true });
 
   container.addEventListener('touchend', () => { if (timer) lastTap = Date.now(); cancel(); }, { passive: true });
+}
+
+/**
+ * Ein einzelner Tipp wirkt erst, wenn kein zweiter folgt (wie bei Google und Apple Maps): Doppeltippen ist Zoomen, sonst nichts.
+ * Mit der Maus wirkt der Klick sofort.
+ * @param {HTMLElement} container
+ * @returns {(action: () => void) => void} im click-Ereignis aufrufen
+ */
+export function singleTap(container) {
+  /** @type {ReturnType<typeof setTimeout> | undefined} */
+  let timer;
+  let started = 0, ended = 0, isSecond = false;
+  container.addEventListener('touchstart', () => {
+    clearTimeout(timer);
+    started = Date.now();
+    isSecond = started - ended < DOUBLE_TAP_MS;
+  }, { passive: true, capture: true });
+  container.addEventListener('touchend', () => { ended = Date.now(); }, { passive: true, capture: true });
+  return action => {
+    if (Date.now() - started > 1000) action();                      // kein Finger im Spiel
+    else if (!isSecond) timer = setTimeout(action, DOUBLE_TAP_MS);
+  };
 }

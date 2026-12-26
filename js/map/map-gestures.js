@@ -3,8 +3,7 @@
 
 import { isTouch } from '../shared/layout-mode.js';
 import { clearStickyPopup, getLastMarkerTapTime } from './marker-manager.js';
-
-const DOUBLE_TAP_MS = 350;
+const DOUBLE_TAP_MS = 350;   // wie in long-press.js (nachgeladen: kein Import von dort)
 /** Zoom-Schritt je Doppeltippen: 2/3 Stufe (Faktor ≈ 1,59) — feiner dosierbar, dreimal = genau 2 Kachelstufen, also wieder scharfe Raster-Kacheln */
 const ZOOM_STEP = 2 / 3;
 const DRAG_PX_PER_LEVEL = 128;   // wie MapLibre

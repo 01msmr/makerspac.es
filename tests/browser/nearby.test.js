@@ -1,7 +1,7 @@
 // tests/browser/nearby.test.js — „Spaces in der Nähe“ im echten Browser: Popover (Desktop) und Panel (Phone), Umkreis, Kreis, Tastatur
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { launch, openPage, ready, serve, DESKTOP, PHONE } from './_site.js';
+import { launch, openPage, ready, serve, DESKTOP, PHONE, TABLET } from './_site.js';
 
 let browser, site;
 before(async () => { [browser, site] = await Promise.all([launch(), serve()]); });
@@ -159,6 +159,31 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       const list = `${POP} .nearby-popover-list`, h = (await box(list)).height, grip = await box('.nearby-resize-handle');
       await drag({ x: grip.x + grip.width / 2, y: grip.y + grip.height / 2 }, 0, 150);
       assert.ok((await box(list)).height > h + 40, 'Liste größer');
+    }),
+
+    flow('Tablet: einmal tippen öffnet „In der Nähe“; Doppeltippen (auch mit Ziehen) zoomt nur', TABLET, async page => {
+      const [x, y] = [300, 400];
+      // Wie online: Über der Karte liegt die Zeichenfläche (hier ohne Kacheln nicht vorhanden)
+      await page.evaluate(([x, y]) => document.elementFromPoint(x, y).classList.add('maplibregl-canvas'), [x, y]);
+      const cdp = await page.context().newCDPSession(page);
+      const touch = (type, at) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: at === undefined ? [] : [{ x, y: at }] });
+      const state = () => page.evaluate(() => [window.app.map.getZoom(), document.querySelectorAll('path.nearby-circle-draggable').length]);
+      const tapOnce = async () => { await touch('touchStart', y); await touch('touchEnd'); };
+
+      await tapOnce(); await page.waitForTimeout(60); await touch('touchStart', y);
+      for (let dy = 32; dy <= 128; dy += 32) await touch('touchMove', y + dy);
+      await touch('touchEnd');
+      await page.waitForTimeout(800);
+      assert.deepEqual(await state(), [10, 0], 'Ziehen: eine Stufe hinein, nichts geöffnet');
+
+      await tapOnce(); await page.waitForTimeout(60); await tapOnce();
+      await page.waitForTimeout(800);
+      const [zoom, circles] = await state();
+      assert.ok(Math.abs(zoom - 10 - 2 / 3) < 0.01 && circles === 0, `Doppeltippen: ${zoom}, ${circles} Kreise`);
+
+      await page.evaluate(([x, y]) => document.elementFromPoint(x, y).classList.add('maplibregl-canvas'), [x, y]);
+      await tapOnce();
+      await page.locator('path.nearby-circle-draggable').waitFor();
     }),
 
     flow('Phone: lang drücken öffnet Panel + Liste, Kreis folgt; Umkreis ändern; × stellt die normale Liste wieder her', PHONE, async page => {
