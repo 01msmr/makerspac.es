@@ -37,6 +37,8 @@
   padding-top: 0;
   border-radius: 0 0 var(--radius-panel) var(--radius-panel);
   border-top: 0;   /* oben trägt die Filter-Leiste den Rand */
+  /* Listenschatten nur seitlich und unten: über der Liste liegt die Filter-Leiste, darauf fällt keiner */
+  clip-path: polygon(-40px -40px, 0 -40px, 0 0, 100% 0, 100% -40px, calc(100% + 40px) -40px, calc(100% + 40px) calc(100% + 40px), -40px calc(100% + 40px));
   scroll-padding-top: 31.5px;
 }
 
