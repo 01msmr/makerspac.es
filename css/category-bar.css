@@ -208,4 +208,15 @@
     display: none;
   }
 }
+
+/* Wochentag als Ziffer im Quadrat (1 = Montag … 7 = Sonntag; category-filters.js) */
+.day-num { font-style: normal; }
+.day-num::before { content: var(--day); display: inline-block; box-sizing: border-box; width: 1.5em; height: 1.5em; border: 1.5px solid currentColor; border-radius: 3px; font-size: .8em; font-weight: 700; line-height: calc(1.5em - 3px); text-align: center; vertical-align: .05em; }
+.day-num-1 { --day: '1'; }
+.day-num-2 { --day: '2'; }
+.day-num-3 { --day: '3'; }
+.day-num-4 { --day: '4'; }
+.day-num-5 { --day: '5'; }
+.day-num-6 { --day: '6'; }
+.day-num-7 { --day: '7'; }
 }

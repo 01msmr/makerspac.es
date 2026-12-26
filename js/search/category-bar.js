@@ -144,8 +144,7 @@ export class CategoryBar {
           <span class="country-total-count"> (${countInCountry(option)})</span>
         `;
     }
-    const icon = key === 'weekly' ? ICONS.calendarDay
-      : key === 'doorState' && option !== STATUS_ANY ? AppConfig.getStatusIcon(option === 'open')
+    const icon = key === 'doorState' && option !== STATUS_ANY ? AppConfig.getStatusIcon(option === 'open')
       : filters.icon(key, option);
     const isToday = key === 'weekly' && option !== WEEKLY_ANY && Number(option) === todayWeekday();
     return (icon ? `<i class="${icon}" style="margin-right: 8px; width: 20px; text-align: center;"></i>` : '') + label

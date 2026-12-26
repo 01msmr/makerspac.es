@@ -383,6 +383,13 @@ class MobileFilterUI {
         }
       }
 
+      // Wochentag bzw. „mit Treffen“
+      if (key === 'weekly') {
+        const dayIcon = document.createElement('i');
+        dayIcon.className = `${appContext.searchHeader?.filters.icon(key, opt)} mf-opt-day-icon`;
+        item.appendChild(dayIcon);
+      }
+
       // Style icon
       if (key === 'style') {
         const iconClass = AppConfig.getStyleIcon(opt);

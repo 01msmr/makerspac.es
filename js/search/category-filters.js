@@ -117,6 +117,8 @@ export class CategoryFilters {
   /** Symbol eines Werts (null = das Symbol der Kategorie nehmen) @param {string} key @param {string} value @returns {string | null} */
   icon(key, value) {
     if (key === 'circle') return 'fas fa-circle';
+    // Wochentag: Ziffer im Quadrat (1 = Montag … 7 = Sonntag, main-components.css); „mit Treffen“ = Kreispfeile
+    if (key === 'weekly') return value === WEEKLY_ANY ? 'fas fa-rotate' : `day-num day-num-${Number(value) || 7}`;
     if (key === 'workshops') return AppConfig.getWorkshopIcon(value);
     if (key === 'style') return AppConfig.getStyleIcon(value);
     if (key === 'doorState' && value === STATUS_ANY) return 'fas fa-circle-half-stroke';   // „mit Status“ = offen und geschlossen
