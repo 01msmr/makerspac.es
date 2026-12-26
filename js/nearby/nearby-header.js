@@ -164,9 +164,11 @@ export class NearbyHeader {
   /** Was ein Rechtsklick an dieser Stelle fände (Hinweis am Mauszeiger) @param {MouseEvent} event */
   foundAt(event) {
     const { lat, lng } = this.map.mouseEventToLatLng(event);
+    const beside = this.map.containerPointToLatLng(this.map.mouseEventToContainerPoint(event).add([100, 0]));
     const spaces = (appContext.locations ?? []).map((/** @type {any} */ l) => ({ distance: AppConfig.calculateDistance(lat, lng, l.loc.lat, l.loc.long) }));
     const radius = autoRadius(spaces);
-    return { count: spaces.filter(s => s.distance <= radius).length, radius };
+    const pixels = radius * 1000 * 100 / this.map.distance({ lat, lng }, beside);   // Umkreis auf dem Bildschirm
+    return { count: spaces.filter(s => s.distance <= radius).length, radius, pixels };
   }
 
   /** @param {number} km */

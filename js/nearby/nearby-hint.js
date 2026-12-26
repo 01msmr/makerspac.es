@@ -5,7 +5,8 @@ import { appContext } from '../shared/app-context.js';
 import AppConfig from '../shared/config.js';
 import { isTouch } from '../shared/layout-mode.js';
 
-const REST_MS = 150;   // ruht die Maus so lange, gilt die Zahl für diese Stelle
+const REST_MS = 150;
+const RING_MIN = 22;   // px Radius; kleiner ginge der Vorschaukreis im Zeichen an der Maus unter   // ruht die Maus so lange, gilt die Zahl für diese Stelle
 
 /** Mit Maus und Treffern: „Rechtsklick: 3 [Pin] bis 10 km“, der Pin steht für „Makerspaces“ (als HTML, nur eigene Texte und Zahlen) @param {{ count: number, radius: number }} [found] */
 function hintText(found) {
@@ -17,7 +18,7 @@ function hintText(found) {
 }
 
 export class NearbyHint {
-  /** @param {() => boolean} isSuppressed true = gerade nicht zeigen (Popover offen) @param {(event: MouseEvent) => { count: number, radius: number }} foundAt */
+  /** @param {() => boolean} isSuppressed true = gerade nicht zeigen (Popover offen) @param {(event: MouseEvent) => { count: number, radius: number, pixels: number }} foundAt */
   constructor(isSuppressed, foundAt) {
     this.isSuppressed = isSuppressed;
     this.foundAt = foundAt;
@@ -37,7 +38,7 @@ export class NearbyHint {
       <b></b>
       <span>${hintText()}</span>
     `;
-    // Vorschaukreis: zeigt, was der Rechtsklick tut. Jedes Mal, wenn der Text in voller Länge beginnt, blendet er leicht danach ein und wieder aus
+    // Vorschaukreis: der Umkreis, den ein Rechtsklick hier zeichnete, maßstäblich. Ruht die Maus, blendet er ein und wieder aus
     // (nearby.css); nur mit Maus
     this.ring = document.createElement('div');
     this.ring.className = 'nearby-cursor-circle';
@@ -59,6 +60,14 @@ export class NearbyHint {
     const span = this.el.querySelector('span'), count = this.el.querySelector('b');
     if (span) span.innerHTML = hintText(found);
     if (count) count.textContent = String(found?.count || '');   // geschrumpft bleibt die Zahl neben dem Fadenkreuz
+    return found;
+  }
+
+  /** @param {number} [radius] px auf dem Bildschirm */
+  pulse(radius = 0) {
+    if (radius < RING_MIN) return;
+    Object.assign(this.ring.style, { width: `${2 * radius}px`, height: `${2 * radius}px`, left: `${-radius}px`, top: `${-radius}px` });
+    this.ring.classList.add('is-pulsing');
   }
 
   hide() {
@@ -84,7 +93,7 @@ export class NearbyHint {
   }
 
   shrinkLater() {
-    this.isRingDue = true;   // voller Text beginnt neu: der Kreis zeigt sich bei der nächsten Bewegung einmal
+    this.isRingDue = true;   // voller Text beginnt neu: Zahl und Umkreis bei der nächsten Bewegung sofort
     clearTimeout(this.shrinkTimer);
     this.shrinkTimer = setTimeout(() => this.el.classList.add('icon-only'), AppConfig.settings.hintShrinkMs);
   }
@@ -113,11 +122,11 @@ export class NearbyHint {
     }
     if (this.isRingDue) {
       this.isRingDue = false;
-      this.ring.classList.add('is-pulsing');
       this.updateText(e);
     }
+    this.ring.classList.remove('is-pulsing');   // seine Größe gälte der alten Stelle
     clearTimeout(this.restTimer);
-    this.restTimer = setTimeout(() => this.updateText(e), REST_MS);
+    this.restTimer = setTimeout(() => this.pulse(this.updateText(e)?.pixels), REST_MS);
     clearTimeout(this.inactivityTimer);
     this.inactivityTimer = setTimeout(() => { this.inactive = true; }, AppConfig.settings.inactivityMs);
   }
