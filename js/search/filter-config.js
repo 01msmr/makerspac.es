@@ -15,7 +15,7 @@ export const STATUS_ANY = 'status-any';
 export const FILTER_CATEGORIES = {
   style: {
     icon: 'fas fa-people-group',
-    options: ['for all', 'for youth', 'for students', 'commercial'],
+    options: ['for all', 'for students & youth', 'commercial'],
   },
   doorState: {
     icon: 'fas fa-door-open',
@@ -43,7 +43,7 @@ export const FILTER_CATEGORIES = {
 
 /** Namen in der Adresse, wo der Filterwert selbst nicht taugt (Werkstätten heißen wie ihr Schlüssel: laser, 3d, …) */
 const LINK_NAMES = {
-  'for all': 'for-all', 'for youth': 'for-youth', 'for students': 'for-students',
+  'for all': 'for-all', 'for students & youth': 'for-students',
   [STATUS_ANY]: 'status', [WEEKLY_ANY]: 'weekly', bookmarked: 'fav',
   1: 'mon', 2: 'tue', 3: 'wed', 4: 'thu', 5: 'fri', 6: 'sat', 0: 'sun',
 };
@@ -53,6 +53,14 @@ const LINK_NAMES = {
 export const FILTER_LINKS = new Map(['doorState', 'workshops', 'weekly', 'style', 'bookmarks'].flatMap(category =>
   [...FILTER_CATEGORIES[category].options, ...(category === 'weekly' ? [WEEKLY_ANY] : [])]
     .map(value => /** @type {[string, { value: string, category: string }]} */ ([LINK_NAMES[value] || value, { value, category }]))));
+
+FILTER_LINKS.set('for-youth', { value: 'for students & youth', category: 'style' });   // ältere Links
+
+/** Ein Filter findet auch diese Werte aus den Daten (ein Space kann zu zwei Filtern gehören) @type {Record<string, string[]>} */
+export const STYLE_MATCHES = {
+  'for students & youth': ['for youth', 'for students', 'for students & youth', 'for students // commercial'],
+  commercial: ['commercial', 'for students // commercial'],
+};
 
 /**
  * Filternamen aus einem Link → Filterwerte. Unbekannte fallen weg; Kategorien mit Einzelauswahl nehmen den ersten.
@@ -72,7 +80,8 @@ export function filtersFromLink(names) {
 export const IGNORED_STYLES = [
   'unknown',
   'STYLE_STYLE',
-  'for students & youth',
+  'for youth',
+  'for students',
   'for students // commercial',
 ];
 /** Set-Version für O(1)-Lookup in hot paths */
@@ -80,7 +89,7 @@ export const IGNORED_STYLES_SET = new Set(IGNORED_STYLES);
 
 /** Feste Anzeigereihenfolge für Style-Filter-Pills. */
 export const FILTER_ORDER = [
-  'for all', 'for youth', 'for students', 'commercial', 'open', 'closed',
+  'for all', 'for students & youth', 'commercial', 'open', 'closed',
 ];
 /** Set-Version für O(1)-Lookup in hot paths */
 export const FILTER_ORDER_SET = new Set(FILTER_ORDER);

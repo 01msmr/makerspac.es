@@ -265,8 +265,17 @@
       "da": "for alle",
       "uk": "для всіх"
     },
+    "forStudentsAndYouth": {
+      "de": "für Lernende",
+      "en": "for learners",
+      "fr": "pour apprenants",
+      "it": "per chi studia",
+      "nl": "voor lerenden",
+      "da": "for unge",
+      "uk": "для молоді"
+    },
     "forYouth": {
-      "de": "für Schüler",
+      "de": "für Jugendliche",
       "en": "for youth",
       "fr": "pour jeunes",
       "it": "per giovani",
@@ -275,7 +284,7 @@
       "uk": "для молоді"
     },
     "forStudents": {
-      "de": "für Studenten",
+      "de": "für Studierende",
       "en": "for students",
       "fr": "pour étudiants",
       "it": "per studenti",
@@ -787,7 +796,7 @@
       "uk": "День тижня"
     },
     "weekdayNone": {
-      "de": "— keiner —",
+      "de": "— ohne —",
       "en": "— none —",
       "fr": "— aucun —",
       "it": "— nessuno —",
@@ -1068,7 +1077,7 @@
       "uk": "цей мейкерспейс: ID"
     },
     "routeToMakerspace": {
-      "de": "> zum Makerspace    >> Karten-Anbieter wechseln",
+      "de": "> zum Makerspace    >> Kartendienst wechseln",
       "en": "> to makerspace    >> switch map provider",
       "fr": "> vers le makerspace    >> changer de fournisseur",
       "it": "> verso il makerspace    >> cambia fornitore",
@@ -1135,7 +1144,7 @@
       "uk": "для всіх"
     },
     "forYouth": {
-      "de": "für Schüler",
+      "de": "für Jugendliche",
       "en": "for youth",
       "fr": "pour jeunes",
       "it": "per giovani",
@@ -1144,7 +1153,7 @@
       "uk": "для молоді"
     },
     "forStudents": {
-      "de": "für Studenten",
+      "de": "für Studierende",
       "en": "for students",
       "fr": "pour étudiants",
       "it": "per studenti",
@@ -1153,13 +1162,13 @@
       "uk": "для студентів"
     },
     "forStudentsAndYouth": {
-      "de": "für Studenten & Schüler",
-      "en": "for students & youth",
-      "fr": "pour étudiants et jeunes",
-      "it": "per studenti e giovani",
-      "nl": "voor studenten & jongeren",
-      "da": "for studerende & unge",
-      "uk": "для студентів і молоді"
+      "de": "für Lernende",
+      "en": "for learners",
+      "fr": "pour apprenants",
+      "it": "per chi studia",
+      "nl": "voor lerenden",
+      "da": "for unge",
+      "uk": "для молоді"
     },
     "commercial": {
       "de": "kommerziell",
@@ -2466,7 +2475,7 @@
       "faqH": "3. FAQ",
       "q1": "Wie finde ich meine ID?",
       "a1": "Suche Deinen Makerspace und klicke auf den Pin. Fahre im Popup mit der Maus über den farbigen Link.",
-      "q2": "Was sind die Freunde?",
+      "q2": "Was bedeutet „friends“?",
       "a2": "IDs befreundeter Makerspaces. Beispiel: <code>&amp;friends=x,y,z</code>",
       "q3": "Was passiert, wenn mein Space geschlossen ist?",
       "a3": "Wenn Du die SpaceAPI nutzt, wird der Pin rot und die Seitenleiste zeigt „geschlossen“.",
@@ -2641,7 +2650,7 @@
       "uk": "Наш space"
     },
     "friends": {
-      "de": "Freunde unseres Makerspace",
+      "de": "Befreundete Makerspaces",
       "en": "friends of our makerspace",
       "fr": "les amis de notre makerspace",
       "it": "amici del nostro makerspace",

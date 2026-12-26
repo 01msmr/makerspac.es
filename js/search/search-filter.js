@@ -3,7 +3,7 @@ import AppConfig from '../shared/config.js';
 import { bookmarkManager } from '../data/bookmark-manager.js';
 import { appContext } from '../shared/app-context.js';
 import { isPhone } from '../shared/layout-mode.js';
-import { WEEKLY_ANY, STATUS_ANY } from './filter-config.js';
+import { WEEKLY_ANY, STATUS_ANY, STYLE_MATCHES } from './filter-config.js';
 
 // search-filter.js - Zentrale Such- und Filter-Logik
 // Reine Geschäftslogik ohne UI-Komponenten
@@ -267,7 +267,8 @@ class SearchFilter {
       const locationCountry = location.loc?.country || null;
 
       // Style-Match (OR innerhalb der Kategorie)
-      const styleMatch = selectedNormalStyles.size === 0 || selectedNormalStyles.has(locationStyle);
+      const styleMatch = selectedNormalStyles.size === 0
+        || [...selectedNormalStyles].some(style => (STYLE_MATCHES[style] ?? [style]).includes(locationStyle));
 
       // State-Match (OR innerhalb der Kategorie)
       let stateMatch = true;

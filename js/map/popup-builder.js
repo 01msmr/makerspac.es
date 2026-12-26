@@ -12,7 +12,7 @@ const styleTranslationMap = {
   'for all':              'style.forAll',
   'for students':         'style.forStudents',
   'for youth':            'style.forYouth',
-  'for students & youth': 'style.forStudents',
+  'for students & youth': 'style.forStudentsAndYouth',
   'commercial':           'style.commercial'
 };
 

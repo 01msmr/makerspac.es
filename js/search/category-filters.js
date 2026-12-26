@@ -13,7 +13,7 @@ const CATEGORIES = AppConfig.filterCategories;
 
 /** Wert → Schlüssel in lang.json (Werte ohne Eintrag: `<Bereich>.<Wert>`) @type {Record<string, string>} */
 const LABEL_KEYS = {
-  'for all': 'style.forAll', 'for youth': 'style.forYouth', 'for students': 'style.forStudents', commercial: 'style.commercial',
+  'for all': 'style.forAll', 'for students & youth': 'style.forStudentsAndYouth', commercial: 'style.commercial',
   open: 'doorState.open', closed: 'doorState.closed', [STATUS_ANY]: 'doorState.any',
   [WEEKLY_ANY]: 'weekdays.any', bookmarked: 'filter.bookmarks',
 };
