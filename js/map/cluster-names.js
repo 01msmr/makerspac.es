@@ -43,7 +43,7 @@ export function doorIcon(space) {
 }
 
 /** Zeile der Liste: das Türsymbol vorn in eigener Spalte; ohne Türstatus bleibt sie leer, die Namen stehen bündig @param {MakerSpace} space @param {() => void} onClick */
-function row(space, onClick) {
+export function nameRow(space, onClick) {
   const line = document.createElement('div');
   line.className = 'cluster-name';
   line.style.setProperty('--status-color', statusColorVar(space));
@@ -159,7 +159,7 @@ function showNames(map, { icon, latlng, spaces, onPick }) {
   const radius = icon.offsetHeight / 2;
   const list = document.createElement('div');
   list.className = 'cluster-names-list';
-  const rows = [...spaces].sort((a, b) => a.name.localeCompare(b.name)).map(space => row(space, () => { hideNames(); onPick(space); }));
+  const rows = [...spaces].sort((a, b) => a.name.localeCompare(b.name)).map(space => nameRow(space, () => { hideNames(); onPick(space); }));
   const pages = rows.length > MAX_NAMES ? paged(rows) : null;
   const title = document.createElement('div');
   title.className = 'cluster-names-title';

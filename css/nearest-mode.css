@@ -1,0 +1,19 @@
+/* layer:app */
+@layer app {
+/* Testentwurf (nearest-mode.js): das Schild der Namensliste am Klickpunkt, dazu km und (−)/(+) im Titel */
+.nearest-list .cluster-name { grid-template-columns: 16px 1fr auto; }
+.nearest-list .cluster-name small { grid-column: 3; padding-left: 8px; font-weight: 500; font-variant-numeric: tabular-nums; opacity: 0.7; }
+.nearest-list .cluster-name.is-active { background: var(--status-fill); color: white; }
+.nearest-list .cluster-name.is-active i { color: inherit; }
+.nearest-list .cluster-names-title { display: flex; align-items: center; padding: 0 2px; }
+.nearest-list .cluster-names-title span { flex: 1; margin: 0 4px; padding: 0 8px; border-inline: 1px solid color-mix(in srgb, var(--dropdown-bg) 35%, transparent); }
+.nearest-step { width: 20px; height: 20px; padding: 0; border: none; border-radius: 50%; background: color-mix(in srgb, var(--dropdown-bg) 22%, transparent); color: inherit; font: 700 15px/20px var(--font-family); cursor: pointer; }
+.nearest-step:hover { background: var(--dropdown-bg); color: var(--popup-text); }
+.nearest-step:disabled { opacity: 0.35; pointer-events: none; }
+.leaflet-tooltip.nearest-list::before { pointer-events: none; }   /* der Kegel darf keinen Pin vor der Maus verdecken */
+/* Weiter als ein Kegel reicht: Schild ohne ihn */
+.leaflet-tooltip.nearest-list.is-free { background: var(--popup-text); border-color: var(--popup-text); }
+.leaflet-tooltip.nearest-list.is-free::before { content: none; }
+.nearest-list.is-free .cluster-names-body { background: var(--dropdown-bg); }
+.nearest-line { position: absolute; width: 1px; height: 1px; overflow: visible; pointer-events: none; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; }
+}

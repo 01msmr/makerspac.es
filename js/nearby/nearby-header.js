@@ -36,6 +36,8 @@ export class NearbyHeader {
     this.lastLongPress = 0;
     /** @type {ReturnType<typeof setTimeout> | undefined} */
     this.phoneZoomTimer = undefined;
+    /** @type {any} Bausteine für den Testentwurf (nearest-mode.js) */
+    this.listParts = null;
   }
 
   /**

@@ -30,6 +30,7 @@ const STATIC_ASSETS = [
   '/css/category-bar.css',
   '/css/mobile-filter.css',
   '/css/nearby.css',
+  '/css/nearest-mode.css',
   '/css/close-button.css',
   '/css/styles-autocomplete.css',
   // Libs CSS
