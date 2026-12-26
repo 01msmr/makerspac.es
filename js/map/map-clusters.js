@@ -20,7 +20,7 @@ const PIN_TAP_MS = 350;   // so lange nach dem Tippen auf einen Pin gehört der 
 export const isClusteringEnabled = () => isEnabled;
 
 /** Viele Pins weit draußen: kräftig bündeln. Sonst nur, was sich verdeckt — auf jeder Stufe, sonst läge ein Pin unsichtbar unter dem anderen @param {number} zoom */
-const clusterRadius = zoom => (isCalm || zoom >= 9 ? OVERLAP_PX : zoom >= 8 ? 30 : 50);
+const clusterRadius = zoom => (isCalm || zoom >= 8 ? OVERLAP_PX : 50);
 
 /**
  * Vor dem Marker-Abgleich: Wechselt die Trefferzahl über CALM_HITS, braucht die Gruppe den anderen Radius — sie rechnet ihn nur beim Leeren neu.
