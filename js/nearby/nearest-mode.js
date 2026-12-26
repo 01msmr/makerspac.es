@@ -280,7 +280,7 @@ export function enable(header) {
       jumpTo(hit[0], hit[1]);
     });
     const close = el('span', '');
-    close.innerHTML = closeButtonHtml(t('lcClose'), 'nearest-close');
+    close.innerHTML = closeButtonHtml(t('lcClose'), 'nearest-close is-corner');
     close.firstElementChild?.addEventListener('click', () => header.hide());
     line.append(own, fields, close.firstElementChild ?? '');
     return line;

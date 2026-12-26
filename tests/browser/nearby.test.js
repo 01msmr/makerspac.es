@@ -126,7 +126,7 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       await town.press('Enter');
       await until(async () => assert.notDeepEqual(await distances(), before, 'der Kreis liegt jetzt in Berlin'));
       await until(outside);
-      await page.keyboard.press('Escape');
+      await page.locator(`${LIST} .nearest-close`).click();   // scheitert, wenn etwas Unsichtbares darüber liegt
       await page.locator(LIST).waitFor({ state: 'detached' });
       await until(async () => assert.equal(await page.locator('.leaflet-popup, .nearest-pin, .connection-line, .nearest-on').count(), 0));
       await page.fill('#search-bar', '/lc');
