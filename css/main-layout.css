@@ -460,7 +460,7 @@ body {
 .zoom-origin {
   position: absolute;
   box-sizing: border-box;
-  border: 2px solid;
+  border: 1px solid;
   background: var(--zoom-origin-veil);
   pointer-events: none;
   transition: opacity var(--dur-base);
