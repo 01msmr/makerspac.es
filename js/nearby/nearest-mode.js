@@ -209,17 +209,17 @@ export function enable(header) {
     link();
   };
 
-  /** Auf den Umkreis zoomen, links neben dem Platz für die Liste; auch zwischen den Zoomstufen, damit jeder Kreis gleich groß erscheint
+  /** Auf den Umkreis zoomen, links neben dem Platz für die Liste (stufenlos, smooth-zoom.js: jeder Kreis erscheint gleich groß)
    *  @param {() => void} after */
   const frame = (after) => {
     const zoom = appContext.zoomManager;
     if (framed) map.off('moveend', framed);
     framed = () => {
       framed = undefined;
-      if (zoom) { zoom._isAutoZooming = false; map.options.zoomSnap = zoom._zoomSnap; }
+      if (zoom) zoom._isAutoZooming = false;
       after();
     };
-    if (zoom) { zoom._isAutoZooming = true; zoom._userMoved = false; map.options.zoomSnap = 0; }
+    if (zoom) { zoom._isAutoZooming = true; zoom._userMoved = false; }
     map.once('moveend', framed);
     map.fitBounds(area(), { paddingTopLeft: L.point(3 * EDGE, 3 * EDGE), paddingBottomRight: L.point(LIST_WIDTH + GAP + EDGE, 3 * EDGE), animate: true });
   };
