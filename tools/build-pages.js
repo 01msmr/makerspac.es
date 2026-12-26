@@ -171,6 +171,8 @@ export function buildPages(spaces, { now = new Date() } = {}) {
       };
       const event = m && {
         '@type': 'Event', name: `${s.name}: ${t.meeting}`, startDate: `${nextDate(m.day, now)}T${m.time}`, location: { '@id': place['@id'] }, url: s.events || url,
+        // Ende, Preis und Mitwirkende kennen wir nicht: Die Felder fehlen lieber, als erfunden zu sein (Search Console meldet sie als „nicht kritisch“)
+        description: `${t.meets(weekday(l, m), m.time)} ${lead}`, image: `${SITE}/icons/android-chrome-512x512.png`,
         eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode', eventStatus: 'https://schema.org/EventScheduled',
         organizer: { '@type': 'Organization', name: s.name, url: s.link?.url },
         eventSchedule: { '@type': 'Schedule', repeatFrequency: 'P1W', byDay: `https://schema.org/${['Sun', 'Mon', 'Tues', 'Wednes', 'Thurs', 'Fri', 'Satur'][m.day]}day`, startTime: m.time },

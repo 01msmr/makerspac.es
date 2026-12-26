@@ -74,3 +74,12 @@ test('alle Sprachen haben dieselben Texte; jeder Stil ist benannt; ein neues Lan
   const moved = spaces.slice(0, 2).map(s => ({ ...s, loc: { ...s.loc, country: 'Portugal' } }));
   assert.match(buildPages(moved).get('de/portugal/index.html'), /<h1>Makerspaces in Portugal<\/h1>/);
 });
+
+test('offenes Treffen als Termin: mit Beschreibung und Bild, aber ohne erfundenes Ende, Preis oder Mitwirkende', () => {
+  const events = pages.flatMap(([, html]) => JSON.parse(one(html, /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g))['@graph'].filter(x => x['@type'] === 'Event'));
+  assert.ok(events.length > 50);
+  for (const e of events) {
+    assert.ok(e.startDate && e.location && e.description.length > 30 && e.image.startsWith(SITE), e.name);
+    assert.deepEqual(['endDate', 'offers', 'performer'].filter(k => k in e), [], e.name);
+  }
+});
