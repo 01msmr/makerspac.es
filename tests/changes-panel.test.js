@@ -37,7 +37,7 @@ test('changeLabel: Art + Verb ohne Trennpunkt; neuer Space nur der Name der Art;
   assert.equal(changeLabel({ k: 'address', o: 'change' }, 'de'), 'Adresse geändert');
   assert.equal(changeLabel({ k: 'workshops', o: 'change' }, 'en'), 'Workshops updated');
   assert.equal(changeLabel({ k: 'added' }, 'fr'), 'Nouvel espace');
-  assert.equal(changeLabel({ k: 'weekly', o: 'add' }, 'fr'), 'Réunion hebdomadaire ajoutée');
+  assert.equal(changeLabel({ k: 'weekly', o: 'add' }, 'fr'), 'Rencontre hebdomadaire ajoutée');
   assert.equal(changeLabel({ k: 'workshops', o: 'add' }, 'fr'), 'Ateliers ajoutés');
   assert.equal(changeLabel({ k: 'events', o: 'add' }, 'fr'), 'Calendrier ajouté');
   assert.equal(changeLabel({ k: 'address', o: 'change' }, 'it'), 'Indirizzo modificato');

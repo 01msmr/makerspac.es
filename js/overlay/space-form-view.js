@@ -71,7 +71,7 @@ const workshops = () => `
   </div>`;
 
 const meeting = () => `
-  ${heading(t('sectionMeeting', 'Regular meeting'), optional())}
+  ${heading(t('sectionMeeting', 'Regular meetup'), optional())}
   <div class="addspace-row">
     <div>
       ${label(t('labelWeekday', 'Weekday'), '', 'weekly_weekday')}

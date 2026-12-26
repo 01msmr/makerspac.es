@@ -71,12 +71,12 @@ test('markSent: schreibt heutige Meldungen, entfernt alte Tage', () => {
   assert.deepEqual(next, { 8: '2026-07-01', 1: '2026-07-01' });
 });
 
-test('buildPayload: Titel = Name des Spaces (eine Zeile, sofort sichtbar), Text = „<Uhr-Emoji> <Uhrzeit> Meeting⏎Kommst Du auch?“ — je Sprache, Fallback en', () => {
+test('buildPayload: Titel = Name des Spaces (eine Zeile, sofort sichtbar), Text = „<Uhr-Emoji> <Uhrzeit> Treffen⏎Kommst Du auch?“ — je Sprache, Fallback en', () => {
   const due = { id: 1, name: 'Abendlab', weekday: 3, startMinutes: 1140, inMinutes: 120, date: 'x' };
-  assert.deepEqual(buildPayload(due, 'de'), { title: 'Abendlab', body: '🕖 19:00 Meeting\nKommst Du auch?', tag: 'space-1', url: '/#/1' });
-  assert.equal(buildPayload(due, 'en').body, '🕖 19:00 meeting\nAre you coming too?');
+  assert.deepEqual(buildPayload(due, 'de'), { title: 'Abendlab', body: '🕖 19:00 Treffen\nKommst Du auch?', tag: 'space-1', url: '/#/1' });
+  assert.equal(buildPayload(due, 'en').body, '🕖 19:00 meetup\nAre you coming too?');
   assert.deepEqual(buildPayload(due, 'xx'), buildPayload(due, 'en'));
-  assert.equal(buildPayload({ ...due, startMinutes: 485 }, 'de').body, '🕗 08:05 Meeting\nKommst Du auch?');
+  assert.equal(buildPayload({ ...due, startMinutes: 485 }, 'de').body, '🕗 08:05 Treffen\nKommst Du auch?');
   for (const l of ['fr', 'it', 'nl', 'da', 'uk']) {
     const p = buildPayload(due, l);
     assert.equal(p.title, 'Abendlab', `${l}: Titel = Name`);
