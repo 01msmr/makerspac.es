@@ -358,11 +358,6 @@ class MobileFilterUI {
 
       asButton(item, { pressed: isActive });
 
-      // Check icon (always first, visible only when active via CSS)
-      const checkIcon = document.createElement('i');
-      checkIcon.className = 'fas fa-check mf-opt-check';
-      item.appendChild(checkIcon);
-
       // Flag (country only)
       if (key === 'country') {
         const code = this.getCountryCode(opt);

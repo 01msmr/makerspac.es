@@ -97,23 +97,6 @@
     background: var(--filter-head-bg-set);
   }
 
-  .mf-opt-check {
-    opacity: 0;
-    font-size: 0.7em;
-    flex-shrink: 0;
-    width: 0.9em;
-  }
-
-  .mf-opt-item.mf-opt-active .mf-opt-check {
-    opacity: 1;
-    color: white;
-  }
-
-  /* Country sections have flags, no check icon needed */
-  .mf-section[data-key="country"] .mf-opt-check {
-    display: none;
-  }
-
   /* Filter-Optionen als Tabellen-Zellen — fixed height for unified row alignment */
   .mf-opt-item {
     display: flex;
