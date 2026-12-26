@@ -226,7 +226,7 @@ class MobileFilterUI {
   _fitRows() {
     const track = this._track, overlay = this.sheet;
     if (!track || !overlay) return;
-    const MAX = 32, MIN = 20;
+    const MAX = 28, MIN = 20;
     track.style.removeProperty('--mf-row-h');
     const rows = new Set(), titleRows = new Set();
     track.querySelectorAll('.mf-section-title, .mf-opt-item, .mf-ghost-cell').forEach(el => {
@@ -551,7 +551,7 @@ class MobileFilterUI {
         ghost.style.gridColumn = String(colIdx + 1);
         ghost.style.gridRow    = String(rowBase + r + 1);
         ghost.style.background = 'var(--dropdown-bg)';
-        ghost.style.height     = 'var(--mf-row-h, 32px)';
+        ghost.style.height     = 'var(--mf-row-h, 28px)';
         ghost.style.boxSizing  = 'border-box';
         track.appendChild(ghost);
       }
