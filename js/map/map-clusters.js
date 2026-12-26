@@ -5,6 +5,7 @@ import AppConfig from '../shared/config.js';
 import { isTouch } from '../shared/layout-mode.js';
 import { clearStickyPopup, getAllMarkers, getLastMarkerTapTime } from './marker-manager.js';
 import { MAX_NAMES, enterCircle, hideNames, leaveCircle } from './cluster-names.js';
+import { recordStep } from './map-buttons.js';
 
 /** @type {any} */ let map;
 /** @type {any} */ let clusterGroup = null;
@@ -89,10 +90,12 @@ function openCluster(cluster) {
   /** @type {any[]} */ const markers = cluster.getAllChildMarkers();
   const latlngs = markers.map(marker => marker.getLatLng()), bounds = cluster.getBounds();
   const { zoomManager } = appContext.searchHeader;
-  appContext.searchHeader.showCircle(markers.map(marker => marker.locationId));   // vor dem Messen: ändert die freie Kartenfläche
-  const { center, zoom } = zoomManager.fitView(bounds, latlngs);
-  const enough = Math.max(CITY_ZOOM, map.getZoom() + 1, separatingZoom(latlngs));   // näher als nötig verlöre man die Umgebung
-  zoomManager.flyToArea(bounds, latlngs, center, Math.min(Math.max(zoom, map.getZoom() + 1), enough));
+  recordStep(map, () => {
+    appContext.searchHeader.showCircle(markers.map(marker => marker.locationId));   // vor dem Messen: ändert die freie Kartenfläche
+    const { center, zoom } = zoomManager.fitView(bounds, latlngs);
+    const enough = Math.max(CITY_ZOOM, map.getZoom() + 1, separatingZoom(latlngs));   // näher als nötig verlöre man die Umgebung
+    zoomManager.flyToArea(bounds, latlngs, center, Math.min(Math.max(zoom, map.getZoom() + 1), enough));
+  });
 }
 
 /** Zoom, ab dem auch die zwei nächsten Pins eine Fingerbreite auseinander liegen @param {any[]} latlngs */

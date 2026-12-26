@@ -319,6 +319,14 @@ class ZoomManager {
     this.map.flyTo(center, zoom, { duration: 0.6 });
   }
 
+  /** „‹“: zurück zu einem gemerkten Ausschnitt @param {{ center: any, zoom: number, bounds: any, area: any, moved: boolean }} step */
+  flyBack({ center, zoom, bounds, area, moved }) {
+    this.cancelAutoZoom();
+    this.flyToArea(bounds, area?.latlngs ?? null, center, zoom);
+    this._area = area;
+    this._userMoved = moved;
+  }
+
   /** Wartenden Auto-Zoom verwerfen */
   cancelAutoZoom() {
     clearTimeout(this.zoomDebounceTimeout);

@@ -379,6 +379,43 @@ test('Karte', { concurrency: 4 }, async t => {
       assert.ok(await zoom(page) > start);
     }),
 
+    flow('Phone: „‹“ führt nach dem Tippen auf einen Kreis zurück, nach dem Verschieben erst zum Kreis; eine neue Suche leert den Verlauf', PHONE, async page => {
+      const button = page.locator('#map-zoom-out-btn'), shown = async () => /visible/.test(await button.getAttribute('class'));
+      const view = () => page.evaluate(() => { const { map } = window.app, c = map.getCenter(); return { zoom: map.getZoom(), lat: c.lat, lng: c.lng }; });
+      const listed = () => page.evaluate(() => window.app.searchHeader.searchFilter.lastFilteredLocations.length);
+      const intoCircle = () => page.evaluate(() => {
+        const found = [];
+        window.app.clusterGroup._featureGroup.eachLayer(l => { if (l.getChildCount?.() > 1) found.push(l); });
+        found.sort((a, b) => b.getChildCount() - a.getChildCount());
+        found[0].fire('click', {}, true);
+      });
+      const at = async want => until(async () => { const now = await view(); assert.ok(Math.abs(now.zoom - want.zoom) < .01 && Math.abs(now.lat - want.lat) < .01 && Math.abs(now.lng - want.lng) < .01, JSON.stringify([now, want])); });
+
+      await settledZoom(page);
+      const start = await view(), all = await listed();
+      assert.equal(await shown(), false);
+      await intoCircle();
+      await until(async () => assert.ok(await listed() < all));
+      await settledZoom(page);
+      const inside = await view(), some = await listed();
+
+      await page.evaluate(() => { const { map } = window.app; map.fire('dragstart'); map.panBy([80, 0], { animate: false }); });   // von Hand verschoben
+      await button.click();   // erst zurück zum Kreis
+      await settledZoom(page);
+      assert.equal(await listed(), some);
+      await button.click();   // dann davor
+      await at(start);
+      assert.equal(await listed(), all);
+      await until(async () => assert.equal(await shown(), false));
+
+      await intoCircle();
+      await until(async () => assert.ok(await shown()));
+      await settledZoom(page);
+      await page.evaluate(() => { window.app.searchHeader.searchBar.value = 'ham'; window.app.searchHeader.handleSearchInput(); });
+      await until(async () => assert.equal(await shown(), false));
+      assert.ok(inside.zoom > start.zoom);
+    }),
+
     flow('Desktop: Maus auf einem Pin zeigt das flache Popup; Klick auf Pin oder flaches Popup oder Verweilen darauf öffnet das ganze; ein weiterer Klick auf den Pin schrumpft es zurück', DESKTOP, async page => {
       await settledZoom(page);
       const pin = await page.evaluate(() => {

@@ -200,7 +200,7 @@ export class SearchHeader {
     if (e.code === 'Escape') {
       e.preventDefault();
       if (this.searchBar.value) this.clearSearch();
-      else if (!document.querySelector('.leaflet-popup') && this.searchFilter.circle) this.leaveCircle();
+      else if (!document.querySelector('.leaflet-popup') && this.searchFilter.circle) { if (!appContext.mapUtils?.stepBack?.()) this.leaveCircle(); }
       else appContext.mapUtils?.clearStickyPopup();   // Popup am Pin (Leaflet schließt nur, wenn die Karte selbst den Fokus hat)
       return;
     }
@@ -303,10 +303,15 @@ export class SearchHeader {
 
   /** Kreis aufheben: Liste und Ausschnitt zeigen wieder alles, was zum Filter passt */
   leaveCircle() {
-    this.searchFilter.circle = null;
-    this._filterWithoutZoom();
+    this.restoreCircle(null);
     this.zoomManager?.resetUserMoved();
     this.reZoom();   // sofort, nicht erst nach der Eingabepause
+  }
+
+  /** Liste auf einen früheren Kreis (oder keinen) stellen, ohne zu zoomen @param {Set<number> | null} circle */
+  restoreCircle(circle) {
+    this.searchFilter.circle = circle;
+    this._filterWithoutZoom();
   }
 
   _filterWithoutZoom() {

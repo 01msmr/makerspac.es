@@ -87,8 +87,8 @@ class DataStore {
       const rezoomButton = document.createElement('button');
       rezoomButton.id = 'desktop-rezoom-btn';
       rezoomButton.className = 'settings-gear-button-solo desktop-rezoom-btn';
-      rezoomButton.innerHTML = '<i class="fas fa-compress"></i>';
-      rezoomButton.setAttribute('aria-label', 'Auf gefilterte Ergebnisse zoomen');
+      rezoomButton.innerHTML = '<i class="fas fa-angle-up back-chevron"></i>';
+      rezoomButton.setAttribute('aria-label', 'Zurück');
       this.container.appendChild(rezoomButton);
     }
 

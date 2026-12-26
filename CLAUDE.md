@@ -179,7 +179,7 @@ Konfiguration (Wächter `tests/structure.test.js`). Pfade in JS-Strings gelten a
 ```
 map.js              → Einstieg: Dienste, Karte + Daten + Texte parallel laden, Oberfläche starten (AppContext-Lifecycle)
 map-view.js         → legt die Leaflet-Karte an; map-tiles.js = Kacheln (Vektor/Raster, Hell/Dunkel), map-clusters.js = Pins bündeln,
-                       map-gestures.js = Klick ins Leere, Doppeltippen; popup-peek.js = flaches Popup unter der Maus (popup-morph.js = Wachsen/Schrumpfen, lazy; popup-scale.js = aus der Pfeilspitze heraus und zurück, lazy), popup-place.js = Popup-Platzierung, cluster-names.js = Namensliste am Kreis; map-buttons.js = „zurück zum Ausschnitt“, Logo; pin-halo.js = Schein um den Pin; connection-line.js = Linie mit Schweif vom Listeneintrag zum Pin (Leaf); marker-state.js = Zustand je Pin (Leaf)
+                       map-gestures.js = Klick ins Leere, Doppeltippen; popup-peek.js = flaches Popup unter der Maus (popup-morph.js = Wachsen/Schrumpfen, lazy; popup-scale.js = aus der Pfeilspitze heraus und zurück, lazy), popup-place.js = Popup-Platzierung, cluster-names.js = Namensliste am Kreis; map-buttons.js = „‹“ zurück (Ausschnitt, Kreise), Logo; pin-halo.js = Schein um den Pin; connection-line.js = Linie mit Schweif vom Listeneintrag zum Pin (Leaf); marker-state.js = Zustand je Pin (Leaf)
 main.js             → Orchestrierung, Module verknüpfen
 app-context.js      → Shared State, Phase-Barrieren
 tile-loader.js      → Tile-Mode-Erkennung, lazy MapLibre-Loader (map.js + embed.js)

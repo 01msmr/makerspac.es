@@ -429,7 +429,10 @@ body {
   transform: rotate(90deg);
 }
 
-/* Zoom-Reset (Desktop): unsichtbar, bis map.js die Klasse .visible setzt */
+/* „‹“: der Pfeil nach oben, gedreht (nach links ist nicht in der Symbolschrift) */
+.back-chevron { rotate: -90deg; }
+
+/* Zurück (Desktop): unsichtbar, bis map.js die Klasse .visible setzt */
 .desktop-rezoom-btn {
   opacity: 0;
   pointer-events: none;
