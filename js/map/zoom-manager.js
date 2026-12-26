@@ -337,7 +337,7 @@ class ZoomManager {
     return true;
   }
 
-  /** Ein Flug hinaus; der bisherige Ausschnitt schrumpft als helles Fenster mit und bleibt am Ziel kurz stehen
+  /** Ein Flug hinaus; am Desktop schrumpft der bisherige Ausschnitt als helles Fenster mit und bleibt am Ziel kurz stehen
    * @param {import('leaflet').LatLngBounds} bounds @param {import('leaflet').LatLng[]|null} latlngs @param {import('leaflet').LatLng} center @param {number} zoom */
   _zoomOut(bounds, latlngs, center, zoom) {
     this.cancelAutoZoom();
@@ -345,7 +345,7 @@ class ZoomManager {
     this.stopDropdownOverlapDetection();
     this.suggestionsDropdown?.classList.remove('is-zooming');
     document.getElementById('map')?.classList.remove('map-is-zooming');
-    this._showOrigin(this.map.getBounds());
+    if (!isTouch()) this._showOrigin(this.map.getBounds());
     this.flyToArea(bounds, latlngs, center, zoom);
   }
 
