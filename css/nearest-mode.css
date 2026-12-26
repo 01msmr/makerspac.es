@@ -37,7 +37,7 @@
 .nearest-more .nearest-bookmark { color: inherit; font-size: 15px; cursor: pointer; }
 /* Pins: die Treffer tragen ihre Space-ID, alle anderen treten zurück */
 .nearest-pin text { fill: black; font: 800 8.5px var(--font-family); }
-.nearest-on .leaflet-marker-pane .leaflet-marker-icon:not(.nearest-pin) { opacity: 0.35; }
+.nearest-on .leaflet-marker-pane .leaflet-marker-icon:not(.nearest-pin) { filter: opacity(0.35); }   /* filter: die Deckkraft selbst setzt Leaflet am Element */
 /* Umkreis nur angedeutet */
 .nearest-on .leaflet-nearby-pane svg path.nearby-circle-draggable { fill-opacity: 0.06; stroke-opacity: 0.55; }
 .nearest-on .leaflet-nearby-pane svg path.nearby-circle-draggable:hover,
