@@ -34,6 +34,9 @@ const PIN_UP = -popupAnchorY();
  * Oben kommt die Statusleiste/Dynamic Island dazu (safeTop); unten: halber großer Gruppen-Kreis (48 px, map-clusters.js) + Quellenangabe-Zeile.
  */
 const FIT_MARGINS = { top: GAP + PIN_UP, right: POPUP_PIN_MARGIN, bottom: 36, left: POPUP_PIN_MARGIN };
+const ZOOM_OUT_MIN = 0.3;   // ab so vielen Zoomstufen ist es ein Herauszoomen, darunter nur ein Zurechtrücken
+const ORIGIN_MS = 1500;     // so lange steht das Fenster um den alten Ausschnitt (Flug 0,6 s + gut 0,8 s)
+const ORIGIN_MIN_PX = 44;   // weit draußen wäre es sonst ein unsichtbarer Punkt unter einem Kreis
 
 /**
  * Sucht eine Verschiebung t, sodass alle (fest skalierten) Punkte im Polygon
@@ -151,6 +154,8 @@ class ZoomManager {
     this.previousZoomBounds = null;
     /** Handy/Tablet: letzter Auto-Zoom-Ausschnitt samt Pins (showLastArea) @type {{ bounds: import('leaflet').LatLngBounds, latlngs: import('leaflet').LatLng[] | null } | null} */
     this._area = null;
+    /** Räumt das Fenster um den alten Ausschnitt weg (_showOrigin) */
+    this._removeOrigin = () => {};
     this.zoomDebounceTimeout = null;
     this.ZOOM_THRESHOLD = AppConfig?.settings?.zoomThreshold || 2;
 
@@ -220,11 +225,10 @@ class ZoomManager {
   }
 
   /**
-   * Setup Auto-Zoom basierend auf gefilterten Locations
-   * @param {any[]} filteredLocations @param {Function} findMarker
-   * @param {{ glide?: boolean }} [options] - `glide`: Filter entfernt — gleitet wie „‹“, ohne Vorschaurahmen
+   * Setup Auto-Zoom basierend auf gefilterten Locations. Die Bewegung richtet sich nach dem Ziel, nicht nach dem Auslöser:
+   * heraus = ein Flug, der alte Ausschnitt bleibt als Fenster stehen · hinein = Rahmen ums Ziel · weit woanders = drei Schritte
    */
-  setupAutoZoom(filteredLocations, findMarker, { glide = false } = {}) {
+  setupAutoZoom(filteredLocations, findMarker) {
     if (!this.map || filteredLocations.length === 0) return;
 
     const markersToZoom = filteredLocations
@@ -233,8 +237,6 @@ class ZoomManager {
 
     if (markersToZoom.length === 0) return;
 
-    if (glide) { this._glideTo(markersToZoom); return; }
-    this.suggestionsDropdown?.classList.add('is-zooming');
 
     let newBounds;
     if (markersToZoom.length > 1) {
@@ -255,14 +257,16 @@ class ZoomManager {
         return;
       }
 
+      // Handy/Tablet: nur wenn die Karte nicht von Hand bewegt wurde (Eingabe bzw. Tipp ins Suchfeld setzt das zurück)
+      const isMobile = isMobileUI();
+      if (isMobile && (appContext.searchHeader?._manualSpaceClick || this._userMoved)) return;
+
+      const latlngs = markersToZoom.length > 1 ? markersToZoom.map(mk => mk.getLatLng()) : null;
+      if (this.previousZoomBounds && this._zoomOutIfWider(newBounds, latlngs)) return;   // beim Start gibt es noch nichts zu zeigen
+
       // Mobile/Tablet: schneller, direkter Zoom ohne Frame-Effekte
-      // Nur wenn Nutzer die Karte nicht manuell bewegt hat (wird durch Eingabe bzw. Tipp ins Suchfeld zurückgesetzt)
-      if (isMobileUI()) {
-        if (appContext.searchHeader?._manualSpaceClick) return;
-        if (this._userMoved) return;
-        this.showArea(newBounds, markersToZoom.length > 1 ? markersToZoom.map(mk => mk.getLatLng()) : null);
-        return;
-      }
+      if (isMobile) { this.showArea(newBounds, latlngs); return; }
+      this.suggestionsDropdown?.classList.add('is-zooming');
 
       if (!this.previousZoomBounds) {
         this.previousZoomBounds = this.map.getBounds();
@@ -322,24 +326,62 @@ class ZoomManager {
     this.map.flyTo(center, zoom, { duration: 0.6 });
   }
 
-  /** Wie „‹“: in einem Flug auf alle Pins; räumt einen noch laufenden Auto-Zoom ab @param {any[]} markers */
-  _glideTo(markers) {
-    if (isMobileUI() && (appContext.searchHeader?._manualSpaceClick || this._userMoved)) return;
+  /**
+   * Umfasst das Ziel die jetzige Kartenmitte und liegt weiter draußen? Dann dorthin herauszoomen.
+   * @param {import('leaflet').LatLngBounds} bounds @param {import('leaflet').LatLng[]|null} latlngs @returns {boolean}
+   */
+  _zoomOutIfWider(bounds, latlngs) {
+    const { center, zoom } = this.fitView(bounds, latlngs);
+    if (zoom > this.map.getZoom() - ZOOM_OUT_MIN || !bounds.contains(this.map.getCenter())) return false;
+    this._zoomOut(bounds, latlngs, center, zoom);
+    return true;
+  }
+
+  /** Ein Flug hinaus; der bisherige Ausschnitt schrumpft als helles Fenster mit und bleibt am Ziel kurz stehen
+   * @param {import('leaflet').LatLngBounds} bounds @param {import('leaflet').LatLng[]|null} latlngs @param {import('leaflet').LatLng} center @param {number} zoom */
+  _zoomOut(bounds, latlngs, center, zoom) {
     this.cancelAutoZoom();
     this.removeAllZoomFrames();
     this.stopDropdownOverlapDetection();
     this.suggestionsDropdown?.classList.remove('is-zooming');
     document.getElementById('map')?.classList.remove('map-is-zooming');
-    const latlngs = markers.map(marker => marker.getLatLng());
-    const bounds = L.latLngBounds(latlngs).pad(0.05);
-    const { center, zoom } = this.fitView(bounds, latlngs);
-    this.flyToArea(bounds, latlngs, center, markers.length > 1 ? zoom : Math.min(zoom, 13));
+    this._showOrigin(this.map.getBounds());
+    this.flyToArea(bounds, latlngs, center, zoom);
+  }
+
+  /** Fenster um einen Ausschnitt, außen abgedunkelt wie die Zielrahmen. Ein <div>, weil SVG-Flächen im Flug beschnitten werden
+   * @param {import('leaflet').LatLngBounds} view */
+  _showOrigin(view) {
+    const box = L.DomUtil.create('div', 'zoom-origin', this.map.getPane('overlayPane'));
+    const colour = AppConfig.colours.default;
+    box.style.boxShadow = `0 0 0 100vmax color-mix(in srgb, ${colour} 25%, transparent)`;   // schwächer als beim Ziel: die Übersicht bleibt lesbar
+    box.style.borderColor = AppConfig?.isDarkMode?.() ? AppConfig.colours.zoomFrameBorder : colour;
+    const place = () => {
+      const from = this.map.latLngToLayerPoint(view.getNorthWest()), to = this.map.latLngToLayerPoint(view.getSouthEast());
+      const size = L.point(Math.max(to.x - from.x, ORIGIN_MIN_PX), Math.max(to.y - from.y, ORIGIN_MIN_PX));
+      L.DomUtil.setPosition(box, from.add(to).divideBy(2).subtract(size.divideBy(2)));
+      box.style.width = `${size.x}px`;
+      box.style.height = `${size.y}px`;
+    };
+    place();
+    this.map.on('move zoom viewreset', place);
+    const timers = [
+      setTimeout(() => box.classList.add('is-leaving'), ORIGIN_MS),
+      setTimeout(() => this._removeOrigin(), ORIGIN_MS + 300),
+    ];
+    this._removeOrigin = () => {
+      timers.forEach(clearTimeout);
+      this.map.off('move zoom viewreset', place);
+      box.remove();
+      this._removeOrigin = () => {};
+    };
   }
 
   /** „‹“: zurück zu einem gemerkten Ausschnitt @param {{ center: any, zoom: number, bounds: any, area: any, moved: boolean }} step */
   flyBack({ center, zoom, bounds, area, moved }) {
     this.cancelAutoZoom();
-    this.flyToArea(bounds, area?.latlngs ?? null, center, zoom);
+    if (zoom <= this.map.getZoom() - ZOOM_OUT_MIN) this._zoomOut(bounds, area?.latlngs ?? null, center, zoom);
+    else this.flyToArea(bounds, area?.latlngs ?? null, center, zoom);
     this._area = area;
     this._userMoved = moved;
   }
@@ -356,8 +398,8 @@ class ZoomManager {
   /** Handy/Tablet: zurück zum letzten Ausschnitt (Auto-Zoom oder „In der Nähe“-Kreis, der nur previousZoomBounds setzt) */
   showLastArea() {
     if (!this.previousZoomBounds) return;
-    const same = this._area?.bounds === this.previousZoomBounds;
-    this.showArea(this.previousZoomBounds, same ? this._area.latlngs : null);
+    const latlngs = this._area?.bounds === this.previousZoomBounds ? this._area.latlngs : null;
+    if (!this._zoomOutIfWider(this.previousZoomBounds, latlngs)) this.showArea(this.previousZoomBounds, latlngs);
   }
 
   /**
@@ -630,6 +672,7 @@ class ZoomManager {
   }
 
   removeAllZoomFrames() {
+    this._removeOrigin();
     this.map.eachLayer(layer => {
       if (layer.options?.className === 'zoom-preview-overlay') {
         this.removeZoomPreviewFrame(layer);

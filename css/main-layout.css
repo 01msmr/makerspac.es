@@ -453,6 +453,19 @@ body {
   transform: none;
 }
 
+/* Herauszoomen: Fenster um den bisherigen Ausschnitt (zoom-manager.js; Farben von dort, wie bei den Zielrahmen) */
+.zoom-origin {
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px solid;
+  pointer-events: none;
+  transition: opacity var(--dur-base);
+}
+
+.zoom-origin.is-leaving {
+  opacity: 0;
+}
+
 /* Quellenzeile der Karte */
 .leaflet-container .leaflet-control-attribution { background: var(--attribution-bg); color: var(--attribution-text); }
 .leaflet-container .leaflet-control-attribution a { color: var(--attribution-link); }

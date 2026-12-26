@@ -46,8 +46,8 @@ export class SearchHeader {
     this._skipAutoZoom = false;
     /** Gewählte Filter des letzten Laufs @type {string[]} */
     this._chosenFilters = [];
-    /** Ein Filter fiel weg: der nächste Zoom gleitet */
-    this._glide = false;
+    /** Ein Filter fiel weg: der nächste Zoom wartet nicht auf die Eingabepause */
+    this._zoomNow = false;
     /** true = die Liste gehört gerade „In der Nähe“ (Handy; nearby-header.js) */
     this._nearbyMode = false;
     /** @type {{ id: number, time: number }} */
@@ -309,7 +309,7 @@ export class SearchHeader {
   leaveCircle() {
     this.restoreCircle(null);
     this.zoomManager?.resetUserMoved();
-    this.reZoom({ glide: true });   // sofort, nicht erst nach der Eingabepause
+    this.reZoom();   // sofort, nicht erst nach der Eingabepause
   }
 
   /** Liste auf einen früheren Kreis (oder keinen) stellen, ohne zu zoomen @param {Set<number> | null} circle */
@@ -352,16 +352,16 @@ export class SearchHeader {
 
   /** @param {MakerSpace[]} locations @param {MakerSpace[]} locationsForZoom @param {MakerSpace | null} idMatch */
   handleFilterResults(locations, locationsForZoom, idMatch) {
-    if (this._isFilterRemoved()) this._glide = true;   // vor dem Nearby-Ausstieg: der Stand muss stimmen
+    if (this._isFilterRemoved()) this._zoomNow = true;   // vor dem Nearby-Ausstieg: der Stand muss stimmen
     if (this._nearbyMode) return;   // Handy: Liste zeigt „In der Nähe“ — nicht überschreiben, nicht zoomen (Status-Updates laufen dazwischen)
     this.counter?.update(locations.length);
     const shouldZoom = !this._manualSpaceClick && !this._skipAutoZoom;   // steht beim Aufruf fest, nicht erst beim Aufbau
-    if (!shouldZoom) this._glide = false;
+    if (!shouldZoom) this._zoomNow = false;
     this._renderWhenPinsAreDrawn(() => {
       this._renderResults(locations, idMatch);
       // NACH der Liste: Der ZoomManager rechnet deren Fläche aus dem nutzbaren Kartenbereich heraus
       if (!shouldZoom) return;
-      if (this._glide) { this._glide = false; this.reZoom({ glide: true }); } else this.triggerAutoZoom(locationsForZoom);
+      if (this._zoomNow) { this._zoomNow = false; this.reZoom(); } else this.triggerAutoZoom(locationsForZoom);
     });
   }
 
@@ -434,10 +434,10 @@ export class SearchHeader {
     this.zoomManager?.triggerAutoZoom(locations, this._findMarker);
   }
 
-  /** Sofort auf die aktuellen Filter-Ergebnisse zoomen (kein Debounce, keine Guards). @param {{ glide?: boolean }} [options] */
-  reZoom(options) {
+  /** Sofort auf die aktuellen Filter-Ergebnisse zoomen (kein Debounce, keine Guards). */
+  reZoom() {
     const locations = this.searchFilter?.lastLocationsForZoom ?? [];
-    if (locations.length) this.zoomManager?.setupAutoZoom(locations, this._findMarker, options);
+    if (locations.length) this.zoomManager?.setupAutoZoom(locations, this._findMarker);
   }
 
   _findMarker = (/** @type {MakerSpace} */ location) => this.listingCore.findMarkerByLocation(location);
