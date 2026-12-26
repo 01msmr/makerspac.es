@@ -258,6 +258,11 @@ test('Beim Laden eines Links: kurzer Hinweis auf Ort und aktive Filter; bei eine
   assert.equal(say('#/germany/berlin?mon'), 'Berlin<br>weekly:1');
   assert.equal(say('#/'), undefined);
   assert.equal(say('#/germany/berlin/2/x'), undefined);
+  const before = appContext.i18n;
+  appContext.i18n = /** @type {any} */ ({ t: key => key, get: path => ({ 'countriesIn.Switzerland': 'in der Schweiz', 'filter.inPlace': 'in {place}' })[path] });
+  assert.equal(say('#/switzerland'), 'filter.active<br>in der Schweiz');
+  assert.match(say('#/germany/berlin?mon'), /<br>in Berlin<br>/);
+  appContext.i18n = before;
   document.createElement = create;
 });
 

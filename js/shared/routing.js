@@ -115,12 +115,15 @@ export class RoutingManager {
     else this.updateAddress(true);
   }
 
-  /** Beim Laden eines Links kurz nennen, was gefiltert ist („aktive Filter:“, darunter je Filterart eine Zeile: „Deutschland“ / „offen“ / „Laser • Holz“) — sonst wirkt eine kurze Liste wie die ganze Karte. */
+  /** Beim Laden eines Links kurz nennen, was gefiltert ist („aktive Filter:“, darunter je Filterart eine Zeile: „in Deutschland“ / „offen“ / „Laser • Holz“) — sonst wirkt eine kurze Liste wie die ganze Karte. */
   _announceFilters() {
     if (this._isOnLocationRoute) return;   // einzelner Space oder alte Favoriten-Liste
     const label = (category, value) => this.searchManager?.filters?.label(category, value) || value;
     const selected = this.styleFilterManager?.selectedStyles;
-    const place = this._activeCountryFilter ? label('country', this._activeCountryFilter) : this._cityPill()?.text;
+    // Ort mit Verhältniswort: je Land ganz ausgeschrieben („in der Schweiz“, „aux Pays-Bas“), für Städte eine Vorlage
+    const translated = (/** @type {string} */ path) => appContext.i18n?.get?.(path);
+    const country = this._activeCountryFilter, city = this._cityPill()?.text;
+    const place = country ? translated(`countriesIn.${country}`) || label('country', country) : city && (translated('filter.inPlace')?.replace('{place}', city) || city);
     const lines = new Map([['place', place ? [place] : []]]);
     for (const { value, category } of FILTER_LINKS.values()) {
       if (selected?.has(value)) lines.set(category, [...(lines.get(category) || []), label(category, value)]);
