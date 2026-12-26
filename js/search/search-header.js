@@ -44,6 +44,10 @@ export class SearchHeader {
     /** true = Klick auf einen Eintrag/Pin läuft: kein Auto-Zoom (auch von routing.js, marker-manager.js, nearby-header.js gesetzt) */
     this._manualSpaceClick = false;
     this._skipAutoZoom = false;
+    /** Gewählte Filter des letzten Laufs @type {string[]} */
+    this._chosenFilters = [];
+    /** Ein Filter fiel weg: der nächste Zoom gleitet */
+    this._glide = false;
     /** true = die Liste gehört gerade „In der Nähe“ (Handy; nearby-header.js) */
     this._nearbyMode = false;
     /** @type {{ id: number, time: number }} */
@@ -305,7 +309,7 @@ export class SearchHeader {
   leaveCircle() {
     this.restoreCircle(null);
     this.zoomManager?.resetUserMoved();
-    this.reZoom();   // sofort, nicht erst nach der Eingabepause
+    this.reZoom({ glide: true });   // sofort, nicht erst nach der Eingabepause
   }
 
   /** Liste auf einen früheren Kreis (oder keinen) stellen, ohne zu zoomen @param {Set<number> | null} circle */
@@ -348,14 +352,31 @@ export class SearchHeader {
 
   /** @param {MakerSpace[]} locations @param {MakerSpace[]} locationsForZoom @param {MakerSpace | null} idMatch */
   handleFilterResults(locations, locationsForZoom, idMatch) {
+    if (this._isFilterRemoved()) this._glide = true;   // vor dem Nearby-Ausstieg: der Stand muss stimmen
     if (this._nearbyMode) return;   // Handy: Liste zeigt „In der Nähe“ — nicht überschreiben, nicht zoomen (Status-Updates laufen dazwischen)
     this.counter?.update(locations.length);
     const shouldZoom = !this._manualSpaceClick && !this._skipAutoZoom;   // steht beim Aufruf fest, nicht erst beim Aufbau
+    if (!shouldZoom) this._glide = false;
     this._renderWhenPinsAreDrawn(() => {
       this._renderResults(locations, idMatch);
       // NACH der Liste: Der ZoomManager rechnet deren Fläche aus dem nutzbaren Kartenbereich heraus
-      if (shouldZoom) this.triggerAutoZoom(locationsForZoom);
+      if (!shouldZoom) return;
+      if (this._glide) { this._glide = false; this.reZoom({ glide: true }); } else this.triggerAutoZoom(locationsForZoom);
     });
+  }
+
+  /** Ist seit dem letzten Lauf nur etwas weggefallen (Kategorie, Pille, Land, Kreis)? Ein Wechsel zählt nicht, der Suchtext auch nicht. */
+  _isFilterRemoved() {
+    const country = appContext.routingManager?._activeCountryFilter;
+    const now = [
+      ...this.searchFilter.selectedStyles,
+      ...(this.pillsManager?.getPillsArray() ?? []).map(pill => `pill:${pill.text}`),
+      ...(this.searchFilter.circle ? ['circle'] : []),
+      ...(country ? [`country:${country}`] : []),
+    ];
+    const before = this._chosenFilters;
+    this._chosenFilters = now;
+    return now.length < before.length && now.every(key => before.includes(key));
   }
 
   /** @param {MakerSpace[]} locations @param {MakerSpace | null} idMatch */
@@ -413,10 +434,10 @@ export class SearchHeader {
     this.zoomManager?.triggerAutoZoom(locations, this._findMarker);
   }
 
-  /** Sofort auf die aktuellen Filter-Ergebnisse zoomen (kein Debounce, keine Guards). */
-  reZoom() {
+  /** Sofort auf die aktuellen Filter-Ergebnisse zoomen (kein Debounce, keine Guards). @param {{ glide?: boolean }} [options] */
+  reZoom(options) {
     const locations = this.searchFilter?.lastLocationsForZoom ?? [];
-    if (locations.length) this.zoomManager?.setupAutoZoom(locations, this._findMarker);
+    if (locations.length) this.zoomManager?.setupAutoZoom(locations, this._findMarker, options);
   }
 
   _findMarker = (/** @type {MakerSpace} */ location) => this.listingCore.findMarkerByLocation(location);

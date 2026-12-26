@@ -221,8 +221,10 @@ class ZoomManager {
 
   /**
    * Setup Auto-Zoom basierend auf gefilterten Locations
+   * @param {any[]} filteredLocations @param {Function} findMarker
+   * @param {{ glide?: boolean }} [options] - `glide`: Filter entfernt — gleitet wie „‹“, ohne Vorschaurahmen
    */
-  setupAutoZoom(filteredLocations, findMarker) {
+  setupAutoZoom(filteredLocations, findMarker, { glide = false } = {}) {
     if (!this.map || filteredLocations.length === 0) return;
 
     const markersToZoom = filteredLocations
@@ -231,6 +233,7 @@ class ZoomManager {
 
     if (markersToZoom.length === 0) return;
 
+    if (glide) { this._glideTo(markersToZoom); return; }
     this.suggestionsDropdown?.classList.add('is-zooming');
 
     let newBounds;
@@ -317,6 +320,20 @@ class ZoomManager {
     this._isAutoZooming = true;
     this.map.once('moveend', () => { this._isAutoZooming = false; });
     this.map.flyTo(center, zoom, { duration: 0.6 });
+  }
+
+  /** Wie „‹“: in einem Flug auf alle Pins; räumt einen noch laufenden Auto-Zoom ab @param {any[]} markers */
+  _glideTo(markers) {
+    if (isMobileUI() && (appContext.searchHeader?._manualSpaceClick || this._userMoved)) return;
+    this.cancelAutoZoom();
+    this.removeAllZoomFrames();
+    this.stopDropdownOverlapDetection();
+    this.suggestionsDropdown?.classList.remove('is-zooming');
+    document.getElementById('map')?.classList.remove('map-is-zooming');
+    const latlngs = markers.map(marker => marker.getLatLng());
+    const bounds = L.latLngBounds(latlngs).pad(0.05);
+    const { center, zoom } = this.fitView(bounds, latlngs);
+    this.flyToArea(bounds, latlngs, center, markers.length > 1 ? zoom : Math.min(zoom, 13));
   }
 
   /** „‹“: zurück zu einem gemerkten Ausschnitt @param {{ center: any, zoom: number, bounds: any, area: any, moved: boolean }} step */
