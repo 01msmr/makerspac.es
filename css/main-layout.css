@@ -259,6 +259,9 @@ body {
 /* Namensliste am Kreis mit mehr als zwölf Spaces (cluster-names.js paged): elf Namen im Fenster, darunter „mehr“ */
 .cluster-names-view { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
 .cluster-more { display: flex; justify-content: center; }
+.cluster-more.is-toggle i { display: grid; place-items: center; width: 18px; height: 18px; border: 1.5px solid currentColor; border-radius: 50%; font-size: 11px; color: var(--popup-text); }
+.cluster-more.is-toggle:hover { background: none; }
+.cluster-more.is-toggle:hover i { border-color: var(--status-fill); background: var(--status-fill); color: white; }
 @media (prefers-reduced-motion: no-preference) {
   .cluster-names-view { scroll-behavior: smooth; }
 }

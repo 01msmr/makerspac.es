@@ -54,6 +54,7 @@ function paged(rows) {
   view.addEventListener('scroll', () => { symbol.className = `fas fa-angle-${isAtEnd() ? 'up' : 'down'}`; });
   more.addEventListener('click', () => view.scrollTo({ top: isAtEnd() ? 0 : view.scrollTop + view.clientHeight }));
   const isToggle = rows.length <= 2 * PAGE;
+  more.classList.toggle('is-toggle', isToggle);   // Umschalter: Pfeil im Kreis
   const onWheel = (/** @type {WheelEvent} */ event) => {
     if (!isToggle && event.currentTarget === view) return;   // lange Listen scrollen von selbst
     event.preventDefault();
