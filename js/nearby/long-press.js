@@ -2,6 +2,7 @@
 // long-press.js - „Lange tippen“ auf der Karte (Phone + Tablet; Leaf)
 
 const HOLD_MS = 500;
+const DOUBLE_TAP_MS = 350;
 const MOVE_TOLERANCE = 12;   // px, darüber ist es Verschieben
 const NOT_ON = '.leaflet-marker-icon, .leaflet-popup, .leaflet-control-container';
 
@@ -15,12 +16,13 @@ const NOT_ON = '.leaflet-marker-icon, .leaflet-popup, .leaflet-control-container
 export function onLongPress(container, callback) {
   /** @type {ReturnType<typeof setTimeout> | undefined} */
   let timer;
-  let startX = 0, startY = 0;
+  let startX = 0, startY = 0, lastTap = 0;
   const cancel = () => { clearTimeout(timer); timer = undefined; };
 
   container.addEventListener('touchstart', (e) => {
     cancel();
     if (e.touches.length !== 1) return;   // zwei Finger: zoomen
+    if (Date.now() - lastTap < DOUBLE_TAP_MS) return;   // zweiter Tipp: Doppeltippen-und-Ziehen zoomt (map-gestures.js)
     if (/** @type {HTMLElement} */ (e.target).closest(NOT_ON)) return;
     ({ clientX: startX, clientY: startY } = e.touches[0]);
     timer = setTimeout(() => { timer = undefined; callback(startX, startY); }, HOLD_MS);
@@ -31,5 +33,5 @@ export function onLongPress(container, callback) {
     if (Math.abs(clientX - startX) > MOVE_TOLERANCE || Math.abs(clientY - startY) > MOVE_TOLERANCE) cancel();
   }, { passive: true });
 
-  container.addEventListener('touchend', cancel, { passive: true });
+  container.addEventListener('touchend', () => { if (timer) lastTap = Date.now(); cancel(); }, { passive: true });
 }

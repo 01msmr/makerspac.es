@@ -1,4 +1,5 @@
-// map-gestures.js — Klick/Rechtsklick ins Leere schließt das Popup; Touch: Doppeltippen zoomt (1 Finger hinein, 2 Finger heraus)
+// map-gestures.js — Klick/Rechtsklick ins Leere schließt das Popup; Touch: Doppeltippen zoomt (1 Finger hinein, 2 Finger heraus),
+// Doppeltippen und gedrückt ziehen zoomt stufenlos (ein Daumen: runter hinein, hoch heraus)
 
 import { isTouch } from '../shared/layout-mode.js';
 import { clearStickyPopup, getLastMarkerTapTime } from './marker-manager.js';
@@ -6,9 +7,11 @@ import { clearStickyPopup, getLastMarkerTapTime } from './marker-manager.js';
 const DOUBLE_TAP_MS = 350;
 /** Zoom-Schritt je Doppeltippen: 2/3 Stufe (Faktor ≈ 1,59) — feiner dosierbar, dreimal = genau 2 Kachelstufen, also wieder scharfe Raster-Kacheln */
 const ZOOM_STEP = 2 / 3;
+const DRAG_PX_PER_LEVEL = 128;   // wie MapLibre
+const DRAG_START_PX = 8;         // darunter ist es noch ein Doppeltippen
 
-/** @param {any} map */
-export function initGestures(map) {
+/** @param {any} map @param {any} [clusterGroup] */
+export function initGestures(map, clusterGroup) {
   map.on('click', (/** @type {any} */ e) => {
     // Touch: Leaflets Tap-Helper meldet den Klick am Karten-Container, nicht am Pin → prüfen, ob gerade ein Pin getippt wurde (dessen Klick kommt immer zuerst)
     if (isTouch() ? Date.now() - getLastMarkerTapTime() < DOUBLE_TAP_MS : !isEmptyMap(e, '.leaflet-marker-icon, .search-container')) return;
@@ -16,7 +19,10 @@ export function initGestures(map) {
   });
   // Rechtsklick ins Leere: „In der Nähe“ öffnet nearby-header.js, hier nur das Popup schließen
   map.on('contextmenu', (/** @type {any} */ e) => { if (isEmptyMap(e, '.leaflet-marker-icon')) clearStickyPopup(); });
-  if (isTouch()) zoomOnDoubleTap(map);
+  if (isTouch()) {
+    zoomOnDoubleTap(map);
+    zoomOnTapDrag(map, clusterGroup);
+  }
 }
 
 /** @param {any} e Leaflet-Ereignis @param {string} occupied */
@@ -53,4 +59,67 @@ function zoomOnDoubleTap(map) {
     if (hasMoved || isOccupied || !isDouble) return;
     map.setZoomAround(center, map.getZoom() + (fingers === 1 ? ZOOM_STEP : -ZOOM_STEP));
   }, { passive: true });
+}
+
+/** Zweiter Tipp bleibt liegen und zieht: Der Punkt darunter bleibt stehen, die Karte verschiebt sich nicht @param {any} map @param {any} [clusterGroup] */
+function zoomOnTapDrag(map, clusterGroup) {
+  const container = map.getContainer();
+  let tapStart = 0, tapEnd = 0, frame = 0, level = 0, next = 0;
+  /** @type {{ y: number, point: any, zoom: number, offset: any, latlng: any, dragging: boolean, moving: boolean } | null} */
+  let gesture = null;
+
+  const apply = () => {
+    frame = 0;
+    if (!gesture) return;
+    map._move(map.unproject(map.project(gesture.latlng, next).subtract(gesture.offset), next), next);
+    if (Math.round(next) !== level) { level = Math.round(next); clusterGroup?._zoomEnd(); }   // Kreise teilen/verschmelzen unterwegs
+  };
+  const finish = () => {
+    if (!gesture) return;
+    if (frame) { cancelAnimationFrame(frame); apply(); }
+    if (gesture.moving) { container.classList.remove('smooth-zooming'); map._moveEnd(true); }
+    if (gesture.dragging) map.dragging.enable();
+    gesture = null;
+    tapEnd = 0;
+  };
+
+  // capture: vor Leaflets eigenen Zuhörern, damit das Verschieben gar nicht erst beginnt
+  container.addEventListener('touchstart', (/** @type {TouchEvent} */ e) => {
+    finish();   // zweiter Finger: Ab hier gilt das Spreizen
+    tapStart = e.touches.length === 1 && !/** @type {Element} */ (e.target).closest('.leaflet-marker-icon, .leaflet-popup, .search-container') ? Date.now() : 0;
+    if (!tapStart || tapStart - tapEnd >= DOUBLE_TAP_MS || !map.touchZoom.enabled()) return;
+    const box = container.getBoundingClientRect(), { clientX, clientY } = e.touches[0];
+    const point = L.point(clientX - box.left, clientY - box.top);
+    gesture = { y: clientY, point, zoom: 0, offset: null, latlng: null, dragging: map.dragging.enabled(), moving: false };
+    if (gesture.dragging) map.dragging.disable();
+  }, { capture: true, passive: true });
+
+  container.addEventListener('touchmove', (/** @type {TouchEvent} */ e) => {
+    if (!gesture || e.touches.length !== 1) { tapStart = 0; return; }
+    e.preventDefault();
+    const dy = e.touches[0].clientY - gesture.y;
+    if (!gesture.moving) {
+      if (Math.abs(dy) < DRAG_START_PX) return;
+      gesture.moving = true;
+      map._stop();   // zuerst: eine laufende Fahrt soll nicht weiterzoomen
+      gesture.zoom = map.getZoom();
+      gesture.offset = gesture.point.subtract(map.getSize().divideBy(2));
+      gesture.latlng = map.containerPointToLatLng(gesture.point);
+      level = Math.round(gesture.zoom);
+      container.classList.add('smooth-zooming');
+      map._moveStart(true, false);
+    }
+    next = Math.max(map.getMinZoom(), Math.min(map.getMaxZoom(), gesture.zoom + dy / DRAG_PX_PER_LEVEL));
+    frame ||= requestAnimationFrame(apply);
+  }, { capture: true, passive: false });
+
+  const release = () => {
+    tapEnd = tapStart && Date.now() - tapStart < DOUBLE_TAP_MS ? Date.now() : 0;
+    tapStart = 0;
+    finish();
+  };
+  container.addEventListener('touchend', release, { capture: true, passive: true });
+  container.addEventListener('touchcancel', release, { capture: true, passive: true });
+  // Halten beim zweiten Tipp ist kein „langes Tippen“: kein contextmenu (Android bzw. Leaflets tapHold) → sonst öffnet „In der Nähe“
+  container.addEventListener('contextmenu', (/** @type {Event} */ e) => { if (gesture) { e.preventDefault(); e.stopImmediatePropagation(); } }, { capture: true });
 }

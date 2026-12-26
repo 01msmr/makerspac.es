@@ -283,6 +283,37 @@ test('Karte', { concurrency: 4 }, async t => {
       await until(async () => assert.ok(Math.abs(await zoom(page) - start) < 0.01, 'heraus'));
     }),
 
+    flow('Phone: Doppeltippen und ziehen zoomt stufenlos um den Punkt, ohne zu verschieben; Halten dabei öffnet nichts', PHONE, async page => {
+      const start = await settledZoom(page);
+      const cdp = await page.context().newCDPSession(page);
+      // Freie Stelle: weit weg von Pins und Kreisen (ein Tipp darauf würde selbst hineinfliegen), Platz zum Ziehen darunter
+      const [x, y] = await page.evaluate(() => {
+        const map = window.app.map.getContainer().getBoundingClientRect();
+        const pins = [...document.querySelectorAll('.leaflet-marker-icon')].map(el => el.getBoundingClientRect()).map(r => [r.left + r.width / 2, r.top + r.height / 2]);
+        let best = [0, 0], far = 0;
+        for (let px = 40; px < map.width - 40; px += 10) for (let py = map.top + 150; py < map.bottom - 180; py += 10) {
+          const near = Math.min(...pins.map(([a, b]) => Math.hypot(a - px, b - py)));
+          if (near > far) { far = near; best = [px, py]; }
+        }
+        return best;
+      });
+      const touch = (type, at) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: at === undefined ? [] : [{ x, y: at }] });
+      const under = () => page.evaluate(([x, y]) => window.app.map.containerPointToLatLng([x, y - window.app.map.getContainer().getBoundingClientRect().top]), [x, y]);
+      const before = await under();
+      const tapAndHold = async () => { await touch('touchStart', y); await touch('touchEnd'); await page.waitForTimeout(60); await touch('touchStart', y); };
+      await tapAndHold();
+      await page.waitForTimeout(900);   // länger als „langes Tippen“
+      for (let dy = 16; dy <= 128; dy += 16) await touch('touchMove', y + dy);
+      await until(async () => assert.ok(Math.abs(await zoom(page) - start - 1) < 0.01, `eine Stufe hinein: ${await zoom(page) - start}`));
+      for (let dy = 112; dy >= 64; dy -= 16) await touch('touchMove', y + dy);
+      await until(async () => assert.ok(Math.abs(await zoom(page) - start - 0.5) < 0.01, 'zurück gezogen: halbe Stufe'));
+      await touch('touchEnd');
+      const after = await under();
+      assert.ok(Math.abs(after.lat - before.lat) < 0.05 && Math.abs(after.lng - before.lng) < 0.05, 'Punkt unter dem Finger bleibt');
+      assert.ok(Math.abs(await zoom(page) - start - 0.5) < 0.01, 'kein zusätzlicher Sprung beim Loslassen');
+      assert.deepEqual(await page.evaluate(() => [window.app.map.dragging.enabled(), window.app.zoomManager._userMoved, document.querySelectorAll('.nearby-mobile-panel, path.nearby-circle-draggable').length]), [true, true, 0]);
+    }),
+
     flow('Phone: Tippen auf einen Kreis fährt hinein, bis seine Pins einzeln an ihrem echten Ort stehen', PHONE, async page => {
       const start = await settledZoom(page);
       const ids = await page.evaluate(() => {
