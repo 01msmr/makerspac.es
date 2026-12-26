@@ -248,6 +248,9 @@ body {
 .ms-marker-icon .pin-body { transform-box: view-box; transform-origin: 12.5px 39px; transition: transform var(--dur-fast) ease-out; }
 .ms-marker-icon.pin-big .pin-body { transform: scale(1.4); }
 .ms-marker-icon .pin-fill { transition: fill var(--dur-fast) ease-out; }
+/* Gedrängt (map-clusters.js shrinkCrowded): kleiner um die Spitze; unter Maus, Listeneintrag und mit offenem Popup wieder normal */
+.ms-marker-icon > svg { transform-origin: 12.5px 39px; transition: transform var(--dur-fast) ease-out; }
+.ms-marker-icon.is-small:not(.pin-big) > svg { transform: scale(0.72); }
 .ms-marker-icon.pin-big.pin-nostatus .pin-fill { fill: var(--space-hover-fill); }
 @media (prefers-reduced-motion: reduce) {
   .ms-marker-icon .pin-body, .ms-marker-icon .pin-fill { transition: none; }

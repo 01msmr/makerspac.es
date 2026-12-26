@@ -12,6 +12,9 @@ import { recordStep } from './map-buttons.js';
 let isEnabled = true;
 const CITY_ZOOM = 14;      // so nah fährt ein Klick auf einen Kreis heran, wenn Platz ist
 const OVERLAP_PX = 20;     // näher beieinander verdeckt ein Pin den anderen
+const PIN_PX = 25;         // Pinbreite: näher berühren sich zwei Pins
+const STACK_PX = 10;       // näher liegen sie praktisch aufeinander → ein Kreis
+const SMALL_FROM = 9;      // ab dieser (gerundeten) Zoomstufe: kleine Pins statt Kreise
 const CALM_HITS = 40;      // bis so viele Pins wird nur gebündelt, was sich verdeckt
 let isCalm = false;
 const FINGER_PX = 44;
@@ -19,8 +22,21 @@ const PIN_TAP_MS = 350;   // so lange nach dem Tippen auf einen Pin gehört der 
 
 export const isClusteringEnabled = () => isEnabled;
 
-/** Viele Pins weit draußen: kräftig bündeln. Sonst nur, was sich verdeckt — auf jeder Stufe, sonst läge ein Pin unsichtbar unter dem anderen @param {number} zoom */
-const clusterRadius = zoom => (isCalm || zoom >= 8 ? OVERLAP_PX : 50);
+/** Weit draußen bündeln; ab SMALL_FROM nur noch, was praktisch am selben Ort steht — was sich bloß berührt, wird klein (shrinkCrowded) @param {number} zoom */
+const clusterRadius = zoom => (zoom >= SMALL_FROM ? STACK_PX : isCalm || zoom >= 8 ? OVERLAP_PX : 50);
+
+/** Pins, denen ein anderer oder ein Kreis näher als eine Pinbreite ist, klein zeichnen (Spitze bleibt am Ort) */
+function shrinkCrowded() {
+  const layers = clusterGroup?._featureGroup.getLayers() ?? [];
+  const points = layers.map((/** @type {any} */ layer) => map.latLngToLayerPoint(layer.getLatLng()));
+  const isNear = Math.round(map.getZoom()) >= SMALL_FROM;
+  layers.forEach((/** @type {any} */ layer, /** @type {number} */ i) => {
+    if (layer.getChildCount) return;
+    layer._icon?.classList.toggle('is-small', isNear && points.some((/** @type {any} */ p, /** @type {number} */ j) => j !== i && p.distanceTo(points[i]) < PIN_PX));
+  });
+}
+let shrinkFrame = 0;
+const shrinkSoon = () => { cancelAnimationFrame(shrinkFrame); shrinkFrame = requestAnimationFrame(shrinkCrowded); };
 
 /**
  * Vor dem Marker-Abgleich: Wechselt die Trefferzahl über CALM_HITS, braucht die Gruppe den anderen Radius — sie rechnet ihn nur beim Leeren neu.
@@ -75,6 +91,9 @@ export function initClusters(leafletMap) {
   });
   map.addLayer(clusterGroup);
   appContext.clusterGroup = clusterGroup;
+  map.on('zoomend moveend', shrinkSoon);
+  clusterGroup.on('animationend', shrinkSoon);
+  document.addEventListener('filterResultsChanged', shrinkSoon);   // auch nach Status-Updates: neue Symbole verlieren die Klasse
   clusterGroup.on('clusterclick', (/** @type {any} */ e) => openCluster(e.layer));
   if (isTouch()) openOnNearTap(); else nameOnHover();
 }
