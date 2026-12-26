@@ -10,9 +10,15 @@
 .nearest-step { width: 20px; height: 20px; padding: 0; border: none; border-radius: 50%; background: color-mix(in srgb, var(--dropdown-bg) 22%, transparent); color: inherit; font: 700 15px/20px var(--font-family); cursor: pointer; }
 .nearest-step:hover { background: var(--dropdown-bg); color: var(--popup-text); }
 .nearest-step:disabled { opacity: 0.35; pointer-events: none; }
-/* Ohne Kegel (er liefe quer durch den Umkreis): den Rand, den er sonst zeichnet, malt das Schild selbst */
-.leaflet-tooltip.nearest-list { background: color-mix(in srgb, var(--popup-text) 66%, transparent); }
-.leaflet-tooltip.nearest-list::before { content: none; }
-.nearest-list .cluster-names-body { background: var(--dropdown-bg); }
+.leaflet-tooltip.nearest-list::before { pointer-events: none; }   /* der Kegel darf keinen Pin vor der Maus verdecken */
+/* Weiter weg, als ein Kegel reicht: den Rand, den er sonst zeichnet, malt das Schild selbst */
+.leaflet-tooltip.nearest-list.is-free { background: color-mix(in srgb, var(--popup-text) 66%, transparent); }
+.leaflet-tooltip.nearest-list.is-free::before { content: none; }
+.nearest-list.is-free .cluster-names-body { background: var(--dropdown-bg); }
+/* PLZ/Ort: erste Zeile, wie die anderen aufgeteilt; das Feld zeigt sich erst unter Maus oder Cursor */
+.nearest-place { display: grid; grid-template-columns: 16px 1fr; gap: 6px; align-items: center; margin: 0 0 2px; padding: 1px 6px 3px; border-bottom: 1px solid color-mix(in srgb, currentColor 18%, transparent); }
+.nearest-place i { text-align: center; opacity: 0.7; }
+.nearest-place input { min-width: 0; outline-offset: 0; width: 100%; padding: 1px 4px; border: 1px solid transparent; border-radius: 6px; background: none; color: inherit; font: inherit; }
+.nearest-place input:hover, .nearest-place input:focus { border-color: color-mix(in srgb, currentColor 35%, transparent); background: var(--dropdown-bg); }
 .nearest-line { position: absolute; width: 1px; height: 1px; overflow: visible; pointer-events: none; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; }
 }

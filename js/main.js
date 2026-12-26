@@ -1,7 +1,7 @@
 // main.js - Orchestrator für makerspac.es
 // Initialisiert und verbindet alle Module
 
-import { nameRow } from './map/cluster-names.js';
+import { conePath, nameRow } from './map/cluster-names.js';
 import { ensureCss } from './overlay/overlay-loader.js';
 import AppConfig, { createLeafletIcon, useEvenPopupWidth } from './shared/config.js';
 import { withHalo } from './map/pin-halo.js';
@@ -124,7 +124,7 @@ const CONFIG = AppConfig;
         const { NearbyHeader } = await import('./nearby/nearby-header.js');
         const nearbyHeader = new NearbyHeader();
         nearbyHeader.init(map, listingCore);
-        nearbyHeader.listParts = { nameRow, ensureCss };   // für nearest-mode.js
+        nearbyHeader.listParts = { nameRow, conePath, ensureCss };   // für nearest-mode.js
         appContext.nearbyHeader = nearbyHeader;
         // Testentwurf (?lc oder „/lc“ im Suchfeld, gilt für den Tab)
         if (new URLSearchParams(location.search).has('lc') || sessionStorage.getItem('lc')) (await import('./nearby/nearest-mode.js')).enable(nearbyHeader);

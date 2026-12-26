@@ -66,6 +66,11 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
   await Promise.all([
     flow('Testentwurf „/lc“: Liste neben dem Umkreis mit den 5 nächsten, Filter bleiben, (+) verlängert, Popup erst mit Enter, nichts verdeckt; „/lc“ stellt zurück', DESKTOP, async page => {
       const LIST = '.nearest-list', rows = () => page.locator(`${LIST} .cluster-name`);
+      await page.route('https://photon.komoot.io/**', route => {   // Ortsdienst nachgestellt: Rückwärts- und Vorwärtssuche
+        const isSearch = route.request().url().includes('/api/');
+        return route.fulfill({ json: { features: [{ geometry: { coordinates: isSearch ? [13.4, 52.52] : [7.2, 51.3] },
+          properties: isSearch ? { postcode: '10115', city: 'Berlin' } : { postcode: '42275', city: 'Wuppertal' } }] } });
+      });
       await page.evaluate(() => { location.hash = '#/germany?laser'; });
       await page.waitForTimeout(1500);
       await page.fill('#search-bar', '/lc');
@@ -81,8 +86,10 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       const names = await page.locator(`${LIST} .cluster-name span`).allTextContents();
       assert.ok(names.every(name => lasers.has(name)), `der Laser-Filter gilt weiter: ${names}`);
       const outside = async () => {
-        const list = await page.locator(LIST).boundingBox(), circle = await page.locator('.nearby-circle-draggable').boundingBox();
-        assert.ok(list.x >= circle.x + circle.width - 1 || list.x + list.width <= circle.x + 1, JSON.stringify({ list, circle }));
+        const list = await page.locator(LIST).boundingBox(), ring = await page.locator('.nearby-circle-draggable').boundingBox();
+        const radius = ring.width / 2, x = ring.x + radius, y = ring.y + ring.height / 2;
+        const near = Math.hypot(Math.max(list.x, Math.min(x, list.x + list.width)) - x, Math.max(list.y, Math.min(y, list.y + list.height)) - y);
+        assert.ok(near >= radius - 4, JSON.stringify({ list, ring, near }));
       };
       await until(outside);
       await page.locator(`${LIST} .nearest-step`).last().click();
@@ -100,6 +107,13 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       await page.waitForTimeout(1200);
       const a = await page.locator('.leaflet-popup-content-wrapper').boundingBox(), b = await page.locator(LIST).boundingBox();
       assert.ok(a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y, JSON.stringify([a, b]));
+      const place = page.locator(`${LIST} .nearest-place input`), distances = () => page.locator(`${LIST} .cluster-name small`).allTextContents();
+      await until(async () => assert.equal(await place.inputValue(), '42275 Wuppertal'));
+      const before = await distances();
+      await place.fill('Berlin');
+      await place.press('Enter');
+      await until(async () => assert.notDeepEqual(await distances(), before, 'der Kreis liegt jetzt in Berlin'));
+      await until(outside);
       await page.keyboard.press('Escape');
       await page.locator(LIST).waitFor({ state: 'detached' });
       await until(async () => assert.equal(await page.locator('.leaflet-popup').count(), 0));
