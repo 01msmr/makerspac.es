@@ -22,7 +22,7 @@ const RADIUS_UPDATE_MS = 320;       // Liste erst neu bauen, wenn die Pille ange
 const LONG_PRESS_GUARD_MS = 1200;   // so lange nach dem langen Tippen zählen contextmenu/click desselben Fingers nicht
 
 /** Umkreis, mit dem die Ansicht öffnet @param {{ distance: number }[]} spaces */
-const autoRadius = (spaces) => RADII.find(r => spaces.filter(s => s.distance <= r).length >= MIN_RESULTS) ?? RADII[RADII.length - 1];
+const autoRadius = (spaces, radii = RADII) => radii.find(r => spaces.filter(s => s.distance <= r).length >= MIN_RESULTS) ?? radii[radii.length - 1];
 
 export class NearbyHeader {
   constructor() {
@@ -38,6 +38,7 @@ export class NearbyHeader {
     this.phoneZoomTimer = undefined;
     /** @type {any} Bausteine für den Testentwurf (nearest-mode.js) */
     this.listParts = null;
+    this.autoRadius = autoRadius;   // Startstufe, auch für nearest-mode.js
   }
 
   /**

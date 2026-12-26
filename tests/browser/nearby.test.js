@@ -69,7 +69,7 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
   });
 
   await Promise.all([
-    flow('Testentwurf „/lc“: Liste neben dem Umkreis (ganze km, IDs in Liste und Pins), Filter bleiben, (+) verlängert, Popup erst mit Enter, PLZ/Ort sucht; „/lc“ stellt zurück', DESKTOP, async page => {
+    flow('Testentwurf „/lc“: Liste neben dem Umkreis (feste Stufen, Zoom auf den Kreis, IDs in Liste und Pins), Filter bleiben, (+) verlängert, Popup erst mit Enter, PLZ/Ort sucht; „/lc“ stellt zurück', DESKTOP, async page => {
       const LIST = '.nearest-list', rows = () => page.locator(`${LIST} .nearest-item`), title = () => page.locator(`${LIST} .nearest-title`).innerText();
       await page.route('https://photon.komoot.io/**', route => {   // Ortsdienst nachgestellt: Rückwärts- und Vorwärtssuche
         const isSearch = route.request().url().includes('/api/');
@@ -83,10 +83,10 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       await holdRuhr(page);   // Filter und geleertes Suchfeld haben die Karte verstellt
       await page.mouse.click(START.x, START.y, { button: 'right' });
       await page.locator(LIST).waitFor();
-      const first = await rows().count();
-      assert.ok(first >= 5, `mindestens die 5 nächsten: ${first}`);
-      assert.match(await title(), new RegExp(`^${first} Makerspaces bis \\d+ km$`), 'ganze km');
-      const km = Number((await title()).match(/bis (\d+) km/)[1]);
+      const STEPS = [5, 10, 15, 25, 40, 65, 100], radius = async () => Number((await title()).match(/bis (\d+) km/)[1]);
+      const first = await rows().count(), km = await radius();
+      assert.ok(first >= 2 && STEPS.includes(km), `feste Stufe mit mindestens zwei Treffern: ${first} bis ${km} km`);
+      assert.equal(await title(), `${first} Makerspaces bis ${km} km`);
       const distances = async () => (await page.locator(`${LIST} .nearest-km`).allTextContents()).map(text => parseFloat(text.replace(',', '.')));
       const near = await distances();
       assert.ok(near.every(d => d <= km), `alles im Umkreis: ${near} / ${km}`);
@@ -98,16 +98,19 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       assert.ok(ids.every(id => lasers.has(id)), `der Laser-Filter gilt weiter: ${ids}`);
       await until(async () => assert.equal(await page.locator(`${LIST} .nearest-item.is-active .nearest-more`).isVisible(), true, 'der nächste ist gewählt und offen'));
       assert.equal(await page.locator(`${LIST} .nearest-more:visible`).count(), 1, 'nur der gewählte zeigt Adresse und Lesezeichen');
-      const outside = async () => {
+      // die Karte zoomt auf den Kreis (fast so hoch wie das Fenster, ganz zu sehen), die Liste steht rechts daneben
+      const framed = async () => {
         const list = await page.locator(LIST).boundingBox(), ring = await page.locator('.nearby-circle-draggable').boundingBox();
+        assert.ok(ring.height > 600 && ring.y >= 0 && ring.y + ring.height <= 800, JSON.stringify(ring));
         assert.ok(list.x >= ring.x + ring.width, JSON.stringify({ list, ring }));
       };
-      await until(outside);
+      await until(framed);
       await page.locator(`${LIST} .nearest-step`).last().click();
-      await until(async () => assert.ok(await rows().count() >= 10));
-      await until(outside);
+      await until(async () => assert.equal(await radius(), STEPS[STEPS.indexOf(km) + 1]));
+      assert.ok(await rows().count() >= first);
+      await until(framed);
       await page.keyboard.press('ArrowLeft');
-      await until(async () => assert.equal(await rows().count(), first));
+      await until(async () => assert.deepEqual([await radius(), await rows().count()], [km, first]));
       await page.waitForTimeout(800);
       await page.keyboard.press('ArrowDown');
       await page.waitForTimeout(900);
@@ -125,7 +128,7 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       await town.fill('Berlin');
       await town.press('Enter');
       await until(async () => assert.notDeepEqual(await distances(), before, 'der Kreis liegt jetzt in Berlin'));
-      await until(outside);
+      await until(framed);
       await page.locator(`${LIST} .nearest-close`).click();   // scheitert, wenn etwas Unsichtbares darüber liegt
       await page.locator(LIST).waitFor({ state: 'detached' });
       await until(async () => assert.equal(await page.locator('.leaflet-popup, .nearest-pin, .connection-line, .nearest-on').count(), 0));
