@@ -46,6 +46,8 @@
   --outline-color: black;   /* dünner Rand um Popup, Einstellungen, Dropdown (dunkel: gedämpft) */
   --border-color: #ccc;
   --shadow-color: rgba(0, 0, 0, 0.5);
+  --zoom-veil: rgba(44, 44, 44, 0.4);
+  --zoom-veil-line: transparent;
   --cluster-color: rgb(50, 50, 50);   /* Kreise: Fläche (60–80 % je Größe) */
   --popup-bg: rgba(188, 255, 222, .7);   /* Popup am Pin, auch das flache */
   --popup-text: black;
@@ -114,6 +116,8 @@
     --search-outline-active: var(--outline-color);
     --border-color: #444;
     --shadow-color: rgba(0, 0, 0, 0.7);
+    --zoom-veil: rgba(44, 44, 44, 0.4);
+    --zoom-veil-line: rgba(192, 192, 192, 0.8);
     --cluster-color: #999;   /* mit 60–80 % Deckkraft etwa das Grau der Pins */
     --popup-bg: rgba(50, 50, 50, .7);
     --popup-text: white;
@@ -161,6 +165,8 @@
   --search-outline-active: var(--outline-color);
   --border-color: #444;
   --shadow-color: rgba(0, 0, 0, 0.7);
+  --zoom-veil: rgba(44, 44, 44, 0.4);
+  --zoom-veil-line: rgba(192, 192, 192, 0.8);
   --cluster-color: #999;   /* mit 60–80 % Deckkraft etwa das Grau der Pins */
   --popup-bg: rgba(50, 50, 50, .7);
   --popup-text: white;
@@ -254,6 +260,13 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .ms-marker-icon > svg, .ms-marker-icon .pin-body, .ms-marker-icon .pin-fill { transition: none; }
 }
+
+/* ═══ Grauer Rahmen um das Zoomziel (zoom-manager.js createZoomPreviewFrame) ═══ */
+.leaflet-zoomframe-pane { z-index: var(--z-zoomframe); pointer-events: none; }
+.zoom-frame { position: absolute; opacity: 0; transition: opacity var(--dur-base) ease-in-out; }
+.zoom-frame.is-on { opacity: 1; }
+.zoom-frame i { position: absolute; left: 0; top: 0; width: 100px; height: 100px; transform-origin: 0 0; background: var(--zoom-veil); will-change: transform; }
+.zoom-frame i:nth-child(n+5) { background: var(--zoom-veil-line); }
 
 /* ═══ Namensliste am Kreis (cluster-names.js) ═══ */
 /* Hover erst nach kurzem Verweilen: beim Scrollen zöge die Fläche sonst zitternd über die Zeilen */

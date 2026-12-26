@@ -21,6 +21,7 @@
 
   /* ── Ebenen (z-index): Leaflet-Panes (400–700) bleiben Leaflet; App-eigene Leiter von unten nach oben ── */
   --z-local-menu: 200;        /* Menüs INNERHALB eines Overlays (Straßen-Vorschläge) */
+  --z-zoomframe: 350;         /* grauer Rahmen ums Zoomziel: über der Grundkarte, unter Linien, Umkreis und Pins */
   --z-map-ui: 400;            /* Karten-UI (embed: Titel) */
   --z-title: 401;             /* Logo-Leiste */
   --z-popup: 800;             /* Pin-Popup-Wrapper (über der Spitze und den Pins) */

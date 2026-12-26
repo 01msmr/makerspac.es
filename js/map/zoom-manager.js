@@ -45,7 +45,8 @@ function contextMargins(zoom, shorter, base) {
   return { top: grow(base.top), right: grow(base.right), bottom: grow(base.bottom), left: grow(base.left) };
 }
 const SINGLE_PIN_ZOOM = 13;   // Suche mit nur einem Treffer: so nah heran
-const ZOOM_OUT_MIN = 0.3;   // ab so vielen Zoomstufen ist es ein Herauszoomen, darunter nur ein Zurechtrücken
+const ZOOM_OUT_MIN = 0.3;     // ab so vielen Zoomstufen ist es ein Herauszoomen, darunter nur ein Zurechtrücken
+const FRAME_PANE = 'zoomframe';   // über der Grundkarte, unter Linien, Umkreis und Pins (main-layout.css)
 
 /**
  * Sucht eine Verschiebung t, sodass alle (fest skalierten) Punkte im Polygon
@@ -171,6 +172,8 @@ class ZoomManager {
     this._isAutoZooming = false;
     /** Laufende Nummer des Auto-Zooms: Ein neuer löst den alten ab, dessen Rest (zweite Flughälfte, Aufräumen) dann nicht mehr zählt */
     this._run = 0;
+    /** Sichtbare Rahmen (createZoomPreviewFrame) @type {Set<{ remove: () => void }>} */
+    this._frames = new Set();
 
     // Zoom Indicator
     this.zoomIndicator = null;
@@ -531,64 +534,52 @@ class ZoomManager {
   // ZOOM PREVIEW FRAMES
   // ═══════════════════════════════════════════════════════════════════════════
 
-  /** Grauer Schleier mit Loch: das Loch ist genau das, was die Karte am Ziel zeigt @param {import('leaflet').LatLngBounds} hole */
+  /**
+   * Grauer Schleier mit hellem Loch: das Loch ist genau das, was die Karte am Ziel zeigt. Vier Flächen um das Loch (plus vier Randstriche),
+   * je Flugschritt nur per transform verschoben und gestreckt: nichts wird neu gemalt. Eine Leaflet-Fläche würde im Flug als Bild vom
+   * Start skaliert (Loch unscharf oder ganz zugelaufen)
+   * @param {import('leaflet').LatLngBounds} hole @returns {{ remove: () => void }}
+   */
   createZoomPreviewFrame(hole) {
-    /** @type {[number, number][]} */
-    const outerRing = [[-90, -180], [90, -180], [90, 180], [-90, 180]];
-    /** @type {[number, number][]} */
-    const innerRing = [
-      [hole.getNorth(), hole.getWest()],
-      [hole.getSouth(), hole.getWest()],
-      [hole.getSouth(), hole.getEast()],
-      [hole.getNorth(), hole.getEast()]
-    ];
-
-    const isDarkMode = AppConfig?.isDarkMode?.() || false;
-    const borderWeight = isDarkMode ? 2 : 0;
-    const borderColor = isDarkMode ? AppConfig.colours.zoomFrameBorder : AppConfig.colours.default;
-
-    const zoomFrame = L.polygon([outerRing, innerRing], {
-      color: borderColor,
-      fillColor: AppConfig.colours.default,
-      fillOpacity: 0,
-      weight: borderWeight,
-      opacity: 0.8,
-      interactive: false,
-      pane: 'overlayPane',
-      className: 'zoom-preview-overlay'
-    }).addTo(this.map);
-
-    setTimeout(() => {
-      if (zoomFrame?._path) {
-        zoomFrame._path.style.transition = 'fill-opacity 0.4s ease-in-out';
-        zoomFrame.setStyle({ fillOpacity: 0.4 });
-      }
-    }, 50);
-
-    return zoomFrame;
+    const map = this.map;
+    const pane = map.getPane(FRAME_PANE) || map.createPane(FRAME_PANE);
+    const box = document.createElement('div');
+    box.className = 'zoom-frame';
+    const parts = Array.from({ length: 8 }, () => box.appendChild(document.createElement('i')));
+    pane.append(box);
+    const place = () => {
+      // Kanten auf Bildschirmpixel: bei 125 % oder 150 % bliebe sonst zwischen zwei Flächen eine Haarlinie
+      const q = window.devicePixelRatio, pane0 = map.containerPointToLayerPoint([0, 0]);
+      const snap = (/** @type {import('leaflet').Point} */ pt) => L.point(Math.round((pt.x - pane0.x) * q) / q + pane0.x, Math.round((pt.y - pane0.y) * q) / q + pane0.y);
+      const from = snap(map.containerPointToLayerPoint([-4, -4])), to = snap(map.containerPointToLayerPoint(map.getSize().add([4, 4])));
+      const a = snap(map.latLngToLayerPoint(hole.getNorthWest())), b = snap(map.latLngToLayerPoint(hole.getSouthEast()));
+      const within = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ hi) => Math.min(Math.max(v, lo), hi);
+      const left = within(a.x, from.x, to.x), right = within(b.x, from.x, to.x), top = within(a.y, from.y, to.y), bottom = within(b.y, from.y, to.y);
+      const width = to.x - from.x, inner = right - left, high = bottom - top;
+      [[from.x, from.y, width, top - from.y], [from.x, bottom, width, to.y - bottom], [from.x, top, left - from.x, high], [right, top, to.x - right, high],
+        [left, top - 2, inner, 2], [left, bottom, inner, 2], [left - 2, top, 2, high], [right, top, 2, high]]
+        .forEach(([x, y, w, h], i) => { parts[i].style.transform = `translate3d(${x}px, ${y}px, 0) scale(${w / 100}, ${h / 100})`; });
+    };
+    map.on('move', place);
+    place();
+    requestAnimationFrame(() => box.classList.add('is-on'));
+    const frame = {
+      remove: () => {
+        if (!this._frames.delete(frame)) return;
+        box.classList.remove('is-on');
+        setTimeout(() => { map.off('move', place); box.remove(); }, 350);
+      },
+    };
+    this._frames.add(frame);
+    return frame;
   }
 
-  removeZoomPreviewFrame(frameLayer) {
-    if (!frameLayer) return;
-
-    if (frameLayer._path) {
-      frameLayer._path.style.transition = 'fill-opacity 0.3s ease-in-out';
-      frameLayer.setStyle({ fillOpacity: 0 });
-    }
-
-    setTimeout(() => {
-      if (this.map.hasLayer(frameLayer)) {
-        this.map.removeLayer(frameLayer);
-      }
-    }, 350);
+  removeZoomPreviewFrame(frame) {
+    frame?.remove();
   }
 
   removeAllZoomFrames() {
-    this.map.eachLayer(layer => {
-      if (layer.options?.className === 'zoom-preview-overlay') {
-        this.removeZoomPreviewFrame(layer);
-      }
-    });
+    for (const frame of [...this._frames]) frame.remove();
   }
 
   // ═══════════════════════════════════════════════════════════════════════════

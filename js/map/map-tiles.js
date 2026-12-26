@@ -37,7 +37,15 @@ async function addVectorLayer() {
   const { base, deferred } = typeof style === 'string' ? { base: style, deferred: [] } : splitSymbolLayers(style);
   const glMap = L.maplibreGL({ style: base, attribution: ATTRIBUTION }).addTo(map).getMaplibreMap();
   glMap.getCanvas().tabIndex = -1;   // kein eigener Tabulator-Halt: bedient wird die Leaflet-Karte darüber
-  map.on('zoom zoomend', () => glMap.redraw());   // sofort zeichnen: MapLibre tut es sonst erst im nächsten Bild, der Grund hinge den Pins nach
+  // Sofort zeichnen: MapLibre tut es sonst erst im nächsten Bild, der Grund hinge den Pins nach. Beim Zoomen höchstens einmal je Bild
+  let isDrawn = false;
+  map.on('zoom', () => {
+    if (isDrawn) return;
+    isDrawn = true;
+    requestAnimationFrame(() => { isDrawn = false; });
+    glMap.redraw();
+  });
+  map.on('zoomend', () => glMap.redraw());
   if (deferred.length) glMap.once('idle', () => addLabels(glMap, deferred));
   glMap.on('error', logTileError);
 }

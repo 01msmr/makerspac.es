@@ -195,8 +195,19 @@ test('Karte', { concurrency: 4 }, async t => {
         await page.evaluate(places => {
           const { zoomManager: z, map } = window.app;
           z.executeNormalZoom(places.map(at => L.marker(at)));
-          map.eachLayer(layer => { if (layer.options.className === 'zoom-preview-overlay') window.hole = L.latLngBounds(layer.getLatLngs()[1]); });
+          // Ziel = die Fläche, die der Rahmen ausspart
+          window.hole = z.viewportAt(z.destination(places.map(at => L.marker(at))));
         }, places);
+        // Mitten im Flug ist das Ziel schon hell: keine der vier Schleierflächen liegt auf seiner Mitte
+        const veiled = await page.evaluate(() => new Promise(done => setTimeout(() => {
+          const { map } = window.app, box = map.getContainer().getBoundingClientRect(), at = map.latLngToContainerPoint(window.hole.getCenter());
+          const [x, y] = [box.x + at.x, box.y + at.y];
+          done([...document.querySelectorAll('.zoom-frame')].at(-1).querySelectorAll('i:nth-child(-n+4)').values().some(part => {
+            const r = part.getBoundingClientRect();
+            return x > r.left + 1 && x < r.right - 1 && y > r.top + 1 && y < r.bottom - 1;
+          }));
+        }, 300)));
+        assert.equal(veiled, false, 'Zielfläche im Flug nicht verschleiert');
         await until(async () => {
           const off = await page.evaluate(() => {
             const { zoomManager: z, map } = window.app, size = map.getSize();
@@ -207,7 +218,7 @@ test('Karte', { concurrency: 4 }, async t => {
           assert.ok(off.px <= 2, `${places.length} Treffer: Rahmen weicht am Ziel ${off.px} px vom Bildrand ab`);
         });
       }
-      await until(async () => assert.equal(await page.locator('path.zoom-preview-overlay').count(), 0, 'danach ist er weg'));
+      await until(async () => assert.equal(await page.locator('.zoom-frame').count(), 0, 'danach ist er weg'));
     }),
 
     flow('Während des Startflugs suchen: Die Karte landet beim neuen Ziel, kein Knopf „zurück“, das Mausrad bleibt stufenlos', DESKTOP, async page => {
