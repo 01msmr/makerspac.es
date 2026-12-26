@@ -25,15 +25,20 @@ export const isClusteringEnabled = () => isEnabled;
 /** Weit draußen bündeln; ab SMALL_FROM nur noch, was praktisch am selben Ort steht — was sich bloß berührt, wird klein (shrinkCrowded) @param {number} zoom */
 const clusterRadius = zoom => (zoom >= SMALL_FROM ? STACK_PX : isCalm || zoom >= 8 ? OVERLAP_PX : 50);
 
-/** Pins, denen ein anderer oder ein Kreis näher als eine Pinbreite ist, klein zeichnen (Spitze bleibt am Ort) */
+/**
+ * Pin klein, wenn ein anderer näher als eine Pinbreite steht (Spitze bleibt am Ort). Aus den Orten gerechnet, nicht aus dem, was gerade gezeichnet ist:
+ * die Gruppierung hält alte Kreise noch zum Ausblenden, und die Pins sprängen groß–klein–groß.
+ * @param {any} marker @param {any[]} [all] alle Pins der Gruppe
+ */
+function shrink(marker, all = clusterGroup.getLayers()) {
+  if (!marker._icon || marker.getChildCount) return;
+  const zoom = map.getZoom(), at = map.project(marker.getLatLng(), zoom);
+  marker._icon.classList.toggle('is-small', Math.round(zoom) >= SMALL_FROM
+    && all.some(other => other !== marker && at.distanceTo(map.project(other.getLatLng(), zoom)) < PIN_PX));
+}
 function shrinkCrowded() {
-  const layers = clusterGroup?._featureGroup.getLayers() ?? [];
-  const points = layers.map((/** @type {any} */ layer) => map.latLngToLayerPoint(layer.getLatLng()));
-  const isNear = Math.round(map.getZoom()) >= SMALL_FROM;
-  layers.forEach((/** @type {any} */ layer, /** @type {number} */ i) => {
-    if (layer.getChildCount) return;
-    layer._icon?.classList.toggle('is-small', isNear && points.some((/** @type {any} */ p, /** @type {number} */ j) => j !== i && p.distanceTo(points[i]) < PIN_PX));
-  });
+  const all = clusterGroup.getLayers();
+  for (const layer of clusterGroup._featureGroup.getLayers()) shrink(layer, all);
 }
 let shrinkFrame = 0;
 const shrinkSoon = () => { cancelAnimationFrame(shrinkFrame); shrinkFrame = requestAnimationFrame(shrinkCrowded); };
@@ -91,8 +96,8 @@ export function initClusters(leafletMap) {
   });
   map.addLayer(clusterGroup);
   appContext.clusterGroup = clusterGroup;
-  map.on('zoomend moveend', shrinkSoon);
-  clusterGroup.on('animationend', shrinkSoon);
+  clusterGroup._featureGroup.on('layeradd', (/** @type {any} */ e) => { shrink(e.layer); shrinkSoon(); });   // sofort: ein neuer Pin erscheint gleich in seiner Größe
+  map.on('zoomend moveend', shrinkCrowded);
   document.addEventListener('filterResultsChanged', shrinkSoon);   // auch nach Status-Updates: neue Symbole verlieren die Klasse
   clusterGroup.on('clusterclick', (/** @type {any} */ e) => openCluster(e.layer));
   if (isTouch()) openOnNearTap(); else nameOnHover();

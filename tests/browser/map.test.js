@@ -684,6 +684,33 @@ test('Karte', { concurrency: 4 }, async t => {
       }
     }),
 
+    flow('Handy: Dicht stehende Pins springen beim Zoomen nicht (neue gleich in ihrer Größe, alte wechseln höchstens einmal)', PHONE, async page => {
+      await settledZoom(page);
+      for (const [from, to] of [[8, 9], [9, 10], [10, 9], [9, 11], [8, 10]]) {
+        const changes = await page.evaluate(async ([from, to]) => {
+          const { map } = window.app, center = [47.66, 9.45];   // Bodensee
+          let group; map.eachLayer(layer => { if (layer._featureGroup && layer.options.maxClusterRadius) group = layer; });
+          const near = group.getLayers().filter(m => { const at = m.getLatLng(); return at.lat > 47.4 && at.lat < 48 && at.lng > 9 && at.lng < 10; });
+          map.setView(center, from, { animate: false });
+          await new Promise(done => setTimeout(done, 800));
+          const sizeOf = m => (m._icon?.isConnected ? (m._icon.classList.contains('is-small') ? 'klein' : 'groß') : null);
+          const sizes = near.map(m => (sizeOf(m) ? [sizeOf(m)] : [])), wasThere = near.map(m => !!sizeOf(m)), start = performance.now();
+          map.setView(center, to);
+          await new Promise(done => {
+            const tick = () => {
+              near.forEach((m, i) => { const size = sizeOf(m); if (size && size !== sizes[i].at(-1)) sizes[i].push(size); });
+              performance.now() - start < 1200 ? requestAnimationFrame(tick) : done();
+            };
+            tick();
+          });
+          return { count: near.length, flips: sizes.filter((list, i) => list.length > (wasThere[i] ? 2 : 1)).map(list => list.join('→')), small: sizes.filter(list => list.at(-1) === 'klein').length };
+        }, [from, to]);
+        assert.ok(changes.count > 1, 'Pins am Bodensee gefunden');
+        assert.deepEqual(changes.flips, [], `Zoom ${from} → ${to}`);
+        if (to === 9) assert.ok(changes.small > 0, 'auf Zoom 9 stehen dort kleine Pins');
+      }
+    }),
+
     flow('Desktop: Kleine Kreise nennen ihre Spaces; der Weg über den Kegel hält die Liste offen, ein Klick auf einen Namen öffnet ihn', DESKTOP, async page => {
       await settledZoom(page);
       const names = page.locator('.cluster-name');
