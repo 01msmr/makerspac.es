@@ -88,6 +88,7 @@
   --filter-idle-bg: var(--grey-80); --filter-idle-text: var(--grey-20); --filter-clear-text: var(--grey-20);           /* Filter-Leiste ohne Auswahl */
   --filter-grid: var(--grey-87); --filter-head-bg: var(--grey-47); --filter-head-bg-set: black;   /* Filter-Fenster (Handy/Tablet): Linien, Überschriften (…-set = etwas gewählt); -head-bg auch im „+“-Fenster */
   --attribution-bg: rgba(255, 255, 255, 0.8); --attribution-text: #333; --attribution-link: #0078a8;       /* Quellenzeile der Karte */
+  --zoom-origin-veil: rgba(255, 255, 255, 0.55);       /* Herauszoomen: heller Kern, wo man herkam */
   --focus-color: #0066ff; /* focus outlines, active pills, autocomplete highlights */
 
   --microtip-transition-duration: 0.1s;
@@ -146,6 +147,7 @@
     --filter-idle-bg: var(--grey-27); --filter-idle-text: var(--grey-67); --filter-clear-text: var(--grey-80);
     --filter-grid: var(--grey-33); --filter-head-bg: var(--grey-27); --filter-head-bg-set: var(--grey-47);
     --attribution-bg: rgba(26, 26, 26, 0.8); --attribution-text: var(--grey-67); --attribution-link: var(--space-hover);
+    --zoom-origin-veil: rgba(255, 255, 255, 0.16);
     --btn-primary: var(--space-hover-fill); --btn-primary-hover: #1866b5;
   }
 }
@@ -193,6 +195,7 @@
   --filter-idle-bg: var(--grey-27); --filter-idle-text: var(--grey-67); --filter-clear-text: var(--grey-80);
   --filter-grid: var(--grey-33); --filter-head-bg: var(--grey-27); --filter-head-bg-set: var(--grey-47);
   --attribution-bg: rgba(26, 26, 26, 0.8); --attribution-text: var(--grey-67); --attribution-link: var(--space-hover);
+  --zoom-origin-veil: rgba(255, 255, 255, 0.16);
   --btn-primary: var(--space-hover-fill); --btn-primary-hover: #1866b5;
 }
 
@@ -453,11 +456,12 @@ body {
   transform: none;
 }
 
-/* Herauszoomen: Fenster um den bisherigen Ausschnitt (zoom-manager.js; Farben von dort, wie bei den Zielrahmen) */
+/* Herauszoomen: der bisherige Ausschnitt, hell überlagert; das Ziel bleibt normal (zoom-manager.js; Randfarbe von dort) */
 .zoom-origin {
   position: absolute;
   box-sizing: border-box;
   border: 2px solid;
+  background: var(--zoom-origin-veil);
   pointer-events: none;
   transition: opacity var(--dur-base);
 }

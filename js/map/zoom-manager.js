@@ -349,12 +349,11 @@ class ZoomManager {
     this.flyToArea(bounds, latlngs, center, zoom);
   }
 
-  /** Fenster um einen Ausschnitt, außen abgedunkelt wie die Zielrahmen. Ein <div>, weil SVG-Flächen im Flug beschnitten werden
+  /** Hebt den alten Ausschnitt hell hervor. Das Ziel wird nicht abgedunkelt: beim Herauszoomen ist die ganze Übersicht das Ziel. Ein <div>, weil SVG-Linien im Flug mitschrumpfen
    * @param {import('leaflet').LatLngBounds} view */
   _showOrigin(view) {
     const box = L.DomUtil.create('div', 'zoom-origin', this.map.getPane('overlayPane'));
     const colour = AppConfig.colours.default;
-    box.style.boxShadow = `0 0 0 100vmax color-mix(in srgb, ${colour} 25%, transparent)`;   // schwächer als beim Ziel: die Übersicht bleibt lesbar
     box.style.borderColor = AppConfig?.isDarkMode?.() ? AppConfig.colours.zoomFrameBorder : colour;
     const place = () => {
       const from = this.map.latLngToLayerPoint(view.getNorthWest()), to = this.map.latLngToLayerPoint(view.getSouthEast());
