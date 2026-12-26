@@ -12,7 +12,7 @@ const CURSOR_OFFSET = 15;   // Abstand zum Klickpunkt
 const NOT_A_DRAG_HANDLE = '.nearby-radius-track, .nearby-radius-pill, .nearby-radius-clickarea, .listing-item, .nearby-resize-handle';
 
 /** @typedef {import('../shared/types.js').MakerSpace & { distance: number }} NearbySpace */
-/** @typedef {{ spaces: NearbySpace[], radius: number, addressHtml: string }} NearbyView */
+/** @typedef {{ spaces: NearbySpace[], radius: number, addressHtml: string, nearest?: number }} NearbyView */
 
 /** Untere Grenze des sichtbaren Bereichs: auf Tablets endet er über der fixierten Suche (--mobile-ui-height); auf dem Desktop
  *  gilt das volle Fenster — dort spiegelt die Variable nur die Höhe des aufgeklappten Dropdowns. */
@@ -46,7 +46,7 @@ export function placeClear(left, top, width, height) {
 export class NearbyPopover {
   /**
    * @param {{ map: any, listingCore: import('../search/listing-core.js').ListingCore, radii: number[],
-   *           onRadius: (radius: number) => void, onStep: (delta: number) => void, onClose: () => void }} o
+   *           onRadius: (radius: number) => void, onStep: (delta: number) => void, onClose: () => void, onGrab?: () => void }} o
    */
   constructor(o) {
     this.map = o.map;
@@ -129,19 +129,19 @@ export class NearbyPopover {
   // ── Inhalt ──────────────────────────────────────────────────────────────
 
   /** @param {NearbyView} view */
-  headerHtml({ spaces, radius, addressHtml }) {
+  headerHtml({ spaces, radius, addressHtml, nearest }) {
     const grip = `<span class="nearby-grip-wrapper"><i class="${icons.ui.grip}"></i></span>`;
     return `
       <div class="nearby-header-row-top">
         ${grip}
-        <span class="nearby-header-text"><b>${spaces.length} ${appContext.i18n?.t('nearbySpaces.makerspaces') || 'Makerspaces'}</b></span>
+        <span class="nearby-header-text"><b>${spaces.length} ${appContext.i18n?.spacesWord(spaces.length) || 'Makerspaces'}</b></span>
         ${grip}
       </div>
       <div class="nearby-header-row-address">
         <span class="nearby-click-address">${addressHtml}</span>
       </div>
       <div class="nearby-header-row-bottom">
-        ${radiusSliderHtml(this.o.radii, radius)}
+        ${radiusSliderHtml(this.o.radii, radius, nearest)}
       </div>
     `;
   }
@@ -160,7 +160,7 @@ export class NearbyPopover {
 
   /** Regler und Einträge bedienbar machen (nach jedem Neuaufbau) */
   connectContent() {
-    connectSlider(/** @type {HTMLElement} */ (this.el), { radii: this.o.radii, onPick: this.o.onRadius, onStep: this.o.onStep });
+    connectSlider(/** @type {HTMLElement} */ (this.el), { radii: this.o.radii, onPick: this.o.onRadius, onStep: this.o.onStep, onGrab: this.o.onGrab });
     this.listingCore.setupItemListeners(this.list, {
       onItemClick: (/** @type {NearbySpace} */ location) => this.flyToSpace(location),
       connectionWeight: settings.connectionWeightNearby,

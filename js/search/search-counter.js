@@ -22,7 +22,7 @@ export class SearchCounter {
   /** @param {number} count */
   update(count) {
     const isClearable = this.o.isClearable();
-    let label = `${count} ${appContext.i18n?.t('nearbySpaces.makerspaces') || 'makerspaces'}`;
+    let label = `${count} ${appContext.i18n?.spacesWord(count) || 'makerspaces'}`;
     // beim × auch sagen, was der Klick tut: er löscht nur den Suchbegriff, die Filter bleiben
     if (isClearable && this.o.getTerms().length) label += ` – ${appContext.i18n?.t('searchResults.clearTerms') || 'clear search term'}?`;
     for (const el of [this.bar, this.map]) {

@@ -84,7 +84,8 @@
   --button-quiet-bg: #e0e0e0; --button-quiet-bg-hover: #d0d0d0; --button-quiet-text: var(--grey-20); --button-quiet-text-hover: var(--grey-20);
   --qr-bg: #f5f5f5;
   --badge-bg: rgba(248, 248, 248, 0.85); --badge-text: var(--grey-20);   /* Entfernung am Listeneintrag */
-  --track-bg: white; --track-text: var(--grey-40);                       /* Regler „Umkreis“ */
+  --track-bg: white; --track-text: var(--grey-40); --track-empty: var(--grey-80);                       /* Regler „Umkreis“ */
+  --nearby-title: rgba(111, 233, 166, .66); --nearby-muted: var(--hover-text-color);                       /* Mint-Kopf von „In der Nähe“, graue Schrift darauf */
   --chip-bg: black; --chip-text: white; --chip-bg-hover: var(--danger);  /* Pills im Suchfeld */
   --suggestion-focus-text: var(--focus-color); --suggestion-focus-weight: inherit; --suggestion-focus-outline: none;   /* Vorschlag mit Tastatur gewählt */
   --filter-idle-bg: var(--grey-80); --filter-idle-text: var(--grey-20); --filter-clear-text: var(--grey-20);           /* Filter-Leiste ohne Auswahl */
@@ -93,7 +94,7 @@
   --focus-color: #0066ff; /* focus outlines, active pills, autocomplete highlights */
 
   --microtip-transition-duration: 0.1s;
-  --microtip-transition-delay: 0.15s;
+  --microtip-transition-delay: var(--dur-base);
   --microtip-transition-easing: ease-out;
   --microtip-font-size: 12px;
   --microtip-font-weight: 600;
@@ -144,7 +145,7 @@
     --button-quiet-text: var(--grey-67); --button-quiet-text-hover: var(--grey-80);
     --qr-bg: white;
     --badge-bg: rgba(100, 100, 100, 0.8); --badge-text: var(--grey-93);
-    --track-bg: var(--dropdown-alt-border); --track-text: var(--grey-60);
+    --track-bg: var(--dropdown-alt-border); --track-text: var(--grey-80); --track-empty: var(--grey-47); --nearby-title: rgba(36, 86, 56, .94); --nearby-muted: var(--grey-80);
     --chip-bg: white; --chip-text: black; --chip-bg-hover: var(--grey-87);
     --suggestion-focus-text: #000; --suggestion-focus-weight: 700; --suggestion-focus-outline: 2px solid var(--focus-color);
     --filter-idle-bg: var(--grey-27); --filter-idle-text: var(--grey-67); --filter-clear-text: var(--grey-80);
@@ -193,7 +194,7 @@
   --button-quiet-text: var(--grey-67); --button-quiet-text-hover: var(--grey-80);
   --qr-bg: white;
   --badge-bg: rgba(100, 100, 100, 0.8); --badge-text: var(--grey-93);
-  --track-bg: var(--dropdown-alt-border); --track-text: var(--grey-60);
+  --track-bg: var(--dropdown-alt-border); --track-text: var(--grey-80); --track-empty: var(--grey-47); --nearby-title: rgba(36, 86, 56, .94); --nearby-muted: var(--grey-80);
   --chip-bg: white; --chip-text: black; --chip-bg-hover: var(--grey-87);
   --suggestion-focus-text: #000; --suggestion-focus-weight: 700; --suggestion-focus-outline: 2px solid var(--focus-color);
   --filter-idle-bg: var(--grey-27); --filter-idle-text: var(--grey-67); --filter-clear-text: var(--grey-80);
@@ -278,6 +279,15 @@ body {
 /* Gleich im Zustand der Zeile unter der Maus: als verlängere sie sich nur, ohne erst weiß zu erscheinen */
 .cluster-name.cluster-name-full { background: var(--status-fill); color: white; transition: none; }
 .cluster-name.cluster-name-full i { color: inherit; transition: none; }
+/* Titel „23 um München“: liegt auf dem hier breiteren Rand (conePath, band) und bringt selbst keine Fläche mit. Damit er mit dem Rand eins ist, liegt
+   unter ihm wie unter dem Rand der Schattenton statt der hellen Fläche: der Schatten ist die um die Titelhöhe nach oben versetzte Fläche */
+.cluster-names-title { position: relative; z-index: 1; height: var(--title-h); margin: -3px -3px 0; color: var(--dropdown-bg); font-weight: 700; line-height: 22px; text-align: center; white-space: nowrap; padding: 0 12px; }
+.cluster-names-body {
+  margin: 0 -3px -3px; padding: 3px; border-radius: calc(var(--radius-card) - 3px);
+  background: color-mix(in srgb, var(--dropdown-bg) 70%, transparent);   /* durchscheinend wie das Popup */
+  box-shadow: 0 calc(-1 * var(--title-h)) color-mix(in srgb, var(--shadow-color) 55%, transparent);
+}
+.cluster-names { --title-h: 24px; }
 /* Mehr als zwölf Spaces (paged): Fenster über zwölf Zeilen, Knöpfe oben und unten darauf, wo es weitergeht */
 .cluster-names-page { position: relative; }
 .cluster-names-view { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
@@ -289,6 +299,8 @@ body {
 .cluster-name.cluster-more i { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; font-size: 11px; background: var(--status-fill); color: white; transition: none; }
 @media (prefers-reduced-motion: no-preference) {
   .cluster-names-view { scroll-behavior: smooth; }
+  /* Sie wächst aus der Kreismitte, also unter dem Zeiger durch: sonst bliebe eine Zeile markiert, auf der er gar nicht steht */
+  .cluster-names.is-growing, .cluster-names.is-growing::before, .cluster-names.is-growing * { pointer-events: none; }
   .cluster-names.is-leaving { animation: cluster-names-out var(--dur-fast) ease-in forwards; }
 }
 .cluster-names.is-leaving, .cluster-names.is-leaving::before, .cluster-names.is-leaving * { pointer-events: none; }

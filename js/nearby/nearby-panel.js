@@ -8,7 +8,7 @@ import { radiusSliderHtml, connectSlider } from './nearby-radius.js';
 export class NearbyPanel {
   /**
    * @param {{ listingCore: import('../search/listing-core.js').ListingCore, radii: number[],
-   *           onRadius: (radius: number) => void, onStep: (delta: number) => void, onClose: () => void }} o
+   *           onRadius: (radius: number) => void, onStep: (delta: number) => void, onClose: () => void, onGrab?: () => void }} o
    */
   constructor(o) {
     this.o = o;
@@ -18,8 +18,8 @@ export class NearbyPanel {
 
   get isOpen() { return this.el !== null; }
 
-  /** Öffnen oder aktualisieren @param {{ spaces: import('./nearby-popover.js').NearbySpace[], radius: number, place: string }} view */
-  show({ spaces, radius, place }) {
+  /** Öffnen oder aktualisieren @param {{ spaces: import('./nearby-popover.js').NearbySpace[], radius: number, place: string, nearest?: number }} view */
+  show({ spaces, radius, place, nearest }) {
     if (!this.el) {
       this.el = document.createElement('div');
       this.el.className = 'nearby-mobile-panel';
@@ -29,14 +29,14 @@ export class NearbyPanel {
     const t = (/** @type {string} */ k) => appContext.i18n?.t(`nearbySpaces.${k}`);
     this.el.innerHTML = `
       <div class="nearby-mobile-row-top">
-        <span class="nearby-mobile-title"><b>${spaces.length} ${t('makerspaces') || 'Makerspaces'}</b>&nbsp;${t('nearLocation') || 'nahe'}&nbsp;<span class="nearby-mobile-place"></span></span>
+        <span class="nearby-mobile-title"><b>${spaces.length} ${appContext.i18n?.spacesWord(spaces.length) || 'Makerspaces'}</b>&nbsp;${t('nearLocation') || 'nahe'}&nbsp;<span class="nearby-mobile-place"></span></span>
         <button class="nearby-mobile-close" aria-label="Schließen"><i class="fas fa-xmark"></i></button>
       </div>
-      ${radiusSliderHtml(this.o.radii, radius)}
+      ${radiusSliderHtml(this.o.radii, radius, nearest)}
     `;
     this.setPlace(place);
     this.el.querySelector('.nearby-mobile-close')?.addEventListener('click', () => this.o.onClose());
-    connectSlider(this.el, { radii: this.o.radii, onPick: this.o.onRadius, onStep: this.o.onStep });
+    connectSlider(this.el, { radii: this.o.radii, onPick: this.o.onRadius, onStep: this.o.onStep, onGrab: this.o.onGrab });
     this.fillList(spaces);
   }
 

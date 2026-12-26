@@ -1,7 +1,7 @@
 // tests/group-place.test.js — Name einer Gruppe von Spaces (Chip nach dem Klick auf einen Kreis)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { groupPlace } from '../js/shared/place.js';
+import { groupLabel, groupPlace } from '../js/shared/place.js';
 
 const at = (city, lat, long) => ({ loc: { city, lat, long } });
 const times = (n, space) => Array(n).fill(space);
@@ -40,4 +40,11 @@ test('Stadtteile und Reste der Postleitzahl zählen zur Stadt', () => {
   assert.deepEqual(groupPlace([at('Freiburg', 47.99, 7.85), at('Freiburg im Breisgau', 47.99, 7.84)]), { city: 'Freiburg', isWhole: true });
   assert.equal(groupPlace([at('JP Nijmegen', 51.84, 5.86)]).city, 'Nijmegen');
   assert.equal(groupPlace([at('Neu-Ulm', 48.39, 10.01)]).city, 'Neu-Ulm');
+});
+
+test('Beschriftung für Chip und Listentitel: Zahl und Ort, ohne bekannten Ort „in dieser Gegend“', () => {
+  const t = key => ({ 'filter.circleIn': 'in {city}', 'filter.circleAround': 'um {city}', 'filter.circleArea': 'in dieser Gegend' })[key];
+  assert.equal(groupLabel(times(9, at('Hamburg', 53.55, 9.99)), 9, t), '9 in Hamburg');
+  assert.equal(groupLabel([...times(4, MUENCHEN), KIRCHSEEON], 5, t), '5 um München');
+  assert.equal(groupLabel([at('Beggerow', 53.8, 13.0), at('Anderswo', 1, 1)], 2, t), '2 in dieser Gegend');
 });

@@ -31,8 +31,6 @@ export const COLOURS = {
 
   darkModeDefault: '#666666',
 
-  // Feature-spezifisch
-  nearbyTitle:  'rgba(111, 233, 166, 0.66)',
 };
 
 /** Wirksames Farbschema: die Einstellung (Hell/Dunkel), sonst das System @returns {boolean} */
@@ -93,5 +91,4 @@ export function applyCssColours() {
     root.style.setProperty(`--space-${name}`, dark ? text : light);
     root.style.setProperty(`--space-${name}-fill`, dark ? darkFill : light);
   }
-  root.style.setProperty('--nearby-title',  COLOURS.nearbyTitle);
 }

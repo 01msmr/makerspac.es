@@ -101,3 +101,14 @@ export function groupPlace(spaces) {
   const largest = LARGER_CITIES.find(name => (cities.get(name) ?? 0) >= most / 2);
   return { city: largest ?? (most > 1 ? first : ''), isWhole: false };
 }
+
+/**
+ * „23 um München“, „9 in Hamburg“, ohne bekannte Stadt „2 in dieser Gegend“ (Chip und Titel der Namensliste)
+ * @param {Pick<import('./types.js').MakerSpace, 'loc'>[]} spaces @param {number} count
+ * @param {(key: string) => string | undefined} t @param {(city: string) => string} [escape]
+ */
+export function groupLabel(spaces, count, t, escape = city => city) {
+  const { city, isWhole } = groupPlace(spaces);
+  const text = t(isWhole ? 'filter.circleIn' : city ? 'filter.circleAround' : 'filter.circleArea') || city;
+  return `${count} ${text.replace('{city}', escape(city))}`;
+}

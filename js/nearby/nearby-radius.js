@@ -17,8 +17,8 @@ const clampIndex = (index, count) => Math.max(0, Math.min(index, count - 1));
 /** Radius `delta` Stufen weiter (an den Enden bleibt er) @param {number[]} radii @param {number} current @param {number} delta */
 export const steppedRadius = (radii, current, delta) => radii[clampIndex(radii.indexOf(current) + delta, radii.length)];
 
-/** @param {number[]} radii @param {number} current */
-export function radiusSliderHtml(radii, current) {
+/** @param {number[]} radii @param {number} current @param {number} [nearest] Entfernung zum nächsten Space: kleinere Umkreise sind leer und stehen blass da */
+export function radiusSliderHtml(radii, current, nearest = 0) {
   const t = (/** @type {string} */ k) => appContext.i18n?.t(`nearbySpaces.${k}`);
   const index = radii.indexOf(current), last = radii.length - 1;
   return `
@@ -27,7 +27,7 @@ export function radiusSliderHtml(radii, current) {
         <span class="nearby-radius-label-prefix">${t('radius') || 'Umkreis'} (km)</span>
         <div class="nearby-radius-track">
           <div class="nearby-radius-labels">
-            ${radii.map((r, i) => `<span class="nearby-radius-label ${i === index ? 'active' : ''}" data-index="${i}" style="left: ${pillLeft(i, radii.length)}">${r}</span>`).join('')}
+            ${radii.map((r, i) => `<span class="nearby-radius-label${r < nearest ? ' is-empty' : ''}${i === index ? ' active' : ''}" data-index="${i}" style="left: ${pillLeft(i, radii.length)}">${r}</span>`).join('')}
           </div>
           <div class="nearby-radius-pill${index <= 0 ? ' at-min' : ''}${index >= last ? ' at-max' : ''}" data-current-index="${index}" style="left: ${pillLeft(index, radii.length)}">
             <button type="button" class="nearby-radius-step nearby-radius-step-prev" tabindex="-1" aria-label="${t('radiusPrev') || 'smaller radius'}">&lsaquo;</button>
@@ -63,9 +63,9 @@ export function moveSliderTo(root, radii, radius) {
 /**
  * Bedienung anschließen (nach jedem Neuaufbau des HTML).
  * @param {HTMLElement} root Container mit dem Regler
- * @param {{ radii: number[], onPick: (radius: number) => void, onStep: (delta: number) => void }} o
+ * @param {{ radii: number[], onPick: (radius: number) => void, onStep: (delta: number) => void, onGrab?: () => void }} o
  */
-export function connectSlider(root, { radii, onPick, onStep }) {
+export function connectSlider(root, { radii, onPick, onStep, onGrab }) {
   const pill = /** @type {HTMLElement | null} */ (root.querySelector('.nearby-radius-pill'));
   const track = /** @type {HTMLElement | null} */ (root.querySelector('.nearby-radius-track'));
   if (!pill || !track) return;
@@ -84,6 +84,7 @@ export function connectSlider(root, { radii, onPick, onStep }) {
     e.stopPropagation();
     e.preventDefault();
     dragging = true;
+    onGrab?.();
     pill.classList.add('dragging');
     pill.setPointerCapture(e.pointerId);
   });

@@ -11,6 +11,11 @@
 [aria-label][role~="tooltip"]:focus:not(:focus-visible, :hover)::after {
   opacity: 0;
 }
+/* Verzögert nur das Erscheinen (--microtip-transition-delay); weg ist sie sofort */
+[aria-label][role~="tooltip"]:not(:hover, :focus)::before,
+[aria-label][role~="tooltip"]:not(:hover, :focus)::after {
+  transition-delay: 0s;
+}
 /* Microtip Farben (zentral ueberschrieben) */
 [aria-label][role~="tooltip"]::after {
   font-family: var(--font-family);
@@ -25,10 +30,12 @@
   border-radius: var(--radius-small);
   white-space: pre;
   overflow: hidden;
+  pointer-events: none;   /* durchlässig: ein Klick trifft, was darunter liegt */
 }
 
 /* Microtip Pfeil: SVG durch CSS-Border ersetzen */
 [aria-label][role~="tooltip"]::before {
+  pointer-events: none;
   background: none;
   content: "";
   width: 0;
@@ -180,7 +187,7 @@
   padding: 3px;
   border: 3px solid transparent;   /* hält nur den Platz, gezeichnet wird er mit dem Kegel (::before) */
   border-radius: var(--radius-card);
-  background: color-mix(in srgb, var(--dropdown-bg) 70%, transparent) padding-box;   /* durchscheinend wie das Popup */
+  background: none;   /* sonst schiene Leaflets weißer Grund durch; die Fläche malt .cluster-names-body */
   backdrop-filter: blur(3px);
   pointer-events: auto;
   cursor: default;

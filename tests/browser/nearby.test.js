@@ -77,6 +77,18 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
         return Math.round(Math.abs(middle(track.querySelector('.nearby-radius-pill')) - middle(track.querySelector('.nearby-radius-label.active'))));
       });
       assert.ok(off <= 1, `Pille ${off} px neben dem Wert`);
+      // Blass sind genau die Umkreise, in denen kein Space liegt: alle unter dem nächsten Eintrag
+      const nearest = parseFloat((await page.locator(`${POP} .listing-item`).first().innerText()).match(/([\d.,]+)\s*km/)[1].replace(',', '.'));
+      for (const [value, isEmpty] of await page.locator('.nearby-radius-label').evaluateAll(l => l.map(e => [Number(e.textContent), e.classList.contains('is-empty')]))) {
+        assert.equal(isEmpty, value < nearest, `${value} km, nächster Space ${nearest} km`);
+      }
+      // Umkreis ändern schließt ein offenes Popup
+      await page.evaluate(() => [...window.app.markerById.values()].find(marker => marker._icon).openPopup());
+      await page.locator('.leaflet-popup').waitFor();
+      await page.keyboard.press('ArrowRight');
+      await until(async () => assert.equal(await page.locator('.leaflet-popup').count(), 0, 'Popup zu'));
+      await page.keyboard.press('ArrowLeft');
+      await page.waitForTimeout(600);
       const ring = await circle(page);
       const look = () => page.locator('path.nearby-circle-draggable').evaluate(el => [getComputedStyle(el).fillOpacity, getComputedStyle(el).strokeOpacity, el.getAttribute('mask')].join(' '));
       await page.mouse.move(5, 795);

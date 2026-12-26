@@ -6,6 +6,8 @@
 
 import AppConfig from '../shared/config.js';
 import { statusColorVar } from '../shared/colours.js';
+import { appContext } from '../shared/app-context.js';
+import { groupLabel } from '../shared/place.js';
 
 /** So viele Zeilen hat die Liste höchstens; bei mehr Spaces liegt auf der letzten der Knopf (und darüber ist der Kreis größer) */
 export const MAX_NAMES = 12;
@@ -137,7 +139,18 @@ function hideNamesSoon() {
   hideTimer = setTimeout(removeNames, wasEntered ? AppConfig.settings.namesHideMs : AppConfig.settings.namesDropMs);
 }
 
-/** Namen einer Gruppe: rechts neben dem Kreis, ohne Platz dort links; ein Kegel verbindet beide @param {any} map @param {Circle} circle */
+/**
+ * Um so viel nach oben oder unten geschoben trifft die Liste das Hindernis nicht (`base` = ohnehin nötige Verschiebung); null = geht nicht
+ * @param {{ left: number, top: number, width: number, height: number }} box ohne Verschiebung @param {DOMRect | undefined} block
+ * @param {number} base @param {number} free so weit darf sie höchstens, damit der Kegel noch in ihre Kante läuft
+ */
+export function clearShift({ left, top, width, height }, block, base, free) {
+  if (!block || left + width <= block.left || left >= block.right || top + base + height <= block.top || top + base >= block.bottom) return base;
+  const fits = [block.top - EDGE_GAP - top - height, block.bottom + EDGE_GAP - top].filter(shift => Math.abs(shift) <= free);
+  return fits.sort((a, b) => Math.abs(a - base) - Math.abs(b - base))[0] ?? null;
+}
+
+/** Namen einer Gruppe: rechts neben dem Kreis, ohne Platz dort links, dabei neben dem „In der Nähe“-Fenster vorbei; ein Kegel verbindet beide @param {any} map @param {Circle} circle */
 function showNames(map, { icon, latlng, spaces, onPick }) {
   removeNames();
   const radius = icon.offsetHeight / 2;
@@ -145,7 +158,13 @@ function showNames(map, { icon, latlng, spaces, onPick }) {
   list.className = 'cluster-names-list';
   const rows = [...spaces].sort((a, b) => a.name.localeCompare(b.name)).map(space => row(space, () => { hideNames(); onPick(space); }));
   const pages = rows.length > MAX_NAMES ? paged(rows) : null;
-  list.append(...(pages ? [pages.box] : rows));
+  const title = document.createElement('div');
+  title.className = 'cluster-names-title';
+  title.textContent = groupLabel(spaces, spaces.length, key => appContext.i18n?.t(key));
+  const body = document.createElement('div');   // die helle Fläche: beginnt unter dem Titel
+  body.className = 'cluster-names-body';
+  body.append(...(pages ? [pages.box] : rows));
+  list.append(title, body);
 
   const area = map.getContainer().getBoundingClientRect(), panel = document.querySelector('.search-container')?.getBoundingClientRect();
   const center = map.latLngToContainerPoint(latlng);
@@ -163,7 +182,15 @@ function showNames(map, { icon, latlng, spaces, onPick }) {
   }
   list.style.width = `${Math.ceil(list.getBoundingClientRect().width)}px`;   // ganze Pixel: Leaflet rundet, sonst säße der Kegel links einen halben daneben
   const { width, height, right } = element.getBoundingClientRect();
-  const hasRoom = right <= Math.min(area.right, panel?.left ?? Infinity) - EDGE_GAP || center.x - radius - CONE - width < EDGE_GAP;
+  // am oberen/unteren Kartenrand verschieben, aber nur so weit, dass der Kegel noch in die Kante der Liste läuft
+  const reach = height / 2 - radius - CORNER, free = Math.max(0, reach);
+  const base = Math.min(free, Math.max(0, EDGE_GAP - (center.y - height / 2))) - Math.min(free, Math.max(0, center.y + height / 2 - (area.height - EDGE_GAP)));
+  const block = document.querySelector('.nearby-popover')?.getBoundingClientRect();
+  const boxAt = (/** @type {number} */ left) => ({ left, top: area.top + center.y - height / 2, width, height });
+  const fitsRight = right <= Math.min(area.right, panel?.left ?? Infinity) - EDGE_GAP, fitsLeft = center.x - radius - CONE - width >= EDGE_GAP;
+  const shiftRight = clearShift(boxAt(right - width), block, base, free), shiftLeft = clearShift(boxAt(area.left + center.x - radius - CONE - width), block, base, free);
+  // rechts, wenn dort frei ist; sonst links, wenn dort frei ist; ist beides verstellt, wie ohne Fenster
+  const hasRoom = fitsRight && shiftRight !== null ? true : fitsLeft && shiftLeft !== null ? false : fitsRight || !fitsLeft;
   if (!hasRoom) { discard(); element = place('left'); pages?.point(); }
   shownIcon = icon;
   wasEntered = false;
@@ -172,18 +199,17 @@ function showNames(map, { icon, latlng, spaces, onPick }) {
   element.addEventListener('mouseenter', () => { wasEntered = true; clearTimeout(showTimer); clearTimeout(hideTimer); });
   element.addEventListener('mouseleave', hideNamesSoon);
 
-  // am oberen/unteren Kartenrand verschieben, aber nur so weit, dass der Kegel noch in die Kante der Liste läuft
-  const reach = height / 2 - radius - CORNER, free = Math.max(0, reach);
-  const shift = Math.min(free, Math.max(0, EDGE_GAP - (center.y - height / 2))) - Math.min(free, Math.max(0, center.y + height / 2 - (area.height - EDGE_GAP)));
+  const shift = (hasRoom ? shiftRight : shiftLeft) ?? base;
   const y = height / 2 - shift, x = hasRoom ? -(CONE + radius) : width + CONE + radius;
   element.style.translate = `0 ${shift}px`;
   element.style.setProperty('--cone-direction', hasRoom ? 'to right' : 'to left');
-  element.style.setProperty('--cone', conePath({ x, y }, radius, width, height));
+  element.style.setProperty('--cone', conePath({ x, y }, radius, width, height, title.offsetHeight));
 
   // wächst aus der Kreismitte heraus; erst nach dem Messen
   element.style.transformOrigin = `${x}px ${y}px`;
   element.style.setProperty('--from', `${element.style.transform} scale(0.1)`);
   element.classList.add('is-growing');
+  element.addEventListener('animationend', () => element.classList.remove('is-growing'), { once: true });
 }
 
 /**
@@ -191,9 +217,9 @@ function showNames(map, { icon, latlng, spaces, onPick }) {
  * verlässt den Kreis als Tangente und geht ebenso glatt in den Rand der Liste über — bei hohen Listen in die senkrechte Kante, je kürzer, desto weiter auf der
  * runden Ecke. Gerechnet wird je Flanke von der Kreismitte aus: u zur Liste hin, v nach außen.
  * @param {{x: number, y: number}} center Kreismitte, relativ zur linken oberen Ecke des Schilds @param {number} radius Kreis
- * @param {number} width @param {number} height des Schilds
+ * @param {number} width @param {number} height des Schilds @param {number} [band] so hoch ist der Rand oben zusätzlich (Titel)
  */
-export function conePath({ x, y }, radius, width, height) {
+export function conePath({ x, y }, radius, width, height, band = 0) {
   const edge = x < 0 ? 0 : width;   // Listenkante am Kegel
   const toList = Math.sign(edge - x), distance = Math.abs(edge - x), sweep = toList > 0 ? 0 : 1;
   const inset = CORNER - 1.5;   // in den Rand der Liste gezogen, sonst bliebe eine feine Naht
@@ -216,13 +242,13 @@ export function conePath({ x, y }, radius, width, height) {
     return { angle, out: `${start} C ${near} ${far} ${end} L ${under} ${arc(inset, side)}`, back: `${side} ${arc(inset, under)} L ${end} C ${far} ${near} ${start} L ${inner}`, inner };
   };
   // Rand der Liste: außen im Drehsinn des Kegels, innen dagegen — so bleibt die Mitte frei
-  const frame = (/** @type {number} */ inset, /** @type {number} */ turn) => {
-    const r = CORNER - inset, across = turn * (width - 2 * CORNER), down = height - 2 * CORNER;
+  const frame = (/** @type {number} */ inset, /** @type {number} */ turn, top = 0) => {
+    const r = CORNER - inset, across = turn * (width - 2 * CORNER), down = height - 2 * CORNER - top;
     const round = (/** @type {number} */ dx, /** @type {number} */ dy) => `a ${r} ${r} 0 0 ${turn > 0 ? 1 : 0} ${dx * turn * r} ${dy * r}`;
-    return `M ${CONE_BOX + (turn > 0 ? CORNER : width - CORNER)} ${CONE_BOX + inset} h ${across} ${round(1, 1)} v ${down} ${round(-1, 1)} h ${-across} ${round(-1, -1)} v ${-down} ${round(1, -1)} Z`;
+    return `M ${CONE_BOX + (turn > 0 ? CORNER : width - CORNER)} ${CONE_BOX + inset + top} h ${across} ${round(1, 1)} v ${down} ${round(-1, 1)} h ${-across} ${round(-1, -1)} v ${-down} ${round(1, -1)} Z`;
   };
   const top = flank(-1, y - CORNER), bottom = flank(1, height - CORNER - y);
-  return `path("M ${top.out} L ${bottom.back} ${arc(radius - 2, top.inner, top.angle + bottom.angle > 0 ? 1 : 0)} Z ${frame(0, toList)} ${frame(BORDER, -toList)}")`;
+  return `path("M ${top.out} L ${bottom.back} ${arc(radius - 2, top.inner, top.angle + bottom.angle > 0 ? 1 : 0)} Z ${frame(0, toList)} ${frame(BORDER, -toList, band)}")`;
 }
 
 /** Liste weg, und keine kommt mehr nach (Klick, Kartenfahrt) */

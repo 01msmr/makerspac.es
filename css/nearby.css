@@ -172,7 +172,7 @@
 
 .nearby-header-row-address {
   font-size: 0.8em;
-  color: var(--hover-text-color);
+  color: var(--nearby-muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -389,7 +389,7 @@
   padding: 0 8px;
   border-radius: 4px;
   pointer-events: auto;
-  color: var(--track-text);
+  color: var(--text-color);
   font-size: 0.875em;   /* × 0,8 der Zeile = 0,7em wie die Pille */
   font-weight: 600;
   line-height: 1;
@@ -397,6 +397,9 @@
   align-items: center;
   justify-content: center;
 }
+
+/* In diesem Umkreis liegt kein Space */
+.nearby-radius-label.is-empty { color: var(--track-empty); }
 
 .nearby-radius-label:hover {
   color: var(--text-color);

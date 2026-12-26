@@ -23,10 +23,12 @@ export class SearchCircle {
   /**
    * @param {any} map Leaflet-Karte
    * @param {(center: { lat: number, lng: number }) => void} onMoved nach dem Verschieben
+   * @param {() => void} [onGrab] beim Anfassen
    */
-  constructor(map, onMoved) {
+  constructor(map, onMoved, onGrab) {
     this.map = map;
     this.onMoved = onMoved;
+    this.onGrab = onGrab;
     /** @type {any} */
     this.layer = null;
     this.isDragging = false;
@@ -130,6 +132,7 @@ export class SearchCircle {
     layer.on('mouseout', () => { if (!this.isDragging) setCursor(''); });
     layer.on('mousedown', (/** @type {any} */ e) => {
       this.isDragging = true;
+      this.onGrab?.();
       mouseStart = e.latlng;
       circleStart = layer.getLatLng();
       map.dragging.disable();

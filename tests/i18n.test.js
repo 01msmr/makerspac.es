@@ -46,6 +46,7 @@ global.fetch = async () => ({
 // ─── Imports ──────────────────────────────────────────────────────────────
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 
 let I18n;
 before(async () => {
@@ -275,4 +276,13 @@ test('loadBundle(): fehlt die Bundle-Datei, Rückfall auf die vollständige lang
   assert.equal(i18n.get('about').lead, 'x');
   assert.equal(i18n.get('about', 'en').lead, 'y', 'nach dem Rückfall sind alle Sprachen da');
   global.fetch = realFetch;
+});
+
+test('spacesWord: Einzahl bei genau einem, Ukrainisch mit drei Formen', () => {
+  const i18n = new I18n();
+  i18n.translations = JSON.parse(readFileSync(new URL('../lang.json', import.meta.url), 'utf8'));
+  const words = (lang, counts) => { i18n.currentLang = lang; return counts.map(n => i18n.spacesWord(n)); };
+  assert.deepEqual(words('de', [0, 1, 2]), ['Makerspaces', 'Makerspace', 'Makerspaces']);
+  assert.deepEqual(words('en', [1, 236]), ['makerspace', 'makerspaces']);
+  assert.deepEqual(words('uk', [1, 3, 5, 21]), ['мейкерспейс', 'мейкерспейси', 'мейкерспейсів', 'мейкерспейс']);
 });

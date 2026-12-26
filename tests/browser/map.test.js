@@ -494,6 +494,7 @@ test('Karte', { concurrency: 4 }, async t => {
       await page.mouse.move(pin.x, pin.y, { steps: 3 });
       await until(async () => assert.deepEqual(await popups(), [1, 0]));
       const zoom = () => page.evaluate(() => window.app.map.getZoom()), before = await zoom();
+      await page.evaluate(() => Promise.all(document.getAnimations().filter(a => a.id === 'popup-scale').map(a => a.finished.catch(() => {}))));
       await page.locator('.popup-peek').click();
       await page.waitForTimeout(700);
       assert.deepEqual(await popups(), [1, 0], 'Klick auf das Schild: es bleibt stehen, nichts öffnet');
@@ -798,9 +799,12 @@ test('Karte', { concurrency: 4 }, async t => {
       const openList = async at => {
         await page.mouse.move(5, 790);
         await until(async () => assert.equal(await names.count(), 0));
-        await page.mouse.move(at.x, at.y);
+        await page.mouse.move(at.x + 7, at.y);   // zur Liste hin versetzt: dort blieb beim Wachsen eine Zeile markiert
         await until(async () => assert.equal(await page.locator(`${LIST} .cluster-names-view`).count(), 1));
         await page.locator(LIST).evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)));
+        assert.match(await page.locator(`${LIST} .cluster-names-title`).innerText(), /^\d+ /, 'Titel „23 um …“');
+        await page.waitForTimeout(250);
+        assert.equal(await page.locator(`${LIST} .cluster-name:hover`).count(), 0, 'keine Zeile markiert, auf der die Maus nicht steht');
       };
       const shown = () => page.evaluate(() => {
         const list = document.querySelector('.cluster-names:not(.is-leaving)'), view = list.querySelector('.cluster-names-view');

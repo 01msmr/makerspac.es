@@ -184,6 +184,12 @@ export class I18n {
     return this.currentLang;
   }
 
+  /** „Makerspace(s)“ passend zur Zahl (Ukrainisch kennt drei Formen) @param {number} count */
+  spacesWord(count) {
+    const form = new Intl.PluralRules(this.currentLang).select(count);
+    return this.t(`nearbySpaces.${form === 'one' ? 'makerspace' : form === 'many' ? 'makerspacesMany' : 'makerspaces'}`);
+  }
+
   getSupportedLanguages() {
     return [...SUPPORTED_LANGS];
   }

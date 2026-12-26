@@ -493,6 +493,8 @@ export function initMarkerManager({ map: mapInstance, icons: iconsRef }) {
     dimCovered();
   });
 
+  map.on('closepopups', () => { map.closePopup(); hidePeek(); });   // „In der Nähe“ beim Anfassen des Umkreises
+
   // Pin-Größe aus dem Marker-Zustand ableiten (siehe syncPinBig)
   markerStateManager.onChange = (id) => syncPinBig(getMarkerByLocationId(id));
 

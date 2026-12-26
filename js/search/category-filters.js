@@ -4,7 +4,7 @@
 
 import { appContext } from '../shared/app-context.js';
 import AppConfig from '../shared/config.js';
-import { escapeHtml, groupPlace } from '../shared/place.js';
+import { escapeHtml, groupLabel } from '../shared/place.js';
 import { WEEKLY_ANY, STATUS_ANY } from './filter-config.js';
 
 /** 'circle' = angeklickter Kreis der Karte, nur abwählbar @typedef {'circle'|'bookmarks'|'style'|'doorState'|'weekly'|'workshops'|'country'} CategoryKey */
@@ -108,10 +108,8 @@ export class CategoryFilters {
   /** „9 in Hamburg“, „7 um Dresden“, ohne bekannte Stadt „2 in dieser Gegend“ */
   circleLabel() {
     const { circle, lastFilteredLocations } = this.getSearchFilter();
-    const { city, isWhole } = groupPlace([...circle].map(id => appContext.locationById.get(id)));
-    const text = isWhole ? 'circleIn' : city ? 'circleAround' : 'circleArea';
-    const place = appContext.i18n?.t(`filter.${text}`) || city;
-    return `${lastFilteredLocations.length} ${place.replace('{city}', escapeHtml(city))}`;
+    const spaces = [...circle].map(id => appContext.locationById.get(id));
+    return groupLabel(spaces, lastFilteredLocations.length, key => appContext.i18n?.t(key), escapeHtml);
   }
 
   /** Symbol eines Werts (null = das Symbol der Kategorie nehmen) @param {string} key @param {string} value @returns {string | null} */

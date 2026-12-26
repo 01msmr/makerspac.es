@@ -56,3 +56,8 @@ test('Jeder benutzte Grauton ist in tokens.css festgelegt (ein unbekannter macht
   const known = new Set(tokens.match(/--grey-\d+(?=:)/g));
   for (const f of appCss) assert.deepEqual((read(f).match(/(?<=var\()--grey-\d+/g) ?? []).filter(name => !known.has(name)), [], f);
 });
+
+test('Jede benutzte Dauer ist in tokens.css festgelegt (ein unbekannter Name macht die Angabe wirkungslos)', () => {
+  const known = new Set(tokens.match(/--dur-[a-z]+(?=:)/g));
+  for (const f of appCss) assert.deepEqual((read(f).match(/(?<=var\()--dur-[a-z]+/g) ?? []).filter(name => !known.has(name)), [], f);
+});

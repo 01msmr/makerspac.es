@@ -74,7 +74,7 @@ export function revealPin(marker) {
 function clusterIcon(cluster) {
   const count = cluster.getChildCount();
   const [name, size] = count > 19 ? ['large', 52] : count > MAX_NAMES ? ['medium', 36] : ['small', 28];
-  return new L.DivIcon({ html: `<div>${count}<span class="visually-hidden"> ${appContext.i18n?.t('nearbySpaces.makerspaces') || 'makerspaces'}</span></div>`, className: `marker-cluster marker-cluster-${name}`, iconSize: [size, size] });
+  return new L.DivIcon({ html: `<div>${count}<span class="visually-hidden"> ${appContext.i18n?.spacesWord(count) || 'makerspaces'}</span></div>`, className: `marker-cluster marker-cluster-${name}`, iconSize: [size, size] });
 }
 
 /** @param {any} leafletMap */
@@ -137,7 +137,7 @@ function nameOnHover() {
     enterCircle(map, { icon: e.layer._icon, latlng: e.layer.getLatLng(), spaces, onPick: space => appContext.searchHeader.handleItemClick(space) });
   });
   clusterGroup.on('clustermouseout', (/** @type {any} */ e) => leaveCircle(e.layer._icon));
-  map.on('zoomstart', hideNames);
+  map.on('zoomstart closepopups', hideNames);
 }
 
 /**

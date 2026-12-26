@@ -49,13 +49,14 @@ export class NearbyHeader {
       onRadius: (/** @type {number} */ radius) => this.changeRadius(radius),
       onStep: (/** @type {number} */ delta) => this.changeRadius(steppedRadius(RADII, this.radius, delta)),
       onClose: () => this.hide(),
+      onGrab: () => this.map.fire('closepopups'),
     };
     this.popover = new NearbyPopover({ map, listingCore, ...callbacks });
     this.panel = new NearbyPanel({ listingCore, ...callbacks });
     this.circle = new SearchCircle(map, ({ lat, lng }) => {
       this.setCenter(lat, lng);
       this.render();
-    });
+    }, callbacks.onGrab);
     this.hint = new NearbyHint(() => this.popover.isOpen);
     this.setupTriggers();
   }
@@ -162,7 +163,7 @@ export class NearbyHeader {
 
   /** Alles, was Popover und Panel anzeigen */
   view() {
-    return { spaces: this.spacesWithin(this.radius), radius: this.radius, addressHtml: this.addressHtml(), place: this.place() };
+    return { spaces: this.spacesWithin(this.radius), radius: this.radius, addressHtml: this.addressHtml(), place: this.place(), nearest: this.byDistance[0]?.distance };
   }
 
   /** Offene Ansicht neu aufbauen */
@@ -184,6 +185,7 @@ export class NearbyHeader {
   changeRadius(radius) {
     if (radius === this.radius || !this.center) return;
     this.radius = radius;
+    this.map.fire('closepopups');   // Popup am Pin, Namensschild, Namensliste: sie gälten dem alten Stand
     if (this.popover.isOpen) this.popover.rememberSelection();
     moveSliderTo(this.popover.el ?? this.panel.el, RADII, radius);
     this.circle.draw(this.center.lat, this.center.lon, radius, { draggable: !isPhone(), animate: true });
