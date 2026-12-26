@@ -113,7 +113,6 @@ const SETTINGS = {
   namesHideMs:           340,    // 1,5× so lang bleibt sie, nachdem die Maus auf ihr war: kurz daneben geraten schließt nicht
   namesDropMs:           150,    // Kreis verlassen, ohne die Liste zu betreten: sie stört nur, also früher weg
   namesFullMs:           600,    // Maus so lange auf einem gekürzten Namen → er erscheint ganz
-  namesSwapMs:           150,    // … stand eben schon einer, kommt der nächste so schnell (nur gegen Flackern)
   listEnterMs:           120,    // Maus von außen auf einen Listeneintrag: Pin erst nach kurzem Verweilen (Darüberwischen löst nichts aus)
   popupDelayMs:           0,      // Popup öffnet sofort (Maus auf einem Listeneintrag; am Pin erst per Klick)
   popupGraceFromListMs: 1500,    // Karenz nach Verlassen eines LISTENEINTRAGS (Weg Dropdown → Pin/Popup ist länger als Pin → Popup); Betreten des Popups macht es sticky

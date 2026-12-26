@@ -32,7 +32,6 @@ const CONE_BOX = 80;     // so weit reicht die Zeichenfläche des Kegels über d
 /** Maus war auf Liste oder Kegel */ let wasEntered = false;
 /** @type {HTMLElement | null} */ let fullName = null;
 /** @type {ReturnType<typeof setTimeout> | undefined} */ let fullTimer;
-let fullGone = 0;   // wann zuletzt ein ganzer Name stand (performance.now)
 
 /** Türsymbol in der Statusfarbe, nur wo es einen Türstatus gibt @param {MakerSpace} space @returns {HTMLElement | ''} */
 export function doorIcon(space) {
@@ -49,11 +48,7 @@ function row(space, onClick) {
   line.className = 'cluster-name';
   line.style.setProperty('--status-color', statusColorVar(space));
   line.addEventListener('click', onClick);   // nur Maus: mit der Tastatur führt der Kreis zur Trefferliste mit denselben Namen
-  line.addEventListener('mouseenter', () => {
-    removeFullName();
-    const { namesFullMs, namesSwapMs } = AppConfig.settings;   // eben stand schon einer: beim Wechseln nur kurz, gegen Flackern
-    fullTimer = setTimeout(() => showFullName(line, onClick), performance.now() - fullGone < namesFullMs ? namesSwapMs : namesFullMs);
-  });
+  line.addEventListener('mouseenter', () => { removeFullName(); fullTimer = setTimeout(() => showFullName(line, onClick), AppConfig.settings.namesFullMs); });
   line.addEventListener('mouseleave', () => clearTimeout(fullTimer));
   const name = document.createElement('span');
   name.textContent = space.name;   // Nutzerdaten: nie als HTML
@@ -82,7 +77,6 @@ function showFullName(line, onClick) {
 
 function removeFullName() {
   clearTimeout(fullTimer);
-  if (fullName) fullGone = performance.now();
   fullName?.remove();
   fullName = null;
 }
@@ -277,7 +271,6 @@ function removeNames() {
 /** Liste entfernen; beim Schließen zieht sie sich vorher in den Kreis zurück (.is-leaving), ohne Maus oder Klicks zu fangen @param {boolean} [isAnimated] */
 function discard(isAnimated) {
   removeFullName();
-  fullGone = 0;
   const closing = tooltip, element = closing?.getElement();
   tooltip = null;
   const remove = () => { closing?.remove(); element?.remove(); };   // Leaflet selbst ließe es noch 0,2 s stehen
