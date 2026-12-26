@@ -28,12 +28,9 @@ const freeSpot = (page, x, y) => page.evaluate(([x, y]) => {
   return { x, y };
 }, [x, y]);
 
-/** Karte auf Deutschland-Mitte, Adressdienst antwortet mit einem festen Ort */
-async function start(device) {
-  const page = await openPage(browser, site.url, device, { hash: '#/germany' });
-  await page.route('https://photon.komoot.io/reverse**', r => r.fulfill({ json: { features: [{ properties: { street: 'Testweg', housenumber: '5', postcode: '12345', city: 'Musterstadt' } }] } }));
-  await ready(page);
-  // Ruhrgebiet: viele Spaces in jedem Umkreis. Der Startzoom kann unter Last erst danach kommen — so lange stellen, bis die Karte dort stehen bleibt
+/** Karte aufs Ruhrgebiet (viele Spaces in jedem Umkreis). Ein Auto-Zoom (Start, geleertes Suchfeld) kann unter Last erst danach
+ *  kommen — so lange stellen, bis die Karte dort stehen bleibt */
+async function holdRuhr(page) {
   for (let calm = 0; calm < 4;) {
     calm = await page.evaluate(() => {
       const { map } = window.app, isThere = !map._animatingZoom && map.getZoom() === 9 && map.getCenter().distanceTo([51.3, 7.2]) < 1000;
@@ -42,6 +39,14 @@ async function start(device) {
     }) ? calm + 1 : 0;
     await page.waitForTimeout(250);
   }
+}
+
+/** Karte auf Deutschland-Mitte, Adressdienst antwortet mit einem festen Ort */
+async function start(device) {
+  const page = await openPage(browser, site.url, device, { hash: '#/germany' });
+  await page.route('https://photon.komoot.io/reverse**', r => r.fulfill({ json: { features: [{ properties: { street: 'Testweg', housenumber: '5', postcode: '12345', city: 'Musterstadt' } }] } }));
+  await ready(page);
+  await holdRuhr(page);
   return page;
 }
 
@@ -75,8 +80,7 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       await page.waitForTimeout(1500);
       await page.fill('#search-bar', '/lc');
       await page.waitForFunction(() => sessionStorage.getItem('lc') === '1' && !document.querySelector('#search-bar').value);
-      await page.evaluate(() => window.app.map.setView([51.3, 7.2], 9, { animate: false }));   // der Filter hat die Karte verstellt
-      await page.waitForTimeout(500);
+      await holdRuhr(page);   // Filter und geleertes Suchfeld haben die Karte verstellt
       await page.mouse.click(START.x, START.y, { button: 'right' });
       await page.locator(LIST).waitFor();
       const first = await rows().count();
