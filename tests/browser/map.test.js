@@ -311,7 +311,7 @@ test('Karte', { concurrency: 4 }, async t => {
       const under = () => page.evaluate(([x, y]) => window.app.map.containerPointToLatLng([x, y - window.app.map.getContainer().getBoundingClientRect().top]), [x, y]);
       const before = await under();
       await page.evaluate(() => { window.__handled = []; document.addEventListener('touchstart', e => window.__handled.push(e.defaultPrevented)); });
-      // ohne Warten dazwischen: Auf langsamen Rechnern läge der zweite Tipp sonst außerhalb der 0,35 s
+      // ohne Warten dazwischen: Auf langsamen Rechnern läge der zweite Tipp sonst außerhalb der 0,3 s
       const tapAndHold = () => Promise.all([touch('touchStart', y), touch('touchEnd'), touch('touchStart', y)]);
       await tapAndHold();
       assert.deepEqual(await page.evaluate(() => window.__handled), [false, true], 'nur der zweite Tipp ist übernommen (sonst: Textlupe auf iOS)');
@@ -327,8 +327,26 @@ test('Karte', { concurrency: 4 }, async t => {
       assert.deepEqual(await page.evaluate(() => [window.app.map.dragging.enabled(), window.app.zoomManager._userMoved, document.querySelectorAll('.nearby-mobile-panel, path.nearby-circle-draggable').length]), [true, true, 0]);
       await page.waitForTimeout(600);
       assert.equal(await page.locator('.leaflet-popup').count(), 1, 'Popup bleibt beim Doppeltippen');
-      await touch('touchStart', y);
-      await touch('touchEnd');   // einzelner Tipp ins Leere
+      // Ein Tipp ins Leere lässt das Popup sofort schrumpfen, noch offen; folgt ein Finger, ist es wieder ganz da
+      const onDismiss = follow => page.evaluate(follow => {
+        window.__dismiss = [];
+        const box = window.app.map.getContainer();
+        window.app.map.once('popupdismiss', () => setTimeout(() => {   // Zeiten in der Seite: ein langsamer Rechner verschiebt sie nicht gegen die 0,3 s
+          window.__dismiss.push(document.querySelector('.leaflet-popup').getAnimations().filter(a => a.id === 'popup-scale').length);
+          if (!follow) return;
+          const finger = new Touch({ identifier: 9, target: box, clientX: 10, clientY: 300 });
+          box.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, cancelable: true, touches: [finger], changedTouches: [finger] }));
+          box.dispatchEvent(new TouchEvent('touchcancel', { bubbles: true, changedTouches: [finger] }));
+        }, 100));
+      }, follow);
+      const tap = () => Promise.all([touch('touchStart', y), touch('touchEnd')]);
+      await onDismiss(true);
+      await tap();
+      await page.waitForTimeout(900);
+      assert.deepEqual(await page.evaluate(() => [window.__dismiss, document.querySelector('.leaflet-popup')?.getAnimations().filter(a => a.id === 'popup-scale').length]), [[1], 0], 'begonnen und zurückgenommen');
+      await onDismiss(false);
+      await tap();   // einzelner Tipp ins Leere
+      await until(async () => assert.deepEqual(await page.evaluate(() => window.__dismiss), [1], 'schrumpft schon vor dem Schließen'));
       await until(async () => assert.equal(await page.locator('.leaflet-popup').count(), 0, 'einzelner Tipp schließt'));
     }),
 

@@ -1,9 +1,9 @@
-// map-gestures.js — Klick/Rechtsklick ins Leere schließt das Popup (Touch: ein Tipp erst, wenn kein zweiter folgt; meldet `singletap`); Touch: Doppeltippen zoomt (1 Finger hinein, 2 Finger heraus),
+// map-gestures.js — Klick/Rechtsklick ins Leere schließt das Popup (Touch: ein Tipp erst, wenn kein zweiter folgt, das Popup schrumpft solange schon; meldet `singletap`); Touch: Doppeltippen zoomt (1 Finger hinein, 2 Finger heraus),
 // Doppeltippen und gedrückt ziehen zoomt stufenlos (ein Daumen: runter hinein, hoch heraus)
 
 import { isTouch } from '../shared/layout-mode.js';
-import { clearStickyPopup, getLastMarkerTapTime } from './marker-manager.js';
-const DOUBLE_TAP_MS = 350;   // wie in long-press.js (nachgeladen: kein Import von dort)
+import { clearStickyPopup, getLastMarkerTapTime, stickyPopup } from './marker-manager.js';
+const DOUBLE_TAP_MS = 300;   // wie in long-press.js (nachgeladen: kein Import von dort)
 /** Zoom-Schritt je Doppeltippen: 2/3 Stufe (Faktor ≈ 1,59) — feiner dosierbar, dreimal = genau 2 Kachelstufen, also wieder scharfe Raster-Kacheln */
 const ZOOM_STEP = 2 / 3;
 const DRAG_PX_PER_LEVEL = 128;   // wie MapLibre
@@ -15,10 +15,15 @@ export function initGestures(map, clusterGroup) {
   map.on('click', (/** @type {any} */ e) => {
     // Touch: Leaflets Tap-Helper meldet den Klick am Karten-Container, nicht am Pin → prüfen, ob gerade ein Pin getippt wurde (dessen Klick kommt immer zuerst)
     const keep = isTouch() ? Date.now() - getLastMarkerTapTime() < DOUBLE_TAP_MS : !isEmptyMap(e, '.leaflet-marker-icon, .search-container');
+    const popup = keep ? null : stickyPopup();
     onSingleTap(() => {
       if (!keep) clearStickyPopup();
       map.fire('singletap', { latlng: e.latlng, originalEvent: e.originalEvent });   // „In der Nähe“ (nearby-header.js)
-    });
+    }, popup ? () => {
+      // Sofort zeigen, dass der Tipp ankam (popup-scale.js); geschlossen wird erst, wenn kein zweiter folgt
+      map.fire('popupdismiss', { popup, duration: DOUBLE_TAP_MS });
+      return () => map.fire('popupstay', { popup });
+    } : undefined);
   });
   // Rechtsklick ins Leere: „In der Nähe“ öffnet nearby-header.js, hier nur das Popup schließen
   map.on('contextmenu', (/** @type {any} */ e) => { if (isEmptyMap(e, '.leaflet-marker-icon')) clearStickyPopup(); });
@@ -30,23 +35,30 @@ export function initGestures(map, clusterGroup) {
 
 /**
  * Ein einzelner Tipp wirkt erst, wenn kein zweiter folgt (wie bei Google und Apple Maps): Doppeltippen ist Zoomen, sonst nichts.
- * Mit der Maus wirkt der Klick sofort.
+ * `announce` läuft sofort und liefert das Zurücknehmen für den Fall, dass doch ein Finger folgt. Mit der Maus wirkt der Klick sofort.
  * @param {HTMLElement} container
- * @returns {(action: () => void) => void} im click-Ereignis aufrufen
+ * @returns {(action: () => void, announce?: () => () => void) => void} im click-Ereignis aufrufen
  */
 function singleTap(container) {
   /** @type {ReturnType<typeof setTimeout> | undefined} */
   let timer;
+  /** @type {(() => void) | undefined} */
+  let undo;
   let started = 0, ended = -DOUBLE_TAP_MS, isSecond = false;
   container.addEventListener('touchstart', (e) => {
     clearTimeout(timer);
+    undo?.();
+    undo = undefined;
     started = Date.now();
     isSecond = e.timeStamp - ended < DOUBLE_TAP_MS;
   }, { passive: true, capture: true });
   container.addEventListener('touchend', (e) => { ended = e.timeStamp; }, { passive: true, capture: true });
-  return action => {
-    if (Date.now() - started > 1000) action();                      // kein Finger im Spiel
-    else if (!isSecond) timer = setTimeout(action, DOUBLE_TAP_MS);
+  return (action, announce) => {
+    if (Date.now() - started > 1000) action();   // kein Finger im Spiel
+    else if (!isSecond) {
+      undo = announce?.();
+      timer = setTimeout(() => { undo = undefined; action(); }, DOUBLE_TAP_MS);
+    }
   };
 }
 

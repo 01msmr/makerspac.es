@@ -2,7 +2,7 @@
 // long-press.js - „Lange tippen“ auf der Karte (Phone + Tablet; Leaf)
 
 const HOLD_MS = 500;
-const DOUBLE_TAP_MS = 350;
+const DOUBLE_TAP_MS = 300;
 const MOVE_TOLERANCE = 12;   // px, darüber ist es Verschieben
 const NOT_ON = '.leaflet-marker-icon, .leaflet-popup, .leaflet-control-container';
 

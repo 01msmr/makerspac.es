@@ -448,6 +448,10 @@ export function updateMarkerIconForLocation(location) {
   }
 }
 
+export function stickyPopup() {
+  return isPopupSticky && currentStickyMarker?.isPopupOpen() ? currentStickyMarker.getPopup() : null;
+}
+
 export function clearStickyPopup() {
   if (currentStickyMarker && isPopupSticky) {
     // Nur schließen wenn tatsächlich offen — Leaflet könnte es bereits extern geschlossen haben
