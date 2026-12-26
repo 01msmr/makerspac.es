@@ -353,8 +353,6 @@ class ZoomManager {
    * @param {import('leaflet').LatLngBounds} view */
   _showOrigin(view) {
     const box = L.DomUtil.create('div', 'zoom-origin', this.map.getPane('overlayPane'));
-    const colour = AppConfig.colours.default;
-    box.style.borderColor = AppConfig?.isDarkMode?.() ? AppConfig.colours.zoomFrameBorder : colour;
     const place = () => {
       const from = this.map.latLngToLayerPoint(view.getNorthWest()), to = this.map.latLngToLayerPoint(view.getSouthEast());
       const size = L.point(Math.max(to.x - from.x, ORIGIN_MIN_PX), Math.max(to.y - from.y, ORIGIN_MIN_PX));
