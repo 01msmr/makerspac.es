@@ -5,8 +5,17 @@
 /** @typedef {import('../shared/types.js').MakerSpace} MakerSpace */
 
 import AppConfig, { POPUP_OFFSET } from '../shared/config.js';
-import { doorIcon } from './cluster-names.js';
+import { statusColorVar } from '../shared/colours.js';
 import { adjustPopupPosition } from './popup-place.js';
+
+/** Türsymbol in der Statusfarbe, nur wo es einen Türstatus gibt (auch für die Namensliste am Kreis) @param {MakerSpace} space @returns {HTMLElement | ''} */
+export function doorIcon(space) {
+  if (!space.spaceapi?.endpoint) return '';
+  const icon = document.createElement('i');
+  icon.className = AppConfig.getStatusIcon(space.isOpen);
+  icon.style.setProperty('--status-color', statusColorVar(space));
+  return icon;
+}
 
 /** Schützt vor Doppelklicks: So lange nach dem Öffnen schließt ein Klick auf den Pin nicht, und so lange reagieren Links und Knöpfe im Popup nicht: ein Klick, der noch dem flachen galt, träfe sonst, was gerade darunter auftaucht */
 export const CLICK_GUARD_MS = 400;

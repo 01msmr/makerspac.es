@@ -277,7 +277,7 @@
   background-color: var(--popup-text);
 }
 .marker-cluster.is-hovered div { color: var(--dropdown-bg); }
-.marker-cluster-medium, .marker-cluster-large { cursor: zoom-in; }   /* ohne Namensliste: der Klick fährt hinein */
+.marker-cluster-medium, .marker-cluster-large { cursor: zoom-in; }
 
 .marker-cluster-small div,
 .marker-cluster-medium div,

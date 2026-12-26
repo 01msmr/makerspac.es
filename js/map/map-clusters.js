@@ -4,13 +4,16 @@ import { appContext } from '../shared/app-context.js';
 import AppConfig from '../shared/config.js';
 import { isTouch } from '../shared/layout-mode.js';
 import { clearStickyPopup, getAllMarkers, getLastMarkerTapTime } from './marker-manager.js';
-import { MAX_NAMES, enterCircle, hideNames, leaveCircle } from './cluster-names.js';
 import { recordStep } from './map-buttons.js';
+import { doorIcon } from './popup-peek.js';
 
 /** @type {any} */ let map;
 /** @type {any} */ let clusterGroup = null;
 let isEnabled = true;
 const CITY_ZOOM = 14;      // so nah fährt ein Klick auf einen Kreis heran, wenn Platz ist
+/** Namensliste (cluster-names.js), nur mit Maus: nachgeladen @type {typeof import('./cluster-names.js') | null} */ let names = null;
+const hideNames = () => names?.hideNames();
+
 const OVERLAP_PX = 20;     // näher beieinander verdeckt ein Pin den anderen
 const PIN_PX = 25;         // Pinbreite: näher berühren sich zwei Pins
 const STACK_PX = 10;       // näher liegen sie praktisch aufeinander → ein Kreis
@@ -68,7 +71,7 @@ export function revealPin(marker) {
 /** Größe = Verhalten: Nur die kleinen nennen unter der Maus ihre Namen, die größeren fahren nur hinein (Mauszeiger: Lupe) @param {any} cluster */
 function clusterIcon(cluster) {
   const count = cluster.getChildCount();
-  const [name, size] = count > 19 ? ['large', 52] : count > MAX_NAMES ? ['medium', 36] : ['small', 28];
+  const [name, size] = count > 19 ? ['large', 52] : count > AppConfig.settings.namesRows ? ['medium', 36] : ['small', 28];
   return new L.DivIcon({ html: `<div>${count}<span class="visually-hidden"> ${appContext.i18n?.t('nearbySpaces.makerspaces') || 'makerspaces'}</span></div>`, className: `marker-cluster marker-cluster-${name}`, iconSize: [size, size] });
 }
 
@@ -125,13 +128,14 @@ function separatingZoom(latlngs) {
   return Math.min(map.getMaxZoom(), Math.log2(FINGER_PX / nearest));
 }
 
-/** Maus auf einer Gruppe: Kreis hervorheben; bei kleinen die Namen, ein Klick darauf öffnet den Space */
+/** Maus auf einer Gruppe: Kreis hervorheben und die Namen zeigen, ein Klick darauf öffnet den Space */
 function nameOnHover() {
+  import('./cluster-names.js').then((module) => { names = module; });
   clusterGroup.on('clustermouseover', (/** @type {any} */ e) => {
     const spaces = e.layer.getAllChildMarkers().map((/** @type {any} */ marker) => appContext.locationById.get(marker.locationId)).filter(Boolean);
-    enterCircle(map, { icon: e.layer._icon, latlng: e.layer.getLatLng(), spaces, onPick: space => appContext.searchHeader.handleItemClick(space) });
+    names?.enterCircle(map, { icon: e.layer._icon, latlng: e.layer.getLatLng(), spaces, onPick: space => appContext.searchHeader.handleItemClick(space), doorIcon });
   });
-  clusterGroup.on('clustermouseout', (/** @type {any} */ e) => leaveCircle(e.layer._icon));
+  clusterGroup.on('clustermouseout', (/** @type {any} */ e) => names?.leaveCircle(e.layer._icon));
   map.on('zoomstart', hideNames);
 }
 

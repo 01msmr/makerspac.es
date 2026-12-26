@@ -253,7 +253,14 @@ body {
 .ms-marker-icon.is-small:not(.pin-big) > svg { transform: scale(0.72); }
 .ms-marker-icon.pin-big.pin-nostatus .pin-fill { fill: var(--space-hover-fill); }
 @media (prefers-reduced-motion: reduce) {
-  .ms-marker-icon .pin-body, .ms-marker-icon .pin-fill { transition: none; }
+  .ms-marker-icon > svg, .ms-marker-icon .pin-body, .ms-marker-icon .pin-fill { transition: none; }
+}
+
+/* Namensliste am Kreis mit mehr als zwölf Spaces (cluster-names.js paged): elf Namen im Fenster, darunter „mehr“ */
+.cluster-names-view { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+.cluster-more { display: flex; justify-content: center; }
+@media (prefers-reduced-motion: no-preference) {
+  .cluster-names-view { scroll-behavior: smooth; }
 }
 
 #map {

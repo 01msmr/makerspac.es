@@ -689,10 +689,61 @@ test('Karte', { concurrency: 4 }, async t => {
       const names = page.locator('.cluster-name');
       const center = async circle => { const box = await circle.boundingBox(); return { x: box.x + box.width / 2, y: box.y + box.height / 2 }; };
 
-      const large = await center(page.locator('.marker-cluster-large').first());
-      await page.mouse.move(large.x, large.y);
-      await page.waitForTimeout(400);
-      assert.equal(await names.count(), 0, 'große Kreise fahren nur hinein');
+      // Mehr als zwölf: elf Namen und „mehr“. Bis 22 wechseln Klick und Rad zwischen Anfang und Ende, die Karte bleibt stehen
+      const counts = (await page.locator('.marker-cluster-medium, .marker-cluster-large').allInnerTexts()).map(text => parseInt(text, 10));
+      const count = counts.find(n => n <= 22) ?? counts[0];
+      const big = await center(page.locator('.marker-cluster', { hasText: new RegExp(`^${count} `) }).first());
+      await page.mouse.move(big.x, big.y);
+      await until(async () => assert.equal(await page.locator('.cluster-more').count(), 1));
+      await page.locator('.cluster-names').evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)));
+      const shown = () => page.evaluate(() => {
+        const list = document.querySelector('.cluster-names').getBoundingClientRect(), view = document.querySelector('.cluster-names-view');
+        const lines = [...view.children].filter(line => {
+          const box = line.getBoundingClientRect(), y = box.top + box.height / 2;
+          return line.contains(document.elementFromPoint(box.left + box.width / 2, y));
+        });
+        return { height: Math.round(list.height), lines: lines.length, top: Math.round(view.scrollTop), end: view.scrollHeight - view.clientHeight,
+          up: !!document.querySelector('.cluster-more .fa-angle-up'), zoom: window.app.map.getZoom() };
+      });
+      const before = await shown();
+      assert.deepEqual([before.lines, before.top, before.up], [11, 0, false], 'elf Namen über „mehr“');
+      // Kegel am Kreis: in beide Richtungen (rechts und links vom Kreis) sitzt die gekürzte Liste richtig
+      const offCircle = circle => page.locator('.cluster-names').evaluate((list, y) => Math.round(Math.abs(list.getBoundingClientRect().top + parseFloat(list.style.transformOrigin.split(' ')[1]) - y)), circle.y);
+      for (const [i, total] of counts.entries()) {
+        const other = await center(page.locator('.marker-cluster-medium, .marker-cluster-large').nth(i));
+        await page.mouse.move(5, 790);
+        await until(async () => assert.equal(await names.count(), 0));
+        await page.mouse.move(other.x, other.y);
+        await until(async () => assert.equal(await page.locator('.cluster-more').count(), 1));
+        await page.locator('.cluster-names').evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)));
+        assert.ok(await offCircle(other) <= 2, `${total} Spaces: Liste neben dem Kreis, ${await offCircle(other)} px daneben`);
+      }
+      await page.mouse.move(5, 790);
+      await until(async () => assert.equal(await names.count(), 0));
+      await page.mouse.move(big.x, big.y);
+      await until(async () => assert.equal(await page.locator('.cluster-more').count(), 1));
+      await page.locator('.cluster-names').evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)));
+      const isAt = (top, up) => until(async () => {
+        const now = await shown();
+        assert.deepEqual([now.top, now.up, now.height, now.zoom], [top, up, before.height, before.zoom], `${count} Spaces: Höhe und Karte bleiben`);
+      });
+      if (count <= 22) {
+        const over = await center(page.locator('.cluster-names-view'));
+        await page.locator('.cluster-more').click();
+        await isAt(before.end, true);
+        await page.locator('.cluster-more').click();
+        await isAt(0, false);
+        await page.mouse.move(over.x, over.y);
+        await page.mouse.wheel(0, 40);    // ein kleiner Schub reicht: kein Stehenbleiben dazwischen
+        await isAt(before.end, true);
+        await page.mouse.wheel(0, -40);
+        await isAt(0, false);
+        await page.locator('.cluster-more').hover();
+        await page.mouse.wheel(0, 40);
+        await isAt(before.end, true);
+      }
+      await page.mouse.move(5, 790);
+      await until(async () => assert.equal(await names.count(), 0));
 
       const circle = page.locator('.marker-cluster-small', { hasText: /^7 / }).first(), from = await center(circle);
       await page.mouse.move(from.x, from.y);

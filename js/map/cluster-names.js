@@ -1,5 +1,5 @@
 // @ts-check
-// cluster-names.js — Namensliste beim Überfahren einer kleinen Gruppe (nur Maus), per Kegel mit dem Kreis verbunden.
+// cluster-names.js — Namensliste beim Überfahren einer Gruppe (nur Maus), per Kegel mit dem Kreis verbunden.
 // Klick auf einen Namen öffnet den Space, Klick auf den Kreis fährt hinein. Der Kegel ist auch der Weg der Maus: Auf ihm bleibt die Liste stehen.
 
 /** @typedef {import('../shared/types.js').MakerSpace} MakerSpace */
@@ -7,8 +7,7 @@
 import AppConfig from '../shared/config.js';
 import { statusColorVar } from '../shared/colours.js';
 
-/** Bis so viele Spaces zeigt eine Gruppe ihre Namen; darüber wäre es eine zweite Trefferliste */
-export const MAX_NAMES = 12;
+const PAGE = AppConfig.settings.namesRows - 1;   // Namen neben dem „mehr“-Zeichen
 const EDGE_GAP = 8;
 const LEAFLET_GAP = 6;   // so viel Abstand bringt der Leaflet-Stil schon mit
 const CORNER = 12;       // runde Ecken des Schilds (--radius-card)
@@ -19,32 +18,49 @@ const CONE_BEND = 0.19;  // Anfangswinkel als Teil der geraden Verbindung: 1 = G
 const CONE_HUG = 0.7;    // wie eng der Bogen seinen Tangenten folgt: 0 = Gerade, 1 = fast eine Ecke
 const CONE_BOX = 80;     // so weit reicht die Zeichenfläche des Kegels über das Schild hinaus (main-components.css)
 
-/** @typedef {{ icon: HTMLElement, latlng: any, spaces: MakerSpace[], onPick: (space: MakerSpace) => void }} Circle */
+/** @typedef {{ icon: HTMLElement, latlng: any, spaces: MakerSpace[], onPick: (space: MakerSpace) => void, doorIcon: (space: MakerSpace) => HTMLElement | '' }} Circle */
 
 /** @type {any} */ let tooltip = null;
 /** Kreis, dessen Namen gerade zu sehen sind @type {HTMLElement | null} */ let shownIcon = null;
 /** @type {ReturnType<typeof setTimeout> | undefined} */ let showTimer;
 /** @type {ReturnType<typeof setTimeout> | undefined} */ let hideTimer;
 
-/** Türsymbol in der Statusfarbe, nur wo es einen Türstatus gibt @param {MakerSpace} space @returns {HTMLElement | ''} */
-export function doorIcon(space) {
-  if (!space.spaceapi?.endpoint) return '';
-  const icon = document.createElement('i');
-  icon.className = AppConfig.getStatusIcon(space.isOpen);
-  icon.style.setProperty('--status-color', statusColorVar(space));
-  return icon;
-}
-
-/** Zeile der Liste: das Türsymbol vorn in eigener Spalte; ohne Türstatus bleibt sie leer, die Namen stehen bündig @param {MakerSpace} space @param {() => void} onClick */
-function row(space, onClick) {
+/** Zeile der Liste: das Türsymbol vorn in eigener Spalte; ohne Türstatus bleibt sie leer, die Namen stehen bündig @param {MakerSpace} space @param {HTMLElement | ''} door @param {() => void} onClick */
+function row(space, door, onClick) {
   const line = document.createElement('div');
   line.className = 'cluster-name';
   line.style.setProperty('--status-color', statusColorVar(space));
   line.addEventListener('click', onClick);   // nur Maus: mit der Tastatur führt der Kreis zur Trefferliste mit denselben Namen
   const name = document.createElement('span');
   name.textContent = space.name;   // Nutzerdaten: nie als HTML
-  line.append(doorIcon(space), name);
+  line.append(door, name);
   return line;
+}
+
+/**
+ * Mehr Spaces als Zeilen: Fenster über elf Namen, darunter „mehr“. „mehr“ blättert eine Seite weiter und am Ende zurück nach oben.
+ * Rad und Trackpad bewegen dieselbe Liste: bis zwei Seiten (22) wechseln sie wie „mehr“ zwischen Anfang und Ende, darüber scrollen sie frei. Höhe und Stelle des Zeichens bleiben gleich.
+ * @param {HTMLElement[]} rows
+ */
+function paged(rows) {
+  const view = document.createElement('div'), more = document.createElement('div'), symbol = document.createElement('i');
+  view.className = 'cluster-names-view';
+  view.append(...rows);
+  more.className = 'cluster-name cluster-more';
+  more.style.setProperty('--status-color', 'var(--space-hover)');
+  more.append(symbol);
+  const isAtEnd = () => view.scrollTop + view.clientHeight >= view.scrollHeight - 1;
+  symbol.className = 'fas fa-angle-down';
+  view.addEventListener('scroll', () => { symbol.className = `fas fa-angle-${isAtEnd() ? 'up' : 'down'}`; });
+  more.addEventListener('click', () => view.scrollTo({ top: isAtEnd() ? 0 : view.scrollTop + view.clientHeight }));
+  const isToggle = rows.length <= 2 * PAGE;
+  const onWheel = (/** @type {WheelEvent} */ event) => {
+    if (!isToggle && event.currentTarget === view) return;   // lange Listen scrollen von selbst
+    event.preventDefault();
+    view.scrollBy(isToggle ? { top: Math.sign(event.deltaY) * view.scrollHeight } : { top: event.deltaY, behavior: 'instant' });
+  };
+  for (const part of [view, more]) part.addEventListener('wheel', onWheel, { passive: false });   // auch über „mehr“: dort ruht die Maus nach dem Klick
+  return [view, more];
 }
 
 /** Maus auf einem Kreis: hervorheben, gleich darauf die Namen @param {any} map @param {Circle} circle */
@@ -67,14 +83,14 @@ function hideNamesSoon() {
   hideTimer = setTimeout(removeNames, AppConfig.settings.peekHideMs);
 }
 
-/** Namen einer kleinen Gruppe: rechts neben dem Kreis, ohne Platz dort links; ein Kegel verbindet beide @param {any} map @param {Circle} circle */
-function showNames(map, { icon, latlng, spaces, onPick }) {
+/** Namen einer Gruppe: rechts neben dem Kreis, ohne Platz dort links; ein Kegel verbindet beide @param {any} map @param {Circle} circle */
+function showNames(map, { icon, latlng, spaces, onPick, doorIcon }) {
   removeNames();
-  if (spaces.length > MAX_NAMES) return;
   const radius = icon.offsetHeight / 2;
   const list = document.createElement('div');
   list.className = 'cluster-names-list';
-  list.append(...[...spaces].sort((a, b) => a.name.localeCompare(b.name)).map(space => row(space, () => { hideNames(); onPick(space); })));
+  const rows = [...spaces].sort((a, b) => a.name.localeCompare(b.name)).map(space => row(space, doorIcon(space), () => { hideNames(); onPick(space); }));
+  list.append(...(rows.length > PAGE + 1 ? paged(rows) : rows));
 
   const area = map.getContainer().getBoundingClientRect(), panel = document.querySelector('.search-container')?.getBoundingClientRect();
   const center = map.latLngToContainerPoint(latlng);
@@ -85,12 +101,18 @@ function showNames(map, { icon, latlng, spaces, onPick }) {
     return tooltip.getElement();
   };
   let element = place('right');
+  const view = /** @type {HTMLElement | null} */ (list.querySelector('.cluster-names-view'));   // elf Zeilen hoch; messbar erst in der Karte
+  if (view) {
+    view.style.height = `${rows[PAGE].offsetTop - rows[0].offsetTop}px`;
+    tooltip.update();   // Leaflet hat die Liste noch in voller Länge gesetzt
+  }
   list.style.width = `${Math.ceil(list.getBoundingClientRect().width)}px`;   // ganze Pixel: Leaflet rundet, sonst säße der Kegel links einen halben daneben
   const { width, height, right } = element.getBoundingClientRect();
   const hasRoom = right <= Math.min(area.right, panel?.left ?? Infinity) - EDGE_GAP || center.x - radius - CONE - width < EDGE_GAP;
   if (!hasRoom) { discard(); element = place('left'); }
   shownIcon = icon;
   L.DomEvent.disableClickPropagation(element);   // sonst gälte der Klick auch der Karte darunter
+  if (view) L.DomEvent.disableScrollPropagation(element);   // das Rad bewegt die Liste, nicht die Karte
   element.addEventListener('mouseenter', () => { clearTimeout(showTimer); clearTimeout(hideTimer); });
   element.addEventListener('mouseleave', hideNamesSoon);
 
