@@ -822,12 +822,10 @@ class ListingCore {
       const location = appContext.locationById.get(locationId);
       if (!location) return;
 
-      // Mouseenter
-      item.addEventListener('mouseenter', () => {
-        if (!isDesktopNonTouch()) return;
-        if (!this.hasMouseMoved()) return;
-        this.setMouseInput();
-
+      // Mouseenter: von außen (Suchzeile, Karte) erst nach kurzem Verweilen, von Eintrag zu Eintrag sofort
+      /** @type {ReturnType<typeof setTimeout> | undefined} */ let enterTimer;
+      const activate = () => {
+        enterTimer = undefined;
         // Altes Item: CSS-Klasse und Marker-Effekte entfernen
         if (this.currentHoverItem && this.currentHoverItem !== item) {
           this.currentHoverItem.classList.remove('active');
@@ -846,11 +844,24 @@ class ListingCore {
 
         // Visuelle Effekte
         this.applyHoverEffects(item, location, connectionWeight);
+      };
+      item.addEventListener('mouseenter', (e) => {
+        if (!isDesktopNonTouch()) return;
+        if (!this.hasMouseMoved()) return;
+        this.setMouseInput();
+        clearTimeout(enterTimer);
+        if (e.relatedTarget?.closest?.('.listing-item')) activate();
+        else enterTimer = setTimeout(() => { if (item.isConnected) activate(); }, AppConfig.settings.listEnterMs);
       });
 
       // Mouseleave
       item.addEventListener('mouseleave', (e) => {
         if (!isDesktopNonTouch()) return;
+        if (enterTimer !== undefined) {   // nur darübergewischt: nichts wurde aktiv, also nichts aufzuräumen
+          clearTimeout(enterTimer);
+          enterTimer = undefined;
+          return;
+        }
         // Ignorieren wenn wir zu einem anderen Item wechseln
         if (e.relatedTarget?.closest('.listing-item')) return;
 

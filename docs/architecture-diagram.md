@@ -51,7 +51,7 @@ flowchart TB
     ZQ -->|ja| STOP["kein Auto-Zoom"]
     ZQ -->|nein| DEB["triggerAutoZoom() (verzögert)"] --> MOB{"isMobileUI()?"}
     MOB -->|ja| FIT["fitBounds, 0,35 s<br/>(nicht, wenn _userMoved)"]
-    MOB -->|nein| BIG{"> ZOOM_THRESHOLD Stufen<br/>oder weiter als ein Bildschirm?"}
+    MOB -->|nein| BIG{"Ziel außerhalb<br/>des Sichtbaren?"}
     BIG -->|ja| THREE["executeThreeFrameZoom()"]
     BIG -->|nein| NORM["executeNormalZoom()"]
 ```

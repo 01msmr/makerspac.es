@@ -153,7 +153,6 @@ class ZoomManager {
     /** Handy/Tablet: letzter Auto-Zoom-Ausschnitt samt Pins (showLastArea) @type {{ bounds: import('leaflet').LatLngBounds, latlngs: import('leaflet').LatLng[] | null } | null} */
     this._area = null;
     this.zoomDebounceTimeout = null;
-    this.ZOOM_THRESHOLD = AppConfig?.settings?.zoomThreshold || 2;
 
     // Mobile: Nutzer-Interaktion mit der Karte unterdrückt Auto-Zoom
     // bis Searchbar fokussiert oder Suchtext geändert wird.
@@ -268,22 +267,10 @@ class ZoomManager {
         this.previousZoomBounds = this.map.getBounds();
       }
 
-      const prevZoom = this.map.getBoundsZoom(this.previousZoomBounds);
-      const newZoom = this.map.getBoundsZoom(newBounds);
-      const isBigZoomChange = Math.abs(prevZoom - newZoom) > this.ZOOM_THRESHOLD;
-
-      const mapSize = this.map.getSize();
-      const prevCenterPixels = this.map.latLngToContainerPoint(this.previousZoomBounds.getCenter());
-      const newCenterPixels = this.map.latLngToContainerPoint(newBounds.getCenter());
-      const dx = Math.abs(prevCenterPixels.x - newCenterPixels.x);
-      const dy = Math.abs(prevCenterPixels.y - newCenterPixels.y);
-      const isFarPan = (dx > mapSize.x) || (dy > mapSize.y);
-
-      if (isBigZoomChange || isFarPan) {
-        this.executeThreeFrameZoom(this.previousZoomBounds, newBounds, markersToZoom);
-      } else {
-        this.executeNormalZoom(newBounds, markersToZoom);
-      }
+      // Nur wenn das Ziel gerade gar nicht zu sehen ist, erst hinaus (Orientierung); sonst führt der Weg direkt hinein
+      const view = this.map.getBounds();
+      if (view.contains(newBounds.getCenter())) this.executeNormalZoom(newBounds, markersToZoom);
+      else this.executeThreeFrameZoom(view, newBounds, markersToZoom);
 
       this.previousZoomBounds = newBounds;
     }

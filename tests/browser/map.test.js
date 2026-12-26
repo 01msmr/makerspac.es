@@ -609,6 +609,19 @@ test('Karte', { concurrency: 4 }, async t => {
       assert.ok(scale > 0 && scale < 1 && opacity > 0.1, `das Wachsen ist zu sehen, nicht erst danach das Einblenden (${scale}, ${opacity})`);
     }),
 
+    flow('Desktop: Kurz über einen Eintrag gewischt bleibt der Pin ruhig; beim Verweilen wird er aktiv', DESKTOP, async page => {
+      const item = page.locator('#suggestions-dropdown .listing-item').first(), active = page.locator('#suggestions-dropdown .listing-item.active');
+      await item.waitFor();
+      const box = await item.boundingBox(), y = box.y + box.height / 2;
+      await page.mouse.move(box.x + 40, 5);   // von oben, über die Suchzeile
+      await page.mouse.move(box.x + 40, y);
+      await page.mouse.move(box.x - 200, y);
+      await page.waitForTimeout(400);
+      assert.equal(await active.count(), 0, 'nur darübergewischt');
+      await page.mouse.move(box.x + 40, y);
+      await until(async () => assert.equal(await active.count(), 1));
+    }),
+
     flow('Desktop: Schweif und Linie zum Pin haben genau die Farbe des markierten Eintrags, hell und dunkel', DESKTOP, async page => {
       await settledZoom(page);
       const items = page.locator('#suggestions-dropdown .listing-item');

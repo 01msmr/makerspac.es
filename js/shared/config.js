@@ -112,6 +112,7 @@ const SETTINGS = {
   namesHideMs:           340,    // 1,5× so lang bleibt sie, nachdem die Maus auf ihr war: kurz daneben geraten schließt nicht
   namesDropMs:           150,    // Kreis verlassen, ohne die Liste zu betreten: sie stört nur, also früher weg
   namesFullMs:           400,    // Maus so lange auf einem gekürzten Namen → er erscheint ganz
+  listEnterMs:           120,    // Maus von außen auf einen Listeneintrag: Pin erst nach kurzem Verweilen (Darüberwischen löst nichts aus)
   popupDelayMs:           0,      // Popup öffnet sofort (Maus auf einem Listeneintrag; am Pin erst per Klick)
   popupGraceFromListMs: 1500,    // Karenz nach Verlassen eines LISTENEINTRAGS (Weg Dropdown → Pin/Popup ist länger als Pin → Popup); Betreten des Popups macht es sticky
   pinOpacity:            0.8,    // leichte Transparenz der Pins (alle Geräte; war 0,66); im SVG, nicht am Marker-Element (sonst träfe sie auch den Schein, pin-halo.js)
@@ -119,7 +120,6 @@ const SETTINGS = {
   hintShrinkMs:           1350,
   hintFadeMs:             1200,
   inactivityMs:           3500,
-  zoomThreshold:          2,
   defaultZoomLevel:       15,
   connectionWeightSearch: 6,
   connectionWeightNearby: 5,
