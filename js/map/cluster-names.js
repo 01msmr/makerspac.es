@@ -7,7 +7,9 @@
 import AppConfig from '../shared/config.js';
 import { statusColorVar } from '../shared/colours.js';
 
-const PAGE = AppConfig.settings.namesRows - 1;   // Namen neben dem „mehr“-Zeichen
+/** So viele Zeilen hat die Liste höchstens; bei mehr Spaces ist die letzte das „mehr“-Zeichen (und darüber der Kreis größer) */
+export const MAX_NAMES = 12;
+const PAGE = MAX_NAMES - 1;   // Namen neben dem „mehr“-Zeichen
 const EDGE_GAP = 8;
 const LEAFLET_GAP = 6;   // so viel Abstand bringt der Leaflet-Stil schon mit
 const CORNER = 12;       // runde Ecken des Schilds (--radius-card)
@@ -18,22 +20,31 @@ const CONE_BEND = 0.19;  // Anfangswinkel als Teil der geraden Verbindung: 1 = G
 const CONE_HUG = 0.7;    // wie eng der Bogen seinen Tangenten folgt: 0 = Gerade, 1 = fast eine Ecke
 const CONE_BOX = 80;     // so weit reicht die Zeichenfläche des Kegels über das Schild hinaus (main-components.css)
 
-/** @typedef {{ icon: HTMLElement, latlng: any, spaces: MakerSpace[], onPick: (space: MakerSpace) => void, doorIcon: (space: MakerSpace) => HTMLElement | '' }} Circle */
+/** @typedef {{ icon: HTMLElement, latlng: any, spaces: MakerSpace[], onPick: (space: MakerSpace) => void }} Circle */
 
 /** @type {any} */ let tooltip = null;
 /** Kreis, dessen Namen gerade zu sehen sind @type {HTMLElement | null} */ let shownIcon = null;
 /** @type {ReturnType<typeof setTimeout> | undefined} */ let showTimer;
 /** @type {ReturnType<typeof setTimeout> | undefined} */ let hideTimer;
 
-/** Zeile der Liste: das Türsymbol vorn in eigener Spalte; ohne Türstatus bleibt sie leer, die Namen stehen bündig @param {MakerSpace} space @param {HTMLElement | ''} door @param {() => void} onClick */
-function row(space, door, onClick) {
+/** Türsymbol in der Statusfarbe, nur wo es einen Türstatus gibt @param {MakerSpace} space @returns {HTMLElement | ''} */
+export function doorIcon(space) {
+  if (!space.spaceapi?.endpoint) return '';
+  const icon = document.createElement('i');
+  icon.className = AppConfig.getStatusIcon(space.isOpen);
+  icon.style.setProperty('--status-color', statusColorVar(space));
+  return icon;
+}
+
+/** Zeile der Liste: das Türsymbol vorn in eigener Spalte; ohne Türstatus bleibt sie leer, die Namen stehen bündig @param {MakerSpace} space @param {() => void} onClick */
+function row(space, onClick) {
   const line = document.createElement('div');
   line.className = 'cluster-name';
   line.style.setProperty('--status-color', statusColorVar(space));
   line.addEventListener('click', onClick);   // nur Maus: mit der Tastatur führt der Kreis zur Trefferliste mit denselben Namen
   const name = document.createElement('span');
   name.textContent = space.name;   // Nutzerdaten: nie als HTML
-  line.append(door, name);
+  line.append(doorIcon(space), name);
   return line;
 }
 
@@ -85,13 +96,13 @@ function hideNamesSoon() {
 }
 
 /** Namen einer Gruppe: rechts neben dem Kreis, ohne Platz dort links; ein Kegel verbindet beide @param {any} map @param {Circle} circle */
-function showNames(map, { icon, latlng, spaces, onPick, doorIcon }) {
+function showNames(map, { icon, latlng, spaces, onPick }) {
   removeNames();
   const radius = icon.offsetHeight / 2;
   const list = document.createElement('div');
   list.className = 'cluster-names-list';
-  const rows = [...spaces].sort((a, b) => a.name.localeCompare(b.name)).map(space => row(space, doorIcon(space), () => { hideNames(); onPick(space); }));
-  list.append(...(rows.length > PAGE + 1 ? paged(rows) : rows));
+  const rows = [...spaces].sort((a, b) => a.name.localeCompare(b.name)).map(space => row(space, () => { hideNames(); onPick(space); }));
+  list.append(...(rows.length > MAX_NAMES ? paged(rows) : rows));
 
   const area = map.getContainer().getBoundingClientRect(), panel = document.querySelector('.search-container')?.getBoundingClientRect();
   const center = map.latLngToContainerPoint(latlng);

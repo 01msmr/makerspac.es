@@ -109,7 +109,6 @@ const SETTINGS = {
   popupMorphMs:          150,    // flaches Popup ↔ ganzes Popup
   popupScaleMs:          120,    // Popup wächst aus der Pfeilspitze bzw. schrumpft hinein
   namesShowMs:            150,   // Maus so lange auf einem Kreis → Namensliste (beim Darüberstreichen blitzt so nichts auf; gefühlt noch sofort)
-  namesRows:              12,    // so viele Zeilen hat die Namensliste höchstens; bei mehr Spaces ist die letzte „mehr“ (und darüber der Kreis größer)
   popupDelayMs:           0,      // Popup öffnet sofort (Maus auf einem Listeneintrag; am Pin erst per Klick)
   popupGraceFromListMs: 1500,    // Karenz nach Verlassen eines LISTENEINTRAGS (Weg Dropdown → Pin/Popup ist länger als Pin → Popup); Betreten des Popups macht es sticky
   pinOpacity:            0.8,    // leichte Transparenz der Pins (alle Geräte; war 0,66); im SVG, nicht am Marker-Element (sonst träfe sie auch den Schein, pin-halo.js)
