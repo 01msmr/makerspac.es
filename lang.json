@@ -779,10 +779,10 @@
     },
     "sectionMeeting": {
       "de": "Regelmäßiges Treffen",
-      "en": "Regular meeting",
-      "fr": "Réunion régulière",
+      "en": "Regular meetup",
+      "fr": "Rencontre régulière",
       "it": "Incontro regolare",
-      "nl": "Regelmatige bijeenkomst",
+      "nl": "Regelmatige meetup",
       "da": "Regelmæssigt møde",
       "uk": "Регулярна зустріч"
     },
@@ -1818,13 +1818,13 @@
       "uk": "щосуботи"
     },
     "any": {
-      "de": "beliebig",
-      "en": "any day",
-      "fr": "n'importe quel jour",
-      "it": "qualsiasi giorno",
-      "nl": "elke dag",
-      "da": "enhver dag",
-      "uk": "будь-який день"
+      "de": "mit Treffen",
+      "en": "with meetup",
+      "fr": "avec rencontre",
+      "it": "con incontro",
+      "nl": "met meetup",
+      "da": "med møde",
+      "uk": "із зустріччю"
     }
   },
   "weekdaysShort": {
@@ -1895,10 +1895,10 @@
   "weekly": {
     "openMeeting": {
       "de": "offenes Treffen:",
-      "en": "open meeting:",
-      "fr": "réunion ouverte :",
+      "en": "open meetup:",
+      "fr": "rencontre ouverte :",
       "it": "incontro aperto:",
-      "nl": "open bijeenkomst:",
+      "nl": "open meetup:",
       "da": "åbent møde:",
       "uk": "відкрита зустріч:"
     },
@@ -1922,10 +1922,10 @@
     },
     "tooltip": {
       "de": "offenes Treffen",
-      "en": "open meeting",
-      "fr": "réunion ouverte",
+      "en": "open meetup",
+      "fr": "rencontre ouverte",
       "it": "incontro aperto",
-      "nl": "open bijeenkomst",
+      "nl": "open meetup",
       "da": "åbent møde",
       "uk": "відкрита зустріч"
     },
@@ -1967,7 +1967,7 @@
       "feat": [
         "<b>Search nearby:</b> right-click (on a phone: long press) on the map to see all spaces within 10 to 65 km – adjustable with the arrow keys, too.",
         "<b>Filter:</b> by workshop type, country, status and weekday.",
-        "<b>Today:</b> see at a glance which spaces have a meeting today – with the time.",
+        "<b>Today:</b> see at a glance which spaces have a meetup today – with the time.",
         "<b>Colours:</b> green means open now, red closed. Orange: the space normally reports its status, but not at the moment. All others (grey pin, blue entry) have no live status.",
         "<b>Contribute:</b> a place missing or something wrong? Add it (“add space”) or correct it (“edit space”)."
       ],
@@ -1988,7 +1988,7 @@
       "feat": [
         "<b>Chercher à proximité :</b> clic droit (sur mobile : appui long) sur la carte pour voir tous les espaces dans un rayon de 10 à 65 km – réglable aussi avec les flèches du clavier.",
         "<b>Filtrer :</b> par type d'atelier, pays, statut et jour de la semaine.",
-        "<b>Aujourd'hui :</b> voyez d'un coup d'œil quels espaces ont une réunion aujourd'hui – avec l'heure.",
+        "<b>Aujourd'hui :</b> voyez d'un coup d'œil quels espaces ont une rencontre aujourd'hui – avec l'heure.",
         "<b>Couleurs :</b> vert = ouvert, rouge = fermé. Orange : l'espace communique normalement son statut, mais pas en ce moment. Tous les autres (repère gris, entrée bleue) n'ont pas de statut en direct.",
         "<b>Participer :</b> un lieu manque ou une info est fausse ? Ajoutez-le (« ajouter un space ») ou corrigez-le (« modifier un space »)."
       ],
@@ -2030,7 +2030,7 @@
       "feat": [
         "<b>In de buurt zoeken:</b> rechtsklik (op de telefoon: lang indrukken) op de kaart toont alle spaces binnen 10 tot 65 km – ook instelbaar met de pijltoetsen.",
         "<b>Filteren:</b> op type werkplaats, land, status en weekdag.",
-        "<b>Vandaag:</b> zie direct welke spaces vandaag een bijeenkomst hebben – met tijd.",
+        "<b>Vandaag:</b> zie direct welke spaces vandaag een meetup hebben – met tijd.",
         "<b>Kleuren:</b> groen is nu open, rood gesloten. Oranje: de space meldt normaal zijn status, maar nu even niet. Alle andere (grijze pin, blauwe regel) hebben geen live-status.",
         "<b>Meedoen:</b> ontbreekt een plek of klopt er iets niet? Voeg hem toe (“space toevoegen”) of corrigeer hem (“space bewerken”)."
       ],
@@ -2264,7 +2264,7 @@
         "address": "Address",
         "link": "Website",
         "style": "Audience",
-        "weekly": "Weekly meeting",
+        "weekly": "Weekly meetup",
         "workshops": "Workshops",
         "events": "Event calendar",
         "spaceapi": "Live status"
@@ -2293,7 +2293,7 @@
         "address": "Adresse",
         "link": "Site web",
         "style": "Public",
-        "weekly": "Réunion hebdomadaire",
+        "weekly": "Rencontre hebdomadaire",
         "workshops": "Ateliers",
         "events": "Calendrier",
         "spaceapi": "Statut en direct"
@@ -2381,7 +2381,7 @@
         "address": "Adres",
         "link": "Website",
         "style": "Doelgroep",
-        "weekly": "Wekelijkse bijeenkomst",
+        "weekly": "Wekelijkse meetup",
         "workshops": "Werkplaatsen",
         "events": "Agenda",
         "spaceapi": "Live status"
@@ -2697,19 +2697,19 @@
   },
   "push": {
     "de": {
-      "body": "{clock} {time} Meeting\nKommst Du auch?"
+      "body": "{clock} {time} Treffen\nKommst Du auch?"
     },
     "en": {
-      "body": "{clock} {time} meeting\nAre you coming too?"
+      "body": "{clock} {time} meetup\nAre you coming too?"
     },
     "fr": {
-      "body": "{clock} {time} réunion\nTu viens aussi ?"
+      "body": "{clock} {time} rencontre\nTu viens aussi ?"
     },
     "it": {
       "body": "{clock} {time} incontro\nVieni anche tu?"
     },
     "nl": {
-      "body": "{clock} {time} meeting\nKom je ook?"
+      "body": "{clock} {time} meetup\nKom je ook?"
     },
     "da": {
       "body": "{clock} {time} møde\nKommer du også?"
