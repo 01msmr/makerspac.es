@@ -71,9 +71,13 @@ test('Karte', { concurrency: 4 }, async t => {
     }), { hash })),
 
     // In der installierten App liegt die Statusleiste über der Karte, im Browser-Tab nicht: dort bliebe sonst oben ein leerer Streifen
-    ...[['installierte App', SAFE_TOP, 60, 58], ['Browser-Tab', 0, 16, 14]].map(([name, safeTop, logo, gear]) => flow(`Handy, ${name}: Logo und Zahnrad nutzen den Platz oben`, PHONE, async page => {
-      const top = sel => page.locator(sel).evaluate(el => Math.round(el.getBoundingClientRect().top));
-      assert.deepEqual([await top('.title-bar'), await top('.settings-switcher')], [logo, gear]);
+    ...[['installierte App', SAFE_TOP, 60], ['Browser-Tab', 0, 16]].map(([name, safeTop, y]) => flow(`Handy, ${name}: Logo und Zahnrad nutzen den Platz oben`, PHONE, async page => {
+      const [logo, gear] = await page.evaluate(() => ['.title-bar a', '.settings-gear-button-solo'].map(s => {
+        const r = document.querySelector(s).getBoundingClientRect(); return { left: r.left, right: innerWidth - r.right, middle: (r.top + r.bottom) / 2, bar: Math.round(document.querySelector(s).closest('.title-bar, .settings-switcher').getBoundingClientRect().top) };
+      }));
+      assert.deepEqual([logo.bar, gear.bar], [y, y]);
+      assert.ok(Math.abs(logo.middle - gear.middle) <= 1, `Mitten gleich: ${logo.middle} / ${gear.middle}`);
+      assert.ok(Math.abs(logo.left - gear.right) <= 1, `gleicher Rand: ${logo.left} / ${gear.right}`);
     }, { safeTop })),
 
     // Alle Werkstätten stehen mit Namen im Popup; das größte (14) passt auch in das kleine Fenster eines Handy-Browsers, ohne Logo oder Zahnrad zu verdecken
