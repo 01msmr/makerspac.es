@@ -383,11 +383,12 @@ class MobileFilterUI {
         }
       }
 
-      // Wochentag: heute ein großer Punkt, sonst leerer Platz; „mit Treffen“ Kreispfeile
+      // Wochentag: heute der Kalendertag, sonst leerer Platz; „mit Treffen“ Kreispfeile
       if (key === 'weekly') {
         const dayIcon = document.createElement('i');
         const isToday = opt !== WEEKLY_ANY && parseInt(opt) === todayWeekday();
-        dayIcon.className = `${isToday ? 'fas fa-circle' : appContext.searchHeader?.filters.icon(key, opt) || 'fas'} mf-opt-day-icon`;
+        dayIcon.className = `${isToday ? AppConfig.icons.ui.calendarDay : appContext.searchHeader?.filters.icon(key, opt) || 'fas'} mf-opt-day-icon`;
+        if (isToday) { dayIcon.setAttribute('role', 'img'); dayIcon.setAttribute('aria-label', appContext.i18n?.t('weekly.today') || 'heute'); }   // Vorleseprogramme
         item.appendChild(dayIcon);
       }
 

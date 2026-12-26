@@ -146,9 +146,10 @@ export class CategoryBar {
     }
     const isToday = key === 'weekly' && option !== WEEKLY_ANY && Number(option) === todayWeekday();
     const icon = key === 'doorState' && option !== STATUS_ANY ? AppConfig.getStatusIcon(option === 'open')
-      : isToday ? 'fas fa-circle'                                                    // heute: großer Punkt vorn
+      : isToday ? AppConfig.icons.ui.calendarDay                                     // heute: Kalendertag vorn
       : filters.icon(key, option) || (key === 'weekly' ? 'fas' : null);              // andere Tage: nur der Platz dafür
-    return (icon ? `<i class="${icon}" style="margin-right: 8px; width: 20px; text-align: center;"></i>` : '') + label;
+    const name = isToday ? ` role="img" aria-label="${appContext.i18n?.t('weekly.today') || 'heute'}"` : '';   // Vorleseprogramme
+    return (icon ? `<i class="${icon}"${name} style="margin-right: 8px; width: 20px; text-align: center;"></i>` : '') + label;
   }
 
   /** @param {HTMLElement} popover @param {HTMLElement} pill */
