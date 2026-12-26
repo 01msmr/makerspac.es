@@ -9,6 +9,8 @@ import { hideToast } from '../shared/toast.js';
 import { menuHtml } from './settings-view.js';
 import { showQrDialog, confirmAt } from './settings-dialogs.js';
 
+const MORPH_MS = 200;
+
 export class SettingsMenu {
   /** @param {import('./data-store.js').DataStore} store */
   constructor(store) {
@@ -27,16 +29,18 @@ export class SettingsMenu {
 
   // ── Öffnen / Schließen ──────────────────────────────────────────────────
 
-  get isOpen() { return !this.el.classList.contains('is-hidden'); }
+  get isOpen() { return !this.el.matches('.is-hidden, .is-closing'); }
 
   toggle() { if (this.isOpen) this.close(); else this.open(); }
 
   open() {
     const byKeyboard = this.store.gearButton.matches(':focus-visible');
-    this.el.classList.remove('is-hidden');
+    this.el.classList.remove('is-hidden', 'is-closing');
     hideToast();   // läge auf dem Handy über den ersten Zeilen
+    this.store.gearButton.style.transition = 'none';   // sofort weg: das Menü beginnt als Kreis an seiner Stelle
     this.store.gearButton.style.visibility = 'hidden';
     this.refresh();
+    this.grow(false);
     if (byKeyboard) this.el.querySelector('.settings-close-btn').focus();
 
     this.onKeydown = (e) => {
@@ -55,8 +59,10 @@ export class SettingsMenu {
 
   close() {
     const byKeyboard = this.el.contains(document.activeElement?.closest(':focus-visible') ?? null);
-    this.el.classList.add('is-hidden');
+    this.el.classList.add('is-closing');
+    this.grow(true, () => { this.el.classList.add('is-hidden'); this.el.classList.remove('is-closing'); });
     this.store.gearButton.style.visibility = '';
+    this.store.gearButton.style.transition = '';
     if (byKeyboard) {
       const { gearButton } = this.store;
       gearButton.style.transition = 'none';   // solange das Zahnrad noch einblendet, nimmt es keinen Fokus an
@@ -66,6 +72,26 @@ export class SettingsMenu {
     clearTimeout(this.outsideTimer);
     document.removeEventListener('click', this.onOutsideClick);
     document.removeEventListener('keydown', this.onKeydown);
+  }
+
+  /**
+   * Aus dem Kreis des Zahnrads wachsen bzw. wieder hinein: echte Breite, Höhe und Rundung, nichts skaliert. Rechts und oben stehen fest
+   * (dort hängt das Menü), der Inhalt bewegt sich nicht (CSS .is-morphing).
+   * @param {boolean} back @param {() => void} [done]
+   */
+  grow(back, done) {
+    const { el } = this, gear = this.store.gearButton;
+    this.morph?.cancel();
+    el.classList.remove('is-morphing');
+    const size = gear.offsetWidth, width = el.offsetWidth;
+    if (!size || !width || matchMedia('(prefers-reduced-motion: reduce)').matches) { done?.(); return; }
+    const style = getComputedStyle(el);
+    const full = { width: `${width}px`, height: `${el.offsetHeight}px`, minWidth: '0px', borderRadius: style.borderTopLeftRadius, borderColor: style.borderTopColor };
+    const circle = { width: `${size}px`, height: `${size}px`, minWidth: '0px', borderRadius: `${size / 2}px`, borderColor: getComputedStyle(gear).borderTopColor };
+    el.style.setProperty('--menu-width', `${el.clientWidth}px`);
+    el.classList.add('is-morphing');
+    this.morph = el.animate(back ? [full, circle] : [circle, full], { duration: MORPH_MS, easing: 'ease-out' });
+    this.morph.finished.then(() => { el.classList.remove('is-morphing'); done?.(); }, () => {});   // abgebrochen: der nächste Aufruf räumt auf
   }
 
   // ── Anzeige ─────────────────────────────────────────────────────────────

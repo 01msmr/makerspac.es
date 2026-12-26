@@ -4,7 +4,7 @@
 
 /** Felder und offene Fenster, die den Cursor selbst brauchen („In der Nähe“ nicht: dort sucht man weiter) */
 const FIELDS = 'input, select, textarea';
-const WINDOWS = '[aria-modal="true"], .filter-popover, .sync-dialog-overlay, .settings-popover:not(.is-hidden, .nearby-popover)';
+const WINDOWS = '[aria-modal="true"], .filter-popover, .sync-dialog-overlay, .settings-popover:not(.is-hidden, .is-closing, .nearby-popover)';
 
 const isFree = () => !document.activeElement?.closest(FIELDS) && !document.querySelector(WINDOWS);
 

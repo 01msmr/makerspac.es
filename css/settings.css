@@ -29,24 +29,22 @@
      Stacking kommt vom Parent .settings-switcher (z-index: 1000). */
 }
 
-/* Am Zahnrad wächst das Menü aus ihm heraus und schrumpft wieder hinein (nicht .nearby-popover, das dieselbe Klasse trägt).
-   Ein Browser ohne @starting-style/allow-discrete zeigt und versteckt es sofort. */
-.settings-switcher .settings-popover {
-  animation: none;
-  transform-origin: calc(100% - 20px) 20px;   /* Mitte des Zahnrads */
-  transition: scale var(--dur-quick) ease-out, opacity var(--dur-quick) ease-out, display var(--dur-quick) allow-discrete;
+/* Am Zahnrad wächst das Menü aus dessen Kreis (settings-menu.js grow); .nearby-popover trägt dieselbe Klasse und blendet weiter ein. */
+.settings-switcher .settings-popover { animation: none; }
+/* Während des Wachsens ändert sich nur der Ausschnitt: Der Inhalt behält seine Breite und hängt rechts oben. */
+.settings-popover.is-morphing {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  box-sizing: border-box;
+  overflow: hidden;
 }
-.settings-switcher .settings-popover.is-hidden {
-  scale: .14;            /* so breit wie das Zahnrad */
-  opacity: 0;
-  pointer-events: none;
+.settings-popover.is-morphing > * {
+  flex: none;
+  box-sizing: border-box;
+  width: var(--menu-width);
 }
-@starting-style {
-  .settings-switcher .settings-popover { scale: .14; opacity: 0; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .settings-switcher .settings-popover { transition: none; }
-}
+.settings-popover.is-closing { pointer-events: none; }
 
 /* Settings Header */
 
