@@ -4,6 +4,10 @@
 import AppConfig from '../shared/config.js';
 
 const GROW_MS = 200;
+const SVG = 'http://www.w3.org/2000/svg';
+/** Kreuz mit Pfeilen um den Nullpunkt: als Loch in der Fläche zeigt es, dass sich der Umkreis verschieben lässt */
+const CROSS = 'M0-24 6.5-15H2.6V-2.6H15V-6.5L24 0 15 6.5V2.6H2.6V15H6.5L0 24-6.5 15H-2.6V2.6H-15V6.5L-24 0-15-6.5V-2.6H-2.6V-15H-6.5Z';
+const CROSS_MIN_RADIUS = 36;   // px; kleiner füllte das Kreuz den Kreis
 const easeInOut = (/** @type {number} */ p) => (p < 0.5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2);
 
 /** Zum Loslassen gehört noch ein Klick. Über einem Pin oder einer Gruppe gälte er der Karte, und die schlösse „In der Nähe“ */
@@ -26,6 +30,8 @@ export class SearchCircle {
     this.isDragging = false;
     /** @type {(() => void) | null} */
     this.stopDragListeners = null;
+    /** @type {Element | null} */
+    this.mask = null;
   }
 
   /**
@@ -69,12 +75,41 @@ export class SearchCircle {
     this.isDragging = false;
     if (this.layer) this.map.removeLayer(this.layer);
     this.layer = null;
+    this.mask?.remove();
+    this.mask = null;
+  }
+
+  /** Nur mit Maus (am Finger lässt sich nicht ziehen): das Kreuz aus der Fläche schneiden; es bleibt gleich groß in der Mitte */
+  cutCross() {
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    const { layer } = this, path = /** @type {SVGPathElement} */ (layer.getElement());
+    const mask = document.createElementNS(SVG, 'mask'), field = document.createElementNS(SVG, 'rect'), cross = document.createElementNS(SVG, 'path');
+    mask.id = 'nearby-cross';
+    mask.setAttribute('maskUnits', 'userSpaceOnUse');
+    field.setAttribute('fill', '#fff');   // Masken rechnen in Helligkeit: weiß zeigt, schwarz schneidet aus
+    cross.setAttribute('d', CROSS);
+    mask.append(field, cross);
+    path.ownerSVGElement?.append(mask);
+    path.setAttribute('mask', 'url(#nearby-cross)');
+    const place = () => {
+      const { x, y } = layer._point, r = layer._radius + 4;
+      for (const element of [mask, field]) {
+        for (const [name, value] of Object.entries({ x: x - r, y: y - r, width: 2 * r, height: 2 * r })) element.setAttribute(name, String(value));
+      }
+      cross.setAttribute('transform', `translate(${x} ${y})`);
+      cross.setAttribute('display', layer._radius < CROSS_MIN_RADIUS ? 'none' : 'inline');
+    };
+    const redraw = layer._updatePath;   // Leaflet meldet das Neuzeichnen (Zoom, Radius, Ziehen) nicht als Ereignis
+    layer._updatePath = function () { redraw.call(this); place(); };
+    place();
+    this.mask = mask;
   }
 
   makeDraggable() {
     const { map, layer } = this;
     const container = map.getContainer();
     const setCursor = (/** @type {string} */ cursor) => { container.style.cursor = cursor; };
+    this.cutCross();
     /** @type {any} */ let mouseStart = null;
     /** @type {any} */ let circleStart = null;
 
@@ -90,6 +125,7 @@ export class SearchCircle {
       circleStart = layer.getLatLng();
       map.dragging.disable();
       const el = layer.getElement();
+      el?.classList.add('is-dragging');
       if (el) el.style.cursor = 'grabbing';
       setCursor('grabbing');
       L.DomEvent.stop(e.originalEvent);
@@ -107,6 +143,7 @@ export class SearchCircle {
       swallowClick();
       map.dragging.enable();
       const el = layer.getElement();
+      el?.classList.remove('is-dragging');
       if (el) el.style.cursor = '';
       setCursor('');
       this.onMoved(layer.getLatLng());

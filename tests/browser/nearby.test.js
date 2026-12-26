@@ -45,6 +45,12 @@ async function start(device) {
   return page;
 }
 
+async function until(check, ms = 8000) {
+  for (const end = Date.now() + ms; ;) {
+    try { return await check(); } catch (e) { if (Date.now() > end) throw e; await new Promise(r => setTimeout(r, 100)); }
+  }
+}
+
 test('Spaces in der Nähe', { concurrency: 4 }, async t => {
   const flow = (name, device, run) => t.test(name, { timeout: 60000 }, async () => {
     const page = await start(device);
@@ -65,10 +71,15 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       assert.ok(km.every(Number.isFinite), String(km));
       assert.deepEqual(km, [...km].sort((a, b) => a - b));
       await page.locator('.nearby-click-address', { hasText: 'Testweg 5, 12345 Musterstadt' }).waitFor();
-      assert.ok(await circle(page));
+      const ring = await circle(page);
+      const look = () => page.locator('path.nearby-circle-draggable').evaluate(el => [getComputedStyle(el).fillOpacity, getComputedStyle(el).strokeOpacity, el.getAttribute('mask')].join(' '));
+      await page.mouse.move(5, 795);
+      await until(async () => assert.equal(await look(), '0.15 0.45 url(#nearby-cross)', 'in Ruhe: leichte Fläche mit Rand und Kreuz'));
+      await page.mouse.move(ring.x + ring.width / 4, ring.y + ring.height / 2);
+      await until(async () => assert.equal(await look(), '0.45 0 url(#nearby-cross)', 'unter der Maus: deckender, ohne Rand'));
       await page.keyboard.press('Escape');
       await page.locator(POP).waitFor({ state: 'detached' });
-      assert.equal(await page.locator('path.nearby-circle-draggable').count(), 0);
+      assert.equal(await page.locator('path.nearby-circle-draggable, mask').count(), 0);
     }),
 
     desktop('Umkreis: Pfeile in der Pille, ← →, Klick auf den Wert und Ziehen; Liste und Kreis folgen', async page => {
