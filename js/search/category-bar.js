@@ -144,11 +144,11 @@ export class CategoryBar {
           <span class="country-total-count"> (${countInCountry(option)})</span>
         `;
     }
-    const icon = key === 'doorState' && option !== STATUS_ANY ? AppConfig.getStatusIcon(option === 'open')
-      : filters.icon(key, option);
     const isToday = key === 'weekly' && option !== WEEKLY_ANY && Number(option) === todayWeekday();
-    return (icon ? `<i class="${icon}" style="margin-right: 8px; width: 20px; text-align: center;"></i>` : '') + label
-      + (isToday ? ' <i class="fas fa-circle" style="font-size: 0.5em; vertical-align: middle;"></i>' : '');
+    const icon = key === 'doorState' && option !== STATUS_ANY ? AppConfig.getStatusIcon(option === 'open')
+      : isToday ? 'fas fa-circle'                                                    // heute: großer Punkt vorn
+      : filters.icon(key, option) || (key === 'weekly' ? 'fas' : null);              // andere Tage: nur der Platz dafür
+    return (icon ? `<i class="${icon}" style="margin-right: 8px; width: 20px; text-align: center;"></i>` : '') + label;
   }
 
   /** @param {HTMLElement} popover @param {HTMLElement} pill */

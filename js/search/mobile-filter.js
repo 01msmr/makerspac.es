@@ -383,10 +383,11 @@ class MobileFilterUI {
         }
       }
 
-      // Wochentag bzw. „mit Treffen“
+      // Wochentag: heute ein großer Punkt, sonst leerer Platz; „mit Treffen“ Kreispfeile
       if (key === 'weekly') {
         const dayIcon = document.createElement('i');
-        dayIcon.className = `${appContext.searchHeader?.filters.icon(key, opt)} mf-opt-day-icon`;
+        const isToday = opt !== WEEKLY_ANY && parseInt(opt) === todayWeekday();
+        dayIcon.className = `${isToday ? 'fas fa-circle' : appContext.searchHeader?.filters.icon(key, opt) || 'fas'} mf-opt-day-icon`;
         item.appendChild(dayIcon);
       }
 
@@ -420,12 +421,6 @@ class MobileFilterUI {
       label.textContent = this.translateValue(key, opt);
       item.appendChild(label);
 
-      // Today marker for weekly filter
-      if (key === 'weekly' && opt !== WEEKLY_ANY && parseInt(opt) === todayWeekday()) {
-        const todayDot = document.createElement('i');
-        todayDot.className = 'fas fa-circle mf-opt-today-dot';
-        item.appendChild(todayDot);
-      }
 
       item.addEventListener('click', (e) => {
         // Bail out if the pane is already closing (this.sheet is null) or if the
