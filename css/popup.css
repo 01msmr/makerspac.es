@@ -38,6 +38,16 @@
 .leaflet-popup-tip-container {
   width: 41px;   /* ungerade wie der Pin (Leaflet: 40 px): Spitze genau auf der Pin-Mitte, auch gespiegelt (180° gedreht) */
 }
+/* Dieselbe Unschärfe auch hinter der Spitze: sonst steht dort die Karte scharf, und die Füllung sieht anders aus als die Fläche darüber.
+   Dreieck = sichtbarer Teil der Raute; dreht beim gespiegelten Popup mit */
+.leaflet-popup-tip-container::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  backdrop-filter: blur(3px);
+  clip-path: polygon(calc(50% - 12.5px) 0, calc(50% + 12.5px) 0, 50% 12.5px);
+  pointer-events: none;
+}
 .leaflet-popup-tip {
   border: 1px solid var(--outline-color);
   padding: 0;

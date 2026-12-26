@@ -835,6 +835,9 @@ test('Karte', { concurrency: 4 }, async t => {
       await until(async () => assert.deepEqual([(await shown()).buttons, (await shown()).lines], ['↑↓', 10]));
       await page.locator(`${LIST} .cluster-more.is-up`).click();
       await until(async () => assert.deepEqual([(await shown()).top, (await shown()).buttons], [0, '↓']));
+      // Ganz am Ende wieder nur ein Knopf
+      await page.locator(`${LIST} .cluster-names-view`).evaluate(view => { view.scrollTop = view.scrollHeight; });
+      await until(async () => assert.equal((await shown()).buttons, '↑'));
       await page.mouse.move(5, 790);
       await until(async () => assert.equal(await page.locator('.cluster-names').count(), 0));
 
