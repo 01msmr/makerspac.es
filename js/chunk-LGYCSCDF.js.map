@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["shared/close-button.js"],
+  "sourcesContent": ["// @ts-check\n// close-button.js \u2014 DER Schlie\u00DFen-Knopf (rotes \u00D7, beim \u00DCberfahren roter Kreis): eine Definition f\u00FCr alle Fenster, Aussehen = css/close-button.css. Leaf-Modul,\n// nur die nachgeladenen Fenster importieren es (nicht in den Start ziehen: das teilte das Startpaket in ein weiteres Skript).\n\n/** @param {string} label gesprochener Name @param {string} cls Platz und Gr\u00F6\u00DFe im jeweiligen Fenster; `is-corner` = in der Ecke oben rechts */\nexport const closeButtonHtml = (label, cls) => `<button type=\"button\" class=\"close-btn ${cls}\" aria-label=\"${label}\" data-aria=\"close\"><i class=\"fas fa-xmark\"></i></button>`;\n"],
+  "mappings": "AAKO,IAAMA,EAAkB,CAACC,EAAOC,IAAQ,0CAA0CA,CAAG,iBAAiBD,CAAK",
+  "names": ["closeButtonHtml", "label", "cls"]
+}
