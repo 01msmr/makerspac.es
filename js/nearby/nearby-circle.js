@@ -22,7 +22,7 @@ function swallowClick() {
 export class SearchCircle {
   /**
    * @param {any} map Leaflet-Karte
-   * @param {(center: { lat: number, lng: number }) => void} onMoved nach dem Verschieben
+   * @param {(center: { lat: number, lng: number }, isDragging?: boolean) => void} onMoved beim und nach dem Verschieben
    * @param {() => void} [onGrab] beim Anfassen
    */
   constructor(map, onMoved, onGrab) {
@@ -148,6 +148,7 @@ export class SearchCircle {
       if (!this.isDragging) return;
       const { lat, lng } = map.mouseEventToLatLng(e);
       layer.setLatLng([circleStart.lat + lat - mouseStart.lat, circleStart.lng + lng - mouseStart.lng]);
+      this.onMoved(layer.getLatLng(), true);
     };
     const onUp = () => {
       if (!this.isDragging) return;

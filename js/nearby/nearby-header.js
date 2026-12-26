@@ -19,6 +19,7 @@ const { radiusOptions: RADII, defaultRadius } = AppConfig.settings;
 const MIN_RESULTS = 2;              // kleinster Umkreis mit mindestens so vielen Treffern
 const PHONE_CIRCLE_DELAY_MS = 500;  // Handy: erst Panel + Liste, dann Kreis und Kartenfahrt
 const RADIUS_UPDATE_MS = 320;       // Liste erst neu bauen, wenn die Pille angekommen ist
+const DRAG_UPDATE_MS = 100;         // beim Verschieben des Kreises zieht die Ansicht so oft nach
 const LONG_PRESS_GUARD_MS = 1200;   // so lange nach dem langen Tippen zählen contextmenu/click desselben Fingers nicht
 
 /** Umkreis, mit dem die Ansicht öffnet @param {{ distance: number }[]} spaces */
@@ -34,6 +35,7 @@ export class NearbyHeader {
     /** @type {{ street: string, city: string } | null} Adresse des Mittelpunkts (null = noch unbekannt) */
     this.address = null;
     this.lastLongPress = 0;
+    this.dragShown = 0;
     /** @type {ReturnType<typeof setTimeout> | undefined} */
     this.phoneZoomTimer = undefined;
   }
@@ -56,10 +58,14 @@ export class NearbyHeader {
     };
     this.popover = new NearbyPopover({ map, listingCore, ...callbacks });
     this.panel = new NearbyPanel({ listingCore, ...callbacks });
-    this.circle = new SearchCircle(map, ({ lat, lng }) => {
-      this.setCenter(lat, lng);
+    this.circle = new SearchCircle(map, ({ lat, lng }, isDragging) => {
+      if (isDragging) {
+        if (performance.now() - this.dragShown < DRAG_UPDATE_MS) return;
+        this.dragShown = performance.now();
+      }
+      this.setCenter(lat, lng, !isDragging);   // die Adresse erst beim Loslassen erfragen, nicht unterwegs
       this.render();
-    }, callbacks.onGrab);
+    }, () => { listingCore.clearAllHoverEffects(); callbacks.onGrab(); });
     this.hint = new NearbyHint(() => this.popover.isOpen, (event) => this.foundAt(event));
     this.setupTriggers();
   }
@@ -183,13 +189,14 @@ export class NearbyHeader {
     else if (this.panel.isOpen) this.panel.show(this.view());
   }
 
-  /** @param {number} lat @param {number} lon */
-  setCenter(lat, lon) {
+  /** @param {number} lat @param {number} lon @param {boolean} [isSettled] false = noch unterwegs: ohne Adresse, nur Koordinaten */
+  setCenter(lat, lon, isSettled = true) {
     this.center = { lat, lon };
     this.byDistance = (appContext.locations ?? [])
       .map((/** @type {any} */ l) => ({ ...l, distance: AppConfig.calculateDistance(lat, lon, l.loc.lat, l.loc.long) }))
       .sort((/** @type {NearbySpace} */ a, /** @type {NearbySpace} */ b) => a.distance - b.distance);
-    this.lookUpAddress(this.center);
+    if (isSettled) this.lookUpAddress(this.center);
+    else this.address = null;
   }
 
   /** @param {number} radius */

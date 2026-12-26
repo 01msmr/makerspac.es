@@ -187,6 +187,7 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       await page.mouse.move(from.x, from.y);
       await page.mouse.down();
       await page.mouse.move(from.x + 60, from.y - 90, { steps: 6 });
+      await until(async () => assert.notEqual(await ids(), before, 'die Liste zieht schon beim Ziehen nach'));
       await page.mouse.up();
       await page.waitForFunction(([sel, old]) => [...document.querySelectorAll(sel)].map(e => e.dataset.locationId).join() !== old, [`${POP} .listing-item`, before]);
       const now = await circle(page);
