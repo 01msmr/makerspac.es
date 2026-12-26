@@ -29,6 +29,8 @@ export class SearchCircle {
     this.map = map;
     this.onMoved = onMoved;
     this.onGrab = onGrab;
+    /** Während des Ziehens (nur im Testentwurf, nearest-mode.js) @type {((center: { lat: number, lng: number }) => void) | undefined} */
+    this.onDrag = undefined;
     /** @type {any} */
     this.layer = null;
     this.isDragging = false;
@@ -148,6 +150,7 @@ export class SearchCircle {
       if (!this.isDragging) return;
       const { lat, lng } = map.mouseEventToLatLng(e);
       layer.setLatLng([circleStart.lat + lat - mouseStart.lat, circleStart.lng + lng - mouseStart.lng]);
+      this.onDrag?.(layer.getLatLng());
     };
     const onUp = () => {
       if (!this.isDragging) return;

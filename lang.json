@@ -1805,6 +1805,42 @@
       "nl": "grotere straal",
       "da": "større radius",
       "uk": "більший радіус"
+    },
+    "lcCount": {
+      "de": "Anzahl",
+      "en": "Count",
+      "fr": "Nombre",
+      "it": "Numero",
+      "nl": "Aantal",
+      "da": "Antal",
+      "uk": "Кількість"
+    },
+    "lcWithin": {
+      "de": "bis {km} km Luftlinie · /lc beendet den Test",
+      "en": "within {km} km as the crow flies · /lc ends the test",
+      "fr": "jusqu’à {km} km à vol d’oiseau · /lc arrête le test",
+      "it": "entro {km} km in linea d’aria · /lc termina il test",
+      "nl": "tot {km} km hemelsbreed · /lc stopt de test",
+      "da": "op til {km} km i fugleflugt · /lc stopper testen",
+      "uk": "до {km} км по прямій · /lc завершує тест"
+    },
+    "lcFar": {
+      "de": "Nichts in der Nähe: das nächste ist {km} km entfernt",
+      "en": "Nothing nearby: the closest is {km} km away",
+      "fr": "Rien à proximité : le plus proche est à {km} km",
+      "it": "Niente nelle vicinanze: il più vicino è a {km} km",
+      "nl": "Niets in de buurt: de dichtstbijzijnde is {km} km ver",
+      "da": "Intet i nærheden: det nærmeste er {km} km væk",
+      "uk": "Поруч нічого: найближчий за {km} км"
+    },
+    "lcOn": {
+      "de": "Test an: die 5 nächsten. „/lc“ beendet ihn.",
+      "en": "Test on: the 5 closest. “/lc” ends it.",
+      "fr": "Test activé : les 5 plus proches. « /lc » l’arrête.",
+      "it": "Test attivo: i 5 più vicini. «/lc» lo termina.",
+      "nl": "Test aan: de 5 dichtstbijzijnde. “/lc” stopt hem.",
+      "da": "Test til: de 5 nærmeste. “/lc” stopper den.",
+      "uk": "Тест увімкнено: 5 найближчих. «/lc» завершує."
     }
   },
   "consent": {

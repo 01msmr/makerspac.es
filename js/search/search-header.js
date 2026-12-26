@@ -121,6 +121,14 @@ export class SearchHeader {
   _onInput() {
     // „/admin“: Admin-Review sofort in neuem Tab (wie „/demo“, ohne Enter). Geblockt → Text bleibt, Enter öffnet (handleGlobalKeydown)
     if (isAdminCommand(this.searchBar.value) && openAdminTab()) { this.clearSearch(); return; }
+    // „/lc“: Testentwurf für „In der Nähe“ ein/aus (nearest-mode.js, erst dann geladen)
+    if (/^\/lc$/i.test(this.searchBar.value.trim())) {
+      this.clearSearch();
+      if (isPhone()) appContext.mobileFilterUI?.close?.();
+      import('../nearby/nearest-mode.js').then(mode => mode.toggle(appContext.nearbyHeader));
+      return;
+    }
+    if (this.searchBar.value === '/l') return;
     // „/zoom“: Zoom-Anzeige ein/aus (Zahl am Mauszeiger/Berührpunkt, Chip „zoom“ in Suchleiste bzw. Karte, bis er entfernt wird).
     // Beim Tippen („/“, „/z“, …) und beim Absenden bleibt die Suche unberührt: kein Filter, kein Auto-Zoom (die Karte bleibt, wo sie ist).
     const value = this.searchBar.value;

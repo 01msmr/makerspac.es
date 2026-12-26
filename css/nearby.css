@@ -197,6 +197,11 @@
   opacity: 0.5;
 }
 
+.nearby-lc-info {   /* Testentwurf (nearest-mode.js): wie weit die Treffer reichen */
+  font-size: 0.8em;
+  text-align: center;
+}
+
 .nearby-header-row-address {
   font-size: 0.8em;
   color: var(--nearby-muted);

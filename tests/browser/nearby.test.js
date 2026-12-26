@@ -64,6 +64,51 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
   });
 
   await Promise.all([
+    flow('Testentwurf „/lc“: die 5 nächsten, Filter bleiben, Popup erst mit Enter, Liste verdeckt nichts; „/lc“ stellt zurück', DESKTOP, async page => {
+      await page.evaluate(() => { location.hash = '#/germany?laser'; });
+      await page.waitForTimeout(1500);
+      await page.fill('#search-bar', '/lc');
+      await page.waitForFunction(() => sessionStorage.getItem('lc') === '1' && !document.querySelector('#search-bar').value);
+      await page.evaluate(() => window.app.map.setView([51.3, 7.2], 9, { animate: false }));   // der Filter hat die Karte verstellt
+      await page.waitForTimeout(500);
+      await page.mouse.click(START.x, START.y, { button: 'right' });
+      await page.locator(POP).waitFor();
+      assert.equal(await count(page), 5);
+      assert.equal(await value(page), 5);
+      await page.locator('.nearby-lc-info', { hasText: 'Luftlinie' }).waitFor();
+      const onlyFiltered = () => page.evaluate(async () => {
+        const { appContext } = await import('/js/shared/app-context.js');
+        const shown = appContext.searchFilter.lastFilteredIds;
+        return appContext.searchFilter.hasActiveFilters() && [...document.querySelectorAll('.nearby-popover .listing-item')].every(e => shown.has(Number(e.dataset.locationId)));
+      });
+      assert.ok(await onlyFiltered(), 'der Laser-Filter gilt weiter');
+      await page.keyboard.press('ArrowRight');
+      await until(async () => assert.equal(await count(page), 10));
+      await page.keyboard.press('ArrowLeft');
+      await until(async () => assert.equal(await count(page), 5));
+      await page.waitForTimeout(800);
+      await page.keyboard.press('ArrowDown');
+      await page.waitForTimeout(900);
+      assert.equal(await page.locator('.leaflet-popup:not(.popup-peek)').count(), 0, 'Überfahren öffnet kein Popup');
+      assert.equal(await page.evaluate(() => window.app.map.getPane('linePinPane').children.length), 1, 'Linie und Pin');
+      await page.keyboard.press('Enter');
+      await page.locator('.leaflet-popup .leaflet-popup-content-wrapper').waitFor();
+      await page.waitForTimeout(900);
+      assert.equal(await page.locator(POP).count(), 1, 'die Liste bleibt');
+      const a = await page.locator('.leaflet-popup-content-wrapper').boundingBox(), b = await page.locator(POP).boundingBox();
+      assert.ok(a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y, JSON.stringify([a, b]));
+      await page.keyboard.press('Escape');
+      await page.locator(POP).waitFor({ state: 'detached' });
+      await until(async () => assert.equal(await page.locator('.leaflet-popup').count(), 0));
+      await page.fill('#search-bar', '/lc');
+      await page.waitForFunction(() => !sessionStorage.getItem('lc'));
+      await ready(page);
+      await page.waitForTimeout(1500);
+      await page.mouse.click(START.x, START.y, { button: 'right' });
+      await page.locator(POP).waitFor();
+      assert.equal(await page.locator('.nearby-lc-info').count(), 0, 'wieder der Umkreis');
+    }),
+
     desktop('Popover: Trefferzahl, Entfernungen aufsteigend, Adresse, Kreis; Escape räumt alles weg', async page => {
       assert.equal(await headCount(page), await count(page));
       assert.ok(await count(page) >= 2, 'kleinster Umkreis mit mindestens zwei Treffern');

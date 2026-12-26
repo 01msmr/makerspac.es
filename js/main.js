@@ -123,6 +123,8 @@ const CONFIG = AppConfig;
         const nearbyHeader = new NearbyHeader();
         nearbyHeader.init(map, listingCore);
         appContext.nearbyHeader = nearbyHeader;
+        // Testentwurf (?lc oder „/lc“ im Suchfeld, gilt für den Tab)
+        if (new URLSearchParams(location.search).has('lc') || sessionStorage.getItem('lc')) (await import('./nearby/nearest-mode.js')).enable(nearbyHeader);
       } catch (err) {
         console.warn('Nearby konnte nicht geladen werden:', err);
       }

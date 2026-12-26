@@ -58,6 +58,7 @@ class ListingCore {
     this.dropdownItems = [];
     this.connectionWeight = AppConfig.settings.connectionWeightSearch;
     this.popupTimeout = null;
+    this.hoverOpensPopup = true;   // false: nur Linie und Pin (nearest-mode.js)
     this.isDropdownHovering = false;
 
     // Mutual Exclusion zwischen Maus und Tastatur
@@ -457,6 +458,7 @@ class ListingCore {
       this.popupTimeout = setTimeout(() => {
         if (this.isDropdownHovering) {
           if (wait) showPin();
+          if (!this.hoverOpensPopup) return;
           targetMarker._openedByHover = true;
           targetMarker.openPopup();
         }
