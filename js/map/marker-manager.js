@@ -391,8 +391,8 @@ function _applyPopupCloseHandler(marker) {
   });
 }
 
-// --- Hover (nur Maus): flaches Popup mit Name und Tür, Pin etwas größer. Zum ganzen wächst es per Klick (Pin oder flaches Popup) oder wenn die Maus auf dem
-// flachen Popup verweilt — nicht schon am Pin, sonst gingen beim bloßen Darüberfahren überall Popups auf ---
+// --- Hover (nur Maus): flaches Popup als Namensschild (Name, Tür), Pin etwas größer. Zum ganzen wächst es nur per Klick auf den Pin,
+// sonst gingen beim bloßen Darüberfahren überall Popups auf ---
 
 /**
  * @param {LeafletMarker} marker
@@ -413,7 +413,6 @@ function peekAt(marker, location) {
   showPeek(map, marker, location, {
     html: popupContent(location),
     options: POPUP_OPTIONS,
-    onOpen: () => marker.openPopup(),
     onHide: () => {
       markerStateManager.setState(marker.locationId, { isHovering: false });
       updateMarkerIcon(marker, location);

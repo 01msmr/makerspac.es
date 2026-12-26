@@ -447,7 +447,7 @@ test('Karte', { concurrency: 4 }, async t => {
       assert.ok(inside.zoom > start.zoom);
     }),
 
-    flow('Desktop: Maus auf einem Pin zeigt das flache Popup; Klick auf Pin oder flaches Popup öffnet das ganze (Verweilen nicht); ein weiterer Klick auf den Pin schrumpft es zurück', DESKTOP, async page => {
+    flow('Desktop: Maus auf einem Pin zeigt das flache Popup; Klick auf den Pin öffnet das ganze (das flache ist nur ein Schild); ein weiterer Klick auf den Pin schrumpft es zurück', DESKTOP, async page => {
       await settledZoom(page);
       const pin = await page.evaluate(() => {
         for (const [id, { _icon: icon }] of window.app.markerById) {
@@ -464,7 +464,6 @@ test('Karte', { concurrency: 4 }, async t => {
       const open = {
         'sofort geklickt': () => page.mouse.click(pin.x, pin.y),
         'lange auf dem Pin, dann geklickt': async () => { await page.waitForTimeout(1700); assert.deepEqual(await popups(), [1, 0]); await page.mouse.click(pin.x, pin.y); },
-        'flaches Popup geklickt': () => page.locator('.popup-peek').click(),
       };
       for (const [name, act] of Object.entries(open)) {
         await page.mouse.move(pin.x, pin.y, { steps: 3 });
@@ -494,9 +493,9 @@ test('Karte', { concurrency: 4 }, async t => {
       }
       await page.mouse.move(pin.x, pin.y, { steps: 3 });
       await until(async () => assert.deepEqual(await popups(), [1, 0]));
-      await page.locator('.popup-peek').hover();
-      await page.waitForTimeout(700);
-      assert.deepEqual(await popups(), [1, 0], 'Verweilen darauf: es bleibt flach stehen');
+      const label = await page.locator('.popup-peek .leaflet-popup-content-wrapper').boundingBox();
+      const catches = await page.evaluate(({ x, y, width, height }) => !!document.elementFromPoint(x + width / 2, y + height / 2)?.closest('.popup-peek'), label);
+      assert.equal(catches, false, 'das Schild lässt die Maus durch');
       await page.mouse.move(1, 300);
       await until(async () => assert.deepEqual(await popups(), [0, 0], 'Maus weg: flaches Popup weg'));
     }),

@@ -1,6 +1,6 @@
 // @ts-check
-// popup-peek.js — flaches Popup beim Überfahren eines Pins (nur Maus): Name und Tür. Wächst nur beim Klick zum ganzen Popup (nie von selbst);
-// ein Klick auf den Pin lässt es wieder zum flachen schrumpfen.
+// popup-peek.js — flaches Popup beim Überfahren eines Pins (nur Maus): reines Namensschild (Name und Tür), lässt die Maus durch (popup.css).
+// Der Klick auf den Pin lässt daraus das ganze Popup wachsen, ein weiterer lässt es wieder zum Schild schrumpfen.
 
 /** @typedef {import('../shared/types.js').MakerSpace} MakerSpace */
 
@@ -8,7 +8,7 @@ import AppConfig, { POPUP_OFFSET } from '../shared/config.js';
 import { doorIcon } from './cluster-names.js';
 import { adjustPopupPosition } from './popup-place.js';
 
-/** Schützt vor Doppelklicks: So lange nach dem Öffnen schließt ein Klick auf den Pin nicht, und so lange reagieren Links und Knöpfe im Popup nicht: ein Klick, der noch dem flachen galt, träfe sonst, was gerade darunter auftaucht */
+/** Schützt vor Doppelklicks: So lange nach dem Öffnen schließt ein Klick auf den Pin nicht, und so lange reagieren Links und Knöpfe im Popup nicht: ein zweiter Klick träfe sonst, was gerade darunter auftaucht */
 export const CLICK_GUARD_MS = 400;
 
 /** @type {{ marker: any, popup: any, onHide: () => void } | null} */ let peek = null;
@@ -35,9 +35,9 @@ function sideOf(map, latlng, html, options) {
 
 /**
  * @param {any} map @param {any} marker @param {MakerSpace} location
- * @param {{ html: string, options: any, onOpen: () => void, onHide: () => void }} full das ganze Popup: Inhalt, Leaflet-Optionen, öffnen · onHide: flaches ist weg
+ * @param {{ html: string, options: any, onHide: () => void }} full das ganze Popup: Inhalt, Leaflet-Optionen · onHide: flaches ist weg
  */
-export function showPeek(map, marker, location, { html, options, onOpen, onHide }) {
+export function showPeek(map, marker, location, { html, options, onHide }) {
   clearTimeout(hideTimer);
   if (peek?.marker === marker) return;
   hidePeek();
@@ -54,13 +54,10 @@ export function showPeek(map, marker, location, { html, options, onOpen, onHide 
   peek = { marker, popup, onHide };
 
   const element = popup.getElement();
-  element.addEventListener('mouseenter', () => clearTimeout(hideTimer));   // unter der Maus bleibt es stehen
-  element.addEventListener('mouseleave', hidePeekSoon);
-  element.addEventListener('click', (/** @type {Event} */ e) => { e.stopPropagation(); onOpen(); });
   map.once('zoomstart', () => hidePeek(marker, { instant: true }));   // beim Zoomen wanderte ein schwindendes davon
 }
 
-/** Maus hat Pin oder flaches Popup verlassen: kurz stehen lassen, damit sie den Weg vom einen zum anderen schafft */
+/** Maus hat den Pin verlassen: kurz stehen lassen, damit es beim Streifen des Randes nicht flackert */
 export function hidePeekSoon() {
   clearTimeout(hideTimer);
   hideTimer = setTimeout(hidePeek, AppConfig.settings.peekHideMs);

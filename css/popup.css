@@ -142,8 +142,10 @@
 /* ═══ Flaches Popup beim Überfahren (popup-peek.js) ═══ */
 .popup-peek {
   --radius-panel: 17px;   /* halbe Höhe: halbrunde Enden für Fläche, Rand, Schatten und Unschärfe */
-  cursor: pointer;
 }
+/* Reines Namensschild: Maus und Klick gehen durch, so verdeckt es keinen Nachbar-Pin (Leaflet setzt die Spitze auf auto, daher auch `*`) */
+.popup-peek,
+.popup-peek * { pointer-events: none; }
 .popup-peek .leaflet-popup-content-wrapper { min-width: 72px; }   /* gerade Kante für die Spitze */
 .popup-peek .leaflet-popup-content {
   margin: 6px 14px;

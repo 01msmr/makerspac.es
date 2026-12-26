@@ -105,7 +105,7 @@ const SETTINGS = {
   debounceMs:             150,
   zoomDebounceMs:         800,
   fitContextShare:       0.12,   // nah heran (ab Stufe 14) bleibt rundum so viel der kürzeren Kartenseite frei, mind. 80 px (zoom-manager.js)
-  peekHideMs:            300,    // so lange bleibt das flache Popup nach dem Verlassen stehen: Weg vom Pin dorthin
+  peekHideMs:            170,    // so lange bleibt das Namensschild nach dem Verlassen des Pins stehen
   popupMorphMs:          150,    // flaches Popup ↔ ganzes Popup
   popupScaleMs:          120,    // Popup wächst aus der Pfeilspitze bzw. schrumpft hinein
   namesShowMs:           225,    // Maus so lange auf einem Kreis → Namensliste (beim Darüberstreichen öffnet sich nichts)
