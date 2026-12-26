@@ -53,7 +53,7 @@ export class SearchCircle {
     this.layer = L.circle([lat, lon], {
       radius,
       color: AppConfig.getHoverColor(),
-      weight: 3,
+      weight: 4.8,
       fillOpacity: 0.15,
       interactive: canDrag,
       bubblingMouseEvents: false,
