@@ -376,7 +376,7 @@ Wenn `_isOnLocationRoute = true` und kein Query/Pill aktiv → Fast-Path: nur `a
 - **Startzoom — EINE Regel für Handy, Tablet und Desktop (`ZoomManager.fitView`):** Die Karte reicht bis zur Displaykante; eingepasst werden die Pins aber in ein
   kleineres Feld (`FIT_MARGINS`): seitlich `POPUP_PIN_MARGIN` (44 px, `config.js`) zum Rand, zu Logo, Zahnrad und Suche — so passt jedes Popup, ohne dass die Karte
   beim Antippen verrutscht (der Pfeil kann nur bis zur Popup-Rundung wandern) —, oben Statusleiste/Dynamic Island (`--safe-top` in `tokens.css`, `safeTop()`) plus Höhe
-  des großen Pins. Unterschiedlich ist nur die Anfahrt (Handy/Tablet `showArea` direkt, Desktop `flyToBoundsTight` mit Flug). Popups platziert allein
+  des großen Pins. Unterschiedlich ist nur die Anfahrt (Handy/Tablet `showArea` direkt, Desktop `flyExact` mit Flug und grauem Rahmen, beide aus `destination()`). Popups platziert allein
   `adjustPopupPosition`: Sie weichen Statusleiste, Logo, Zahnrad und Suche aus, solange Platz ist; sonst dürfen sie über das Logo (es wird blass: `dimCovered`).
   Eingepasst wird beim Öffnen und nach jeder Kartenfahrt (nicht nach dem Ziehen von Hand); am Handy/Tablet öffnet ein Link das Popup erst, wenn die Karte steht (`zoomManager.isBusy`).
   Das Logo liegt nie über Pins. Wächter: `tests/browser/map.test.js`.

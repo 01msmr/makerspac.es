@@ -189,13 +189,33 @@ test('Karte', { concurrency: 4 }, async t => {
       await until(async () => assert.doesNotMatch(await button.getAttribute('class'), /visible/));
     }),
 
+    flow('Desktop: Der graue Rahmen zeigt genau das Zielbild, auch bei nur einem Treffer', DESKTOP, async page => {
+      await settledZoom(page);   // der Startflug liefe sonst dazwischen
+      for (const places of [[[51.03, 4.48]], [[52.52, 13.4], [52.48, 13.45], [52.5, 13.3]]]) {
+        await page.evaluate(places => {
+          const { zoomManager: z, map } = window.app;
+          z.executeNormalZoom(places.map(at => L.marker(at)));
+          map.eachLayer(layer => { if (layer.options.className === 'zoom-preview-overlay') window.hole = L.latLngBounds(layer.getLatLngs()[1]); });
+        }, places);
+        await until(async () => {
+          const off = await page.evaluate(() => {
+            const { zoomManager: z, map } = window.app, size = map.getSize();
+            const a = map.latLngToContainerPoint(window.hole.getNorthWest()), b = map.latLngToContainerPoint(window.hole.getSouthEast());
+            return { busy: z._isAutoZooming, px: Math.round(Math.max(Math.abs(a.x), Math.abs(a.y), Math.abs(b.x - size.x), Math.abs(b.y - size.y))) };
+          });
+          assert.equal(off.busy, false);
+          assert.ok(off.px <= 2, `${places.length} Treffer: Rahmen weicht am Ziel ${off.px} px vom Bildrand ab`);
+        });
+      }
+      await until(async () => assert.equal(await page.locator('path.zoom-preview-overlay').count(), 0, 'danach ist er weg'));
+    }),
+
     flow('Während des Startflugs suchen: Die Karte landet beim neuen Ziel, kein Knopf „zurück“, das Mausrad bleibt stufenlos', DESKTOP, async page => {
       await page.clock.setSystemTime(NOON);
       await page.evaluate(() => {
         const { zoomManager: z, map } = window.app, to = (lat, lng) => [{ getLatLng: () => L.latLng(lat, lng) }];
-        const around = (lat, lng) => L.latLngBounds([lat - .1, lng - .1], [lat + .1, lng + .1]);
-        z.executeThreeFrameZoom(map.getBounds(), around(48.1, 11.5), to(48.1, 11.5));                       // München …
-        setTimeout(() => z.executeThreeFrameZoom(map.getBounds(), around(53.55, 10), to(53.55, 10)), 300);   // … doch lieber Hamburg
+        z.executeThreeFrameZoom(to(48.1, 11.5));                       // München …
+        setTimeout(() => z.executeThreeFrameZoom(to(53.55, 10)), 300);   // … doch lieber Hamburg
       });
       await page.waitForTimeout(3000);   // beide Flüge; ein ausgelasteter Rechner braucht länger → danach auf das Ergebnis warten
       await until(async () => {

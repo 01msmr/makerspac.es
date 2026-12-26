@@ -13,7 +13,7 @@ export const isZoomCommandPrefix = value => /^\/(z(o(o(m)?)?)?)?$/i.test(String(
 export const formatZoom = z => (Number.isInteger(z) ? String(z) : (Math.round(z * 10) / 10).toString());
 
 // zoom-manager.js - Zentrale Zoom-Logik für die Karte
-// Enthält: Auto-Zoom, Three-Frame-Zoom, Zoom-Preview-Frames, Overlap-Detection
+// Enthält: Auto-Zoom, Three-Frame-Zoom, Zoom-Preview-Frames
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // POLYGON-FIT
@@ -44,6 +44,7 @@ function contextMargins(zoom, shorter, base) {
   const grow = (/** @type {number} */ margin) => margin + share * Math.max(wide - margin, 0);
   return { top: grow(base.top), right: grow(base.right), bottom: grow(base.bottom), left: grow(base.left) };
 }
+const SINGLE_PIN_ZOOM = 13;   // Suche mit nur einem Treffer: so nah heran
 const ZOOM_OUT_MIN = 0.3;   // ab so vielen Zoomstufen ist es ein Herauszoomen, darunter nur ein Zurechtrücken
 
 /**
@@ -171,10 +172,6 @@ class ZoomManager {
     /** Laufende Nummer des Auto-Zooms: Ein neuer löst den alten ab, dessen Rest (zweite Flughälfte, Aufräumen) dann nicht mehr zählt */
     this._run = 0;
 
-    // Overlap Detection
-    this.overlapCheckInterval = null;
-    this.overlapCheckFunction = null;
-
     // Zoom Indicator
     this.zoomIndicator = null;
     this.zoomIndicatorActive = false;
@@ -279,8 +276,8 @@ class ZoomManager {
 
       // Nur wenn das Ziel gerade gar nicht zu sehen ist, erst hinaus (Orientierung); sonst führt der Weg direkt hinein
       const view = this.map.getBounds();
-      if (view.contains(newBounds.getCenter())) this.executeNormalZoom(newBounds, markersToZoom);
-      else this.executeThreeFrameZoom(view, newBounds, markersToZoom);
+      if (view.contains(newBounds.getCenter())) this.executeNormalZoom(markersToZoom);
+      else this.executeThreeFrameZoom(markersToZoom);
 
       this.previousZoomBounds = newBounds;
     }
@@ -335,7 +332,6 @@ class ZoomManager {
   _zoomOut(bounds, latlngs, center, zoom) {
     this.cancelAutoZoom();
     this.removeAllZoomFrames();
-    this.stopDropdownOverlapDetection();
     this.suggestionsDropdown?.classList.remove('is-zooming');
     document.getElementById('map')?.classList.remove('map-is-zooming');
     this.flyToArea(bounds, latlngs, center, zoom);
@@ -367,17 +363,24 @@ class ZoomManager {
   }
 
   /**
-   * Zoomt auf die Bounds, sodass alle Pins im freien Polygon liegen
-   * (Viewport minus Logo- und Search/Dropdown-Fläche).
-   * @param {import('leaflet').LatLngBounds} bounds
-   * @param {object} [options] - flyTo-Optionen
-   * @param {import('leaflet').LatLng[]|null} [latlngs] - Pin-Positionen;
-   *        ohne latlngs wird die Bounding-Box (4 Ecken) gefittet
+   * Ziel eines Auto-Zooms: ein Pin = SINGLE_PIN_ZOOM, sonst alle in der freien Kartenfläche. Rahmen und Flug nehmen dieses EINE Ziel
+   * @param {any[]} markers @returns {{center: import('leaflet').LatLng, zoom: number}}
    */
-  flyToBoundsTight(bounds, options = {}, latlngs = null) {
+  destination(markers) {
+    if (markers.length === 1) return { center: markers[0].getLatLng(), zoom: SINGLE_PIN_ZOOM };
+    return this.fitView(L.featureGroup(markers).getBounds().pad(0.05), markers.map(mk => mk.getLatLng()));
+  }
+
+  /** Was die Karte bei diesem Ziel zeigt @param {{center: any, zoom: number}} target */
+  viewportAt({ center, zoom }) {
+    const half = this.map.getSize().divideBy(2), point = this.map.project(center, zoom);
+    return L.latLngBounds(this.map.unproject(point.subtract(half), zoom), this.map.unproject(point.add(half), zoom));
+  }
+
+  /** Flug genau dorthin, auch auf Zwischenstufen @param {{center: any, zoom: number}} target @param {number} duration */
+  flyExact({ center, zoom }, duration) {
     this.map.options.zoomSnap = 0;
-    const { center, zoom } = this.fitView(bounds, latlngs);
-    this.map.flyTo(center, zoom, options);
+    this.map.flyTo(center, zoom, { duration });
     this.map.once('moveend', () => { this.map.options.zoomSnap = this._zoomSnap; });
   }
 
@@ -441,24 +444,19 @@ class ZoomManager {
     };
   }
 
-  executeNormalZoom(bounds, markersToZoom) {
+  executeNormalZoom(markersToZoom) {
     this.removeAllZoomFrames();
-    this.stopDropdownOverlapDetection();
-
-    const frameInfo = this.createZoomPreviewFrame(bounds);
-
-    if (this.shouldActivateTransparency(bounds)) {
-      this.startDropdownOverlapDetection(frameInfo.extendedBounds);
-    }
-
-    this.executeZoom(markersToZoom, false, frameInfo.layer);
+    const target = this.destination(markersToZoom);
+    this.executeZoom(target, this.createZoomPreviewFrame(this.viewportAt(target)));
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
   // THREE-FRAME ZOOM (Für große Distanzen)
   // ═══════════════════════════════════════════════════════════════════════════
 
-  async executeThreeFrameZoom(firstBounds, secondBounds, markersToZoom) {
+  async executeThreeFrameZoom(markersToZoom) {
+    const firstBounds = this.map.getBounds();
+    const target = this.destination(markersToZoom), secondBounds = this.viewportAt(target);
     const DURATION_PART_1 = 0.85;
     const DURATION_PART_2 = 1.0;
 
@@ -473,53 +471,38 @@ class ZoomManager {
     mapContainer?.classList.add('map-is-zooming');
     this._isAutoZooming = true;
     const run = ++this._run;
-    this.stopDropdownOverlapDetection();
 
-    const firstFrameInfo = this.createZoomPreviewFrame(firstBounds);
-    /** @type {{ layer: any, extendedBounds: any } | undefined} */
-    let secondFrameInfo;
+    const firstFrame = this.createZoomPreviewFrame(firstBounds);
+    /** @type {any} */ let secondFrame;
 
     setTimeout(() => {
       if (run !== this._run) return;
-      secondFrameInfo = this.createZoomPreviewFrame(secondBounds);
-      if (this.shouldActivateTransparency(secondBounds)) {
-        this.startDropdownOverlapDetection(secondFrameInfo.extendedBounds);
-      }
+      secondFrame = this.createZoomPreviewFrame(secondBounds);
     }, (DURATION_PART_1 * 1000) / 2);
 
     // Phase 1: Zoom Out
     await new Promise(resolve => {
       this.map.once('zoomend moveend', resolve);
-      this.flyToBoundsTight(combinedBounds, { duration: DURATION_PART_1 });
+      this.flyExact(this.fitView(combinedBounds), DURATION_PART_1);
     });
 
-    this.removeZoomPreviewFrame(firstFrameInfo.layer);
+    this.removeZoomPreviewFrame(firstFrame);
     await new Promise(resolve => setTimeout(resolve, 500));
-    if (run !== this._run) return this.removeZoomPreviewFrame(secondFrameInfo?.layer);   // inzwischen neu gesucht: nicht mehr zum alten Ziel fliegen
-
-    this.stopDropdownOverlapDetection();
+    if (run !== this._run) return this.removeZoomPreviewFrame(secondFrame);   // inzwischen neu gesucht: nicht mehr zum alten Ziel fliegen
 
     // Phase 2: Zoom In
     await new Promise(resolve => {
       this.map.once('zoomend moveend', resolve);
-      if (markersToZoom.length > 1) {
-        this.flyToBoundsTight(
-          L.featureGroup(markersToZoom).getBounds().pad(0.05),
-          { duration: DURATION_PART_2 },
-          markersToZoom.map(mk => mk.getLatLng())
-        );
-      } else {
-        this.map.flyTo(markersToZoom[0].getLatLng(), 13, { duration: DURATION_PART_2 });
-      }
+      this.flyExact(target, DURATION_PART_2);
     });
 
-    if (run !== this._run) return this.removeZoomPreviewFrame(secondFrameInfo?.layer);
+    if (run !== this._run) return this.removeZoomPreviewFrame(secondFrame);
     this._isAutoZooming = false;
     this.suggestionsDropdown?.classList.remove('is-zooming');
     mapContainer?.classList.remove('map-is-zooming');
 
     setTimeout(() => {
-      this.removeZoomPreviewFrame(secondFrameInfo?.layer);
+      this.removeZoomPreviewFrame(secondFrame);
     }, 800);
   }
 
@@ -527,27 +510,16 @@ class ZoomManager {
   // ZOOM EXECUTION
   // ═══════════════════════════════════════════════════════════════════════════
 
-  executeZoom(markersToZoom, keepFrame = false, frameToRemove = null) {
-    this.stopDropdownOverlapDetection();
-
+  executeZoom(target, frame) {
     this._isAutoZooming = true;
     const run = ++this._run;
-    const zoomOptions = { duration: 1.0 };
     const zoomPromise = new Promise(resolve => {
       this.map.once('zoomend moveend', resolve);
-      if (markersToZoom.length > 1) {
-        this.flyToBoundsTight(
-          L.featureGroup(markersToZoom).getBounds().pad(0.05),
-          zoomOptions,
-          markersToZoom.map(mk => mk.getLatLng())
-        );
-      } else {
-        this.map.flyTo(markersToZoom[0].getLatLng(), 13, zoomOptions);
-      }
+      this.flyExact(target, 1.0);
     });
 
     zoomPromise.then(() => {
-      if (!keepFrame) this.removeZoomPreviewFrame(frameToRemove);
+      this.removeZoomPreviewFrame(frame);
       if (run !== this._run) return;
       this._isAutoZooming = false;
       this.suggestionsDropdown?.classList.remove('is-zooming');
@@ -559,43 +531,16 @@ class ZoomManager {
   // ZOOM PREVIEW FRAMES
   // ═══════════════════════════════════════════════════════════════════════════
 
-  createZoomPreviewFrame(bounds) {
-    const mapContainer = document.getElementById('map');
-    const viewportWidth = mapContainer.clientWidth;
-    const viewportHeight = mapContainer.clientHeight;
-
-    const centerLat = bounds.getCenter().lat;
-    const centerLng = bounds.getCenter().lng;
-    const targetZoom = this.map.getBoundsZoom(bounds);
-    const mapCenter = L.latLng(centerLat, centerLng);
-    const centerPoint = this.map.project(mapCenter, targetZoom);
-
-    const topLeft = this.map.unproject(
-      L.point(centerPoint.x - viewportWidth / 2, centerPoint.y - viewportHeight / 2),
-      targetZoom
-    );
-    const bottomRight = this.map.unproject(
-      L.point(centerPoint.x + viewportWidth / 2, centerPoint.y + viewportHeight / 2),
-      targetZoom
-    );
-
-    const bufferFactor = 1.05;
-    const frameWidth = (bottomRight.lng - topLeft.lng) * bufferFactor;
-    const frameHeight = (topLeft.lat - bottomRight.lat) * bufferFactor;
-
-    const extendedBounds = L.latLngBounds(
-      [centerLat - frameHeight / 2, centerLng - frameWidth / 2],
-      [centerLat + frameHeight / 2, centerLng + frameWidth / 2]
-    );
-
+  /** Grauer Schleier mit Loch: das Loch ist genau das, was die Karte am Ziel zeigt @param {import('leaflet').LatLngBounds} hole */
+  createZoomPreviewFrame(hole) {
     /** @type {[number, number][]} */
     const outerRing = [[-90, -180], [90, -180], [90, 180], [-90, 180]];
     /** @type {[number, number][]} */
     const innerRing = [
-      [extendedBounds.getNorth(), extendedBounds.getWest()],
-      [extendedBounds.getSouth(), extendedBounds.getWest()],
-      [extendedBounds.getSouth(), extendedBounds.getEast()],
-      [extendedBounds.getNorth(), extendedBounds.getEast()]
+      [hole.getNorth(), hole.getWest()],
+      [hole.getSouth(), hole.getWest()],
+      [hole.getSouth(), hole.getEast()],
+      [hole.getNorth(), hole.getEast()]
     ];
 
     const isDarkMode = AppConfig?.isDarkMode?.() || false;
@@ -620,7 +565,7 @@ class ZoomManager {
       }
     }, 50);
 
-    return { layer: zoomFrame, extendedBounds };
+    return zoomFrame;
   }
 
   removeZoomPreviewFrame(frameLayer) {
@@ -644,101 +589,6 @@ class ZoomManager {
         this.removeZoomPreviewFrame(layer);
       }
     });
-  }
-
-  // ═══════════════════════════════════════════════════════════════════════════
-  // TRANSPARENCY / OVERLAP DETECTION
-  // ═══════════════════════════════════════════════════════════════════════════
-
-  shouldActivateTransparency(bounds) {
-    const mapSize = this.map.getSize();
-    if (mapSize.x === 0 || mapSize.y === 0) return false;
-
-    const mapArea = mapSize.x * mapSize.y;
-    const frameTopLeft = this.map.latLngToContainerPoint(bounds.getNorthWest());
-    const frameBottomRight = this.map.latLngToContainerPoint(bounds.getSouthEast());
-    const frameWidth = Math.abs(frameBottomRight.x - frameTopLeft.x);
-    const frameHeight = Math.abs(frameBottomRight.y - frameTopLeft.y);
-    const frameArea = frameWidth * frameHeight;
-    const AREA_THRESHOLD = 0.50;
-
-    return (frameArea / mapArea) < AREA_THRESHOLD;
-  }
-
-  startDropdownOverlapDetection(zoomFrameBounds) {
-    this.stopDropdownOverlapDetection();
-
-    setTimeout(() => {
-      this.overlapCheckFunction = () => this.checkDropdownZoomFrameOverlap(zoomFrameBounds);
-      this.overlapCheckInterval = setInterval(this.overlapCheckFunction, 100);
-      this.checkDropdownZoomFrameOverlap(zoomFrameBounds);
-    }, 200);
-  }
-
-  checkDropdownZoomFrameOverlap(zoomFrameBounds) {
-    const dropdown = this.suggestionsDropdown;
-    if (!dropdown?.classList.contains('is-active')) {
-      this.resetDropdownOpacity();
-      return;
-    }
-
-    if (!zoomFrameBounds?.getNorthWest || !zoomFrameBounds?.getSouthEast) {
-      this.resetDropdownOpacity();
-      return;
-    }
-
-    const mapContainer = document.getElementById('map');
-    const mapRect = mapContainer.getBoundingClientRect();
-    const dropdownRect = dropdown.getBoundingClientRect();
-
-    const dropdownLeft = dropdownRect.left - mapRect.left;
-    const dropdownRight = dropdownRect.right - mapRect.left;
-
-    const frameTopLeft = this.map.latLngToContainerPoint(zoomFrameBounds.getNorthWest());
-    const frameBottomRight = this.map.latLngToContainerPoint(zoomFrameBounds.getSouthEast());
-
-    if (!frameTopLeft || !frameBottomRight || isNaN(frameTopLeft.x) || isNaN(frameBottomRight.x)) {
-      this.resetDropdownOpacity();
-      return;
-    }
-
-    const frameLeft = frameTopLeft.x;
-    const frameRight = frameBottomRight.x;
-    const frameWidth = frameRight - frameLeft;
-
-    if (frameWidth <= 0) {
-      this.resetDropdownOpacity();
-      return;
-    }
-
-    const overlapLeft = Math.max(dropdownLeft, frameLeft);
-    const overlapRight = Math.min(dropdownRight, frameRight);
-    const overlapWidth = Math.max(0, overlapRight - overlapLeft);
-    const overlapPercentage = overlapWidth / frameWidth;
-
-    const OVERLAP_THRESHOLD = 0.30;
-
-    if (overlapPercentage >= OVERLAP_THRESHOLD) {
-      this.reduceDropdownOpacity();
-    } else {
-      this.resetDropdownOpacity();
-    }
-  }
-
-  reduceDropdownOpacity() {
-    // Transparenz deaktiviert
-  }
-
-  resetDropdownOpacity() {
-    // Transparenz deaktiviert
-  }
-
-  stopDropdownOverlapDetection() {
-    if (this.overlapCheckInterval) {
-      clearInterval(this.overlapCheckInterval);
-      this.overlapCheckInterval = null;
-    }
-    this.resetDropdownOpacity();
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
