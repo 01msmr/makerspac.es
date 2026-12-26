@@ -288,6 +288,8 @@ test('Karte', { concurrency: 4 }, async t => {
       await page.locator('#suggestions-dropdown .listing-item[data-location-id]').nth(2).tap();   // ein offenes Popup bleibt beim Doppeltippen
       await page.locator('.leaflet-popup').waitFor();
       await page.waitForTimeout(1200);   // Popup fertig gewachsen, Karte ruhig
+      // Der Testfinger geht durchs Popup: Wo es liegt (auch nach spätem Umklappen), soll den Test nicht entscheiden
+      await page.addStyleTag({ content: '.leaflet-popup, .leaflet-popup * { pointer-events: none !important }' });
       const start = await settledZoom(page);
       const cdp = await page.context().newCDPSession(page);
       // Freie Stelle: weit weg von Pins und Kreisen (ein Tipp darauf würde selbst hineinfliegen), Platz zum Ziehen darunter
