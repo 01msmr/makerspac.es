@@ -72,7 +72,7 @@ test('Such-Kopf', { concurrency: 4 }, async t => {
       const pop = page.locator('.filter-popover');
       await page.click(pill('weekly'));
       assert.equal(await pop.locator('.filter-popover-item').count(), 9, '— · sieben Tage · irgendein Tag');
-      assert.equal(await pop.locator('.fa-circle').count(), 1, 'heute');
+      assert.equal(await pop.locator('.fa-calendar-day[aria-label="heute"]').count(), 1, 'heute');
       await page.click(pill('weekly'));
       await pop.waitFor({ state: 'detached' });
       await page.click(pill('doorState'));
