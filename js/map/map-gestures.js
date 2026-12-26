@@ -1,4 +1,4 @@
-// map-gestures.js — Klick/Rechtsklick ins Leere schließt das Popup; Touch: Doppeltippen zoomt (1 Finger hinein, 2 Finger heraus),
+// map-gestures.js — Klick/Rechtsklick ins Leere schließt das Popup (Touch: ein Tipp erst, wenn kein zweiter folgt; meldet `singletap`); Touch: Doppeltippen zoomt (1 Finger hinein, 2 Finger heraus),
 // Doppeltippen und gedrückt ziehen zoomt stufenlos (ein Daumen: runter hinein, hoch heraus)
 
 import { isTouch } from '../shared/layout-mode.js';
@@ -11,10 +11,14 @@ const DRAG_START_PX = 8;         // darunter ist es noch ein Doppeltippen
 
 /** @param {any} map @param {any} [clusterGroup] */
 export function initGestures(map, clusterGroup) {
+  const onSingleTap = singleTap(map.getContainer());
   map.on('click', (/** @type {any} */ e) => {
     // Touch: Leaflets Tap-Helper meldet den Klick am Karten-Container, nicht am Pin → prüfen, ob gerade ein Pin getippt wurde (dessen Klick kommt immer zuerst)
-    if (isTouch() ? Date.now() - getLastMarkerTapTime() < DOUBLE_TAP_MS : !isEmptyMap(e, '.leaflet-marker-icon, .search-container')) return;
-    clearStickyPopup();
+    const keep = isTouch() ? Date.now() - getLastMarkerTapTime() < DOUBLE_TAP_MS : !isEmptyMap(e, '.leaflet-marker-icon, .search-container');
+    onSingleTap(() => {
+      if (!keep) clearStickyPopup();
+      map.fire('singletap', { latlng: e.latlng, originalEvent: e.originalEvent });   // „In der Nähe“ (nearby-header.js)
+    });
   });
   // Rechtsklick ins Leere: „In der Nähe“ öffnet nearby-header.js, hier nur das Popup schließen
   map.on('contextmenu', (/** @type {any} */ e) => { if (isEmptyMap(e, '.leaflet-marker-icon')) clearStickyPopup(); });
@@ -22,6 +26,28 @@ export function initGestures(map, clusterGroup) {
     zoomOnDoubleTap(map);
     zoomOnTapDrag(map, clusterGroup);
   }
+}
+
+/**
+ * Ein einzelner Tipp wirkt erst, wenn kein zweiter folgt (wie bei Google und Apple Maps): Doppeltippen ist Zoomen, sonst nichts.
+ * Mit der Maus wirkt der Klick sofort.
+ * @param {HTMLElement} container
+ * @returns {(action: () => void) => void} im click-Ereignis aufrufen
+ */
+function singleTap(container) {
+  /** @type {ReturnType<typeof setTimeout> | undefined} */
+  let timer;
+  let started = 0, ended = 0, isSecond = false;
+  container.addEventListener('touchstart', () => {
+    clearTimeout(timer);
+    started = Date.now();
+    isSecond = started - ended < DOUBLE_TAP_MS;
+  }, { passive: true, capture: true });
+  container.addEventListener('touchend', () => { ended = Date.now(); }, { passive: true, capture: true });
+  return action => {
+    if (Date.now() - started > 1000) action();                      // kein Finger im Spiel
+    else if (!isSecond) timer = setTimeout(action, DOUBLE_TAP_MS);
+  };
 }
 
 /** @param {any} e Leaflet-Ereignis @param {string} occupied */

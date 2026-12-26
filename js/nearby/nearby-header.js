@@ -8,7 +8,7 @@
 import AppConfig from '../shared/config.js';
 import { appContext } from '../shared/app-context.js';
 import { isMobileUI, isPhone, isTouch, safeTop } from '../shared/layout-mode.js';
-import { onLongPress, singleTap } from './long-press.js';
+import { onLongPress } from './long-press.js';
 import { SearchCircle } from './nearby-circle.js';
 import { NearbyHint } from './nearby-hint.js';
 import { NearbyPanel } from './nearby-panel.js';
@@ -78,12 +78,11 @@ export class NearbyHeader {
     // Zeitfenster statt „nicht auf Touch“: Der Rechtsklick mit der Maus am Touch-Laptop funktioniert so weiter
     map.on('contextmenu', (/** @type {any} */ e) => { if (!afterLongPress()) showAt(e); });
 
-    const onTap = singleTap(map.getContainer());   // Tablet: Doppeltippen zoomt, ohne „In der Nähe“ zu öffnen
-    map.on('click', (/** @type {any} */ e) => {
+    map.on('singletap', (/** @type {any} */ e) => {   // Klick bzw. einzelner Tipp: Doppeltippen zoomt nur (map-gestures.js)
       if (isPhone() || afterLongPress()) return;   // Handy: nur lange tippen; die Karte bleibt für Popups und Verschieben frei
       const { classList } = e.originalEvent.target;
       if (classList.contains('nearby-circle-draggable')) return;
-      if (classList.contains('leaflet-container') || classList.contains('maplibregl-canvas')) onTap(() => showAt(e));
+      if (classList.contains('leaflet-container') || classList.contains('maplibregl-canvas')) showAt(e);
       else this.hide();
     });
 

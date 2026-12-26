@@ -284,6 +284,9 @@ test('Karte', { concurrency: 4 }, async t => {
     }),
 
     flow('Phone: Doppeltippen und ziehen zoomt stufenlos um den Punkt, ohne zu verschieben; Halten dabei öffnet nichts', PHONE, async page => {
+      await settledZoom(page);
+      await page.locator('#suggestions-dropdown .listing-item[data-location-id]').nth(2).tap();   // ein offenes Popup bleibt beim Doppeltippen
+      await page.locator('.leaflet-popup').waitFor();
       const start = await settledZoom(page);
       const cdp = await page.context().newCDPSession(page);
       // Freie Stelle: weit weg von Pins und Kreisen (ein Tipp darauf würde selbst hineinfliegen), Platz zum Ziehen darunter
@@ -293,7 +296,7 @@ test('Karte', { concurrency: 4 }, async t => {
         let best = [0, 0], far = 0;
         for (let px = 40; px < map.width - 40; px += 10) for (let py = map.top + 150; py < map.bottom - 180; py += 10) {
           const near = Math.min(...pins.map(([a, b]) => Math.hypot(a - px, b - py)));
-          if (near > far) { far = near; best = [px, py]; }
+          if (near > far && !document.elementFromPoint(px, py)?.closest('.leaflet-popup, .search-container') && !document.elementFromPoint(px, py + 128)?.closest('.search-container')) { far = near; best = [px, py]; }
         }
         return best;
       });
@@ -312,6 +315,11 @@ test('Karte', { concurrency: 4 }, async t => {
       assert.ok(Math.abs(after.lat - before.lat) < 0.05 && Math.abs(after.lng - before.lng) < 0.05, 'Punkt unter dem Finger bleibt');
       assert.ok(Math.abs(await zoom(page) - start - 0.5) < 0.01, 'kein zusätzlicher Sprung beim Loslassen');
       assert.deepEqual(await page.evaluate(() => [window.app.map.dragging.enabled(), window.app.zoomManager._userMoved, document.querySelectorAll('.nearby-mobile-panel, path.nearby-circle-draggable').length]), [true, true, 0]);
+      await page.waitForTimeout(600);
+      assert.equal(await page.locator('.leaflet-popup').count(), 1, 'Popup bleibt beim Doppeltippen');
+      await touch('touchStart', y);
+      await touch('touchEnd');   // einzelner Tipp ins Leere
+      await until(async () => assert.equal(await page.locator('.leaflet-popup').count(), 0, 'einzelner Tipp schließt'));
     }),
 
     flow('Phone: Tippen auf einen Kreis fährt hinein, bis seine Pins einzeln an ihrem echten Ort stehen', PHONE, async page => {
