@@ -15,7 +15,7 @@
   pointer-events: none;
   background: var(--space-hover-fill);
   color: white;
-  padding: 0 9px 0 0;
+  padding: 0;
   border-radius: var(--radius-panel);
   font-family: var(--font-family);
   font-size: 0.75em;
@@ -26,38 +26,59 @@
   height: 22px;
   min-width: 22px;
   max-width: 350px;
+  transform-origin: 11px 11px;
   transition:
+    transform var(--dur-fast) ease-out,
     opacity var(--dur-base) ease-in-out,
     max-width var(--dur-base) ease-in-out,
     padding var(--dur-base) ease-in-out;
 }
 
+/* Zweiter Zustand: die Pille geht im Vorschaukreis auf */
+.nearby-cursor-hint.is-morphed { transform: scale(0); }
+
 /* Vorschaukreis um den Mauszeiger */
 .nearby-cursor-circle {
   position: fixed;
   box-sizing: border-box;
-  border: 2px dashed var(--space-hover);
+  border: 2px dashed color-mix(in srgb, var(--space-hover) 55%, transparent);
   border-radius: 50%;
-  background: color-mix(in srgb, var(--space-hover-fill) 6%, transparent);
+  background: color-mix(in srgb, var(--space-hover-fill) 3%, transparent);
   z-index: var(--z-hint);
   pointer-events: none;
   display: none;
+  /* zu: in der Pille (deren Fadenkreuz liegt 19 px rechts unter der Mausspitze) */
   opacity: 0;
   visibility: hidden;
+  transform: translate(19px, 19px) scale(var(--ring-to, 0.1));
+  transition: transform var(--dur-fast) ease-in, opacity var(--dur-fast) ease-in, visibility 0s var(--dur-fast);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .nearby-cursor-circle { display: block; }
 }
 
-.nearby-cursor-circle.is-on { visibility: visible; }
-
-/* Größe und Versatz setzt nearby-hint.js. Kurz nach dem Stillstand: zügig ein, kurze Pause, wieder aus */
-.nearby-cursor-circle.is-pulsing { animation: nearby-ring 1.4s ease-in-out var(--dur-slow); }
-
-@keyframes nearby-ring {
-  22%, 70% { opacity: 0.5; }
+/* offen: Größe und Versatz setzt nearby-hint.js; wächst knackig mit leichtem Überschwingen */
+.nearby-cursor-circle.is-open {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: transform var(--dur-base) cubic-bezier(0.34, 1.4, 0.64, 1), opacity var(--dur-fast) ease-out;
 }
+
+.nearby-cursor-label {
+  position: absolute;
+  left: 50%;
+  bottom: calc(50% + 14px);   /* über der Mausspitze */
+  translate: -50% 0;
+  width: max-content;
+  font: 600 12px/16px var(--font-family);
+  text-align: center;
+  color: var(--space-hover);
+  text-shadow: 0 0 2px var(--dropdown-bg), 0 0 4px var(--dropdown-bg), 0 0 6px var(--dropdown-bg);
+}
+
+.nearby-cursor-label.is-above { bottom: calc(100% + 6px); }
 
 .hint-icon-wrapper {
   width: 22px;
@@ -71,15 +92,17 @@
 .hint-icon-wrapper i { line-height: 22px; }   /* Zeile so hoch wie das Schild: Zeichen und Text auf einer Mitte */
 
 .nearby-cursor-hint.icon-only {
-  max-width: 22px;
+  max-width: 46px;
   padding-right: 0;
   transition:
+    transform var(--dur-fast) ease-out,
     opacity var(--dur-fast) ease-in-out,
     max-width var(--dur-fast) ease-in-out,
     padding var(--dur-fast) ease-in-out;
 }
 
 .nearby-cursor-hint > span {
+  padding-right: 9px;
   max-width: 320px;
   overflow: hidden;
   transition: opacity var(--dur-base) ease-in-out, max-width var(--dur-base) ease-in-out;
@@ -87,28 +110,20 @@
 }
 
 .nearby-cursor-hint.icon-only > span {
+  padding-right: 0;
   max-width: 0;
   opacity: 0;
 }
 
-/* Geschrumpft trägt der Kreis die Zahl der Treffer als Abzeichen oben rechts (links oben ist der Mauszeiger) */
+/* Mit Treffern: immer die kurze Pille aus Fadenkreuz und Zahl; die Erklärung steht im Vorschaukreis */
 .nearby-cursor-hint b {
   display: none;
-  position: absolute;
-  top: -5px;
-  left: 14px;
-  min-width: 13px;
-  padding: 0 2px;
-  box-sizing: border-box;
-  border-radius: var(--radius-panel);
-  background: white;
-  color: var(--space-hover-fill);
-  font: 600 10px/13px var(--font-family);
-  text-align: center;
-  box-shadow: 0 1px 3px var(--shadow-color);
+  padding-right: 8px;
+  font-weight: 600;
 }
 
-.nearby-cursor-hint.icon-only b:not(:empty) { display: block; }
+.nearby-cursor-hint b:not(:empty) { display: block; }
+.nearby-cursor-hint b:not(:empty) ~ span { display: none; }
 
 /* =================================================================
    DRAGGABLE CIRCLE

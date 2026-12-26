@@ -1,12 +1,14 @@
 // @ts-check
-// nearby-hint.js - Hinweis am Mauszeiger („Rechtsklick: Makerspaces im Umkreis“) mit gestricheltem Vorschaukreis: folgt der Maus, schrumpft zum Symbol, verblasst
+// nearby-hint.js - Hinweis am Mauszeiger in zwei Zuständen: bewegt sich die Maus, eine kurze Pille (Fadenkreuz, Trefferzahl); ruht sie, der Umkreis mit Erklärung
 
 import { appContext } from '../shared/app-context.js';
 import AppConfig from '../shared/config.js';
 import { isTouch } from '../shared/layout-mode.js';
 
-const REST_MS = 150;
-const RING_MIN = 22;   // px Radius; kleiner ginge der Vorschaukreis im Zeichen an der Maus unter   // ruht die Maus so lange, gilt die Zahl für diese Stelle
+const REST_MS = 150;        // ruht die Maus so lange, gilt die Zahl für diese Stelle
+const PILL = 22;            // px; so klein wird der Kreis, wenn er in der Pille verschwindet
+const LABEL_FITS = 75;      // px Radius; ab hier steht die Erklärung im Kreis, darunter über ihm
+const RING_HOLD_MS = 2500;  // so lange bleibt der Kreis bei ruhender Maus
 
 /** Mit Maus und Treffern: „Rechtsklick: 3 [Pin] bis 10 km“, der Pin steht für „Makerspaces“ (als HTML, nur eigene Texte und Zahlen) @param {{ count: number, radius: number }} [found] */
 function hintText(found) {
@@ -24,6 +26,7 @@ export class NearbyHint {
     this.foundAt = foundAt;
     /** @type {MouseEvent | undefined} */ this.pointer = undefined;
     /** @type {ReturnType<typeof setTimeout> | undefined} */ this.restTimer = undefined;
+    /** @type {ReturnType<typeof setTimeout> | undefined} */ this.holdTimer = undefined;
     this.inactive = true;   // die erste Bewegung zählt wie eine nach Ruhe: voller Text und Kreis, egal wie lange die Seite schon offen ist
     /** @type {ReturnType<typeof setTimeout> | undefined} */ this.shrinkTimer = undefined;
     /** @type {ReturnType<typeof setTimeout> | undefined} */ this.fadeTimer = undefined;
@@ -38,11 +41,13 @@ export class NearbyHint {
       <b></b>
       <span>${hintText()}</span>
     `;
-    // Vorschaukreis: der Umkreis, den ein Rechtsklick hier zeichnete, maßstäblich. Ruht die Maus, blendet er ein und wieder aus
+    // Vorschaukreis: der Umkreis, den ein Rechtsklick hier zeichnete, maßstäblich. Er wächst aus der Pille und schnappt in sie zurück
     // (nearby.css); nur mit Maus
     this.ring = document.createElement('div');
     this.ring.className = 'nearby-cursor-circle';
-    this.ring.addEventListener('animationend', () => this.ring.classList.remove('is-pulsing'));
+    this.label = document.createElement('span');
+    this.label.className = 'nearby-cursor-label';
+    this.ring.append(this.label);
     document.body.append(this.ring, this.el);
 
     /** @type {MouseEvent | null} */
@@ -59,26 +64,41 @@ export class NearbyHint {
     const found = pointer && !isTouch() ? this.foundAt(pointer) : undefined;
     const span = this.el.querySelector('span'), count = this.el.querySelector('b');
     if (span) span.innerHTML = hintText(found);
-    if (count) count.textContent = String(found?.count || '');   // geschrumpft bleibt die Zahl neben dem Fadenkreuz
+    if (count) count.textContent = String(found?.count || '');   // geschrumpft bleiben Fadenkreuz und Zahl
     return found;
   }
 
-  /** @param {number} [radius] px auf dem Bildschirm */
-  pulse(radius = 0) {
-    if (radius < RING_MIN) return;
+  /** Kreis-Zustand @param {{ count: number, radius: number, pixels: number }} [found] */
+  open(found) {
+    if (!found?.count || this.isSuppressed()) return;
+    const radius = found.pixels;
+    this.label.innerHTML = hintText(found).replace(': ', ':<br>');
+    this.label.classList.toggle('is-above', radius < LABEL_FITS);
     Object.assign(this.ring.style, { width: `${2 * radius}px`, height: `${2 * radius}px`, left: `${-radius}px`, top: `${-radius}px` });
-    this.ring.classList.add('is-pulsing');
+    this.ring.style.setProperty('--ring-to', String(Math.min(1, PILL / (2 * radius))));
+    void this.ring.offsetWidth;   // neue Größe gilt, bevor das Wachsen beginnt
+    this.ring.classList.add('is-open');
+    this.el.classList.add('is-morphed');
+    this.holdTimer = setTimeout(() => this.close(), RING_HOLD_MS);
+  }
+
+  /** Zurück zur Pille */
+  close() {
+    clearTimeout(this.holdTimer);
+    this.ring.classList.remove('is-open');
+    this.el.classList.remove('is-morphed');
   }
 
   hide() {
     clearTimeout(this.fadeTimer);   // sonst holte ihn das Verblassen zurück
+    clearTimeout(this.restTimer);
+    this.close();
     this.show('0');
   }
 
-  /** @param {'0' | '0.4' | '0.8'} opacity Text und Kreis gemeinsam; in Ruhe halb so deckend wie beim Bewegen */
+  /** @param {'0' | '0.4' | '0.8'} opacity der Pille; in Ruhe halb so deckend wie beim Bewegen */
   show(opacity) {
     this.el.style.opacity = opacity;
-    this.ring.classList.toggle('is-on', opacity !== '0');
   }
 
   /** Solange die Zoom-Anzeige an der Maus hängt (zoom-manager.js) @param {boolean} isSuspended */
@@ -93,7 +113,7 @@ export class NearbyHint {
   }
 
   shrinkLater() {
-    this.isRingDue = true;   // voller Text beginnt neu: Zahl und Umkreis bei der nächsten Bewegung sofort
+    this.isCountDue = true;   // nach Ruhe: Zahl bei der nächsten Bewegung sofort
     clearTimeout(this.shrinkTimer);
     this.shrinkTimer = setTimeout(() => this.el.classList.add('icon-only'), AppConfig.settings.hintShrinkMs);
   }
@@ -102,7 +122,7 @@ export class NearbyHint {
   follow(e) {
     this.el.style.left = (e.clientX + 8) + 'px';
     this.el.style.top = (e.clientY + 8) + 'px';
-    this.ring.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;   // nur verschieben: kein neues Layout je Bewegung
+    this.ring.style.translate = `${e.clientX}px ${e.clientY}px`;   // nur verschieben: kein neues Layout je Bewegung
 
     // Nur auf der freien Karte sichtbar (nicht auf Knöpfen, Popups; auf Pins und Kreisen steht dort das Namensschild)
     const target = /** @type {HTMLElement} */ (e.target);
@@ -120,13 +140,13 @@ export class NearbyHint {
       this.el.classList.remove('icon-only');
       this.shrinkLater();
     }
-    if (this.isRingDue) {
-      this.isRingDue = false;
+    if (this.isCountDue) {
+      this.isCountDue = false;
       this.updateText(e);
     }
-    this.ring.classList.remove('is-pulsing');   // seine Größe gälte der alten Stelle
+    this.close();   // Bewegung: Pille
     clearTimeout(this.restTimer);
-    this.restTimer = setTimeout(() => this.pulse(this.updateText(e)?.pixels), REST_MS);
+    this.restTimer = setTimeout(() => this.open(this.updateText(e)), REST_MS);
     clearTimeout(this.inactivityTimer);
     this.inactivityTimer = setTimeout(() => { this.inactive = true; }, AppConfig.settings.inactivityMs);
   }
