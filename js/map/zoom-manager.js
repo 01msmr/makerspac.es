@@ -34,6 +34,16 @@ const PIN_UP = -popupAnchorY();
  * Oben kommt die Statusleiste/Dynamic Island dazu (safeTop); unten: halber großer Gruppen-Kreis (48 px, map-clusters.js) + Quellenangabe-Zeile.
  */
 const FIT_MARGINS = { top: GAP + PIN_UP, right: POPUP_PIN_MARGIN, bottom: 36, left: POPUP_PIN_MARGIN };
+/** Nah heran wachsen die Ränder, damit um die äußeren Pins Stadt zu sehen bleibt: bis Stufe 11 wie oben, ab 14 AppConfig.settings.fitContextShare
+ * der kürzeren Seite, mindestens CONTEXT_MIN_PX (sonst bliebe am Handy kaum mehr als bisher) */
+const CONTEXT_FROM = 11, CONTEXT_FULL = 14, CONTEXT_MIN_PX = 80;
+/** @param {number} zoom @param {number} shorter kürzere Kartenseite (px) @param {{top:number,right:number,bottom:number,left:number}} base (pure) */
+function contextMargins(zoom, shorter, base) {
+  const share = Math.min(Math.max((zoom - CONTEXT_FROM) / (CONTEXT_FULL - CONTEXT_FROM), 0), 1);
+  const wide = Math.max(shorter * AppConfig.settings.fitContextShare, CONTEXT_MIN_PX);
+  const grow = (/** @type {number} */ margin) => margin + share * Math.max(wide - margin, 0);
+  return { top: grow(base.top), right: grow(base.right), bottom: grow(base.bottom), left: grow(base.left) };
+}
 const ZOOM_OUT_MIN = 0.3;   // ab so vielen Zoomstufen ist es ein Herauszoomen, darunter nur ein Zurechtrücken
 
 /**
@@ -388,11 +398,14 @@ class ZoomManager {
 
     const { leftUI, rightUI } = this._getUIExclusionRects();
     const maxZoom = this.map.getMaxZoom();
-    const fit = computePolygonFit(pts, mapSize.x, mapSize.y, leftUI, rightUI, {
-      ...FIT_MARGINS,
-      top: FIT_MARGINS.top + safeTop(),
+    const fitWith = (/** @type {typeof FIT_MARGINS} */ margins) => computePolygonFit(pts, mapSize.x, mapSize.y, leftUI, rightUI, {
+      ...margins,
+      top: margins.top + safeTop(),
       maxScale: Number.isFinite(maxZoom) ? 2 ** (maxZoom - zRef) : undefined,
     });
+    let fit = fitWith(FIT_MARGINS);
+    const zoomTight = zRef + Math.log2(fit.scale);
+    if (zoomTight > CONTEXT_FROM) fit = fitWith(contextMargins(zoomTight, Math.min(mapSize.x, mapSize.y), FIT_MARGINS));
 
     const zoom = zRef + Math.log2(fit.scale);
     // Container-Punkt (W/2 − tx, H/2 − ty) ist die Projektion des Map-Centers

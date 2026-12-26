@@ -104,6 +104,7 @@ const SETTINGS = {
   itemHeight:             70,
   debounceMs:             150,
   zoomDebounceMs:         800,
+  fitContextShare:       0.12,   // nah heran (ab Stufe 14) bleibt rundum so viel der kürzeren Kartenseite frei, mind. 80 px (zoom-manager.js)
   peekOpenMs:            150,    // Maus so lange auf dem flachen Popup → wächst zum ganzen (kürzer wäre es beim Darüberfahren schon offen)
   peekHideMs:            300,    // so lange bleibt das flache Popup nach dem Verlassen stehen: Weg vom Pin dorthin
   popupMorphMs:          150,    // flaches Popup ↔ ganzes Popup
