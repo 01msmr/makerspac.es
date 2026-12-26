@@ -303,7 +303,8 @@ test('Karte', { concurrency: 4 }, async t => {
       const touch = (type, at) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: at === undefined ? [] : [{ x, y: at }] });
       const under = () => page.evaluate(([x, y]) => window.app.map.containerPointToLatLng([x, y - window.app.map.getContainer().getBoundingClientRect().top]), [x, y]);
       const before = await under();
-      const tapAndHold = async () => { await touch('touchStart', y); await touch('touchEnd'); await page.waitForTimeout(60); await touch('touchStart', y); };
+      // ohne Warten dazwischen: Auf langsamen Rechnern läge der zweite Tipp sonst außerhalb der 0,35 s
+      const tapAndHold = () => Promise.all([touch('touchStart', y), touch('touchEnd'), touch('touchStart', y)]);
       await tapAndHold();
       await page.waitForTimeout(900);   // länger als „langes Tippen“
       for (let dy = 16; dy <= 128; dy += 16) await touch('touchMove', y + dy);

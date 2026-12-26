@@ -168,15 +168,15 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       const cdp = await page.context().newCDPSession(page);
       const touch = (type, at) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: at === undefined ? [] : [{ x, y: at }] });
       const state = () => page.evaluate(() => [window.app.map.getZoom(), document.querySelectorAll('path.nearby-circle-draggable').length]);
-      const tapOnce = async () => { await touch('touchStart', y); await touch('touchEnd'); };
+      const tapOnce = () => Promise.all([touch('touchStart', y), touch('touchEnd')]);
 
-      await tapOnce(); await page.waitForTimeout(60); await touch('touchStart', y);
+      await Promise.all([tapOnce(), touch('touchStart', y)]);   // ohne Pause: sonst auf langsamen Rechnern kein Doppeltipp
       for (let dy = 32; dy <= 128; dy += 32) await touch('touchMove', y + dy);
       await touch('touchEnd');
       await page.waitForTimeout(800);
       assert.deepEqual(await state(), [10, 0], 'Ziehen: eine Stufe hinein, nichts geöffnet');
 
-      await tapOnce(); await page.waitForTimeout(60); await tapOnce();
+      await Promise.all([tapOnce(), tapOnce()]);
       await page.waitForTimeout(800);
       const [zoom, circles] = await state();
       assert.ok(Math.abs(zoom - 10 - 2 / 3) < 0.01 && circles === 0, `Doppeltippen: ${zoom}, ${circles} Kreise`);

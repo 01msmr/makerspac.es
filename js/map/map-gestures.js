@@ -37,13 +37,13 @@ export function initGestures(map, clusterGroup) {
 function singleTap(container) {
   /** @type {ReturnType<typeof setTimeout> | undefined} */
   let timer;
-  let started = 0, ended = 0, isSecond = false;
-  container.addEventListener('touchstart', () => {
+  let started = 0, ended = -DOUBLE_TAP_MS, isSecond = false;
+  container.addEventListener('touchstart', (e) => {
     clearTimeout(timer);
     started = Date.now();
-    isSecond = started - ended < DOUBLE_TAP_MS;
+    isSecond = e.timeStamp - ended < DOUBLE_TAP_MS;
   }, { passive: true, capture: true });
-  container.addEventListener('touchend', () => { ended = Date.now(); }, { passive: true, capture: true });
+  container.addEventListener('touchend', (e) => { ended = e.timeStamp; }, { passive: true, capture: true });
   return action => {
     if (Date.now() - started > 1000) action();                      // kein Finger im Spiel
     else if (!isSecond) timer = setTimeout(action, DOUBLE_TAP_MS);
@@ -111,7 +111,7 @@ function zoomOnTapDrag(map, clusterGroup) {
   // capture: vor Leaflets eigenen Zuhörern, damit das Verschieben gar nicht erst beginnt
   container.addEventListener('touchstart', (/** @type {TouchEvent} */ e) => {
     finish();   // zweiter Finger: Ab hier gilt das Spreizen
-    tapStart = e.touches.length === 1 && !/** @type {Element} */ (e.target).closest('.leaflet-marker-icon, .leaflet-popup, .search-container') ? Date.now() : 0;
+    tapStart = e.touches.length === 1 && !/** @type {Element} */ (e.target).closest('.leaflet-marker-icon, .leaflet-popup, .search-container') ? e.timeStamp : 0;
     if (!tapStart || tapStart - tapEnd >= DOUBLE_TAP_MS || !map.touchZoom.enabled()) return;
     const box = container.getBoundingClientRect(), { clientX, clientY } = e.touches[0];
     const point = L.point(clientX - box.left, clientY - box.top);
@@ -138,8 +138,8 @@ function zoomOnTapDrag(map, clusterGroup) {
     frame ||= requestAnimationFrame(apply);
   }, { capture: true, passive: false });
 
-  const release = () => {
-    tapEnd = tapStart && Date.now() - tapStart < DOUBLE_TAP_MS ? Date.now() : 0;
+  const release = (/** @type {Event} */ e) => {   // timeStamp = Zeit der Berührung: ein ausgelasteter Rechner streckt die Abstände nicht
+    tapEnd = tapStart && e.timeStamp - tapStart < DOUBLE_TAP_MS ? e.timeStamp : 0;
     tapStart = 0;
     finish();
   };
