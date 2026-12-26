@@ -34,6 +34,37 @@
     padding var(--dur-base) ease-in-out;
 }
 
+/* Vorschaukreis um den Mauszeiger */
+.nearby-cursor-circle {
+  position: fixed;
+  left: -100px;
+  top: -100px;
+  width: 200px;
+  height: 200px;
+  box-sizing: border-box;
+  border: 2px dashed var(--space-hover);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--space-hover-fill) 6%, transparent);
+  z-index: var(--z-hint);
+  pointer-events: none;
+  display: none;
+  opacity: 0;
+  visibility: hidden;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nearby-cursor-circle { display: block; }
+}
+
+.nearby-cursor-circle.is-on { visibility: visible; }
+
+/* leicht nach dem Text: zügig ein, kurze Pause, wieder aus */
+.nearby-cursor-circle.is-pulsing { animation: nearby-ring 1.4s ease-in-out var(--dur-slow); }
+
+@keyframes nearby-ring {
+  22%, 70% { opacity: 0.5; }
+}
+
 .hint-icon-wrapper {
   width: 28px;
   height: 28px;
@@ -224,6 +255,8 @@
 
 .nearby-radius-slider-row {
   display: flex;
+  flex-wrap: wrap;   /* schmales Handy: „Umkreis (km)“ rückt über die Schiene, statt sie zu stauchen */
+  row-gap: 2px;
   align-items: center;
   justify-content: center;
   gap: 8px;
@@ -249,7 +282,9 @@
   margin: 0;
   padding: 0 3px;
   box-shadow: 1px 3px 9px rgba(0, 0, 0, 0.4) inset;
-  width: 248px;   /* Einheit steht in „Umkreis (km)“, die Werte sind kurz (war 260 px) */
+  flex: 1 1 228px;   /* bricht erst um, wenn die kleinste Breite nicht mehr neben „Umkreis (km)“ passt */
+  min-width: 228px;  /* darunter läge ein Pfeil der Pille auf dem Nachbarwert */
+  max-width: 248px;
 }
 
 /* Die Pill (draggable) */
@@ -275,27 +310,36 @@
   touch-action: none;
 }
 
-.nearby-radius-pill-value { pointer-events: none; }
+.nearby-radius-pill-value { pointer-events: none; line-height: 1; }
 
 /* Pfeile ‹ › links/rechts NEBEN dem aktiven Wert (nur das Zeichen, ohne Kreis); Pfeile = ← → auf der Tastatur.
    An den Enden weg (absolut positioniert, die Pille springt nicht); beim Ziehen ausgeblendet. */
 .nearby-radius-step {
   position: absolute;
   top: 50%;
-  transform: translateY(-52%);
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 24px;
   height: 28px;   /* Trefferfläche größer als das Zeichen */
   padding: 0;
   border: none;
   background: none;
   color: var(--space-hover);
-  font-family: inherit;
-  font-size: 22px;
-  font-weight: 900;
-  line-height: 1;
+  font-size: 0;   /* das Zeichen im HTML bleibt unsichtbar, gezeichnet wird ::before */
   cursor: pointer;
   transition: opacity var(--dur-quick);
 }
+.nearby-radius-step::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border: solid currentColor;
+  border-width: 0 0 3px 3px;
+  rotate: 45deg;
+}
+.nearby-radius-step-next::before { rotate: 225deg; }
 .nearby-radius-step-prev { right: 100%; margin-right: -4px; }
 .nearby-radius-step-next { left: 100%; margin-left: -4px; }
 .nearby-radius-pill.at-min .nearby-radius-step-prev,
@@ -335,13 +379,7 @@
 /* Labels IM Track */
 .nearby-radius-labels {
   position: absolute;
-  top: 50%;
-  left: 6px;    /* Außenabstand der äußeren Werte = PILL_EDGE (21) − halbe Beschriftung; s. nearby-radius.js */
-  right: 6px;
-  transform: translateY(-50%);
-  display: flex;
-  justify-content: space-between;
-  padding: 0;
+  inset: 0;   /* jede Beschriftung sitzt mit ihrer Mitte auf dem Pillenplatz (left aus nearby-radius.js) */
   font-size: 0.8em;
   font-weight: 600;
   color: var(--hover-text-color);
@@ -351,13 +389,17 @@
 }
 
 .nearby-radius-label {
+  position: absolute;
+  top: 50%;
+  height: 22px;   /* derselbe Kasten und dieselbe Schriftgröße wie die Pille: gleich gerundet, gleiche Mittellinie */
+  translate: -50% -50%;
   cursor: pointer;
   transition: all var(--dur-fast) ease;
-  padding: 3px 8px;
+  padding: 0 8px;
   border-radius: 4px;
   pointer-events: auto;
   color: var(--track-text);
-  font-size: 0.85em;
+  font-size: 0.875em;   /* × 0,8 der Zeile = 0,7em wie die Pille */
   font-weight: 600;
   line-height: 1;
   display: flex;
@@ -378,7 +420,8 @@
 
 /* ── Handy und schmales Fenster ── */
 @media (max-width: 599px), (max-width: 767px) and (pointer: fine) {
-  .nearby-cursor-hint {
+  .nearby-cursor-hint,
+  .nearby-cursor-circle {
     display: none;
   }
 }

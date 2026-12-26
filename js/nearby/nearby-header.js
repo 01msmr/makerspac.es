@@ -60,9 +60,6 @@ export class NearbyHeader {
     this.setupTriggers();
   }
 
-  /** zoom-manager.js blendet den Hinweis aus, solange die Zoom-Anzeige an der Maus hängt */
-  get hintElement() { return this.hint?.el ?? null; }
-
   // ── Auslöser ────────────────────────────────────────────────────────────
 
   setupTriggers() {

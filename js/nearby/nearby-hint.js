@@ -1,19 +1,19 @@
 // @ts-check
-// nearby-hint.js - Hinweis am Mauszeiger („Rechtsklick für lokale Makerspaces“): folgt der Maus, schrumpft zum Symbol, verblasst
+// nearby-hint.js - Hinweis am Mauszeiger („Rechtsklick: Makerspaces im Umkreis“) mit gestricheltem Vorschaukreis: folgt der Maus, schrumpft zum Symbol, verblasst
 
 import { appContext } from '../shared/app-context.js';
 import AppConfig from '../shared/config.js';
 import { isTouch } from '../shared/layout-mode.js';
 
 const hintText = () => (isTouch()
-  ? appContext.i18n?.t('nearbySpaces.hintTouch') || 'Lange tippen für lokale Makerspaces'
-  : appContext.i18n?.t('nearbySpaces.hint') || 'Rechtsklick für lokale Makerspaces');
+  ? appContext.i18n?.t('nearbySpaces.hintTouch') || 'Lange tippen: Makerspaces im Umkreis'
+  : appContext.i18n?.t('nearbySpaces.hint') || 'Rechtsklick: Makerspaces im Umkreis');
 
 export class NearbyHint {
   /** @param {() => boolean} isSuppressed true = gerade nicht zeigen (Popover offen) */
   constructor(isSuppressed) {
     this.isSuppressed = isSuppressed;
-    this.inactive = false;
+    this.inactive = true;   // die erste Bewegung zählt wie eine nach Ruhe: voller Text und Kreis, egal wie lange die Seite schon offen ist
     /** @type {ReturnType<typeof setTimeout> | undefined} */ this.shrinkTimer = undefined;
     /** @type {ReturnType<typeof setTimeout> | undefined} */ this.fadeTimer = undefined;
     /** @type {ReturnType<typeof setTimeout> | undefined} */ this.inactivityTimer = undefined;
@@ -26,8 +26,12 @@ export class NearbyHint {
       </div>
       <span>${hintText()}</span>
     `;
-    document.body.appendChild(this.el);
-    this.shrinkLater();
+    // Vorschaukreis: zeigt, was der Rechtsklick tut. Jedes Mal, wenn der Text in voller Länge beginnt, blendet er leicht danach ein und wieder aus
+    // (nearby.css); nur mit Maus
+    this.ring = document.createElement('div');
+    this.ring.className = 'nearby-cursor-circle';
+    this.ring.addEventListener('animationend', () => this.ring.classList.remove('is-pulsing'));
+    document.body.append(this.ring, this.el);
 
     /** @type {MouseEvent | null} */
     let last = null;   // höchstens eine Aktualisierung je Bild
@@ -44,7 +48,18 @@ export class NearbyHint {
 
   hide() {
     clearTimeout(this.fadeTimer);   // sonst holte ihn das Verblassen (30 %) zurück
-    this.el.style.opacity = '0';
+    this.show('0');
+  }
+
+  /** @param {'0' | '0.3' | '1'} opacity Text und Kreis gemeinsam */
+  show(opacity) {
+    this.el.style.opacity = opacity;
+    this.ring.classList.toggle('is-on', opacity !== '0');
+  }
+
+  /** Solange die Zoom-Anzeige an der Maus hängt (zoom-manager.js) @param {boolean} isSuspended */
+  suspend(isSuspended) {
+    this.el.style.display = this.ring.style.display = isSuspended ? 'none' : '';
   }
 
   /** Nach dem Schließen von „In der Nähe“: wieder in voller Länge */
@@ -54,6 +69,7 @@ export class NearbyHint {
   }
 
   shrinkLater() {
+    this.isRingDue = true;   // voller Text beginnt neu: der Kreis zeigt sich bei der nächsten Bewegung einmal
     clearTimeout(this.shrinkTimer);
     this.shrinkTimer = setTimeout(() => this.el.classList.add('icon-only'), AppConfig.settings.hintShrinkMs);
   }
@@ -62,6 +78,7 @@ export class NearbyHint {
   follow(e) {
     this.el.style.left = (e.clientX + 8) + 'px';
     this.el.style.top = (e.clientY + 8) + 'px';
+    this.ring.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;   // nur verschieben: kein neues Layout je Bewegung
 
     // Nur auf der freien Karte sichtbar (nicht auf Knöpfen, Popups; auf Pins und Kreisen steht dort das Namensschild)
     const target = /** @type {HTMLElement} */ (e.target);
@@ -69,15 +86,19 @@ export class NearbyHint {
     const settingsOpen = document.querySelector('.settings-switcher .settings-popover:not(.is-hidden, .is-closing)');
     if (!isOverMap || settingsOpen || this.isSuppressed()) { this.hide(); return; }
 
-    this.el.style.opacity = '1';
+    this.show('1');
     clearTimeout(this.fadeTimer);
-    this.fadeTimer = setTimeout(() => { if (!this.isSuppressed()) this.el.style.opacity = '0.3'; }, AppConfig.settings.hintFadeMs);
+    this.fadeTimer = setTimeout(() => { if (!this.isSuppressed()) this.show('0.3'); }, AppConfig.settings.hintFadeMs);
 
     // Maus war länger still: wieder in voller Länge zeigen
     if (this.inactive) {
       this.inactive = false;
       this.el.classList.remove('icon-only');
       this.shrinkLater();
+    }
+    if (this.isRingDue) {
+      this.isRingDue = false;
+      this.ring.classList.add('is-pulsing');
     }
     clearTimeout(this.inactivityTimer);
     this.inactivityTimer = setTimeout(() => { this.inactive = true; }, AppConfig.settings.inactivityMs);

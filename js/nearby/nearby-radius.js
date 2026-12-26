@@ -5,7 +5,7 @@
 import { appContext } from '../shared/app-context.js';
 
 /** Abstand der Pillenmitte vom Innenrand der Schiene in px = halbe Pillenbreite (19) + Abstand 2 px — derselbe Abstand wie oben/unten (Innenhöhe 26 − Pille 22 = 2 × 2 px),
- *  damit die Pille an den Enden konzentrisch in der Schiene sitzt. Die äußeren Beschriftungen (.nearby-radius-labels left/right: 6 px) haben denselben Abstand → die Pille sitzt auf allen fünf Werten mittig. */
+ *  damit die Pille an den Enden konzentrisch in der Schiene sitzt. Die Beschriftungen stehen auf denselben Plätzen (pillLeft) → die Pille sitzt auf jedem Wert mittig. */
 const PILL_EDGE = 21;
 
 /** left-Wert für Stufe `index` von `count` @param {number} index @param {number} count */
@@ -27,7 +27,7 @@ export function radiusSliderHtml(radii, current) {
         <span class="nearby-radius-label-prefix">${t('radius') || 'Umkreis'} (km)</span>
         <div class="nearby-radius-track">
           <div class="nearby-radius-labels">
-            ${radii.map((r, i) => `<span class="nearby-radius-label ${i === index ? 'active' : ''}" data-index="${i}">${r}</span>`).join('')}
+            ${radii.map((r, i) => `<span class="nearby-radius-label ${i === index ? 'active' : ''}" data-index="${i}" style="left: ${pillLeft(i, radii.length)}">${r}</span>`).join('')}
           </div>
           <div class="nearby-radius-pill${index <= 0 ? ' at-min' : ''}${index >= last ? ' at-max' : ''}" data-current-index="${index}" style="left: ${pillLeft(index, radii.length)}">
             <button type="button" class="nearby-radius-step nearby-radius-step-prev" tabindex="-1" aria-label="${t('radiusPrev') || 'smaller radius'}">&lsaquo;</button>

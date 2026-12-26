@@ -1717,22 +1717,22 @@
       "uk": "немає мейкерспейсів … розширити радіус"
     },
     "hint": {
-      "de": "Rechtsklick für lokale Makerspaces",
-      "en": "right-click for local makerspaces",
-      "fr": "clic droit pour les makerspaces locaux",
-      "it": "clic destro per i makerspace locali",
-      "nl": "rechtsklik voor lokale makerspaces",
-      "da": "højreklik for lokale makerspaces",
-      "uk": "правий клік для локальних мейкерспейсів"
+      "de": "Rechtsklick: Makerspaces im Umkreis",
+      "en": "right-click: makerspaces nearby",
+      "fr": "clic droit : makerspaces à proximité",
+      "it": "clic destro: makerspace nei dintorni",
+      "nl": "rechtsklik: makerspaces in de buurt",
+      "da": "højreklik: makerspaces i nærheden",
+      "uk": "правий клік: мейкерспейси поруч"
     },
     "hintTouch": {
-      "de": "Lange tippen für lokale Makerspaces",
-      "en": "long press for local makerspaces",
-      "fr": "appui long pour les makerspaces locaux",
-      "it": "tocco lungo per i makerspace locali",
-      "nl": "lang indrukken voor lokale makerspaces",
-      "da": "langt tryk for lokale makerspaces",
-      "uk": "довге натискання для локальних мейкерспейсів"
+      "de": "Lange tippen: Makerspaces im Umkreis",
+      "en": "long press: makerspaces nearby",
+      "fr": "appui long : makerspaces à proximité",
+      "it": "tocco lungo: makerspace nei dintorni",
+      "nl": "lang indrukken: makerspaces in de buurt",
+      "da": "langt tryk: makerspaces i nærheden",
+      "uk": "довге натискання: мейкерспейси поруч"
     },
     "nearLocation": {
       "de": "rund um",
@@ -2027,7 +2027,7 @@
       "lead": "makerspac.es ist die interaktive Karte aller Makerspaces, FabLabs und Hackerspaces in Europa – mit Öffnungsstatus, vorhandenen Werkstätten und dem Link zum Event-Kalender des jeweiligen Ortes.<br>Favorisiere Deine Lieblingsorte, um Benachrichtigungen zu deren nächsten regelmäßigen Treffen zu erhalten – aktivierbar in den Einstellungen.",
       "featH": "Was kann die Karte?",
       "feat": [
-        "<b>In der Nähe suchen:</b> Rechtsklick (am Handy: langes Tippen) auf die Karte zeigt alle Spaces im Umkreis von 10 bis 65 km – auch mit den Pfeiltasten einstellbar.",
+        "<b>In der Nähe suchen:</b> Rechtsklick (am Handy: langes Tippen) auf die Karte zeigt alle Spaces im Umkreis von 10 bis 100 km – auch mit den Pfeiltasten einstellbar.",
         "<b>Filtern:</b> nach Werkstatt-Typ, Land, Status und Wochentag.",
         "<b>Heute:</b> Du siehst sofort, welche Spaces heute ein Treffen haben – mit Uhrzeit.",
         "<b>Farben:</b> Grün heißt jetzt offen, Rot geschlossen. Orange: Der Space meldet seinen Status normalerweise, gerade aber nicht. Alle anderen (Pin grau, Eintrag blau) haben keinen Live-Status.",
@@ -2048,7 +2048,7 @@
       "lead": "makerspac.es is the interactive map of all makerspaces, FabLabs and hackerspaces in Europe – with opening status, available workshops and a link to each place's event calendar.<br>Favourite your places to get notified about their next regular meetings – switch it on in Settings.",
       "featH": "What can the map do?",
       "feat": [
-        "<b>Search nearby:</b> right-click (on a phone: long press) on the map to see all spaces within 10 to 65 km – adjustable with the arrow keys, too.",
+        "<b>Search nearby:</b> right-click (on a phone: long press) on the map to see all spaces within 10 to 100 km – adjustable with the arrow keys, too.",
         "<b>Filter:</b> by workshop type, country, status and weekday.",
         "<b>Today:</b> see at a glance which spaces have a meetup today – with the time.",
         "<b>Colours:</b> green means open now, red closed. Orange: the space normally reports its status, but not at the moment. All others (grey pin, blue entry) have no live status.",
@@ -2069,7 +2069,7 @@
       "lead": "makerspac.es est la carte interactive de tous les makerspaces, FabLabs et hackerspaces en Europe – avec le statut d'ouverture, les ateliers disponibles et le lien vers l'agenda des événements de chaque lieu.<br>Mets tes lieux préférés en favoris pour être notifié de leurs prochaines réunions régulières – à activer dans les réglages.",
       "featH": "Que peut faire la carte ?",
       "feat": [
-        "<b>Chercher à proximité :</b> clic droit (sur mobile : appui long) sur la carte pour voir tous les espaces dans un rayon de 10 à 65 km – réglable aussi avec les flèches du clavier.",
+        "<b>Chercher à proximité :</b> clic droit (sur mobile : appui long) sur la carte pour voir tous les espaces dans un rayon de 10 à 100 km – réglable aussi avec les flèches du clavier.",
         "<b>Filtrer :</b> par type d'atelier, pays, statut et jour de la semaine.",
         "<b>Aujourd'hui :</b> voyez d'un coup d'œil quels espaces ont une rencontre aujourd'hui – avec l'heure.",
         "<b>Couleurs :</b> vert = ouvert, rouge = fermé. Orange : l'espace communique normalement son statut, mais pas en ce moment. Tous les autres (repère gris, entrée bleue) n'ont pas de statut en direct.",
@@ -2090,7 +2090,7 @@
       "lead": "makerspac.es è la mappa interattiva di tutti i makerspace, FabLab e hackerspace in Europa – con stato di apertura, laboratori disponibili e link al calendario eventi di ogni luogo.<br>Salva i tuoi luoghi del cuore tra i preferiti per ricevere notifiche sui loro prossimi incontri regolari – da attivare nelle impostazioni.",
       "featH": "Cosa può fare la mappa?",
       "feat": [
-        "<b>Cercare nei dintorni:</b> clic destro (su telefono: pressione prolungata) sulla mappa mostra tutti gli spazi entro 10–65 km – regolabile anche con i tasti freccia.",
+        "<b>Cercare nei dintorni:</b> clic destro (su telefono: pressione prolungata) sulla mappa mostra tutti gli spazi entro 10–100 km – regolabile anche con i tasti freccia.",
         "<b>Filtrare:</b> per tipo di laboratorio, paese, stato e giorno della settimana.",
         "<b>Oggi:</b> vedi subito quali spazi hanno un incontro oggi – con l'orario.",
         "<b>Colori:</b> verde = aperto ora, rosso = chiuso. Arancione: lo spazio di solito comunica il suo stato, ma non in questo momento. Tutti gli altri (segnaposto grigio, voce blu) non hanno uno stato live.",
@@ -2111,7 +2111,7 @@
       "lead": "makerspac.es is de interactieve kaart van alle makerspaces, FabLabs en hackerspaces in Europa – met openingsstatus, beschikbare werkplaatsen en een link naar de evenementenkalender van de betreffende plek.<br>Zet je favoriete plekken in je favorieten om meldingen te krijgen over hun volgende reguliere bijeenkomsten – in te schakelen bij Instellingen.",
       "featH": "Wat kan de kaart?",
       "feat": [
-        "<b>In de buurt zoeken:</b> rechtsklik (op de telefoon: lang indrukken) op de kaart toont alle spaces binnen 10 tot 65 km – ook instelbaar met de pijltoetsen.",
+        "<b>In de buurt zoeken:</b> rechtsklik (op de telefoon: lang indrukken) op de kaart toont alle spaces binnen 10 tot 100 km – ook instelbaar met de pijltoetsen.",
         "<b>Filteren:</b> op type werkplaats, land, status en weekdag.",
         "<b>Vandaag:</b> zie direct welke spaces vandaag een meetup hebben – met tijd.",
         "<b>Kleuren:</b> groen is nu open, rood gesloten. Oranje: de space meldt normaal zijn status, maar nu even niet. Alle andere (grijze pin, blauwe regel) hebben geen live-status.",
@@ -2132,7 +2132,7 @@
       "lead": "makerspac.es er det interaktive kort over alle makerspaces, FabLabs og hackerspaces i Europa – med åbningsstatus, tilgængelige værksteder og link til stedets begivenhedskalender.<br>Gem dine yndlingssteder som favoritter for at få besked om deres næste faste møder – slås til i indstillingerne.",
       "featH": "Hvad kan kortet?",
       "feat": [
-        "<b>Søg i nærheden:</b> højreklik (på mobil: langt tryk) på kortet viser alle spaces inden for 10 til 65 km – kan også justeres med piletasterne.",
+        "<b>Søg i nærheden:</b> højreklik (på mobil: langt tryk) på kortet viser alle spaces inden for 10 til 100 km – kan også justeres med piletasterne.",
         "<b>Filtrér:</b> efter værkstedstype, land, status og ugedag.",
         "<b>I dag:</b> se med det samme, hvilke spaces har møde i dag – med klokkeslæt.",
         "<b>Farver:</b> grøn betyder åben nu, rød lukket. Orange: spacet melder normalt sin status, men ikke lige nu. Alle andre (grå nål, blå linje) har ingen livestatus.",
@@ -2153,7 +2153,7 @@
       "lead": "makerspac.es — інтерактивна карта всіх makerspace, FabLab та hackerspace в Європі — зі статусом відкрито/закрито, наявними майстернями та посиланням на календар подій кожного місця.<br>Додавайте улюблені місця в закладки, щоб отримувати сповіщення про їхні найближчі регулярні зустрічі — вмикається в налаштуваннях.",
       "featH": "Що вміє карта?",
       "feat": [
-        "<b>Пошук поруч:</b> клік правою кнопкою (на телефоні — довге натискання) на карті показує всі spaces у радіусі від 10 до 65 км — налаштовується й стрілками на клавіатурі.",
+        "<b>Пошук поруч:</b> клік правою кнопкою (на телефоні — довге натискання) на карті показує всі spaces у радіусі від 10 до 100 км — налаштовується й стрілками на клавіатурі.",
         "<b>Фільтри:</b> за типом майстерні, країною, статусом і днем тижня.",
         "<b>Сьогодні:</b> одразу видно, у яких spaces сьогодні зустріч — із часом.",
         "<b>Кольори:</b> зелений — зараз відкрито, червоний — закрито. Помаранчевий: простір зазвичай повідомляє статус, але не зараз. Усі інші (сірий маркер, синій запис) не мають живого статусу.",

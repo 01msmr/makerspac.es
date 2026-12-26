@@ -98,7 +98,7 @@ const COUNTRY_CODES = {
 // ═══════════════════════════════════════════════════════════════════════════
 
 const SETTINGS = {
-  radiusOptions:          [10, 15, 25, 40, 65],
+  radiusOptions:          [10, 15, 25, 40, 65, 100],   // je rund 1,6-mal weiter
   defaultRadius:          25,
   maxListItems:           20, // used only by nearby-popover.js (Nearby-Popover cap); dropdown renders all filtered locations without cap
   itemHeight:             70,

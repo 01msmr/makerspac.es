@@ -27,7 +27,7 @@ test('Über-Reiter: Abschnitt „Was kann die Karte?“ in allen 7 Sprachen mit 
     assert.ok(a.featH && Array.isArray(a.feat), lang);
     assert.equal(a.feat.length, 5, `${lang}: fünf Punkte`);
     assert.ok(a.feat.every(t => t.startsWith('<b>') && t.includes('</b>')), `${lang}: Stichwort fett`);
-    assert.ok(a.feat[0].includes('10') && a.feat[0].includes('65'), `${lang}: Umkreis 10–65 km`);
+    assert.ok(a.feat[0].includes('10') && a.feat[0].includes('100'), `${lang}: Umkreis 10–100 km`);
   }
   const panel = aboutPanel(), a = LANG.about.de;
   assert.ok(panel.indexOf(a.lead) < panel.indexOf(a.featH) && panel.indexOf(a.featH) < panel.indexOf(a.makerH), 'Reihenfolge: Einleitung, Funktionen, Makerspace …');

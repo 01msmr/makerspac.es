@@ -108,7 +108,7 @@ class ListingCore {
       showBookmark = true,
       showStreet = true,
       showFlag = false,
-      zfill = (plz) => plz
+      zfill = AppConfig.zfill   // „07745“: ohne Angabe nicht die nackte Zahl zeigen
     } = options;
 
     const item = document.createElement('div');

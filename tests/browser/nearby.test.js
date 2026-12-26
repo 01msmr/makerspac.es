@@ -71,6 +71,12 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       assert.ok(km.every(Number.isFinite), String(km));
       assert.deepEqual(km, [...km].sort((a, b) => a - b));
       await page.locator('.nearby-click-address', { hasText: 'Testweg 5, 12345 Musterstadt' }).waitFor();
+      // Die Pille sitzt mittig auf ihrem Wert
+      const off = await page.locator('.nearby-radius-track').evaluate(track => {
+        const middle = el => { const r = el.getBoundingClientRect(); return r.left + r.width / 2; };
+        return Math.round(Math.abs(middle(track.querySelector('.nearby-radius-pill')) - middle(track.querySelector('.nearby-radius-label.active'))));
+      });
+      assert.ok(off <= 1, `Pille ${off} px neben dem Wert`);
       const ring = await circle(page);
       const look = () => page.locator('path.nearby-circle-draggable').evaluate(el => [getComputedStyle(el).fillOpacity, getComputedStyle(el).strokeOpacity, el.getAttribute('mask')].join(' '));
       await page.mouse.move(5, 795);
@@ -84,7 +90,7 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
 
     desktop('Umkreis: Pfeile in der Pille, ← →, Klick auf den Wert und Ziehen; Liste und Kreis folgen', async page => {
       const first = await value(page), n = await count(page), w = (await circle(page)).width;
-      const steps = [10, 15, 25, 40, 65], up = steps[steps.indexOf(first) + 1];
+      const steps = [10, 15, 25, 40, 65, 100], up = steps[steps.indexOf(first) + 1];
       await page.click('.nearby-radius-step-next');
       await waitRadius(page, up);
       await page.waitForFunction(k => parseInt(document.querySelector('.nearby-header-text').innerText) > k, n);
@@ -94,7 +100,7 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       await waitRadius(page, first);
       await page.waitForFunction(k => parseInt(document.querySelector('.nearby-header-text').innerText) === k, n);
       await page.locator('.nearby-radius-clickarea').last().dispatchEvent('pointerdown');
-      await waitRadius(page, 65);
+      await waitRadius(page, 100);
       await page.waitForTimeout(400);
       const pill = await page.locator('.nearby-radius-pill-value').boundingBox(), track = await page.locator('.nearby-radius-track').boundingBox();
       await page.mouse.move(pill.x + pill.width / 2, pill.y + pill.height / 2);
