@@ -306,9 +306,11 @@ test('Karte', { concurrency: 4 }, async t => {
       await page.evaluate(() => { window.__seen = []; for (const t of ['touchstart', 'touchmove', 'touchend']) window.app.map.getContainer().addEventListener(t, e => window.__seen.push([t.slice(5), Math.round(e.timeStamp), Math.round(e.touches[0]?.clientY ?? -1), `${e.target.tagName}.${String(e.target.className).slice(0, 30)}`]), true); });
       const under = () => page.evaluate(([x, y]) => window.app.map.containerPointToLatLng([x, y - window.app.map.getContainer().getBoundingClientRect().top]), [x, y]);
       const before = await under();
+      await page.evaluate(() => { window.__handled = []; document.addEventListener('touchstart', e => window.__handled.push(e.defaultPrevented)); });
       // ohne Warten dazwischen: Auf langsamen Rechnern läge der zweite Tipp sonst außerhalb der 0,35 s
       const tapAndHold = () => Promise.all([touch('touchStart', y), touch('touchEnd'), touch('touchStart', y)]);
       await tapAndHold();
+      assert.deepEqual(await page.evaluate(() => window.__handled), [false, true], 'nur der zweite Tipp ist übernommen (sonst: Textlupe auf iOS)');
       await page.waitForTimeout(900);   // länger als „langes Tippen“
       for (let dy = 16; dy <= 128; dy += 16) await touch('touchMove', y + dy);
       await until(async () => assert.ok(Math.abs(await zoom(page) - start - 1) < 0.01, `eine Stufe hinein: ${await zoom(page) - start} bei ${x},${y}; ${await page.evaluate(() => JSON.stringify(window.__seen.slice(0, 9)))}`));

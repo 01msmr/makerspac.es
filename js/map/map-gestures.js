@@ -117,7 +117,8 @@ function zoomOnTapDrag(map, clusterGroup) {
     const point = L.point(clientX - box.left, clientY - box.top);
     gesture = { y: clientY, point, zoom: 0, offset: null, latlng: null, dragging: map.dragging.enabled(), moving: false };
     if (gesture.dragging) map.dragging.disable();
-  }, { capture: true, passive: true });
+    e.preventDefault();   // diesen Tipp behandeln wir selbst: sonst legt iOS beim Halten seine Textlupe über die Karte
+  }, { capture: true, passive: false });
 
   container.addEventListener('touchmove', (/** @type {TouchEvent} */ e) => {
     if (!gesture || e.touches.length !== 1) { tapStart = 0; return; }
