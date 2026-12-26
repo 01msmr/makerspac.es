@@ -44,6 +44,10 @@ if (isTouch()) { ... }
 Nur Standard-CSS und Standard-APIs: keine `-webkit-`/`-moz-`-Vorsätze, keine Abfrage von `navigator.userAgent`, keine Umgehung für einen einzelnen Browser.
 Kann ein Browser etwas nicht, fehlt dort die Verzierung, die Funktion bleibt. Ausnahme nur, wenn sonst eine Funktion ausfällt und es keinen Standardweg gibt: vorher den Nutzer fragen, Grund im Kommentar.
 
+### Vorhandenes vor Eigenbau
+Ein Schriftzeichen, ein vorhandenes Icon oder ein Standard-Baustein ist **immer** zu bevorzugen. Individuelle Anpassungen (selbst gezeichnete Formen,
+Pixel-Nachschieben für ein einzelnes Element) zuerst **negativ** bewerten; führt kein Weg daran vorbei, vorher fragen.
+
 ### Farben — Single Source of Truth
 `colours.js` definiert alle Status-/Marker-Farben: `STATUS_COLOURS` (offen, geschlossen, unbekannt, hover), Rest in `COLOURS`.
 `applyCssColours()` setzt daraus die CSS-Vars passend zu Hell/Dunkel. **Zwei Rollen, nie mischen:**

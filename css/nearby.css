@@ -317,7 +317,7 @@
 .nearby-radius-step {
   position: absolute;
   top: 50%;
-  transform: translateY(-56%);   /* ‹ › sitzen in der Schrift tief: so auf der Mittellinie der Zahlen */
+  transform: translateY(-52%);
   width: 24px;
   height: 28px;   /* Trefferfläche größer als das Zeichen */
   padding: 0;
