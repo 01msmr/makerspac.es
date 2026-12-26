@@ -16,6 +16,18 @@ const headCount = async page => parseInt(await page.locator('.nearby-header-text
 const circle = page => page.locator('path.nearby-circle-draggable').boundingBox();
 const waitRadius = (page, r) => page.waitForFunction(x => document.querySelector('.nearby-radius-label.active')?.textContent === String(x) && document.querySelector('.nearby-radius-pill-value').textContent === String(x), r);
 
+/** Nächste Stelle ohne Pin oder Kreis: lang auf einen Pin gedrückt öffnet nichts */
+const freeSpot = (page, x, y) => page.evaluate(([x, y]) => {
+  const isFree = (a, b) => [[0, 0], [-14, 0], [14, 0], [0, -14], [0, 14]].every(([dx, dy]) => !document.elementFromPoint(a + dx, b + dy)?.closest('.leaflet-marker-icon'));
+  for (let r = 0; r <= 100; r += 10) {
+    for (let i = 0; i < 8; i++) {
+      const a = Math.round(x + r * Math.cos(i * Math.PI / 4)), b = Math.round(y + r * Math.sin(i * Math.PI / 4));
+      if (isFree(a, b)) return { x: a, y: b };
+    }
+  }
+  return { x, y };
+}, [x, y]);
+
 /** Karte auf Deutschland-Mitte, Adressdienst antwortet mit einem festen Ort */
 async function start(device) {
   const page = await openPage(browser, site.url, device, { hash: '#/germany' });
@@ -189,7 +201,7 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
     flow('Phone: lang drücken öffnet Panel + Liste, Kreis folgt; Umkreis ändern; × stellt die normale Liste wieder her', PHONE, async page => {
       const all = await page.locator('#suggestions-dropdown .listing-item').count();
       const client = await page.context().newCDPSession(page);
-      await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 120, y: 330 }] });
+      await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [await freeSpot(page, 120, 330)] });
       await page.locator('.nearby-mobile-panel').waitFor();
       await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
       const items = () => page.locator('#suggestions-dropdown .listing-item').count();
