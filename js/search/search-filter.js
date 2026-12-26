@@ -494,6 +494,7 @@ class SearchFilter {
     if (!clusterGroup || !map) return;
 
     const isClusteringActive = appContext.mapUtils?.isClusteringEnabled();
+    if (appContext.mapUtils?.setClusterHits?.(filteredLocations.length)) this.resetMarkerDiff();   // anderer Bündel-Radius: alle neu einsetzen
     const newVisibleIds = new Set(filteredLocations.map(loc => loc.ID));
 
     const toAdd    = [];

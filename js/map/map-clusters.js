@@ -9,14 +9,36 @@ import { MAX_NAMES, enterCircle, hideNames, leaveCircle } from './cluster-names.
 /** @type {any} */ let map;
 /** @type {any} */ let clusterGroup = null;
 let isEnabled = true;
-const UNCLUSTERED_ZOOM = 14;   // ab hier steht jeder Pin für sich
+const CITY_ZOOM = 14;      // so nah fährt ein Klick auf einen Kreis heran, wenn Platz ist
+const OVERLAP_PX = 20;     // näher beieinander verdeckt ein Pin den anderen
+const CALM_HITS = 40;      // bis so viele Pins wird nur gebündelt, was sich verdeckt
+let isCalm = false;
 const FINGER_PX = 44;
 const PIN_TAP_MS = 350;   // so lange nach dem Tippen auf einen Pin gehört der map-click noch dazu
 
 export const isClusteringEnabled = () => isEnabled;
 
-/** Radius je Zoomstufe: weit draußen kräftig bündeln, ab 14 gar nicht @param {number} zoom */
-const clusterRadius = zoom => (zoom <= 9 ? 50 : zoom <= 11 ? 30 : zoom <= 13 ? 20 : 0);
+/** Viele Pins weit draußen: kräftig bündeln. Sonst nur, was sich verdeckt — auf jeder Stufe, sonst läge ein Pin unsichtbar unter dem anderen @param {number} zoom */
+const clusterRadius = zoom => (isCalm || zoom > 11 ? OVERLAP_PX : zoom <= 9 ? 50 : 30);
+
+/**
+ * Vor dem Marker-Abgleich: Wechselt die Trefferzahl über CALM_HITS, braucht die Gruppe den anderen Radius — sie rechnet ihn nur beim Leeren neu.
+ * @param {number} count @returns {boolean} true: alle Pins sind abgenommen und müssen wieder hinein
+ */
+export function setClusterHits(count) {
+  const calm = count <= CALM_HITS;
+  if (!clusterGroup || calm === isCalm) return false;
+  isCalm = calm;
+  if (!isEnabled) return false;
+  removeAllPins();
+  return true;
+}
+
+/** Aus der Gruppe und einzeln liegende von der Karte */
+function removeAllPins() {
+  clusterGroup.clearLayers();
+  getAllMarkers().forEach((/** @type {any} */ m) => { if (map.hasLayer(m)) map.removeLayer(m); });
+}
 
 /** Größe = Verhalten: Nur die kleinen nennen unter der Maus ihre Namen, die größeren fahren nur hinein (Mauszeiger: Lupe) @param {any} cluster */
 function clusterIcon(cluster) {
@@ -31,7 +53,6 @@ export function initClusters(leafletMap) {
   const color = AppConfig.getHoverColor();
   clusterGroup = L.markerClusterGroup({
     maxClusterRadius: clusterRadius,
-    disableClusteringAtZoom: UNCLUSTERED_ZOOM,
     spiderfyOnMaxZoom: false,
     showCoverageOnHover: false,
     zoomToBoundsOnClick: false,        // eigene Fahrt, unten
@@ -62,7 +83,7 @@ function openCluster(cluster) {
   const { zoomManager } = appContext.searchHeader;
   appContext.searchHeader.showCircle(markers.map(marker => marker.locationId));   // vor dem Messen: ändert die freie Kartenfläche
   const { center, zoom } = zoomManager.fitView(bounds, latlngs);
-  const enough = Math.max(UNCLUSTERED_ZOOM, map.getZoom() + 1, separatingZoom(latlngs));   // näher als nötig verlöre man die Umgebung
+  const enough = Math.max(CITY_ZOOM, map.getZoom() + 1, separatingZoom(latlngs));   // näher als nötig verlöre man die Umgebung
   zoomManager.flyToArea(bounds, latlngs, center, Math.min(Math.max(zoom, map.getZoom() + 1), enough));
 }
 
@@ -111,10 +132,9 @@ export function toggleClustering(enable) {
   if (enable === isEnabled) return;
   isEnabled = enable;
 
-  // Alle Pins von der Karte nehmen (Gruppe und einzeln liegende) und den Diff zurücksetzen —
+  // Alle Pins von der Karte nehmen und den Diff zurücksetzen —
   // sonst hält updateMarkers() sie für „bereits sichtbar“ und fügt sie nie wieder hinzu.
-  clusterGroup.clearLayers();
-  getAllMarkers().forEach((/** @type {any} */ m) => { if (map.hasLayer(m)) map.removeLayer(m); });
+  removeAllPins();
   appContext.searchFilter?.resetMarkerDiff();
   if (enable) map.addLayer(clusterGroup);
   else map.removeLayer(clusterGroup);

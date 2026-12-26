@@ -16,7 +16,7 @@ import { errorMonitor } from './shared/error-monitor.js';
 import { I18n } from './shared/i18n.js';
 import { initApp, initializeLeafletIcons } from './main.js';
 import { initMapButtons } from './map/map-buttons.js';
-import { initClusters, isClusteringEnabled, toggleClustering } from './map/map-clusters.js';
+import { initClusters, isClusteringEnabled, setClusterHits, toggleClustering } from './map/map-clusters.js';
 import { initGestures } from './map/map-gestures.js';
 import { initTiles } from './map/map-tiles.js';
 import { createMap } from './map/map-view.js';
@@ -43,7 +43,7 @@ appContext.dataStore = dataStore;
 appContext.zoomManager = zoomManager;
 appContext.bookmarks = bookmarkManager;
 appContext.markerStateManager = markerStateManager;
-appContext.mapUtils = { toggleClustering, isClusteringEnabled };   // Marker-Funktionen ergänzt initMarkerManager()
+appContext.mapUtils = { toggleClustering, isClusteringEnabled, setClusterHits };   // Marker-Funktionen ergänzt initMarkerManager()
 appContext.ready('services');
 
 initOverlayTrigger();
