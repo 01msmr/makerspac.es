@@ -287,6 +287,7 @@ test('Karte', { concurrency: 4 }, async t => {
       await settledZoom(page);
       await page.locator('#suggestions-dropdown .listing-item[data-location-id]').nth(2).tap();   // ein offenes Popup bleibt beim Doppeltippen
       await page.locator('.leaflet-popup').waitFor();
+      await page.waitForTimeout(1200);   // Popup fertig gewachsen, Karte ruhig
       const start = await settledZoom(page);
       const cdp = await page.context().newCDPSession(page);
       // Freie Stelle: weit weg von Pins und Kreisen (ein Tipp darauf würde selbst hineinfliegen), Platz zum Ziehen darunter
@@ -296,11 +297,13 @@ test('Karte', { concurrency: 4 }, async t => {
         let best = [0, 0], far = 0;
         for (let px = 40; px < map.width - 40; px += 10) for (let py = map.top + 150; py < map.bottom - 180; py += 10) {
           const near = Math.min(...pins.map(([a, b]) => Math.hypot(a - px, b - py)));
-          if (near > far && !document.elementFromPoint(px, py)?.closest('.leaflet-popup, .search-container') && !document.elementFromPoint(px, py + 128)?.closest('.search-container')) { far = near; best = [px, py]; }
+          const hit = document.elementFromPoint(px, py);
+          if (near > far && hit?.closest('#map') && !hit.closest('.leaflet-popup, .search-container') && !document.elementFromPoint(px, py + 128)?.closest('.search-container')) { far = near; best = [px, py]; }
         }
         return best;
       });
       const touch = (type, at) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: at === undefined ? [] : [{ x, y: at }] });
+      await page.evaluate(() => { window.__seen = []; for (const t of ['touchstart', 'touchmove', 'touchend']) window.app.map.getContainer().addEventListener(t, e => window.__seen.push([t.slice(5), Math.round(e.timeStamp), Math.round(e.touches[0]?.clientY ?? -1), `${e.target.tagName}.${String(e.target.className).slice(0, 30)}`]), true); });
       const under = () => page.evaluate(([x, y]) => window.app.map.containerPointToLatLng([x, y - window.app.map.getContainer().getBoundingClientRect().top]), [x, y]);
       const before = await under();
       // ohne Warten dazwischen: Auf langsamen Rechnern läge der zweite Tipp sonst außerhalb der 0,35 s
@@ -308,7 +311,7 @@ test('Karte', { concurrency: 4 }, async t => {
       await tapAndHold();
       await page.waitForTimeout(900);   // länger als „langes Tippen“
       for (let dy = 16; dy <= 128; dy += 16) await touch('touchMove', y + dy);
-      await until(async () => assert.ok(Math.abs(await zoom(page) - start - 1) < 0.01, `eine Stufe hinein: ${await zoom(page) - start}`));
+      await until(async () => assert.ok(Math.abs(await zoom(page) - start - 1) < 0.01, `eine Stufe hinein: ${await zoom(page) - start} bei ${x},${y}; ${await page.evaluate(() => JSON.stringify(window.__seen.slice(0, 9)))}`));
       for (let dy = 112; dy >= 64; dy -= 16) await touch('touchMove', y + dy);
       await until(async () => assert.ok(Math.abs(await zoom(page) - start - 0.5) < 0.01, 'zurück gezogen: halbe Stufe'));
       await touch('touchEnd');
