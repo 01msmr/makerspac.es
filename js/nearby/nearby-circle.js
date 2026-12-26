@@ -4,6 +4,8 @@
 import AppConfig from '../shared/config.js';
 
 const GROW_MS = 200;
+const PANE = 'nearby';   // eigene Ebene über Pins und Kreisen (sie liegen mit darunter), unter Namensschildern und Popups
+const PANE_Z = 640;
 const SVG = 'http://www.w3.org/2000/svg';
 /** Kreuz mit Pfeilen um den Nullpunkt: als Loch in der Fläche zeigt es, dass sich der Umkreis verschieben lässt */
 const CROSS = 'M0-24 6.5-15H2.6V-2.6H15V-6.5L24 0 15 6.5V2.6H2.6V15H6.5L0 24-6.5 15H-2.6V2.6H-15V6.5L-24 0-15-6.5V-2.6H-2.6V-15H-6.5Z';
@@ -45,17 +47,25 @@ export class SearchCircle {
       if (animate) this.animateTo(radius); else this.layer.setRadius(radius);
       return;
     }
+    if (!this.map.getPane(PANE)) this.map.createPane(PANE).style.zIndex = String(PANE_Z);
+    // Ziehen lässt sich nur mit Maus; am Finger lässt der Kreis Tipps durch, sonst wären die Pins darunter nicht zu treffen
+    const canDrag = draggable && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
     this.layer = L.circle([lat, lon], {
       radius,
       color: AppConfig.getHoverColor(),
       weight: 3,
       fillOpacity: 0.15,
-      interactive: draggable,
+      interactive: canDrag,
       bubblingMouseEvents: false,
       className: 'nearby-circle-draggable',
-      pane: 'overlayPane'
+      pane: PANE
     }).addTo(this.map);
-    if (draggable) this.makeDraggable();
+    if (canDrag) this.makeDraggable();
+  }
+
+  /** Liegt der Punkt im Umkreis? @param {any} latlng */
+  contains(latlng) {
+    return !!this.layer && this.map.distance(latlng, this.layer.getLatLng()) <= this.layer.getRadius();
   }
 
   /** @param {number} radius */
@@ -79,9 +89,8 @@ export class SearchCircle {
     this.mask = null;
   }
 
-  /** Nur mit Maus (am Finger lässt sich nicht ziehen): das Kreuz aus der Fläche schneiden; es bleibt gleich groß in der Mitte */
+  /** Das Kreuz aus der Fläche schneiden; es bleibt gleich groß in der Mitte */
   cutCross() {
-    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
     const { layer } = this, path = /** @type {SVGPathElement} */ (layer.getElement());
     const mask = document.createElementNS(SVG, 'mask'), field = document.createElementNS(SVG, 'rect'), cross = document.createElementNS(SVG, 'path');
     mask.id = 'nearby-cross';

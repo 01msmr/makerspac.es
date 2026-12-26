@@ -81,7 +81,7 @@ export class NearbyHeader {
     map.on('singletap', (/** @type {any} */ e) => {   // Klick bzw. einzelner Tipp: Doppeltippen zoomt nur (map-gestures.js)
       if (isPhone() || afterLongPress()) return;   // Handy: nur lange tippen; die Karte bleibt für Popups und Verschieben frei
       const { classList } = e.originalEvent.target;
-      if (classList.contains('nearby-circle-draggable')) return;
+      if (classList.contains('nearby-circle-draggable') || this.circle.contains(e.latlng)) return;   // Tipp in den Umkreis ändert nichts
       if (classList.contains('leaflet-container') || classList.contains('maplibregl-canvas')) showAt(e);
       else this.hide();
     });

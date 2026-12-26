@@ -71,13 +71,13 @@
 
 /* Der Rand hat in Ruhe die Farbe, die die Fläche unter der Maus (und beim Ziehen) bekommt; dort fällt er weg. Durch das Kreuz
    (nearby-circle.js) sieht man die Karte */
-.leaflet-overlay-pane svg path.nearby-circle-draggable {
+.leaflet-nearby-pane svg path.nearby-circle-draggable {
   stroke-opacity: 0.5;
   transition: fill-opacity var(--dur-base) ease, stroke-opacity var(--dur-base) ease;
 }
 @media (hover: hover) and (pointer: fine) {
-  .leaflet-overlay-pane svg path.nearby-circle-draggable:hover,
-  .leaflet-overlay-pane svg path.nearby-circle-draggable.is-dragging { fill-opacity: 0.5; stroke-opacity: 0; }
+  .leaflet-nearby-pane svg path.nearby-circle-draggable:hover,
+  .leaflet-nearby-pane svg path.nearby-circle-draggable.is-dragging { fill-opacity: 0.5; stroke-opacity: 0; }
 }
 
 /* =================================================================
@@ -94,7 +94,7 @@
   background-color: var(--dropdown-bg);
   border-radius: 16px;
   border: none;
-  box-shadow: 0px 4px 12px 2px var(--shadow-color);
+  box-shadow: 5px -3px 16px 9px var(--shadow-color);   /* wie das ruhende Logo (.title) und die Trefferliste */
   overflow: visible;
   text-align: left;
 }
