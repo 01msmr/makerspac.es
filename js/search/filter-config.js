@@ -54,7 +54,8 @@ export const FILTER_LINKS = new Map(['doorState', 'workshops', 'weekly', 'style'
   [...FILTER_CATEGORIES[category].options, ...(category === 'weekly' ? [WEEKLY_ANY] : [])]
     .map(value => /** @type {[string, { value: string, category: string }]} */ ([LINK_NAMES[value] || value, { value, category }]))));
 
-FILTER_LINKS.set('for-youth', { value: 'for students & youth', category: 'style' });   // ältere Links
+/** Namen aus älteren Links: werden gelesen, nie geschrieben @type {Record<string, string>} */
+const LINK_ALIASES = { 'for-youth': 'for-students' };
 
 /** Ein Filter findet auch diese Werte aus den Daten (ein Space kann zu zwei Filtern gehören) @type {Record<string, string[]>} */
 export const STYLE_MATCHES = {
@@ -69,7 +70,7 @@ export const STYLE_MATCHES = {
  */
 export function filtersFromLink(names) {
   const taken = new Set();
-  return names.map(n => FILTER_LINKS.get(n)).filter(f => {
+  return names.map(n => FILTER_LINKS.get(LINK_ALIASES[n] ?? n)).filter(f => {
     if (!f || (taken.has(f.category) && !FILTER_CATEGORIES[f.category].multiSelect)) return false;
     taken.add(f.category);
     return true;
