@@ -74,9 +74,9 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       const ring = await circle(page);
       const look = () => page.locator('path.nearby-circle-draggable').evaluate(el => [getComputedStyle(el).fillOpacity, getComputedStyle(el).strokeOpacity, el.getAttribute('mask')].join(' '));
       await page.mouse.move(5, 795);
-      await until(async () => assert.equal(await look(), '0.15 0.45 url(#nearby-cross)', 'in Ruhe: leichte Fläche mit Rand und Kreuz'));
+      await until(async () => assert.equal(await look(), '0.15 0.5 url(#nearby-cross)', 'in Ruhe: leichte Fläche mit Rand und Kreuz'));
       await page.mouse.move(ring.x + ring.width / 4, ring.y + ring.height / 2);
-      await until(async () => assert.equal(await look(), '0.45 0 url(#nearby-cross)', 'unter der Maus: deckender, ohne Rand'));
+      await until(async () => assert.equal(await look(), '0.5 0 url(#nearby-cross)', 'unter der Maus: deckender, ohne Rand'));
       await page.keyboard.press('Escape');
       await page.locator(POP).waitFor({ state: 'detached' });
       assert.equal(await page.locator('path.nearby-circle-draggable, mask').count(), 0);

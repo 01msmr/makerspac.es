@@ -72,12 +72,12 @@
 /* Der Rand hat in Ruhe die Farbe, die die Fläche unter der Maus (und beim Ziehen) bekommt; dort fällt er weg. Durch das Kreuz
    (nearby-circle.js) sieht man die Karte */
 .leaflet-overlay-pane svg path.nearby-circle-draggable {
-  stroke-opacity: 0.45;
-  transition: fill-opacity var(--dur-fast), stroke-opacity var(--dur-fast);
+  stroke-opacity: 0.5;
+  transition: fill-opacity var(--dur-base) ease, stroke-opacity var(--dur-base) ease;
 }
 @media (hover: hover) and (pointer: fine) {
   .leaflet-overlay-pane svg path.nearby-circle-draggable:hover,
-  .leaflet-overlay-pane svg path.nearby-circle-draggable.is-dragging { fill-opacity: 0.45; stroke-opacity: 0; }
+  .leaflet-overlay-pane svg path.nearby-circle-draggable.is-dragging { fill-opacity: 0.5; stroke-opacity: 0; }
 }
 
 /* =================================================================
