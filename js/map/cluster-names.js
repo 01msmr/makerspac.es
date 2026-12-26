@@ -100,13 +100,17 @@ function paged(rows) {
     button.addEventListener('click', () => go(way));
     return button;
   });
-  const point = () => { up.hidden = view.scrollTop < 1; down.hidden = view.scrollTop > maxTop() - 1; };
+  const point = () => {
+    // Bis zwei Seiten immer genau EIN Knopf, auch während des Gleitens: er wechselt auf halbem Weg die Seite
+    up.hidden = isToggle ? view.scrollTop <= maxTop() / 2 : view.scrollTop < 1;
+    down.hidden = isToggle ? !up.hidden : view.scrollTop > maxTop() - 1;
+  };
   view.addEventListener('scroll', () => { removeFullName(); point(); });
   box.addEventListener('wheel', (event) => {
     const isOnButton = !view.contains(/** @type {Node} */ (event.target));
     if (!isToggle && !isOnButton) return;   // lange Listen scrollen von selbst
     event.preventDefault();
-    if (isToggle) go(Math.sign(event.deltaY));
+    if (isToggle) { if (event.deltaY) go(Math.sign(event.deltaY)); }   // seitliches Wischen bewegt nichts
     else view.scrollBy({ top: event.deltaY, behavior: 'instant' });
   }, { passive: false });
   box.append(view, up, down);

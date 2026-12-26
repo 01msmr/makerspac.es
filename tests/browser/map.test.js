@@ -798,7 +798,15 @@ test('Karte', { concurrency: 4 }, async t => {
         assert.deepEqual([now.top, now.buttons, now.height, now.zoom], [top, buttons, before.height, before.zoom], `${counts[short]} Spaces: Höhe und Karte bleiben`);
       });
       const over = await center(page.locator(`${LIST} .cluster-names-view`));
+      // Während des Gleitens ist zu jedem Zeitpunkt genau ein Knopf da
+      const counted = () => page.evaluate(() => new Promise(done => {
+        const seen = new Set(), t0 = performance.now();
+        const tick = () => { seen.add(document.querySelectorAll('.cluster-names:not(.is-leaving) .cluster-more:not([hidden])').length); performance.now() - t0 < 700 ? requestAnimationFrame(tick) : done([...seen]); };
+        tick();
+      }));
+      const during = counted();
       await page.locator(`${LIST} .cluster-more.is-down`).click();
+      assert.deepEqual(await during, [1]);
       await isAt(before.end, '↑');
       await page.locator(`${LIST} .cluster-more.is-up`).click();
       await isAt(0, '↓');
@@ -817,6 +825,7 @@ test('Karte', { concurrency: 4 }, async t => {
         const full = page.locator('.cluster-name-full');
         await until(async () => assert.equal(await full.count(), 1));
         assert.ok(await full.locator('span').evaluate(name => name.scrollWidth <= name.offsetWidth + 1), 'der ganze Name');
+        assert.equal(await full.evaluate(el => getComputedStyle(el).color), 'rgb(255, 255, 255)', 'gleich wie die Zeile unter der Maus, nicht erst hell');
       }
 
       // Lange Liste: blättern ohne eine Zeile zu überspringen, in der Mitte Knöpfe oben und unten

@@ -273,8 +273,11 @@ body {
 .cluster-name, .cluster-name i { transition: background-color 0s, color 0s; }
 .cluster-name:hover, .cluster-name:hover i { transition-delay: var(--dur-fast); }
 /* Gekürzter Name, ganz (showFullName): deckend über der Zeile */
-.cluster-name-full { position: absolute; width: max-content; background: var(--dropdown-bg); }
+.cluster-name-full { position: absolute; width: max-content; }
 .cluster-name.cluster-name-full span { max-width: none; }
+/* Gleich im Zustand der Zeile unter der Maus: als verlängere sie sich nur, ohne erst weiß zu erscheinen */
+.cluster-name.cluster-name-full { background: var(--status-fill); color: white; transition: none; }
+.cluster-name.cluster-name-full i { color: inherit; transition: none; }
 /* Mehr als zwölf Spaces (paged): Fenster über zwölf Zeilen, Knöpfe oben und unten darauf, wo es weitergeht */
 .cluster-names-page { position: relative; }
 .cluster-names-view { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
@@ -283,8 +286,7 @@ body {
 .cluster-name.cluster-more:hover { background: var(--dropdown-bg); }   /* nur der Kreis färbt sich, die Klickfläche bleibt die ganze Zeile */
 .cluster-more.is-up { top: 0; }
 .cluster-more.is-down { bottom: 0; }
-.cluster-name.cluster-more i { display: grid; place-items: center; width: 18px; height: 18px; border: 1.5px solid currentColor; border-radius: 50%; font-size: 11px; color: var(--popup-text); transition: none; }
-.cluster-name.cluster-more:hover i { border-color: var(--status-fill); background: var(--status-fill); color: white; }
+.cluster-name.cluster-more i { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; font-size: 11px; background: var(--status-fill); color: white; transition: none; }
 @media (prefers-reduced-motion: no-preference) {
   .cluster-names-view { scroll-behavior: smooth; }
   .cluster-names.is-leaving { animation: cluster-names-out var(--dur-fast) ease-in forwards; }
