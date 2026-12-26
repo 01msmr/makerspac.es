@@ -1,6 +1,6 @@
 import AppConfig, { POPUP_PIN_MARGIN, popupAnchorY } from '../shared/config.js';
 import { appContext } from '../shared/app-context.js';
-import { isMobileUI, isTouch, safeTop } from '../shared/layout-mode.js';
+import { isMobileUI, safeTop } from '../shared/layout-mode.js';
 
 /** „/zoom“ im Suchfeld schaltet die Zoom-Anzeige (pure) */
 export const isZoomCommand = value => /^\/zoom$/i.test(String(value ?? '').trim());
@@ -35,8 +35,6 @@ const PIN_UP = -popupAnchorY();
  */
 const FIT_MARGINS = { top: GAP + PIN_UP, right: POPUP_PIN_MARGIN, bottom: 36, left: POPUP_PIN_MARGIN };
 const ZOOM_OUT_MIN = 0.3;   // ab so vielen Zoomstufen ist es ein Herauszoomen, darunter nur ein Zurechtrücken
-const ORIGIN_MS = 1500;     // so lange steht das Fenster um den alten Ausschnitt (Flug 0,6 s + gut 0,8 s)
-const ORIGIN_MIN_PX = 44;   // weit draußen wäre es sonst ein unsichtbarer Punkt unter einem Kreis
 
 /**
  * Sucht eine Verschiebung t, sodass alle (fest skalierten) Punkte im Polygon
@@ -154,8 +152,6 @@ class ZoomManager {
     this.previousZoomBounds = null;
     /** Handy/Tablet: letzter Auto-Zoom-Ausschnitt samt Pins (showLastArea) @type {{ bounds: import('leaflet').LatLngBounds, latlngs: import('leaflet').LatLng[] | null } | null} */
     this._area = null;
-    /** Räumt das Fenster um den alten Ausschnitt weg (_showOrigin) */
-    this._removeOrigin = () => {};
     this.zoomDebounceTimeout = null;
     this.ZOOM_THRESHOLD = AppConfig?.settings?.zoomThreshold || 2;
 
@@ -226,7 +222,7 @@ class ZoomManager {
 
   /**
    * Setup Auto-Zoom basierend auf gefilterten Locations. Die Bewegung richtet sich nach dem Ziel, nicht nach dem Auslöser:
-   * heraus = ein Flug, der alte Ausschnitt bleibt als Fenster stehen · hinein = Rahmen ums Ziel · weit woanders = drei Schritte
+   * heraus = ein Flug · hinein = Rahmen ums Ziel · weit woanders = drei Schritte
    */
   setupAutoZoom(filteredLocations, findMarker) {
     if (!this.map || filteredLocations.length === 0) return;
@@ -337,7 +333,7 @@ class ZoomManager {
     return true;
   }
 
-  /** Ein Flug hinaus; am Desktop schrumpft der bisherige Ausschnitt als helles Fenster mit und bleibt am Ziel kurz stehen
+  /** Ein Flug hinaus
    * @param {import('leaflet').LatLngBounds} bounds @param {import('leaflet').LatLng[]|null} latlngs @param {import('leaflet').LatLng} center @param {number} zoom */
   _zoomOut(bounds, latlngs, center, zoom) {
     this.cancelAutoZoom();
@@ -345,33 +341,7 @@ class ZoomManager {
     this.stopDropdownOverlapDetection();
     this.suggestionsDropdown?.classList.remove('is-zooming');
     document.getElementById('map')?.classList.remove('map-is-zooming');
-    if (!isTouch()) this._showOrigin(this.map.getBounds());
     this.flyToArea(bounds, latlngs, center, zoom);
-  }
-
-  /** Hebt den alten Ausschnitt hell hervor. Das Ziel wird nicht abgedunkelt: beim Herauszoomen ist die ganze Übersicht das Ziel. Ein <div>, weil SVG-Linien im Flug mitschrumpfen
-   * @param {import('leaflet').LatLngBounds} view */
-  _showOrigin(view) {
-    const box = L.DomUtil.create('div', 'zoom-origin', this.map.getPane('overlayPane'));
-    const place = () => {
-      const from = this.map.latLngToLayerPoint(view.getNorthWest()), to = this.map.latLngToLayerPoint(view.getSouthEast());
-      const size = L.point(Math.max(to.x - from.x, ORIGIN_MIN_PX), Math.max(to.y - from.y, ORIGIN_MIN_PX));
-      L.DomUtil.setPosition(box, from.add(to).divideBy(2).subtract(size.divideBy(2)));
-      box.style.width = `${size.x}px`;
-      box.style.height = `${size.y}px`;
-    };
-    place();
-    this.map.on('move zoom viewreset', place);
-    const timers = [
-      setTimeout(() => box.classList.add('is-leaving'), ORIGIN_MS),
-      setTimeout(() => this._removeOrigin(), ORIGIN_MS + 300),
-    ];
-    this._removeOrigin = () => {
-      timers.forEach(clearTimeout);
-      this.map.off('move zoom viewreset', place);
-      box.remove();
-      this._removeOrigin = () => {};
-    };
   }
 
   /** „‹“: zurück zu einem gemerkten Ausschnitt @param {{ center: any, zoom: number, bounds: any, area: any, moved: boolean }} step */
@@ -669,7 +639,6 @@ class ZoomManager {
   }
 
   removeAllZoomFrames() {
-    this._removeOrigin();
     this.map.eachLayer(layer => {
       if (layer.options?.className === 'zoom-preview-overlay') {
         this.removeZoomPreviewFrame(layer);

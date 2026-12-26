@@ -7,9 +7,9 @@
 import AppConfig from '../shared/config.js';
 import { statusColorVar } from '../shared/colours.js';
 
-/** So viele Zeilen hat die Liste höchstens; bei mehr Spaces ist die letzte das „mehr“-Zeichen (und darüber der Kreis größer) */
+/** So viele Zeilen hat die Liste höchstens; bei mehr Spaces liegt auf der letzten der Knopf (und darüber ist der Kreis größer) */
 export const MAX_NAMES = 12;
-const PAGE = MAX_NAMES - 1;   // Namen neben dem „mehr“-Zeichen
+const PAGE = MAX_NAMES - 1;   // Namen neben einem Knopf
 const EDGE_GAP = 8;
 const LEAFLET_GAP = 6;   // so viel Abstand bringt der Leaflet-Stil schon mit
 const CORNER = 12;       // runde Ecken des Schilds (--radius-card)
@@ -26,6 +26,9 @@ const CONE_BOX = 80;     // so weit reicht die Zeichenfläche des Kegels über d
 /** Kreis, dessen Namen gerade zu sehen sind @type {HTMLElement | null} */ let shownIcon = null;
 /** @type {ReturnType<typeof setTimeout> | undefined} */ let showTimer;
 /** @type {ReturnType<typeof setTimeout> | undefined} */ let hideTimer;
+/** Maus war auf Liste oder Kegel */ let wasEntered = false;
+/** @type {HTMLElement | null} */ let fullName = null;
+/** @type {ReturnType<typeof setTimeout> | undefined} */ let fullTimer;
 
 /** Türsymbol in der Statusfarbe, nur wo es einen Türstatus gibt @param {MakerSpace} space @returns {HTMLElement | ''} */
 export function doorIcon(space) {
@@ -42,37 +45,72 @@ function row(space, onClick) {
   line.className = 'cluster-name';
   line.style.setProperty('--status-color', statusColorVar(space));
   line.addEventListener('click', onClick);   // nur Maus: mit der Tastatur führt der Kreis zur Trefferliste mit denselben Namen
+  line.addEventListener('mouseenter', () => { removeFullName(); fullTimer = setTimeout(() => showFullName(line, onClick), AppConfig.settings.namesFullMs); });
+  line.addEventListener('mouseleave', () => clearTimeout(fullTimer));
   const name = document.createElement('span');
   name.textContent = space.name;   // Nutzerdaten: nie als HTML
   line.append(doorIcon(space), name);
   return line;
 }
 
+/** Gekürzter Name: ganz, als Zeile über der gekürzten und über den Rand der Liste hinaus @param {HTMLElement} line @param {() => void} onClick */
+function showFullName(line, onClick) {
+  const name = /** @type {HTMLElement} */ (line.querySelector('span')), list = tooltip?.getElement();
+  if (!list || name.scrollWidth <= name.offsetWidth) return;
+  const full = /** @type {HTMLElement} */ (line.cloneNode(true));
+  full.classList.add('cluster-name-full');
+  const from = line.getBoundingClientRect(), base = list.getBoundingClientRect();
+  full.style.top = `${from.top - base.top - list.clientTop}px`;
+  full.style.left = `${from.left - base.left - list.clientLeft}px`;
+  full.style.minWidth = `${from.width}px`;
+  list.append(full);
+  const over = full.getBoundingClientRect().right - (window.innerWidth - EDGE_GAP);   // am Fensterrand nach links statt darüber hinaus
+  if (over > 0) full.style.left = `${parseFloat(full.style.left) - over}px`;
+  full.addEventListener('click', onClick);
+  full.addEventListener('mouseleave', removeFullName);
+  full.addEventListener('wheel', removeFullName, { passive: true });   // das nächste Rasten trifft wieder die Liste
+  fullName = full;
+}
+
+function removeFullName() {
+  clearTimeout(fullTimer);
+  fullName?.remove();
+  fullName = null;
+}
+
 /**
- * Mehr Spaces als Zeilen: Fenster über elf Namen, darunter „mehr“. „mehr“ blättert eine Seite weiter und am Ende zurück nach oben.
- * Rad und Trackpad bewegen dieselbe Liste: bis zwei Seiten (22) wechseln sie wie „mehr“ zwischen Anfang und Ende, darüber scrollen sie frei. Höhe und Stelle des Zeichens bleiben gleich.
+ * Mehr Spaces als Zeilen: Fenster über zwölf Zeilen, darauf unten und oben ein Knopf, wo es noch weitergeht (er wechselt also die Seite).
+ * Bis zwei Seiten (22) springen Knopf und Rad zwischen Anfang und Ende; darüber scrollt das Rad frei und der Knopf blättert, ohne eine Zeile zu überspringen.
  * @param {HTMLElement[]} rows
  */
 function paged(rows) {
-  const view = document.createElement('div'), more = document.createElement('div'), symbol = document.createElement('i');
+  const box = document.createElement('div'), view = document.createElement('div');
+  box.className = 'cluster-names-page';
   view.className = 'cluster-names-view';
   view.append(...rows);
-  more.className = 'cluster-name cluster-more';
-  more.style.setProperty('--status-color', 'var(--space-hover)');
-  more.append(symbol);
-  const isAtEnd = () => view.scrollTop + view.clientHeight >= view.scrollHeight - 1;
-  symbol.className = 'fas fa-angle-down';
-  view.addEventListener('scroll', () => { symbol.className = `fas fa-angle-${isAtEnd() ? 'up' : 'down'}`; });
-  more.addEventListener('click', () => view.scrollTo({ top: isAtEnd() ? 0 : view.scrollTop + view.clientHeight }));
   const isToggle = rows.length <= 2 * PAGE;
-  more.classList.toggle('is-toggle', isToggle);   // Umschalter: Pfeil im Kreis
-  const onWheel = (/** @type {WheelEvent} */ event) => {
-    if (!isToggle && event.currentTarget === view) return;   // lange Listen scrollen von selbst
+  const maxTop = () => view.scrollHeight - view.clientHeight;
+  const go = (/** @type {number} */ way) => view.scrollTo({ top: isToggle ? (way > 0 ? maxTop() : 0) : view.scrollTop + way * (view.clientHeight - 2 * rows[0].offsetHeight) });
+  const [up, down] = [-1, 1].map((way) => {
+    const button = document.createElement('div'), symbol = document.createElement('i');
+    button.className = `cluster-name cluster-more ${way < 0 ? 'is-up' : 'is-down'}`;
+    button.style.setProperty('--status-color', 'var(--space-hover)');
+    symbol.className = `fas fa-angle-${way < 0 ? 'up' : 'down'}`;
+    button.append(symbol);
+    button.addEventListener('click', () => go(way));
+    return button;
+  });
+  const point = () => { up.hidden = view.scrollTop < 1; down.hidden = view.scrollTop > maxTop() - 1; };
+  view.addEventListener('scroll', () => { removeFullName(); point(); });
+  box.addEventListener('wheel', (event) => {
+    const isOnButton = !view.contains(/** @type {Node} */ (event.target));
+    if (!isToggle && !isOnButton) return;   // lange Listen scrollen von selbst
     event.preventDefault();
-    view.scrollBy(isToggle ? { top: Math.sign(event.deltaY) * view.scrollHeight } : { top: event.deltaY, behavior: 'instant' });
-  };
-  for (const part of [view, more]) part.addEventListener('wheel', onWheel, { passive: false });   // auch über „mehr“: dort ruht die Maus nach dem Klick
-  return [view, more];
+    if (isToggle) go(Math.sign(event.deltaY));
+    else view.scrollBy({ top: event.deltaY, behavior: 'instant' });
+  }, { passive: false });
+  box.append(view, up, down);
+  return { box, view, point };
 }
 
 /** Maus auf einem Kreis: hervorheben, gleich darauf die Namen @param {any} map @param {Circle} circle */
@@ -92,7 +130,7 @@ export function leaveCircle(icon) {
 
 function hideNamesSoon() {
   clearTimeout(hideTimer);
-  hideTimer = setTimeout(removeNames, AppConfig.settings.peekHideMs);
+  hideTimer = setTimeout(removeNames, wasEntered ? AppConfig.settings.namesHideMs : AppConfig.settings.namesDropMs);
 }
 
 /** Namen einer Gruppe: rechts neben dem Kreis, ohne Platz dort links; ein Kegel verbindet beide @param {any} map @param {Circle} circle */
@@ -102,7 +140,8 @@ function showNames(map, { icon, latlng, spaces, onPick }) {
   const list = document.createElement('div');
   list.className = 'cluster-names-list';
   const rows = [...spaces].sort((a, b) => a.name.localeCompare(b.name)).map(space => row(space, () => { hideNames(); onPick(space); }));
-  list.append(...(rows.length > MAX_NAMES ? paged(rows) : rows));
+  const pages = rows.length > MAX_NAMES ? paged(rows) : null;
+  list.append(...(pages ? [pages.box] : rows));
 
   const area = map.getContainer().getBoundingClientRect(), panel = document.querySelector('.search-container')?.getBoundingClientRect();
   const center = map.latLngToContainerPoint(latlng);
@@ -113,19 +152,20 @@ function showNames(map, { icon, latlng, spaces, onPick }) {
     return tooltip.getElement();
   };
   let element = place('right');
-  const view = /** @type {HTMLElement | null} */ (list.querySelector('.cluster-names-view'));   // elf Zeilen hoch; messbar erst in der Karte
-  if (view) {
-    view.style.height = `${rows[PAGE].offsetTop - rows[0].offsetTop}px`;
+  if (pages) {   // zwölf Zeilen hoch; messbar erst in der Karte
+    pages.view.style.height = `${rows[MAX_NAMES].offsetTop - rows[0].offsetTop}px`;
     tooltip.update();   // Leaflet hat die Liste noch in voller Länge gesetzt
+    pages.point();
   }
   list.style.width = `${Math.ceil(list.getBoundingClientRect().width)}px`;   // ganze Pixel: Leaflet rundet, sonst säße der Kegel links einen halben daneben
   const { width, height, right } = element.getBoundingClientRect();
   const hasRoom = right <= Math.min(area.right, panel?.left ?? Infinity) - EDGE_GAP || center.x - radius - CONE - width < EDGE_GAP;
-  if (!hasRoom) { discard(); element = place('left'); }
+  if (!hasRoom) { discard(); element = place('left'); pages?.point(); }
   shownIcon = icon;
+  wasEntered = false;
   L.DomEvent.disableClickPropagation(element);   // sonst gälte der Klick auch der Karte darunter
-  if (view) L.DomEvent.disableScrollPropagation(element);   // das Rad bewegt die Liste, nicht die Karte
-  element.addEventListener('mouseenter', () => { clearTimeout(showTimer); clearTimeout(hideTimer); });
+  if (pages) L.DomEvent.disableScrollPropagation(element);   // das Rad bewegt die Liste, nicht die Karte
+  element.addEventListener('mouseenter', () => { wasEntered = true; clearTimeout(showTimer); clearTimeout(hideTimer); });
   element.addEventListener('mouseleave', hideNamesSoon);
 
   // am oberen/unteren Kartenrand verschieben, aber nur so weit, dass der Kegel noch in die Kante der Liste läuft
@@ -192,12 +232,17 @@ function removeNames() {
   clearTimeout(hideTimer);
   shownIcon?.classList.remove('is-hovered');
   shownIcon = null;
-  discard();
+  discard(true);
 }
 
-function discard() {
-  const element = tooltip?.getElement();
-  tooltip?.remove();
-  element?.remove();   // Leaflet selbst ließe es noch 0,2 s stehen
+/** Liste entfernen; beim Schließen zieht sie sich vorher in den Kreis zurück (.is-leaving), ohne Maus oder Klicks zu fangen @param {boolean} [isAnimated] */
+function discard(isAnimated) {
+  removeFullName();
+  const closing = tooltip, element = closing?.getElement();
   tooltip = null;
+  const remove = () => { closing?.remove(); element?.remove(); };   // Leaflet selbst ließe es noch 0,2 s stehen
+  if (!isAnimated || !element) return remove();
+  element.classList.remove('is-growing');
+  element.classList.add('is-leaving');
+  Promise.allSettled(element.getAnimations().map((/** @type {Animation} */ animation) => animation.finished)).then(remove);
 }

@@ -105,10 +105,13 @@ const SETTINGS = {
   debounceMs:             150,
   zoomDebounceMs:         800,
   peekOpenMs:            150,    // Maus so lange auf dem flachen Popup → wächst zum ganzen (kürzer wäre es beim Darüberfahren schon offen)
-  peekHideMs:            300,    // so lange bleiben flaches Popup und Namensliste nach dem Verlassen stehen: Weg vom Pin/Kreis dorthin
+  peekHideMs:            300,    // so lange bleibt das flache Popup nach dem Verlassen stehen: Weg vom Pin dorthin
   popupMorphMs:          150,    // flaches Popup ↔ ganzes Popup
   popupScaleMs:          120,    // Popup wächst aus der Pfeilspitze bzw. schrumpft hinein
-  namesShowMs:            150,   // Maus so lange auf einem Kreis → Namensliste (beim Darüberstreichen blitzt so nichts auf; gefühlt noch sofort)
+  namesShowMs:           225,    // Maus so lange auf einem Kreis → Namensliste (beim Darüberstreichen öffnet sich nichts)
+  namesHideMs:           340,    // 1,5× so lang bleibt sie, nachdem die Maus auf ihr war: kurz daneben geraten schließt nicht
+  namesDropMs:           150,    // Kreis verlassen, ohne die Liste zu betreten: sie stört nur, also früher weg
+  namesFullMs:           400,    // Maus so lange auf einem gekürzten Namen → er erscheint ganz
   popupDelayMs:           0,      // Popup öffnet sofort (Maus auf einem Listeneintrag; am Pin erst per Klick)
   popupGraceFromListMs: 1500,    // Karenz nach Verlassen eines LISTENEINTRAGS (Weg Dropdown → Pin/Popup ist länger als Pin → Popup); Betreten des Popups macht es sticky
   pinOpacity:            0.8,    // leichte Transparenz der Pins (alle Geräte; war 0,66); im SVG, nicht am Marker-Element (sonst träfe sie auch den Schein, pin-halo.js)

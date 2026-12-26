@@ -88,8 +88,6 @@
   --filter-idle-bg: var(--grey-80); --filter-idle-text: var(--grey-20); --filter-clear-text: var(--grey-20);           /* Filter-Leiste ohne Auswahl */
   --filter-grid: var(--grey-87); --filter-head-bg: var(--grey-47); --filter-head-bg-set: black;   /* Filter-Fenster (Handy/Tablet): Linien, Überschriften (…-set = etwas gewählt); -head-bg auch im „+“-Fenster */
   --attribution-bg: rgba(255, 255, 255, 0.8); --attribution-text: #333; --attribution-link: #0078a8;       /* Quellenzeile der Karte */
-  --zoom-origin-veil: rgba(255, 255, 255, 0.55);       /* Herauszoomen: heller Kern, wo man herkam */
-  --zoom-origin-line: var(--grey-47);
   --focus-color: #0066ff; /* focus outlines, active pills, autocomplete highlights */
 
   --microtip-transition-duration: 0.1s;
@@ -148,8 +146,6 @@
     --filter-idle-bg: var(--grey-27); --filter-idle-text: var(--grey-67); --filter-clear-text: var(--grey-80);
     --filter-grid: var(--grey-33); --filter-head-bg: var(--grey-27); --filter-head-bg-set: var(--grey-47);
     --attribution-bg: rgba(26, 26, 26, 0.8); --attribution-text: var(--grey-67); --attribution-link: var(--space-hover);
-    --zoom-origin-veil: rgba(255, 255, 255, 0.16);
-    --zoom-origin-line: var(--grey-67);
     --btn-primary: var(--space-hover-fill); --btn-primary-hover: #1866b5;
   }
 }
@@ -197,8 +193,6 @@
   --filter-idle-bg: var(--grey-27); --filter-idle-text: var(--grey-67); --filter-clear-text: var(--grey-80);
   --filter-grid: var(--grey-33); --filter-head-bg: var(--grey-27); --filter-head-bg-set: var(--grey-47);
   --attribution-bg: rgba(26, 26, 26, 0.8); --attribution-text: var(--grey-67); --attribution-link: var(--space-hover);
-  --zoom-origin-veil: rgba(255, 255, 255, 0.16);
-  --zoom-origin-line: var(--grey-67);
   --btn-primary: var(--space-hover-fill); --btn-primary-hover: #1866b5;
 }
 
@@ -251,20 +245,42 @@ body {
 /* Gedrängt (map-clusters.js shrinkCrowded): kleiner um die Spitze; unter Maus, Listeneintrag und mit offenem Popup wieder normal */
 .ms-marker-icon > svg { transform-origin: 12.5px 39px; transition: transform var(--dur-fast) ease-out; }
 .ms-marker-icon.is-small:not(.pin-big) > svg { transform: scale(0.72); }
+/* Mit Maus ist nur der gezeichnete Pin aktiv, nicht sein Kasten: die durchsichtigen Ecken verdeckten sonst Kreise darunter. Finger behalten den Kasten */
+@media (hover: hover) and (pointer: fine) {
+  .ms-marker-icon { pointer-events: none; }
+  .ms-marker-icon .pin-body { pointer-events: visiblePainted; }
+}
 .ms-marker-icon.pin-big.pin-nostatus .pin-fill { fill: var(--space-hover-fill); }
 @media (prefers-reduced-motion: reduce) {
   .ms-marker-icon > svg, .ms-marker-icon .pin-body, .ms-marker-icon .pin-fill { transition: none; }
 }
 
-/* Namensliste am Kreis mit mehr als zwölf Spaces (cluster-names.js paged): elf Namen im Fenster, darunter „mehr“ */
+/* ═══ Namensliste am Kreis (cluster-names.js) ═══ */
+/* Hover erst nach kurzem Verweilen: beim Scrollen zöge die Fläche sonst zitternd über die Zeilen */
+.cluster-name, .cluster-name i { transition: background-color 0s, color 0s; }
+.cluster-name:hover, .cluster-name:hover i { transition-delay: var(--dur-fast); }
+/* Gekürzter Name, ganz (showFullName): deckend über der Zeile */
+.cluster-name-full { position: absolute; width: max-content; background: var(--dropdown-bg); }
+.cluster-name.cluster-name-full span { max-width: none; }
+/* Mehr als zwölf Spaces (paged): Fenster über zwölf Zeilen, Knöpfe oben und unten darauf, wo es weitergeht */
+.cluster-names-page { position: relative; }
 .cluster-names-view { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
-.cluster-more { display: flex; justify-content: center; }
-.cluster-more.is-toggle i { display: grid; place-items: center; width: 18px; height: 18px; border: 1.5px solid currentColor; border-radius: 50%; font-size: 11px; color: var(--popup-text); }
-.cluster-more.is-toggle:hover { background: none; }
-.cluster-more.is-toggle:hover i { border-color: var(--status-fill); background: var(--status-fill); color: white; }
+.cluster-name.cluster-more { display: flex; justify-content: center; position: absolute; inset-inline: 0; background: var(--dropdown-bg); }
+.cluster-name.cluster-more[hidden] { display: none; }
+.cluster-name.cluster-more:hover { background: var(--dropdown-bg); }   /* nur der Kreis färbt sich, die Klickfläche bleibt die ganze Zeile */
+.cluster-more.is-up { top: 0; }
+.cluster-more.is-down { bottom: 0; }
+.cluster-name.cluster-more i { display: grid; place-items: center; width: 18px; height: 18px; border: 1.5px solid currentColor; border-radius: 50%; font-size: 11px; color: var(--popup-text); transition: none; }
+.cluster-name.cluster-more:hover i { border-color: var(--status-fill); background: var(--status-fill); color: white; }
 @media (prefers-reduced-motion: no-preference) {
   .cluster-names-view { scroll-behavior: smooth; }
+  .cluster-names.is-leaving { animation: cluster-names-out var(--dur-fast) ease-in forwards; }
 }
+.cluster-names.is-leaving, .cluster-names.is-leaving::before, .cluster-names.is-leaving * { pointer-events: none; }
+@keyframes cluster-names-out {
+  to { transform: var(--from); opacity: 0; }
+}
+
 
 #map {
   position: absolute;
@@ -470,20 +486,6 @@ body {
 }
 .settings-gear-button-solo.desktop-rezoom-btn:hover i {
   transform: none;
-}
-
-/* Herauszoomen: der bisherige Ausschnitt, hell überlagert; das Ziel bleibt normal (zoom-manager.js) */
-.zoom-origin {
-  position: absolute;
-  box-sizing: border-box;
-  border: 1px solid var(--zoom-origin-line);
-  background: var(--zoom-origin-veil);
-  pointer-events: none;
-  transition: opacity var(--dur-base);
-}
-
-.zoom-origin.is-leaving {
-  opacity: 0;
 }
 
 /* Quellenzeile der Karte */
