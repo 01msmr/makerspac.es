@@ -62,11 +62,11 @@ export class NearbyHint {
   }
 
   hide() {
-    clearTimeout(this.fadeTimer);   // sonst holte ihn das Verblassen (30 %) zurück
+    clearTimeout(this.fadeTimer);   // sonst holte ihn das Verblassen zurück
     this.show('0');
   }
 
-  /** @param {'0' | '0.3' | '1'} opacity Text und Kreis gemeinsam */
+  /** @param {'0' | '0.45' | '0.7'} opacity Text und Kreis gemeinsam; in Ruhe 0.45, darunter wäre die Zahl nicht mehr lesbar (Kontrast 3:1) */
   show(opacity) {
     this.el.style.opacity = opacity;
     this.ring.classList.toggle('is-on', opacity !== '0');
@@ -101,9 +101,9 @@ export class NearbyHint {
     const settingsOpen = document.querySelector('.settings-switcher .settings-popover:not(.is-hidden, .is-closing)');
     if (!isOverMap || settingsOpen || this.isSuppressed()) { this.hide(); return; }
 
-    this.show('1');
+    this.show('0.7');
     clearTimeout(this.fadeTimer);
-    this.fadeTimer = setTimeout(() => { if (!this.isSuppressed()) this.show('0.3'); }, AppConfig.settings.hintFadeMs);
+    this.fadeTimer = setTimeout(() => { if (!this.isSuppressed()) this.show('0.45'); }, AppConfig.settings.hintFadeMs);
 
     // Maus war länger still: wieder in voller Länge zeigen
     if (this.inactive) {
