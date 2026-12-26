@@ -87,7 +87,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
     flex-shrink: 0;
-    height: 21px;   /* −33 % (vorher 32 px): Filter-Pane soll möglichst komplett aufs Gerät passen */
+    height: calc(62px / 3);   /* niedrig: Filter-Pane soll aufs Gerät passen; bei 3 Bildpunkten je px 20 über und 20 unter den Buchstaben */
     box-sizing: border-box;
     width: 100%;
     background: var(--filter-head-bg);

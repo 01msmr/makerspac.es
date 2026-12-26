@@ -86,7 +86,7 @@
   --chip-bg: black; --chip-text: white; --chip-bg-hover: var(--danger);  /* Pills im Suchfeld */
   --suggestion-focus-text: var(--focus-color); --suggestion-focus-weight: inherit; --suggestion-focus-outline: none;   /* Vorschlag mit Tastatur gewählt */
   --filter-idle-bg: var(--grey-80); --filter-idle-text: var(--grey-20); --filter-clear-text: var(--grey-20);           /* Filter-Leiste ohne Auswahl */
-  --filter-grid: var(--grey-87); --filter-head-bg: var(--grey-47); --filter-head-bg-set: var(--grey-33);   /* Filter-Fenster (Handy/Tablet): Linien, Überschriften (…-set = etwas gewählt); -head-bg auch im „+“-Fenster */
+  --filter-grid: var(--grey-87); --filter-head-bg: var(--grey-47); --filter-head-bg-set: black;   /* Filter-Fenster (Handy/Tablet): Linien, Überschriften (…-set = etwas gewählt); -head-bg auch im „+“-Fenster */
   --attribution-bg: rgba(255, 255, 255, 0.8); --attribution-text: #333; --attribution-link: #0078a8;       /* Quellenzeile der Karte */
   --focus-color: #0066ff; /* focus outlines, active pills, autocomplete highlights */
 
@@ -144,7 +144,7 @@
     --chip-bg: white; --chip-text: black; --chip-bg-hover: var(--grey-87);
     --suggestion-focus-text: #000; --suggestion-focus-weight: 700; --suggestion-focus-outline: 2px solid var(--focus-color);
     --filter-idle-bg: var(--grey-27); --filter-idle-text: var(--grey-67); --filter-clear-text: var(--grey-80);
-    --filter-grid: var(--grey-33); --filter-head-bg: var(--grey-27); --filter-head-bg-set: var(--grey-40);
+    --filter-grid: var(--grey-33); --filter-head-bg: var(--grey-27); --filter-head-bg-set: var(--grey-47);
     --attribution-bg: rgba(26, 26, 26, 0.8); --attribution-text: var(--grey-67); --attribution-link: var(--space-hover);
     --btn-primary: var(--space-hover-fill); --btn-primary-hover: #1866b5;
   }
@@ -191,7 +191,7 @@
   --chip-bg: white; --chip-text: black; --chip-bg-hover: var(--grey-87);
   --suggestion-focus-text: #000; --suggestion-focus-weight: 700; --suggestion-focus-outline: 2px solid var(--focus-color);
   --filter-idle-bg: var(--grey-27); --filter-idle-text: var(--grey-67); --filter-clear-text: var(--grey-80);
-  --filter-grid: var(--grey-33); --filter-head-bg: var(--grey-27); --filter-head-bg-set: var(--grey-40);
+  --filter-grid: var(--grey-33); --filter-head-bg: var(--grey-27); --filter-head-bg-set: var(--grey-47);
   --attribution-bg: rgba(26, 26, 26, 0.8); --attribution-text: var(--grey-67); --attribution-link: var(--space-hover);
   --btn-primary: var(--space-hover-fill); --btn-primary-hover: #1866b5;
 }
