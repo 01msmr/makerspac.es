@@ -9,10 +9,18 @@ const hintText = () => (isTouch()
   ? appContext.i18n?.t('nearbySpaces.hintTouch') || 'Lange tippen: Makerspaces im Umkreis'
   : appContext.i18n?.t('nearbySpaces.hint') || 'Rechtsklick: Makerspaces im Umkreis');
 
+/** „3 Makerspaces bis 10 km“, ohne Treffer leer @param {{ count: number, radius: number }} found */
+function countText({ count, radius }) {
+  const { i18n } = appContext;
+  if (!count || !i18n) return '';
+  return i18n.t('nearbySpaces.hintCount').replace('{count}', String(count)).replace('{spaces}', i18n.spacesWord(count)).replace('{radius}', String(radius));
+}
+
 export class NearbyHint {
-  /** @param {() => boolean} isSuppressed true = gerade nicht zeigen (Popover offen) */
-  constructor(isSuppressed) {
+  /** @param {() => boolean} isSuppressed true = gerade nicht zeigen (Popover offen) @param {(event: MouseEvent) => { count: number, radius: number }} foundAt */
+  constructor(isSuppressed, foundAt) {
     this.isSuppressed = isSuppressed;
+    /** @type {MouseEvent | undefined} */ this.pointer = undefined;
     this.inactive = true;   // die erste Bewegung zählt wie eine nach Ruhe: voller Text und Kreis, egal wie lange die Seite schon offen ist
     /** @type {ReturnType<typeof setTimeout> | undefined} */ this.shrinkTimer = undefined;
     /** @type {ReturnType<typeof setTimeout> | undefined} */ this.fadeTimer = undefined;
@@ -31,6 +39,9 @@ export class NearbyHint {
     this.ring = document.createElement('div');
     this.ring.className = 'nearby-cursor-circle';
     this.ring.addEventListener('animationend', () => this.ring.classList.remove('is-pulsing'));
+    const count = document.createElement('span');   // was der Rechtsklick hier fände, oben auf dem Kreis
+    this.ring.append(count);
+    this.ring.addEventListener('animationstart', () => { count.textContent = this.pointer ? countText(foundAt(this.pointer)) : ''; });
     document.body.append(this.ring, this.el);
 
     /** @type {MouseEvent | null} */
@@ -76,6 +87,7 @@ export class NearbyHint {
 
   /** @param {MouseEvent} e */
   follow(e) {
+    this.pointer = e;
     this.el.style.left = (e.clientX + 8) + 'px';
     this.el.style.top = (e.clientY + 8) + 'px';
     this.ring.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;   // nur verschieben: kein neues Layout je Bewegung

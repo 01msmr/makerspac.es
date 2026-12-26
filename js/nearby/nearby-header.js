@@ -21,6 +21,9 @@ const PHONE_CIRCLE_DELAY_MS = 500;  // Handy: erst Panel + Liste, dann Kreis und
 const RADIUS_UPDATE_MS = 320;       // Liste erst neu bauen, wenn die Pille angekommen ist
 const LONG_PRESS_GUARD_MS = 1200;   // so lange nach dem langen Tippen zählen contextmenu/click desselben Fingers nicht
 
+/** Umkreis, mit dem die Ansicht öffnet @param {{ distance: number }[]} spaces */
+const autoRadius = (spaces) => RADII.find(r => spaces.filter(s => s.distance <= r).length >= MIN_RESULTS) ?? RADII[RADII.length - 1];
+
 export class NearbyHeader {
   constructor() {
     /** @type {{ lat: number, lon: number } | null} Mittelpunkt des Umkreises */
@@ -57,7 +60,7 @@ export class NearbyHeader {
       this.setCenter(lat, lng);
       this.render();
     }, callbacks.onGrab);
-    this.hint = new NearbyHint(() => this.popover.isOpen);
+    this.hint = new NearbyHint(() => this.popover.isOpen, (event) => this.foundAt(event));
     this.setupTriggers();
   }
 
@@ -106,7 +109,7 @@ export class NearbyHeader {
   showAtCursor(lat, lon, x, y) {
     this.resetSearch();
     this.setCenter(lat, lon);
-    this.radius = RADII.find(r => this.spacesWithin(r).length >= MIN_RESULTS) ?? RADII[RADII.length - 1];
+    this.radius = autoRadius(this.byDistance);
     this.hint.hide();
 
     if (!isPhone()) {
@@ -157,6 +160,14 @@ export class NearbyHeader {
   }
 
   // ── Zustand ─────────────────────────────────────────────────────────────
+
+  /** Was ein Rechtsklick an dieser Stelle fände (Hinweis am Mauszeiger) @param {MouseEvent} event */
+  foundAt(event) {
+    const { lat, lng } = this.map.mouseEventToLatLng(event);
+    const spaces = (appContext.locations ?? []).map((/** @type {any} */ l) => ({ distance: AppConfig.calculateDistance(lat, lng, l.loc.lat, l.loc.long) }));
+    const radius = autoRadius(spaces);
+    return { count: spaces.filter(s => s.distance <= radius).length, radius };
+  }
 
   /** @param {number} km */
   spacesWithin(km) { return this.byDistance.filter(s => s.distance <= km); }
