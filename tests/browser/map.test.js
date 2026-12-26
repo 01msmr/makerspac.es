@@ -185,10 +185,12 @@ test('Karte', { concurrency: 4 }, async t => {
         z.executeThreeFrameZoom(map.getBounds(), around(48.1, 11.5), to(48.1, 11.5));                       // München …
         setTimeout(() => z.executeThreeFrameZoom(map.getBounds(), around(53.55, 10), to(53.55, 10)), 300);   // … doch lieber Hamburg
       });
-      await page.waitForTimeout(4500);
-      const { lat, zoom: end, snap, auto, moved } = await page.evaluate(() => ({ lat: window.app.map.getCenter().lat, zoom: window.app.map.getZoom(), snap: window.app.map.options.zoomSnap, auto: window.app.zoomManager._isAutoZooming, moved: window.app.zoomManager._userMoved }));
-      assert.ok(Math.abs(lat - 53.55) < .05 && end === 13, `${lat} / Zoom ${end}`);
-      assert.deepEqual({ snap, auto, moved }, { snap: 0, auto: false, moved: false });
+      await page.waitForTimeout(3000);   // beide Flüge; ein ausgelasteter Rechner braucht länger → danach auf das Ergebnis warten
+      await until(async () => {
+        const { lat, zoom: end, snap, auto, moved } = await page.evaluate(() => ({ lat: window.app.map.getCenter().lat, zoom: window.app.map.getZoom(), snap: window.app.map.options.zoomSnap, auto: window.app.zoomManager._isAutoZooming, moved: window.app.zoomManager._userMoved }));
+        assert.ok(Math.abs(lat - 53.55) < .05 && end === 13, `${lat} / Zoom ${end}`);
+        assert.deepEqual({ snap, auto, moved }, { snap: 0, auto: false, moved: false });
+      });
     }),
 
     flow('Klick auf die Karte und Rechtsklick schließen das Popup; Klick auf das Logo löscht Suche und Filter', DESKTOP, async page => {

@@ -257,7 +257,7 @@ test('Abläufe', { concurrency: 4 }, async t => {
       const sidebar = () => page.locator('#embed-sidebar').innerText();
       await eventually(async () => assert.match(await sidebar(), /Notre espace[\s\S]*les amis de notre makerspace/i));
       await page.goto(page.url().replace('&lang=fr', ''));
-      await eventually(async () => assert.match(await sidebar(), /Unser Space[\s\S]*Freunde unseres Makerspace/i));
+      await eventually(async () => assert.match(await sidebar(), /Unser Space[\s\S]*Befreundete Makerspaces/i));
       assert.doesNotMatch(await sidebar(), /Germany/);
       await page.goto(page.url().replace(/id=\d+/, 'id=999999') + '&lang=nl');
       await eventually(async () => assert.match(await page.locator('.error').innerText(), /Er is geen space met de ID 999999/));
