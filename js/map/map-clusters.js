@@ -40,6 +40,14 @@ function removeAllPins() {
   getAllMarkers().forEach((/** @type {any} */ m) => { if (map.hasLayer(m)) map.removeLayer(m); });
 }
 
+/** Steckt der Pin auch bei stehender Karte im Kreis: einzeln dazulegen, sonst ginge sein Popup nicht auf (popupclose nimmt ihn wieder weg) @param {any} marker */
+export function revealPin(marker) {
+  const parent = isEnabled && clusterGroup?.getVisibleParent(marker);
+  if (!parent || parent === marker) return;
+  marker.addTo(map);
+  marker._isTemporarilyUnclustered = true;
+}
+
 /** Größe = Verhalten: Nur die kleinen nennen unter der Maus ihre Namen, die größeren fahren nur hinein (Mauszeiger: Lupe) @param {any} cluster */
 function clusterIcon(cluster) {
   const count = cluster.getChildCount();

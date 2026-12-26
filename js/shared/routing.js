@@ -368,18 +368,22 @@ export class RoutingManager {
     }
   }
 
-  /** @param {number} [tries] so oft noch auf das Ende des Auto-Zooms warten (je 50 ms) */
-  openLocationPopup(location, tries = 40) {
+  /** @param {number} [tries] so oft noch warten: auf das Ende des Auto-Zooms bzw. bis die Karte steht @param {string} [before] letzter Ausschnitt */
+  openLocationPopup(location, tries = 40, before = '') {
     const marker = appContext.markerById.get(location.ID);
     if (!marker) return;
     // Touch: erst öffnen, wenn die Karte steht — sonst wählt das Popup seinen Platz für einen Pin, der noch woanders ist, und springt danach um
     if (isTouch() && tries > 0 && this.searchManager?.zoomManager?.isBusy) { setTimeout(() => this.openLocationPopup(location, tries - 1), 50); return; }
     if (!this._isRouteTo(location)) return;
-    if (appContext.map?.hasLayer(marker)) { marker.openPopup(); return; }
-    // Pin außerhalb des Bildes → nach der Kartenbewegung, sofern der Link noch gilt
-    appContext.map?.once('moveend', () => setTimeout(() => {
-      if (this._isRouteTo(location)) marker.openPopup();
-    }, 50));
+    const map = appContext.map;
+    if (!map) return;
+    if (!map.hasLayer(marker)) {
+      // Pin noch nicht im Bild oder im Kreis: warten, bis die Karte steht, dann notfalls einzeln dazulegen
+      const view = `${map.getZoom()} ${map.getCenter()}`;
+      if (tries > 0 && view !== before) { setTimeout(() => this.openLocationPopup(location, tries - 1, view), 150); return; }
+      appContext.mapUtils?.revealPin?.(marker);
+    }
+    marker.openPopup();
   }
 
   /** Steht dieser Space (noch) in der Adresse? */

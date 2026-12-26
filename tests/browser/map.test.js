@@ -1,7 +1,7 @@
 // tests/browser/map.test.js — die Karte selbst im echten Browser: Kacheln, Cluster, Gesten, Knöpfe, Klick ins Leere, Einbettung als Hintergrund
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { launch, NOON, openPage, ready, serve, DESKTOP, PHONE, TABLET, settledZoom } from './_site.js';
+import { launch, NOON, openPage, ready, serve, spaces, DESKTOP, PHONE, TABLET, settledZoom } from './_site.js';
 
 let browser, site;
 before(async () => { [browser, site] = await Promise.all([launch(), serve()]); });
@@ -154,6 +154,14 @@ test('Karte', { concurrency: 4 }, async t => {
       assert.match(await page.locator('.leaflet-control-attribution').innerText(), /OpenStreetMap/);
       assert.equal(await page.evaluate(() => Object.values(window.app.map._layers).filter(l => /tile\.openstreetmap\.org/.test(l._url ?? '')).length), 1);
     }, { hash: '?tiles=raster' }),
+
+    // GarageLab und Maschinendorf haben dieselbe Adresse: ihre Pins bleiben auf jeder Stufe ein Kreis
+    ...[[DESKTOP, 'Desktop'], [PHONE, 'Phone']].map(([device, how]) =>
+      flow(`${how}: Ein Link auf einen Space öffnet sein Popup, auch wenn der Pin im Kreis steckt`, device, async page => {
+        const title = page.locator('.leaflet-popup .popup-title-row h3');
+        await title.waitFor({ timeout: 15000 });
+        assert.match(await title.textContent(), /GarageLab/);
+      }, { hash: '#/' + spaces().find(s => s.name.includes('GarageLab')).ID })),
 
     flow('Cluster aus und wieder an: alle Pins einzeln, danach wieder gebündelt; der Ausschnitt bleibt', DESKTOP, async page => {
       const start = await settledZoom(page), pins = (await layers(page)).pins;

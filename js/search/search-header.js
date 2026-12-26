@@ -453,12 +453,7 @@ export class SearchHeader {
     if (clusterGroup?.hasLayer(marker) && !clusterGroup.getVisibleParent(marker)) {
       map.setView(marker.getLatLng(), map.getZoom(), { animate: false });
     }
-    if (!clusterGroup || !appContext.mapUtils?.isClusteringEnabled()) return;
-    const parent = clusterGroup.getVisibleParent(marker);
-    if (parent && parent !== marker) {
-      marker.addTo(map);
-      marker._isTemporarilyUnclustered = true;
-    }
+    appContext.mapUtils?.revealPin?.(marker);
   }
 
   /** Touch: Eintrag hervorheben, Tastatur zu; Doppeltippen übernimmt den Namen in die Suche. Karte und Liste bleiben. @param {MakerSpace} location */

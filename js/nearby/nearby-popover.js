@@ -173,7 +173,7 @@ export class NearbyPopover {
     const marker = appContext.markerById.get(location.ID);
     if (!marker) return;
     this.map.flyTo(marker.getLatLng(), settings.defaultZoomLevel);
-    setTimeout(() => { marker.openPopup(); this.o.onClose(); }, 500);
+    setTimeout(() => { appContext.mapUtils?.revealPin?.(marker); marker.openPopup(); this.o.onClose(); }, 500);
   }
 
   // ── Markierter Eintrag ──────────────────────────────────────────────────
