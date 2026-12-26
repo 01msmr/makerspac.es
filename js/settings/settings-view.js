@@ -68,22 +68,6 @@ const languageRow = t => `
     </div>
   </div>`;
 
-/** Was die Farben bedeuten; gleiche Symbole wie in Liste und Popup */
-const LEGEND = [
-  { icon: 'fa-door-open',       color: '--space-open',    key: 'legendOpen' },
-  { icon: 'fa-lock',            color: '--space-closed',  key: 'legendClosed' },
-  { icon: 'fa-question-circle', color: '--space-unknown', key: 'legendUnknown' },
-  { icon: 'fa-location-dot',    color: '--space-hover',   key: 'legendNone' },
-];
-
-/** @param {Translate} t */
-const legendRow = t => `
-  <div class="settings-header settings-header-languages">
-    <div class="settings-header-row">${heading(t, 'fa-location-dot', 'legend')}</div>
-    <ul class="settings-legend">${LEGEND.map(({ icon, color, key }) =>
-      `<li><i class="fas ${icon}" style="color:var(${color})" aria-hidden="true"></i><span data-label="${key}">${t(key)}</span></li>`).join('')}</ul>
-  </div>`;
-
 /** Web Push: bleibt versteckt, bis settings-menu.js weiß, dass der Browser es kann @param {Translate} t */
 const notificationsRow = t => `
   <div class="settings-header settings-header-notify is-hidden">
@@ -108,7 +92,6 @@ const moreRows = t => `
 /** Inhalt des Menüs, von oben nach unten. Welcher Knopf aktiv ist, setzt settings-menu.js refresh(). @param {Translate} t */
 export const menuHtml = t => [
   titleRow(t),
-  legendRow(t),
   languageRow(t),
   row(t, 'fa-circle-half-stroke', 'colorScheme', [
     { data: 'data-mode="auto"', icon: 'fas fa-adjust', key: 'auto', pos: 'bottom' },
