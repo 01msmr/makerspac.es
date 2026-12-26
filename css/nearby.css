@@ -21,7 +21,6 @@
   font-size: 0.85em;
   display: flex;
   align-items: center;
-  gap: 5px;
   box-shadow: 0 2px 8px var(--shadow-color);
   white-space: nowrap;
   overflow: hidden;
@@ -73,6 +72,8 @@
   justify-content: center;
   flex-shrink: 0;
 }
+
+.hint-icon-wrapper i { line-height: 28px; }   /* Zeile so hoch wie das Schild: Zeichen und Text auf einer Mitte */
 
 .nearby-cursor-hint.icon-only {
   max-width: 28px;
