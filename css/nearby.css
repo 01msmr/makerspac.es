@@ -317,29 +317,20 @@
 .nearby-radius-step {
   position: absolute;
   top: 50%;
-  transform: translateY(-50%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  transform: translateY(-56%);   /* ‹ › sitzen in der Schrift tief: so auf der Mittellinie der Zahlen */
   width: 24px;
   height: 28px;   /* Trefferfläche größer als das Zeichen */
   padding: 0;
   border: none;
   background: none;
   color: var(--space-hover);
-  font-size: 0;   /* das Zeichen im HTML bleibt unsichtbar, gezeichnet wird ::before */
+  font-family: inherit;
+  font-size: 22px;
+  font-weight: 900;
+  line-height: 1;
   cursor: pointer;
   transition: opacity var(--dur-quick);
 }
-.nearby-radius-step::before {
-  content: '';
-  width: 5px;
-  height: 5px;
-  border: solid currentColor;
-  border-width: 0 0 3px 3px;
-  rotate: 45deg;
-}
-.nearby-radius-step-next::before { rotate: 225deg; }
 .nearby-radius-step-prev { right: 100%; margin-right: -4px; }
 .nearby-radius-step-next { left: 100%; margin-left: -4px; }
 .nearby-radius-pill.at-min .nearby-radius-step-prev,
