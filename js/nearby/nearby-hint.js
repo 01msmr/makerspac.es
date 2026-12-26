@@ -5,22 +5,23 @@ import { appContext } from '../shared/app-context.js';
 import AppConfig from '../shared/config.js';
 import { isTouch } from '../shared/layout-mode.js';
 
-const hintText = () => (isTouch()
-  ? appContext.i18n?.t('nearbySpaces.hintTouch') || 'Lange tippen: Makerspaces im Umkreis'
-  : appContext.i18n?.t('nearbySpaces.hint') || 'Rechtsklick: Makerspaces im Umkreis');
+const REST_MS = 150;   // ruht die Maus so lange, gilt die Zahl für diese Stelle
 
-/** „3 Makerspaces bis 10 km“, ohne Treffer leer @param {{ count: number, radius: number }} found */
-function countText({ count, radius }) {
+/** Mit Maus und Treffern: „Rechtsklick: 3 Makerspaces bis 10 km“ @param {{ count: number, radius: number }} [found] */
+function hintText(found) {
   const { i18n } = appContext;
-  if (!count || !i18n) return '';
-  return i18n.t('nearbySpaces.hintCount').replace('{count}', String(count)).replace('{spaces}', i18n.spacesWord(count)).replace('{radius}', String(radius));
+  if (isTouch()) return i18n?.t('nearbySpaces.hintTouch') || 'Lange tippen: Makerspaces im Umkreis';
+  if (!found?.count || !i18n) return i18n?.t('nearbySpaces.hint') || 'Rechtsklick: Makerspaces im Umkreis';
+  return i18n.t('nearbySpaces.hintCount').replace('{count}', String(found.count)).replace('{spaces}', i18n.spacesWord(found.count)).replace('{radius}', String(found.radius));
 }
 
 export class NearbyHint {
   /** @param {() => boolean} isSuppressed true = gerade nicht zeigen (Popover offen) @param {(event: MouseEvent) => { count: number, radius: number }} foundAt */
   constructor(isSuppressed, foundAt) {
     this.isSuppressed = isSuppressed;
+    this.foundAt = foundAt;
     /** @type {MouseEvent | undefined} */ this.pointer = undefined;
+    /** @type {ReturnType<typeof setTimeout> | undefined} */ this.restTimer = undefined;
     this.inactive = true;   // die erste Bewegung zählt wie eine nach Ruhe: voller Text und Kreis, egal wie lange die Seite schon offen ist
     /** @type {ReturnType<typeof setTimeout> | undefined} */ this.shrinkTimer = undefined;
     /** @type {ReturnType<typeof setTimeout> | undefined} */ this.fadeTimer = undefined;
@@ -39,9 +40,6 @@ export class NearbyHint {
     this.ring = document.createElement('div');
     this.ring.className = 'nearby-cursor-circle';
     this.ring.addEventListener('animationend', () => this.ring.classList.remove('is-pulsing'));
-    const count = document.createElement('span');   // was der Rechtsklick hier fände, oben auf dem Kreis
-    this.ring.append(count);
-    this.ring.addEventListener('animationstart', () => { count.textContent = this.pointer ? countText(foundAt(this.pointer)) : ''; });
     document.body.append(this.ring, this.el);
 
     /** @type {MouseEvent | null} */
@@ -52,9 +50,11 @@ export class NearbyHint {
     });
   }
 
-  updateText() {
+  /** @param {MouseEvent | undefined} [pointer] Stelle, für die die Zahl gilt */
+  updateText(pointer = this.pointer) {
+    this.pointer = pointer;
     const span = this.el.querySelector('span');
-    if (span) span.textContent = hintText();
+    if (span) span.textContent = hintText(pointer && !isTouch() ? this.foundAt(pointer) : undefined);
   }
 
   hide() {
@@ -87,7 +87,6 @@ export class NearbyHint {
 
   /** @param {MouseEvent} e */
   follow(e) {
-    this.pointer = e;
     this.el.style.left = (e.clientX + 8) + 'px';
     this.el.style.top = (e.clientY + 8) + 'px';
     this.ring.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;   // nur verschieben: kein neues Layout je Bewegung
@@ -111,7 +110,10 @@ export class NearbyHint {
     if (this.isRingDue) {
       this.isRingDue = false;
       this.ring.classList.add('is-pulsing');
+      this.updateText(e);
     }
+    clearTimeout(this.restTimer);
+    if (!this.el.classList.contains('icon-only')) this.restTimer = setTimeout(() => this.updateText(e), REST_MS);
     clearTimeout(this.inactivityTimer);
     this.inactivityTimer = setTimeout(() => { this.inactive = true; }, AppConfig.settings.inactivityMs);
   }
