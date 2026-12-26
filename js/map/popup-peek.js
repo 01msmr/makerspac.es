@@ -1,5 +1,5 @@
 // @ts-check
-// popup-peek.js — flaches Popup beim Überfahren eines Pins (nur Maus): reines Namensschild (Name und Tür), lässt die Maus durch (popup.css).
+// popup-peek.js — flaches Popup beim Überfahren eines Pins (nur Maus): Namensschild (Name und Tür): bleibt unter der Maus stehen, ein Klick darauf tut nichts.
 // Der Klick auf den Pin lässt daraus das ganze Popup wachsen, ein weiterer lässt es wieder zum Schild schrumpfen.
 
 /** @typedef {import('../shared/types.js').MakerSpace} MakerSpace */
@@ -54,10 +54,13 @@ export function showPeek(map, marker, location, { html, options, onHide }) {
   peek = { marker, popup, onHide };
 
   const element = popup.getElement();
+  element.addEventListener('mouseenter', () => clearTimeout(hideTimer));
+  element.addEventListener('mouseleave', hidePeekSoon);
+  element.addEventListener('click', (/** @type {Event} */ e) => e.stopPropagation());   // weder öffnen noch schließen
   map.once('zoomstart', () => hidePeek(marker, { instant: true }));   // beim Zoomen wanderte ein schwindendes davon
 }
 
-/** Maus hat den Pin verlassen: kurz stehen lassen, damit es beim Streifen des Randes nicht flackert */
+/** Maus hat Pin oder Schild verlassen: kurz stehen lassen, damit sie den Weg vom einen zum anderen schafft */
 export function hidePeekSoon() {
   clearTimeout(hideTimer);
   hideTimer = setTimeout(hidePeek, AppConfig.settings.peekHideMs);
