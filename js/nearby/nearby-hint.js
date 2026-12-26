@@ -7,12 +7,13 @@ import { isTouch } from '../shared/layout-mode.js';
 
 const REST_MS = 150;   // ruht die Maus so lange, gilt die Zahl für diese Stelle
 
-/** Mit Maus und Treffern: „Rechtsklick: 3 Makerspaces bis 10 km“ @param {{ count: number, radius: number }} [found] */
+/** Mit Maus und Treffern: „Rechtsklick: 3 [Pin] bis 10 km“, der Pin steht für „Makerspaces“ (als HTML, nur eigene Texte und Zahlen) @param {{ count: number, radius: number }} [found] */
 function hintText(found) {
   const { i18n } = appContext;
   if (isTouch()) return i18n?.t('nearbySpaces.hintTouch') || 'Lange tippen: Makerspaces im Umkreis';
   if (!found?.count || !i18n) return i18n?.t('nearbySpaces.hint') || 'Rechtsklick: Makerspaces im Umkreis';
-  return i18n.t('nearbySpaces.hintCount').replace('{count}', String(found.count)).replace('{spaces}', i18n.spacesWord(found.count)).replace('{radius}', String(found.radius));
+  const pin = `<i class="${AppConfig.icons.ui.marker}" aria-hidden="true"></i><span class="visually-hidden">${i18n.spacesWord(found.count)}</span>`;
+  return i18n.t('nearbySpaces.hintCount').replace('{count}', String(found.count)).replace('{spaces}', pin).replace('{radius}', String(found.radius));
 }
 
 export class NearbyHint {
@@ -33,6 +34,7 @@ export class NearbyHint {
       <div class="hint-icon-wrapper">
         <i class="${AppConfig.icons.ui.crosshairs}"></i>
       </div>
+      <b></b>
       <span>${hintText()}</span>
     `;
     // Vorschaukreis: zeigt, was der Rechtsklick tut. Jedes Mal, wenn der Text in voller Länge beginnt, blendet er leicht danach ein und wieder aus
@@ -53,8 +55,10 @@ export class NearbyHint {
   /** @param {MouseEvent | undefined} [pointer] Stelle, für die die Zahl gilt */
   updateText(pointer = this.pointer) {
     this.pointer = pointer;
-    const span = this.el.querySelector('span');
-    if (span) span.textContent = hintText(pointer && !isTouch() ? this.foundAt(pointer) : undefined);
+    const found = pointer && !isTouch() ? this.foundAt(pointer) : undefined;
+    const span = this.el.querySelector('span'), count = this.el.querySelector('b');
+    if (span) span.innerHTML = hintText(found);
+    if (count) count.textContent = String(found?.count || '');   // geschrumpft bleibt die Zahl neben dem Fadenkreuz
   }
 
   hide() {
@@ -113,7 +117,7 @@ export class NearbyHint {
       this.updateText(e);
     }
     clearTimeout(this.restTimer);
-    if (!this.el.classList.contains('icon-only')) this.restTimer = setTimeout(() => this.updateText(e), REST_MS);
+    this.restTimer = setTimeout(() => this.updateText(e), REST_MS);
     clearTimeout(this.inactivityTimer);
     this.inactivityTimer = setTimeout(() => { this.inactive = true; }, AppConfig.settings.inactivityMs);
   }

@@ -23,7 +23,6 @@
   align-items: center;
   box-shadow: 0 2px 8px var(--shadow-color);
   white-space: nowrap;
-  overflow: hidden;
   height: 28px;
   min-width: 28px;
   max-width: 350px;
@@ -84,14 +83,36 @@
     padding var(--dur-fast) ease-in-out;
 }
 
-.nearby-cursor-hint span {
-  transition: opacity var(--dur-base) ease-in-out;
+.nearby-cursor-hint > span {
+  max-width: 320px;
+  overflow: hidden;
+  transition: opacity var(--dur-base) ease-in-out, max-width var(--dur-base) ease-in-out;
   opacity: 1;
 }
 
-.nearby-cursor-hint.icon-only span {
+.nearby-cursor-hint.icon-only > span {
+  max-width: 0;
   opacity: 0;
 }
+
+/* Geschrumpft trägt der Kreis die Zahl der Treffer als Abzeichen oben rechts (links oben ist der Mauszeiger) */
+.nearby-cursor-hint b {
+  display: none;
+  position: absolute;
+  top: -6px;
+  left: 18px;
+  min-width: 16px;
+  padding: 0 3px;
+  box-sizing: border-box;
+  border-radius: var(--radius-panel);
+  background: white;
+  color: var(--space-hover-fill);
+  font: 600 11px/16px var(--font-family);
+  text-align: center;
+  box-shadow: 0 1px 3px var(--shadow-color);
+}
+
+.nearby-cursor-hint.icon-only b:not(:empty) { display: block; }
 
 /* =================================================================
    DRAGGABLE CIRCLE
