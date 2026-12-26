@@ -43,7 +43,7 @@ export function doorIcon(space) {
 }
 
 /** Zeile der Liste: das Türsymbol vorn in eigener Spalte; ohne Türstatus bleibt sie leer, die Namen stehen bündig @param {MakerSpace} space @param {() => void} onClick */
-export function nameRow(space, onClick) {
+function nameRow(space, onClick) {
   const line = document.createElement('div');
   line.className = 'cluster-name';
   line.style.setProperty('--status-color', statusColorVar(space));

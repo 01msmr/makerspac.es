@@ -64,8 +64,8 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
   });
 
   await Promise.all([
-    flow('Testentwurf „/lc“: Liste neben dem Umkreis mit den 5 nächsten, Filter bleiben, (+) verlängert, Popup erst mit Enter, nichts verdeckt; „/lc“ stellt zurück', DESKTOP, async page => {
-      const LIST = '.nearest-list', rows = () => page.locator(`${LIST} .cluster-name`);
+    flow('Testentwurf „/lc“: Liste neben dem Umkreis (ganze km, IDs in Liste und Pins), Filter bleiben, (+) verlängert, Popup erst mit Enter, PLZ/Ort sucht; „/lc“ stellt zurück', DESKTOP, async page => {
+      const LIST = '.nearest-list', rows = () => page.locator(`${LIST} .nearest-item`), title = () => page.locator(`${LIST} .nearest-title`).innerText();
       await page.route('https://photon.komoot.io/**', route => {   // Ortsdienst nachgestellt: Rückwärts- und Vorwärtssuche
         const isSearch = route.request().url().includes('/api/');
         return route.fulfill({ json: { features: [{ geometry: { coordinates: isSearch ? [13.4, 52.52] : [7.2, 51.3] },
@@ -79,44 +79,52 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       await page.waitForTimeout(500);
       await page.mouse.click(START.x, START.y, { button: 'right' });
       await page.locator(LIST).waitFor();
-      assert.equal(await rows().count(), 5);
-      assert.ok((await rows().allTextContents()).every(text => text.endsWith(' km')), 'je Zeile Name und Entfernung');
+      const first = await rows().count();
+      assert.ok(first >= 5, `mindestens die 5 nächsten: ${first}`);
+      assert.match(await title(), new RegExp(`^${first} Makerspaces bis \\d+ km$`), 'ganze km');
+      const km = Number((await title()).match(/bis (\d+) km/)[1]);
+      const distances = async () => (await page.locator(`${LIST} .nearest-km`).allTextContents()).map(text => parseFloat(text.replace(',', '.')));
+      const near = await distances();
+      assert.ok(near.every(d => d <= km), `alles im Umkreis: ${near} / ${km}`);
+      assert.deepEqual(near, [...near].sort((a, b) => a - b), 'nächster zuerst');
+      const ids = await page.locator(`${LIST} .nearest-id`).allTextContents();
+      assert.deepEqual([...await page.locator('.nearest-pin text').allTextContents()].sort(), [...ids].sort(), 'die Pins tragen die Space-IDs');
       assert.equal(await page.locator(POP).count(), 0, 'kein Fenster daneben');
-      const lasers = new Set(spaces().filter(space => space.workshops?.includes('laser')).map(space => space.name));
-      const names = await page.locator(`${LIST} .cluster-name span`).allTextContents();
-      assert.ok(names.every(name => lasers.has(name)), `der Laser-Filter gilt weiter: ${names}`);
+      const lasers = new Set(spaces().filter(space => space.workshops?.includes('laser')).map(space => String(space.ID)));
+      assert.ok(ids.every(id => lasers.has(id)), `der Laser-Filter gilt weiter: ${ids}`);
+      await until(async () => assert.equal(await page.locator(`${LIST} .nearest-item.is-active .nearest-more`).isVisible(), true, 'der nächste ist gewählt und offen'));
+      assert.equal(await page.locator(`${LIST} .nearest-more:visible`).count(), 1, 'nur der gewählte zeigt Adresse und Lesezeichen');
       const outside = async () => {
         const list = await page.locator(LIST).boundingBox(), ring = await page.locator('.nearby-circle-draggable').boundingBox();
-        const radius = ring.width / 2, x = ring.x + radius, y = ring.y + ring.height / 2;
-        const near = Math.hypot(Math.max(list.x, Math.min(x, list.x + list.width)) - x, Math.max(list.y, Math.min(y, list.y + list.height)) - y);
-        assert.ok(near >= radius - 4, JSON.stringify({ list, ring, near }));
+        assert.ok(list.x >= ring.x + ring.width, JSON.stringify({ list, ring }));
       };
       await until(outside);
       await page.locator(`${LIST} .nearest-step`).last().click();
-      await until(async () => assert.equal(await rows().count(), 10));
+      await until(async () => assert.ok(await rows().count() >= 10));
       await until(outside);
       await page.keyboard.press('ArrowLeft');
-      await until(async () => assert.equal(await rows().count(), 5));
+      await until(async () => assert.equal(await rows().count(), first));
       await page.waitForTimeout(800);
       await page.keyboard.press('ArrowDown');
       await page.waitForTimeout(900);
-      assert.equal(await page.locator('.leaflet-popup:not(.popup-peek)').count(), 0, 'Überfahren öffnet kein Popup');
-      assert.equal(await page.locator('.nearest-line path').count(), 1, 'Linie zum Pin');
+      assert.equal(await page.locator(`${LIST} .nearest-item`).nth(1).evaluate(row => row.classList.contains('is-active')), true);
+      assert.equal(await page.locator('.leaflet-popup:not(.popup-peek)').count(), 0, 'Wählen öffnet kein Popup');
+      assert.equal(await page.locator('.connection-line').count(), 1, 'eine Linie mit Schweif zum Pin');
       await page.keyboard.press('Enter');
       await page.locator('.leaflet-popup .leaflet-popup-content-wrapper').waitFor();
       await page.waitForTimeout(1200);
       const a = await page.locator('.leaflet-popup-content-wrapper').boundingBox(), b = await page.locator(LIST).boundingBox();
       assert.ok(a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y, JSON.stringify([a, b]));
-      const place = page.locator(`${LIST} .nearest-place input`), distances = () => page.locator(`${LIST} .cluster-name small`).allTextContents();
-      await until(async () => assert.equal(await place.inputValue(), '42275 Wuppertal'));
+      const town = page.locator(`${LIST} .nearest-town`), plz = page.locator(`${LIST} .nearest-plz`);
+      await until(async () => assert.deepEqual([await plz.inputValue(), await town.inputValue()], ['42275', 'Wuppertal']));
       const before = await distances();
-      await place.fill('Berlin');
-      await place.press('Enter');
+      await town.fill('Berlin');
+      await town.press('Enter');
       await until(async () => assert.notDeepEqual(await distances(), before, 'der Kreis liegt jetzt in Berlin'));
       await until(outside);
       await page.keyboard.press('Escape');
       await page.locator(LIST).waitFor({ state: 'detached' });
-      await until(async () => assert.equal(await page.locator('.leaflet-popup').count(), 0));
+      await until(async () => assert.equal(await page.locator('.leaflet-popup, .nearest-pin, .connection-line, .nearest-on').count(), 0));
       await page.fill('#search-bar', '/lc');
       await page.waitForFunction(() => !sessionStorage.getItem('lc'));
       await ready(page);

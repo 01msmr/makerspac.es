@@ -1,28 +1,27 @@
 // @ts-check
-// nearest-mode.js — Testentwurf „die 5 nächsten“ als Liste neben dem Umkreis, im Schild der Namensliste (Schalter: „/lc“ im Suchfeld oder ?lc). Nur mit Maus; ohne Maus bleibt „In der Nähe“.
-// Darüber PLZ/Ort (editierbar), eine Zeile je Space (Tür, Name, km), (−)/(+) im Titel ändern Listenlänge und damit den Umkreis, ↑↓ Eintrag, ←→ Länge, Enter Popup, Esc zu.
+// nearest-mode.js — Testentwurf „In der Nähe“ als Liste neben dem Umkreis (Schalter: „/lc“ im Suchfeld oder ?lc). Nur mit Maus; ohne Maus bleibt „In der Nähe“.
+// Kopf: PLZ | Ort (editierbar), Pille (−) „5 Spaces bis 4 km“ (+). Zeile: km, Space-ID, Name, Tür; die gewählte dazu mit Adresse und Lesezeichen,
+// Schweif und Linie zum Pin (connection-line.js). Der Umkreis hat ganze km, was darin liegt, steht in der Liste. Die Treffer tragen ihre ID im Pin,
+// das Dropdown ist solange hochgerollt. ↑↓ Eintrag, ←→ Länge, Enter Popup, Esc zu. Fadenkreuz im Suchfeld: eigener Standort.
 
-import AppConfig from '../shared/config.js';
+import AppConfig, { createLeafletIcon } from '../shared/config.js';
 import { appContext } from '../shared/app-context.js';
 import { isPhone, isTouch } from '../shared/layout-mode.js';
 import { showToast } from '../shared/toast.js';
+import { closeButtonHtml } from '../shared/close-button.js';
 import { coordsOf } from '../overlay/address-lookup.js';
 
-const KEY = 'lc';                  // sessionStorage und ?lc: gilt für diesen Tab
-const COUNTS = [5, 10, 15, 20];
-const FAR_KM = 50;                 // ist schon der nächste weiter weg, sagt der Titel das
-const TIP = 3, BASE = TIP + 12;    // Kegel setzt am Kreisrand an, fast spitz (Radius TIP); näher als BASE an Ober-/Unterkante läuft er nicht in die Liste
-const CONE = TIP + 40;             // Kreisrand ↔ Liste, wie bei der Namensliste
-const FURTHER = [0, 60, 140];      // so viel weiter weg (dann ohne Kegel), wenn dort fremde Pins oder das Popup liegen
-const EDGE = 8, TOP = 40, LEAFLET_GAP = 6;
-const PIN = { x: 14, top: 40, bottom: 4 };   // so viel Platz braucht ein Pin um seine Spitze
-const DRAG_UPDATE_MS = 100, ANIM_MS = 320;
-const LINE_PANE = 'nearestLine', SVG = 'http://www.w3.org/2000/svg';
+const KEY = 'lc';                      // sessionStorage und ?lc: gilt für diesen Tab
+const COUNTS = [5, 10];                // mehr passt nicht in ein Laptop-Fenster
+const FAR_KM = 50;                     // ist schon der nächste weiter weg, sagt die Pille das
+const GAP = 130;                       // Umkreis ↔ Liste: so viel Platz brauchen Schweif und Linie
+const FURTHER = [0, 60, 140];          // weiter weg, wenn dort fremde Pins oder das Popup liegen
+const EDGE = 8, CHIPS = 48;            // CHIPS: Filterleiste unter dem Suchfeld
+const DRAG_UPDATE_MS = 100, ANIM_MS = 320, GROW_MS = 300;
+const LOCATION_MAX_AGE_MS = 360 * 60 * 1000;   // so lange gilt ein einmal ermittelter Standort
 
 /** @typedef {{ x: number, y: number }} Point */
 /** @typedef {{ left: number, top: number, right: number, bottom: number }} Box */
-/** @typedef {{ side: number, tilt: number, further: number }} Choice side: 1 = rechts, -1 = links; tilt: Grad über (+) oder unter (−) der Mitte */
-/** @typedef {Choice & { left: number, top: number, origin: Point }} Spot Lage der Liste; origin: Ansatz des Kegels auf dem Kreisrand */
 
 /** Die `n` nächsten, nächster zuerst, mit Entfernung in km (Luftlinie)
  *  @param {any[]} spaces @param {number} lat @param {number} lon @param {number} n @returns {any[]} */
@@ -31,35 +30,29 @@ export const nearestSpaces = (spaces, lat, lon, n) => spaces
   .sort((a, b) => a.distance - b.distance)
   .slice(0, n);
 
-/** Umkreis um die Treffer: knapp hinter dem fernsten @param {{ distance: number }[]} found */
-export const circleKm = (found) => Math.max(1, (found.at(-1)?.distance ?? 10) * 1.03);
-
-/** Entfernung wie in Zeile und Titel, ohne Einheit @param {number} km */
-const short = (km) => (km < 10 ? km.toFixed(1).replace('.', appContext.i18n?.t('nearbySpaces.lcDecimal') || ',') : String(Math.round(km)));
-
-// Rechts vor links, schräg oben oder unten vor mittig: so ist der Kegel am schlanksten
-const CHOICES = [...[1, -1].flatMap(side => [35, -35, 55, -55].map(tilt => ({ side, tilt }))), { side: 1, tilt: 0 }, { side: -1, tilt: 0 }];
+/** Umkreis in ganzen km, der mindestens `count` Spaces fasst, und alles, was darin liegt
+ *  @param {any[]} spaces @param {number} lat @param {number} lon @param {number} count @returns {{ km: number, found: any[] }} */
+export function withinCircle(spaces, lat, lon, count) {
+  const sorted = nearestSpaces(spaces, lat, lon, spaces.length);
+  const km = Math.max(1, Math.ceil(sorted[Math.min(count, sorted.length) - 1]?.distance ?? 1));
+  return { km, found: sorted.filter(s => s.distance <= km) };
+}
 
 /**
- * Platz für die Liste: außerhalb des Umkreises, der Kegel kurz vom Kreisrand aus.
- * @param {Point} center Klickpunkt @param {number} radius Umkreis in px @param {{ width: number, height: number }} size der Liste
- * @param {Box[]} blocked fremde Pins, Popup @param {Box} area erlaubte Fläche @param {Choice | null} [previous] bleibt, solange er noch passt
- * @returns {Spot | null} null = neben dem Kreis ist nicht genug Platz
+ * Platz für die Liste: rechts neben dem Umkreis (der Schweif zeigt nach links), auf Höhe seiner Mitte, sonst nach oben oder unten versetzt.
+ * @param {Point} center @param {number} radius Umkreis in px @param {{ width: number, height: number }} size der Liste
+ * @param {Box[]} blocked Suchfeld, fremde Pins, Popup @param {Box} area erlaubte Fläche
+ * @returns {{ left: number, top: number } | null} null = rechts ist nicht genug Platz
  */
-export function findSpot(center, radius, { width, height }, blocked, area, previous) {
-  const choices = FURTHER.flatMap(further => CHOICES.map(choice => ({ ...choice, further })));
-  for (const { side, tilt, further } of previous ? [previous, ...choices] : choices) {
-    const angle = tilt * Math.PI / 180;
-    const origin = { x: center.x + side * radius * Math.cos(angle), y: center.y - radius * Math.sin(angle) };
-    const left = side > 0 ? origin.x + CONE + further : origin.x - CONE - further - width;
-    const lowest = Math.max(area.top, origin.y - height + BASE), highest = Math.min(area.bottom - height, origin.y - BASE);
-    if (left < area.left || left + width > area.right || lowest > highest) continue;
-    // oben: der Ansatz sitzt unten an der Liste, sie ragt nach oben — unten umgekehrt
-    const top = Math.max(lowest, Math.min(origin.y - (tilt > 0 ? height - BASE : tilt < 0 ? BASE : height / 2), highest));
-    const nearX = Math.max(left, Math.min(center.x, left + width)), nearY = Math.max(top, Math.min(center.y, top + height));
-    if (Math.hypot(nearX - center.x, nearY - center.y) < radius
-      || blocked.some(b => b.right > left && b.left < left + width && b.bottom > top && b.top < top + height)) continue;
-    return { side, tilt, further, left, top, origin };
+export function findSpot(center, radius, { width, height }, blocked, area) {
+  const middle = center.y - height / 2;
+  for (const further of FURTHER) {
+    const left = center.x + radius + GAP + further;
+    if (left + width > area.right) break;
+    for (const shift of [0, -height / 4, height / 4, -height / 2 + 30, height / 2 - 30]) {
+      const top = Math.max(area.top, Math.min(middle + shift, area.bottom - height));
+      if (!blocked.some(b => b.right > left && b.left < left + width && b.bottom > top && b.top < top + height)) return { left, top };
+    }
   }
   return null;
 }
@@ -78,69 +71,101 @@ export function toggle(header) {
   if (header) enable(header);
 }
 
+/** Entfernung in der Zeile, ohne Einheit @param {number} km */
+const short = (km) => (km < 10 ? km.toFixed(1).replace('.', appContext.i18n?.t('nearbySpaces.lcDecimal') || ',') : String(Math.round(km)));
+
+/** „Straße 6, 10997 Berlin“ @param {any} loc */
+const addressLine = (loc) => [[loc.street?.name, loc.street?.number, loc.street?.ext].filter(Boolean).join(' '), [loc.plz, loc.city].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+
+/** @param {string} tag @param {string} className @param {string} [text] */
+const el = (tag, className, text) => {
+  const node = document.createElement(tag);
+  node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+};
+
+/** @param {string} className @param {string} text @param {string} label @param {() => void} onClick */
+const button = (className, text, label, onClick) => {
+  const node = /** @type {HTMLButtonElement} */ (el('button', className, text));
+  node.type = 'button';
+  node.setAttribute('aria-label', label);
+  node.title = label;
+  node.addEventListener('click', onClick);
+  return node;
+};
+
 /** @param {any} header NearbyHeader nach init() */
 export function enable(header) {
   if (!header.map || header.isNearestMode) return;   // ohne Karte: eingebettet
   header.isNearestMode = true;
   sessionStorage.setItem(KEY, '1');
   header.hide();
-  const { nameRow, conePath, ensureCss } = header.listParts;   // aus main.js: ein eigener Import zerlegte das Startpaket in mehr Dateien
+  const { doorIcon, connect, disconnect, bookmarks, statusColor, statusFill, ensureCss } = header.listParts;   // aus main.js: eigene Importe zerlegten das Startpaket
   const styles = ensureCss('css/nearest-mode.css');
 
   const { map, circle, listingCore, hint } = header;
   const t = (/** @type {string} */ k) => appContext.i18n?.t(`nearbySpaces.${k}`) || k;
   const inner = { showAtCursor: header.showAtCursor.bind(header), hide: header.hide.bind(header), foundAt: header.foundAt.bind(header) };
   const usesMouse = () => !isTouch() && !isPhone();
-  let count = COUNTS[0], active = -1, dragShown = 0, placeText = '';
+  const root = document.documentElement;
+  const pins = L.layerGroup();
+  let count = COUNTS[0], km = 1, active = -1, dragShown = 0;
+  let place = { plz: '', town: '' };
   /** @type {{ lat: number, lng: number }} */ let center = { lat: 0, lng: 0 };
   /** @type {any[]} */ let found = [];
+  /** @type {any[]} */ let markers = [];
   /** @type {any} */ let tooltip = null;
-  /** @type {HTMLElement | null} */ let line = null;
-  /** @type {Spot | null} */ let spot = null;
   /** @type {number | null} Space, dessen Popup aus der Liste geöffnet wurde */ let openId = null;
+  /** @type {ReturnType<typeof setTimeout> | undefined} */ let lineTimer;
 
   /** Gesucht wird in dem, was die Filter als Pins übrig lassen */
   const candidates = () => {
     const shown = appContext.searchFilter?.lastFilteredIds;
     return (appContext.locations ?? []).filter((/** @type {any} */ l) => !shown || shown.has(l.ID));
   };
-  const recompute = () => { found = nearestSpaces(candidates(), center.lat, center.lng, count); };
+  const recompute = () => ({ km, found } = withinCircle(candidates(), center.lat, center.lng, count));
 
-  // ── Linie vom Eintrag zum Pin ───────────────────────────────────────────
+  // ── Pins der Treffer: mit Space-ID, über den ausgeblassten übrigen ──────
 
-  const rows = () => /** @type {HTMLElement[]} */ ([...(tooltip?.getElement()?.querySelectorAll('.cluster-name') ?? [])]);
-  const draw = () => {
-    const row = rows()[active], space = found[active];
-    if (!row || !space) { line?.remove(); line = null; return; }
-    if (!line) {
-      if (!map.getPane(LINE_PANE)) map.createPane(LINE_PANE).style.zIndex = '645';
-      line = /** @type {any} */ (document.createElementNS(SVG, 'svg'));
-      line?.setAttribute('class', 'nearest-line');
-      line?.append(document.createElementNS(SVG, 'path'));
-      map.getPane(LINE_PANE).append(line);
-    }
-    const area = map.getContainer().getBoundingClientRect(), own = row.getBoundingClientRect(), box = tooltip.getElement().getBoundingClientRect();
-    const pin = map.latLngToContainerPoint([space.loc.lat, space.loc.long]);
-    const way = pin.x > box.left - area.left + box.width / 2 ? 1 : -1;
-    const x = (way > 0 ? box.right : box.left) - area.left, y = own.top + own.height / 2 - area.top;
-    const origin = map.containerPointToLayerPoint([0, 0]), bend = Math.max(24, Math.abs(pin.x - x) / 2);
-    const element = /** @type {HTMLElement} */ (line);
-    element.style.left = `${origin.x}px`;
-    element.style.top = `${origin.y}px`;
-    element.style.color = row.style.getPropertyValue('--status-color');
-    element.firstElementChild?.setAttribute('d', `M${x} ${y}C${x + way * bend} ${y} ${pin.x} ${pin.y} ${pin.x} ${pin.y}`);
+  const drawPins = () => {
+    pins.clearLayers();
+    markers = found.map((space, i) => {
+      const icon = createLeafletIcon(statusFill(space));
+      icon.options.className = 'ms-marker-icon nearest-pin';
+      icon.options.html = String(icon.options.html)
+        .replace(`fill="${statusFill(space)}"`, `style="fill:${statusFill(space)}"`)
+        .replace('r="3"/>', `r="9.3"/><text x="12.5" y="15.6" text-anchor="middle">${Number(space.ID)}</text>`);
+      const marker = L.marker([space.loc.lat, space.loc.long], { icon, keyboard: false, zIndexOffset: 1000 });
+      marker.on('click', () => open(i));
+      marker.on('mouseover', () => select(i));
+      pins.addLayer(marker);
+      return marker;
+    });
+    pins.addTo(map);
+  };
+
+  // ── Auswahl ─────────────────────────────────────────────────────────────
+
+  const rows = () => /** @type {HTMLElement[]} */ ([...(tooltip?.getElement()?.querySelectorAll('.nearest-item') ?? [])]);
+  const link = () => {
+    const row = rows()[active], marker = markers[active];
+    if (row && marker) connect(row, marker, statusFill(found[active]), AppConfig.settings.connectionWeightSearch);
+    else disconnect();
   };
 
   /** @param {number} next Index in der Liste, -1 = keiner */
   const select = (next) => {
     if (next === active) return;
+    clearTimeout(lineTimer);
     if (openId !== null) { openId = null; map.closePopup(); }
-    const before = found[active];
-    if (before) listingCore.removeHoverEffects(before);
+    markers[active]?._icon?.classList.remove('pin-big');
+    markers[active]?.setZIndexOffset(1000);
     active = next;
     rows().forEach((row, i) => row.classList.toggle('is-active', i === active));
-    if (found[active]) listingCore.applyHoverEffects(rows()[active], found[active]);
-    draw();
+    markers[active]?._icon?.classList.add('pin-big');
+    markers[active]?.setZIndexOffset(2000);
+    link();
   };
 
   const open = (/** @type {number} */ index) => {
@@ -152,171 +177,178 @@ export function enable(header) {
     marker.openPopup();
     setTimeout(() => {
       const popup = marker.getPopup()?.getElement()?.querySelector('.leaflet-popup-content-wrapper')?.getBoundingClientRect();
-      if (popup && tooltip && openId === space.ID) place(popup);
+      if (popup && tooltip && openId === space.ID) position(popup);
     }, ANIM_MS);
   };
 
-  // ── Liste neben dem Umkreis ─────────────────────────────────────────────────
+  // ── Liste neben dem Umkreis ─────────────────────────────────────────────
 
-  /** Neben den Umkreis setzen; im Kreis bleibt alles frei, die Linie führt hinein @param {DOMRect} [popup] @param {boolean} [mayMove] */
-  const place = (popup, mayMove = true) => {
+  /** Rechts neben den Umkreis setzen @param {DOMRect} [popup] @param {boolean} [mayMove] die Karte darf den Kreis nach links rücken */
+  const position = (popup, mayMove = true) => {
     const element = /** @type {HTMLElement} */ (tooltip.getElement()), rect = map.getContainer().getBoundingClientRect();
     const { offsetWidth: width, offsetHeight: height } = element;
     const at = map.latLngToContainerPoint(center);
     const radius = map.latLngToContainerPoint(circle.layer.getBounds().getNorthEast()).x - at.x;
-    const right = (document.querySelector('.search-container')?.getBoundingClientRect().left || window.innerWidth) - rect.left - EDGE;
-    const area = { left: EDGE, top: EDGE, right, bottom: rect.height - EDGE };
-    const onMap = (/** @type {DOMRect} */ r) => ({ left: r.left - rect.left, right: r.right - rect.left, top: r.top - rect.top, bottom: r.bottom - rect.top });
-    const needed = popup ? [onMap(popup)] : [];
-    const others = [...map.getPane('markerPane').children].map((/** @type {Element} */ icon) => onMap(icon.getBoundingClientRect()));   // Pins und Kreise
+    const area = { left: EDGE, top: EDGE, right: rect.width - EDGE, bottom: rect.height - EDGE };
+    const onMap = (/** @type {DOMRect} */ r, below = 0) => ({ left: r.left - rect.left, right: r.right - rect.left, top: r.top - rect.top, bottom: r.bottom - rect.top + below });
+    const search = document.querySelector('.search-input-row')?.getBoundingClientRect();
+    const fixed = [...(search ? [onMap(search, CHIPS)] : []), ...(popup ? [onMap(popup)] : [])];
+    const others = [...map.getPane('markerPane').children].filter((/** @type {Element} */ icon) => !icon.classList.contains('nearest-pin'))
+      .map((/** @type {Element} */ icon) => onMap(icon.getBoundingClientRect()));
     const size = { width, height };
-    const next = findSpot(at, radius, size, [...needed, ...others], area, spot) ?? findSpot(at, radius, size, needed, area, spot);
-    const side = spot?.side ?? (at.x > (area.left + area.right) / 2 ? -1 : 1);
-    if (!next && mayMove && !popup) {   // kein Platz neben dem Kreis: die Karte rückt ihn zur Seite
-      const zoom = appContext.zoomManager, room = width + CONE + EDGE, searchSide = rect.width - right;
+    let spot = findSpot(at, radius, size, [...fixed, ...others], area) ?? findSpot(at, radius, size, fixed, area);
+    if (!spot && mayMove && !popup) {
+      const zoom = appContext.zoomManager;
       if (zoom) { zoom._isAutoZooming = true; zoom._userMoved = false; }
-      spot = null;
-      map.once('moveend', () => { if (zoom) zoom._isAutoZooming = false; if (tooltip) place(undefined, false); });
-      map.fitBounds(circle.layer.getBounds(), {
-        paddingTopLeft: L.point(EDGE + (side < 0 ? room : 0), TOP), paddingBottomRight: L.point(searchSide + (side > 0 ? room : 0), 24), animate: true,
-      });
+      map.once('moveend', () => { if (zoom) zoom._isAutoZooming = false; if (tooltip) position(undefined, false); });
+      map.fitBounds(circle.layer.getBounds(), { paddingTopLeft: L.point(EDGE, EDGE), paddingBottomRight: L.point(width + GAP + 2 * EDGE, EDGE), animate: true });
       return;
     }
-    // von Hand so weit hineingezoomt, dass daneben kein Platz ist: an den Rand, ohne Kegel
-    spot = next;
-    const left = next?.left ?? (side > 0 ? area.right - width : area.left);
-    const top = next?.top ?? Math.max(area.top, Math.min(at.y - height / 2, area.bottom - height));
-    const way = next?.side ?? side, gap = way > 0 ? left - at.x : at.x - left - width;
-    tooltip.options.direction = way > 0 ? 'right' : 'left';
-    tooltip.options.offset = L.point((gap - LEAFLET_GAP) * way, 0);
+    // von Hand so weit hineingezoomt, dass rechts kein Platz ist: an den rechten Rand, unter das Suchfeld
+    spot ??= { left: area.right - width, top: Math.max(area.top, Math.min((fixed[0]?.bottom ?? 0) + EDGE, area.bottom - height)) };
+    tooltip.options.offset = L.point(spot.left - at.x, 0);
     tooltip.update();
-    element.style.translate = `0 ${top + height / 2 - at.y}px`;
-    const hasCone = next?.further === 0, from = next?.origin ?? at;
-    element.classList.toggle('is-free', !hasCone);
-    if (hasCone) {
-      const title = /** @type {HTMLElement} */ (element.querySelector('.cluster-names-title'));
-      element.style.setProperty('--cone-direction', way > 0 ? 'to right' : 'to left');
-      element.style.setProperty('--cone', conePath({ x: from.x - left, y: from.y - top }, TIP, width, height, title.offsetHeight));
-    }
-    element.style.transformOrigin = `${from.x - left}px ${from.y - top}px`;   // wächst aus dem Ansatz
-    draw();
+    element.style.translate = `0 ${spot.top + height / 2 - at.y}px`;
+    link();
   };
 
-  /** PLZ/Ort des Kreismittelpunkts; eine Eingabe mit Enter verlegt den Kreis dorthin */
-  const placeField = () => {
-    const form = document.createElement('form'), icon = document.createElement('i'), input = document.createElement('input');
-    form.className = 'nearest-place';
-    icon.className = AppConfig.icons.ui.crosshairs;
-    input.type = 'text';
-    input.value = placeText;
-    input.placeholder = t('lcPlace');
-    input.setAttribute('aria-label', t('lcPlace'));
-    input.addEventListener('focus', () => input.select());
-    input.addEventListener('keydown', (event) => {
-      if (event.key !== 'Escape') return;
-      event.stopPropagation();   // sonst leerte Esc die Suche
-      input.value = placeText;
-      input.blur();
-    });
-    form.addEventListener('submit', async (event) => {
-      event.preventDefault();
-      const hit = input.value.trim() ? await coordsOf(input.value.trim()) : null;
-      if (!tooltip) return;
-      if (!hit) { showToast(t('lcNoPlace'), { quiet: true }); input.value = placeText; return; }
-      input.blur();
-      jumpTo(hit[0], hit[1]);
-    });
-    form.append(icon, input);
-    return form;
-  };
-
-  /** Adresse des Mittelpunkts erfragen (bis dahin und ohne Netz: Koordinaten) */
-  const lookUpPlace = async () => {
-    const own = header.center = { lat: center.lat, lon: center.lng };
-    placeText = header.coordinates();
-    await header.lookUpAddress(own);
-    if (header.center !== own) return;
-    placeText = header.place();
-    const input = /** @type {HTMLInputElement | null} */ (tooltip?.getElement()?.querySelector('.nearest-place input'));
-    if (input && document.activeElement !== input) input.value = placeText;
-  };
-
-  /** Der Kreis springt an einen eingegebenen Ort @param {number} lat @param {number} lng */
+  /** Der Kreis springt an einen anderen Ort @param {number} lat @param {number} lng */
   const jumpTo = (lat, lng) => {
     select(-1);
     map.closePopup();
     center = { lat, lng };
     recompute();
-    circle.draw(lat, lng, circleKm(found));
+    circle.draw(lat, lng, km);
     lookUpPlace();
-    spot = null;
-    if (!map.getBounds().contains(circle.layer.getBounds())) {
-      map.once('moveend', () => { if (tooltip) show(); });
-      map.fitBounds(circle.layer.getBounds().pad(0.6), { animate: true });
-    } else show();
+    const go = () => { if (tooltip) { show(); select(0); } };
+    if (map.getBounds().contains(circle.layer.getBounds())) return go();
+    map.once('moveend', go);
+    map.fitBounds(circle.layer.getBounds().pad(0.8), { animate: true });
   };
 
-  const content = () => {
-    const list = document.createElement('div');
-    list.className = 'cluster-names-list';
-    const title = document.createElement('div'), label = document.createElement('span');
-    title.className = 'cluster-names-title';
-    const isFar = (found[0]?.distance ?? 0) > FAR_KM, km = short((isFar ? found[0]?.distance : found.at(-1)?.distance) ?? 0);
-    label.textContent = t(isFar ? 'lcFar' : 'lcTitle').replace('{n}', String(found.length)).replace('{km}', km);
-    const [less, more] = [-1, 1].map((way) => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'nearest-step';
-      button.textContent = way < 0 ? '−' : '+';
-      button.setAttribute('aria-label', t(way < 0 ? 'lcLess' : 'lcMore'));
-      button.disabled = !COUNTS[COUNTS.indexOf(count) + way];
-      button.addEventListener('click', () => step(way));
-      return button;
-    });
-    title.append(less, label, more);
-    const body = document.createElement('div');
-    body.className = 'cluster-names-body';
-    body.append(placeField(), ...found.map((space, i) => {
-      const row = nameRow(space, () => open(i)), distance = document.createElement('small');
-      distance.textContent = `${short(space.distance)} km`;
-      row.append(distance);
-      row.addEventListener('mouseenter', () => select(i));
-      return row;
-    }));
-    list.append(title, body);
-    return list;
-  };
-
-  /** Liste (neu) füllen und setzen */
-  const show = () => {
-    const isNew = !tooltip;
-    active = -1;
-    line?.remove();
-    line = null;
-    if (isNew) {
-      tooltip = L.tooltip({ pane: 'popupPane', opacity: 1, direction: 'right', className: 'cluster-names nearest-list' }).setLatLng(center).setContent(content()).addTo(map);
-      const element = tooltip.getElement();
-      L.DomEvent.disableClickPropagation(element);
-      L.DomEvent.disableScrollPropagation(element);
-    } else tooltip.setLatLng(center).setContent(content());
-    place();
-    const element = tooltip?.getElement();
-    if (isNew && element) {
-      element.classList.add('is-growing');
-      element.addEventListener('animationend', () => element.classList.remove('is-growing'), { once: true });
+  /** Adresse des Mittelpunkts erfragen (bis dahin und ohne Netz: Koordinaten) */
+  const lookUpPlace = async () => {
+    const own = header.center = { lat: center.lat, lon: center.lng };
+    place = { plz: '', town: header.coordinates() };
+    await header.lookUpAddress(own);
+    if (header.center !== own) return;
+    const [, plz = '', town = ''] = /^(\d{4,5}\s+)?(.*)$/.exec(header.place()) ?? [];
+    place = { plz: plz.trim(), town };
+    for (const key of /** @type {const} */ (['plz', 'town'])) {
+      const input = /** @type {HTMLInputElement | null} */ (tooltip?.getElement()?.querySelector(`.nearest-${key}`));
+      if (input && document.activeElement !== input) input.value = place[key];
     }
   };
 
+  /** Eigener Standort, auf rund 1 km gerundet (genauer geht nichts an den Ortsdienst). Der Browser fragt beim ersten Mal */
+  const locate = () => {
+    const failed = () => showToast(t('lcNoLocation'), { quiet: true });
+    if (!navigator.geolocation) return failed();
+    navigator.geolocation.getCurrentPosition(({ coords }) => {
+      const lat = Math.round(coords.latitude * 100) / 100, lng = Math.round(coords.longitude * 100) / 100;
+      if (!tooltip) openAt(lat, lng); else jumpTo(lat, lng);
+    }, failed, { maximumAge: LOCATION_MAX_AGE_MS, timeout: 10000 });
+  };
+
+  /** Erste Zeile: Standort, PLZ | Ort, Schließen. Enter sucht; gesucht wird nur, was geändert wurde */
+  const head = () => {
+    const line = el('div', 'nearest-head');
+    const own = button('nearest-own', '', t('lcLocate'), locate);
+    own.append(el('i', AppConfig.icons.ui.crosshairs));
+    const fields = el('span', 'nearest-place');
+    const [plz, town] = /** @type {const} */ (['plz', 'town']).map((key) => {
+      const input = /** @type {HTMLInputElement} */ (el('input', `nearest-${key}`));
+      input.type = 'text';
+      input.value = place[key];
+      input.placeholder = t(key === 'plz' ? 'lcPlz' : 'lcTown');
+      input.setAttribute('aria-label', input.placeholder);
+      input.addEventListener('focus', () => input.select());
+      return input;
+    });
+    fields.append(plz, town);
+    fields.addEventListener('keydown', async (event) => {
+      if (event.key === 'Escape') { event.stopPropagation(); plz.value = place.plz; town.value = place.town; /** @type {HTMLElement} */ (event.target).blur(); }
+      if (event.key !== 'Enter') return;
+      event.preventDefault();
+      // eine neue PLZ zieht den alten Ort nicht mit (und umgekehrt)
+      const changed = [[plz, place.plz], [town, place.town]].filter(([input, before]) => /** @type {HTMLInputElement} */ (input).value !== before);
+      const query = (changed.length ? changed.map(([input]) => /** @type {HTMLInputElement} */ (input).value) : [plz.value, town.value]).join(' ').trim();
+      const hit = query ? await coordsOf(query, center) : null;
+      if (!tooltip) return;
+      if (!hit) { showToast(t('lcNoPlace'), { quiet: true }); return; }
+      /** @type {HTMLElement} */ (event.target).blur();
+      jumpTo(hit[0], hit[1]);
+    });
+    const close = el('span', '');
+    close.innerHTML = closeButtonHtml(t('lcClose'), 'nearest-close');
+    close.firstElementChild?.addEventListener('click', () => header.hide());
+    line.append(own, fields, close.firstElementChild ?? '');
+    return line;
+  };
+
+  /** (−) „5 Spaces bis 4 km“ (+) */
+  const pill = () => {
+    const line = el('div', 'nearest-pill');
+    const isFar = (found[0]?.distance ?? 0) > FAR_KM;
+    const text = t(isFar ? 'lcFar' : 'lcTitle').replace('{n}', String(found.length))
+      .replace('{spaces}', appContext.i18n?.spacesWord(found.length) || 'Spaces').replace('{km}', String(isFar ? Math.round(found[0].distance) : km));
+    const [less, more] = [-1, 1].map(way => button('nearest-step', way < 0 ? '−' : '+', t(way < 0 ? 'lcLess' : 'lcMore'), () => step(way)));
+    less.disabled = count === COUNTS[0];
+    more.disabled = count === COUNTS.at(-1) || found.length >= candidates().length;
+    line.append(less, el('span', 'nearest-title', text), more);
+    return line;
+  };
+
+  const item = (/** @type {any} */ space, /** @type {number} */ i) => {
+    const row = el('div', 'nearest-item');
+    row.style.setProperty('--status-color', statusColor(space));
+    const details = el('span', 'nearest-more');
+    details.append(el('span', '', addressLine(space.loc)));
+    details.insertAdjacentHTML('beforeend', bookmarks.createBookmarkIcon(space.ID, 'nearest-bookmark'));
+    row.append(el('span', 'nearest-km', `${short(space.distance)} km`), el('span', 'nearest-id', String(space.ID)), el('span', 'nearest-name', space.name), el('span', 'nearest-door'), details);
+    row.querySelector('.nearest-door')?.append(doorIcon(space));
+    row.addEventListener('click', () => open(i));
+    row.addEventListener('mouseenter', () => select(i));
+    bookmarks.initializeBookmarkListeners(row);
+    return row;
+  };
+
+  const content = () => {
+    const list = el('div', 'nearest-list');
+    const body = el('div', 'nearest-body');
+    body.append(...found.map(item));
+    body.addEventListener('scroll', link, { passive: true });
+    list.append(head(), pill(), body);
+    return list;
+  };
+
+  /** Liste und Pins (neu) füllen und setzen; danach wählt der Aufrufer */
+  const show = () => {
+    const isNew = !tooltip;
+    disconnect();
+    active = -1;
+    drawPins();
+    if (isNew) {
+      tooltip = L.tooltip({ pane: 'popupPane', opacity: 1, direction: 'right', className: 'nearest-tip' }).setLatLng(center).setContent(content()).addTo(map);
+      const element = tooltip.getElement();
+      L.DomEvent.disableClickPropagation(element);
+      L.DomEvent.disableScrollPropagation(element);
+      root.classList.add('nearest-on');
+    } else tooltip.setLatLng(center).setContent(content());
+    position();
+    if (isNew) tooltip?.getElement()?.querySelector('.nearest-list')?.classList.add('is-growing');
+  };
+
   const close = () => {
+    clearTimeout(lineTimer);
+    pins.clearLayers();
+    root.classList.remove('nearest-on');
     if (!tooltip) return;
     select(-1);
     const element = tooltip.getElement();
     tooltip.remove();
     element?.remove();   // Leaflet selbst ließe es noch 0,2 s stehen
     tooltip = null;
-    spot = null;
-    line?.remove();
-    line = null;
     listingCore.hoverOpensPopup = true;
   };
 
@@ -328,14 +360,14 @@ export function enable(header) {
     map.closePopup();
     count = next;
     recompute();
-    circle.draw(center.lat, center.lng, circleKm(found), { animate: true });
-    setTimeout(() => { if (tooltip) show(); }, ANIM_MS);
+    circle.draw(center.lat, center.lng, km, { animate: true });
+    setTimeout(() => { if (tooltip) { show(); select(0); } }, ANIM_MS);
   };
 
   // ── Ablauf ──────────────────────────────────────────────────────────────
 
-  header.showAtCursor = (/** @type {number} */ lat, /** @type {number} */ lng, /** @type {number} */ x, /** @type {number} */ y) => {
-    if (!usesMouse()) return inner.showAtCursor(lat, lng, x, y);
+  /** Kreis und Liste um einen Punkt öffnen @param {number} lat @param {number} lng */
+  function openAt(lat, lng) {
     const search = appContext.searchHeader;
     if (/** @type {HTMLInputElement | null} */ (document.getElementById('search-bar'))?.value) { search?.clearSearch(false, true); search?.refresh(); }
     document.getElementById('search-bar')?.blur();
@@ -349,10 +381,24 @@ export function enable(header) {
     map.fire('closepopups');
     map.keyboard.disable();
     listingCore.hoverOpensPopup = false;
+    listingCore.clearConnection();
     hint.hide();
-    circle.draw(lat, lng, circleKm(found), { draggable: true });
+    circle.draw(lat, lng, km, { draggable: true });
     lookUpPlace();
-    styles.then(() => { if (circle.layer && center.lat === lat && center.lng === lng) show(); });
+    const go = () => styles.then(() => {
+      if (!circle.layer || center.lat !== lat || center.lng !== lng) return;
+      show();
+      // die Linie kommt zuletzt, wenn die Liste steht
+      lineTimer = setTimeout(() => select(0), matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : GROW_MS);
+    });
+    if (map.getBounds().contains([lat, lng])) return go();
+    map.once('moveend', go);   // Standort außerhalb des Ausschnitts
+    map.fitBounds(circle.layer.getBounds().pad(0.8), { animate: true });
+  }
+
+  header.showAtCursor = (/** @type {number} */ lat, /** @type {number} */ lng, /** @type {number} */ x, /** @type {number} */ y) => {
+    if (!usesMouse()) return inner.showAtCursor(lat, lng, x, y);
+    openAt(lat, lng);
   };
 
   header.hide = (/** @type {any} */ options) => {
@@ -364,8 +410,8 @@ export function enable(header) {
   header.foundAt = (/** @type {MouseEvent} */ event) => {
     if (!usesMouse()) return inner.foundAt(event);
     const { lat, lng } = map.mouseEventToLatLng(event);
-    const hits = nearestSpaces(candidates(), lat, lng, COUNTS[0]);
-    return { count: hits.length, radius: Math.max(1, Math.ceil(hits.at(-1)?.distance ?? 0)) };
+    const near = withinCircle(candidates(), lat, lng, COUNTS[0]);
+    return { count: near.found.length, radius: near.km };
   };
   hint.foundAt = header.foundAt;
   const isSuppressed = hint.isSuppressed;
@@ -375,7 +421,7 @@ export function enable(header) {
   const moveTo = (/** @type {{ lat: number, lng: number }} */ to) => {
     center = to;
     recompute();
-    circle.layer.setRadius(circleKm(found) * 1000);
+    circle.layer.setRadius(km * 1000);
   };
   const moved = circle.onMoved, dragged = circle.onDrag;
   circle.onDrag = (/** @type {{ lat: number, lng: number }} */ to) => {
@@ -383,28 +429,38 @@ export function enable(header) {
     if (performance.now() - dragShown < DRAG_UPDATE_MS) return;
     dragShown = performance.now();
     moveTo(to);
+    drawPins();
     tooltip.setLatLng(center).setContent(content());   // die Liste läuft am Kreis mit; neu gesetzt wird sie beim Loslassen
   };
   circle.onMoved = (/** @type {{ lat: number, lng: number }} */ to) => {
     if (!tooltip) return moved(to);
     moveTo(to);
-    spot = null;
     lookUpPlace();
     show();
+    select(0);
   };
 
-  map.on('move zoom', () => { if (tooltip && active >= 0) draw(); });
-  map.on('zoomend', () => { if (tooltip && !circle.isDragging) place(undefined, false); });   // der Kreis ist jetzt größer oder kleiner
+  map.on('zoomend', () => { if (tooltip && !circle.isDragging) position(undefined, false); });   // der Kreis ist jetzt größer oder kleiner
   document.addEventListener('filterResultsChanged', () => {
     if (!tooltip || circle.isDragging) return;
     const before = found.map(s => s.ID).join();
     recompute();
     if (found.map(s => s.ID).join() === before) return;
     if (!found.length) { header.hide(); return; }
-    circle.draw(center.lat, center.lng, circleKm(found), { animate: true });
+    circle.draw(center.lat, center.lng, km, { animate: true });
     show();
+    select(0);
   });
-  document.getElementById('search-bar')?.addEventListener('input', () => { if (tooltip) header.hide(); });
+  const searchBar = document.getElementById('search-bar');
+  searchBar?.addEventListener('input', () => { if (tooltip) header.hide(); });
+
+  // Fadenkreuz im Suchfeld: „In meiner Nähe“
+  if (usesMouse()) {
+    const own = button('nearest-locate', '', t('lcLocate'), locate);
+    own.append(el('i', AppConfig.icons.ui.crosshairs));
+    searchBar?.parentElement?.append(own);
+    root.classList.add('nearest-mode');
+  }
 
   // Der Cursor blinkt auch jetzt im leeren Suchfeld (search-cursor.js): Pfeile, Enter und Esc gehören trotzdem der Liste, bis man tippt
   document.addEventListener('keydown', (event) => {

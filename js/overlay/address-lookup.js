@@ -124,9 +124,10 @@ export async function postcodesOfStreet({ street, number, city, country }) {
 
 // ─── Koordinaten ↔ Adresse ────────────────────────────────────────────────────
 
-/** @returns {Promise<LatLng | null>} */
-export async function coordsOf(address) {
-  const [hit] = await photon({ q: address, limit: '1' });
+/** @param {string} address @param {{ lat: number, lng: number }} [near] @returns {Promise<LatLng | null>} */
+export async function coordsOf(address, near) {
+  // near: bei Mehrdeutigem gewinnt der Treffer in der Nähe (10115 gibt es auch in New York)
+  const [hit] = await photon({ q: address, limit: '1', ...(near && { lat: String(near.lat), lon: String(near.lng) }) });
   if (!hit) return null;
   const [lon, lat] = hit.geometry.coordinates;
   return [lat, lon];

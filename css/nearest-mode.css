@@ -1,24 +1,54 @@
 /* layer:app */
 @layer app {
-/* Testentwurf (nearest-mode.js): das Schild der Namensliste neben dem Umkreis, dazu km und (−)/(+) im Titel */
-.nearest-list .cluster-name { grid-template-columns: 16px 1fr auto; }
-.nearest-list .cluster-name small { grid-column: 3; padding-left: 8px; font-weight: 500; font-variant-numeric: tabular-nums; opacity: 0.7; }
-.nearest-list .cluster-name.is-active { background: var(--status-fill); color: white; }
-.nearest-list .cluster-name.is-active i { color: inherit; }
-.nearest-list .cluster-names-title { display: flex; align-items: center; padding: 0 2px; }
-.nearest-list .cluster-names-title span { flex: 1; margin: 0 4px; padding: 0 8px; border-inline: 1px solid color-mix(in srgb, var(--dropdown-bg) 35%, transparent); }
-.nearest-step { width: 20px; height: 20px; padding: 0; border: none; border-radius: 50%; background: color-mix(in srgb, var(--dropdown-bg) 22%, transparent); color: inherit; font: 700 15px/20px var(--font-family); cursor: pointer; }
-.nearest-step:hover { background: var(--dropdown-bg); color: var(--popup-text); }
-.nearest-step:disabled { opacity: 0.35; pointer-events: none; }
-.leaflet-tooltip.nearest-list::before { pointer-events: none; }   /* der Kegel darf keinen Pin vor der Maus verdecken */
-/* Weiter weg, als ein Kegel reicht: den Rand, den er sonst zeichnet, malt das Schild selbst */
-.leaflet-tooltip.nearest-list.is-free { background: color-mix(in srgb, var(--popup-text) 66%, transparent); }
-.leaflet-tooltip.nearest-list.is-free::before { content: none; }
-.nearest-list.is-free .cluster-names-body { background: var(--dropdown-bg); }
-/* PLZ/Ort: erste Zeile, wie die anderen aufgeteilt; das Feld zeigt sich erst unter Maus oder Cursor */
-.nearest-place { display: grid; grid-template-columns: 16px 1fr; gap: 6px; align-items: center; margin: 0 0 2px; padding: 1px 6px 3px; border-bottom: 1px solid color-mix(in srgb, currentColor 18%, transparent); }
-.nearest-place i { text-align: center; opacity: 0.7; }
-.nearest-place input { min-width: 0; outline-offset: 0; width: 100%; padding: 1px 4px; border: 1px solid transparent; border-radius: 6px; background: none; color: inherit; font: inherit; }
-.nearest-place input:hover, .nearest-place input:focus { border-color: color-mix(in srgb, currentColor 35%, transparent); background: var(--dropdown-bg); }
-.nearest-line { position: absolute; width: 1px; height: 1px; overflow: visible; pointer-events: none; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; }
+/* Testentwurf (nearest-mode.js): Liste neben dem Umkreis. Leaflets Schild trägt sie nur (bewegt sich mit der Karte), gemalt wird .nearest-list */
+.leaflet-tooltip.nearest-tip { margin: 0; padding: 0; border: none; background: none; box-shadow: none; pointer-events: auto; white-space: nowrap; }
+.leaflet-tooltip.nearest-tip::before { display: none; }
+.nearest-list { --radius-panel: 12px; position: relative; width: 340px; padding: 6px 4px 4px; border-radius: 16px; background: color-mix(in srgb, var(--popup-text) 88%, var(--dropdown-bg)); color: var(--dropdown-bg); box-shadow: 0 4px 14px var(--shadow-color); text-align: left; }
+.nearest-list.is-growing { animation: nearest-in 0.18s ease-out 0.1s backwards; transform-origin: left center; }
+@keyframes nearest-in { from { opacity: 0; scale: 0.9; } }
+.nearest-head { display: flex; align-items: center; gap: 4px; padding: 0 2px; }
+.nearest-own, .nearest-locate { display: flex; flex: none; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; border: none; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
+.nearest-head .nearest-close { --close-d: 26px; }
+.nearest-place { display: flex; flex: 1; min-width: 0; height: 28px; border-radius: var(--radius-small); background: var(--dropdown-bg); color: var(--popup-text); }
+.nearest-place input { min-width: 0; padding: 0 8px; border: none; border-radius: var(--radius-small); background: none; color: inherit; font: inherit; font-weight: 600; outline-offset: -2px; }
+.nearest-plz { width: 68px; flex: none; }
+.nearest-place .nearest-plz { border-right: 1px solid color-mix(in srgb, var(--popup-text) 88%, var(--dropdown-bg)); border-radius: var(--radius-small) 0 0 var(--radius-small); }
+.nearest-town { flex: 1; }
+/* nur so breit wie nötig */
+.nearest-pill { display: flex; align-items: center; width: max-content; height: 28px; margin: 6px auto; border-radius: 14px; background: var(--dropdown-bg); color: var(--popup-text); }
+.nearest-title { padding: 0 12px; border-inline: 1px solid color-mix(in srgb, var(--popup-text) 88%, var(--dropdown-bg)); font-weight: 700; line-height: 20px; }
+.nearest-step { width: 32px; height: 28px; padding: 0; border: none; background: none; color: inherit; font: 700 18px/26px var(--font-family); cursor: pointer; }
+.nearest-step:disabled { opacity: 0.3; cursor: default; }
+.nearest-body { max-height: calc(100vh - 140px); overflow-y: auto; padding: 3px 0; border-radius: var(--radius-card); background: var(--dropdown-bg); color: var(--popup-text); scrollbar-width: thin; }
+/* Zeile: km, ID, Name, Tür; die gewählte klappt im selben Bild auf, in dem die vorige zuklappt (ohne Höhen-Animation: nichts springt unter der Maus) */
+.nearest-item { display: grid; grid-template-columns: 46px 24px minmax(0, 1fr) 18px; column-gap: 8px; align-items: center; padding: 3px 10px 3px 6px; border-radius: var(--radius-small); cursor: pointer; }
+.nearest-km { text-align: right; font-size: 0.8em; font-variant-numeric: tabular-nums; opacity: 0.6; }
+.nearest-id { width: 24px; height: 24px; border-radius: 50%; background: var(--status-fill); color: white; font-size: 11px; font-weight: 800; line-height: 24px; text-align: center; }
+.nearest-name { overflow: hidden; text-overflow: ellipsis; font-weight: 700; }
+.nearest-door { color: var(--status-color); text-align: center; }
+.nearest-more { display: none; grid-column: 3 / 5; justify-content: space-between; gap: 8px; align-items: center; font-size: 0.85em; }
+.nearest-more span { overflow: hidden; text-overflow: ellipsis; }
+.nearest-item.is-active { background: var(--status-fill); color: white; }
+.nearest-item.is-active .nearest-km { opacity: 0.9; }
+.nearest-item.is-active .nearest-id { background: white; color: var(--status-fill); }
+.nearest-item.is-active .nearest-door { color: inherit; }
+.nearest-item.is-active .nearest-more { display: flex; }
+.nearest-more .nearest-bookmark { color: inherit; font-size: 15px; cursor: pointer; }
+/* Pins: die Treffer tragen ihre Space-ID, alle anderen treten zurück */
+.nearest-pin text { fill: black; font: 800 8.5px var(--font-family); }
+.nearest-on .leaflet-marker-pane .leaflet-marker-icon:not(.nearest-pin) { opacity: 0.35; }
+/* Umkreis nur angedeutet */
+.nearest-on .leaflet-nearby-pane svg path.nearby-circle-draggable { fill-opacity: 0.06; stroke-opacity: 0.55; }
+.nearest-on .leaflet-nearby-pane svg path.nearby-circle-draggable:hover,
+.nearest-on .leaflet-nearby-pane svg path.nearby-circle-draggable.is-dragging { fill-opacity: 0.12; stroke-opacity: 0.8; }
+/* Das Dropdown ist nur optisch hochgerollt (nicht geschlossen), solange die Liste am Kreis steht; nur mit Maus (.nearest-mode) */
+.nearest-mode .dropdown-wrap { clip-path: inset(-40px); transition: clip-path 0.16s ease-in; }
+.nearest-mode.nearest-on .dropdown-wrap { clip-path: inset(-40px -40px 100% -40px); pointer-events: none; }
+/* Fadenkreuz im Suchfeld, links vom Zähler */
+.nearest-locate { position: absolute; right: 44px; top: 50%; translate: 0 -50%; z-index: 4; color: var(--space-hover); }
+.nearest-mode #search-bar { padding-right: 5.4em; }
+@media (prefers-reduced-motion: reduce) {
+  .nearest-list.is-growing { animation: none; }
+  .nearest-mode .dropdown-wrap { transition: none; }
+}
 }

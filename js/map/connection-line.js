@@ -167,7 +167,7 @@ function clear() {
 function draw() {
   if (!map || !current) return;
   const { item, marker, color, weight } = current;
-  const box = /** @type {HTMLElement | null} */ (item.closest('.dropdown-main, .nearby-popover'));
+  const box = /** @type {HTMLElement | null} */ (item.closest('.dropdown-main, .nearby-popover, .nearest-list'));
   if (!box) { disconnect(); return; }   // Eintrag gibt es nicht mehr
   if (box !== frame) clear();
 
