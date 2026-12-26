@@ -68,7 +68,7 @@ stateDiagram-v2
     [*] --> Zu
     Zu --> Flach : Desktop, Maus auf dem Pin (nur Name und Tür)
     Flach --> Zu : Maus weg (peekHideMs)
-    Flach --> Fest : Klick, oder Maus verweilt auf dem flachen Popup (peekOpenMs)
+    Flach --> Fest : Klick (Pin oder flaches Popup)
     Zu --> Kurz : Desktop, Maus auf dem Listeneintrag
     Kurz --> Zu : Maus weg (Karenz popupGraceFromListMs)
     Kurz --> Fest : Maus im Popup oder Klick

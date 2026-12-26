@@ -1,5 +1,5 @@
 // @ts-check
-// popup-peek.js — flaches Popup beim Überfahren eines Pins (nur Maus): Name und Tür. Wächst beim Klick oder beim Verweilen darauf zum ganzen Popup;
+// popup-peek.js — flaches Popup beim Überfahren eines Pins (nur Maus): Name und Tür. Wächst nur beim Klick zum ganzen Popup (nie von selbst);
 // ein Klick auf den Pin lässt es wieder zum flachen schrumpfen.
 
 /** @typedef {import('../shared/types.js').MakerSpace} MakerSpace */
@@ -13,7 +13,6 @@ export const CLICK_GUARD_MS = 400;
 
 /** @type {{ marker: any, popup: any, onHide: () => void } | null} */ let peek = null;
 /** @type {ReturnType<typeof setTimeout> | undefined} */ let hideTimer;
-/** @type {ReturnType<typeof setTimeout> | undefined} */ let openTimer;
 
 /** Leaflet lässt ein geschlossenes Popup noch 0,2 s zum Ausblenden stehen — hier soll es sofort weg sein @param {any} popup */
 function discard(popup) {
@@ -55,10 +54,7 @@ export function showPeek(map, marker, location, { html, options, onOpen, onHide 
   peek = { marker, popup, onHide };
 
   const element = popup.getElement();
-  element.addEventListener('mouseenter', () => {
-    clearTimeout(hideTimer);
-    openTimer = setTimeout(onOpen, AppConfig.settings.peekOpenMs);
-  });
+  element.addEventListener('mouseenter', () => clearTimeout(hideTimer));   // unter der Maus bleibt es stehen
   element.addEventListener('mouseleave', hidePeekSoon);
   element.addEventListener('click', (/** @type {Event} */ e) => { e.stopPropagation(); onOpen(); });
   map.once('zoomstart', () => hidePeek(marker, { instant: true }));   // beim Zoomen wanderte ein schwindendes davon
@@ -66,7 +62,6 @@ export function showPeek(map, marker, location, { html, options, onOpen, onHide 
 
 /** Maus hat Pin oder flaches Popup verlassen: kurz stehen lassen, damit sie den Weg vom einen zum anderen schafft */
 export function hidePeekSoon() {
-  clearTimeout(openTimer);
   clearTimeout(hideTimer);
   hideTimer = setTimeout(hidePeek, AppConfig.settings.peekHideMs);
 }
@@ -74,7 +69,6 @@ export function hidePeekSoon() {
 /** @param {any} [marker] nur, wenn es zu diesem Pin gehört @param {{ instant?: boolean }} [opts] ohne Ausblenden (popup-scale.js schrumpft es sonst) */
 export function hidePeek(marker, { instant = false } = {}) {
   if (!peek || (marker && peek.marker !== marker)) return;
-  clearTimeout(openTimer);
   clearTimeout(hideTimer);
   const { popup, onHide } = peek;
   peek = null;

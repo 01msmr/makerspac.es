@@ -447,7 +447,7 @@ test('Karte', { concurrency: 4 }, async t => {
       assert.ok(inside.zoom > start.zoom);
     }),
 
-    flow('Desktop: Maus auf einem Pin zeigt das flache Popup; Klick auf Pin oder flaches Popup oder Verweilen darauf öffnet das ganze; ein weiterer Klick auf den Pin schrumpft es zurück', DESKTOP, async page => {
+    flow('Desktop: Maus auf einem Pin zeigt das flache Popup; Klick auf Pin oder flaches Popup öffnet das ganze (Verweilen nicht); ein weiterer Klick auf den Pin schrumpft es zurück', DESKTOP, async page => {
       await settledZoom(page);
       const pin = await page.evaluate(() => {
         for (const [id, { _icon: icon }] of window.app.markerById) {
@@ -465,7 +465,6 @@ test('Karte', { concurrency: 4 }, async t => {
         'sofort geklickt': () => page.mouse.click(pin.x, pin.y),
         'lange auf dem Pin, dann geklickt': async () => { await page.waitForTimeout(1700); assert.deepEqual(await popups(), [1, 0]); await page.mouse.click(pin.x, pin.y); },
         'flaches Popup geklickt': () => page.locator('.popup-peek').click(),
-        'auf dem flachen Popup verweilt': () => page.locator('.popup-peek').hover(),
       };
       for (const [name, act] of Object.entries(open)) {
         await page.mouse.move(pin.x, pin.y, { steps: 3 });
@@ -495,6 +494,9 @@ test('Karte', { concurrency: 4 }, async t => {
       }
       await page.mouse.move(pin.x, pin.y, { steps: 3 });
       await until(async () => assert.deepEqual(await popups(), [1, 0]));
+      await page.locator('.popup-peek').hover();
+      await page.waitForTimeout(700);
+      assert.deepEqual(await popups(), [1, 0], 'Verweilen darauf: es bleibt flach stehen');
       await page.mouse.move(1, 300);
       await until(async () => assert.deepEqual(await popups(), [0, 0], 'Maus weg: flaches Popup weg'));
     }),
