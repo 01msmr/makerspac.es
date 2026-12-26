@@ -29,6 +29,25 @@
      Stacking kommt vom Parent .settings-switcher (z-index: 1000). */
 }
 
+/* Am Zahnrad wächst das Menü aus ihm heraus und schrumpft wieder hinein (nicht .nearby-popover, das dieselbe Klasse trägt).
+   Ein Browser ohne @starting-style/allow-discrete zeigt und versteckt es sofort. */
+.settings-switcher .settings-popover {
+  animation: none;
+  transform-origin: calc(100% - 20px) 20px;   /* Mitte des Zahnrads */
+  transition: scale var(--dur-quick) ease-out, opacity var(--dur-quick) ease-out, display var(--dur-quick) allow-discrete;
+}
+.settings-switcher .settings-popover.is-hidden {
+  scale: .14;            /* so breit wie das Zahnrad */
+  opacity: 0;
+  pointer-events: none;
+}
+@starting-style {
+  .settings-switcher .settings-popover { scale: .14; opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .settings-switcher .settings-popover { transition: none; }
+}
+
 /* Settings Header */
 
 .settings-header {

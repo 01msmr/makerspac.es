@@ -114,7 +114,7 @@ test('Einstellungs-Menü', { concurrency: 4 }, async t => {
       await page.click(`${MENU} .settings-more-heading`);
       await link.click();
       await page.locator('.embed-tab.active[data-tab="about"]').waitFor();
-      assert.ok(!await page.locator(MENU).isVisible());
+      await page.locator(MENU).waitFor({ state: 'hidden', timeout: 2000 });   // schrumpft noch kurz ins Zahnrad
     }),
   ]);
 });
