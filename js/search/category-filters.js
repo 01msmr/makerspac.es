@@ -107,9 +107,9 @@ export class CategoryFilters {
 
   /** „9 in Hamburg“, „7 um Dresden“, ohne bekannte Stadt „2 in dieser Gegend“ */
   circleLabel() {
-    const { circle, lastFilteredLocations } = this.getSearchFilter();
+    const { circle, lastFilteredLocations, lastOnMap } = this.getSearchFilter();
     const spaces = [...circle].map(id => appContext.locationById.get(id));
-    return groupLabel(spaces, lastFilteredLocations.length, key => appContext.i18n?.t(key), escapeHtml);
+    return groupLabel(spaces, lastFilteredLocations.length, key => appContext.i18n?.t(key), escapeHtml, lastOnMap);
   }
 
   /** Symbol eines Werts (null = das Symbol der Kategorie nehmen) @param {string} key @param {string} value @returns {string | null} */

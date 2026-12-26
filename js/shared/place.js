@@ -103,12 +103,14 @@ export function groupPlace(spaces) {
 }
 
 /**
- * „23 um München“, „9 in Hamburg“, ohne bekannte Stadt „2 in dieser Gegend“ (Chip und Titel der Namensliste)
+ * „23 um München“, „9 in Hamburg“, liegen dort noch weitere „9 von 12 in Hamburg“, ohne bekannte Stadt „2 in dieser Gegend“ (Chip und Titel der Namensliste)
  * @param {Pick<import('./types.js').MakerSpace, 'loc'>[]} spaces @param {number} count
  * @param {(key: string) => string | undefined} t @param {(city: string) => string} [escape]
+ * @param {Pick<import('./types.js').MakerSpace, 'loc'>[]} [onMap] alle Spaces mit Pin
  */
-export function groupLabel(spaces, count, t, escape = city => city) {
+export function groupLabel(spaces, count, t, escape = city => city, onMap = []) {
   const { city, isWhole } = groupPlace(spaces);
-  const text = t(isWhole ? 'filter.circleIn' : city ? 'filter.circleAround' : 'filter.circleArea') || city;
-  return `${count} ${text.replace('{city}', escape(city))}`;
+  const total = isWhole ? onMap.filter(({ loc }) => shortCity(loc.city) === city).length : 0;
+  const text = t(total > count ? 'filter.circleInOf' : isWhole ? 'filter.circleIn' : city ? 'filter.circleAround' : 'filter.circleArea') || city;
+  return `${count} ${text.replace('{total}', String(total)).replace('{city}', escape(city))}`;
 }

@@ -163,7 +163,7 @@ function showNames(map, { icon, latlng, spaces, onPick }) {
   const pages = rows.length > MAX_NAMES ? paged(rows) : null;
   const title = document.createElement('div');
   title.className = 'cluster-names-title';
-  title.textContent = groupLabel(spaces, spaces.length, key => appContext.i18n?.t(key));
+  title.textContent = groupLabel(spaces, spaces.length, key => appContext.i18n?.t(key), undefined, appContext.searchFilter?.lastOnMap);
   const body = document.createElement('div');   // die helle Fläche: beginnt unter dem Titel
   body.className = 'cluster-names-body';
   body.append(...(pages ? [pages.box] : rows));

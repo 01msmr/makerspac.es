@@ -57,6 +57,8 @@ class SearchFilter {
     // Last filter results — used by desktop rezoom button
     /** @type {MakerSpace[]} */
     this.lastFilteredLocations = [];
+    /** @type {MakerSpace[]} alle zum Filter passenden Pins (mehr als die Liste, wenn ein Kreis gewählt ist) */
+    this.lastOnMap = [];
     /** @type {MakerSpace[]} */
     this.lastLocationsForZoom = [];
     /** @type {Set<number>|null} Set der IDs aus lastFilteredLocations — O(1)-Lookup für Marker-Icon-Updates */
@@ -353,6 +355,7 @@ class SearchFilter {
   _notifyResultsChange(filteredLocations, locationsForZoom, onMap = filteredLocations) {
     this.lastFilteredLocations = filteredLocations;
     this.lastLocationsForZoom = locationsForZoom;
+    this.lastOnMap = onMap;
     this.lastFilteredIds = new Set(onMap.map(l => l.ID));
     document.dispatchEvent(new Event('filterResultsChanged'));
     if (this._onResultsChange) {

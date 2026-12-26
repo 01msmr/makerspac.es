@@ -43,8 +43,11 @@ test('Stadtteile und Reste der Postleitzahl zählen zur Stadt', () => {
 });
 
 test('Beschriftung für Chip und Listentitel: Zahl und Ort, ohne bekannten Ort „in dieser Gegend“', () => {
-  const t = key => ({ 'filter.circleIn': 'in {city}', 'filter.circleAround': 'um {city}', 'filter.circleArea': 'in dieser Gegend' })[key];
+  const t = key => ({ 'filter.circleIn': 'in {city}', 'filter.circleInOf': 'von {total} in {city}', 'filter.circleAround': 'um {city}', 'filter.circleArea': 'in dieser Gegend' })[key];
   assert.equal(groupLabel(times(9, at('Hamburg', 53.55, 9.99)), 9, t), '9 in Hamburg');
+  const hamburg = times(12, at('Hamburg', 53.55, 9.99));
+  assert.equal(groupLabel(hamburg.slice(0, 9), 9, t, undefined, hamburg), '9 von 12 in Hamburg', 'dort liegen noch weitere');
+  assert.equal(groupLabel(hamburg, 12, t, undefined, hamburg), '12 in Hamburg');
   assert.equal(groupLabel([...times(4, MUENCHEN), KIRCHSEEON], 5, t), '5 um München');
   assert.equal(groupLabel([at('Beggerow', 53.8, 13.0), at('Anderswo', 1, 1)], 2, t), '2 in dieser Gegend');
 });
