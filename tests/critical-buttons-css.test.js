@@ -51,5 +51,5 @@ test('Tablet (Touch ≥ 600 px): Zahnrad-Leiste oben RECHTS in der Ecke (keine 3
   const bar = block.match(/\.settings-switcher \{([^}]*)\}/)[1];
   assert.match(bar, /right: calc\(1em \+ 12px\)/);
   assert.doesNotMatch(bar, /300px/);
-  assert.match(readFileSync(new URL('../css/greeting.css', import.meta.url), 'utf8'), /--greeting-top: calc\(100% \+ 6px \+ min\(44px, var\(--safe-top, 0px\)\)/);
+  assert.match(readFileSync(new URL('../css/greeting.css', import.meta.url), 'utf8'), /--greeting-top: calc\(100% \+ 6px\)/);
 });

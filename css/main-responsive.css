@@ -42,11 +42,10 @@
     font-size: 1.2em;
   }
 
-  /* Logo und Zahnrad: in der installierten App läuft die Karte unter der Statusleiste durch (--safe-top > 0) → darunter bzw. daneben;
-     im Browser-Tab gehört die Statusleiste nicht zur Seite (--safe-top = 0) → beide oben auf gleicher Höhe */
+  /* Logo und Zahnrad stehen auf gleicher Höhe; in der installierten App läuft die Karte unter der Statusleiste durch (--safe-top > 0) → beide darunter */
   .settings-switcher {
     right: calc(1.5em + 7px);
-    top: calc(1em - 2px + min(18px, var(--safe-top)));
+    top: calc(1em - 2px + min(44px, var(--safe-top)));   /* 2 px höher: das Rad ist größer als das Logo, so liegen die Mitten gleich */
   }
 
   .title-bar {

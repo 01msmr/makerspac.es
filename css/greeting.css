@@ -5,11 +5,10 @@
    JS: favorite-greeting.js
    ================================================================= */
 
-/* Teil der Leiste (.settings-switcher), auf allen Geräten unter dem Zahnrad; in der installierten App auch unter dem Logo
-   (es sitzt dort tiefer als das Zahnrad, main-responsive.css). Der Kreis steht mittig unter dem Zahnrad und bleibt immer an
+/* Teil der Leiste (.settings-switcher), auf allen Geräten unter dem Zahnrad. Der Kreis steht mittig unter dem Zahnrad und bleibt immer an
    derselben Stelle: offen mit × in der Ecke der Karte (Mittelpunkt = Mittelpunkt der runden Ecke), geschlossen rot mit der Anzahl. */
 .greeting {
-  --greeting-top: calc(100% + 6px + min(44px, var(--safe-top, 0px)) - min(18px, var(--safe-top, 0px)));
+  --greeting-top: calc(100% + 6px);
   --greeting-circle: 14px;
 }
 .greeting-stack {
