@@ -13,6 +13,12 @@ export const CLICK_GUARD_MS = 400;
 
 /** @type {{ marker: any, popup: any, onHide: () => void } | null} */ let peek = null;
 /** @type {ReturnType<typeof setTimeout> | undefined} */ let hideTimer;
+/** Das nächste Schild, das noch auf sein Erscheinen wartet @type {{ marker: any, timer: ReturnType<typeof setTimeout> } | null} */ let next = null;
+
+function cancelNext() {
+  clearTimeout(next?.timer);
+  next = null;
+}
 
 /** Leaflet lässt ein geschlossenes Popup noch 0,2 s zum Ausblenden stehen — hier soll es sofort weg sein @param {any} popup */
 function discard(popup) {
@@ -37,10 +43,17 @@ function sideOf(map, latlng, html, options) {
  * @param {any} map @param {any} marker @param {MakerSpace} location
  * @param {{ html: string, options: any, onHide: () => void }} full das ganze Popup: Inhalt, Leaflet-Optionen · onHide: flaches ist weg
  */
-export function showPeek(map, marker, location, { html, options, onHide }) {
+export function showPeek(map, marker, location, full) {
   clearTimeout(hideTimer);
+  cancelNext();
   if (peek?.marker === marker) return;
-  hidePeek();
+  if (!peek) return show(map, marker, location, full);
+  hidePeek();   // Wechsel von Pin zu Pin: erst ist das alte weg, kurz darauf kommt das nächste
+  next = { marker, timer: setTimeout(() => { next = null; show(map, marker, location, full); }, AppConfig.settings.peekSwapMs) };
+}
+
+/** @param {any} map @param {any} marker @param {MakerSpace} location @param {{ html: string, options: any, onHide: () => void }} full */
+function show(map, marker, location, { html, options, onHide }) {
   if (!morph) import('./popup-morph.js').then(module => { morph = module.morph; });
 
   const latlng = marker.getLatLng(), [anchorX, anchorY] = marker.options.icon.options.popupAnchor;
@@ -62,12 +75,14 @@ export function showPeek(map, marker, location, { html, options, onHide }) {
 
 /** Maus hat Pin oder Schild verlassen: kurz stehen lassen, damit sie den Weg vom einen zum anderen schafft */
 export function hidePeekSoon() {
+  cancelNext();
   clearTimeout(hideTimer);
   hideTimer = setTimeout(hidePeek, AppConfig.settings.peekHideMs);
 }
 
 /** @param {any} [marker] nur, wenn es zu diesem Pin gehört @param {{ instant?: boolean }} [opts] ohne Ausblenden (popup-scale.js schrumpft es sonst) */
 export function hidePeek(marker, { instant = false } = {}) {
+  if (!marker || next?.marker === marker) cancelNext();
   if (!peek || (marker && peek.marker !== marker)) return;
   clearTimeout(hideTimer);
   const { popup, onHide } = peek;

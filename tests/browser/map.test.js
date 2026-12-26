@@ -502,6 +502,34 @@ test('Karte', { concurrency: 4 }, async t => {
       await until(async () => assert.deepEqual(await popups(), [0, 0], 'Maus weg: flaches Popup weg'));
     }),
 
+    flow('Desktop: Von Pin zu Pin verschwindet das alte Namensschild, das nächste kommt nach einer kurzen Lücke', DESKTOP, async page => {
+      await settledZoom(page);
+      await page.evaluate(() => window.app.map.setView([52.52, 13.40], 12, { animate: false }));   // Berlin: mehrere einzelne Pins
+      const find = () => page.evaluate(() => {
+        const pins = [];
+        for (const { _icon: icon } of window.app.markerById.values()) {
+          const box = icon?.getBoundingClientRect(), x = box?.left + box?.width / 2, y = box?.top + 15;
+          if (icon && document.elementFromPoint(x, y)?.closest('.leaflet-marker-icon') === icon && pins.every(p => Math.hypot(p.x - x, p.y - y) > 80)) pins.push({ x, y });
+        }
+        return pins.slice(0, 2);
+      });
+      await until(async () => assert.equal((await find()).length, 2));
+      await page.waitForTimeout(500);
+      const [one, other] = await find();
+      await page.mouse.move(one.x, one.y, { steps: 3 });
+      await page.locator('.popup-peek').waitFor();
+      await page.evaluate(() => {
+        window.labelLog = [];
+        for (const [event, what] of [['popupclose', 'weg'], ['popupopen', 'da']])
+          window.app.map.on(event, e => { if (e.popup.options.className === 'popup-peek') window.labelLog.push([what, performance.now()]); });
+      });
+      await page.mouse.move(other.x, other.y);
+      await until(async () => assert.equal(await page.evaluate(() => window.labelLog.length), 2));
+      const [[first, gone], [second, shown]] = await page.evaluate(() => window.labelLog);
+      assert.deepEqual([first, second], ['weg', 'da']);
+      assert.ok(shown - gone >= 60, `kurze Lücke zwischen zwei Schildern (${Math.round(shown - gone)} ms)`);
+    }),
+
     flow('Desktop: Das Popup wächst ohne Sprung aus dem flachen und schrumpft genauso zurück; ein Doppelklick lässt es offen', DESKTOP, async page => {
       await settledZoom(page);
       const pin = await page.evaluate(() => {
