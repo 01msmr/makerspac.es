@@ -272,7 +272,7 @@ body {
 /* ═══ Namensliste am Kreis (cluster-names.js) ═══ */
 /* Hover erst nach kurzem Verweilen: beim Scrollen zöge die Fläche sonst zitternd über die Zeilen */
 .cluster-name, .cluster-name i { transition: background-color 0s, color 0s; }
-.cluster-name:hover, .cluster-name:hover i { transition-delay: 50ms; }
+.cluster-name:hover, .cluster-name:hover i { transition-delay: 30ms; }
 /* Gekürzter Name, ganz (showFullName): deckend über der Zeile */
 .cluster-name-full { position: absolute; width: max-content; }
 .cluster-name.cluster-name-full span { max-width: none; }
