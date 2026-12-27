@@ -5,7 +5,7 @@
 //   Network-First → HTML (immer aktuelle Version)
 
 // Strategie-Update: status.json → Network-First (immer aktuell); Rest s.o.
-const VERSION = 'v300'; // Deploy-Bot erhöht sie bei JEDEM Deploy mit geänderten App-Dateien → neues sw.js → Geräte installieren neu + „Veraltet“-Hinweis
+const VERSION = 'v301'; // Deploy-Bot erhöht sie bei JEDEM Deploy mit geänderten App-Dateien → neues sw.js → Geräte installieren neu + „Veraltet“-Hinweis
 const TILES_VERSION = 'v1'; // Kartenkacheln unabhängig von VERSION: ein Deploy löscht sie NICHT (nur bei geänderter Kachel-Strategie von Hand erhöhen)
 const CACHE_STATIC = `ms-static-${VERSION}`;
 const CACHE_DATA = `ms-data-${VERSION}`;
@@ -17,20 +17,20 @@ const STATIC_ASSETS = [
   '/index.html',
   // App CSS
   '/css/tokens-6LPE46KE.css',
-  '/css/main-layout-FKI6VBJM.css',
-  '/css/main-components-34LNITHZ.css',
+  '/css/main-layout-P2RTAGRJ.css',
+  '/css/main-components-MQY3NEAG.css',
   '/css/popup-3W2EKCD3.css',
   '/css/greeting-IY5QH55P.css',
-  '/css/settings-5R2F6LK4.css',
+  '/css/settings-RR2DEFW4.css',
   '/css/overlay-4WEHGFGZ.css',
   '/css/main-responsive-PW4FU7II.css',
   '/css/listing-core-5LRYPKIJ.css',
   '/css/search-HPOHBTRD.css',
-  '/css/result-list-Q6P5ZM5Y.css',
-  '/css/category-bar-24U6UEVX.css',
+  '/css/result-list-RAG6LQFA.css',
+  '/css/category-bar-2YDCGDGV.css',
   '/css/mobile-filter-BW7FU7WT.css',
   '/css/nearby-EBXXPSKN.css',
-  '/css/nearest-mode-BNHAYKGK.css',
+  '/css/nearest-mode-OUHL5SRH.css',
   '/css/close-button-VFV2RJD3.css',
   '/css/styles-autocomplete-TK6TSDDV.css',
   // Libs CSS
@@ -49,14 +49,14 @@ const STATIC_ASSETS = [
   // → not precached here; SW caches them on first fetch via cacheFirst fallback
   '/libs/qrcode.min.js',
   // App JS
-  '/js/nearest-mode-X7FZ53YL.js',
-  '/js/nearby-header-KQDVCWKI.js',
+  '/js/nearest-mode-RGE4LWY6.js',
+  '/js/nearby-header-4MN7SWVA.js',
   '/js/popup-morph-F77MZXKU.js',
   '/js/demo-mode-MFGPCZBQ.js',
   '/js/smooth-zoom-D7GJLNYL.js',
   '/js/popup-scale-G2S6CUHJ.js',
   '/js/favorite-greeting-XNJUD37H.js',
-  '/js/map-RLESCY24.js',
+  '/js/map-F7DNED4N.js',
   '/js/map/tile-loader-S5UPQJFU.js',
   '/js/chunk-YRL2P3AG.js',
   '/js/extras/update-notice-HE77RXFZ.js',
@@ -65,8 +65,8 @@ const STATIC_ASSETS = [
   '/js/chunk-S5NBMGUI.js',
   '/js/chunk-724EMGBP.js',
   '/js/push-notify-IJ4CKNLP.js',
-  '/js/settings-menu-3PN2KJJL.js',
-  '/js/chunk-KCL2IHLT.js',
+  '/js/settings-menu-NIYQVGIA.js',
+  '/js/chunk-GIJAPNHS.js',
   '/js/chunk-JRNQC65W.js',
   '/js/chunk-Y6BYSTQ4.js',
   '/js/chunk-LGYCSCDF.js',

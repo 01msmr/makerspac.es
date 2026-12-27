@@ -1,5 +1,14 @@
 {
   "filter": {
+    "radius": {
+      "de": "Entfernung",
+      "en": "Distance",
+      "fr": "Distance",
+      "it": "Distanza",
+      "nl": "Afstand",
+      "da": "Afstand",
+      "uk": "Відстань"
+    },
     "tooltip": {
       "de": "{name}-Filter",
       "en": "{name} filter",
@@ -89,6 +98,15 @@
       "nl": "in deze omgeving",
       "da": "i dette område",
       "uk": "у цьому районі"
+    },
+    "all": {
+      "de": "alle",
+      "en": "all",
+      "fr": "tous",
+      "it": "tutti",
+      "nl": "alle",
+      "da": "alle",
+      "uk": "усі"
     },
     "clearAll": {
       "de": "alle Filter löschen",
@@ -1806,50 +1824,68 @@
       "da": "større radius",
       "uk": "більший радіус"
     },
-    "lcTitle": {
-      "de": "{n} {spaces} bis {km} km",
-      "en": "{n} {spaces} within {km} km",
-      "fr": "{n} {spaces} jusqu’à {km} km",
-      "it": "{n} {spaces} entro {km} km",
-      "nl": "{n} {spaces} binnen {km} km",
-      "da": "{n} {spaces} inden for {km} km",
-      "uk": "{n} {spaces} до {km} км"
+    "lcTipNone": {
+      "de": "Ort oder PLZ eingeben",
+      "en": "Enter town or postcode",
+      "fr": "Saisir ville ou code postal",
+      "it": "Inserisci città o CAP",
+      "nl": "Plaats of postcode invoeren",
+      "da": "Indtast by eller postnummer",
+      "uk": "Введіть місто або індекс"
     },
-    "lcFar": {
-      "de": "nächster: {km} km",
-      "en": "closest: {km} km",
-      "fr": "le plus proche : {km} km",
-      "it": "il più vicino: {km} km",
-      "nl": "dichtstbij: {km} km",
-      "da": "nærmeste: {km} km",
-      "uk": "найближчий: {km} км"
+    "lcTipHere": {
+      "de": "Um {place}",
+      "en": "Around {place}",
+      "fr": "Autour de {place}",
+      "it": "Intorno a {place}",
+      "nl": "Rond {place}",
+      "da": "Omkring {place}",
+      "uk": "Навколо {place}"
     },
-    "lcDecimal": {
-      "de": ",",
-      "en": ".",
-      "fr": ",",
-      "it": ",",
-      "nl": ",",
-      "da": ",",
-      "uk": ","
+    "lcTipLimit": {
+      "de": "{km} km um {place}",
+      "en": "{km} km around {place}",
+      "fr": "{km} km autour de {place}",
+      "it": "{km} km intorno a {place}",
+      "nl": "{km} km rond {place}",
+      "da": "{km} km omkring {place}",
+      "uk": "{km} км навколо {place}"
     },
-    "lcPlz": {
-      "de": "PLZ",
-      "en": "Postcode",
-      "fr": "Code postal",
-      "it": "CAP",
-      "nl": "Postcode",
-      "da": "Postnr.",
-      "uk": "Індекс"
+    "lcUpTo": {
+      "de": "{km} km",
+      "en": "{km} km",
+      "fr": "{km} km",
+      "it": "{km} km",
+      "nl": "{km} km",
+      "da": "{km} km",
+      "uk": "{km} км"
     },
-    "lcTown": {
-      "de": "Ort",
-      "en": "Town",
-      "fr": "Ville",
-      "it": "Città",
-      "nl": "Plaats",
-      "da": "By",
-      "uk": "Місто"
+    "lcPlaceInput": {
+      "de": "PLZ oder Ort",
+      "en": "Postcode or town",
+      "fr": "Code postal ou ville",
+      "it": "CAP o città",
+      "nl": "Postcode of plaats",
+      "da": "Postnummer eller by",
+      "uk": "Індекс або місто"
+    },
+    "lcOutside": {
+      "de": "weiter als {km} km",
+      "en": "over {km} km",
+      "fr": "plus de {km} km",
+      "it": "oltre {km} km",
+      "nl": "verder dan {km} km",
+      "da": "over {km} km",
+      "uk": "понад {km} км"
+    },
+    "lcAround": {
+      "de": "In der Nähe von {plz}",
+      "en": "Near {plz}",
+      "fr": "Près de {plz}",
+      "it": "Vicino a {plz}",
+      "nl": "In de buurt van {plz}",
+      "da": "I nærheden af {plz}",
+      "uk": "Поруч з {plz}"
     },
     "lcLocate": {
       "de": "In meiner Nähe",
@@ -1869,15 +1905,6 @@
       "da": "Placering ikke tilgængelig",
       "uk": "Місцезнаходження недоступне"
     },
-    "lcClose": {
-      "de": "Schließen",
-      "en": "Close",
-      "fr": "Fermer",
-      "it": "Chiudi",
-      "nl": "Sluiten",
-      "da": "Luk",
-      "uk": "Закрити"
-    },
     "lcNoPlace": {
       "de": "Ort nicht gefunden",
       "en": "Place not found",
@@ -1888,13 +1915,13 @@
       "uk": "Місце не знайдено"
     },
     "lcOn": {
-      "de": "Test an: Liste am Kreis, vorerst nur mit Maus. „/lc“ beendet ihn.",
-      "en": "Test on: list next to the circle, mouse only for now. “/lc” ends it.",
-      "fr": "Test activé : liste près du cercle, à la souris uniquement pour l’instant. « /lc » l’arrête.",
-      "it": "Test attivo: elenco accanto al cerchio, per ora solo con il mouse. «/lc» lo chiude.",
-      "nl": "Test aan: lijst naast de cirkel, voorlopig alleen met de muis. „/lc” stopt hem.",
-      "da": "Test slået til: liste ved cirklen, indtil videre kun med mus. „/lc“ stopper den.",
-      "uk": "Тест увімкнено: список біля кола, поки лише мишею. «/lc» вимикає."
+      "de": "Test an: Entfernungen in der Liste rechts, vorerst nur mit Maus. „/lc“ beendet ihn.",
+      "en": "Test on: distances in the list on the right, mouse only for now. “/lc” ends it.",
+      "fr": "Test activé : distances dans la liste à droite, à la souris uniquement pour l’instant. « /lc » l’arrête.",
+      "it": "Test attivo: distanze nell’elenco a destra, per ora solo con il mouse. «/lc» lo chiude.",
+      "nl": "Test aan: afstanden in de lijst rechts, voorlopig alleen met de muis. „/lc” stopt hem.",
+      "da": "Test slået til: afstande i listen til højre, indtil videre kun med mus. „/lc“ stopper den.",
+      "uk": "Тест увімкнено: відстані у списку праворуч, поки лише мишею. «/lc» вимикає."
     }
   },
   "consent": {
