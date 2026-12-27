@@ -1,10 +1,6 @@
 // main.js - Orchestrator für makerspac.es
 // Initialisiert und verbindet alle Module
 
-import { doorIcon } from './map/cluster-names.js';
-import { connect, disconnect } from './map/connection-line.js';
-import { bookmarkManager } from './data/bookmark-manager.js';
-import { statusColorVar, statusFillVar } from './shared/colours.js';
 import { ensureCss } from './overlay/overlay-loader.js';
 import AppConfig, { createLeafletIcon, useEvenPopupWidth } from './shared/config.js';
 import { withHalo } from './map/pin-halo.js';
@@ -127,7 +123,7 @@ const CONFIG = AppConfig;
         const { NearbyHeader } = await import('./nearby/nearby-header.js');
         const nearbyHeader = new NearbyHeader();
         nearbyHeader.init(map, listingCore);
-        nearbyHeader.listParts = { doorIcon, connect, disconnect, bookmarks: bookmarkManager, statusColor: statusColorVar, statusFill: statusFillVar, ensureCss };   // für nearest-mode.js
+        nearbyHeader.listParts = { ensureCss };   // für nearest-mode.js
         appContext.nearbyHeader = nearbyHeader;
         // Testentwurf (?lc oder „/lc“ im Suchfeld, gilt für den Tab)
         if (new URLSearchParams(location.search).has('lc') || sessionStorage.getItem('lc')) (await import('./nearby/nearest-mode.js')).enable(nearbyHeader);

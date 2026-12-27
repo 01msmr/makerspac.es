@@ -109,7 +109,6 @@
 .dropdown-main { position: relative; }
 
 .dropdown-main::after,
-.nearest-list::after,
 .nearby-popover::after {
   content: '';
   position: absolute;
