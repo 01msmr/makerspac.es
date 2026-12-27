@@ -18,10 +18,11 @@ const FRAME_KM = 65;                   // größte Größe; dahinter „> 65 km�
 const WANTED = 5;                      // Größe beim Start: die kleinste mit so vielen Spaces
 const STEPS = [5, ...AppConfig.settings.radiusOptions.filter(km => km <= FRAME_KM)];   // bis zur größten
 const PLACE_PILL = 'tool-place';
-const MIN_SHARE = 1 / 4;               // gezeigter Ort: füllt der Kreis weniger von der Kartenhöhe, wird auf ihn gezoomt
-const SWITCH_SHARE = 1 / 10;           // Größe umschalten: erst darunter (oder wenn er nicht mehr passt), sonst bleibt die Karte stehen
-const AIR = 0.5;                       // wird gezoomt, dann bis er so viel der Kartenhöhe füllt
-const MARGIN = 0.1;                    // so viel der Kartenhöhe bleibt dabei mindestens bis zum Rand frei
+// Anteil des Kreises an der Kartenhöhe. Zwischen MIN und MAX bleibt die Karte stehen; 65 km darf sie füllen, alle kleineren behalten Luft
+const MIN_SHARE = 0.2, MAX_SHARE = 0.75;
+// Wird gezoomt, dann mit Vorrat in Richtung des Weges, damit die nächste Größe meist ohne Zoom passt
+const SHOW = 0.5, AFTER_GROWING = 0.35, LARGEST = 0.7;
+const MARGIN = 0.08;                   // so viel der Kartenhöhe bleibt rundum frei (außer bei 65 km)
 const LOCATION_MAX_AGE_MS = 360 * 60 * 1000;   // so lange gilt ein einmal ermittelter Standort
 
 /** Abschnitt einer Entfernung: kleinste Stufe, in der sie liegt; dahinter „weiter als …“ @param {number} km */
@@ -157,28 +158,32 @@ export function enable(header) {
     const box = document.querySelector('.search-container')?.getBoundingClientRect();
     return box ? map.getContainer().getBoundingClientRect().right - box.left : 0;
   };
-  /** Zoomen, bis der Kreis von `km` halb so hoch wie die Karte ist: rundum Luft zur Orientierung.
-      Mit `point` (Rechtsklick, Größenwahl) bleibt die Mitte dort auf dem Bildschirm, nur so weit eingerückt, dass die Luft bleibt; sonst Mitte neben der Liste
-      @param {number} km @param {any} [point] */
-  const frame = (km, point) => {
+  /** Höhe und Breite des Kreises von `km` in Pixeln, jetzt */
+  const boxOf = (/** @type {number} */ km) => {
+    const box = L.latLng(at?.lat, at?.lng).toBounds(km * 2000);
+    return [map.latLngToContainerPoint(box.getNorthWest()), map.latLngToContainerPoint(box.getSouthEast())];
+  };
+  /** Ist der Kreis neben der Liste zu sehen, mit Luft, und weder verloren noch zu groß? */
+  const wellSeen = (/** @type {number} */ km) => {
+    const size = map.getSize(), [a, b] = boxOf(km), share = (b.y - a.y) / size.y, largest = km === FRAME_KM;
+    const air = largest ? 0 : size.y * MARGIN;
+    return share >= MIN_SHARE && share <= (largest ? 1 : MAX_SHARE) && a.x >= air && a.y >= air && b.x <= size.x - listWidth() - air && b.y <= size.y - air;
+  };
+  /** Zoomen, bis der Kreis von `km` den Anteil `share` der Kartenhöhe füllt. Mit `point` (Rechtsklick) bleibt die Mitte dort auf dem Bildschirm,
+      nur so weit eingerückt, dass Luft bleibt; sonst Mitte neben der Liste @param {number} km @param {number} share @param {any} [point] */
+  const frame = (km, share, point) => {
     if (!at) return;
     const zoom = appContext.zoomManager;
     if (zoom) { zoom._isAutoZooming = true; zoom._userMoved = false; }
     map.once('moveend', () => { if (zoom) zoom._isAutoZooming = false; });
-    const size = map.getSize(), free = size.x - listWidth(), across = Math.min(size.y * AIR, free * 0.8), edge = across / 2 + size.y * MARGIN;
+    const size = map.getSize(), free = size.x - listWidth(), across = Math.min(size.y * share, free * 0.8), edge = across / 2 + size.y * MARGIN;
     const level = map.getBoundsZoom(L.latLng(at.lat, at.lng).toBounds(km * 2000), false, L.point(size.x - across, size.y - across));
     const within = (/** @type {number} */ v, /** @type {number} */ room) => (room < 2 * edge ? room / 2 : Math.min(Math.max(v, edge), room - edge));
     const spot = point ? L.point(within(point.x, free), within(point.y, size.y)) : L.point(free / 2, size.y / 2);
     const center = map.unproject(map.project(L.latLng(at.lat, at.lng), level).subtract(spot.subtract(size.divideBy(2))), level);
     map.flyTo(center, level, { duration: 0.8 });   // flyTo, nicht setView: nur so zeichnet der Kreis unterwegs mit (nearbyRenderer)
   };
-  /** Ist der Kreis ganz neben der Liste zu sehen und nicht zu klein? */
-  const wellSeen = (share = MIN_SHARE) => {
-    if (!at) return true;
-    const size = map.getSize(), box = L.latLng(at.lat, at.lng).toBounds(at.km * 2000);
-    const a = map.latLngToContainerPoint(box.getNorthWest()), b = map.latLngToContainerPoint(box.getSouthEast());
-    return a.x >= 0 && a.y >= 0 && b.x <= size.x - listWidth() && b.y <= size.y && b.y - a.y >= size.y * share;
-  };
+  const centerOnScreen = () => map.latLngToContainerPoint(L.latLng(at?.lat, at?.lng));
 
   /** Neuer Ort (Rechtsklick, Fadenkreuz, PLZ) @param {number} lat @param {number} lng @param {{ own?: boolean, place?: string, pointed?: boolean }} [o] pointed = auf der Karte gezeigt */
   const start = async (lat, lng, { own = false, place = '', pointed = false } = {}) => {
@@ -206,8 +211,9 @@ export function enable(header) {
     bar.render();
     showPlace();
     // Auf eine sichtbare Stelle gezeigt: sie läuft nicht weg; gezoomt wird nur, wenn der Kreis nicht gut zu sehen ist
-    if (!pointed) frame(at.km);
-    else if (!wellSeen()) frame(at.km, map.latLngToContainerPoint(L.latLng(lat, lng)));
+    const share = at.km === FRAME_KM ? LARGEST : SHOW;
+    if (!pointed) frame(at.km, share);
+    else if (!wellSeen(at.km)) frame(at.km, share, centerOnScreen());
   };
 
   /** `stay` = nur aufräumen: der Aufrufer bestimmt Liste und Ausschnitt selbst @param {unknown} [stay] */
@@ -243,8 +249,9 @@ export function enable(header) {
       button?.setAttribute('aria-pressed', String(on));
     });
     bar.render();
-    // Nur zwei Ausschnitte, nah (bis 15 km) und weit: so folgt auf einen Zoom nicht bei jeder Größe der nächste. Die Mitte bleibt am Platz
-    if (!wellSeen(SWITCH_SHARE)) frame(km <= STEPS[2] ? STEPS[2] : FRAME_KM, map.latLngToContainerPoint(L.latLng(at.lat, at.lng)));
+    if (wellSeen(km)) return;
+    const [top, bottom] = boxOf(km), share = (bottom.y - top.y) / map.getSize().y;
+    frame(km, km === FRAME_KM ? LARGEST : share > MAX_SHARE ? AFTER_GROWING : SHOW);   // neben der Liste zentriert: so passt die nächste Größe am ehesten
   };
 
   /** Ortsvorschlag gewählt @param {string} query @param {string} place schon bekannte PLZ */
