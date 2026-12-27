@@ -69,7 +69,7 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
   });
 
   await Promise.all([
-    flow('Testentwurf „/lc“: Liste nach Entfernung mit Sprungmarken „Im Umkreis bis … km“, Pins bleiben, der Kreis folgt dem obersten Abschnitt, ein Zoom beim Start, × und Esc heben auf; „/lc“ stellt zurück', DESKTOP, async page => {
+    flow('Testentwurf „/lc“: Grenzen „Im Umkreis bis … km“ wie Länder (Titel und Menü filtern), der Kreis folgt dem obersten Abschnitt, ein Zoom beim Start, × und Esc heben auf; „/lc“ stellt zurück', DESKTOP, async page => {
       const STEPS = [5, 10, 15, 25, 40, 65];
       const rows = () => page.locator('#suggestions-dropdown .listing-item'), place = page.locator('.search-pill[data-id="tool-place"]'), heads = page.locator('.radius-header');
       const ids = () => rows().evaluateAll(list => list.map(row => row.dataset.locationId));
@@ -104,8 +104,11 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       assert.equal(await page.locator(POP).count(), 0, 'kein Fenster daneben');
       assert.ok((await page.locator('#suggestions-dropdown .listing-km').first().boundingBox()).width < 60, 'die Entfernung nimmt dem Namen keinen Platz');
       assert.equal(await place.evaluate(el => getComputedStyle(el).borderTopStyle), 'dashed', 'PLZ-Pille wie der Kreis');
-      // Sprungmarken: Stufen aufsteigend, „bis X km“ zählt alles bis X, „Außerhalb“ nur den Rest
-      const marks = await heads.evaluateAll(list => list.map(h => ({ ring: Number(h.dataset.ring), title: h.querySelector('.radius-title').textContent, count: Number(h.querySelector('.country-count').textContent.replace(/\D/g, '')) })));
+      // Grenzen: Stufen aufsteigend, „bis X km“ zählt alles bis X, „Außerhalb“ nur den Rest; invertiert wie die der Länder
+      const marks = await heads.evaluateAll(list => list.map(h => ({ ring: Number(h.dataset.ring), title: h.querySelector('.radius-title').textContent, count: Number(/\d+/.exec(h.querySelector('.country-count').textContent)[0]) })));
+      const [ground, ink] = await heads.first().evaluate(h => [getComputedStyle(h).backgroundColor, getComputedStyle(document.body).color]);
+      assert.equal(ground, ink, 'Grund der Überschrift in der Schriftfarbe der Seite');
+      assert.ok((await heads.evaluateAll(list => list.map(h => h.offsetHeight))).every(height => height < 40), 'jede Überschrift in einer Zeile');
       assert.deepEqual(marks.map(m => m.ring), [...marks.map(m => m.ring)].sort((a, b) => a - b));
       for (const { ring, title, count } of marks) {
         if (ring === Infinity) { assert.deepEqual([title, count], ['Außerhalb', near.filter(d => d > 65).length]); continue; }
@@ -125,6 +128,32 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       await until(async () => assert.equal(await circleKm(), marks[0].ring));
       await unmoved(framed, 'kein neuer Zoom');
 
+      // Titel filtert wie bei den Ländern: Liste und Pins, die kleineren Grenzen bleiben darin sichtbar
+      const limit = marks[1].ring, pill = page.locator('.filter-pill-radius'), pins = () => page.evaluate(() => window.app.searchFilter.lastFilteredIds.size);
+      await heads.nth(1).locator('.country-filter-button').click();
+      await until(async () => assert.equal(await rows().count(), marks[1].count));
+      assert.equal(await pins(), marks[1].count, 'die Pins folgen dem Filter');
+      assert.deepEqual(await heads.evaluateAll(list => list.map(h => Number(h.dataset.ring))), [marks[0].ring, limit], 'innere Grenze bleibt');
+      assert.match(await pill.innerText(), new RegExp(`${limit} km`));
+      await until(async () => assert.equal(await circleKm(), limit));
+      await page.fill('#search-bar', 'a');
+      await until(async () => assert.ok((await distances()).every(d => d <= limit + 0.5), 'Text filtert innerhalb'));
+      await page.fill('#search-bar', '');
+      await until(async () => assert.equal(await rows().count(), marks[1].count));
+      await page.locator('.radius-header.is-filtered .country-filter-button').click();
+      await until(async () => assert.equal(await rows().count(), total));
+      await unmoved(framed, 'Filtern zoomt nicht');
+
+      // Menü der Fadenkreuz-Pille: Standort, PLZ/Ort, Grenzen
+      const menu = page.locator('.filter-popover[data-pill-category="radius"]');
+      await pill.click();
+      assert.equal(await menu.locator('input').inputValue(), '42275');
+      assert.match(await menu.innerText(), /In meiner Nähe/);
+      await menu.locator('.filter-popover-item', { hasText: `bis ${limit} km` }).click();
+      await until(async () => assert.equal(await rows().count(), marks[1].count));
+      await pill.locator('.pill-clear-x').dispatchEvent('click');
+      await until(async () => assert.equal(await rows().count(), total));
+
       const [someId] = await ids(), name = spaces().find(space => String(space.ID) === someId).name;
       await page.fill('#search-bar', name);
       await until(async () => assert.ok(await rows().count() < total));
@@ -141,8 +170,9 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       await page.waitForTimeout(700);
       assert.equal(await place.locator('.search-pill-text').innerText(), '42275', 'ein Klick daneben verschiebt nicht');
 
-      await page.fill('#search-bar', '10115');
-      await page.locator('.autocomplete-pill', { hasText: 'Umkreis um 10115' }).click();
+      await page.locator('.filter-pill-radius').click();
+      await page.locator('.nearest-place input').fill('10115');
+      await page.locator('.nearest-place input').press('Enter');
       await until(async () => assert.equal(await place.locator('.search-pill-text').innerText(), '10115'));
       await until(async () => assert.equal(await page.evaluate(() => window.app.map.getCenter().lat > 52), true));
       assert.equal(await page.inputValue('#search-bar'), '');

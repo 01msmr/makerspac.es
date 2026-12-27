@@ -1,5 +1,14 @@
 {
   "filter": {
+    "radius": {
+      "de": "Umkreis",
+      "en": "Radius",
+      "fr": "Rayon",
+      "it": "Raggio",
+      "nl": "Straal",
+      "da": "Radius",
+      "uk": "Радіус"
+    },
     "tooltip": {
       "de": "{name}-Filter",
       "en": "{name} filter",
@@ -1814,6 +1823,24 @@
       "nl": "Binnen {km} km",
       "da": "Inden for {km} km",
       "uk": "До {km} км"
+    },
+    "lcUpTo": {
+      "de": "bis {km} km",
+      "en": "up to {km} km",
+      "fr": "jusqu’à {km} km",
+      "it": "fino a {km} km",
+      "nl": "tot {km} km",
+      "da": "op til {km} km",
+      "uk": "до {km} км"
+    },
+    "lcPlaceInput": {
+      "de": "PLZ oder Ort",
+      "en": "Postcode or town",
+      "fr": "Code postal ou ville",
+      "it": "CAP o città",
+      "nl": "Postcode of plaats",
+      "da": "Postnummer eller by",
+      "uk": "Індекс або місто"
     },
     "lcOutside": {
       "de": "Außerhalb",
