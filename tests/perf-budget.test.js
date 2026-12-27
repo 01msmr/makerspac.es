@@ -14,7 +14,7 @@ const visible = html.replace(/<noscript>[\s\S]*?<\/noscript>/g, '');     // <nos
 
 const BUDGET = {
   startRaw: 162_000,           // Stand 151 558 B (alle Skripte, die der Start der Karte online lädt)
-  startBrotli: 46_000,         // Stand ~48 300 B (so überträgt es der Server)
+  startBrotli: 46_100,         // Stand ~48 340 B (so überträgt es der Server; +100: Pin-Klick zeigt den Eintrag, gehört zu marker-manager.js)
   blockingCssRaw: 87_000,      // Stand ~82,300 B (12/2026, CSS nach Bauteilen geteilt): nur <link rel=stylesheet> OHNE media=print (rendert-blockierend)
   indexHtml: 21_500,           // Stand 20 278 B (12/2026: Angaben für Suchmaschinen und Vorlese-Programme, ADR-017)
 };

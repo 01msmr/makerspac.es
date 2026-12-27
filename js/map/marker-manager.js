@@ -254,7 +254,14 @@ function _applyPopupOpenHandler(marker, location) {
 
     if (!wasOpenedByHover) {
       setStickyPopup(marker);
-      import('./pin-reveal.js').then(m => m.reveal(appContext, location.ID));   // Eintrag in der Liste zeigen
+      // Den Eintrag in der Liste markieren und herholen, falls er nicht zu sehen ist. Liegt der Pin außerhalb eines angeklickten Kreises, fällt der weg
+      const search = appContext.searchHeader, circle = search?.searchFilter?.circle;
+      if (circle && !circle.has(location.ID)) search.restoreCircle(null);
+      const dropdown = document.getElementById('suggestions-dropdown');
+      dropdown?.querySelector('.listing-item.active')?.classList.remove('active');
+      const item = dropdown?.querySelector(`.listing-item[data-location-id="${location.ID}"]`);
+      item?.classList.add('active');
+      item?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     }
 
     marker._openedByHover = false;
