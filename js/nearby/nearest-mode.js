@@ -4,7 +4,7 @@
 // „[n von m]“, Sprungpfeile). Unterschied: eine größere Grenze umfasst die kleineren, und die bleiben in der Liste sichtbar.
 // Es gibt den Ort nie ohne Umkreis: eine Grenze filtert immer, wer sie abwählt, beendet alles.
 // Die Fadenkreuz-Pille in der Filterzeile öffnet: eigener Standort, PLZ/Ort, Grenzen. Start auch per Rechtsklick oder Vorschlag
-// „Umkreis um PLZ“; die PLZ steht als gestrichelte Pille im Suchfeld, × beendet. Gezoomt wird einmal beim Start (65 km), danach nie.
+// „Umkreis um PLZ“; die PLZ steht als gestrichelte Pille im Suchfeld, × beendet. Gezoomt wird beim Start (65 km) und beim Beenden (zurück), dazwischen nie.
 // Nutzt nur Vorhandenes: Methoden des Such-Kopfs, der Filterleiste und der Vorschläge werden hier ergänzt.
 
 import AppConfig from '../shared/config.js';
@@ -38,6 +38,8 @@ export function enable(header) {
   /** km = gezeichneter Kreis, limit = Filter („25 km“), auto = selbst gewählt, folgt dem Ort @type {{ lat: number, lng: number, km: number, limit: number, auto: boolean, own: boolean, place: string } | null} */
   let at = null;
   let dragShown = 0, isRightClick = false;
+  /** Land vor dem Umkreis: dorthin geht es beim Beenden zurück @type {string | null} */
+  let back = null;
 
   const kmFrom = (/** @type {number} */ lat, /** @type {number} */ lng, /** @type {any} */ space) => AppConfig.calculateDistance(lat, lng, space.loc.lat, space.loc.long);
   /** Was die Filter als Pins übrig lassen @returns {any[]} */
@@ -147,6 +149,7 @@ export function enable(header) {
     search._skipAutoZoom = true;
     filter.circle = null;   // ein angeklickter Pin-Kreis gilt nicht für den neuen Ort
     if (!at) {   // der Umkreis ersetzt die Orts-Suche (Text, Orts-Pillen, Land); Kategorien wie Werkstätten bleiben
+      back = appContext.routingManager?._activeCountryFilter ?? null;
       search.searchBar.value = '';
       appContext.routingManager?.resetRouteState();
     }
@@ -166,14 +169,20 @@ export function enable(header) {
     frame();
   };
 
-  const end = () => {
+  /** `stay` = nur aufräumen: der Aufrufer bestimmt Liste und Ausschnitt selbst @param {unknown} [stay] */
+  const end = (stay) => {
     if (!at) return;
     at = null;
     circle.remove();
     pills.removeToolPill(PLACE_PILL);
     root.classList.remove('nearest-on');
     hint.reset();
-    search.refresh();   // Liste wieder nach Ländern; die Karte bleibt, wo sie ist
+    search.refresh();   // Liste wieder nach Ländern
+    if (stay !== true) {   // und die Karte zurück: auf das Land von vorher, sonst auf alles
+      if (back && !appContext.routingManager?._activeCountryFilter) appContext.routingManager?.applyCountryFilter(back);
+      search.zoomManager?.resetUserMoved();
+      search.reZoom();
+    }
     bar.render();
   };
 
@@ -280,7 +289,7 @@ export function enable(header) {
     old(...args);
     search._skipAutoZoom = before;
   });
-  extend(search, 'clearAllFilters', (old, ...args) => { old(...args); end(); });
+  extend(search, 'clearAllFilters', (old, silent) => { back = null; old(silent); end(silent === true); });   // „× alle“: auf alles
 
   // Vorschläge: eine PLZ bietet den Umkreis an; bei offenem Kreis verschiebt auch ein gewählter Ort ihn
   extend(suggest, 'generateSuggestions', (old, query) => {

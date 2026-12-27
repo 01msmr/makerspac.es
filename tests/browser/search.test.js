@@ -40,6 +40,7 @@ test('Such-Kopf', { concurrency: 4 }, async t => {
     flow('Werkstatt-Tooltip reicht über die Liste hinaus (kurz: nach unten, lang: nach oben); Zähler konzentrisch in der Suchzeile', DESKTOP, async page => {
       const list = page.locator('#suggestions-dropdown'), badges = list.locator('.listing-workshops');
       // Trifft ein Punkt `dy` px neben dem Badge noch den Tooltip (also das Badge)? Beschnittenes trifft nichts
+      await page.addStyleTag({ content: '.listing-workshops[aria-label][role~="tooltip"]::after { pointer-events: auto; }' });   // sonst für Treffer-Tests durchlässig
       const hits = (badge, dy) => badge.evaluate((el, d) => { const r = el.getBoundingClientRect(); return document.elementFromPoint(r.right - 30, d < 0 ? r.top + d : r.bottom + d) === el; }, dy);
       const [right, top, bottom] = await page.evaluate(() => {
         const bar = document.querySelector('#search-bar').getBoundingClientRect(), n = document.querySelector('#search-counter').getBoundingClientRect();
@@ -58,8 +59,9 @@ test('Such-Kopf', { concurrency: 4 }, async t => {
       assert.equal(await badges.nth(low).getAttribute('data-microtip-position'), 'top-left');
 
       await page.mouse.move(5, 795);
-      await page.evaluate(() => window.app.searchHeader.showCircle([Number(window.app.locations.find(s => s.workshops?.length > 4).ID)]));
-      await until(async () => assert.equal(await list.locator('.listing-item').count(), 1));
+      const name = await badges.nth(low).evaluate(el => window.app.locationById.get(Number(el.closest('.listing-item').dataset.locationId)).name);
+      await page.fill('#search-bar', name);   // kurze Liste
+      await until(async () => assert.ok(await list.locator('.listing-item').count() <= 2));
       await badges.first().hover();
       await until(async () => assert.ok(await hits(badges.first(), 110), 'unter der kurzen Liste noch zu sehen'));
       assert.equal(await badges.first().getAttribute('data-microtip-position'), 'bottom-left');

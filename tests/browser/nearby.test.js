@@ -111,7 +111,10 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       const gone = async () => {
         await until(async () => assert.equal(await page.locator('.radius-header, .listing-km, .search-pill[data-id="tool-place"], .nearby-circle-draggable, .nearest-on').count(), 0));
         await until(async () => assert.match(await pill.getAttribute('class'), /filter-pill-passive/, 'ohne Ort gestrichelt'));
-        await until(async () => assert.ok(await rows().count() >= all));   // das Land aus der Adresse hat der Umkreis ersetzt
+        await until(async () => assert.ok(await rows().count() >= all));
+        // und zurück: auf das Land von vorher, alle seine Treffer im Bild
+        await until(async () => assert.ok(await page.evaluate(() => { const { map, searchFilter, routingManager } = window.app; return !!routingManager._activeCountryFilter && map.getZoom() < 8 && searchFilter.lastFilteredLocations.every(s => map.getBounds().contains([s.loc.lat, s.loc.long])); }), 'Karte zurück'));
+        await page.waitForTimeout(500);
       };
       const again = async () => {
         await holdRuhr(page);
