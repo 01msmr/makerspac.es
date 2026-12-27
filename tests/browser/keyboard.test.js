@@ -66,7 +66,7 @@ test('Tastatur und Vorlese-Programme', { concurrency: 4 }, async t => {
         await page.mouse.click(400, 400, { button: 'right' });
         await nearby.waitFor();
       };
-      const nearby = page.locator('.nearby-popover'), search = page.locator('#search-bar');
+      const nearby = page.locator('.filter-pill-radius.filter-pill-active'), search = page.locator('#search-bar');
 
       await page.locator('.filter-pill[data-category="workshops"]').press('Enter');
       await until(async () => assert.match(await active(), /filter-popover-item/));
@@ -78,7 +78,7 @@ test('Tastatur und Vorlese-Programme', { concurrency: 4 }, async t => {
       assert.equal(await search.inputValue(), 'b');
       const shorter = await page.locator('#suggestions-dropdown .listing-item').count();
 
-      await openNearby();   // löscht die Suche und bleibt offen, Cursor im Suchfeld
+      await openNearby();   // löscht die Suche und bleibt, Cursor im Suchfeld
       await inSearch();
       await ride();
       assert.equal(await nearby.count(), 1);
@@ -88,9 +88,11 @@ test('Tastatur und Vorlese-Programme', { concurrency: 4 }, async t => {
 
       await openNearby();
       await inSearch();
-      await page.keyboard.type('kiel');   // Tippen beendet die Ansicht
-      await nearby.waitFor({ state: 'detached' });
+      await page.keyboard.type('kiel');   // Tippen filtert im Umkreis
       assert.equal(await search.inputValue(), 'kiel');
+      await page.locator('.search-pill[data-id="tool-place"]').click();   // × am Ort: beendet, der Suchtext bleibt
+      await nearby.waitFor({ state: 'detached' });
+      await inSearch();
       await ride();
 
       await page.mouse.move(400, 600);   // Karte ziehen: Cursor zurück, der Knopf „zurück zum Ausschnitt“ bleibt trotzdem stehen

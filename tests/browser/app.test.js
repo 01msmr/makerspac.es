@@ -200,16 +200,16 @@ test('Abläufe', { concurrency: 4 }, async t => {
       await eventually(async () => assert.ok((await page.locator('.embed-overlay input').evaluateAll(l => l.map(e => e.value))).some(v => v === one.name)));
     }),
 
-    flow('Rechtsklick auf die Karte: Spaces in der Nähe, Radius ändern', DESKTOP, { hash: `#/germany/${BIG.toLowerCase()}` }, async page => {
+    flow('Rechtsklick auf die Karte: Umkreis filtert die Liste, Radius ändern', DESKTOP, { hash: `#/germany/${BIG.toLowerCase()}` }, async page => {
       await page.locator('.leaflet-popup, .leaflet-marker-icon').first().waitFor();
       await settledZoom(page);   // während der Fahrt träfe der Klick jedes Mal einen anderen Ort
       await page.mouse.click(500, 420, { button: 'right' });
-      await page.locator('.nearby-popover').waitFor();
-      const items = page.locator('.nearby-popover .listing-item'), pill = page.locator('.nearby-radius-pill'), areas = page.locator('.nearby-radius-clickarea');
-      assert.ok(await items.count() > 0);
-      const before = await items.count(), isSmallest = await pill.getAttribute('data-current-index') === '0';   // der erste Umkreis richtet sich nach der Gegend
-      await (isSmallest ? areas.last() : areas.first()).click();
-      await eventually(async () => assert.ok(isSmallest ? await items.count() > before : await items.count() < before));
+      const pill = page.locator('.filter-pill-radius'), km = async () => parseInt(await pill.innerText(), 10);
+      await eventually(async () => assert.ok(await km() > 0));
+      await pill.click();
+      const choice = page.locator('.filter-popover-item:not(.active)', { hasText: / km/ }).first(), other = parseInt(await choice.innerText(), 10);
+      await choice.click();
+      await eventually(async () => assert.equal(await km(), other));
     }),
 
     flow('Umzugslink: Favoriten und Sprache kommen auf dem neuen Gerät an', DESKTOP, { hash: `#s=0en-${f1}.${f2}` }, async page => {

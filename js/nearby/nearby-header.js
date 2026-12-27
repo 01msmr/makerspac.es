@@ -36,15 +36,16 @@ export class NearbyHeader {
     this.lastLongPress = 0;
     /** @type {ReturnType<typeof setTimeout> | undefined} */
     this.phoneZoomTimer = undefined;
-    /** @type {any} Bausteine für den Testentwurf (nearest-mode.js) */
+    /** @type {any} Bausteine für nearest-mode.js (mit Maus) */
     this.listParts = null;
   }
 
   /**
    * @param {any} map Leaflet-Karte
    * @param {import('../search/listing-core.js').ListingCore} listingCore
+   * @param {any} listParts für nearest-mode.js aus main.js gereicht: eigene Importe zerlegten das Startpaket
    */
-  init(map, listingCore) {
+  async init(map, listingCore, listParts) {
     if (window !== window.top) return;   // in eingebetteten Karten nicht
     this.map = map;
     this.listingCore = listingCore;
@@ -64,6 +65,9 @@ export class NearbyHeader {
     }, callbacks.onGrab);
     this.hint = new NearbyHint(() => this.popover.isOpen, (event) => this.foundAt(event));
     this.setupTriggers();
+    if (isTouch() || isPhone()) return;
+    this.listParts = listParts;   // mit Maus: Umkreis als Filter der Trefferliste statt eigenem Fenster
+    (await import('./nearest-mode.js')).enable(this);
   }
 
   // ── Auslöser ────────────────────────────────────────────────────────────

@@ -29,7 +29,7 @@ export class SearchCircle {
     this.map = map;
     this.onMoved = onMoved;
     this.onGrab = onGrab;
-    /** Während des Ziehens (nur im Testentwurf, nearest-mode.js) @type {((center: { lat: number, lng: number }) => void) | undefined} */
+    /** Während des Ziehens (nearest-mode.js) @type {((center: { lat: number, lng: number }) => void) | undefined} */
     this.onDrag = undefined;
     /** @type {any} */
     this.layer = null;

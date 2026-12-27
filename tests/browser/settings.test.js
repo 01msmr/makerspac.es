@@ -37,9 +37,18 @@ test('Einstellungs-Menü', { concurrency: 4 }, async t => {
         if (!i) {   // Öffnen: erst in die Breite, dann in die Höhe
           await page.click(`${MENU} .settings-close-btn`);
           await page.locator(MENU).waitFor({ state: 'hidden' });
+          await page.evaluate(() => {   // die Bewegung beim Start anhalten: auf einem belasteten Rechner wäre sie sonst schon vorbei
+            const animate = Element.prototype.animate;
+            Element.prototype.animate = function (...args) {
+              const anim = animate.apply(this, args);
+              if (this.classList.contains('settings-popover')) { anim.pause(); window.__grow = anim; Element.prototype.animate = animate; }
+              return anim;
+            };
+          });
           await page.locator(GEAR).click();
+          await page.waitForFunction(() => window.__grow);
           const [wide, high] = await page.locator(MENU).evaluate(el => {
-            const [anim] = el.getAnimations(); anim.pause(); anim.currentTime = 80;
+            const anim = window.__grow; anim.currentTime = 80;
             const at = el.getBoundingClientRect(); anim.finish();
             return [at.width / el.scrollWidth, at.height / el.scrollHeight];
           });

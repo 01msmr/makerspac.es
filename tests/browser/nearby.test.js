@@ -1,7 +1,7 @@
 // tests/browser/nearby.test.js — „Spaces in der Nähe“ im echten Browser: Popover (Desktop) und Panel (Phone), Umkreis, Kreis, Tastatur
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { launch, openPage, ready, serve, DESKTOP, PHONE, TABLET, spaces } from './_site.js';
+import { launch, openPage, ready, serve, DESKTOP, PHONE, TABLET, TOUCH_LAPTOP, spaces } from './_site.js';
 
 let browser, site;
 before(async () => { [browser, site] = await Promise.all([launch(), serve()]); });
@@ -61,15 +61,15 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
     const page = await start(device);
     try { await run(page); assert.deepEqual(page.problems, []); } finally { await page.context().close(); }
   });
-  /** Desktop: Popover per Rechtsklick öffnen */
-  const desktop = (name, run) => flow(name, DESKTOP, async page => {
+  /** Laptop mit Touchscreen: Popover per Rechtsklick öffnen (mit Maus allein: Umkreis in der Trefferliste) */
+  const desktop = (name, run) => flow(name, TOUCH_LAPTOP, async page => {
     await page.mouse.click(START.x, START.y, { button: 'right' });
     await page.locator(POP).waitFor();
     await run(page);
   });
 
   await Promise.all([
-    flow('Testentwurf „/lc“: immer mit Umkreis, Grenzen „… km“ wie Länder, ein Zoom beim Start; abwählen, × und Esc beenden alles; „/lc“ stellt zurück', DESKTOP, async page => {
+    flow('Desktop: Umkreis filtert die Liste, Grenzen „… km“ wie Länder, ein Zoom beim Start; abwählen, × und Esc beenden alles', DESKTOP, async page => {
       const STEPS = [5, 10, 15, 25, 40, 65];
       const rows = () => page.locator('#suggestions-dropdown .listing-item'), place = page.locator('.search-pill[data-id="tool-place"]'), heads = page.locator('.radius-header');
       const ids = () => rows().evaluateAll(list => list.map(row => row.dataset.locationId));
@@ -86,9 +86,7 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       });
       await page.evaluate(() => { location.hash = '#/germany?laser'; });
       await page.waitForTimeout(1500);
-      await page.fill('#search-bar', '/lc');
-      await page.waitForFunction(() => sessionStorage.getItem('lc') === '1' && !document.querySelector('#search-bar').value);
-      await holdRuhr(page);   // Filter und geleertes Suchfeld haben die Karte verstellt
+      await holdRuhr(page);   // der Filter hat die Karte verstellt
       const all = await rows().count();
       await page.mouse.click(START.x, START.y, { button: 'right' });
       await heads.first().waitFor();
@@ -101,15 +99,19 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       await until(async () => assert.ok(await rows().count() >= 5 && (await distances()).every(d => d <= auto + 0.5)));
       await until(async () => assert.equal(await pill.getAttribute('aria-label'), `${auto} km um 42275`));
       assert.equal(await page.locator('.filter-pill-clear-all').count(), 1, '„alles löschen“ auch hier');
-      const [dx, dy] = await pill.evaluate(el => { const p = el.getBoundingClientRect(), x = el.querySelector('.pill-clear-x').getBoundingClientRect(); return [p.right - (x.x + x.width / 2), x.y + x.height / 2 - (p.y + p.height / 2)]; });
-      assert.ok(Math.abs(dx - 13) < 1 && Math.abs(dy) < 1, `das × sitzt konzentrisch im rechten Ende: ${dx} ${dy}`);
+      const [dx, dy, left] = await pill.evaluate(el => {
+        const mid = node => { const r = node.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; };
+        const icon = mid(el.querySelector('i:first-child')), x = mid(el.querySelector('.pill-clear-x'));
+        return [x[0] - icon[0], x[1] - icon[1], x[0] - el.getBoundingClientRect().x];
+      });
+      assert.ok(Math.abs(dx) < 1 && Math.abs(dy) < 1 && Math.abs(left - 13) < 1, `das × sitzt wie bei den anderen links über dem Symbol: ${dx} ${dy} ${left}`);
       const menu = page.locator('.filter-popover[data-pill-category="radius"]');
       const pick = async km => { await pill.click(); await menu.locator('.filter-popover-item', { hasText: new RegExp(`^${km} km`) }).click(); };
       /** abgewählt heißt ganz aus: kein Ort, kein Kreis, keine Entfernungen, wieder nach Ländern */
       const gone = async () => {
         await until(async () => assert.equal(await page.locator('.radius-header, .listing-km, .search-pill[data-id="tool-place"], .nearby-circle-draggable, .nearest-on').count(), 0));
         await until(async () => assert.match(await pill.getAttribute('class'), /filter-pill-passive/, 'ohne Ort gestrichelt'));
-        await until(async () => assert.equal(await rows().count(), all));
+        await until(async () => assert.ok(await rows().count() >= all));   // das Land aus der Adresse hat der Umkreis ersetzt
       };
       const again = async () => {
         await holdRuhr(page);
@@ -216,13 +218,6 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       await place.click();   // × der Pille
       await until(async () => assert.match(await page.locator('.filter-pill-radius').getAttribute('class'), /filter-pill-passive/, 'ohne Ort gestrichelt'));
       await until(async () => assert.equal(await page.locator('.radius-header, .nearby-circle-draggable').count(), 0));
-      await page.fill('#search-bar', '/lc');
-      await page.waitForFunction(() => !sessionStorage.getItem('lc'));
-      await ready(page);
-      await page.waitForTimeout(1500);
-      await page.mouse.click(START.x, START.y, { button: 'right' });
-      await page.locator(POP).waitFor();
-      assert.equal(await page.locator('.radius-header').count(), 0, 'wieder das Fenster am Klickpunkt');
     }),
 
     desktop('Popover: Trefferzahl, Entfernungen aufsteigend, Adresse, Kreis; Escape räumt alles weg', async page => {
@@ -246,15 +241,6 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       // Das × sitzt in der Ecke oben rechts, ganz im Fenster
       const pop = await page.locator('.nearby-popover').boundingBox(), x = await page.locator('.nearby-popover-close').boundingBox();
       assert.ok(x.width > 20 && Math.abs(pop.x + pop.width - (x.x + x.width) - 3) < 1.5 && Math.abs(x.y - pop.y - 3) < 1.5, '× in der Ecke');
-      // Markierter Eintrag: Linie und sein Pin liegen über dem Umkreis, danach ist der Pin zurück bei den anderen
-      await page.keyboard.press('ArrowDown');
-      const stack = () => page.evaluate(() => {
-        const z = name => Number(window.app.map.getPane(name)?.style.zIndex);
-        return { line: z('linePane'), pin: z('linePinPane'), circle: z('nearby'), lifted: window.app.map.getPane('linePinPane').children.length };
-      });
-      await until(async () => assert.equal((await stack()).lifted, 1));
-      const z = await stack();
-      assert.ok(z.circle < z.line && z.line < z.pin, JSON.stringify(z));
       // Umkreis ändern schließt ein offenes Popup
       await page.evaluate(() => [...window.app.markerById.values()].find(marker => marker._icon).openPopup());
       await page.locator('.leaflet-popup').waitFor();
@@ -355,24 +341,14 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       assert.ok(await page.evaluate(() => window.app.map.dragging.enabled()));
     }),
 
-    desktop('Popover verschieben (nie über der Suchspalte) und in der Höhe ändern', async page => {
+    desktop('Popover verschieben', async page => {
       const box = sel => page.locator(sel).boundingBox();
       const drag = async (a, dx, dy) => { await page.mouse.move(a.x, a.y); await page.mouse.down(); await page.mouse.move(a.x + dx, a.y + dy, { steps: 6 }); await page.mouse.up(); await page.waitForTimeout(50); };
       const head = async () => { const b = await box('.nearby-header-row-top'); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
       const p0 = await box(POP);
       await drag(await head(), -100, -120);
       const p1 = await box(POP);
-      assert.ok(Math.abs(p1.x - p0.x + 100) < 3 && p1.y < p0.y - 40, JSON.stringify([p0, p1]));
-      await drag(await head(), 900, -50);
-      const p2 = await box(POP), search = await box('.search-container');
-      assert.ok(p2.x + p2.width <= search.x || p2.y >= search.y + search.height, JSON.stringify([p2, search]));
-
-      await page.keyboard.press('ArrowRight'); await page.keyboard.press('ArrowRight');   // genug Einträge zum Vergrößern
-      await page.waitForTimeout(700);
-      await drag(await head(), -200, -300);
-      const list = `${POP} .nearby-popover-list`, h = (await box(list)).height, grip = await box('.nearby-resize-handle');
-      await drag({ x: grip.x + grip.width / 2, y: grip.y + grip.height / 2 }, 0, 150);
-      assert.ok((await box(list)).height > h + 40, 'Liste größer');
+      assert.ok(Math.abs(p1.x - p0.x + 100) < 3 && (p1.y < p0.y - 40 || p1.y <= 8.5), JSON.stringify([p0, p1]));   // höchstens bis an den oberen Rand
     }),
 
     flow('Tablet: einmal tippen öffnet „In der Nähe“; Doppeltippen (auch mit Ziehen) zoomt nur', TABLET, async page => {

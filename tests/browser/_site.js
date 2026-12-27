@@ -12,6 +12,8 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
 export const DESKTOP = { viewport: { width: 1280, height: 800 } };
 export const PHONE = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
 export const TABLET = { viewport: { width: 820, height: 1180 }, hasTouch: true, isMobile: true };
+/** Maus und zugleich Berührungsereignisse: bekommt das Fenster „In der Nähe“ (Playwrights `hasTouch` machte daraus ein Tablet) */
+export const TOUCH_LAPTOP = { ...DESKTOP, touchEvents: true };
 /** Mittwoch, 16:00 in Berlin: „heute“, Begrüßung und Wochentage sind damit fest */
 export const NOON = new Date('2026-12-02T15:00:00Z');
 
@@ -57,8 +59,10 @@ export function serve(dir = process.env.SITE_DIR || REPO) {
  * @param {string} base
  */
 export async function openPage(browser, base, device = DESKTOP, { hash = '', storage = {}, serviceWorkers = 'block', safeTop = 0, ...opts } = {}) {
-  const ctx = await browser.newContext({ ...device, locale: 'de-DE', timezoneId: 'Europe/Berlin', serviceWorkers, ...opts });
+  const { touchEvents, ...screen } = device;
+  const ctx = await browser.newContext({ ...screen, locale: 'de-DE', timezoneId: 'Europe/Berlin', serviceWorkers, ...opts });
   await ctx.addInitScript(s => { for (const [k, v] of Object.entries(s)) if (localStorage.getItem(k) === null) localStorage.setItem(k, v); }, storage);
+  if (touchEvents) await ctx.addInitScript(() => { window.ontouchstart = null; });
   await ctx.route(u => u.origin !== new URL(base).origin, r => r.abort());
   // Gesperrter Service Worker: register() liefert sonst `undefined`, das gibt es in echten Browsern nicht
   if (serviceWorkers === 'block') await ctx.addInitScript(() => { navigator.serviceWorker.register = () => new Promise(() => {}); });

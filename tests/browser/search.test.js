@@ -40,7 +40,7 @@ test('Such-Kopf', { concurrency: 4 }, async t => {
     flow('Filter-Leiste: Auswahl, Mehrfachauswahl, einzeln und ganz löschen', DESKTOP, async page => {
       const all = await count(page);
       assert.deepEqual(await page.locator('.active-filters-section .filter-pill[data-category]').evaluateAll(l => l.map(e => e.dataset.category)),
-        ['bookmarks', 'style', 'doorState', 'weekly', 'workshops', 'country']);
+        ['radius', 'bookmarks', 'style', 'doorState', 'weekly', 'workshops', 'country']);
 
       await page.click(pill('workshops'));
       await option(page, 0).click();

@@ -1,19 +1,17 @@
 // @ts-check
-// nearest-mode.js — Testentwurf „Entfernung in der Trefferliste“ (Schalter: „/lc“ im Suchfeld oder ?lc). Nur mit Maus; ohne Maus bleibt „In der Nähe“.
+// nearest-mode.js — „In der Nähe“ mit Maus: ein Umkreis filtert die Trefferliste (lazy aus main.js). Ohne Maus: Fenster bzw. Panel (nearby-header.js).
 // Kein eigenes Listen-Fenster: die Liste rechts steht nach Entfernung. Die Grenzen verhalten sich wie die der Länder (Überschrift haftet oben,
 // „[n von m]“, Sprungpfeile). Unterschied: eine größere Grenze umfasst die kleineren, und die bleiben in der Liste sichtbar.
 // Es gibt den Ort nie ohne Umkreis: eine Grenze filtert immer, wer sie abwählt, beendet alles.
 // Die Fadenkreuz-Pille in der Filterzeile öffnet: eigener Standort, PLZ/Ort, Grenzen. Start auch per Rechtsklick oder Vorschlag
 // „Umkreis um PLZ“; die PLZ steht als gestrichelte Pille im Suchfeld, × beendet. Gezoomt wird einmal beim Start (65 km), danach nie.
-// Nutzt nur Vorhandenes: Methoden des Such-Kopfs, der Filterleiste und der Vorschläge werden für diesen Entwurf ergänzt.
+// Nutzt nur Vorhandenes: Methoden des Such-Kopfs, der Filterleiste und der Vorschläge werden hier ergänzt.
 
 import AppConfig from '../shared/config.js';
 import { appContext } from '../shared/app-context.js';
-import { isPhone, isTouch } from '../shared/layout-mode.js';
 import { showToast } from '../shared/toast.js';
 import { coordsOf } from '../overlay/address-lookup.js';
 
-const KEY = 'lc';                      // sessionStorage und ?lc: gilt für diesen Tab
 const FRAME_KM = 65;                   // auf diesen Umkreis wird beim Start gezoomt
 const WANTED = 5;                      // selbst gewählte Grenze: die kleinste mit so vielen Spaces
 const STEPS = [5, ...AppConfig.settings.radiusOptions.filter(km => km <= FRAME_KM)];   // nie größer als der Ausschnitt: kein Nachzoomen
@@ -24,27 +22,9 @@ const LOCATION_MAX_AGE_MS = 360 * 60 * 1000;   // so lange gilt ein einmal ermit
 /** Abschnitt einer Entfernung: kleinste Stufe, in der sie liegt; dahinter „weiter als …“ @param {number} km */
 export const ringOf = (km) => STEPS.find(step => km <= step) ?? Infinity;
 
-/** Test aus- oder einschalten. Aus = Seite neu laden, dann ist alles wie ohne Test @param {any} header NearbyHeader (null = noch nicht geladen) */
-export function toggle(header) {
-  if (sessionStorage.getItem(KEY)) {
-    sessionStorage.removeItem(KEY);
-    const url = new URL(location.href);
-    url.searchParams.delete(KEY);
-    history.replaceState(null, '', url);
-    location.reload();
-    return;
-  }
-  sessionStorage.setItem(KEY, '1');
-  if (header) enable(header);
-}
-
 /** @param {any} header NearbyHeader nach init() */
 export function enable(header) {
-  if (!header.map || header.isNearestMode) return;   // ohne Karte: eingebettet
-  header.isNearestMode = true;
-  sessionStorage.setItem(KEY, '1');
-  if (isTouch() || isPhone()) return;   // Handy und Tablet: noch „In der Nähe“ wie bisher
-  header.hide();
+  if (!header.map) return;   // ohne Karte: eingebettet
 
   const { map, circle, hint, listingCore } = header;
   const { ensureCss, asButton } = header.listParts;   // aus main.js: eigene Importe zerlegten das Startpaket
@@ -243,7 +223,7 @@ export function enable(header) {
   extend(filters, 'active', (old, key) => (key === 'radius' ? (at ? [String(at.limit)] : []) : old(key)));
   extend(filters, 'toggle', (old, key, option) => (key !== 'radius' ? old(key, option) : Number(option) === at?.limit ? end() : choose(Number(option))));
   extend(filters, 'clear', (old, key) => (key === 'radius' ? end() : old(key)));   // × der Pille: Grenze und Ort
-  extend(bar, 'activeHtml', (old, key, ...args) => (key !== 'radius' ? old(key, ...args) : at ? `<span>${at.limit}<span class="pill-unit"> km</span></span>` : `<i class="${AppConfig.icons.ui.crosshairs}"></i>`));
+  extend(bar, 'activeHtml', (old, key, ...args) => (key !== 'radius' ? old(key, ...args) : `<i class="${AppConfig.icons.ui.crosshairs}"></i>${at ? ` ${at.limit} km` : ''}`));   // wie die anderen: beim Überfahren sitzt das × über dem Symbol
   extend(bar, 'optionHtml', (old, key, option) => (key === 'radius'
     ? `<span>${t('lcUpTo').replace('{km}', option)}</span> <span class="country-total-count">(${totalWithin(Number(option))})</span>` : old(key, option)));
 
@@ -253,7 +233,6 @@ export function enable(header) {
     const pill = old(category);
     if (category.key !== 'radius') return pill;
     pill.classList.add('filter-pill-radius');
-    if (at) pill.classList.add('has-limit');
     const tip = !at ? t('lcTipNone') : t('lcTipLimit').replace('{km}', String(at.limit)).replace('{place}', at.place || '…');
     pill.setAttribute('aria-label', tip);
     return pill;
@@ -352,5 +331,4 @@ export function enable(header) {
   };
 
   styles.then(() => bar.render());
-  showToast(t('lcOn'), { quiet: true });
 }
