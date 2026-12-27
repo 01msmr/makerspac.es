@@ -168,14 +168,16 @@ export class CategoryBar {
 
   /** @param {HTMLElement} popover @param {HTMLElement} pill */
   closeOnOutsideClick(popover, pill) {
-    const onClick = (/** @type {MouseEvent} */ e) => {
-      const target = /** @type {Node} */ (e.target);
+    // In der Erfassungsphase: greift auch, wo ein Knopf den Klick für sich behält (andere Pille, ×, Überschriften); auch Blättern in der Liste schließt
+    const events = ['click', 'wheel'];
+    const onAct = (/** @type {Event} */ e) => {
+      const target = /** @type {Element} */ (e.target);
       if (popover.isConnected && (popover.contains(target) || pill.contains(target))) return;
-      document.removeEventListener('click', onClick);
+      events.forEach(type => document.removeEventListener(type, onAct, true));
       if (!popover.isConnected) return;   // schon geschlossen (Pille oder Auswahl)
       popover.remove();
-      this.o.focusSearch();
+      if (e.type === 'click' && !target.closest('.active-filters-section, input')) this.o.focusSearch();
     };
-    setTimeout(() => document.addEventListener('click', onClick), 100);
+    events.forEach(type => document.addEventListener(type, onAct, { capture: true, passive: true }));
   }
 }

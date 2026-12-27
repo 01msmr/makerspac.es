@@ -93,6 +93,14 @@ test('Such-Kopf', { concurrency: 4 }, async t => {
       await page.waitForTimeout(150);
       await page.mouse.click(300, 700);
       await pop.waitFor({ state: 'detached' });
+      await page.click(pill('doorState'));
+      await page.click(pill('bookmarks'));   // eine andere Pille, die den Klick für sich behält: das Menü ist sofort zu
+      assert.equal(await pop.count(), 0);
+      await page.click(pill('bookmarks'));
+      await page.click(pill('doorState'));
+      await page.locator('#suggestions-dropdown').hover();
+      await page.mouse.wheel(0, 200);        // Blättern in der Liste schließt ebenso
+      await pop.waitFor({ state: 'detached' });
 
       if (await page.locator('.nearby-popover').count()) await page.keyboard.press('Escape');
       await page.click(pill('doorState'));
