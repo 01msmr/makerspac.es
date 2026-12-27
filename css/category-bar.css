@@ -194,20 +194,6 @@ body:has(> .filter-popover) .active-filters-section [role~="tooltip"]::after { o
   color: rgba(255, 255, 255, 0.7);
 }
 
-.filter-popover-item.filter-clear-option {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  box-sizing: border-box;
-  height: 26px;               /* nicht höher als die Pillen */
-  padding: 0 12px 0 13px;     /* × mittig über den Symbolen darunter */
-  font-weight: 600;
-  border-bottom: 2px solid var(--dropdown-border);
-}
-
-.filter-clear-option .close-btn { --close-d: 18px; --close-icon: 13px; }
-.filter-clear-option:hover .close-btn { background: var(--close-hover-bg); color: var(--on-accent); }   /* überall in der Zeile, wie beim × der Einstellungen */
-
 /* ── Handy, Tablet und schmales Fenster (Mobile-UI) ── */
 @media (max-width: 1024px), (min-width: 600px) and (pointer: coarse) {
   /* === DESKTOP FILTER-BAR VERSTECKEN === */

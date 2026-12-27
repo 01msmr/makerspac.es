@@ -121,11 +121,6 @@ export class CategoryBar {
     popover.dataset.pillCategory = key;
     const choose = (/** @type {() => void} */ action) => () => { action(); popover.remove(); focusSearch(); };
 
-    const none = element('div', 'filter-popover-item filter-clear-option', choose(() => filters.clear(key)));
-    const all = appContext.i18n?.t('filter.all') || 'All';
-    none.innerHTML = `<span class="close-btn"><i class="fas fa-xmark"></i></span>${all}`;   // das × der Fenster (close-button.css), nur kleiner; die ganze Zeile ist der Knopf
-    asButton(none, { name: all });
-    popover.appendChild(none);
     const active = filters.active(key);
     filters.options(key).forEach(option => {
       const item = element('div', `filter-popover-item${active.includes(option) ? ' active' : ''}`, choose(() => filters.toggle(key, option)));

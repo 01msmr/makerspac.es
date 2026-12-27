@@ -312,7 +312,7 @@ export function enable(header) {
       goTo(query, /^\d{4,5}$/.test(query) ? query : '');
     });
     field.append(input);
-    menu.firstElementChild?.after(own, field);
+    menu.prepend(own, field);
     bar.placeAt(menu, pill);
   });
 

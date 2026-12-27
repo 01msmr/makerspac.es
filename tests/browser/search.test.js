@@ -9,7 +9,7 @@ after(async () => { await browser?.close(); site?.close(); });
 
 const ITEM = '#suggestions-dropdown .listing-item[data-location-id]';
 const pill = key => `.active-filters-section .filter-pill[data-category="${key}"]`;
-const option = (page, n) => page.locator('.filter-popover .filter-popover-item:not(.filter-clear-option)').nth(n);
+const option = (page, n) => page.locator('.filter-popover .filter-popover-item').nth(n);
 const count = page => page.locator(ITEM).count();
 const isActive = (page, key) => page.locator(`${pill(key)}.filter-pill-active`).count();
 async function until(check, ms = 8000) {
@@ -82,10 +82,10 @@ test('Such-Kopf', { concurrency: 4 }, async t => {
       await until(async () => assert.deepEqual([await isActive(page, 'workshops'), await isActive(page, 'country'), await count(page) > all], [0, 0, true]));
     }),
 
-    flow('Filter-Popover: zweiter Klick und Klick daneben schließen; „× alle“ löscht die Auswahl; Wochentag markiert heute', DESKTOP, async page => {
+    flow('Filter-Popover: zweiter Klick und Klick daneben schließen; das × der Pille hebt auf; Wochentag markiert heute', DESKTOP, async page => {
       const pop = page.locator('.filter-popover');
       await page.click(pill('weekly'));
-      assert.equal(await pop.locator('.filter-popover-item').count(), 9, 'alle · sieben Tage · irgendein Tag');
+      assert.equal(await pop.locator('.filter-popover-item').count(), 8, 'sieben Tage · irgendein Tag');
       assert.equal(await pop.locator('.fa-calendar-day[aria-label="heute"]').count(), 1, 'heute');
       await page.click(pill('weekly'));
       await pop.waitFor({ state: 'detached' });
@@ -99,14 +99,10 @@ test('Such-Kopf', { concurrency: 4 }, async t => {
       await option(page, 0).click();
       await until(async () => assert.equal(await page.locator(`${pill('doorState')}.filter-pill-open`).count(), 1));
       await page.click(pill('doorState'));
-      const none = page.locator('.filter-clear-option'), disc = () => none.locator('.close-btn').evaluate(el => getComputedStyle(el).backgroundColor);
-      assert.equal(await none.innerText(), 'alle');
-      assert.equal(await disc(), 'rgba(0, 0, 0, 0)', 'ohne Maus: nur das rote ×');
-      const row = await none.boundingBox();
-      await page.mouse.move(row.x + row.width - 8, row.y + row.height / 2);   // rechts, weit weg vom ×
-      await until(async () => assert.equal(await disc(), 'rgb(229, 57, 53)', 'überall in der Zeile: weißes × im roten Kreis'));
-      assert.ok((await page.locator('.filter-clear-option').boundingBox()).height <= (await page.locator(pill('weekly')).boundingBox()).height + 0.5, '„× alle“ nicht höher als die Filter');
-      await page.click('.filter-clear-option');
+      assert.equal(await pop.locator('.filter-popover-item.active').count(), 1);
+      await page.keyboard.press('Escape');
+      await page.hover(pill('doorState'));
+      await page.click(`${pill('doorState')} .pill-clear-x`);   // aufheben: das × an der Pille
       await until(async () => assert.equal(await isActive(page, 'doorState'), 0));
     }),
 
