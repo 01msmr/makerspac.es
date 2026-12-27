@@ -34,6 +34,17 @@ test('Einstellungs-Menü', { concurrency: 4 }, async t => {
       for (const [i, close] of closers.entries()) {
         if (i) await page.locator(GEAR).click();
         await page.locator(MENU).waitFor();
+        if (!i) {   // Öffnen: erst in die Breite, dann in die Höhe
+          await page.click(`${MENU} .settings-close-btn`);
+          await page.locator(MENU).waitFor({ state: 'hidden' });
+          await page.locator(GEAR).click();
+          const [wide, high] = await page.locator(MENU).evaluate(el => {
+            const [anim] = el.getAnimations(); anim.pause(); anim.currentTime = 80;
+            const at = el.getBoundingClientRect(); anim.finish();
+            return [at.width / el.scrollWidth, at.height / el.scrollHeight];
+          });
+          assert.ok(wide > .95 && high < .4, `nach 80 ms breit ${wide}, hoch ${high}`);
+        }
         await close();
         await page.locator(MENU).waitFor({ state: 'hidden' });
         await page.locator(GEAR).waitFor();   // Zahnrad wieder da (blendet mit kurzem Übergang ein)

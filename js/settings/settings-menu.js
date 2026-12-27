@@ -10,6 +10,7 @@ import { menuHtml } from './settings-view.js';
 import { showQrDialog, confirmAt } from './settings-dialogs.js';
 
 const MORPH_MS = 200;
+const WIDE_AT = .4, OVERLAP = .15;   // Anteil der Zeit: Breite fertig nach 80 ms, die Höhe läuft 30 ms früher los
 
 export class SettingsMenu {
   /** @param {import('./data-store.js').DataStore} store */
@@ -90,7 +91,14 @@ export class SettingsMenu {
     const circle = { width: `${size}px`, height: `${size}px`, minWidth: '0px', borderRadius: `${size / 2}px`, borderColor: getComputedStyle(gear).borderTopColor };
     el.style.setProperty('--menu-width', `${el.clientWidth}px`);
     el.classList.add('is-morphing');
-    this.morph = el.animate(back ? [full, circle] : [circle, full], { duration: MORPH_MS, easing: 'ease-out' });
+    // Öffnen: erst sehr schnell in die Breite, dann in die Höhe, leicht überlappt; Schließen: beides zugleich
+    const { height, ...wide } = full;
+    this.morph = back ? el.animate([full, circle], { duration: MORPH_MS, easing: 'ease-out' }) : el.animate([
+      { ...circle, offset: 0, easing: 'ease-out' },
+      { height: circle.height, offset: WIDE_AT - OVERLAP, easing: 'ease-out' },
+      { ...wide, offset: WIDE_AT },
+      { ...wide, height, offset: 1 },
+    ], { duration: MORPH_MS });
     this.morph.finished.then(() => { el.classList.remove('is-morphing'); done?.(); }, () => {});   // abgebrochen: der nächste Aufruf räumt auf
   }
 
