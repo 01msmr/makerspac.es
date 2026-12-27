@@ -279,8 +279,8 @@ export function enable(header) {
 
   // Fadenkreuz-Pille vorn in der Filterzeile
   bar.extra.push({ key: 'radius', icon: AppConfig.icons.ui.crosshairs, label: 'radius', fallback: 'radius' });
-  extend(bar, 'pill', (old, category, position) => {
-    const pill = old(category, position);
+  extend(bar, 'pill', (old, category) => {
+    const pill = old(category);
     if (category.key !== 'radius') return pill;
     pill.classList.add('filter-pill-radius');
     if (!at?.limit) pill.querySelector('.pill-clear-x')?.remove();   // ohne Grenze gibt es nichts abzuwählen; den Ort beendet das × an der PLZ

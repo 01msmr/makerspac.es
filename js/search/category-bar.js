@@ -28,11 +28,10 @@ function element(tag, className, onClick) {
   return el;
 }
 
-/** @param {HTMLElement} el @param {string} text @param {string} position */
-function setTooltip(el, text, position) {
+/** Sprechblase; nach welcher Seite sie sich öffnet, setzt render() je Zeile @param {HTMLElement} el @param {string} text */
+function setTooltip(el, text) {
   el.setAttribute('aria-label', text);
   el.setAttribute('role', 'tooltip');
-  el.setAttribute('data-microtip-position', position);
 }
 
 export class CategoryBar {
@@ -49,19 +48,21 @@ export class CategoryBar {
     parent.querySelector('.active-filters-section')?.remove();
 
     const bar = element('div', 'active-filters-section');
-    const categories = [...this.extra, ...BAR];
-    const pills = categories.map((category, i) => this.pill(category, i < categories.length / 2 ? 'top-right' : 'top-left'));
+    const pills = [...this.extra, ...BAR].map(category => this.pill(category));
     if (filters.active('circle').length) pills.push(this.circlePill());
     const active = pills.filter(pill => pill.classList.contains('filter-pill-active'));
-    bar.append(...pills.filter(pill => !active.includes(pill)));   // erste Zeile: was noch zur Wahl steht
+    const rows = [pills.filter(pill => !active.includes(pill))];   // erste Zeile: was noch zur Wahl steht
     if (active.length) {                                          // zweite Zeile: „alles löschen“, dann was gerade filtert
       const clearAll = element('div', 'filter-pill filter-pill-clear-all', onClearAll);
-      setTooltip(clearAll, appContext.i18n?.t('filter.clearAll') || 'Clear all filters', 'top-right');
+      setTooltip(clearAll, appContext.i18n?.t('filter.clearAll') || 'Clear all filters');
       asButton(clearAll);
       clearAll.innerHTML = `<i class="${ICONS.close}"></i>`;
-      active.forEach((pill, i) => pill.setAttribute('data-microtip-position', i < 2 ? 'top-right' : 'top-left'));
-      bar.append(element('div', 'filter-row-break'), clearAll, ...active);
+      rows.push([clearAll, ...active]);
     }
+    rows.forEach((row, n) => {
+      if (n) bar.append(element('div', 'filter-row-break'));
+      row.forEach((pill, i) => { pill.dataset.microtipPosition = i < 3 ? 'top-right' : 'top-left'; bar.append(pill); });
+    });
     parent.insertBefore(bar, before);
   }
 
@@ -70,14 +71,14 @@ export class CategoryBar {
     const { filters } = this.o;
     const pill = element('div', 'filter-pill filter-pill-active filter-pill-circle', () => filters.clear('circle'));
     pill.dataset.category = 'circle';
-    setTooltip(pill, appContext.i18n?.t('searchResults.clearFilters') || 'Clear filter', 'top-right');
+    setTooltip(pill, appContext.i18n?.t('searchResults.clearFilters') || 'Clear filter');
     asButton(pill, { name: `${filters.label('circle', 'circle')}, ${pill.getAttribute('aria-label')}` });
     pill.innerHTML = `<i class="${ICONS.close} pill-clear-x"></i>${filters.label('circle', 'circle')}`;
     return pill;
   }
 
-  /** @param {typeof BAR[number]} category @param {string} tooltipPosition */
-  pill({ key, icon, label, fallback }, tooltipPosition) {
+  /** @param {typeof BAR[number]} category */
+  pill({ key, icon, label, fallback }) {
     const { filters } = this.o;
     const active = filters.active(key);
     const isBookmarks = key === 'bookmarks';
@@ -87,9 +88,9 @@ export class CategoryBar {
       () => { if (isBookmarks) filters.select('bookmarks', 'bookmarked'); else this.togglePopover(pill, key); });
     pill.dataset.category = key;
     const hint = (appContext.i18n?.t('filter.tooltip') || '{name}').replace('{name}', name);   // „Favoriten-Filter“
-    setTooltip(pill, isBookmarks ? `${hint} (${appContext.bookmarks?.getCount() || 0})` : hint, tooltipPosition);
+    setTooltip(pill, isBookmarks ? `${hint} (${appContext.bookmarks?.getCount() || 0})` : hint);
     asButton(pill, { pressed: active.length > 0 });
-    pill.innerHTML = active.length && !isBookmarks ? this.activeHtml(key, active, icon) : `<i class="${icon}"></i>`;   // ohne Auswahl: Name nur im Tooltip
+    pill.innerHTML = active.length && !isBookmarks ? this.activeHtml(key, active) : `<i class="${icon}"></i>`;   // ohne Auswahl: Name nur im Tooltip
     if (!active.length) return pill;
 
     if (key === 'doorState') pill.classList.add(`filter-pill-${active[0]}`);
@@ -97,8 +98,8 @@ export class CategoryBar {
     return pill;
   }
 
-  /** Gewählter Wert; mehrere: „Wert +N“ @param {string} key @param {string[]} active @param {string} _categoryIcon für Werte ohne Text (nearest-mode.js) */
-  activeHtml(key, active, _categoryIcon) {
+  /** Gewählter Wert; mehrere: „Wert +N“ @param {string} key @param {string[]} active */
+  activeHtml(key, active) {
     const { filters } = this.o, [value] = active;
     if (key === 'country') {
       const code = AppConfig.getCountryCode(value);
