@@ -52,8 +52,8 @@
 /* Active filter pill: X-circle appears over the icon on hover → click clears that filter */
 .filter-pill-active .pill-clear-x {
   position: absolute;
-  left: 1px;
-  top: 1px;
+  left: 4px;            /* konzentrisch im runden Ende der 26 px hohen Pille */
+  top: 4px;
   width: 18px;
   height: 18px;
   border-radius: 50%;
@@ -72,6 +72,14 @@
   opacity: 1;
   pointer-events: auto;
 }
+
+/* Das Symbol sitzt genau unter dem ×: gleiche Mitte, gleiches Feld */
+.filter-pill-active:has(> .pill-clear-x) > :first-child:not(.pill-clear-x) { width: 18px; margin-left: -4px; text-align: center; }
+.filter-pill-active:has(> .pill-clear-x) > .flag-in-pill:first-child { width: 16px; margin-left: -3px; }   /* die Flagge behält 4 : 3 */
+
+/* Bei offenem Menü keine Sprechblase: sie legte sich über das Suchfeld */
+body:has(> .filter-popover) .active-filters-section [role~="tooltip"]::before,
+body:has(> .filter-popover) .active-filters-section [role~="tooltip"]::after { opacity: 0; transition: none; }
 
 .filter-pill-passive {
   background-color: var(--filter-idle-bg);

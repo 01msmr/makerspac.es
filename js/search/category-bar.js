@@ -40,7 +40,7 @@ export class CategoryBar {
    * @param {{ filters: import('./category-filters.js').CategoryFilters, before: HTMLElement,
    *           countInCountry: (country: string) => number, onClearAll: () => void, focusSearch: () => void }} o  before = Element, vor dem die Leiste steht
    */
-  constructor(o) { this.o = o; }
+  constructor(o) { this.o = o; /** weitere Kategorien, die auch „alles löschen“ zeigen (nearest-mode.js) @type {string[]} */ this.moreKeys = []; }
 
   /** Leiste neu aufbauen (nach jeder Änderung von Auswahl, Sprache oder Favoriten) */
   render() {
@@ -51,7 +51,7 @@ export class CategoryBar {
     const bar = element('div', 'active-filters-section');
     if (filters.active('circle').length) bar.appendChild(this.circlePill());
     BAR.forEach((category, i) => bar.appendChild(this.pill(category, i < BAR.length / 2 ? 'top-right' : 'top-left')));
-    if (['circle', ...BAR.map(({ key }) => key)].some(key => filters.active(key).length)) {
+    if (['circle', ...this.moreKeys, ...BAR.map(({ key }) => key)].some(key => filters.active(key).length)) {
       const clearAll = element('div', 'filter-pill filter-pill-clear-all', onClearAll);
       setTooltip(clearAll, appContext.i18n?.t('filter.clearAll') || 'Clear all filters', 'top-left');
       asButton(clearAll);

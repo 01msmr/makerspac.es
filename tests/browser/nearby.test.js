@@ -93,6 +93,18 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       await page.mouse.click(START.x, START.y, { button: 'right' });
       await heads.first().waitFor();
       await until(async () => assert.equal(await place.locator('.search-pill-text').innerText(), '42275'));
+      // Beim ersten Mal wählt sie selbst die kleinste Grenze mit mindestens fünf Spaces: ein Filter wie jeder andere
+      const pill = page.locator('.filter-pill-radius');
+      await until(async () => assert.match(await pill.innerText(), /^\d+ km/));
+      const auto = parseInt(await pill.innerText(), 10);
+      assert.ok(STEPS.includes(auto), `${auto} km`);
+      await until(async () => assert.ok(await rows().count() >= 5 && (await distances()).every(d => d <= auto + 0.5)));
+      await until(async () => assert.equal(await pill.getAttribute('aria-label'), `Bis ${auto} km ab 42275`));
+      assert.equal(await page.locator('.filter-pill-clear-all').count(), 1, '„alles löschen“ auch hier');
+      const [cross, symbol] = await page.locator('.filter-pill[data-category="workshops"]').evaluate(el => ['.pill-clear-x', ':scope > :first-child'].map(q => { const r = el.querySelector(q).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }));
+      assert.ok(Math.abs(cross[0] - symbol[0]) < 1 && Math.abs(cross[1] - symbol[1]) < 1.5, `das × sitzt über dem Symbol: ${cross} ${symbol}`);
+      await pill.locator('.pill-clear-x').dispatchEvent('click');
+      await until(async () => assert.ok(await rows().count() >= all));
       const near = await distances(), total = await rows().count();
       assert.deepEqual(near, [...near].sort((a, b) => a - b), 'nächster zuerst');
       assert.equal(near.length, total, 'jeder Eintrag trägt seine Entfernung');
@@ -130,7 +142,7 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       await unmoved(framed, 'kein neuer Zoom');
 
       // Titel filtert wie bei den Ländern: Liste und Pins, die kleineren Grenzen bleiben darin sichtbar
-      const limit = marks[1].ring, pill = page.locator('.filter-pill-radius'), pins = () => page.evaluate(() => window.app.searchFilter.lastFilteredIds.size);
+      const limit = marks[1].ring, pins = () => page.evaluate(() => window.app.searchFilter.lastFilteredIds.size);
       await heads.nth(1).locator('.country-filter-button').click();
       await until(async () => assert.equal(await rows().count(), marks[1].count));
       assert.equal(await pins(), marks[1].count, 'die Pins folgen dem Filter');
