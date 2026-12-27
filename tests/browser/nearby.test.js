@@ -200,7 +200,7 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
 
       // Titel stellt nur den Kreis: Liste, Pins und Stelle in der Liste bleiben; die Karte zoomt nur, wenn der Kreis nicht gut zu sehen wäre
       const limit = marks[1].ring, pins = () => page.evaluate(() => window.app.searchFilter.lastFilteredIds.size);
-      const inView = () => page.evaluate(() => { const { map } = window.app, c = window.app.nearbyHeader.circle.layer; return map.getBounds().contains(c.getBounds()) && c.getBounds().toBBoxString() && (map.latLngToContainerPoint(c.getBounds().getSouthWest()).y - map.latLngToContainerPoint(c.getBounds().getNorthEast()).y) >= map.getSize().y / 3 - 1; });
+      const inView = () => page.evaluate(() => { const { map } = window.app, c = window.app.nearbyHeader.circle.layer; return map.getBounds().contains(c.getBounds()) && c.getBounds().toBBoxString() && (map.latLngToContainerPoint(c.getBounds().getSouthWest()).y - map.latLngToContainerPoint(c.getBounds().getNorthEast()).y) >= map.getSize().y / 10 - 1; });
       await heads.nth(1).locator('.country-filter-button').hover();
       assert.equal(await page.locator('.leaflet-nearby-pane path[stroke-dasharray="3 5"]').count(), 1, 'Vorschau beim Überfahren');
       await heads.nth(1).locator('.country-filter-button').click();

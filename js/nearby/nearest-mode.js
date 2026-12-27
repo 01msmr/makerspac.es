@@ -14,11 +14,14 @@ import { showToast } from '../shared/toast.js';
 import { coordsOf } from '../overlay/address-lookup.js';
 import { nearbyRenderer } from './nearby-circle.js';
 
-const FRAME_KM = 65;                   // auf diesen Umkreis wird beim Start gezoomt
+const FRAME_KM = 65;                   // größte Größe; dahinter „> 65 km“
 const WANTED = 5;                      // Größe beim Start: die kleinste mit so vielen Spaces
-const STEPS = [5, ...AppConfig.settings.radiusOptions.filter(km => km <= FRAME_KM)];   // nie größer als der Start-Ausschnitt
+const STEPS = [5, ...AppConfig.settings.radiusOptions.filter(km => km <= FRAME_KM)];   // bis zur größten
 const PLACE_PILL = 'tool-place';
-const MIN_SHARE = 1 / 3;               // füllt der gewählte Kreis weniger von der Kartenhöhe, wird auf ihn gezoomt
+const MIN_SHARE = 1 / 4;               // gezeigter Ort: füllt der Kreis weniger von der Kartenhöhe, wird auf ihn gezoomt
+const SWITCH_SHARE = 1 / 10;           // Größe umschalten: erst darunter (oder wenn er nicht mehr passt), sonst bleibt die Karte stehen
+const AIR = 0.5;                       // wird gezoomt, dann bis er so viel der Kartenhöhe füllt
+const MARGIN = 0.1;                    // so viel der Kartenhöhe bleibt dabei mindestens bis zum Rand frei
 const LOCATION_MAX_AGE_MS = 360 * 60 * 1000;   // so lange gilt ein einmal ermittelter Standort
 
 /** Abschnitt einer Entfernung: kleinste Stufe, in der sie liegt; dahinter „weiter als …“ @param {number} km */
@@ -154,25 +157,31 @@ export function enable(header) {
     const box = document.querySelector('.search-container')?.getBoundingClientRect();
     return box ? map.getContainer().getBoundingClientRect().right - box.left : 0;
   };
-  /** Auf einen Umkreis von `km` zoomen, links neben der Liste */
-  const frame = (/** @type {number} */ km) => {
+  /** Zoomen, bis der Kreis von `km` halb so hoch wie die Karte ist: rundum Luft zur Orientierung.
+      Mit `point` (Rechtsklick, Größenwahl) bleibt die Mitte dort auf dem Bildschirm, nur so weit eingerückt, dass die Luft bleibt; sonst Mitte neben der Liste
+      @param {number} km @param {any} [point] */
+  const frame = (km, point) => {
     if (!at) return;
     const zoom = appContext.zoomManager;
     if (zoom) { zoom._isAutoZooming = true; zoom._userMoved = false; }
     map.once('moveend', () => { if (zoom) zoom._isAutoZooming = false; });
-    // flyTo, nicht fitBounds: nur so zeichnet der Kreis unterwegs mit (nearbyRenderer)
-    map.flyToBounds(L.latLng(at.lat, at.lng).toBounds(km * 2000), { paddingTopLeft: L.point(8, 8), paddingBottomRight: L.point(listWidth() + 8, 8), duration: 0.6 });
+    const size = map.getSize(), free = size.x - listWidth(), across = Math.min(size.y * AIR, free * 0.8), edge = across / 2 + size.y * MARGIN;
+    const level = map.getBoundsZoom(L.latLng(at.lat, at.lng).toBounds(km * 2000), false, L.point(size.x - across, size.y - across));
+    const within = (/** @type {number} */ v, /** @type {number} */ room) => (room < 2 * edge ? room / 2 : Math.min(Math.max(v, edge), room - edge));
+    const spot = point ? L.point(within(point.x, free), within(point.y, size.y)) : L.point(free / 2, size.y / 2);
+    const center = map.unproject(map.project(L.latLng(at.lat, at.lng), level).subtract(spot.subtract(size.divideBy(2))), level);
+    map.flyTo(center, level, { duration: 0.8 });   // flyTo, nicht setView: nur so zeichnet der Kreis unterwegs mit (nearbyRenderer)
   };
   /** Ist der Kreis ganz neben der Liste zu sehen und nicht zu klein? */
-  const wellSeen = () => {
+  const wellSeen = (share = MIN_SHARE) => {
     if (!at) return true;
     const size = map.getSize(), box = L.latLng(at.lat, at.lng).toBounds(at.km * 2000);
     const a = map.latLngToContainerPoint(box.getNorthWest()), b = map.latLngToContainerPoint(box.getSouthEast());
-    return a.x >= 0 && a.y >= 0 && b.x <= size.x - listWidth() && b.y <= size.y && b.y - a.y >= size.y * MIN_SHARE;
+    return a.x >= 0 && a.y >= 0 && b.x <= size.x - listWidth() && b.y <= size.y && b.y - a.y >= size.y * share;
   };
 
-  /** Neuer Ort (Rechtsklick, Fadenkreuz, PLZ) @param {number} lat @param {number} lng @param {{ own?: boolean, place?: string }} [o] */
-  const start = async (lat, lng, { own = false, place = '' } = {}) => {
+  /** Neuer Ort (Rechtsklick, Fadenkreuz, PLZ) @param {number} lat @param {number} lng @param {{ own?: boolean, place?: string, pointed?: boolean }} [o] pointed = auf der Karte gezeigt */
+  const start = async (lat, lng, { own = false, place = '', pointed = false } = {}) => {
     await styles;
     const kept = at?.km;   // die Größe gilt auch am neuen Ort
     search.zoomManager?.cancelAutoZoom();
@@ -196,7 +205,9 @@ export function enable(header) {
     search._filterWithoutZoom();   // Liste neu, nach Entfernung, von oben
     bar.render();
     showPlace();
-    frame(FRAME_KM);
+    // Auf eine sichtbare Stelle gezeigt: sie läuft nicht weg; gezoomt wird nur, wenn der Kreis nicht gut zu sehen ist
+    if (!pointed) frame(at.km);
+    else if (!wellSeen()) frame(at.km, map.latLngToContainerPoint(L.latLng(lat, lng)));
   };
 
   /** `stay` = nur aufräumen: der Aufrufer bestimmt Liste und Ausschnitt selbst @param {unknown} [stay] */
@@ -219,7 +230,7 @@ export function enable(header) {
     bar.render();
   };
 
-  /** Größe wählen: nur Kreis, Titel und Pille ändern sich; die Liste bleibt, wo sie ist. Gezoomt wird nur, wenn nötig */
+  /** Größe wählen: nur Kreis, Titel und Pille ändern sich; die Liste bleibt, wo sie ist. Gezoomt wird so selten wie möglich */
   const choose = (/** @type {number} */ km) => {
     hidePreview();
     if (!at || km === at.km) return;
@@ -232,7 +243,8 @@ export function enable(header) {
       button?.setAttribute('aria-pressed', String(on));
     });
     bar.render();
-    if (!wellSeen()) frame(km);
+    // Nur zwei Ausschnitte, nah (bis 15 km) und weit: so folgt auf einen Zoom nicht bei jeder Größe der nächste. Die Mitte bleibt am Platz
+    if (!wellSeen(SWITCH_SHARE)) frame(km <= STEPS[2] ? STEPS[2] : FRAME_KM, map.latLngToContainerPoint(L.latLng(at.lat, at.lng)));
   };
 
   /** Ortsvorschlag gewählt @param {string} query @param {string} place schon bekannte PLZ */
@@ -340,7 +352,7 @@ export function enable(header) {
 
   // Auslöser: Rechtsklick wie bisher. Bei offenem Kreis verschiebt ein Klick daneben ihn nicht
   map.getContainer().addEventListener('contextmenu', () => { isRightClick = true; setTimeout(() => { isRightClick = false; }); }, true);
-  extend(header, 'showAtCursor', (old, lat, lng) => { if (!at || isRightClick) start(lat, lng); });
+  extend(header, 'showAtCursor', (old, lat, lng) => { if (!at || isRightClick) start(lat, lng, { pointed: true }); });
   extend(header, 'hide', (old, options) => { if (!at) old(options); });
 
   // Hinweis am Mauszeiger: Vorschaukreis in wahrer Größe, so wie er nach dem Klick steht
