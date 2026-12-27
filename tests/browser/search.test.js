@@ -46,6 +46,9 @@ test('Such-Kopf', { concurrency: 4 }, async t => {
       await option(page, 0).click();
       await until(async () => assert.ok(await count(page) < all));
       const one = await count(page);
+      const spot = async q => page.locator(q).boundingBox();
+      const [idle, clear, chosen] = [await spot(pill('style')), await spot('.filter-pill-clear-all'), await spot(pill('workshops'))];
+      assert.ok(chosen.y > idle.y + 20 && Math.abs(clear.y - chosen.y) < 1 && clear.x < chosen.x, 'was filtert, steht in der zweiten Zeile hinter „alles löschen“');
       await page.click(pill('workshops'));
       assert.equal(await page.locator('.filter-popover .active').count(), 1);
       await option(page, 1).click();

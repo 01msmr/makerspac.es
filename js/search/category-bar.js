@@ -40,7 +40,7 @@ export class CategoryBar {
    * @param {{ filters: import('./category-filters.js').CategoryFilters, before: HTMLElement,
    *           countInCountry: (country: string) => number, onClearAll: () => void, focusSearch: () => void }} o  before = Element, vor dem die Leiste steht
    */
-  constructor(o) { this.o = o; /** weitere Kategorien, die auch „alles löschen“ zeigen (nearest-mode.js) @type {string[]} */ this.moreKeys = []; }
+  constructor(o) { this.o = o; /** weitere Kategorien vorn in der Leiste (nearest-mode.js) @type {typeof BAR} */ this.extra = []; }
 
   /** Leiste neu aufbauen (nach jeder Änderung von Auswahl, Sprache oder Favoriten) */
   render() {
@@ -49,14 +49,18 @@ export class CategoryBar {
     parent.querySelector('.active-filters-section')?.remove();
 
     const bar = element('div', 'active-filters-section');
-    if (filters.active('circle').length) bar.appendChild(this.circlePill());
-    BAR.forEach((category, i) => bar.appendChild(this.pill(category, i < BAR.length / 2 ? 'top-right' : 'top-left')));
-    if (['circle', ...this.moreKeys, ...BAR.map(({ key }) => key)].some(key => filters.active(key).length)) {
+    const categories = [...this.extra, ...BAR];
+    const pills = categories.map((category, i) => this.pill(category, i < categories.length / 2 ? 'top-right' : 'top-left'));
+    if (filters.active('circle').length) pills.push(this.circlePill());
+    const active = pills.filter(pill => pill.classList.contains('filter-pill-active'));
+    bar.append(...pills.filter(pill => !active.includes(pill)));   // erste Zeile: was noch zur Wahl steht
+    if (active.length) {                                          // zweite Zeile: „alles löschen“, dann was gerade filtert
       const clearAll = element('div', 'filter-pill filter-pill-clear-all', onClearAll);
-      setTooltip(clearAll, appContext.i18n?.t('filter.clearAll') || 'Clear all filters', 'top-left');
+      setTooltip(clearAll, appContext.i18n?.t('filter.clearAll') || 'Clear all filters', 'top-right');
       asButton(clearAll);
       clearAll.innerHTML = `<i class="${ICONS.close}"></i>`;
-      bar.appendChild(clearAll);
+      active.forEach((pill, i) => pill.setAttribute('data-microtip-position', i < 2 ? 'top-right' : 'top-left'));
+      bar.append(element('div', 'filter-row-break'), clearAll, ...active);
     }
     parent.insertBefore(bar, before);
   }
@@ -68,7 +72,7 @@ export class CategoryBar {
     pill.dataset.category = 'circle';
     setTooltip(pill, appContext.i18n?.t('searchResults.clearFilters') || 'Clear filter', 'top-right');
     asButton(pill, { name: `${filters.label('circle', 'circle')}, ${pill.getAttribute('aria-label')}` });
-    pill.innerHTML = `${filters.label('circle', 'circle')} <i class="${ICONS.close}"></i>`;
+    pill.innerHTML = `<i class="${ICONS.close} pill-clear-x"></i>${filters.label('circle', 'circle')}`;
     return pill;
   }
 
@@ -86,21 +90,21 @@ export class CategoryBar {
     setTooltip(pill, isBookmarks ? `${hint} (${appContext.bookmarks?.getCount() || 0})` : hint, tooltipPosition);
     asButton(pill, { pressed: active.length > 0 });
     pill.innerHTML = active.length && !isBookmarks ? this.activeHtml(key, active, icon) : `<i class="${icon}"></i>`;   // ohne Auswahl: Name nur im Tooltip
-    if (!active.length || isBookmarks) return pill;
+    if (!active.length) return pill;
 
     if (key === 'doorState') pill.classList.add(`filter-pill-${active[0]}`);
-    pill.appendChild(element('i', 'fas fa-times pill-clear-x', () => filters.clear(key)));
+    pill.prepend(element('i', `${ICONS.close} pill-clear-x`, () => filters.clear(key)));   // anstelle des Symbols der Kategorie
     return pill;
   }
 
-  /** Symbol + gewählter Wert; mehrere Werte: „Wert +N“ @param {string} key @param {string[]} active @param {string} categoryIcon */
-  activeHtml(key, active, categoryIcon) {
+  /** Gewählter Wert; mehrere: „Wert +N“ @param {string} key @param {string[]} active @param {string} _categoryIcon für Werte ohne Text (nearest-mode.js) */
+  activeHtml(key, active, _categoryIcon) {
     const { filters } = this.o, [value] = active;
     if (key === 'country') {
       const code = AppConfig.getCountryCode(value);
       return `<span class="fi fi-${code} flag-in-pill"></span> ${code.toUpperCase()}`;
     }
-    return `<i class="${filters.icon(key, value) || categoryIcon}"></i> ${filters.label(key, value)}${active.length > 1 ? ` +${active.length - 1}` : ''}`;
+    return `${filters.label(key, value)}${active.length > 1 ? ` +${active.length - 1}` : ''}`;
   }
 
   // ── Auswahl ─────────────────────────────────────────────────────────────
