@@ -52,8 +52,7 @@
 /* Zweite Zeile: was gerade filtert (category-bar.js) */
 .filter-row-break { flex-basis: 100%; }
 
-/* Das runde × (an aktiven Pillen und in der Zeile „Alle“ des Menüs) */
-.pill-clear-x,
+/* Das runde × an aktiven Pillen */
 .filter-pill .pill-clear-x {
   width: 18px;
   height: 18px;
@@ -195,10 +194,8 @@ body:has(> .filter-popover) .active-filters-section [role~="tooltip"]::after { o
   border-bottom: 2px solid var(--dropdown-border);
 }
 
-.filter-popover-item.filter-clear-option:hover {
-  background-color: rgba(128, 128, 128, 0.5);
-  color: var(--filter-clear-text);
-}
+.filter-clear-option .close-btn { --close-d: 18px; --close-icon: 13px; }
+.filter-clear-option:hover .close-btn { background: var(--close-hover-bg); color: var(--on-accent); }   /* überall in der Zeile, wie beim × der Einstellungen */
 
 /* ── Handy, Tablet und schmales Fenster (Mobile-UI) ── */
 @media (max-width: 1024px), (min-width: 600px) and (pointer: coarse) {

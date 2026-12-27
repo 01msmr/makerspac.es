@@ -123,7 +123,7 @@ export class CategoryBar {
 
     const none = element('div', 'filter-popover-item filter-clear-option', choose(() => filters.clear(key)));
     const all = appContext.i18n?.t('filter.all') || 'All';
-    none.innerHTML = `<i class="fas fa-times pill-clear-x"></i>${all}`;   // dasselbe × wie an der Pille
+    none.innerHTML = `<span class="close-btn"><i class="fas fa-xmark"></i></span>${all}`;   // das × der Fenster (close-button.css), nur kleiner; die ganze Zeile ist der Knopf
     asButton(none, { name: all });
     popover.appendChild(none);
     const active = filters.active(key);
