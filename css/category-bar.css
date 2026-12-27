@@ -97,8 +97,8 @@ body:has(> .filter-popover) .active-filters-section [role~="tooltip"]::after { o
 }
 
 .filter-pill.filter-pill-clear-all {
-  background-color: var(--grey-80);
-  color: var(--grey-40);
+  background-color: var(--filter-idle-bg);   /* wie eine Pille ohne Auswahl, hell wie dunkel */
+  color: var(--filter-idle-text);
   width: 26px;          /* Kreis so hoch wie die Pillen: 16px Inhalt + 5px oben und unten */
   padding: 5px 0;
   justify-content: center;
@@ -164,7 +164,7 @@ body:has(> .filter-popover) .active-filters-section [role~="tooltip"]::after { o
 }
 
 .filter-popover-item:hover {
-  background-color: var(--hover-text-color-active);
+  background-color: var(--dropdown-alt-border);   /* hell #ccc, dunkel #444: die Schrift bleibt in beiden lesbar */
 }
 
 .filter-popover-item.active {

@@ -67,7 +67,7 @@
   --overlay-intro-text: #444;
   --overlay-sep: #d0d0d0;
   --hover-text-color-active: #ccc;
-  --heading-muted: #707070;   /* Überschriften ohne Funktion (Einstellungen, „Mehr zu …“): leiser als die Zeilen; 4,6 : 1 auf #f6f6f6 */
+  --heading-muted: #626262;   /* Überschriften ohne Funktion (Einstellungen, „Mehr zu …“): leiser als die Zeilen; 5,1 : 1 auf #ebebeb */
 
   --text-muted: #888;         /* gedämpfter Text (Nearby, Overlay-Hinweise) */
   --text-faint: #aaa;         /* Scrollbar, Platzhalter */
@@ -80,7 +80,7 @@
   --on-accent: #fff;
   --warn-text: #a05000; --warn-bg: #fff8e6; --warn-border: #f0c060;   /* Hinweis „Anreicherung“ im „+“-Overlay */
   --round-button-bg: rgba(255, 255, 255, 0.9);   /* runde Knöpfe auf der Karte */
-  --settings-header-bg: var(--dropdown-alt-bg); --settings-icon: var(--focus-color);
+  --settings-header-bg: #ebebeb; --settings-icon: var(--focus-color);   /* Grau setzt die Einstellungen von der Liste ab */
   --button-quiet-bg: #e0e0e0; --button-quiet-bg-hover: #d0d0d0; --button-quiet-text: var(--grey-20); --button-quiet-text-hover: var(--grey-20);
   --qr-bg: #f5f5f5;
   --badge-bg: rgba(248, 248, 248, 0.85); --badge-text: var(--grey-20);   /* Entfernung am Listeneintrag */
@@ -133,14 +133,14 @@
     --search-focus-opacity: 1;
     --hover-text-color: #aaa;
     --hover-text-color-active: #ddd;
-    --heading-muted: #a0a0a0;   /* 4,8 : 1 auf #333 */
+    --heading-muted: #a6a6a6;   /* 4,8 : 1 auf #393939 */
     --overlay-tab-bg: #3a3a3a;
     --overlay-tab-border: #555;
     --overlay-intro-text: #bbb;
     --overlay-sep: #555;
     --warn-text: #f0b060; --warn-bg: #2a1a00; --warn-border: #6a4000;
     --round-button-bg: var(--dropdown-bg);
-    --settings-header-bg: var(--dropdown-bg); --settings-icon: var(--space-hover);
+    --settings-header-bg: #393939; --settings-icon: var(--space-hover);
     --button-quiet-bg: var(--grey-27); --button-quiet-bg-hover: var(--grey-33);
     --button-quiet-text: var(--grey-67); --button-quiet-text-hover: var(--grey-80);
     --qr-bg: white;
@@ -182,14 +182,14 @@
   --search-focus-opacity: 1;
   --hover-text-color: #aaa;
   --hover-text-color-active: #ddd;
-  --heading-muted: #a0a0a0;   /* 4,8 : 1 auf #333 */
+  --heading-muted: #a6a6a6;   /* 4,8 : 1 auf #393939 */
   --overlay-tab-bg: #3a3a3a;
   --overlay-tab-border: #555;
   --overlay-intro-text: #bbb;
   --overlay-sep: #555;
   --warn-text: #f0b060; --warn-bg: #2a1a00; --warn-border: #6a4000;
   --round-button-bg: var(--dropdown-bg);
-  --settings-header-bg: var(--dropdown-bg); --settings-icon: var(--space-hover);
+  --settings-header-bg: #393939; --settings-icon: var(--space-hover);
   --button-quiet-bg: var(--grey-27); --button-quiet-bg-hover: var(--grey-33);
   --button-quiet-text: var(--grey-67); --button-quiet-text-hover: var(--grey-80);
   --qr-bg: white;

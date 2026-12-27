@@ -63,6 +63,8 @@ oder nachbauen. Beispiel Schließen-×: `closeButtonHtml()` (`shared/close-butto
 
 JS setzt nur `--status-color: var(--space-…)`; `--status-fill` folgt daraus (`main-components.css`). Nie dunkle Farben per `@media` nachbessern, sondern in `STATUS_COLOURS` (Wächter `tests/status-fill.test.js`).
 
+**Hell und Dunkel immer gespiegelt behandeln:** jede Farbänderung in beiden machen, mit gleichem Abstand zum Grund (hell dunkler ↔ dunkel heller); nie nur einen Modus ändern.
+
 **Alle übrigen Farben, hell und dunkel: `main-layout.css`, drei Blöcke direkt untereinander** (Karte, eingebettete Karte und Admin laden sie):
 `:root` = hell · `@media (prefers-color-scheme: dark)` = Gerät dunkel und nicht „Hell“ eingestellt · `[data-color-scheme="dark"]` = „Dunkel“ eingestellt (dieselben Werte).
 Neue Farbe → Variable in alle drei, im Bauteil nur `var(--…)`. Kein weiteres `@media (prefers-color-scheme)`, sonst gilt dort die Einstellung nicht (Wächter `tests/color-scheme.test.js`).
