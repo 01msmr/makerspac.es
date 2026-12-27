@@ -248,14 +248,14 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       await page.keyboard.press('ArrowLeft');
       await page.waitForTimeout(600);
       const ring = await circle(page);
-      const look = () => page.locator('path.nearby-circle-draggable').evaluate(el => [getComputedStyle(el).fillOpacity, getComputedStyle(el).strokeOpacity, el.getAttribute('mask')].join(' '));
+      const look = () => page.locator('path.nearby-circle-draggable').evaluate(el => [getComputedStyle(el).fillOpacity, getComputedStyle(el).strokeOpacity, el.getAttribute('clip-path')].join(' '));
       await page.mouse.move(5, 795);
       await until(async () => assert.equal(await look(), '0.15 0.5 url(#nearby-cross)', 'in Ruhe: leichte Fläche mit Rand und Kreuz'));
       await page.mouse.move(ring.x + ring.width / 4, ring.y + ring.height / 2);
       await until(async () => assert.equal(await look(), '0.5 0 url(#nearby-cross)', 'unter der Maus: deckender, ohne Rand'));
       await page.keyboard.press('Escape');
       await page.locator(POP).waitFor({ state: 'detached' });
-      assert.equal(await page.locator('path.nearby-circle-draggable, mask').count(), 0);
+      assert.equal(await page.locator('path.nearby-circle-draggable, clipPath').count(), 0);
     }),
 
     desktop('Umkreis: Pfeile in der Pille, ← →, Klick auf den Wert und Ziehen; Liste und Kreis folgen', async page => {
