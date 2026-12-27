@@ -4,7 +4,6 @@
 /* „Im Umkreis bis 25 km [11 von 11]“ bleibt in einer Zeile */
 #suggestions-dropdown .radius-header { padding-inline: 6px; white-space: nowrap; }
 .radius-header .country-filter-button { padding-inline: 5px; margin-left: 0; }
-.radius-outside { padding: 5px 9px 4px 7px; font-weight: bold; }
 
 /* Entfernungs-Pille: ohne Ort gestrichelt wie der Kreis, mit Ort gefüllt wie jeder Filter; offen ein Menü mit Feld */
 .filter-pill.filter-pill-radius.filter-pill-passive:not(:hover) { padding: 3px 8px 3px 6px; border: 2px dashed var(--space-hover); background: color-mix(in srgb, var(--space-hover-fill) 8%, var(--dropdown-bg)); color: var(--space-hover); }
