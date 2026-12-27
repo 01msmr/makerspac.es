@@ -146,11 +146,14 @@ test('Abläufe', { concurrency: 4 }, async t => {
         await eventually(async () => assert.match(await hash(page), /\/41(\/|$)/));
         await dot.waitFor({ state: 'attached' });
         await noSideways(page);
-        // Die Liste ist nicht auf diesen Space eingeschränkt, auch nicht nach dem Neuladen (24.12.: man kam nicht mehr heraus); das × der Filterleiste zeigt wieder alles
+        // Die Liste ist nicht auf diesen Space eingeschränkt, auch nicht nach dem Neuladen (24.12.: man kam nicht mehr heraus); das × der Länder-Pille zeigt wieder alles
         await page.reload(); await ready(page);
         await eventually(async () => assert.deepEqual([await page.locator('.leaflet-popup').count(), await page.locator(ITEMS).count() > 100], [1, true]));
         const inCountry = await page.locator(ITEMS).count();
-        await page.locator('.filter-pill-clear-all:visible').first().click();
+        assert.equal(await page.locator('.filter-pill-clear-all').count(), 0, 'ein Filter: sein × genügt');
+        const country = page.locator('.filter-pill[data-category="country"].filter-pill-active');
+        await country.hover();
+        await country.locator('.pill-clear-x').click();
         await eventually(async () => { assert.equal(await hash(page), '#/'); assert.ok(await page.locator(ITEMS).count() > inCountry); });
         // Schiebt man das Popup unter die Meldung, macht sie Platz; danach ist sie wieder da
         await page.evaluate(() => {   // Pin fest auf die Karte: beim Verschieben darf ihn keine Bündelung schließen, und kein Flug läuft mehr

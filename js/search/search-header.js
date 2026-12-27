@@ -183,7 +183,6 @@ export class SearchHeader {
     });
 
     this.autocompleteManager = new AutocompleteManager(this.json, this.searchBar, this.searchFilter);
-    this.autocompleteManager.hasPlace = () => this.pillsManager?.getPillsArray().length;
     this.autocompleteManager.onSelect((/** @type {any} */ suggestion) => {
       if (suggestion.type === 'country') {
         const typed = this.searchBar.value;

@@ -7,6 +7,7 @@ import { todayWeekday } from '../data/date-utils.js';
 import { WEEKLY_ANY, STATUS_ANY } from './filter-config.js';
 import { placePopover } from '../shared/layout-mode.js';
 import { arrowKeys, asButton } from '../shared/keyboard.js';
+import { hasPlacePill } from './search-pills.js';
 
 const { ui: ICONS } = AppConfig.icons;
 
@@ -52,12 +53,15 @@ export class CategoryBar {
     if (filters.active('circle').length) pills.push(this.circlePill());
     const active = pills.filter(pill => pill.classList.contains('filter-pill-active'));
     const rows = [pills.filter(pill => !active.includes(pill))];   // erste Zeile: was noch zur Wahl steht
-    if (active.length) {                                          // zweite Zeile: „alles löschen“, dann was gerade filtert
-      const clearAll = element('div', 'filter-pill filter-pill-clear-all', onClearAll);
-      setTooltip(clearAll, appContext.i18n?.t('filter.clearAll') || 'Clear all filters');
-      asButton(clearAll);
-      clearAll.innerHTML = `<i class="${ICONS.close}"></i>`;
-      rows.push([clearAll, ...active]);
+    if (active.length) {                                          // zweite Zeile: was gerade filtert
+      if (active.length > 1 || hasPlacePill()) {   // „alles löschen“ davor erst, wenn es mehr entfernt als das × an der einen Pille
+        const clearAll = element('div', 'filter-pill filter-pill-clear-all', onClearAll);
+        setTooltip(clearAll, appContext.i18n?.t('filter.clearAll') || 'Clear all filters');
+        asButton(clearAll);
+        clearAll.innerHTML = `<i class="${ICONS.close}"></i>`;
+        active.unshift(clearAll);
+      }
+      rows.push(active);
     }
     rows.forEach((row, n) => {
       if (n) bar.append(element('div', 'filter-row-break'));

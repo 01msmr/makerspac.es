@@ -8,6 +8,9 @@
 // Pills innerhalb der Searchbar
 // ═══════════════════════════════════════════════════════════════════════════════
 
+/** Steht schon ein Ort (Stadt, PLZ) als Pille im Suchfeld? Werkzeug-Pillen zählen nicht */
+const hasPlacePill = () => !!document.querySelector('.search-pill:not([data-type="tool"])');
+
 /**
  * Verwaltet die Filter-Pills in der Suchleiste (Stadt, Land, Style).
  * Pills werden als `Map<id, Pill>` gehalten; Änderungen triggern `onChangeCallback`.
@@ -300,4 +303,4 @@ class SearchPillsManager {
   }
 }
 
-export { SearchPillsManager };
+export { SearchPillsManager, hasPlacePill };

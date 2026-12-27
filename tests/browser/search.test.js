@@ -12,6 +12,8 @@ const pill = key => `.active-filters-section .filter-pill[data-category="${key}"
 const option = (page, n) => page.locator('.filter-popover .filter-popover-item').nth(n);
 const count = page => page.locator(ITEM).count();
 const isActive = (page, key) => page.locator(`${pill(key)}.filter-pill-active`).count();
+/** Land abwählen: bei nur diesem einen Filter gibt es kein „alles löschen“, sein × liegt über dem Symbol */
+const dropCountry = async page => { await page.hover(pill('country')); await page.click(`${pill('country')} .pill-clear-x`); };
 async function until(check, ms = 8000) {
   for (const end = Date.now() + ms; ;) {
     try { return await check(); } catch (e) { if (Date.now() > end) throw e; await new Promise(r => setTimeout(r, 100)); }
@@ -78,6 +80,7 @@ test('Such-Kopf', { concurrency: 4 }, async t => {
     }),
 
     flow('Filter-Leiste: Auswahl, Mehrfachauswahl, einzeln und ganz löschen', DESKTOP, async page => {
+      assert.equal(await page.locator('.filter-pill-clear-all').count(), 0, 'ein Filter (Land): sein × genügt');
       const all = await count(page);
       assert.deepEqual(await page.locator('.active-filters-section .filter-pill[data-category]').evaluateAll(l => l.map(e => e.dataset.category)),
         ['radius', 'bookmarks', 'style', 'doorState', 'weekly', 'workshops', 'country']);
@@ -155,7 +158,7 @@ test('Such-Kopf', { concurrency: 4 }, async t => {
     }),
 
     flow('Trefferliste ohne Land: nach Größe sortiert, Pfeile springen zum nächsten Land, Klick auf das Land filtert', DESKTOP, async page => {
-      await page.click('.filter-pill-clear-all');
+      await dropCountry(page);
       const heads = page.locator('#suggestions-dropdown .country-group-header');
       await until(async () => assert.ok(await heads.count() > 3));
       const totals = Object.values(Object.groupBy(spaces(), s => s.loc.country)).map(l => l.length).sort((a, b) => b - a);
@@ -170,7 +173,7 @@ test('Such-Kopf', { concurrency: 4 }, async t => {
     }),
 
     flow('Trefferliste: die Länder-Zeile bleibt oben, bis die nächste sie ablöst; Pfeile führen hin und zurück', DESKTOP, async page => {
-      await page.click('.filter-pill-clear-all');
+      await dropCountry(page);
       await until(async () => assert.ok(await page.locator('#suggestions-dropdown .country-group-header').count() > 3));
       const list = page.locator('#suggestions-dropdown');
       assert.equal(await list.evaluate(el => getComputedStyle(el).overscrollBehaviorY), 'none');

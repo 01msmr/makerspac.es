@@ -6,6 +6,7 @@
 
 import { appContext } from '../shared/app-context.js';
 import { isMobileUI } from '../shared/layout-mode.js';
+import { hasPlacePill } from './search-pills.js';
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // AUTOCOMPLETE MANAGER
@@ -31,8 +32,6 @@ class AutocompleteManager {
     this.suggestions = [];
     this.focusedIndex = -1;
     this.onSelectCallback = null;
-    /** Ist schon eine Orts-Pille aktiv? (setzt search-header.js) @type {(() => unknown) | null} */
-    this.hasPlace = null;
     this.minChars = 2;
 
     // Pre-build city index once — never changes at runtime
@@ -61,7 +60,7 @@ class AutocompleteManager {
    * @param {string} query
    */
   generateSuggestions(query) {
-    if (this.searchBar.value.endsWith(' ') || query.length < this.minChars || this.hasPlace?.()) {   // ein Ort genügt: ein zweiter träfe nie zusammen mit ihm
+    if (this.searchBar.value.endsWith(' ') || query.length < this.minChars || hasPlacePill()) {   // ein Ort genügt: ein zweiter träfe nie zusammen mit ihm
       this.hide();
       return;
     }

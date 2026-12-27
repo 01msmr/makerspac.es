@@ -98,7 +98,7 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       assert.ok(STEPS.includes(auto), `${auto} km`);
       await until(async () => assert.ok(await rows().count() >= 5 && (await distances()).every(d => d <= auto + 0.5)));
       await until(async () => assert.equal(await pill.getAttribute('aria-label'), `${auto} km um 42275`));
-      assert.equal(await page.locator('.filter-pill-clear-all').count(), 1, '„alles löschen“ auch hier');
+      assert.equal(await page.locator('.filter-pill-clear-all').count(), 1, 'Umkreis und Laser: „alles löschen“');
       const [dx, dy, left] = await pill.evaluate(el => {
         const mid = node => { const r = node.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; };
         const icon = mid(el.querySelector('i:first-child')), x = mid(el.querySelector('.pill-clear-x'));
