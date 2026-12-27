@@ -73,7 +73,7 @@ export class CategoryBar {
     pill.dataset.category = 'circle';
     setTooltip(pill, appContext.i18n?.t('searchResults.clearFilters') || 'Clear filter');
     asButton(pill, { name: `${filters.label('circle', 'circle')}, ${pill.getAttribute('aria-label')}` });
-    pill.innerHTML = `<i class="${ICONS.close} pill-clear-x"></i>${filters.label('circle', 'circle')}`;
+    pill.innerHTML = `${filters.label('circle', 'circle')} <i class="${ICONS.close}"></i>`;
     return pill;
   }
 
@@ -90,22 +90,22 @@ export class CategoryBar {
     const hint = (appContext.i18n?.t('filter.tooltip') || '{name}').replace('{name}', name);   // „Favoriten-Filter“
     setTooltip(pill, isBookmarks ? `${hint} (${appContext.bookmarks?.getCount() || 0})` : hint);
     asButton(pill, { pressed: active.length > 0 });
-    pill.innerHTML = active.length && !isBookmarks ? this.activeHtml(key, active) : `<i class="${icon}"></i>`;   // ohne Auswahl: Name nur im Tooltip
-    if (!active.length) return pill;
+    pill.innerHTML = active.length && !isBookmarks ? this.activeHtml(key, active, icon) : `<i class="${icon}"></i>`;   // ohne Auswahl: Name nur im Tooltip
+    if (!active.length || isBookmarks) return pill;
 
     if (key === 'doorState') pill.classList.add(`filter-pill-${active[0]}`);
-    pill.prepend(element('i', `${ICONS.close} pill-clear-x`, () => filters.clear(key)));   // anstelle des Symbols der Kategorie
+    pill.appendChild(element('i', `${ICONS.close} pill-clear-x`, () => filters.clear(key)));   // erst beim Überfahren, über dem Symbol (CSS)
     return pill;
   }
 
-  /** Gewählter Wert; mehrere: „Wert +N“ @param {string} key @param {string[]} active */
-  activeHtml(key, active) {
+  /** Symbol + gewählter Wert; mehrere Werte: „Wert +N“ @param {string} key @param {string[]} active @param {string} categoryIcon */
+  activeHtml(key, active, categoryIcon) {
     const { filters } = this.o, [value] = active;
     if (key === 'country') {
       const code = AppConfig.getCountryCode(value);
       return `<span class="fi fi-${code} flag-in-pill"></span> ${code.toUpperCase()}`;
     }
-    return `${filters.label(key, value)}${active.length > 1 ? ` +${active.length - 1}` : ''}`;
+    return `<i class="${filters.icon(key, value) || categoryIcon}"></i> ${filters.label(key, value)}${active.length > 1 ? ` +${active.length - 1}` : ''}`;
   }
 
   // ── Auswahl ─────────────────────────────────────────────────────────────

@@ -101,8 +101,8 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       await until(async () => assert.ok(await rows().count() >= 5 && (await distances()).every(d => d <= auto + 0.5)));
       await until(async () => assert.equal(await pill.getAttribute('aria-label'), `${auto} km um 42275`));
       assert.equal(await page.locator('.filter-pill-clear-all').count(), 1, '„alles löschen“ auch hier');
-      const [dx, dy] = await pill.evaluate(el => { const p = el.getBoundingClientRect(), x = el.querySelector('.pill-clear-x').getBoundingClientRect(); return [x.x + x.width / 2 - p.x, x.y + x.height / 2 - (p.y + p.height / 2)]; });
-      assert.ok(Math.abs(dx - 13) < 1 && Math.abs(dy) < 1, `das × sitzt konzentrisch im linken Ende: ${dx} ${dy}`);
+      const [dx, dy] = await pill.evaluate(el => { const p = el.getBoundingClientRect(), x = el.querySelector('.pill-clear-x').getBoundingClientRect(); return [p.right - (x.x + x.width / 2), x.y + x.height / 2 - (p.y + p.height / 2)]; });
+      assert.ok(Math.abs(dx - 13) < 1 && Math.abs(dy) < 1, `das × sitzt konzentrisch im rechten Ende: ${dx} ${dy}`);
       await pill.locator('.pill-clear-x').dispatchEvent('click');
       await until(async () => assert.ok(await rows().count() >= all));
       const near = await distances(), total = await rows().count();

@@ -49,6 +49,17 @@ test('Such-Kopf', { concurrency: 4 }, async t => {
       const spot = async q => page.locator(q).boundingBox();
       const [idle, clear, chosen] = [await spot(pill('style')), await spot('.filter-pill-clear-all'), await spot(pill('workshops'))];
       assert.ok(chosen.y > idle.y + 20 && Math.abs(clear.y - chosen.y) < 1 && clear.x < chosen.x, 'was filtert, steht in der zweiten Zeile hinter „alles löschen“');
+      const look = () => page.locator(pill('workshops')).evaluate(el => {
+        const mid = q => { const r = el.querySelector(q).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; };
+        const [a, b] = [mid('.pill-clear-x'), mid(':scope > i:first-child')];
+        return { shown: getComputedStyle(el.querySelector('.pill-clear-x')).opacity, off: Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1])) };
+      });
+      await page.mouse.move(300, 700);
+      assert.equal((await look()).shown, '0', 'ohne Maus: das Symbol der Kategorie');
+      await page.hover(pill('workshops'));
+      const hovered = await look();
+      assert.equal(hovered.shown, '1');
+      assert.ok(hovered.off < 1.5, `das × liegt über dem Symbol: ${hovered.off}`);
       await page.click(pill('workshops'));
       assert.equal(await page.locator('.filter-popover .active').count(), 1);
       await option(page, 1).click();

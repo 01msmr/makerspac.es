@@ -52,11 +52,13 @@
 /* Zweite Zeile: was gerade filtert (category-bar.js) */
 .filter-row-break { flex-basis: 100%; }
 
-/* Das runde × an aktiven Pillen */
-.filter-pill .pill-clear-x {
+/* Aktive Pille: beim Überfahren liegt das runde × über dem Symbol → Klick hebt den Filter auf */
+.filter-pill-active .pill-clear-x {
+  position: absolute;
+  left: 4px;            /* konzentrisch im runden Ende der 26 px hohen Pille */
+  top: 4px;
   width: 18px;
   height: 18px;
-  flex-shrink: 0;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -64,10 +66,19 @@
   background: var(--space-closed-fill);
   color: white;
   font-size: 0.72em;
+  opacity: 0;
+  cursor: pointer;
+  pointer-events: none;
 }
 
-/* Aktive Pille: das × vorn, konzentrisch im runden Ende der 26 px hohen Pille */
-.filter-pill-active:has(> .pill-clear-x) { padding-left: 4px; gap: 5px; }
+.filter-pill-active:hover .pill-clear-x {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Das Symbol sitzt genau unter dem ×: gleiche Mitte, gleiches Feld */
+.filter-pill-active:has(> .pill-clear-x) > i:first-child { width: 18px; margin-left: -4px; text-align: center; }
+.filter-pill-active:has(> .pill-clear-x) > .flag-in-pill:first-child { width: 16px; margin-left: -3px; }   /* die Flagge behält 4 : 3 */
 
 /* Bei offenem Menü keine Sprechblase: sie legte sich über das Suchfeld */
 body:has(> .filter-popover) .active-filters-section [role~="tooltip"]::before,

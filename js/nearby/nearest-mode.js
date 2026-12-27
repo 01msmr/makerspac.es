@@ -273,7 +273,7 @@ export function enable(header) {
   extend(filters, 'active', (old, key) => (key === 'radius' ? (at ? [String(at.limit ?? 'here')] : []) : old(key)));   // schon der Ort zählt: Pille gefüllt
   extend(filters, 'toggle', (old, key, option) => (key === 'radius' ? choose(Number(option) === at?.limit ? null : Number(option)) : old(key, option)));
   extend(filters, 'clear', (old, key) => (key === 'radius' ? choose(null) : old(key)));   // „Alle“ und × der Pille: nur die Grenze, der Ort bleibt
-  extend(bar, 'activeHtml', (old, key, ...args) => (key !== 'radius' ? old(key, ...args) : at?.limit ? `${at.limit} km` : `<i class="${AppConfig.icons.ui.crosshairs}"></i>`));
+  extend(bar, 'activeHtml', (old, key, ...args) => (key !== 'radius' ? old(key, ...args) : at?.limit ? `<span>${at.limit}<span class="pill-unit"> km</span></span>` : `<i class="${AppConfig.icons.ui.crosshairs}"></i>`));
   extend(bar, 'optionHtml', (old, key, option) => (key === 'radius'
     ? `<span>${t('lcUpTo').replace('{km}', option)}</span> <span class="country-total-count">(${totalWithin(Number(option))})</span>` : old(key, option)));
 
@@ -283,6 +283,7 @@ export function enable(header) {
     const pill = old(category);
     if (category.key !== 'radius') return pill;
     pill.classList.add('filter-pill-radius');
+    if (at?.limit) pill.classList.add('has-limit');
     if (!at?.limit) pill.querySelector('.pill-clear-x')?.remove();   // ohne Grenze gibt es nichts abzuwählen; den Ort beendet das × an der PLZ
     const tip = !at ? t('lcTipNone') : (at.limit ? t('lcTipLimit').replace('{km}', String(at.limit)) : t('lcTipHere')).replace('{place}', at.place || '…');
     pill.setAttribute('aria-label', tip);
