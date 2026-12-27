@@ -66,7 +66,7 @@ export class NearbyHeader {
     this.hint = new NearbyHint(() => this.popover.isOpen, (event) => this.foundAt(event));
     this.setupTriggers();
     if (isTouch() || isPhone()) return;
-    this.listParts = listParts;   // mit Maus: Umkreis als Filter der Trefferliste statt eigenem Fenster
+    this.listParts = listParts;   // mit Maus: Trefferliste nach Entfernung statt eigenem Fenster
     (await import('./nearest-mode.js')).enable(this);
   }
 

@@ -221,8 +221,8 @@ listing-core.js     → Item-Rendering, Hover, i18n-Cache
 layout-mode.js      → isMobileUI()/isTablet()/isPhone() + Grid-Maße (SSOT der Media-Queries, Leaf)
 dropdown-pager.js   → Blättern/Snap-Grid/Nummern im Dropdown (Phone/Tablet)
 mobile-filter.js    → Mobile Filter-Sheet
-nearby-header.js    → „In der Nähe“ (Rechtsklick / langes Tippen): Ablauf + Zustand; mit Maus allein nearest-mode.js = Umkreis als Filter der
-                       Trefferliste (kein Fenster); nearby-popover.js = Tablet/Touch-Laptop, nearby-panel.js = Handy,
+nearby-header.js    → „In der Nähe“ (Rechtsklick / langes Tippen): Ablauf + Zustand; mit Maus allein nearest-mode.js = Trefferliste nach Entfernung,
+                       der Kreis filtert nichts (kein Fenster); nearby-popover.js = Tablet/Touch-Laptop, nearby-panel.js = Handy,
                        nearby-circle.js = Kreis, nearby-radius.js = Regler, nearby-hint.js = Hinweis am Mauszeiger, long-press.js (Leaf)
 keyboard.js         → Knöpfe ohne Maus bedienbar: asButton() für jedes klickbare <div>/<span> (Wächter tests/browser/keyboard.test.js)
 place.js            → reine Regeln: Adress-Kürzel (slug), PLZ, Entfernung, escapeHtml (Karte UND tools/build-pages.js)
