@@ -884,12 +884,13 @@ test('Karte', { concurrency: 4 }, async t => {
       await until(async () => assert.equal(await names.count(), 7));
       const cut = await names.evaluateAll(lines => lines.map(line => line.querySelector('span')).filter(name => name.offsetWidth < name.scrollWidth && name.offsetWidth < 240).length);
       assert.equal(cut, 0, 'nur sehr lange Namen (über 240 px) werden gekürzt');
+      // erst messen und drehen, wenn die Liste ausgewachsen ist: solange sie wächst, liegt unter der Zeile noch die Karte
+      await page.locator('.cluster-names').evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)));
       const zoomBefore = await page.evaluate(() => window.app.map.getZoom()), line = await names.first().boundingBox();
       await page.mouse.move(line.x + 20, line.y + line.height / 2);
       await page.mouse.wheel(0, -200);
       await page.waitForTimeout(600);
       assert.equal(await page.evaluate(() => window.app.map.getZoom()), zoomBefore, 'auch eine kurze Liste zoomt die Karte nicht');
-      await page.locator('.cluster-names').evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)));   // erst messen, wenn sie ausgewachsen ist
       const list = await page.locator('.cluster-names').boundingBox();
       const onTop = await page.evaluate(({ x, y, width, height }) => {
         const map = window.app.map, middle = [x + width / 2, y + height / 2];
