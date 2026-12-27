@@ -172,10 +172,10 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       const limit = marks[1].ring, pins = () => page.evaluate(() => window.app.searchFilter.lastFilteredIds.size);
       const inView = () => page.evaluate(() => { const { map } = window.app, c = window.app.nearbyHeader.circle.layer; return map.getBounds().contains(c.getBounds()) && c.getBounds().toBBoxString() && (map.latLngToContainerPoint(c.getBounds().getSouthWest()).y - map.latLngToContainerPoint(c.getBounds().getNorthEast()).y) >= map.getSize().y / 3 - 1; });
       await heads.nth(1).locator('.country-filter-button').hover();
-      assert.equal(await page.locator('.leaflet-overlay-pane path[stroke-dasharray="3 5"]').count(), 1, 'Vorschau beim Überfahren');
+      assert.equal(await page.locator('.leaflet-nearby-pane path[stroke-dasharray="3 5"]').count(), 1, 'Vorschau beim Überfahren');
       await heads.nth(1).locator('.country-filter-button').click();
       await until(async () => assert.equal(await circleKm(), limit));
-      assert.equal(await page.locator('.leaflet-overlay-pane path[stroke-dasharray="3 5"]').count(), 0);
+      assert.equal(await page.locator('.leaflet-nearby-pane path[stroke-dasharray="3 5"]').count(), 0);
       assert.equal(await rows().count(), total, 'die Liste bleibt vollständig');
       assert.equal(await pins(), total, 'die Pins auch');
       assert.match(await pill.innerText(), new RegExp(`${limit} km`));

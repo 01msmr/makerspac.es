@@ -65,14 +65,14 @@ export function enable(header) {
     circle.layer.setStyle({ weight: 2, dashArray: '6 6' });
     moveDot(at);
   };
-  /** Punkt in der Mitte, in Randfarbe; in der Ebene der Flächen, also unter Pins und Popups @param {{ lat: number, lng: number }} to */
+  /** Punkt in der Mitte, in Randfarbe; in der Ebene des Umkreises, also unter Pins und Popups @param {{ lat: number, lng: number }} to */
   const moveDot = (to) => {
-    dot ??= L.circleMarker([to.lat, to.lng], { radius: 4, stroke: false, fillOpacity: 1, fillColor: AppConfig.getHoverColor(), interactive: false, className: 'nearest-dot' }).addTo(map);
+    dot ??= L.circleMarker([to.lat, to.lng], { radius: 4, stroke: false, fillOpacity: 1, fillColor: AppConfig.getHoverColor(), interactive: false, pane: 'nearby', className: 'nearest-dot' }).addTo(map);
     dot.setLatLng([to.lat, to.lng]);
   };
   const showPreview = (/** @type {number} */ km) => {
     hidePreview();
-    if (at && km !== at.km) preview = L.circle([at.lat, at.lng], { radius: km * 1000, fill: false, weight: 1, dashArray: '3 5', color: AppConfig.getHoverColor(), interactive: false }).addTo(map);
+    if (at && km !== at.km) preview = L.circle([at.lat, at.lng], { radius: km * 1000, fill: false, weight: 1, dashArray: '3 5', color: AppConfig.getHoverColor(), interactive: false, pane: 'nearby' }).addTo(map);   // in der Ebene „overlay“ stand die Seite beim Zeichnen über 0,5 s
   };
   const hidePreview = () => { preview?.remove(); preview = null; };
   /** Überfahren oder Fokus zeigt, wie weit die Größe reicht @param {Element} el @param {number} km */
