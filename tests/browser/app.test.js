@@ -151,9 +151,13 @@ test('Abläufe', { concurrency: 4 }, async t => {
         await eventually(async () => assert.deepEqual([await page.locator('.leaflet-popup').count(), await page.locator(ITEMS).count() > 100], [1, true]));
         const inCountry = await page.locator(ITEMS).count();
         assert.equal(await page.locator('.filter-pill-clear-all').count(), 0, 'ein Filter: sein × genügt');
-        const country = page.locator('.filter-pill[data-category="country"].filter-pill-active');
-        await country.hover();
-        await country.locator('.pill-clear-x').click();
+        const chip = page.locator('.mf-chip[data-key="country"] .mf-chip-remove:visible');   // Handy/Tablet: Chip-Leiste
+        if (await chip.count()) await chip.click();
+        else {
+          const country = page.locator('.filter-pill[data-category="country"].filter-pill-active');
+          await country.hover();
+          await country.locator('.pill-clear-x').click();
+        }
         await eventually(async () => { assert.equal(await hash(page), '#/'); assert.ok(await page.locator(ITEMS).count() > inCountry); });
         // Schiebt man das Popup unter die Meldung, macht sie Platz; danach ist sie wieder da
         await page.evaluate(() => {   // Pin fest auf die Karte: beim Verschieben darf ihn keine Bündelung schließen, und kein Flug läuft mehr
