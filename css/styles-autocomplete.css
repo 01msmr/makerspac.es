@@ -128,7 +128,7 @@
   gap: 4px;
   white-space: nowrap;
   flex-shrink: 0;
-  cursor: default;
+  cursor: pointer;   /* die ganze Pille löscht */
   transition: all var(--dur-quick) ease;
   pointer-events: auto;
   /* Pills sind klickbar */
