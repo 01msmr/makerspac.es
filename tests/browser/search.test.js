@@ -31,6 +31,11 @@ test('Such-Kopf', { concurrency: 4 }, async t => {
       await page.click('#search-bar');
       await page.keyboard.type(alone.loc.city.slice(0, 6));
       await page.locator('.autocomplete-pill').first().waitFor();
+      await page.keyboard.press('Space');   // tippt nur ein Leerzeichen, nimmt nichts an
+      await page.waitForTimeout(500);
+      assert.deepEqual([await page.inputValue('#search-bar'), await page.locator('.search-pill').count()], [`${alone.loc.city.slice(0, 6)} `, 0]);
+      await page.keyboard.press('Backspace');
+      await page.locator('.autocomplete-pill').first().waitFor();
       await page.keyboard.press('Enter');
       await until(async () => assert.equal(await page.locator('.search-pill').count(), 1));
       await page.waitForTimeout(800);

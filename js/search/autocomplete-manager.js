@@ -231,7 +231,7 @@ class AutocompleteManager {
           newIndex = this.focusedIndex >= numSuggestions - 1 ? 0 : this.focusedIndex + 1;
         }
         this.setFocus(newIndex);
-      } else if (e.code === 'Enter' || e.code === 'Space') {
+      } else if (e.code === 'Enter') {   // die Leertaste tippt nur: so lässt sich jeder Vorschlag übergehen
         if (numSuggestions === 0) return;
         const indexToSelect = (this.focusedIndex === -1 && numSuggestions === 1) ? 0 : this.focusedIndex;
         if (indexToSelect >= 0) {
