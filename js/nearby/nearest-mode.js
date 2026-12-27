@@ -55,7 +55,7 @@ export function enable(header) {
   const root = document.documentElement;
   (map.getPane('nearby') || map.createPane('nearby')).style.zIndex = '450';   // unter den Pins: sie bleiben bedienbar
 
-  /** km = gezeichneter Kreis, limit = Filter („bis … km“), auto = selbst gewählt, folgt dem Ort @type {{ lat: number, lng: number, km: number, limit: number | null, auto: boolean, own: boolean, place: string } | null} */
+  /** km = gezeichneter Kreis, limit = Filter („25 km“), auto = selbst gewählt, folgt dem Ort @type {{ lat: number, lng: number, km: number, limit: number | null, auto: boolean, own: boolean, place: string } | null} */
   let at = null;
   let dragShown = 0, isRightClick = false;
 
@@ -124,7 +124,7 @@ export function enable(header) {
       badge.textContent = listingCore.formatDistance(km);
       if (ringOf(km) !== ring) {
         ring = ringOf(km);
-        // „bis 25 km“ zählt alles bis 25 km, „weiter als …“ nur das, was dahinter liegt
+        // „25 km“ zählt alles bis 25 km, „weiter als …“ nur das, was dahinter liegt
         const outside = ring === Infinity;
         count = outside ? rows.length - count : rows.filter(row => row.km <= ring).length;
         list.el.append(section(ring, count, outside ? filter.json.length - totalWithin(STEPS[STEPS.length - 1]) : totalWithin(ring)));
@@ -262,7 +262,7 @@ export function enable(header) {
     target[name] = (/** @type {any[]} */ ...args) => own(old, ...args);
   };
 
-  // Filter „bis … km“: läuft als Vorauswahl durch den normalen Filterlauf, damit Liste, Pins und Zähler stimmen
+  // Filter „… km“: läuft als Vorauswahl durch den normalen Filterlauf, damit Liste, Pins und Zähler stimmen
   extend(filter, 'applyFilters', (old) => {
     if (!at?.limit) return old();
     const before = filter.preFilteredLocations, { lat, lng, limit } = at;

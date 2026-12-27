@@ -69,7 +69,7 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
   });
 
   await Promise.all([
-    flow('Testentwurf „/lc“: Grenzen „bis … km“ wie Länder (Titel und Menü filtern), der Kreis folgt dem obersten Abschnitt, ein Zoom beim Start, × und Esc heben auf; „/lc“ stellt zurück', DESKTOP, async page => {
+    flow('Testentwurf „/lc“: Grenzen „… km“ wie Länder (Titel und Menü filtern), der Kreis folgt dem obersten Abschnitt, ein Zoom beim Start, × und Esc heben auf; „/lc“ stellt zurück', DESKTOP, async page => {
       const STEPS = [5, 10, 15, 25, 40, 65];
       const rows = () => page.locator('#suggestions-dropdown .listing-item'), place = page.locator('.search-pill[data-id="tool-place"]'), heads = page.locator('.radius-header');
       const ids = () => rows().evaluateAll(list => list.map(row => row.dataset.locationId));
@@ -99,7 +99,7 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       const auto = parseInt(await pill.innerText(), 10);
       assert.ok(STEPS.includes(auto), `${auto} km`);
       await until(async () => assert.ok(await rows().count() >= 5 && (await distances()).every(d => d <= auto + 0.5)));
-      await until(async () => assert.equal(await pill.getAttribute('aria-label'), `Bis ${auto} km um 42275`));
+      await until(async () => assert.equal(await pill.getAttribute('aria-label'), `${auto} km um 42275`));
       assert.equal(await page.locator('.filter-pill-clear-all').count(), 1, '„alles löschen“ auch hier');
       const [dx, dy] = await pill.evaluate(el => { const p = el.getBoundingClientRect(), x = el.querySelector('.pill-clear-x').getBoundingClientRect(); return [x.x + x.width / 2 - p.x, x.y + x.height / 2 - (p.y + p.height / 2)]; });
       assert.ok(Math.abs(dx - 13) < 1 && Math.abs(dy) < 1, `das × sitzt konzentrisch im linken Ende: ${dx} ${dy}`);
@@ -117,7 +117,7 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       assert.match(await page.locator('.filter-pill-radius').getAttribute('class'), /filter-pill-active/, 'mit Ort gefüllt wie ein Filter');
       assert.ok((await page.locator('#suggestions-dropdown .listing-km').first().boundingBox()).width < 60, 'die Entfernung nimmt dem Namen keinen Platz');
       assert.equal(await place.evaluate(el => getComputedStyle(el).borderTopStyle), 'dashed', 'PLZ-Pille wie der Kreis');
-      // Grenzen: Stufen aufsteigend, „bis X km“ zählt alles bis X, „Außerhalb“ nur den Rest; grauer Balken wie bei den Ländern
+      // Grenzen: Stufen aufsteigend, „X km“ zählt alles bis X, „Außerhalb“ nur den Rest; grauer Balken wie bei den Ländern
       const marks = await heads.evaluateAll(list => list.map(h => ({ ring: Number(h.dataset.ring), title: h.querySelector('.radius-title').textContent, count: Number(/\d+/.exec(h.querySelector('.country-count').textContent)[0]) })));
       const [ground, row] = await heads.first().evaluate(h => [h, h.nextElementSibling].map(el => getComputedStyle(el).backgroundColor));
       assert.notEqual(ground, row, 'die Grenze hebt sich vom Eintrag ab');
@@ -126,7 +126,7 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       for (const { ring, title, count } of marks) {
         if (ring === Infinity) { assert.deepEqual([title, count], ['weiter als 65 km', near.filter(d => d > 65).length]); continue; }
         assert.ok(STEPS.includes(ring));
-        assert.equal(title, `bis ${ring} km`);
+        assert.equal(title, `${ring} km`);
         assert.ok(Math.abs(count - near.filter(d => d <= ring).length) <= 1, `${title}: ${count}`);   // angezeigte km sind gerundet
       }
       // ein Zoom beim Start: der 65-km-Kreis ist ganz zu sehen
@@ -162,7 +162,7 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       await pill.click();
       assert.equal(await menu.locator('input').inputValue(), '42275');
       assert.match(await menu.innerText(), /In meiner Nähe/);
-      await menu.locator('.filter-popover-item', { hasText: `bis ${limit} km` }).click();
+      await menu.locator('.filter-popover-item', { hasText: new RegExp(`^${limit} km`) }).click();
       await until(async () => assert.equal(await rows().count(), marks[1].count));
       await pill.locator('.pill-clear-x').dispatchEvent('click');
       await until(async () => assert.equal(await rows().count(), total));
