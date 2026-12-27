@@ -274,7 +274,7 @@ export function enable(header) {
   extend(filters, 'toggle', (old, key, option) => (key === 'radius' ? choose(Number(option) === at?.limit ? null : Number(option)) : old(key, option)));
   extend(filters, 'clear', (old, key) => (key === 'radius' ? (at?.limit ? choose(null) : end()) : old(key)));   // erst die Grenze, dann der Ort
   bar.moreKeys.push('radius');   // auch sie zeigt „alles löschen“
-  extend(bar, 'activeHtml', (old, key, ...args) => (key !== 'radius' ? old(key, ...args) : at?.limit ? `${at.limit}<span class="pill-unit">&nbsp;km</span>` : `<i class="${AppConfig.icons.ui.crosshairs}"></i>`));
+  extend(bar, 'activeHtml', (old, key, ...args) => (key !== 'radius' ? old(key, ...args) : at?.limit ? `<span>${at.limit}<span class="pill-unit"> km</span></span>` : `<i class="${AppConfig.icons.ui.crosshairs}"></i>`));
   extend(bar, 'optionHtml', (old, key, option) => (key === 'radius'
     ? `<span>${t('lcUpTo').replace('{km}', option)}</span> <span class="country-total-count">(${totalWithin(Number(option))})</span>` : old(key, option)));
 
