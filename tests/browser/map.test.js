@@ -582,7 +582,8 @@ test('Karte', { concurrency: 4 }, async t => {
         await page.mouse.move(box.x + 8, box.y + 8, { steps: 3 });
         await until(async () => {
           const { arrow, icon, right, side } = await badge.evaluate(el => {
-            const at = pseudo => { const s = getComputedStyle(el, pseudo); return { left: el.getBoundingClientRect().left + parseFloat(s.left) + new DOMMatrix(s.transform).e, s }; };
+            const at = pseudo => { const s = getComputedStyle(el, pseudo), from = s.position === 'fixed' ? 0 : el.getBoundingClientRect().left;   // fixed: ab dem Fensterrand
+              return { left: from + parseFloat(s.left) + new DOMMatrix(s.transform).e, s }; };
             const tip = at('::before'), hint = at('::after'), wrench = el.querySelector('i').getBoundingClientRect();
             const width = ['width', 'paddingLeft', 'paddingRight', 'borderLeftWidth', 'borderRightWidth'].reduce((sum, key) => sum + parseFloat(hint.s[key]), 0);
             return { arrow: tip.left + parseFloat(tip.s.width) / 2, icon: wrench.left + wrench.width / 2, right: hint.left + width, side: el.dataset.microtipPosition };
