@@ -4,12 +4,17 @@
 .nearest-locate { position: absolute; top: 50%; right: 58px; translate: 0 -50%; z-index: 2; display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; border: none; border-radius: 50%; background: none; color: var(--space-hover); font-size: 16px; cursor: pointer; }
 .nearest-locate.is-on { background: var(--space-hover-fill); color: white; }
 
-/* PLZ im Suchfeld und Umkreis in der Filterleiste sehen aus wie der Kreis; beim Überfahren der PLZ gilt das rote × jeder Pille */
+/* PLZ im Suchfeld und km-Wahl in der Überschrift sehen aus wie der Kreis; beim Überfahren der PLZ gilt das rote × jeder Pille */
 .search-input-wrapper .search-pill[data-id="tool-place"][data-type="tool"]:not(:hover),
 .filter-pill.filter-pill-radius { border: 2px dashed var(--space-hover); background: color-mix(in srgb, var(--space-hover-fill) 8%, var(--dropdown-bg)); color: var(--space-hover); font-family: var(--font-family); font-weight: 700; }
 .search-input-wrapper .search-pill[data-id="tool-place"][data-type="tool"]:hover { border: 2px dashed transparent; }
 .search-input-wrapper .search-pill[data-id="tool-place"]:not(:hover) .search-pill-text { color: inherit; }
-.filter-pill.filter-pill-radius { padding-inline: 6px; }
+.filter-pill.filter-pill-radius { display: inline-flex; gap: 5px; margin-left: 6px; }
+
+/* Die Trennlinie ist der Rand des Kreises, innen dieselbe helle Füllung. Alle Überschriften gleich hoch, sonst schaut die verdeckte unten hervor */
+.country-group-header.radius-header { box-sizing: border-box; height: 34px; flex-shrink: 0; }
+.country-group-header.radius-outside { border-top: 2px dashed var(--space-hover); }
+#suggestions-dropdown .listing-item.is-inside:not(.active) { background-color: color-mix(in srgb, var(--space-hover-fill) 8%, var(--dropdown-bg)); }
 
 .listing-item-name > .listing-km { flex: none; margin-inline: auto 4px; padding-left: 6px; font-size: 0.75em; font-weight: 600; font-variant-numeric: tabular-nums; opacity: 0.65; }
 

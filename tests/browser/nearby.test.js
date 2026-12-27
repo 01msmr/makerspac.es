@@ -69,10 +69,12 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
   });
 
   await Promise.all([
-    flow('Testentwurf „/lc“: Umkreis in der Trefferliste (PLZ-Pille, Stufenmenü mit Vergleichskreisen, ein Zoom beim Start), Filter und Text wirken darin, × und Esc heben ihn auf; „/lc“ stellt zurück', DESKTOP, async page => {
+    flow('Testentwurf „/lc“: Liste teilt sich in „Im Umkreis“ und „Außerhalb“ (km-Wahl in der Überschrift, Vergleichskreise, ein Zoom beim Start), Pins bleiben, × und Esc heben ihn auf; „/lc“ stellt zurück', DESKTOP, async page => {
       const STEPS = [5, 10, 15, 25, 40, 65];
-      const rows = () => page.locator('#suggestions-dropdown .listing-item'), place = page.locator('.search-pill[data-id="tool-place"]'), radius = page.locator('.filter-pill-radius');
-      const menu = page.locator('.filter-popover[data-pill-category="circle"]'), on = page.locator('.nearest-ring.is-on');
+      const rows = () => page.locator('#suggestions-dropdown .listing-item'), place = page.locator('.search-pill[data-id="tool-place"]'), radius = page.locator('.radius-inside .filter-pill-radius');
+      const inside = () => page.locator('#suggestions-dropdown .listing-item.is-inside').count();
+      const headCounts = async () => (await page.locator('.radius-header .country-count').allInnerTexts()).map(text => Number(text.replace(/\D/g, '')));
+      const menu = page.locator('.filter-popover[data-pill-category="radius"]'), on = page.locator('.nearest-ring.is-on');
       const ids = () => rows().evaluateAll(list => list.map(row => row.dataset.locationId));
       const distances = async () => (await page.locator('#suggestions-dropdown .listing-km').allTextContents()).map(text => parseFloat(text.replace(',', '.')));
       const km = async () => Number((await radius.innerText()).match(/(\d+) km/)[1]);
@@ -94,15 +96,22 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       await radius.waitFor();
       await until(async () => assert.equal(await place.locator('.search-pill-text').innerText(), '42275'));
       const first = await km(), near = await (async () => { await until(async () => assert.ok((await distances()).length)); return distances(); })();
-      assert.ok(STEPS.includes(first) && near.every(d => d <= first), `alles im Umkreis: ${near} / ${first}`);
+      const within = await inside();
+      assert.ok(STEPS.includes(first) && near.slice(0, within).every(d => d <= first) && near.slice(within).every(d => d >= first), `innen vor außen: ${within} bis ${first}`);
       assert.deepEqual(near, [...near].sort((a, b) => a - b), 'nächster zuerst');
       assert.equal(near.length, await rows().count(), 'jeder Eintrag trägt seine Entfernung');
-      assert.equal(await page.locator('#suggestions-dropdown .country-group-header').count(), 0);
+      assert.ok(await rows().count() >= all, 'nichts fällt weg, auch nicht außerhalb des Umkreises');
+      assert.deepEqual(await headCounts(), [within, near.length - within]);
+      assert.equal(await page.locator('#suggestions-dropdown .country-group-header:not(.radius-header)').count(), 0, 'keine Länder-Überschriften');
+      assert.equal(await page.evaluate(() => window.app.searchFilter.lastFilteredIds.size), near.length, 'alle Pins bleiben');
       const lasers = new Set(spaces().filter(space => space.workshops?.includes('laser')).map(space => String(space.ID)));
       assert.ok((await ids()).every(id => lasers.has(id)), 'der Laser-Filter gilt weiter');
       assert.equal(await page.locator(POP).count(), 0, 'kein Fenster daneben');
+      assert.equal(await page.locator('.active-filters-section .filter-pill-radius').count(), 0, 'die km-Wahl ist kein Filter');
       assert.ok((await page.locator('#suggestions-dropdown .listing-km').first().boundingBox()).width < 60, 'die Entfernung nimmt dem Namen keinen Platz');
       assert.equal(await place.evaluate(el => getComputedStyle(el).borderTopStyle), 'dashed', 'PLZ-Pille wie der Kreis');
+      assert.equal(new Set(await page.locator('.radius-header').evaluateAll(heads => heads.map(h => h.offsetHeight))).size, 1, 'gleich hoch: die obere verschwindet ganz unter der nächsten');
+      assert.equal(await page.locator('.radius-outside').evaluate(el => getComputedStyle(el).borderTopStyle), 'dashed', 'Trennlinie wie der Kreis');
       // ein Zoom beim Start: der 65-km-Kreis ist ganz zu sehen
       const fits = () => page.evaluate(() => { const { map } = window.app, ring = document.querySelector('.nearby-circle-draggable').getBoundingClientRect();
         const c = map.containerPointToLatLng([ring.x + ring.width / 2, ring.y + ring.height / 2]); return map.getBounds().contains(c.toBounds(130000)) && map.getZoom() > 8; });
@@ -119,14 +128,14 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       await menu.waitFor();
       assert.deepEqual((await menu.locator('.filter-popover-item').allInnerTexts()).slice(1).map(text => Number(text.split(' km')[0])), STEPS);
       assert.equal(await page.locator('.nearest-ring').count(), STEPS.length);
-      assert.match(await on.innerText(), new RegExp(`^${first} km · ${near.length}$`), 'der aktuelle ist hervorgehoben');
+      assert.match(await on.innerText(), new RegExp(`^${first} km · ${within}$`), 'der aktuelle ist hervorgehoben');
       await menu.locator('.filter-popover-item', { hasText: /^65 km/ }).hover();
       assert.match(await on.innerText(), /^65 km · \d+$/);
       assert.equal(await on.count(), 1, 'nur ein Kreis ist hervorgehoben');
-      assert.equal(await rows().count(), near.length, 'die Liste wartet auf den Klick');
+      assert.equal(await inside(), within, 'die Liste wartet auf den Klick');
       const promised = Number((await on.innerText()).split('· ')[1]);
       await menu.locator('.filter-popover-item', { hasText: /^65 km/ }).click();
-      await until(async () => assert.deepEqual([await km(), await rows().count()], [65, promised]));
+      await until(async () => assert.deepEqual([await km(), await inside(), await rows().count()], [65, promised, near.length]));
       assert.equal(await page.locator('.nearest-ring').count(), 0);
       await unmoved(framed, 'kein neuer Zoom');
       // die Beschriftung auf der Karte wählt wie die Zeile im Menü
@@ -136,12 +145,19 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       assert.equal(await menu.count(), 0);
       await unmoved(framed, 'auch hier kein Zoom');
 
-      const inCircle = await rows().count(), [someId] = await ids(), name = spaces().find(space => String(space.ID) === someId).name;
+      const total = await rows().count(), [someId] = await ids(), name = spaces().find(space => String(space.ID) === someId).name;
       await page.fill('#search-bar', name);
-      await until(async () => assert.ok(await rows().count() < inCircle));
-      assert.deepEqual([await radius.count(), await place.count(), await km()], [1, 1, 40], 'Text filtert im Kreis');
+      await until(async () => assert.ok(await rows().count() < total));
+      assert.deepEqual([await radius.count(), await place.count(), await km()], [1, 1, 40], 'Text filtert, der Umkreis bleibt');
       await page.fill('#search-bar', '');
-      await until(async () => assert.equal(await rows().count(), inCircle));
+      await until(async () => assert.equal(await rows().count(), total));
+      // ein angeklickter Pin-Kreis engt die Liste ein, der Umkreis bleibt
+      await page.evaluate(list => window.app.searchHeader.showCircle(list.map(Number)), (await ids()).slice(0, 3));
+      await until(async () => assert.equal(await rows().count(), 3));
+      assert.equal(await radius.count(), 1);
+      await page.evaluate(() => window.app.searchHeader.leaveCircle());
+      await until(async () => assert.equal(await rows().count(), total));
+      await holdRuhr(page);
       await page.mouse.click(60, 700);
       await page.waitForTimeout(700);
       assert.equal(await place.locator('.search-pill-text').innerText(), '42275', 'ein Klick daneben verschiebt nicht');
@@ -153,26 +169,22 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       assert.equal(await page.inputValue('#search-bar'), '');
 
       await page.locator('#search-bar').press('Escape');
-      await until(async () => assert.equal(await page.locator('.filter-pill-radius, .search-pill[data-id="tool-place"], .nearby-circle-draggable, .nearest-ring, .nearest-on').count(), 0));
-      await until(async () => assert.ok(await rows().count() >= all, 'wieder alle zum Filter'));
+      await until(async () => assert.equal(await page.locator('.radius-header, .filter-pill-radius, .listing-km, .search-pill[data-id="tool-place"], .nearby-circle-draggable, .nearest-ring, .nearest-on').count(), 0));
+      await until(async () => assert.ok(await page.locator('#suggestions-dropdown .country-group-header').count() > 0, 'wieder nach Ländern'));
 
       await holdRuhr(page);
       await page.mouse.click(START.x, START.y, { button: 'right' });
       await radius.waitFor();
       await page.waitForTimeout(1500);
-      await page.locator('.filter-pill-active[data-category="workshops"], .filter-pill-active[data-category="workshop"]').hover();
-      await page.locator('.pill-clear-x').click();   // Laser-Filter aus: nur noch der Umkreis
-      await until(async () => assert.equal(await page.locator('.filter-pill-clear-all').count(), 0, 'nur ein × (an der PLZ)'));
-      assert.equal(await radius.count(), 1);
       await place.click();   // × der Pille
-      await until(async () => assert.equal(await page.locator('.filter-pill-radius, .nearby-circle-draggable').count(), 0));
+      await until(async () => assert.equal(await page.locator('.radius-header, .nearby-circle-draggable').count(), 0));
       await page.fill('#search-bar', '/lc');
       await page.waitForFunction(() => !sessionStorage.getItem('lc'));
       await ready(page);
       await page.waitForTimeout(1500);
       await page.mouse.click(START.x, START.y, { button: 'right' });
       await page.locator(POP).waitFor();
-      assert.equal(await page.locator('.filter-pill-radius').count(), 0, 'wieder das Fenster am Klickpunkt');
+      assert.equal(await page.locator('.radius-header').count(), 0, 'wieder das Fenster am Klickpunkt');
     }),
 
     desktop('Popover: Trefferzahl, Entfernungen aufsteigend, Adresse, Kreis; Escape räumt alles weg', async page => {
