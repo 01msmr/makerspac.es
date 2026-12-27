@@ -35,6 +35,11 @@ test('Such-Kopf', { concurrency: 4 }, async t => {
       await until(async () => assert.equal(await page.locator('.search-pill').count(), 1));
       await page.waitForTimeout(800);
       assert.deepEqual([await page.inputValue('#search-bar'), await page.locator('.leaflet-popup').count()], ['', 0]);
+      // die Pille ist klickbar (Zeiger), und neben ihr wird kein zweiter Ort angeboten
+      assert.equal(await page.locator('.search-pill').evaluate(el => getComputedStyle(el).cursor), 'pointer');
+      await page.keyboard.type('Ber');
+      await page.waitForTimeout(600);
+      assert.equal(await page.locator('.autocomplete-pill:visible').count(), 0);
     })),
 
     flow('Werkstatt-Tooltip reicht über die Liste hinaus (kurz: nach unten, lang: nach oben); Zähler konzentrisch in der Suchzeile', DESKTOP, async page => {
