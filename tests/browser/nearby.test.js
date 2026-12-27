@@ -98,6 +98,7 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       await until(async () => assert.match(await pill.innerText(), /^\d+ km/));
       const auto = parseInt(await pill.innerText(), 10);
       assert.ok(STEPS.includes(auto), `${auto} km`);
+      assert.ok(await pill.evaluate(el => el.firstElementChild.getBoundingClientRect().right <= el.getBoundingClientRect().right - 4), 'die Zahl passt in die Pille');
       await until(async () => assert.ok(await rows().count() >= 5 && (await distances()).every(d => d <= auto + 0.5)));
       await until(async () => assert.equal(await pill.getAttribute('aria-label'), `Bis ${auto} km ab 42275`));
       assert.equal(await page.locator('.filter-pill-clear-all').count(), 1, '„alles löschen“ auch hier');
