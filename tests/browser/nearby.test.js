@@ -100,6 +100,10 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       await until(async () => assert.equal(await rows().count(), everywhere, 'der Kreis filtert nichts'));
       await until(async () => assert.ok((await distances()).filter(d => d <= auto + 0.5).length >= 5, 'mindestens fünf im Kreis'));
       assert.equal(await page.locator('.nearest-dot').count(), 1, 'Mittelpunkt');
+      await page.keyboard.press('ArrowDown');
+      await until(async () => assert.equal(await rows().evaluateAll(list => list.findIndex(row => row.classList.contains('active'))), 0, '↓ wählt den ersten Eintrag'));
+      await page.keyboard.press('ArrowUp');   // vom ersten nach oben: der letzte, ↓ wieder der erste
+      await page.keyboard.press('ArrowDown');
       await until(async () => assert.equal(await pill.getAttribute('aria-label'), `${auto} km um 42275`));
       assert.equal(await page.locator('.filter-pill-clear-all').count(), 1, 'Umkreis und Laser: „alles löschen“');
       const [dx, dy, left] = await pill.evaluate(el => {

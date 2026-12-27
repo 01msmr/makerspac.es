@@ -139,7 +139,7 @@ export class ResultList {
 
   scrollToTop() {
     this.el.scrollTo({ top: 0, behavior: isPhone() ? 'instant' : 'smooth' });
-    this.o.listingCore.keyboardIndex = 0;
+    this.o.listingCore.keyboardIndex = -1;   // nichts gewählt: ↓ nimmt den ersten Eintrag (0 übersprang ihn)
   }
 
   /** @param {boolean} visible */
