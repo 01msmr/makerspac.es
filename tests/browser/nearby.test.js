@@ -69,7 +69,7 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
   });
 
   await Promise.all([
-    flow('Testentwurf „/lc“: Grenzen „Im Umkreis bis … km“ wie Länder (Titel und Menü filtern), der Kreis folgt dem obersten Abschnitt, ein Zoom beim Start, × und Esc heben auf; „/lc“ stellt zurück', DESKTOP, async page => {
+    flow('Testentwurf „/lc“: Grenzen „bis … km“ wie Länder (Titel und Menü filtern), der Kreis folgt dem obersten Abschnitt, ein Zoom beim Start, × und Esc heben auf; „/lc“ stellt zurück', DESKTOP, async page => {
       const STEPS = [5, 10, 15, 25, 40, 65];
       const rows = () => page.locator('#suggestions-dropdown .listing-item'), place = page.locator('.search-pill[data-id="tool-place"]'), heads = page.locator('.radius-header');
       const ids = () => rows().evaluateAll(list => list.map(row => row.dataset.locationId));
@@ -102,6 +102,7 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       const lasers = new Set(spaces().filter(space => space.workshops?.includes('laser')).map(space => String(space.ID)));
       assert.ok((await ids()).every(id => lasers.has(id)), 'der Laser-Filter gilt weiter');
       assert.equal(await page.locator(POP).count(), 0, 'kein Fenster daneben');
+      assert.match(await page.locator('.filter-pill-radius').getAttribute('class'), /filter-pill-active/, 'mit Ort gefüllt wie ein Filter');
       assert.ok((await page.locator('#suggestions-dropdown .listing-km').first().boundingBox()).width < 60, 'die Entfernung nimmt dem Namen keinen Platz');
       assert.equal(await place.evaluate(el => getComputedStyle(el).borderTopStyle), 'dashed', 'PLZ-Pille wie der Kreis');
       // Grenzen: Stufen aufsteigend, „bis X km“ zählt alles bis X, „Außerhalb“ nur den Rest; grauer Balken wie bei den Ländern
@@ -111,9 +112,9 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       assert.ok((await heads.evaluateAll(list => list.map(h => h.offsetHeight))).every(height => height < 40), 'jede Überschrift in einer Zeile');
       assert.deepEqual(marks.map(m => m.ring), [...marks.map(m => m.ring)].sort((a, b) => a - b));
       for (const { ring, title, count } of marks) {
-        if (ring === Infinity) { assert.deepEqual([title, count], ['Außerhalb', near.filter(d => d > 65).length]); continue; }
+        if (ring === Infinity) { assert.deepEqual([title, count], ['weiter als 65 km', near.filter(d => d > 65).length]); continue; }
         assert.ok(STEPS.includes(ring));
-        assert.equal(title, `Im Umkreis bis ${ring} km`);
+        assert.equal(title, `bis ${ring} km`);
         assert.ok(Math.abs(count - near.filter(d => d <= ring).length) <= 1, `${title}: ${count}`);   // angezeigte km sind gerundet
       }
       // ein Zoom beim Start: der 65-km-Kreis ist ganz zu sehen
@@ -186,6 +187,7 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       await heads.first().waitFor();
       await page.waitForTimeout(1500);
       await place.click();   // × der Pille
+      await until(async () => assert.match(await page.locator('.filter-pill-radius').getAttribute('class'), /filter-pill-passive/, 'ohne Ort gestrichelt'));
       await until(async () => assert.equal(await page.locator('.radius-header, .nearby-circle-draggable').count(), 0));
       await page.fill('#search-bar', '/lc');
       await page.waitForFunction(() => !sessionStorage.getItem('lc'));

@@ -1,5 +1,5 @@
 // @ts-check
-// nearest-mode.js — Testentwurf „Umkreis in der Trefferliste“ (Schalter: „/lc“ im Suchfeld oder ?lc). Nur mit Maus; ohne Maus bleibt „In der Nähe“.
+// nearest-mode.js — Testentwurf „Entfernung in der Trefferliste“ (Schalter: „/lc“ im Suchfeld oder ?lc). Nur mit Maus; ohne Maus bleibt „In der Nähe“.
 // Kein eigenes Listen-Fenster: die Liste rechts steht nach Entfernung. Die Grenzen verhalten sich wie die der Länder (Überschrift haftet oben,
 // „[n von m]“, Sprungpfeile; erst ein Klick auf den Titel oder eine Zeile im Menü filtert Liste und Pins). Einziger Unterschied: eine größere
 // Grenze umfasst die kleineren, und die bleiben in der Liste sichtbar. Ohne Filter folgt der Kreis dem obersten Abschnitt.
@@ -20,7 +20,7 @@ const PLACE_PILL = 'tool-place';
 const DRAG_UPDATE_MS = 100;
 const LOCATION_MAX_AGE_MS = 360 * 60 * 1000;   // so lange gilt ein einmal ermittelter Standort
 
-/** Abschnitt einer Entfernung: kleinste Stufe, in der sie liegt; dahinter „Außerhalb“ @param {number} km */
+/** Abschnitt einer Entfernung: kleinste Stufe, in der sie liegt; dahinter „weiter als …“ @param {number} km */
 export const ringOf = (km) => STEPS.find(step => km <= step) ?? Infinity;
 
 /** Test aus- oder einschalten. Aus = Seite neu laden, dann ist alles wie ohne Test @param {any} header NearbyHeader (null = noch nicht geladen) */
@@ -74,7 +74,7 @@ export function enable(header) {
     circle.layer.setStyle({ weight: 2, dashArray: '6 6' });
   };
 
-  /** Grenze wie die der Länder; der Titel filtert („Außerhalb“ ist keine Grenze) @param {number} ring @param {number} count @param {number} total */
+  /** Grenze wie die der Länder; der Titel filtert („weiter als …“ ist keine Grenze) @param {number} ring @param {number} count @param {number} total */
   const section = (ring, count, total) => {
     const head = document.createElement('div');
     const active = at?.limit === ring;
@@ -86,7 +86,7 @@ export function enable(header) {
       : `<div class="country-filter-button${active ? ' country-filter-active' : ''}"><i class="${funnel} filter-icon-in-header"></i><span class="country-filter-name radius-title"></span></div>`;
     head.innerHTML = `<div class="country-title-content">${title}<span class="country-count">[${count} ${appContext.i18n?.t('searchResults.of') || 'of'} ${total}]</span></div>
       <div class="country-nav-carets"><i class="${caretUp} country-nav-caret" data-step="-1"></i><i class="${caretDown} country-nav-caret" data-step="1"></i></div>`;
-    /** @type {HTMLElement} */ (head.querySelector('.radius-title')).textContent = ring === Infinity ? t('lcOutside') : t('lcInside').replace('{km}', String(ring));
+    /** @type {HTMLElement} */ (head.querySelector('.radius-title')).textContent = ring === Infinity ? t('lcOutside').replace('{km}', String(STEPS[STEPS.length - 1])) : t('lcUpTo').replace('{km}', String(ring));
     const button = /** @type {HTMLElement | null} */ (head.querySelector('.country-filter-button'));
     if (button) {
       asButton(button, { pressed: active });
@@ -118,7 +118,7 @@ export function enable(header) {
       badge.textContent = listingCore.formatDistance(km);
       if (ringOf(km) !== ring) {
         ring = ringOf(km);
-        // „bis 25 km“ zählt alles bis 25 km, „Außerhalb“ nur das, was dahinter liegt
+        // „bis 25 km“ zählt alles bis 25 km, „weiter als …“ nur das, was dahinter liegt
         const outside = ring === Infinity;
         count = outside ? rows.length - count : rows.filter(row => row.km <= ring).length;
         list.el.append(section(ring, count, outside ? filter.json.length - totalWithin(STEPS[STEPS.length - 1]) : totalWithin(ring)));
@@ -128,7 +128,7 @@ export function enable(header) {
     follow();
   };
 
-  /** Der Kreis zeigt die gewählte Grenze, sonst wie weit der oberste Abschnitt reicht; „Außerhalb“ beginnt hinter der größten Stufe */
+  /** Der Kreis zeigt die gewählte Grenze, sonst wie weit der oberste Abschnitt reicht; „weiter als …“ beginnt hinter der größten Stufe */
   const follow = () => {
     if (!at) return;
     if (at.limit) return resize(at.limit);
@@ -203,6 +203,7 @@ export function enable(header) {
     list.scrollToTop();
     if (limit) setLimit(limit);
     if (!at.km) resize(limit ?? STEPS[0]);   // gar keine Treffer: kleinster Kreis, damit der Ort zu sehen ist
+    bar.render();
     showPlace();
     frame();
   };
@@ -215,6 +216,7 @@ export function enable(header) {
     root.classList.remove('nearest-on');
     hint.reset();
     search.refresh();   // Liste wieder nach Ländern; die Karte bleibt, wo sie ist
+    bar.render();
   };
 
   /** Grenze wählen oder aufheben: filtert Liste und Pins, wie ein Land. Die Karte bleibt stehen */
@@ -257,10 +259,10 @@ export function enable(header) {
     try { old(); } finally { filter.preFilteredLocations = before; }
   });
   extend(filters, 'options', (old, key) => (key === 'radius' ? rings().map(String) : old(key)));
-  extend(filters, 'active', (old, key) => (key === 'radius' ? (at?.limit ? [String(at.limit)] : []) : old(key)));
+  extend(filters, 'active', (old, key) => (key === 'radius' ? (at ? [String(at.limit ?? 'here')] : []) : old(key)));   // schon der Ort zählt: Pille gefüllt
   extend(filters, 'toggle', (old, key, option) => (key === 'radius' ? setLimit(Number(option) === at?.limit ? null : Number(option)) : old(key, option)));
-  extend(filters, 'clear', (old, key) => (key === 'radius' ? setLimit(null) : old(key)));
-  extend(filters, 'label', (old, key, value) => (key === 'radius' ? `${value} km` : old(key, value)));   // in der Pille kurz, wie beim Land
+  extend(filters, 'clear', (old, key) => (key === 'radius' ? (at?.limit ? setLimit(null) : end()) : old(key)));   // erst die Grenze, dann der Ort
+  extend(bar, 'activeHtml', (old, key, ...args) => (key !== 'radius' ? old(key, ...args) : at?.limit ? `${at.limit} km` : `<i class="${AppConfig.icons.ui.crosshairs}"></i>`));
   extend(bar, 'optionHtml', (old, key, option) => (key === 'radius'
     ? `<span>${t('lcUpTo').replace('{km}', option)}</span> <span class="country-total-count">(${totalWithin(Number(option))})</span>` : old(key, option)));
 
@@ -269,6 +271,8 @@ export function enable(header) {
     old();
     const pill = bar.pill({ key: 'radius', icon: AppConfig.icons.ui.crosshairs, label: 'radius', fallback: 'radius' }, 'top-right');
     pill.classList.add('filter-pill-radius');
+    if (at?.limit) pill.classList.add('has-limit');
+    else pill.querySelector('.pill-clear-x')?.remove();   // nur Symbol: das × füllte die ganze Pille, ein Klick beendete statt zu öffnen; beenden: × an der PLZ
     document.querySelector('.search-container .active-filters-section')?.prepend(pill);
   });
   // Ihr Menü: über den Grenzen der eigene Standort und das Feld für PLZ oder Ort

@@ -99,9 +99,8 @@
 .filter-pill.filter-pill-clear-all {
   background-color: var(--grey-80);
   color: var(--grey-40);
-  width: 20px;
-  height: 20px;
-  padding: 0;
+  width: 26px;          /* Kreis so hoch wie die Pillen: 16px Inhalt + 5px oben und unten */
+  padding: 5px 0;
   justify-content: center;
   cursor: pointer;
 }

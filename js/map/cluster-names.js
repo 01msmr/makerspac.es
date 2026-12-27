@@ -198,7 +198,8 @@ function showNames(map, { icon, latlng, spaces, onPick }) {
   shownIcon = icon;
   wasEntered = false;
   L.DomEvent.disableClickPropagation(element);   // sonst gälte der Klick auch der Karte darunter
-  if (pages) L.DomEvent.disableScrollPropagation(element);   // das Rad bewegt die Liste, nicht die Karte
+  L.DomEvent.disableScrollPropagation(element);   // das Rad bewegt nie die Karte, auch über einer kurzen Liste (sonst zoomt man versehentlich)
+  element.addEventListener('wheel', (event) => { if (!pages?.view.contains(/** @type {Node} */ (event.target))) event.preventDefault(); }, { passive: false });   // auch kein Seiten-Zoom
   element.addEventListener('mouseenter', () => { wasEntered = true; clearTimeout(showTimer); clearTimeout(hideTimer); });
   element.addEventListener('mouseleave', hideNamesSoon);
 

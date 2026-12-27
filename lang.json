@@ -1,13 +1,13 @@
 {
   "filter": {
     "radius": {
-      "de": "Umkreis",
-      "en": "Radius",
-      "fr": "Rayon",
-      "it": "Raggio",
-      "nl": "Straal",
-      "da": "Radius",
-      "uk": "Радіус"
+      "de": "Entfernung",
+      "en": "Distance",
+      "fr": "Distance",
+      "it": "Distanza",
+      "nl": "Afstand",
+      "da": "Afstand",
+      "uk": "Відстань"
     },
     "tooltip": {
       "de": "{name}-Filter",
@@ -1815,15 +1815,6 @@
       "da": "større radius",
       "uk": "більший радіус"
     },
-    "lcInside": {
-      "de": "Im Umkreis bis {km} km",
-      "en": "Within {km} km",
-      "fr": "Dans un rayon de {km} km",
-      "it": "Nel raggio di {km} km",
-      "nl": "Binnen {km} km",
-      "da": "Inden for {km} km",
-      "uk": "До {km} км"
-    },
     "lcUpTo": {
       "de": "bis {km} km",
       "en": "up to {km} km",
@@ -1843,22 +1834,22 @@
       "uk": "Індекс або місто"
     },
     "lcOutside": {
-      "de": "Außerhalb",
-      "en": "Outside",
-      "fr": "Au-delà",
-      "it": "Fuori raggio",
-      "nl": "Daarbuiten",
-      "da": "Udenfor",
-      "uk": "За межами"
+      "de": "weiter als {km} km",
+      "en": "over {km} km",
+      "fr": "plus de {km} km",
+      "it": "oltre {km} km",
+      "nl": "verder dan {km} km",
+      "da": "over {km} km",
+      "uk": "понад {km} км"
     },
     "lcAround": {
-      "de": "Umkreis um {plz}",
-      "en": "Around {plz}",
-      "fr": "Autour de {plz}",
-      "it": "Intorno a {plz}",
-      "nl": "Rond {plz}",
-      "da": "Omkring {plz}",
-      "uk": "Навколо {plz}"
+      "de": "In der Nähe von {plz}",
+      "en": "Near {plz}",
+      "fr": "Près de {plz}",
+      "it": "Vicino a {plz}",
+      "nl": "In de buurt van {plz}",
+      "da": "I nærheden af {plz}",
+      "uk": "Поруч з {plz}"
     },
     "lcLocate": {
       "de": "In meiner Nähe",
@@ -1888,13 +1879,13 @@
       "uk": "Місце не знайдено"
     },
     "lcOn": {
-      "de": "Test an: Umkreis in der Liste rechts, vorerst nur mit Maus. „/lc“ beendet ihn.",
-      "en": "Test on: radius in the list on the right, mouse only for now. “/lc” ends it.",
-      "fr": "Test activé : rayon dans la liste à droite, à la souris uniquement pour l’instant. « /lc » l’arrête.",
-      "it": "Test attivo: raggio nell’elenco a destra, per ora solo con il mouse. «/lc» lo chiude.",
-      "nl": "Test aan: straal in de lijst rechts, voorlopig alleen met de muis. „/lc” stopt hem.",
-      "da": "Test slået til: radius i listen til højre, indtil videre kun med mus. „/lc“ stopper den.",
-      "uk": "Тест увімкнено: радіус у списку праворуч, поки лише мишею. «/lc» вимикає."
+      "de": "Test an: Entfernungen in der Liste rechts, vorerst nur mit Maus. „/lc“ beendet ihn.",
+      "en": "Test on: distances in the list on the right, mouse only for now. “/lc” ends it.",
+      "fr": "Test activé : distances dans la liste à droite, à la souris uniquement pour l’instant. « /lc » l’arrête.",
+      "it": "Test attivo: distanze nell’elenco a destra, per ora solo con il mouse. «/lc» lo chiude.",
+      "nl": "Test aan: afstanden in de lijst rechts, voorlopig alleen met de muis. „/lc” stopt hem.",
+      "da": "Test slået til: afstande i listen til højre, indtil videre kun med mus. „/lc“ stopper den.",
+      "uk": "Тест увімкнено: відстані у списку праворуч, поки лише мишею. «/lc» вимикає."
     }
   },
   "consent": {
