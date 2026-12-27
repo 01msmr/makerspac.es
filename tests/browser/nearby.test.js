@@ -130,7 +130,33 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       await gone();
 
       await again();
+      // In jedem Bild: die Zeichenfläche deckt, was vom Kreis zu sehen ist (sonst abgeschnitten), und keine CSS-Zoomanimation (dabei zeichnet Leaflet nicht nach)
+      const faults = () => page.evaluate(() => window.faults);
+      await page.evaluate(() => {
+        window.faults = [];
+        const watch = () => {
+          const { map, nearbyHeader } = window.app, path = nearbyHeader.circle.layer?.getElement();
+          if (path) {
+            const c = map.getContainer().getBoundingClientRect(), p = path.getBoundingClientRect(), s = path.ownerSVGElement.getBoundingClientRect();
+            const [l, t, r, b] = [Math.max(c.left, p.left), Math.max(c.top, p.top), Math.min(c.right, p.right), Math.min(c.bottom, p.bottom)];
+            if (map._animatingZoom) window.faults.push('CSS-Zoom');
+            else if (r > l && b > t && Math.max(s.left - l, s.top - t, r - s.right, b - s.bottom) > 8) window.faults.push(`abgeschnitten bei Stufe ${map.getZoom().toFixed(2)}`);
+          }
+          requestAnimationFrame(watch);
+        };
+        watch();
+      });
+      await pill.click();
+      await menu.locator('.filter-popover-item', { hasText: /^\d+ km/ }).first().click();   // die kleinste angebotene Größe: nah heran
+      await page.waitForTimeout(1200);
       await pick(65);
+      await page.waitForTimeout(1200);
+      const home = await view();
+      await page.mouse.move(600, 420);
+      for (let i = 0; i < 6; i++) { await page.mouse.wheel(0, 100); await page.waitForTimeout(60); }
+      await page.waitForTimeout(1200);
+      assert.deepEqual(await faults(), [], 'der Kreis ist beim Zoomen nie abgeschnitten');
+      await page.evaluate(({ lat, lng, zoom }) => window.app.map.setView([lat, lng], zoom, { animate: false }), home);
       await until(async () => assert.equal(await circleKm(), 65));
       const near = await distances(), total = await rows().count();
       assert.equal(total, everywhere, 'auch nach der Größenwahl alle Einträge');

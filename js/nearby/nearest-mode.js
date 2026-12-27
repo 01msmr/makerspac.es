@@ -12,6 +12,7 @@ import AppConfig from '../shared/config.js';
 import { appContext } from '../shared/app-context.js';
 import { showToast } from '../shared/toast.js';
 import { coordsOf } from '../overlay/address-lookup.js';
+import { nearbyRenderer } from './nearby-circle.js';
 
 const FRAME_KM = 65;                   // auf diesen Umkreis wird beim Start gezoomt
 const WANTED = 5;                      // Größe beim Start: die kleinste mit so vielen Spaces
@@ -67,12 +68,12 @@ export function enable(header) {
   };
   /** Punkt in der Mitte, in Randfarbe; in der Ebene des Umkreises, also unter Pins und Popups @param {{ lat: number, lng: number }} to */
   const moveDot = (to) => {
-    dot ??= L.circleMarker([to.lat, to.lng], { radius: 4, stroke: false, fillOpacity: 1, fillColor: AppConfig.getHoverColor(), interactive: false, pane: 'nearby', className: 'nearest-dot' }).addTo(map);
+    dot ??= L.circleMarker([to.lat, to.lng], { radius: 4, stroke: false, fillOpacity: 1, fillColor: AppConfig.getHoverColor(), interactive: false, pane: 'nearby', renderer: nearbyRenderer(map), className: 'nearest-dot' }).addTo(map);
     dot.setLatLng([to.lat, to.lng]);
   };
   const showPreview = (/** @type {number} */ km) => {
     hidePreview();
-    if (at && km !== at.km) preview = L.circle([at.lat, at.lng], { radius: km * 1000, fill: false, weight: 1, dashArray: '3 5', color: AppConfig.getHoverColor(), interactive: false, pane: 'nearby' }).addTo(map);   // in der Ebene „overlay“ stand die Seite beim Zeichnen über 0,5 s
+    if (at && km !== at.km) preview = L.circle([at.lat, at.lng], { radius: km * 1000, fill: false, weight: 1, dashArray: '3 5', color: AppConfig.getHoverColor(), interactive: false, pane: 'nearby', renderer: nearbyRenderer(map) }).addTo(map);   // in der Ebene „overlay“ stand die Seite beim Zeichnen über 0,5 s
   };
   const hidePreview = () => { preview?.remove(); preview = null; };
   /** Überfahren oder Fokus zeigt, wie weit die Größe reicht @param {Element} el @param {number} km */
@@ -159,7 +160,8 @@ export function enable(header) {
     const zoom = appContext.zoomManager;
     if (zoom) { zoom._isAutoZooming = true; zoom._userMoved = false; }
     map.once('moveend', () => { if (zoom) zoom._isAutoZooming = false; });
-    map.fitBounds(L.latLng(at.lat, at.lng).toBounds(km * 2000), { paddingTopLeft: L.point(8, 8), paddingBottomRight: L.point(listWidth() + 8, 8), animate: true });
+    // flyTo, nicht fitBounds: nur so zeichnet der Kreis unterwegs mit (nearbyRenderer)
+    map.flyToBounds(L.latLng(at.lat, at.lng).toBounds(km * 2000), { paddingTopLeft: L.point(8, 8), paddingBottomRight: L.point(listWidth() + 8, 8), duration: 0.6 });
   };
   /** Ist der Kreis ganz neben der Liste zu sehen und nicht zu klein? */
   const wellSeen = () => {

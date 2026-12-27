@@ -258,7 +258,7 @@ export class NearbyHeader {
       zoomManager._userMoved = false;
       this.map.once('moveend', () => { zoomManager._isAutoZooming = false; });
       // #map endet bereits über der Bottom-UI → gleicher Abstand rundum (oben zusätzlich Statusleiste/Dynamic Island), Kreis in der Mitte
-      this.map.fitBounds(bounds, { animate: true, duration: 0.7, paddingTopLeft: L.point(8, 8 + safeTop()), paddingBottomRight: L.point(8, 8) });
+      this.map.flyToBounds(bounds, { duration: 0.7,   /* flyTo: der Kreis zeichnet unterwegs mit */ paddingTopLeft: L.point(8, 8 + safeTop()), paddingBottomRight: L.point(8, 8) });
     }));
   }
 }

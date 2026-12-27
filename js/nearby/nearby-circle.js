@@ -19,6 +19,25 @@ function swallowClick() {
   setTimeout(() => document.removeEventListener('click', stop, { capture: true }));
 }
 
+const renderers = new WeakMap();
+/** Zeichenfläche der Ebene „nearby“, für alles darin. Leaflet zeichnet nur den Ausschnitt (+ Rand) und erst nach der Bewegung neu:
+    beim Hinauszoomen oder Ziehen war ein großer Kreis abgeschnitten. Hier: neu zeichnen, sobald das Bild den Ausschnitt nicht mehr deckt.
+    Stufenlose Fahrten (Rad, flyTo) deckt das ganz; die CSS-Zoomanimation erlaubt kein Nachzeichnen, der Rand reicht dort für eine Stufe.
+    @param {any} map */
+export function nearbyRenderer(map) {
+  let renderer = renderers.get(map);
+  if (renderer) return renderer;
+  if (!map.getPane(PANE)) map.createPane(PANE).style.zIndex = String(PANE_Z);
+  renderers.set(map, renderer = L.svg({ pane: PANE, padding: 0.5 }));
+  /** @type {any} was das gezeichnete Bild abdeckt */ let drawn = null;
+  renderer.on('update', () => {
+    const { min, max } = renderer._bounds;
+    drawn = L.latLngBounds(map.layerPointToLatLng(min), map.layerPointToLatLng(max));
+  });
+  map.on('zoom move', () => { if (renderer._map && drawn && !drawn.contains(map.getBounds())) renderer._reset(); });   // _reset: Leaflet 1.9.4
+  return renderer;
+}
+
 export class SearchCircle {
   /**
    * @param {any} map Leaflet-Karte
@@ -51,7 +70,6 @@ export class SearchCircle {
       if (animate) this.animateTo(radius); else this.layer.setRadius(radius);
       return;
     }
-    if (!this.map.getPane(PANE)) this.map.createPane(PANE).style.zIndex = String(PANE_Z);
     // Ziehen lässt sich nur mit Maus; am Finger lässt der Kreis Tipps durch, sonst wären die Pins darunter nicht zu treffen
     const canDrag = draggable && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
     this.layer = L.circle([lat, lon], {
@@ -62,7 +80,8 @@ export class SearchCircle {
       interactive: canDrag,
       bubblingMouseEvents: false,
       className: 'nearby-circle-draggable',
-      pane: PANE
+      pane: PANE,
+      renderer: nearbyRenderer(this.map)
     }).addTo(this.map);
     if (canDrag) this.makeDraggable();
   }
