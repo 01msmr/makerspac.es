@@ -104,10 +104,10 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       assert.equal(await page.locator(POP).count(), 0, 'kein Fenster daneben');
       assert.ok((await page.locator('#suggestions-dropdown .listing-km').first().boundingBox()).width < 60, 'die Entfernung nimmt dem Namen keinen Platz');
       assert.equal(await place.evaluate(el => getComputedStyle(el).borderTopStyle), 'dashed', 'PLZ-Pille wie der Kreis');
-      // Grenzen: Stufen aufsteigend, „bis X km“ zählt alles bis X, „Außerhalb“ nur den Rest; invertiert wie die der Länder
+      // Grenzen: Stufen aufsteigend, „bis X km“ zählt alles bis X, „Außerhalb“ nur den Rest; grauer Balken wie bei den Ländern
       const marks = await heads.evaluateAll(list => list.map(h => ({ ring: Number(h.dataset.ring), title: h.querySelector('.radius-title').textContent, count: Number(/\d+/.exec(h.querySelector('.country-count').textContent)[0]) })));
-      const [ground, ink] = await heads.first().evaluate(h => [getComputedStyle(h).backgroundColor, getComputedStyle(document.body).color]);
-      assert.equal(ground, ink, 'Grund der Überschrift in der Schriftfarbe der Seite');
+      const [ground, row] = await heads.first().evaluate(h => [h, h.nextElementSibling].map(el => getComputedStyle(el).backgroundColor));
+      assert.notEqual(ground, row, 'die Grenze hebt sich vom Eintrag ab');
       assert.ok((await heads.evaluateAll(list => list.map(h => h.offsetHeight))).every(height => height < 40), 'jede Überschrift in einer Zeile');
       assert.deepEqual(marks.map(m => m.ring), [...marks.map(m => m.ring)].sort((a, b) => a - b));
       for (const { ring, title, count } of marks) {

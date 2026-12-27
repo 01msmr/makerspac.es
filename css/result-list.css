@@ -103,7 +103,7 @@
   font-family: var(--font-family);
   font-size: 0.9em;
   padding: 2px 16px;
-  background-color: var(--dropdown-alt-bg);
+  background-color: var(--dropdown-border);   /* Grenze, kein Inhalt: grauer Balken (hell hell-, dunkel dunkelgrau), deutlich vor den Einträgen */
   border-bottom: 2px solid var(--dropdown-border);
   color: var(--text-color);
   position: sticky;   /* bleibt oben, bis die des nächsten Landes sie überdeckt */
@@ -161,7 +161,7 @@
 }
 
 .country-group-header .country-count {
-  color: var(--hover-text-color);
+  color: var(--text-color);
   font-weight: normal;
   font-size: 0.8em;
   flex-grow: 1;

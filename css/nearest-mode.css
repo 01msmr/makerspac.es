@@ -1,10 +1,6 @@
 /* layer:app */
 @layer app {
 /* Testentwurf (nearest-mode.js): Umkreis in der Trefferliste */
-/* Grenzen sind kein Inhalt: umgekehrt zum Grund, hell weiß auf schwarz, dunkel schwarz auf hell (auch die der Länder) */
-#suggestions-dropdown .country-group-header { background: var(--text-color); color: var(--bg-color); border-bottom-color: var(--text-color); }
-#suggestions-dropdown .country-group-header :is(.country-count, .country-nav-caret),
-#suggestions-dropdown .country-group-header .country-filter-button:not(:hover, .country-filter-active) :is(.country-filter-name, .filter-icon-in-header) { color: inherit; }
 /* „Im Umkreis bis 25 km [11 von 11]“ bleibt in einer Zeile */
 #suggestions-dropdown .radius-header { padding-inline: 6px; white-space: nowrap; }
 .radius-header .country-filter-button { padding-inline: 5px; margin-left: 0; }
