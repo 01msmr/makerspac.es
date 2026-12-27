@@ -5,6 +5,7 @@ import { WEEKLY_ANY, STATUS_ANY } from './filter-config.js';
 import { isMobileUI, isTablet, isPhone, isTouch } from '../shared/layout-mode.js';
 import { asButton } from '../shared/keyboard.js';
 import { DropdownPager } from './dropdown-pager.js';
+import { hasPlacePill } from './search-pills.js';
 
 // Das Fenster schließt von selbst: so lange nach der letzten Berührung, dann kurz der Hinweis
 const CLOSE_AFTER_MS        = 8000;   // noch nichts gewählt
@@ -603,8 +604,8 @@ class MobileFilterUI {
         bar.appendChild(chip);
       });
 
-      // Clear-all ganz rechts
-      if (activeEntries.length >= 1) {
+      // „Alles löschen“ ganz rechts, wie am Desktop erst ab zwei Dingen (category-bar.js)
+      if (activeEntries.length > 1 || hasPlacePill()) {
         const clearAll = document.createElement('span');
         clearAll.className = 'filter-pill filter-pill-clear-all mf-clear-all-btn';
         clearAll.setAttribute('role', 'tooltip');
