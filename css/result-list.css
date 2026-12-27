@@ -99,6 +99,9 @@
   cursor: pointer;
 }
 
+/* Herrollen (Pin-Klick): nicht unter die oben haftende Überschrift */
+#suggestions-dropdown .listing-item { scroll-margin-top: 28px; }
+
 /* ═══ Länder-Überschriften ═══ */
 .country-group-header {
   font-family: var(--font-family);

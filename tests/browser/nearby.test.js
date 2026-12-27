@@ -69,7 +69,7 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
   });
 
   await Promise.all([
-    flow('Desktop: Umkreis filtert die Liste, Grenzen „… km“ wie Länder, ein Zoom beim Start; abwählen, × und Esc beenden alles', DESKTOP, async page => {
+    flow('Desktop: Umkreis sortiert die Liste ohne zu filtern, Abschnitte „… km“ wie Länder stellen nur den Kreis; × und Esc beenden alles', DESKTOP, async page => {
       const STEPS = [5, 10, 15, 25, 40, 65];
       const rows = () => page.locator('#suggestions-dropdown .listing-item'), place = page.locator('.search-pill[data-id="tool-place"]'), heads = page.locator('.radius-header');
       const ids = () => rows().evaluateAll(list => list.map(row => row.dataset.locationId));
@@ -96,7 +96,9 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       await until(async () => assert.match(await pill.innerText(), /^\d+ km/));
       const auto = parseInt(await pill.innerText(), 10);
       assert.ok(STEPS.includes(auto), `${auto} km`);
-      await until(async () => assert.ok(await rows().count() >= 5 && (await distances()).every(d => d <= auto + 0.5)));
+      await until(async () => assert.equal(await rows().count(), all, 'der Kreis filtert nichts'));
+      await until(async () => assert.ok((await distances()).filter(d => d <= auto + 0.5).length >= 5, 'mindestens fünf im Kreis'));
+      assert.equal(await page.locator('.nearest-dot').count(), 1, 'Mittelpunkt');
       await until(async () => assert.equal(await pill.getAttribute('aria-label'), `${auto} km um 42275`));
       assert.equal(await page.locator('.filter-pill-clear-all').count(), 1, 'Umkreis und Laser: „alles löschen“');
       const [dx, dy, left] = await pill.evaluate(el => {
@@ -130,10 +132,11 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       await pick(65);
       await until(async () => assert.equal(await circleKm(), 65));
       const near = await distances(), total = await rows().count();
+      assert.equal(total, all, 'auch nach der Größenwahl alle Einträge');
       assert.deepEqual(near, [...near].sort((a, b) => a - b), 'nächster zuerst');
       assert.equal(near.length, total, 'jeder Eintrag trägt seine Entfernung');
-      assert.ok(near.every(d => d <= 65.5), 'nichts von weiter weg');
-      assert.equal(await page.evaluate(() => window.app.searchFilter.lastFilteredIds.size), total, 'die Pins folgen dem Filter');
+      assert.ok(near.some(d => d > 65.5), 'auch weiter entfernte stehen in der Liste');
+      assert.equal(await page.evaluate(() => window.app.searchFilter.lastFilteredIds.size), total, 'alle Pins bleiben');
       assert.equal(await page.locator('#suggestions-dropdown .country-group-header:not(.radius-header)').count(), 0, 'keine Länder-Überschriften');
       const lasers = new Set(spaces().filter(space => space.workshops?.includes('laser')).map(space => String(space.ID)));
       assert.ok((await ids()).every(id => lasers.has(id)), 'der Laser-Filter gilt weiter');
@@ -147,6 +150,10 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       assert.notEqual(ground, row, 'die Grenze hebt sich vom Eintrag ab');
       assert.ok((await heads.evaluateAll(list => list.map(h => h.offsetHeight))).every(height => height < 40), 'jede Überschrift in einer Zeile');
       assert.deepEqual(marks.map(m => m.ring), [...marks.map(m => m.ring)].sort((a, b) => a - b));
+      const beyond = marks.pop();
+      assert.equal(beyond.title, '> 65 km', 'dahinter eine Grenze ohne Knopf');
+      assert.equal(beyond.count, total - marks.at(-1).count);
+      assert.equal(await heads.last().locator('[role="button"]').count(), 0);
       for (const { ring, title, count } of marks) {
         assert.ok(STEPS.includes(ring));
         assert.equal(title, `${ring} km`);
@@ -160,28 +167,37 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       assert.equal(await circleKm(), 65, 'Blättern ändert den Umkreis nicht');
       await unmoved(framed, 'kein neuer Zoom');
 
-      // Titel filtert wie bei den Ländern: Liste und Pins, die kleineren Grenzen bleiben darin sichtbar
+      // Titel stellt nur den Kreis: Liste, Pins und Stelle in der Liste bleiben; die Karte zoomt nur, wenn der Kreis nicht gut zu sehen wäre
       const limit = marks[1].ring, pins = () => page.evaluate(() => window.app.searchFilter.lastFilteredIds.size);
+      const inView = () => page.evaluate(() => { const { map } = window.app, c = window.app.nearbyHeader.circle.layer; return map.getBounds().contains(c.getBounds()) && c.getBounds().toBBoxString() && (map.latLngToContainerPoint(c.getBounds().getSouthWest()).y - map.latLngToContainerPoint(c.getBounds().getNorthEast()).y) >= map.getSize().y / 3 - 1; });
+      await heads.nth(1).locator('.country-filter-button').hover();
+      assert.equal(await page.locator('.leaflet-overlay-pane path[stroke-dasharray="3 5"]').count(), 1, 'Vorschau beim Überfahren');
       await heads.nth(1).locator('.country-filter-button').click();
-      await until(async () => assert.equal(await rows().count(), marks[1].count));
-      assert.equal(await pins(), marks[1].count, 'die Pins folgen dem Filter');
-      assert.deepEqual(await heads.evaluateAll(list => list.map(h => Number(h.dataset.ring))), [marks[0].ring, limit], 'innere Grenze bleibt');
-      assert.match(await pill.innerText(), new RegExp(`${limit} km`));
       await until(async () => assert.equal(await circleKm(), limit));
+      assert.equal(await page.locator('.leaflet-overlay-pane path[stroke-dasharray="3 5"]').count(), 0);
+      assert.equal(await rows().count(), total, 'die Liste bleibt vollständig');
+      assert.equal(await pins(), total, 'die Pins auch');
+      assert.match(await pill.innerText(), new RegExp(`${limit} km`));
+      assert.equal(await page.locator('.radius-header.is-current').getAttribute('data-ring'), String(limit));
+      await until(async () => assert.ok(await inView(), 'gewählter Kreis gut zu sehen'));
+      await page.waitForTimeout(600);
+      const chosen = await view();
+      await heads.nth(1).locator('.country-filter-button').click();   // der gewählte Titel tut nichts
       await page.fill('#search-bar', 'a');
-      await until(async () => assert.ok((await distances()).every(d => d <= limit + 0.5), 'Text filtert innerhalb'));
+      await until(async () => assert.ok(await rows().count() < total, 'Text filtert weiter'));
       await page.fill('#search-bar', '');
-      await until(async () => assert.equal(await rows().count(), marks[1].count));
-      await unmoved(framed, 'Filtern zoomt nicht');
-      await page.locator('.radius-header.is-filtered .country-filter-button').click();   // der gewählte Titel wählt ab
-      await gone();
+      await until(async () => assert.equal(await rows().count(), total));
+      assert.equal(await circleKm(), limit);
+      await unmoved(chosen, 'Filtern zoomt nicht');
 
-      // Menü der Fadenkreuz-Pille: Standort, PLZ/Ort, Grenzen; die gewählte Zeile wählt ab
-      await again();
+      // Menü der Fadenkreuz-Pille: Standort, PLZ/Ort, Größen; die gewählte Zeile lässt alles, wie es ist
       await pill.click();
       assert.equal(await menu.locator('input').inputValue(), '42275');
       assert.match(await menu.innerText(), /In meiner Nähe/);
       await menu.locator('.filter-popover-item.active', { hasText: ' km' }).click();
+      assert.equal(await circleKm(), limit);
+      assert.equal(await place.count(), 1);
+      await pill.locator('.pill-clear-x').dispatchEvent('click');
       await gone();
       await again();
       await pick(65);
@@ -202,6 +218,17 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       await page.mouse.click(60, 700);
       await page.waitForTimeout(700);
       assert.equal(await place.locator('.search-pill-text').innerText(), '42275', 'ein Klick daneben verschiebt nicht');
+
+      // Pin außerhalb eines angeklickten Kreises: die Einschränkung fällt weg, sein Eintrag ist markiert und zu sehen
+      const listed = await ids(), last = Number(listed.at(-1));
+      await page.evaluate(list => window.app.searchHeader.showCircle(list.map(Number)), listed.slice(0, 3));
+      await until(async () => assert.equal(await rows().count(), 3));
+      await page.evaluate(id => window.app.markerById.get(id).addTo(window.app.map).openPopup(), last);
+      await until(async () => assert.equal(await rows().count(), total));
+      const marked = page.locator(`#suggestions-dropdown .listing-item[data-location-id="${last}"]`);
+      await until(async () => assert.match(await marked.getAttribute('class'), /active/));
+      await until(async () => assert.equal(await marked.evaluate(el => { const r = el.getBoundingClientRect(), l = el.closest('#suggestions-dropdown').getBoundingClientRect(); return r.top >= l.top && r.bottom <= l.bottom + 1; }), true));
+      await page.evaluate(() => window.app.map.closePopup());
 
       await pill.click();
       await page.locator('.nearest-place input').fill('10115');

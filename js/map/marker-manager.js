@@ -25,7 +25,7 @@ import { initConnectionLine } from './connection-line.js';
 import { adjustPopupPosition } from './popup-place.js';
 import { onRealHover } from '../shared/pointer.js';
 import { CLICK_GUARD_MS, growFromPeek, hidePeek, hidePeekSoon, isPeeked, showPeek, shrinkToPeek } from './popup-peek.js';
-import { isPhone, isTouch } from '../shared/layout-mode.js';
+import { isTouch } from '../shared/layout-mode.js';
 import { openOverlayTab } from '../overlay/overlay-loader.js';
 
 // ─── Injizierte Abhängigkeiten (in initMarkerManager gesetzt) ───────────────
@@ -254,18 +254,7 @@ function _applyPopupOpenHandler(marker, location) {
 
     if (!wasOpenedByHover) {
       setStickyPopup(marker);
-      // Mobile: Listing-Item im Dropdown als aktiv markieren
-      if (isPhone()) {
-        const dropdown = document.getElementById('suggestions-dropdown');
-        if (dropdown) {
-          dropdown.querySelectorAll('.listing-item.active').forEach(el => el.classList.remove('active'));
-          const activeItem = dropdown.querySelector(`.listing-item[data-location-id="${location.ID}"]`);
-          if (activeItem) {
-            activeItem.classList.add('active');
-            activeItem.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-          }
-        }
-      }
+      import('./pin-reveal.js').then(m => m.reveal(appContext, location.ID));   // Eintrag in der Liste zeigen
     }
 
     marker._openedByHover = false;

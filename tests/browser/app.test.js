@@ -207,7 +207,7 @@ test('Abläufe', { concurrency: 4 }, async t => {
       await eventually(async () => assert.ok((await page.locator('.embed-overlay input').evaluateAll(l => l.map(e => e.value))).some(v => v === one.name)));
     }),
 
-    flow('Rechtsklick auf die Karte: Umkreis filtert die Liste, Radius ändern', DESKTOP, { hash: `#/germany/${BIG.toLowerCase()}` }, async page => {
+    flow('Rechtsklick auf die Karte: Umkreis sortiert die Liste, Radius ändern', DESKTOP, { hash: `#/germany/${BIG.toLowerCase()}` }, async page => {
       await page.locator('.leaflet-popup, .leaflet-marker-icon').first().waitFor();
       await settledZoom(page);   // während der Fahrt träfe der Klick jedes Mal einen anderen Ort
       await page.mouse.click(500, 420, { button: 'right' });
