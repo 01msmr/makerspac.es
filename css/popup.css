@@ -353,6 +353,30 @@ a#titleurl:hover h3.space-unknown .fas {
   left: calc(100% - 13px);
 }
 
+/* Tooltips der Listen-Badges liegen über der Liste: `fixed` entkommt ihrem Scroll-Rahmen, der Anker hält sie am Badge.
+   `--tip-x` = Abstand der Pfeilmitte vom rechten Fensterrand; Richtung: initTooltipDirection (listing-core.js). Ohne Anker-Unterstützung bleiben sie in der Liste */
+@supports (anchor-name: --a) {
+  .listing-workshops { --tip-x: calc(anchor(right) + 13px); }
+  :is(.listing-workshops, .listing-meeting-today [role="tooltip"]):is(:hover, :focus-visible) { anchor-name: --tip; }
+  :is(.listing-workshops, .listing-meeting-today [role="tooltip"])[aria-label]:is(:hover, :focus-visible)::before,
+  :is(.listing-workshops, .listing-meeting-today [role="tooltip"])[aria-label]:is(:hover, :focus-visible)::after {
+    position: fixed;
+    position-anchor: --tip;
+    left: auto;
+    transform: none;
+    transition-property: opacity;
+  }
+  :is(.listing-workshops, .listing-meeting-today [role="tooltip"])[aria-label]:is(:hover, :focus-visible)::before { right: calc(var(--tip-x, anchor(center)) - 6px); }
+  :is(.listing-workshops, .listing-meeting-today [role="tooltip"])[aria-label]:is(:hover, :focus-visible)::after { right: calc(var(--tip-x, anchor(center)) - 16px); }
+  :is(.listing-workshops, .listing-meeting-today [role="tooltip"])[data-microtip-position|="bottom"]:is(:hover, :focus-visible)::before,
+  :is(.listing-workshops, .listing-meeting-today [role="tooltip"])[data-microtip-position|="bottom"]:is(:hover, :focus-visible)::after { top: anchor(bottom); bottom: auto; }
+  :is(.listing-workshops, .listing-meeting-today [role="tooltip"])[data-microtip-position|="top"]:is(:hover, :focus-visible)::before,
+  :is(.listing-workshops, .listing-meeting-today [role="tooltip"])[data-microtip-position|="top"]:is(:hover, :focus-visible)::after { bottom: anchor(top); top: auto; }
+  /* Weg ohne Ausblenden: sonst spränge er dabei in die Liste zurück */
+  :is(.listing-workshops, .listing-meeting-today [role="tooltip"])[aria-label]:not(:hover, :focus)::before,
+  :is(.listing-workshops, .listing-meeting-today [role="tooltip"])[aria-label]:not(:hover, :focus)::after { transition: none; }
+}
+
 /* Unterstreichung der Überschrift im Workshop-Tooltip — EINE gestrichelte Linie über die
    ganze Tooltip-Breite in der Leerzeile unter der Überschrift (Zeilenhöhe 16 px, Innenabstand oben 3 px → Zeile 2 liegt bei y = 19…35 px). [aria-label] hebt die Spezifität
    über die globale Microtip-Regel (background-Kurzform). Der Text kommt aus getWorkshopsTooltip() (workshop-types.js): Überschrift, Leerzeile, Namen. */

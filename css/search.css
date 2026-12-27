@@ -89,7 +89,7 @@
 /* ═══ Treffer-Zähler im Suchfeld ═══ */
 .search-counter {
   position: absolute;
-  right: 4px;
+  right: 5px;   /* wie oben und unten (40 px hohe Zeile, Zähler 30): konzentrisch in der Rundung */
   top: 50%;
   transform: translateY(-50%);
   color: var(--space-hover);
@@ -352,7 +352,7 @@
     height: 30px;
     padding: 0 8px;
     font-size: 0.94em;
-    right: 3px;
+    right: 2px;   /* wie oben und unten (36 px hohe Zeile, Zähler 32) */
   }
 
   .search-counter,

@@ -37,6 +37,34 @@ test('Such-Kopf', { concurrency: 4 }, async t => {
       assert.deepEqual([await page.inputValue('#search-bar'), await page.locator('.leaflet-popup').count()], ['', 0]);
     })),
 
+    flow('Werkstatt-Tooltip reicht über die Liste hinaus (kurz: nach unten, lang: nach oben); Zähler konzentrisch in der Suchzeile', DESKTOP, async page => {
+      const list = page.locator('#suggestions-dropdown'), badges = list.locator('.listing-workshops');
+      // Trifft ein Punkt `dy` px neben dem Badge noch den Tooltip (also das Badge)? Beschnittenes trifft nichts
+      const hits = (badge, dy) => badge.evaluate((el, d) => { const r = el.getBoundingClientRect(); return document.elementFromPoint(r.right - 30, d < 0 ? r.top + d : r.bottom + d) === el; }, dy);
+      const [right, top, bottom] = await page.evaluate(() => {
+        const bar = document.querySelector('#search-bar').getBoundingClientRect(), n = document.querySelector('#search-counter').getBoundingClientRect();
+        return [bar.right - n.right, n.top - bar.top, bar.bottom - n.bottom];
+      });
+      assert.ok(Math.abs(right - top) < 0.5 && Math.abs(right - bottom) < 0.5, `rechts ${right}, oben ${top}, unten ${bottom}`);
+
+      const low = await list.evaluate(el => {   // ein Eintrag mit vielen Werkstätten, an den unteren Listenrand gerollt
+        const all = [...el.querySelectorAll('.listing-workshops')], i = all.findIndex((b, n) => n > 8 && parseInt(b.textContent, 10) > 4);
+        all[i].scrollIntoView({ block: 'end' });
+        return i;
+      });
+      await page.waitForTimeout(400);
+      await badges.nth(low).hover();
+      await until(async () => assert.ok(await hits(badges.nth(low), -100)));
+      assert.equal(await badges.nth(low).getAttribute('data-microtip-position'), 'top-left');
+
+      await page.mouse.move(5, 795);
+      await page.evaluate(() => window.app.searchHeader.showCircle([Number(window.app.locations.find(s => s.workshops?.length > 4).ID)]));
+      await until(async () => assert.equal(await list.locator('.listing-item').count(), 1));
+      await badges.first().hover();
+      await until(async () => assert.ok(await hits(badges.first(), 110), 'unter der kurzen Liste noch zu sehen'));
+      assert.equal(await badges.first().getAttribute('data-microtip-position'), 'bottom-left');
+    }),
+
     flow('Filter-Leiste: Auswahl, Mehrfachauswahl, einzeln und ganz löschen', DESKTOP, async page => {
       const all = await count(page);
       assert.deepEqual(await page.locator('.active-filters-section .filter-pill[data-category]').evaluateAll(l => l.map(e => e.dataset.category)),

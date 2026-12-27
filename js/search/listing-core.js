@@ -299,7 +299,8 @@ class ListingCore {
   // ═══════════════════════════════════════════════════════════════════════════
 
   /**
-   * Tooltips der Badges klappen in der unteren Hälfte der Liste nach oben. Entschieden wird erst beim Überfahren und nur für dieses eine Badge
+   * Tooltips der Badges klappen in der unteren Hälfte der Liste nach oben, der hohe Werkstatt-Tooltip nur, wenn er dort Platz hat (nach unten
+   * darf er über die Liste hinaus, popup.css). Entschieden wird erst beim Überfahren und nur für dieses eine Badge
    * (vorher: alle ≈ 200 Badges nach jedem Aufbau und bei jedem Scroll-Schritt vermessen). Der Container bleibt bestehen → nur ein Listener.
    * @param {HTMLElement} container
    */
@@ -313,7 +314,8 @@ class ListingCore {
         if (location) for (const [name, value] of Object.entries(workshopsTooltipVars(AppConfig.getSortedWorkshops(location.workshops)))) badge.style.setProperty(name, value);
       }
       const list = container.getBoundingClientRect();
-      const low = badge.getBoundingClientRect().top > list.top + list.height / 2;
+      const above = badge.getBoundingClientRect().top - list.top;
+      const low = above > list.height / 2 && (above > 200 || !badge.matches('.listing-workshops'));
       badge.setAttribute('data-microtip-position', low ? 'top-left' : 'bottom-left');
     };
     container.addEventListener('pointerover', container._tooltipDirection, { passive: true });
