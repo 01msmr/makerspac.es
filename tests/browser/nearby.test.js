@@ -96,7 +96,8 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       await until(async () => assert.match(await pill.innerText(), /^\d+ km/));
       const auto = parseInt(await pill.innerText(), 10);
       assert.ok(STEPS.includes(auto), `${auto} km`);
-      await until(async () => assert.equal(await rows().count(), all, 'der Kreis filtert nichts'));
+      const everywhere = spaces().filter(space => space.workshops?.includes('laser')).length;   // das Land fällt beim Start weg
+      await until(async () => assert.equal(await rows().count(), everywhere, 'der Kreis filtert nichts'));
       await until(async () => assert.ok((await distances()).filter(d => d <= auto + 0.5).length >= 5, 'mindestens fünf im Kreis'));
       assert.equal(await page.locator('.nearest-dot').count(), 1, 'Mittelpunkt');
       await until(async () => assert.equal(await pill.getAttribute('aria-label'), `${auto} km um 42275`));
@@ -132,7 +133,7 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       await pick(65);
       await until(async () => assert.equal(await circleKm(), 65));
       const near = await distances(), total = await rows().count();
-      assert.equal(total, all, 'auch nach der Größenwahl alle Einträge');
+      assert.equal(total, everywhere, 'auch nach der Größenwahl alle Einträge');
       assert.deepEqual(near, [...near].sort((a, b) => a - b), 'nächster zuerst');
       assert.equal(near.length, total, 'jeder Eintrag trägt seine Entfernung');
       assert.ok(near.some(d => d > 65.5), 'auch weiter entfernte stehen in der Liste');
