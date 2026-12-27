@@ -49,11 +49,8 @@
   color: white;
 }
 
-/* Active filter pill: X-circle appears over the icon on hover → click clears that filter */
-.filter-pill-active .pill-clear-x {
-  position: absolute;
-  left: 4px;            /* konzentrisch im runden Ende der 26 px hohen Pille */
-  top: 4px;
+/* Das runde × (an aktiven Pillen und in der Zeile „Alle“ des Menüs) */
+.pill-clear-x {
   width: 18px;
   height: 18px;
   border-radius: 50%;
@@ -63,6 +60,13 @@
   background: var(--space-closed-fill);
   color: white;
   font-size: 0.72em;
+}
+
+/* Active filter pill: X-circle appears over the icon on hover → click clears that filter */
+.filter-pill-active .pill-clear-x {
+  position: absolute;
+  left: 4px;            /* konzentrisch im runden Ende der 26 px hohen Pille */
+  top: 4px;
   opacity: 0;
   cursor: pointer;
   pointer-events: none;
@@ -192,14 +196,14 @@ body:has(> .filter-popover) .active-filters-section [role~="tooltip"]::after { o
 }
 
 .filter-popover-item.filter-clear-option {
-  font-family: var(--font-family);
-  text-align: center;
-  font-weight: bold;
-  font-size: 0.8em;
-  color: var(--grey-60);
-  background-color: var(--dropdown-alt-bg);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  box-sizing: border-box;
+  height: 26px;               /* nicht höher als die Pillen */
+  padding: 0 12px 0 13px;     /* × mittig über den Symbolen darunter */
+  font-weight: 600;
   border-bottom: 2px solid var(--dropdown-border);
-  padding: 0px 12px;
 }
 
 .filter-popover-item.filter-clear-option:hover {

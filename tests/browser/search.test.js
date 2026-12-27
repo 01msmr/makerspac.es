@@ -68,10 +68,10 @@ test('Such-Kopf', { concurrency: 4 }, async t => {
       await until(async () => assert.deepEqual([await isActive(page, 'workshops'), await isActive(page, 'country'), await count(page) > all], [0, 0, true]));
     }),
 
-    flow('Filter-Popover: zweiter Klick und Klick daneben schließen; „—“ löscht die Auswahl; Wochentag markiert heute', DESKTOP, async page => {
+    flow('Filter-Popover: zweiter Klick und Klick daneben schließen; „× Alle“ löscht die Auswahl; Wochentag markiert heute', DESKTOP, async page => {
       const pop = page.locator('.filter-popover');
       await page.click(pill('weekly'));
-      assert.equal(await pop.locator('.filter-popover-item').count(), 9, '— · sieben Tage · irgendein Tag');
+      assert.equal(await pop.locator('.filter-popover-item').count(), 9, 'Alle · sieben Tage · irgendein Tag');
       assert.equal(await pop.locator('.fa-calendar-day[aria-label="heute"]').count(), 1, 'heute');
       await page.click(pill('weekly'));
       await pop.waitFor({ state: 'detached' });
@@ -85,6 +85,8 @@ test('Such-Kopf', { concurrency: 4 }, async t => {
       await option(page, 0).click();
       await until(async () => assert.equal(await page.locator(`${pill('doorState')}.filter-pill-open`).count(), 1));
       await page.click(pill('doorState'));
+      assert.match(await page.locator('.filter-clear-option').innerText(), /Alle/);
+      assert.ok((await page.locator('.filter-clear-option').boundingBox()).height <= (await page.locator(pill('weekly')).boundingBox()).height + 0.5, '„× Alle“ nicht höher als die Filter');
       await page.click('.filter-clear-option');
       await until(async () => assert.equal(await isActive(page, 'doorState'), 0));
     }),

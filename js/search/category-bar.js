@@ -117,8 +117,9 @@ export class CategoryBar {
     const choose = (/** @type {() => void} */ action) => () => { action(); popover.remove(); focusSearch(); };
 
     const none = element('div', 'filter-popover-item filter-clear-option', choose(() => filters.clear(key)));
-    none.textContent = '—';
-    asButton(none, { name: appContext.i18n?.t('searchResults.clearFilters') || 'Clear filter' });
+    const all = appContext.i18n?.t('filter.all') || 'All';
+    none.innerHTML = `<i class="fas fa-times pill-clear-x"></i>${all}`;   // dasselbe × wie an der Pille
+    asButton(none, { name: all });
     popover.appendChild(none);
     const active = filters.active(key);
     filters.options(key).forEach(option => {

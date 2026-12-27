@@ -272,7 +272,7 @@ export function enable(header) {
   extend(filters, 'options', (old, key) => (key === 'radius' ? rings().map(String) : old(key)));
   extend(filters, 'active', (old, key) => (key === 'radius' ? (at ? [String(at.limit ?? 'here')] : []) : old(key)));   // schon der Ort zählt: Pille gefüllt
   extend(filters, 'toggle', (old, key, option) => (key === 'radius' ? choose(Number(option) === at?.limit ? null : Number(option)) : old(key, option)));
-  extend(filters, 'clear', (old, key) => (key === 'radius' ? (at?.limit ? choose(null) : end()) : old(key)));   // erst die Grenze, dann der Ort
+  extend(filters, 'clear', (old, key) => (key === 'radius' ? choose(null) : old(key)));   // „Alle“ und × der Pille: nur die Grenze, der Ort bleibt
   bar.moreKeys.push('radius');   // auch sie zeigt „alles löschen“
   extend(bar, 'activeHtml', (old, key, ...args) => (key !== 'radius' ? old(key, ...args) : at?.limit ? `<span>${at.limit}<span class="pill-unit"> km</span></span>` : `<i class="${AppConfig.icons.ui.crosshairs}"></i>`));
   extend(bar, 'optionHtml', (old, key, option) => (key === 'radius'
