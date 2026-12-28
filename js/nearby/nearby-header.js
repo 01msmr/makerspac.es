@@ -23,6 +23,9 @@ const LONG_PRESS_GUARD_MS = 1200;   // so lange nach dem langen Tippen zählen c
 /** Umkreis, mit dem die Ansicht öffnet @param {{ distance: number }[]} spaces */
 const autoRadius = (spaces) => RADII.find(r => spaces.filter(s => s.distance <= r).length >= MIN_SPACES) ?? RADII[RADII.length - 1];
 
+/** Was die Filter übrig lassen; vor dem ersten Filtern alle @returns {any[]} */
+const candidates = () => appContext.searchFilter?.lastOnMap?.length ? appContext.searchFilter.lastOnMap : appContext.searchFilter?.hasActiveFilters() ? [] : appContext.locations ?? [];
+
 export class NearbyHeader {
   constructor() {
     /** @type {{ lat: number, lon: number } | null} Mittelpunkt des Umkreises */
@@ -130,14 +133,15 @@ export class NearbyHeader {
     }, PHONE_CIRCLE_DELAY_MS);
   }
 
-  /** Suche und alle Filter löschen (ohne UI-Update) */
+  /** Text, Orte, Land und angeklickter Kreis weichen dem Umkreis; Kategorie-Filter wie „Laser“ bleiben (wie mit Maus, nearest-mode.js) */
   resetSearch() {
     const { searchHeader } = appContext;
     if (searchHeader) {
       if (isPhone()) searchHeader._nearbyMode = true;   // VOR dem Löschen: die Liste gehört jetzt „In der Nähe“ (handleFilterResults rendert nicht)
       searchHeader._manualSpaceClick = true;
       searchHeader.clearSearch(false, true);   // (shouldFocus=false, silent=true)
-      searchHeader.clearAllFilters(true);      // (silent=true)
+      if (searchHeader.searchFilter) searchHeader.searchFilter.circle = null;
+      searchHeader.refresh();                  // Pins und `lastOnMap` zeigen jetzt genau die übrigen Filter
       searchHeader.closeDropdown?.();
       setTimeout(() => { searchHeader._manualSpaceClick = false; }, 500);
     }
@@ -169,7 +173,7 @@ export class NearbyHeader {
   /** Was ein Rechtsklick an dieser Stelle fände (Hinweis am Mauszeiger) @param {MouseEvent} event */
   foundAt(event) {
     const { lat, lng } = this.map.mouseEventToLatLng(event);
-    const spaces = (appContext.locations ?? []).map((/** @type {any} */ l) => ({ distance: AppConfig.calculateDistance(lat, lng, l.loc.lat, l.loc.long) }));
+    const spaces = candidates().map((/** @type {any} */ l) => ({ distance: AppConfig.calculateDistance(lat, lng, l.loc.lat, l.loc.long) }));
     const radius = autoRadius(spaces);
     return { count: spaces.filter(s => s.distance <= radius).length, radius };
   }
@@ -191,7 +195,7 @@ export class NearbyHeader {
   /** @param {number} lat @param {number} lon */
   setCenter(lat, lon) {
     this.center = { lat, lon };
-    this.byDistance = (appContext.locations ?? [])
+    this.byDistance = candidates()
       .map((/** @type {any} */ l) => ({ ...l, distance: AppConfig.calculateDistance(lat, lon, l.loc.lat, l.loc.long) }))
       .sort((/** @type {NearbySpace} */ a, /** @type {NearbySpace} */ b) => a.distance - b.distance);
     this.lookUpAddress(this.center);

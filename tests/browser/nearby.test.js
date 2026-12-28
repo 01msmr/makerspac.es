@@ -438,7 +438,20 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       await page.locator('path.nearby-circle-draggable').waitFor();
     }),
 
-    flow('Phone: lang drücken öffnet Panel + Liste, Kreis folgt; Umkreis ändern; × stellt die normale Liste wieder her', PHONE, async page => {
+    for (const [name, device] of [['Phone', PHONE], ['Tablet', TABLET]]) flow(`${name}: Kategorie-Filter wie „Laser“ bleiben beim Öffnen von „In der Nähe“ und gelten im Umkreis`, device, async page => {
+    const result = await page.evaluate(() => {
+      const { searchFilter, searchHeader, nearbyHeader, locations } = window.app;
+      const style = locations.find(l => l.style)?.style;
+      searchFilter.setStyleFilter(style, true);
+      searchHeader.refresh();
+      nearbyHeader.showAtCursor(51.3, 7.2, 100, 300);
+      return { kept: searchFilter.selectedStyles.has(style), total: nearbyHeader.byDistance.length, other: nearbyHeader.byDistance.filter(s => s.style !== style).length, all: locations.length };
+    });
+    assert.ok(result.kept, 'Filter bleibt');
+    assert.ok(result.total > 0 && result.total < result.all && result.other === 0, JSON.stringify(result));
+  });
+
+  flow('Phone: lang drücken öffnet Panel + Liste, Kreis folgt; Umkreis ändern; × stellt die normale Liste wieder her', PHONE, async page => {
       const all = await page.locator('#suggestions-dropdown .listing-item').count();
       const client = await page.context().newCDPSession(page);
       await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [await freeSpot(page, 120, 330)] });
