@@ -20,10 +20,11 @@
 .listing-item-name > .listing-km { flex: none; margin-inline: auto 4px; padding-left: 6px; font-size: 0.75em; font-weight: 600; font-variant-numeric: tabular-nums; opacity: 0.65; }
 
 /* Im Umkreis: Entfernung gefüllt wie die Pille; überfahren umgekehrt */
-.nearest-on #suggestions-dropdown .listing-item.is-inside .listing-km { padding: 2px 8px; border-radius: var(--radius-card); background: var(--space-hover-fill); color: white; opacity: 1; }
+.nearest-on #suggestions-dropdown .listing-item:not(.is-inside, .active, :hover) { opacity: 0.65; }   /* außerhalb des Umkreises */
+  .nearest-on #suggestions-dropdown .listing-item.is-inside .listing-km { padding: 2px 8px; border-radius: var(--radius-card); background: var(--space-hover-fill); color: white; opacity: 1; }
 .nearest-on #suggestions-dropdown .listing-item.is-inside.active .listing-km { background: white; color: var(--status-fill, var(--space-hover-fill)); }
 
 .nearest-on .leaflet-nearby-pane svg path.nearby-circle-draggable { fill-opacity: 0.09; stroke-opacity: 1; }
-.nearest-on .leaflet-nearby-pane svg path.nearby-circle-draggable:hover,
+.nearest-on .leaflet-nearby-pane svg path.nearby-circle-draggable.is-hover,
 .nearest-on .leaflet-nearby-pane svg path.nearby-circle-draggable.is-dragging { fill-opacity: 0.14; stroke-opacity: 1; }
 }

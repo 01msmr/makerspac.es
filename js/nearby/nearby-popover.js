@@ -154,7 +154,7 @@ export class NearbyPopover {
     if (!spaces.length) {
       return `<div class="nearby-empty">&nbsp;&nbsp;${appContext.i18n?.t('nearbySpaces.empty') || 'keine makerspaces … Umkreis erweitern'}</div>`;
     }
-    return spaces.slice(0, settings.maxListItems).map((space, i) => {
+    return spaces.map((space, i) => {
       const item = this.listingCore.createItem(space, { showDistance: true, distance: space.distance, showBookmark: true, showStreet: true, showFlag: true });
       if (i % 2) item.classList.add('listing-item-alt');
       return item.outerHTML;

@@ -73,6 +73,7 @@ test('Karte', { concurrency: 4 }, async t => {
           const size = map.getSize(), at = map.project(marker.getLatLng(), 9);
           map.setView(map.unproject(at.add([size.x / 2 - x, size.y / 2 - y]), 9), 9, { animate: false });
           if (!map.hasLayer(marker)) marker.addTo(map);
+          window.app.searchHeader.listingCore.lastInputMethod = 'keyboard';   // Durchschalten; bloßes Überfahren bewegt die Karte nie
           marker._openedByHover = true;
           marker.openPopup();
         }, [x, y]);

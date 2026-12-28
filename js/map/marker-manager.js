@@ -323,7 +323,8 @@ function _applyPopupOpenHandler(marker, location) {
     }
 
     requestAnimationFrame(() => {
-      if (!isPlaced) adjustPopupPosition(popup, map);
+      const list = appContext.searchHeader?.listingCore;   // bloßes Überfahren der Liste bewegt die Karte nie
+      if (!isPlaced) adjustPopupPosition(popup, map, { pan: list?.popupPans !== false && !(wasOpenedByHover && list?.lastInputMethod !== 'keyboard') });
       dimCovered();
     });
 

@@ -59,6 +59,7 @@ class ListingCore {
     this.dropdownItems = [];
     this.connectionWeight = AppConfig.settings.connectionWeightSearch;
     this.popupTimeout = null;
+    this.popupPans = true;         // false: ein Popup rückt die Karte nie (nearest-mode.js)
     this.hoverOpensPopup = true;   // false: nur Linie und Pin (nearest-mode.js)
     this.isDropdownHovering = false;
 

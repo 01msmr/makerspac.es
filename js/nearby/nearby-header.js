@@ -13,7 +13,7 @@ import { SearchCircle } from './nearby-circle.js';
 import { NearbyHint } from './nearby-hint.js';
 import { NearbyPanel } from './nearby-panel.js';
 import { NearbyPopover } from './nearby-popover.js';
-import { MIN_SPACES, RADII, knotted, mayZoom, moveSliderTo, steppedRadius, wellSeen } from './nearby-radius.js';
+import { MIN_SPACES, RADII, circleScope, framing, moveSliderTo, steppedRadius } from './nearby-radius.js';
 
 const { defaultRadius } = AppConfig.settings;
 const PHONE_CIRCLE_DELAY_MS = 500;  // Handy: erst Panel + Liste, dann Kreis und Kartenfahrt
@@ -212,8 +212,7 @@ export class NearbyHeader {
     setTimeout(() => {
       this.render();
       if (!this.panel.isOpen) return;
-      if (this.needsZoom()) this.fitCircle();
-      else if (appContext.zoomManager) appContext.zoomManager.previousZoomBounds = this.circle.layer.getBounds().pad(0.2);   // Rezoom-Knopf zielt auf den neuen Kreis
+      this.fitCircle();
     }, RADIUS_UPDATE_MS);
   }
 
@@ -251,29 +250,21 @@ export class NearbyHeader {
 
   // ── Karte (Handy) ───────────────────────────────────────────────────────
 
-  /** Geknäulte Pins, oder ab zwei Stufen ein schlecht sichtbarer Kreis (#map endet über der Bottom-UI; oben geht die Statusleiste ab) */
-  needsZoom() {
-    const bounds = this.circle.layer.getBounds(), top = safeTop(), size = this.map.getSize(), free = { x: size.x, y: size.y - top };
-    const at = (/** @type {any} */ point) => { const p = this.map.latLngToContainerPoint(point); return { x: p.x, y: p.y - top }; };
-    const a = at(bounds.getNorthWest()), b = at(bounds.getSouthEast());
-    return knotted(a, b, free, this.spacesWithin(this.radius).map((/** @type {any} */ s) => at([s.loc.lat, s.loc.long])))
-      || (mayZoom(this.framedRadius, this.radius) && !wellSeen(a, b, free));
-  }
-
   /** Karte auf den Suchkreis fahren; der Kreis ist auch das Ziel des Rezoom-Knopfs */
   fitCircle() {
     const { zoomManager } = appContext;
     // Das Panel wurde gerade eingehängt → --mobile-ui-height stimmt erst nach dem ResizeObserver
     requestAnimationFrame(() => requestAnimationFrame(() => {
       if (!this.circle.layer || !zoomManager) return;
-      this.framedRadius = this.radius;
-      const bounds = this.circle.layer.getBounds().pad(0.2);
-      zoomManager.previousZoomBounds = bounds;
+      const center = { lat: this.center?.lat ?? 0, lng: this.center?.lon ?? 0 };
+      const scope = circleScope(center, this.radius, this.spacesWithin(this.radius));
+      zoomManager.previousZoomBounds = L.latLngBounds(scope).pad(0.2);   // Ziel des Rezoom-Knopfs
+      const view = framing(this.map, scope, { top: safeTop() });   // #map endet bereits über der Bottom-UI
+      if (!view) return;
       zoomManager._isAutoZooming = true;
       zoomManager._userMoved = false;
       this.map.once('moveend', () => { zoomManager._isAutoZooming = false; });
-      // #map endet bereits über der Bottom-UI → gleicher Abstand rundum (oben zusätzlich Statusleiste/Dynamic Island), Kreis in der Mitte
-      this.map.flyToBounds(bounds, { duration: 0.7,   /* flyTo: der Kreis zeichnet unterwegs mit */ paddingTopLeft: L.point(8, 8 + safeTop()), paddingBottomRight: L.point(8, 8) });
+      this.map.flyTo(view.center, view.zoom, { duration: 0.7 });   // flyTo: der Kreis zeichnet unterwegs mit
     }));
   }
 }

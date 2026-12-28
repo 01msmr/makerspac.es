@@ -52,6 +52,10 @@ export class SearchCircle {
     this.onDrag = undefined;
     /** @type {any} */
     this.layer = null;
+    /** @type {any} unsichtbare Griff-Fläche */
+    this.grip = null;
+    /** @type {(() => void) | null} */
+    this.fitGrip = null;
     this.isDragging = false;
     /** @type {(() => void) | null} */
     this.stopDragListeners = null;
@@ -67,7 +71,9 @@ export class SearchCircle {
     const radius = km * 1000;
     if (this.layer) {
       this.layer.setLatLng([lat, lon]);
-      if (animate) this.animateTo(radius); else this.layer.setRadius(radius);
+      this.grip?.setLatLng([lat, lon]);
+      if (animate) this.animateTo(radius);
+      else { this.layer.setRadius(radius); this.fitGrip?.(); }
       return;
     }
     // Ziehen lässt sich nur mit Maus; am Finger lässt der Kreis Tipps durch, sonst wären die Pins darunter nicht zu treffen
@@ -77,7 +83,7 @@ export class SearchCircle {
       color: AppConfig.getHoverColor(),
       weight: 5,
       fillOpacity: 0.15,
-      interactive: canDrag,
+      interactive: false,
       bubblingMouseEvents: false,
       className: 'nearby-circle-draggable',
       pane: PANE,
@@ -97,7 +103,7 @@ export class SearchCircle {
     const step = (/** @type {number} */ now) => {
       const progress = Math.min((now - start) / GROW_MS, 1);
       layer.setRadius(from + (radius - from) * easeInOut(progress));
-      if (progress < 1) requestAnimationFrame(step);
+      if (progress < 1) requestAnimationFrame(step); else this.fitGrip?.();
     };
     requestAnimationFrame(step);
   }
@@ -106,6 +112,9 @@ export class SearchCircle {
     this.stopDragListeners?.();
     this.stopDragListeners = null;
     this.isDragging = false;
+    if (this.fitGrip) this.map.off('zoomend', this.fitGrip);
+    this.grip?.remove();
+    this.grip = this.fitGrip = null;
     if (this.layer) this.map.removeLayer(this.layer);
     this.layer = null;
     this.clip?.remove();
@@ -138,16 +147,26 @@ export class SearchCircle {
     const container = map.getContainer();
     const setCursor = (/** @type {string} */ cursor) => { container.style.cursor = cursor; };
     this.cutCross();
+    // Gefasst wird nur die innere Hälfte, nie breiter als der halbe Bildschirm: außen bleibt Platz, die Karte zu ziehen
+    const grip = this.grip = L.circleMarker(layer.getLatLng(), { stroke: false, fillOpacity: 0, className: 'nearby-circle-grip', bubblingMouseEvents: false, pane: PANE, renderer: nearbyRenderer(map) }).addTo(map);
+    this.fitGrip = () => {
+      grip.setLatLng(layer.getLatLng());
+      const metres = layer.getRadius(), px = map.latLngToContainerPoint(layer.getLatLng().toBounds(metres * 2)?.getNorthEast()).x - map.latLngToContainerPoint(layer.getLatLng()).x;
+      grip.setRadius(Math.min(px / 2, map.getSize().x / 4));
+    };
+    this.fitGrip();
+    map.on('zoomend', this.fitGrip);
     /** @type {any} */ let mouseStart = null;
     /** @type {any} */ let circleStart = null;
 
     // Alle Mausereignisse bleiben beim Umkreis, auch wenn er über Pins und Gruppen gezogen wird (sonst zeigten die ihre Namen)
-    const path = layer.getElement();
+    const path = grip.getElement();
     path?.addEventListener('pointerdown', (/** @type {PointerEvent} */ e) => path.setPointerCapture(e.pointerId));
 
-    layer.on('mouseover', () => { if (!this.isDragging) setCursor('move'); });
-    layer.on('mouseout', () => { if (!this.isDragging) setCursor(''); });
-    layer.on('mousedown', (/** @type {any} */ e) => {
+    const hover = (/** @type {boolean} */ on) => { layer.getElement()?.classList.toggle('is-hover', on); if (!this.isDragging) setCursor(on ? 'move' : ''); };
+    grip.on('mouseover', () => hover(true));
+    grip.on('mouseout', () => hover(false));
+    grip.on('mousedown', (/** @type {any} */ e) => {
       this.isDragging = true;
       this.onGrab?.();
       mouseStart = e.latlng;
@@ -165,6 +184,7 @@ export class SearchCircle {
       if (!this.isDragging) return;
       const { lat, lng } = map.mouseEventToLatLng(e);
       layer.setLatLng([circleStart.lat + lat - mouseStart.lat, circleStart.lng + lng - mouseStart.lng]);
+      grip.setLatLng(layer.getLatLng());
       this.onDrag?.(layer.getLatLng());
     };
     const onUp = () => {

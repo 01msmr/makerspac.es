@@ -270,7 +270,7 @@ body {
 .zoom-frame i:nth-child(n+5) { background: var(--zoom-veil-line); }
 
 /* Nicht im angetippten Kreis (map-clusters.js followFocus); filter, weil die Gruppierung opacity selbst setzt */
-.leaflet-marker-icon.is-faded { filter: opacity(0.35); }
+.leaflet-marker-icon:is(.is-faded, .is-beyond) { filter: opacity(0.35); }
 
 /* ═══ Namensliste am Kreis (cluster-names.js) ═══ */
 /* Hover erst nach kurzem Verweilen: beim Scrollen zöge die Fläche sonst zitternd über die Zeilen */

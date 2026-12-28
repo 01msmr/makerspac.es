@@ -3,36 +3,55 @@
 // Kennt weder Karte noch Liste; meldet nur den gewählten Wert.
 
 import { appContext } from '../shared/app-context.js';
-import AppConfig, { PIN_WIDTH } from '../shared/config.js';
+import AppConfig, { PIN_WIDTH, PIN_GEOMETRY } from '../shared/config.js';
 
 // ── Regeln des Umkreises: EINE Definition für Maus, Handy und Tablet ──
 export const { radiusOptions: RADII, radiusMinSpaces: MIN_SPACES } = AppConfig.settings;
 /** Abschnitt einer Entfernung: kleinste Stufe, in der sie liegt; dahinter Infinity @param {number} km */
 export const ringOf = (km) => RADII.find(step => km <= step) ?? Infinity;
-/** Zoomen erst ab zwei Stufen Abstand zur Größe, bei der zuletzt gezoomt wurde: 15 → 25 km nie, 15 → 40 oder 25 → 65 km schon @param {number} from @param {number} to */
-export const mayZoom = (from, to) => Math.abs(RADII.indexOf(ringOf(to)) - RADII.indexOf(ringOf(from))) >= 2;
 
-const MIN_SHARE = 0.2;
-export const MARGIN = 0.08, MAX_SHARE = 0.75;   // Anteil des Kreises an der kürzeren Seite der freien Fläche; so viel davon bleibt rundum frei
-const CLOSER = 0.35;                     // so klein muss der Kreis noch sein, damit Heranfahren spürbar mehr trennt
-/**
- * Geknäult: Im Kreis verdecken sich Pins, und Heranfahren trennte sie spürbar. Dann wird auch bei einer Stufe gezoomt.
- * @param {{ x: number, y: number }} a oben links @param {{ x: number, y: number }} b unten rechts @param {{ x: number, y: number }} free
- * @param {{ x: number, y: number }[]} pins Pins im Kreis, in Bildschirmpunkten
- */
-export function knotted(a, b, free, pins) {
-  return (b.y - a.y) / Math.min(free.x, free.y) < CLOSER
-    && pins.some((p, i) => pins.slice(i + 1).some(q => Math.hypot(p.x - q.x, p.y - q.y) < PIN_WIDTH));
+// ── Ausschnitt: Sichtbares bleibt stehen; sonst Ursprung und Spaces im Kreis zeigen ──
+const FILL_MIN = 0.5, FILL_AIM = 0.8;   // so viel der freien Fläche nutzen die Spaces mindestens / nach einem Zoom
+const CLOSEST_ZOOM = 14;                // Stadtteil: näher zoomt die Karte nie von selbst
+export const BEYOND = 1.6;              // Vorrat beim Durchschalten über den Kreis hinaus
+
+/** @typedef {{ right?: number, top?: number }} Inset so viel der Karte ist verdeckt (Liste, Statusleiste) */
+/** @param {any} map @param {Inset} inset */
+const freeArea = (map, { right = 0, top = 0 }) => ({ size: map.getSize(), w: map.getSize().x - right, h: map.getSize().y - top, top });
+
+/** Steht der Pin ganz im freien Teil? @param {any} map @param {any} latlng @param {Inset} inset */
+export function isVisible(map, latlng, inset) {
+  const { size, w, top } = freeArea(map, inset), p = map.latLngToContainerPoint(latlng);
+  return p.x >= PIN_WIDTH / 2 && p.x <= w - PIN_WIDTH / 2 && p.y >= top + PIN_GEOMETRY.VIEW_H && p.y <= size.y;
 }
 
-/**
- * Ist der Kreis gut zu sehen (ganz, mit Luft, weder verloren noch zu groß)? Dann wird nicht gezoomt.
- * @param {{ x: number, y: number }} a oben links, in Bildschirmpunkten @param {{ x: number, y: number }} b unten rechts
- * @param {{ x: number, y: number }} free freie Fläche @param {boolean} [largest] die größte Stufe darf die Fläche füllen
- */
-export function wellSeen(a, b, free, largest = false) {
-  const side = Math.min(free.x, free.y), share = (b.y - a.y) / side, air = largest ? 0 : side * MARGIN;
-  return share >= MIN_SHARE && share <= (largest ? 1 : MAX_SHARE) && a.x >= air && a.y >= air && b.x <= free.x - air && b.y <= free.y - air;
+/** Was der Kreis zeigen soll: Ursprung und die Spaces darin; ist er leer, der Kreis selbst
+ *  @param {{ lat: number, lng: number }} center @param {number} km @param {any[]} spaces @returns {[number, number][]} */
+export function circleScope(center, km, spaces) {
+  const inside = spaces.filter(s => AppConfig.calculateDistance(center.lat, center.lng, s.loc.lat, s.loc.long) <= km);
+  if (inside.length) return [[center.lat, center.lng], ...inside.map(s => /** @type {[number, number]} */ ([s.loc.lat, s.loc.long]))];
+  const box = L.latLng(center.lat, center.lng).toBounds(km * 2000);
+  return [[box.getSouth(), box.getWest()], [box.getNorth(), box.getEast()]];
+}
+
+/** Ausschnitt, in dem `bounds` den Anteil `share` der freien Fläche nutzt @param {any} map @param {any} bounds @param {Inset} inset @param {number} [share] */
+export function fitView(map, bounds, inset, share = FILL_AIM) {
+  const { size, w, h, top } = freeArea(map, inset);
+  const zoom = Math.min(CLOSEST_ZOOM, map.getBoundsZoom(bounds, false, L.point(size.x - w * share, size.y - h * share)));
+  const spot = L.point(w / 2, top + h / 2).subtract(size.divideBy(2));
+  return { center: map.unproject(map.project(bounds.getCenter(), zoom).subtract(spot), zoom), zoom };
+}
+
+/** Nötiger neuer Ausschnitt, oder null: alles sichtbar und groß genug (oder näher ginge es nicht)
+ *  @param {any} map @param {[number, number][]} latlngs @param {Inset} inset */
+export function framing(map, latlngs, inset) {
+  const { w, h } = freeArea(map, inset), seen = latlngs.every(at => isVisible(map, at, inset));
+  if (seen) {
+    const points = latlngs.map(at => map.latLngToContainerPoint(at)), span = (/** @type {'x' | 'y'} */ k) => Math.max(...points.map(p => p[k])) - Math.min(...points.map(p => p[k]));
+    if (Math.max(span('x') / w, span('y') / h) >= FILL_MIN) return null;
+  }
+  const view = fitView(map, L.latLngBounds(latlngs), inset);
+  return seen && view.zoom <= map.getZoom() ? null : view;
 }
 
 /** Abstand der Pillenmitte vom Innenrand der Schiene in px = halbe Pillenbreite (19) + Abstand 2 px — derselbe Abstand wie oben/unten (Innenhöhe 26 − Pille 22 = 2 × 2 px),

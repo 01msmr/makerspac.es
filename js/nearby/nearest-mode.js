@@ -13,18 +13,14 @@ import { appContext } from '../shared/app-context.js';
 import { showToast } from '../shared/toast.js';
 import { coordsOf } from '../overlay/address-lookup.js';
 import { nearbyRenderer } from './nearby-circle.js';
-import { MARGIN, MAX_SHARE, MIN_SPACES, RADII, knotted, mayZoom, ringOf, wellSeen } from './nearby-radius.js';
+import { BEYOND, MIN_SPACES, RADII, circleScope, fitView, framing, isVisible, ringOf } from './nearby-radius.js';
 
 const FRAME_KM = RADII[RADII.length - 1];   // größte Stufe; dahinter „> 65 km“
 const PLACE_PILL = 'tool-place';
-// Anteil des Kreises an der Kartenhöhe. Zwischen MIN und MAX bleibt die Karte stehen; 65 km darf sie füllen, alle kleineren behalten Luft
-// Wird gezoomt, dann mit Vorrat in Richtung des Weges, damit die nächste Größe meist ohne Zoom passt
-const SHOW = 0.5, AFTER_GROWING = 0.35, LARGEST = 0.7;
 const LOCATION_MAX_AGE_MS = 360 * 60 * 1000;   // so lange gilt ein einmal ermittelter Standort
 
 /** @param {any} header NearbyHeader nach init() */
 export function enable(header) {
-  /** Größe, auf die der Ausschnitt zuletzt gestellt wurde */ let framedKm = 0;
   if (!header.map) return;   // ohne Karte: eingebettet
 
   const { map, circle, hint, listingCore } = header;
@@ -159,40 +155,33 @@ export function enable(header) {
     const box = document.querySelector('.search-container')?.getBoundingClientRect();
     return box ? map.getContainer().getBoundingClientRect().right - box.left : 0;
   };
-  /** Höhe und Breite des Kreises von `km` in Pixeln, jetzt */
-  const boxOf = (/** @type {number} */ km) => {
-    const box = L.latLng(at?.lat, at?.lng).toBounds(km * 2000);
-    return [map.latLngToContainerPoint(box.getNorthWest()), map.latLngToContainerPoint(box.getSouthEast())];
-  };
-  /** Ist der Kreis neben der Liste zu sehen, mit Luft, und weder verloren noch zu groß? */
-  const isSeen = (/** @type {number} */ km) => {
-    const size = map.getSize(), [a, b] = boxOf(km);
-    return wellSeen(a, b, { x: size.x - listWidth(), y: size.y }, km === FRAME_KM);
-  };
-  const isKnotted = (/** @type {number} */ km) => {
-    const size = map.getSize(), [a, b] = boxOf(km);
-    const pins = candidates().filter(s => at && kmFrom(at.lat, at.lng, s) <= km).map(s => map.latLngToContainerPoint([s.loc.lat, s.loc.long]));
-    return knotted(a, b, { x: size.x - listWidth(), y: size.y }, pins);
-  };
-  /** Zoomen, bis der Kreis von `km` den Anteil `share` der Kartenhöhe füllt. Mit `point` (Rechtsklick) bleibt die Mitte dort auf dem Bildschirm,
-      nur so weit eingerückt, dass Luft bleibt; sonst Mitte neben der Liste @param {number} km @param {number} share @param {any} [point] */
-  const frame = (km, share, point) => {
-    if (!at) return;
-    framedKm = km;
+  const inset = () => ({ right: listWidth() });
+  /** @param {{ center: any, zoom: number } | null} view */
+  const fly = (view) => {
+    if (!view) return;
     const zoom = appContext.zoomManager;
     if (zoom) { zoom._isAutoZooming = true; zoom._userMoved = false; }
     map.once('moveend', () => { if (zoom) zoom._isAutoZooming = false; });
-    const size = map.getSize(), free = size.x - listWidth(), across = Math.min(size.y * share, free * 0.8), edge = across / 2 + size.y * MARGIN;
-    const level = map.getBoundsZoom(L.latLng(at.lat, at.lng).toBounds(km * 2000), false, L.point(size.x - across, size.y - across));
-    const within = (/** @type {number} */ v, /** @type {number} */ room) => (room < 2 * edge ? room / 2 : Math.min(Math.max(v, edge), room - edge));
-    const spot = point ? L.point(within(point.x, free), within(point.y, size.y)) : L.point(free / 2, size.y / 2);
-    const center = map.unproject(map.project(L.latLng(at.lat, at.lng), level).subtract(spot.subtract(size.divideBy(2))), level);
-    map.flyTo(center, level, { duration: 0.8 });   // flyTo, nicht setView: nur so zeichnet der Kreis unterwegs mit (nearbyRenderer)
+    map.flyTo(view.center, view.zoom, { duration: 0.8 });   // flyTo, nicht setView: nur so zeichnet der Kreis unterwegs mit (nearbyRenderer)
   };
-  const centerOnScreen = () => map.latLngToContainerPoint(L.latLng(at?.lat, at?.lng));
+  /** Nach Setzen, Ändern und Loslassen des Kreises: nur zoomen, wenn seine Spaces nicht gut zu sehen sind */
+  const reframe = () => { if (at) fly(framing(map, circleScope(at, at.km, candidates()), inset())); };
 
-  /** Neuer Ort (Rechtsklick, Fadenkreuz, PLZ) @param {number} lat @param {number} lng @param {{ own?: boolean, place?: string, pointed?: boolean }} [o] pointed = auf der Karte gezeigt */
-  const start = async (lat, lng, { own = false, place = '', pointed = false } = {}) => {
+  // Was außerhalb liegt, steht blasser da; ein Bündel nur, wenn alles darin außerhalb liegt
+  let paintFrame = 0;
+  const paintBeyond = () => {
+    const beyond = (/** @type {any} */ m) => !!at && m.getLatLng().distanceTo([at.lat, at.lng]) > at.km * 1000;
+    for (const layer of /** @type {any} */ (appContext.clusterGroup)?._featureGroup.getLayers() ?? []) {
+      layer._icon?.classList.toggle('is-beyond', layer.getAllChildMarkers ? layer.getAllChildMarkers().every(beyond) : beyond(layer));
+    }
+    for (const marker of appContext.markerById.values()) marker._icon?.classList.toggle('is-beyond', beyond(marker));
+  };
+  const paintSoon = () => { cancelAnimationFrame(paintFrame); paintFrame = requestAnimationFrame(paintBeyond); };
+  map.on('moveend zoomend layeradd', () => { if (at) paintSoon(); });
+  document.addEventListener('filterResultsChanged', () => { if (at) paintSoon(); });
+
+  /** Neuer Ort (Rechtsklick, Fadenkreuz, PLZ) @param {number} lat @param {number} lng @param {{ own?: boolean, place?: string, pointed?: boolean }} [o] */
+  const start = async (lat, lng, { own = false, place = '' } = {}) => {
     await styles;
     const kept = at?.km;   // die Größe gilt auch am neuen Ort
     search.zoomManager?.cancelAutoZoom();
@@ -216,11 +205,9 @@ export function enable(header) {
     search._filterWithoutZoom();   // Liste neu, nach Entfernung, von oben
     bar.render();
     showPlace();
-    // Auf eine sichtbare Stelle gezeigt: sie läuft nicht weg; gezoomt wird nur, wenn der Kreis nicht gut zu sehen ist
-    framedKm = at.km;   // auch ohne Zoom: ab hier zählen die Stufen
-    const share = at.km === FRAME_KM ? LARGEST : SHOW;
-    if (!pointed) frame(at.km, share);
-    else if (!isSeen(at.km) || isKnotted(at.km)) frame(at.km, share, centerOnScreen());
+    listingCore.popupPans = false;   // die Karte bewegt nur reframe() und das Durchschalten
+    reframe();
+    paintSoon();
   };
 
   /** `stay` = nur aufräumen: der Aufrufer bestimmt Liste und Ausschnitt selbst @param {unknown} [stay] */
@@ -231,6 +218,8 @@ export function enable(header) {
     dot?.remove();
     dot = null;
     circle.remove();
+    listingCore.popupPans = true;
+    paintBeyond();
     pills.removeToolPill(PLACE_PILL);
     root.classList.remove('nearest-on');
     hint.reset();
@@ -243,7 +232,7 @@ export function enable(header) {
     bar.render();
   };
 
-  /** Größe wählen: nur Kreis, Titel und Pille ändern sich; die Liste bleibt, wo sie ist. Gezoomt wird so selten wie möglich */
+  /** Größe wählen: nur Kreis, Titel und Pille ändern sich; die Liste bleibt, wo sie ist */
   const choose = (/** @type {number} */ km) => {
     hidePreview();
     if (!at || km === at.km) return;
@@ -257,9 +246,8 @@ export function enable(header) {
     });
     mark();
     bar.render();
-    if (!isKnotted(km) && (!mayZoom(framedKm, km) || isSeen(km))) return;
-    const [top, bottom] = boxOf(km), share = (bottom.y - top.y) / map.getSize().y;
-    frame(km, km === FRAME_KM ? LARGEST : share > MAX_SHARE ? AFTER_GROWING : SHOW);   // neben der Liste zentriert: so passt die nächste Größe am ehesten
+    reframe();
+    paintSoon();
   };
 
   /** Ortsvorschlag gewählt @param {string} query @param {string} place schon bekannte PLZ */
@@ -367,7 +355,7 @@ export function enable(header) {
 
   // Auslöser: Rechtsklick wie bisher. Bei offenem Kreis verschiebt ein Klick daneben ihn nicht
   map.getContainer().addEventListener('contextmenu', () => { isRightClick = true; setTimeout(() => { isRightClick = false; }); }, true);
-  extend(header, 'showAtCursor', (old, lat, lng) => { if (!at || isRightClick) start(lat, lng, { pointed: true }); });
+  extend(header, 'showAtCursor', (old, lat, lng) => { if (!at || isRightClick) start(lat, lng); });
   extend(header, 'hide', (old, options) => { if (!at) old(options); });
 
   // Hinweis am Mauszeiger: Vorschaukreis in wahrer Größe, so wie er nach dem Klick steht
@@ -389,9 +377,17 @@ export function enable(header) {
     at = { ...at, lat: to.lat, lng: to.lng, own: false, place: '' };
     moveDot(to);
     search._filterWithoutZoom();
+    reframe();
+    paintSoon();
     showPlace();
   });
   circle.onDrag = moveDot;
+  // Durchschalten mit ↑/↓: Ist der Pin nicht im Bild, herauszoomen (mit Vorrat), der Ursprung bleibt Mitte. Die Maus bewegt die Karte nie
+  extend(listingCore, 'applyHoverEffects', (old, item, location, weight) => {
+    old(item, location, weight);
+    if (!at || listingCore.lastInputMethod !== 'keyboard' || isVisible(map, [location.loc.lat, location.loc.long], inset())) return;
+    fly(fitView(map, L.latLng(at.lat, at.lng).toBounds(kmFrom(at.lat, at.lng, location) * BEYOND * 2000), inset(), 1));
+  });
 
   styles.then(() => bar.render());
 }

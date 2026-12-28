@@ -76,17 +76,10 @@ test('Verkleinern des Umkreises: fällt der markierte Space heraus, wird NICHTS 
   assert.deepEqual([fits.calls, fits.index, fits.top], [[], -1, 0]);
 });
 
-test('Zoom erst ab zwei Größen-Stufen: 15 → 25 km nie, 15 → 40 und 25 → 65 km schon', async () => {
-  const { mayZoom } = await import('../js/nearby/nearby-radius.js');
-  for (const [from, to] of [[15, 25], [25, 15], [40, 65], [5, 10], [25, 25]]) assert.equal(mayZoom(from, to), false, `${from} → ${to}`);
-  for (const [from, to] of [[15, 40], [25, 65], [65, 25], [5, 15]]) assert.equal(mayZoom(from, to), true, `${from} → ${to}`);
-});
-
-test('Geknäult: nur wenn sich Pins verdecken UND Heranfahren etwas brächte', async () => {
-  const { knotted } = await import('../js/nearby/nearby-radius.js');
-  const free = { x: 1000, y: 800 }, small = [{ x: 400, y: 300 }, { x: 550, y: 450 }], big = [{ x: 200, y: 100 }, { x: 600, y: 500 }];
-  const tight = [{ x: 470, y: 370 }, { x: 480, y: 375 }], apart = [{ x: 420, y: 320 }, { x: 520, y: 420 }];
-  assert.equal(knotted(small[0], small[1], free, tight), true);
-  assert.equal(knotted(small[0], small[1], free, apart), false, 'nichts verdeckt');
-  assert.equal(knotted(big[0], big[1], free, tight), false, 'Kreis füllt das Bild schon');
+test('Umkreis leer: der Ausschnitt richtet sich nach dem Kreis selbst, sonst nach Ursprung und Spaces darin', async () => {
+  const { circleScope } = await import('../js/nearby/nearby-radius.js');
+  globalThis.L = { latLng: () => ({ toBounds: () => ({ getSouth: () => 1, getWest: () => 2, getNorth: () => 3, getEast: () => 4 }) }) };
+  const center = { lat: 51, lng: 7 };
+  assert.deepEqual(circleScope(center, 5, []), [[1, 2], [3, 4]]);
+  assert.deepEqual(circleScope(center, 5, [{ loc: { lat: 51.01, long: 7 } }, { loc: { lat: 52, long: 7 } }]), [[51, 7], [51.01, 7]]);
 });

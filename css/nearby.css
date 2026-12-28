@@ -129,7 +129,7 @@
   transition: fill-opacity var(--dur-base) ease, stroke-opacity var(--dur-base) ease;
 }
 @media (hover: hover) and (pointer: fine) {
-  .leaflet-nearby-pane svg path.nearby-circle-draggable:hover,
+  .leaflet-nearby-pane svg path.nearby-circle-draggable.is-hover,
   .leaflet-nearby-pane svg path.nearby-circle-draggable.is-dragging { fill-opacity: 0.5; stroke-opacity: 0; }
 }
 

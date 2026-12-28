@@ -99,10 +99,9 @@ const COUNTRY_CODES = {
 // ═══════════════════════════════════════════════════════════════════════════
 
 const SETTINGS = {
-  radiusOptions:          [5, 10, 15, 25, 40, 65],   // Umkreis-Stufen (km) für alle Geräte, ab 10 je rund 1,6-mal weiter
-  radiusMinSpaces:        5,                          // Start: die kleinste Stufe mit so vielen Spaces
+  radiusOptions:          [5, 10, 15, 25, 40, 65, 100],   // Umkreis-Stufen (km) für alle Geräte, ab 10 je rund 1,6-mal weiter
+  radiusMinSpaces:        2,                          // Start: die kleinste Stufe mit so vielen Spaces
   defaultRadius:          25,
-  maxListItems:           20, // used only by nearby-popover.js (Nearby-Popover cap); dropdown renders all filtered locations without cap
   itemHeight:             70,
   debounceMs:             150,
   zoomDebounceMs:         800,
