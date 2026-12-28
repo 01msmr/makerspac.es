@@ -31,11 +31,12 @@ Object.defineProperty(global, 'navigator', { value: { languages: ['de-DE'], lang
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
 
-let computePolygonFit, findFitTranslation, clearTopShift;
+let computePolygonFit, findFitTranslation, clearTopShift, loneAtSide;
 before(async () => {
   const m = await import('../js/map/zoom-manager.js');
   computePolygonFit = m.computePolygonFit;
   clearTopShift = m.clearTopShift;
+  loneAtSide = m.loneAtSide;
   findFitTranslation = m.findFitTranslation;
 });
 
@@ -142,4 +143,11 @@ test('clearTopShift: kein Pin halb unter dem oberen Rand; schiebt nur, wenn unte
   assert.equal(clearTopShift([50, 300], 108, 100), 58);
   assert.equal(clearTopShift([50, -10], 108, 130), 118, 'was dabei neu hereinrutscht, wird auch ganz sichtbar');
   assert.equal(clearTopShift([10, 300], 108, 40), 0, 'zu wenig Platz unten: Ausschnitt bleibt');
+});
+
+test('loneAtSide: nur ein allein stehender Pin ganz links oder rechts braucht den breiten Rand', () => {
+  const circles = [{ x: 0, y: 0 }, { x: 5, y: 5 }, { x: 100, y: 0 }, { x: 105, y: 0 }];
+  assert.equal(loneAtSide(circles, 25), false);
+  assert.equal(loneAtSide([...circles, { x: 200, y: 0 }], 25), true);
+  assert.equal(loneAtSide([...circles, { x: -60, y: 0 }], 25), true);
 });

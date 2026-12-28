@@ -66,7 +66,7 @@ const FRAME_PANE = 'zoomframe';   // über der Grundkarte, unter Linien, Umkreis
  * @param {number} mapW @param {number} mapH
  * @param {{right:number,bottom:number}|null} leftUI - Logo (inkl. Icon-Puffer)
  * @param {{left:number,bottom:number}|null} rightUI - Search/Dropdown (inkl. Icon-Puffer)
- * @param {{top:number,right:number,bottom:number,left:number}} m - Randabstände
+ * @param {{top:number,right:number,bottom:number,left:number,balance?:boolean}} m - Randabstände; balance: senkrecht zwischen ihnen mittig statt auf der Kartenmitte
  * @returns {{tx:number,ty:number}|null} Verschiebung oder null (passt nicht)
  */
 function findFitTranslation(pts, mapW, mapH, leftUI, rightUI, m) {
@@ -82,7 +82,7 @@ function findFitTranslation(pts, mapW, mapH, leftUI, rightUI, m) {
   if (txLo0 > txHi0 || tyLo > tyHi) return null;
 
   const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), hi);
-  const tyCentered = clamp((mapH - minY - maxY) / 2, tyLo, tyHi);
+  const tyCentered = clamp(m.balance ? (tyLo + tyHi) / 2 : (mapH - minY - maxY) / 2, tyLo, tyHi);
 
   // Kandidaten: zentrierte Lage, Extrema, alle Band-Wechsel-Breakpoints
   const cands = new Set([tyCentered, tyHi, tyLo]);
@@ -117,11 +117,11 @@ function findFitTranslation(pts, mapW, mapH, leftUI, rightUI, m) {
  * @param {number} mapW @param {number} mapH
  * @param {{right:number,bottom:number}|null} leftUI
  * @param {{left:number,bottom:number}|null} rightUI
- * @param {{top:number,right:number,bottom:number,left:number,maxScale?:number}} opts
+ * @param {{top:number,right:number,bottom:number,left:number,maxScale?:number,balance?:boolean}} opts
  * @returns {{scale:number,tx:number,ty:number}}
  */
 function computePolygonFit(pts, mapW, mapH, leftUI, rightUI, opts) {
-  const m = { top: opts.top, right: opts.right, bottom: opts.bottom, left: opts.left };
+  const m = { top: opts.top, right: opts.right, bottom: opts.bottom, left: opts.left, balance: opts.balance };
   let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
   for (const p of pts) {
     if (p.x < minX) minX = p.x;
@@ -157,6 +157,15 @@ function computePolygonFit(pts, mapW, mapH, leftUI, rightUI, opts) {
     if (t) { best = { scale: s, ...t }; lo = s; } else { hi = s; }
   }
   return best ?? fallback();
+}
+
+/**
+ * Steht der äußerste Punkt links oder rechts allein (kein Nachbar näher als `reach`)? Dann ist er ein Pin mit Popup, kein Teil eines Kreises. (pure)
+ * @param {{x:number,y:number}[]} pts @param {number} reach
+ */
+function loneAtSide(pts, reach) {
+  const by = [...pts].sort((a, b) => a.x - b.x);
+  return [by[0], by[by.length - 1]].some(end => !pts.some(p => p !== end && Math.hypot(p.x - end.x, p.y - end.y) < reach));
 }
 
 /**
@@ -424,8 +433,10 @@ class ZoomManager {
     const phone = isPhone(), top = safeTop() + (phone ? PHONE_AIR : 0);
     let floor = phone ? PHONE_BOTTOM : 0;
     const bottom = (/** @type {number} */ margin) => Math.max(margin, floor);
+    let balance = false;
     const fitWith = (/** @type {typeof FIT_MARGINS} */ margins) => computePolygonFit(pts, mapSize.x, mapSize.y, leftUI, rightUI, {
       ...margins,
+      balance,
       top: margins.top + top,
       bottom: bottom(margins.bottom),
       maxScale: Number.isFinite(maxZoom) ? 2 ** (maxZoom - zRef) : undefined,
@@ -434,9 +445,12 @@ class ZoomManager {
     const zoomTight = zRef + Math.log2(fit.scale), overview = phone && zoomTight < OVERVIEW_BELOW;
     if (overview) {
       ({ leftUI, rightUI } = this._getUIExclusionRects(OVERVIEW_EDGE - GAP));
+      balance = true;   // Rest oben und unten gleich verteilen
       floor = 0;   // unten ebenso eng, gemessen ab der Oberkante des Quellenhinweises
       const credit = /** @type {HTMLElement|null} */ (this.map.getContainer().querySelector('.leaflet-control-attribution'))?.offsetHeight ?? 0;
-      fit = fitWith(margins = { ...FIT_MARGINS, top: OVERVIEW_EDGE, bottom: credit + OVERVIEW_EDGE });   // seitlich bleibt Platz für Popups
+      margins = { top: OVERVIEW_EDGE, right: OVERVIEW_EDGE, bottom: credit + OVERVIEW_EDGE, left: OVERVIEW_EDGE };
+      fit = fitWith(margins);   // Kreise öffnen kein Popup; 25 = halber Cluster-Radius: so nah liegende Pins stecken sicher in einem Kreis
+      if (loneAtSide(pts, 25 / fit.scale)) fit = fitWith(margins = { ...margins, left: FIT_MARGINS.left, right: FIT_MARGINS.right });
     }
     if (zoomTight > CONTEXT_FROM) fit = fitWith(margins = contextMargins(zoomTight, Math.min(mapSize.x, mapSize.y), FIT_MARGINS));
     if (phone) {   // auch Nachbarn des Ziels nicht halb unter der Statusleiste stehen lassen
@@ -721,5 +735,5 @@ class ZoomManager {
 }
 
 
-export { ZoomManager, computePolygonFit, findFitTranslation, clearTopShift };
+export { ZoomManager, computePolygonFit, findFitTranslation, clearTopShift, loneAtSide };
 export const zoomManager = new ZoomManager();
