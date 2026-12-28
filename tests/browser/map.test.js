@@ -819,11 +819,11 @@ test('Karte', { concurrency: 4 }, async t => {
             };
             tick();
           });
-          return { count: near.length, flips: sizes.filter((list, i) => list.length > (wasThere[i] ? 2 : 1)).map(list => list.join('→')), small: sizes.filter(list => list.at(-1) === 'klein').length };
+          return { count: near.length, flips: sizes.filter((list, i) => list.length > (wasThere[i] ? 2 : 1)).map(list => list.join('→')), inCircle: near.filter(m => !sizeOf(m)).length };
         }, [from, to]);
         assert.ok(changes.count > 1, 'Pins am Bodensee gefunden');
         assert.deepEqual(changes.flips, [], `Zoom ${from} → ${to}`);
-        if (to === 9) assert.ok(changes.small > 0, 'auf Zoom 9 stehen dort kleine Pins');
+        if (to === 9) assert.ok(changes.inCircle > 0, 'auf Zoom 9 stecken dicht stehende Pins dort im Kreis (bis 20 px)');
       }
     }),
 
