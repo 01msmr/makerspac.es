@@ -105,7 +105,6 @@ class ListingCore {
    */
   createItem(location, options = {}) {
     const {
-      showDistance = false,
       distance = null,
       distanceLine = false,
       showBookmark = true,
@@ -141,14 +140,9 @@ class ListingCore {
     // PLZ formatieren
     const formattedPlz = zfill(location.loc.plz, location.loc.country);
 
-    // Distance Badge (nur für Nearby, Desktop-Popover: links vor dem Style-Icon)
-    const distanceBadgeHtml = showDistance && distance !== null
-      ? `<span class="listing-dist-badge">${Math.round(distance)} km</span>`
-      : '';
-
-    // Distance als 3. Zeile unter PLZ/Stadt (Mobile Nearby): kontrastierende Pill
+    // Entfernung am Ende der Ortszeile („In der Nähe“ am Handy und Tablet)
     const distanceLineHtml = distanceLine && distance !== null
-      ? `<div class="listing-dist-line"><span class="listing-dist-pill">${this.formatDistance(distance)}</span></div>`
+      ? `<span class="listing-dist-pill">${this.formatDistance(distance)}</span>`
       : '';
 
     // Street-Details
@@ -173,7 +167,6 @@ class ListingCore {
 
     // Item-HTML zusammenbauen
     item.innerHTML = `
-      ${distanceBadgeHtml}
       <div class="listing-item-content">
         <div class="listing-item-name">
           <span class="${nameClass}">${styleIconHtml}${AppConfig.escapeHtml(location.name)}</span>
@@ -183,8 +176,7 @@ class ListingCore {
           ${addressStatusIcon}
           <div class="listing-item-address-lines">
             ${streetHtml}
-            <div class="listing-item-details listing-city-line"><span class="loc-plz">${flagHtml}${formattedPlz || ''}</span> <b class="loc-city">${AppConfig.escapeHtml(location.loc.city)}</b></div>
-            ${distanceLineHtml}
+            <div class="listing-item-details listing-city-line"><span class="loc-plz">${flagHtml}${distanceLine && isPhone() ? '' : formattedPlz || ''}</span> <b class="loc-city">${AppConfig.escapeHtml(location.loc.city)}</b>${distanceLineHtml}</div>
           </div>
           ${meetingIconHtml} <!-- Erst das Heute-Badge -->
           ${workshopsHtml}   <!-- Dann die Workshops (wird per CSS nach rechts geschoben) -->
@@ -639,7 +631,7 @@ class ListingCore {
    * Nutzt scroll-padding-top aus CSS (deckt sticky-Elemente ab).
    */
   scrollItemIntoContainer(item) {
-    const container = item.closest('.nearby-popover-list, #suggestions-dropdown');
+    const container = item.closest('#suggestions-dropdown');
     if (!container) return;
 
     const containerRect = container.getBoundingClientRect();

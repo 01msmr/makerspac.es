@@ -13,7 +13,7 @@ import { appContext } from '../shared/app-context.js';
 import { showToast } from '../shared/toast.js';
 import { coordsOf } from '../overlay/address-lookup.js';
 import { nearbyRenderer } from './nearby-circle.js';
-import { BEYOND, MIN_SPACES, RADII, circleScope, fitView, framing, isVisible, ringOf } from './nearby-radius.js';
+import { BEYOND, MIN_SPACES, RADII, circleScope, fitView, framing, isVisible, paintBeyond, ringOf } from './nearby-radius.js';
 
 const FRAME_KM = RADII[RADII.length - 1];   // größte Stufe; dahinter „> 65 km“
 const PLACE_PILL = 'tool-place';
@@ -167,16 +167,10 @@ export function enable(header) {
   /** Nach Setzen, Ändern und Loslassen des Kreises: nur zoomen, wenn seine Spaces nicht gut zu sehen sind */
   const reframe = () => { if (at) fly(framing(map, circleScope(at, at.km, candidates()), inset())); };
 
-  // Was außerhalb liegt, steht blasser da; ein Bündel nur, wenn alles darin außerhalb liegt
+  // Was außerhalb liegt, steht blasser da
   let paintFrame = 0;
-  const paintBeyond = () => {
-    const beyond = (/** @type {any} */ m) => !!at && m.getLatLng().distanceTo([at.lat, at.lng]) > at.km * 1000;
-    for (const layer of /** @type {any} */ (appContext.clusterGroup)?._featureGroup.getLayers() ?? []) {
-      layer._icon?.classList.toggle('is-beyond', layer.getAllChildMarkers ? layer.getAllChildMarkers().every(beyond) : beyond(layer));
-    }
-    for (const marker of appContext.markerById.values()) marker._icon?.classList.toggle('is-beyond', beyond(marker));
-  };
-  const paintSoon = () => { cancelAnimationFrame(paintFrame); paintFrame = requestAnimationFrame(paintBeyond); };
+  const paint = () => paintBeyond(at ? [at.lat, at.lng] : null, at?.km ?? 0);
+  const paintSoon = () => { cancelAnimationFrame(paintFrame); paintFrame = requestAnimationFrame(paint); };
   map.on('moveend zoomend layeradd', () => { if (at) paintSoon(); });
   document.addEventListener('filterResultsChanged', () => { if (at) paintSoon(); });
 
@@ -219,7 +213,7 @@ export function enable(header) {
     dot = null;
     circle.remove();
     listingCore.popupPans = true;
-    paintBeyond();
+    paint();
     pills.removeToolPill(PLACE_PILL);
     root.classList.remove('nearest-on');
     hint.reset();

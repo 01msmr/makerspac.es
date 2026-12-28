@@ -108,8 +108,7 @@
    ein Eintrag ganz unten ließe sonst Rand und Schatten durchscheinen */
 .dropdown-main { position: relative; }
 
-.dropdown-main::after,
-.nearby-popover::after {
+.dropdown-main::after {
   content: '';
   position: absolute;
   z-index: 1;

@@ -1,9 +1,9 @@
 // @ts-check
 // nearby-header.js - „Spaces in der Nähe“: Rechtsklick / Klick / langes Tippen auf die Karte zeigt die Treffer im Umkreis.
-// Hier: Ablauf und Zustand (Mittelpunkt, Umkreis, Treffer, Adresse). Die Teile: nearby-popover.js (Desktop/Tablet), nearby-panel.js (Handy),
+// Hier: Ablauf und Zustand (Mittelpunkt, Umkreis, Treffer, Adresse). Die Teile: nearby-panel.js (Handy/Tablet), nearest-mode.js (mit Maus),
 // nearby-circle.js (Kreis), nearby-radius.js (Regler), nearby-hint.js (Hinweis am Mauszeiger), long-press.js
 
-/** @typedef {import('./nearby-popover.js').NearbySpace} NearbySpace */
+/** @typedef {import('./nearby-panel.js').NearbySpace} NearbySpace */
 
 import AppConfig from '../shared/config.js';
 import { appContext } from '../shared/app-context.js';
@@ -12,8 +12,7 @@ import { onLongPress } from './long-press.js';
 import { SearchCircle } from './nearby-circle.js';
 import { NearbyHint } from './nearby-hint.js';
 import { NearbyPanel } from './nearby-panel.js';
-import { NearbyPopover } from './nearby-popover.js';
-import { MIN_SPACES, RADII, circleScope, framing, moveSliderTo, steppedRadius } from './nearby-radius.js';
+import { MIN_SPACES, RADII, circleScope, framing, moveSliderTo, paintBeyond, steppedRadius } from './nearby-radius.js';
 
 const { defaultRadius } = AppConfig.settings;
 const PHONE_CIRCLE_DELAY_MS = 500;  // Handy: erst Panel + Liste, dann Kreis und Kartenfahrt
@@ -38,6 +37,9 @@ export class NearbyHeader {
     this.lastLongPress = 0;
     /** @type {ReturnType<typeof setTimeout> | undefined} */
     this.phoneZoomTimer = undefined;
+    this.paintFrame = 0;
+    /** @type {string | null} Land vor dem Umkreis */
+    this.backCountry = null;
     /** @type {any} Bausteine für nearest-mode.js (mit Maus) */
     this.listParts = null;
   }
@@ -59,15 +61,14 @@ export class NearbyHeader {
       onClose: () => this.hide(),
       onGrab: () => this.map.fire('closepopups'),
     };
-    this.popover = new NearbyPopover({ map, listingCore, ...callbacks });
     this.panel = new NearbyPanel({ listingCore, ...callbacks });
     this.circle = new SearchCircle(map, ({ lat, lng }) => {
       this.setCenter(lat, lng);
       this.render();
     }, callbacks.onGrab);
-    this.hint = new NearbyHint(() => this.popover.isOpen, (event) => this.foundAt(event));
+    this.hint = new NearbyHint(() => this.panel.isOpen, (event) => this.foundAt(event));
     this.setupTriggers();
-    if (isTouch() || isPhone()) return;
+    if (isPhone() || window.matchMedia('(pointer: coarse)').matches) return;
     this.listParts = listParts;   // mit Maus: Trefferliste nach Entfernung statt eigenem Fenster
     (await import('./nearest-mode.js')).enable(this);
   }
@@ -79,10 +80,9 @@ export class NearbyHeader {
     // Suchen beendet die Ansicht. Am Desktop steht der Cursor ohnehin im Suchfeld (search-cursor.js): dort zählt erst das Tippen
     const searchBar = document.getElementById('search-bar');
     searchBar?.addEventListener('focus', () => { if (isMobileUI()) this.hide(); });
-    searchBar?.addEventListener('input', () => { if (this.popover.isOpen) this.hide({ refreshList: false }); });   // die Eingabe filtert selbst
 
     const afterLongPress = () => Date.now() - this.lastLongPress < LONG_PRESS_GUARD_MS;
-    const showAt = (/** @type {any} */ e) => this.showAtCursor(e.latlng.lat, e.latlng.lng, e.originalEvent.clientX, e.originalEvent.clientY);
+    const showAt = (/** @type {any} */ e) => this.showAtCursor(e.latlng.lat, e.latlng.lng);
 
     // Zeitfenster statt „nicht auf Touch“: Der Rechtsklick mit der Maus am Touch-Laptop funktioniert so weiter
     map.on('contextmenu', (/** @type {any} */ e) => { if (!afterLongPress()) showAt(e); });
@@ -101,68 +101,85 @@ export class NearbyHeader {
         this.lastLongPress = Date.now();
         const { left, top } = container.getBoundingClientRect();
         const { lat, lng } = map.containerPointToLatLng(L.point(x - left, y - top));
-        this.showAtCursor(lat, lng, x, y);
+        this.showAtCursor(lat, lng);
       });
     }
 
     document.addEventListener('languageChanged', () => {
       this.hint.updateText();
-      this.popover.update(this.view());
+      this.render();
     });
+    // Kategorie-Filter oder neuer Türstatus: Liste und Pins nach dem neuen Stand
+    document.addEventListener('filterResultsChanged', () => {
+      if (!this.panel.isOpen || !this.center) return;
+      const before = this.byDistance.map(space => space.ID).join();
+      this.sortFrom(this.center.lat, this.center.lon);
+      if (before !== this.byDistance.map(space => space.ID).join()) this.render();
+      this.paintSoon();
+    });
+    map.on('moveend zoomend layeradd', () => { if (this.panel.isOpen) this.paintSoon(); });
   }
 
   // ── Zeigen / Schließen ──────────────────────────────────────────────────
 
-  /** @param {number} lat @param {number} lon @param {number} x @param {number} y Klickpunkt am Bildschirm */
-  showAtCursor(lat, lon, x, y) {
+  /** @param {number} lat @param {number} lon */
+  showAtCursor(lat, lon) {
     this.resetSearch();
     this.setCenter(lat, lon);
     this.radius = autoRadius(this.byDistance);
     this.hint.hide();
-
-    if (!isPhone()) {
-      this.circle.draw(lat, lon, this.radius, { draggable: true });
-      this.popover.open(x, y, this.view());
-      return;
-    }
     this.panel.show(this.view());
     clearTimeout(this.phoneZoomTimer);
     this.phoneZoomTimer = setTimeout(() => {
       this.circle.draw(lat, lon, this.radius);   // nicht verschiebbar: ein Finger gehört dem Verschieben der Karte
       this.fitCircle();
+      this.paintSoon();
     }, PHONE_CIRCLE_DELAY_MS);
+  }
+
+  paintSoon() {
+    cancelAnimationFrame(this.paintFrame);
+    this.paintFrame = requestAnimationFrame(() => paintBeyond(this.panel.isOpen && this.center ? [this.center.lat, this.center.lon] : null, this.radius));
   }
 
   /** Text, Orte, Land und angeklickter Kreis weichen dem Umkreis; Kategorie-Filter wie „Laser“ bleiben (wie mit Maus, nearest-mode.js) */
   resetSearch() {
     const { searchHeader } = appContext;
     if (searchHeader) {
-      if (isPhone()) searchHeader._nearbyMode = true;   // VOR dem Löschen: die Liste gehört jetzt „In der Nähe“ (handleFilterResults rendert nicht)
+      searchHeader._nearbyMode = true;   // VOR dem Löschen: die Liste gehört jetzt „In der Nähe“ (handleFilterResults rendert nicht)
       searchHeader._manualSpaceClick = true;
+      searchHeader._skipAutoZoom = true;   // die Karte gehört jetzt dem Umkreis (wie in nearest-mode.js)
+      searchHeader.zoomManager?.cancelAutoZoom();
       searchHeader.clearSearch(false, true);   // (shouldFocus=false, silent=true)
+      if (!this.panel.isOpen) {   // auch der Länderfilter weicht; beim Schließen kommt er zurück
+        this.backCountry = appContext.routingManager?._activeCountryFilter ?? null;
+        appContext.routingManager?.resetRouteState();
+      }
       if (searchHeader.searchFilter) searchHeader.searchFilter.circle = null;
       searchHeader.refresh();                  // Pins und `lastOnMap` zeigen jetzt genau die übrigen Filter
+      appContext.mobileFilterUI?.updateChipBar?.();   // die Chip-Leiste baut sich im Nearby-Modus nicht selbst neu
+      searchHeader._skipAutoZoom = false;
       searchHeader.closeDropdown?.();
       setTimeout(() => { searchHeader._manualSpaceClick = false; }, 500);
     }
     document.getElementById('search-bar')?.blur();
   }
 
-  /** @param {{ refreshList?: boolean }} [o] */
-  hide({ refreshList = this.popover.isOpen } = {}) {
+  hide() {
     if (this.circle.isDragging) return;
     clearTimeout(this.phoneZoomTimer);
     this.listingCore.clearAllHoverEffects();
     this.listingCore.keyboardIndex = -1;
-    this.popover.close();
     this.panel.close();
+    this.paintSoon();
     this.circle.remove();
 
     const { searchHeader } = appContext;
     if (searchHeader?._nearbyMode) {   // Handy: normale Liste wiederherstellen
       searchHeader._nearbyMode = false;
+      if (this.backCountry) appContext.routingManager?.applyCountryFilter(this.backCountry);
       searchHeader.triggerFilterUpdate();
-    } else if (refreshList) searchHeader?.refresh();   // resetSearch() hat Suche und Filter still gelöscht: Liste nachziehen
+    }
     this.map.keyboard.enable();
     this.map.dragging.enable();
     this.hint.reset();
@@ -181,24 +198,28 @@ export class NearbyHeader {
   /** @param {number} km */
   spacesWithin(km) { return this.byDistance.filter(s => s.distance <= km); }
 
-  /** Alles, was Popover und Panel anzeigen */
+  /** Alles, was das Panel anzeigt: Liste vollständig, der Umkreis hebt nur hervor */
   view() {
-    return { spaces: this.spacesWithin(this.radius), radius: this.radius, addressHtml: this.addressHtml(), place: this.place(), nearest: this.byDistance[0]?.distance };
+    return { spaces: this.byDistance, radius: this.radius, place: this.place(), nearest: this.byDistance[0]?.distance };
   }
 
   /** Offene Ansicht neu aufbauen */
   render() {
-    if (this.popover.isOpen) this.popover.update(this.view());
-    else if (this.panel.isOpen) this.panel.show(this.view());
+    if (this.panel.isOpen) this.panel.show(this.view());
   }
 
   /** @param {number} lat @param {number} lon */
   setCenter(lat, lon) {
     this.center = { lat, lon };
+    this.sortFrom(lat, lon);
+    this.lookUpAddress(this.center);
+  }
+
+  /** @param {number} lat @param {number} lon */
+  sortFrom(lat, lon) {
     this.byDistance = candidates()
       .map((/** @type {any} */ l) => ({ ...l, distance: AppConfig.calculateDistance(lat, lon, l.loc.lat, l.loc.long) }))
       .sort((/** @type {NearbySpace} */ a, /** @type {NearbySpace} */ b) => a.distance - b.distance);
-    this.lookUpAddress(this.center);
   }
 
   /** @param {number} radius */
@@ -206,13 +227,13 @@ export class NearbyHeader {
     if (radius === this.radius || !this.center) return;
     this.radius = radius;
     this.map.fire('closepopups');   // Popup am Pin, Namensschild, Namensliste: sie gälten dem alten Stand
-    if (this.popover.isOpen) this.popover.rememberSelection();
-    moveSliderTo(this.popover.el ?? this.panel.el, RADII, radius);
-    this.circle.draw(this.center.lat, this.center.lon, radius, { draggable: !isPhone(), animate: true });
+    moveSliderTo(this.panel.el, RADII, radius);
+    this.circle.draw(this.center.lat, this.center.lon, radius, { animate: true });
     setTimeout(() => {
       this.render();
       if (!this.panel.isOpen) return;
       this.fitCircle();
+      this.paintSoon();
     }, RADIUS_UPDATE_MS);
   }
 
@@ -231,22 +252,13 @@ export class NearbyHeader {
       street: [p.street, p.housenumber].filter(Boolean).join(' '),
       city: [p.postcode, p.city || p.town || p.village].filter(Boolean).join(' '),
     };
-    this.popover.setAddress(this.addressHtml());
     this.panel.setPlace(this.place());
   }
 
   coordinates() { return this.center ? `${this.center.lat.toFixed(4)}, ${this.center.lon.toFixed(4)}` : ''; }
 
-  /** Handy: nur „PLZ Ort“ */
-  place() { return this.address?.city || this.coordinates(); }
-
-  addressHtml() {
-    const near = appContext.i18n?.t('nearbySpaces.nearLocation') || 'nahe';
-    const { street = '', city = '' } = this.address ?? {};
-    if (!street && !city) return `${near} &ensp;${this.coordinates()}`;
-    const { escapeHtml } = AppConfig;
-    return `${near} &ensp;<b>${street ? `${escapeHtml(street)}, ` : ''}</b><b style="color:var(--text-color)">${escapeHtml(city)}</b>`;
-  }
+  /** PLZ (ohne sie der Ort, ohne Netz die Koordinaten) */
+  place() { const city = this.address?.city; return city ? /^\d{4,5}/.exec(city)?.[0] ?? city : this.coordinates(); }
 
   // ── Karte (Handy) ───────────────────────────────────────────────────────
 

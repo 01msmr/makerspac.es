@@ -12,10 +12,9 @@ Object.defineProperty(global, 'navigator', { value: { languages: ['de-DE'], lang
 global.L = { divIcon: o => o };
 
 const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
-let steppedRadius, setPillValue, radiusSliderHtml, NearbyPopover;
+let steppedRadius, setPillValue, radiusSliderHtml;
 before(async () => {
   ({ steppedRadius, setPillValue, radiusSliderHtml } = await import('../js/nearby/nearby-radius.js'));
-  ({ NearbyPopover } = await import('../js/nearby/nearby-popover.js'));
 });
 
 const RADII = [10, 15, 25, 40, 65];
@@ -59,22 +58,6 @@ test('Pfeile: CSS: an den Enden display:none, beim Ziehen aus; 7 Sprachen', () =
   for (const k of ['radiusPrev', 'radiusNext']) for (const l of ['de', 'en', 'fr', 'it', 'nl', 'da', 'uk']) assert.ok(n[k]?.[l], `${k}.${l}`);
 });
 
-test('Verkleinern des Umkreises: fällt der markierte Space heraus, wird NICHTS anderes markiert; Liste zeigt alles (passt sie) oder scrollt zum letzten verbliebenen Eintrag', () => {
-  const run = (ids, id, scrollHeight = 900) => {
-    const calls = [], log = name => (...a) => calls.push([name, a[0]?.dataset?.locationId ?? null].filter(x => x !== null).join(':'));
-    const items = ids.map(i => ({ dataset: { locationId: String(i) } }));
-    const listingCore = { keyboardIndex: 5, currentHoverItem: {}, updateKeyboardSelection: log('markiert'), removeHoverEffects: log('aufgeräumt'), clearConnection() { this.currentHoverItem = null; }, scrollItemIntoContainer: log('scrollt') };
-    const self = { items, listingCore, list: { scrollHeight, clientHeight: 210, scrollTop: 77 }, indexOf: x => ids.indexOf(x) };
-    NearbyPopover.prototype.reselect.call(self, id);
-    return { calls, index: listingCore.keyboardIndex, hover: listingCore.currentHoverItem, top: self.list.scrollTop };
-  };
-  const kept = run([1, 2, 3], 2);
-  assert.deepEqual([kept.calls, kept.index], [['markiert'], 1], 'gefundener Eintrag bleibt markiert');
-  const lost = run([1, 2, 3], 9);
-  assert.deepEqual([lost.calls, lost.index, lost.hover], [['scrollt:3'], -1, null]);
-  const fits = run([1, 2], 9, 140);
-  assert.deepEqual([fits.calls, fits.index, fits.top], [[], -1, 0]);
-});
 
 test('Umkreis leer: der Ausschnitt richtet sich nach dem Kreis selbst, sonst nach Ursprung und Spaces darin', async () => {
   const { circleScope } = await import('../js/nearby/nearby-radius.js');

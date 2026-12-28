@@ -2,9 +2,9 @@
 // search-cursor.js — der Cursor blinkt im Suchfeld, solange ihn nichts anderes braucht: So sieht man am Desktop jederzeit, dass man tippen kann. Leaf-Modul.
 // Er kehrt nur auf eine Handlung des Nutzers zurück (Mausklick, Buchstabe), nie von selbst, z. B. nach einer Kartenfahrt: Das risse ihn aus dem, was gerade bedient wird.
 
-/** Felder und offene Fenster, die den Cursor selbst brauchen („In der Nähe“ nicht: dort sucht man weiter) */
+/** Felder und offene Fenster, die den Cursor selbst brauchen */
 const FIELDS = 'input, select, textarea';
-const WINDOWS = '[aria-modal="true"], .filter-popover, .sync-dialog-overlay, .settings-popover:not(.is-hidden, .is-closing, .nearby-popover)';
+const WINDOWS = '[aria-modal="true"], .filter-popover, .sync-dialog-overlay, .settings-popover:not(.is-hidden, .is-closing)';
 
 const isFree = () => !document.activeElement?.closest(FIELDS) && !document.querySelector(WINDOWS);
 

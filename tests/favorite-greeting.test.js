@@ -51,25 +51,6 @@ test('Wiring: lazy aus map.js, im SW-Precache, NICHT in modulepreload; Server im
   assert.match(read('tools/lib/push-due.js'), /export \* from '\.\.\/\.\.\/js\/data\/push-due\.js'/);
 });
 
-test('Nearby-Popover: nie z-weise unter/über der Suchspalte — links daneben oder komplett darunter (y); Ziehen: tests/browser/nearby.test.js', async () => {
-  const search = { left: 900, right: 1200, bottom: 500, width: 300 };
-  const old = { window: globalThis.window, document: globalThis.document };
-  const at = (innerWidth, rect) => {
-    globalThis.window = { ...old.window, innerWidth, innerHeight: 800 };
-    globalThis.document = { ...old.document, querySelector: () => ({ getBoundingClientRect: () => rect }) };
-  };
-  globalThis.window ??= {}; globalThis.document ??= {};
-  try {
-    at(1280, search);
-    const { placeClear } = await import('../js/nearby/nearby-popover.js');
-    assert.deepEqual(placeClear(100, 100, 320, 300), { left: 100, top: 100 }, 'frei: bleibt, wo es soll');
-    assert.deepEqual(placeClear(800, 100, 320, 250), { left: 572, top: 100 }, 'sonst links daneben');
-    assert.deepEqual(placeClear(850, 520, 320, 250), { left: 850, top: 520 }, 'komplett darunter ist erlaubt');
-    assert.deepEqual(placeClear(2000, 2000, 320, 250), { left: 952, top: 542 }, 'nie aus dem Fenster');
-    at(500, { left: 150, right: 450, bottom: 300, width: 300 });
-    assert.deepEqual(placeClear(100, 50, 320, 250), { left: 100, top: 308 }, 'kein Platz links: darunter');
-  } finally { Object.assign(globalThis, old); }
-});
 
 test('Embed-Reiter: die Live-Vorschau „b) mit Minikarte“ zeigt die Minikarte (&minimap), die Vorschau „a) ohne“ nicht; embed.css bleibt unverändert', () => {
   const o = embedPanel();

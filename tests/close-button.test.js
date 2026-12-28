@@ -10,7 +10,7 @@ const sources = readdirSync(new URL('js/', root), { recursive: true }).filter(f 
 test('Schließen-Knöpfe kommen aus closeButtonHtml, nicht aus eigenem HTML', () => {
   const own = sources.filter(f => f !== 'shared/close-button.js' && /<button[^>]*class="[^"]*close/.test(read(`js/${f}`)));
   assert.deepEqual(own, []);
-  for (const file of ['settings/settings-view.js', 'overlay/embed-overlay.js', 'nearby/nearby-popover.js', 'nearby/nearby-panel.js']) {
+  for (const file of ['settings/settings-view.js', 'overlay/embed-overlay.js', 'nearby/nearby-panel.js']) {
     assert.match(read(`js/${file}`), /closeButtonHtml\(/, file);
   }
 });

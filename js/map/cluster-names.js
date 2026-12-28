@@ -142,18 +142,7 @@ function hideNamesSoon() {
   hideTimer = setTimeout(removeNames, wasEntered ? AppConfig.settings.namesHideMs : AppConfig.settings.namesDropMs);
 }
 
-/**
- * Um so viel nach oben oder unten geschoben trifft die Liste das Hindernis nicht (`base` = ohnehin nötige Verschiebung); null = geht nicht
- * @param {{ left: number, top: number, width: number, height: number }} box ohne Verschiebung @param {DOMRect | undefined} block
- * @param {number} base @param {number} free so weit darf sie höchstens, damit der Kegel noch in ihre Kante läuft
- */
-export function clearShift({ left, top, width, height }, block, base, free) {
-  if (!block || left + width <= block.left || left >= block.right || top + base + height <= block.top || top + base >= block.bottom) return base;
-  const fits = [block.top - EDGE_GAP - top - height, block.bottom + EDGE_GAP - top].filter(shift => Math.abs(shift) <= free);
-  return fits.sort((a, b) => Math.abs(a - base) - Math.abs(b - base))[0] ?? null;
-}
-
-/** Namen einer Gruppe: rechts neben dem Kreis, ohne Platz dort links, dabei neben dem „In der Nähe“-Fenster vorbei; ein Kegel verbindet beide @param {any} map @param {Circle} circle */
+/** Namen einer Gruppe: rechts neben dem Kreis, ohne Platz dort links; ein Kegel verbindet beide @param {any} map @param {Circle} circle */
 function showNames(map, { icon, latlng, spaces, onPick }) {
   removeNames();
   const radius = icon.offsetHeight / 2;
@@ -188,12 +177,8 @@ function showNames(map, { icon, latlng, spaces, onPick }) {
   // am oberen/unteren Kartenrand verschieben, aber nur so weit, dass der Kegel noch in die Kante der Liste läuft
   const reach = height / 2 - radius - CORNER, free = Math.max(0, reach);
   const base = Math.min(free, Math.max(0, EDGE_GAP - (center.y - height / 2))) - Math.min(free, Math.max(0, center.y + height / 2 - (area.height - EDGE_GAP)));
-  const block = document.querySelector('.nearby-popover')?.getBoundingClientRect();
-  const boxAt = (/** @type {number} */ left) => ({ left, top: area.top + center.y - height / 2, width, height });
   const fitsRight = right <= Math.min(area.right, panel?.left ?? Infinity) - EDGE_GAP, fitsLeft = center.x - radius - CONE - width >= EDGE_GAP;
-  const shiftRight = clearShift(boxAt(right - width), block, base, free), shiftLeft = clearShift(boxAt(area.left + center.x - radius - CONE - width), block, base, free);
-  // rechts, wenn dort frei ist; sonst links, wenn dort frei ist; ist beides verstellt, wie ohne Fenster
-  const hasRoom = fitsRight && shiftRight !== null ? true : fitsLeft && shiftLeft !== null ? false : fitsRight || !fitsLeft;
+  const hasRoom = fitsRight || !fitsLeft;   // rechts, ohne Platz dort links
   if (!hasRoom) { discard(); element = place('left'); pages?.point(); }
   shownIcon = icon;
   wasEntered = false;
@@ -203,7 +188,7 @@ function showNames(map, { icon, latlng, spaces, onPick }) {
   element.addEventListener('mouseenter', () => { wasEntered = true; clearTimeout(showTimer); clearTimeout(hideTimer); });
   element.addEventListener('mouseleave', hideNamesSoon);
 
-  const shift = (hasRoom ? shiftRight : shiftLeft) ?? base;
+  const shift = base;
   const y = height / 2 - shift, x = hasRoom ? -(CONE + radius) : width + CONE + radius;
   element.style.translate = `0 ${shift}px`;
   element.style.setProperty('--cone-direction', hasRoom ? 'to right' : 'to left');

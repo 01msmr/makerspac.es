@@ -6,7 +6,7 @@ global.location = { hash: '', hostname: 'localhost', search: '' };
 global.window = { innerWidth: 1024, location: global.location, matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }) };
 global.document = { documentElement: { style: { setProperty() {} }, classList: { contains: () => false } }, getElementById: () => null, querySelector: () => null, querySelectorAll: () => [], addEventListener() {} };
 global.localStorage = { getItem: () => null, setItem() {} };
-const { conePath, clearShift } = await import('../js/map/cluster-names.js');
+const { conePath } = await import('../js/map/cluster-names.js');
 
 const RADIUS = 14, CORNER = 12;
 const close = (a, b, what, tolerance = 0.1) => assert.ok(Math.abs(a - b) < tolerance, `${what}: ${a} statt ${b}`);
@@ -44,13 +44,6 @@ test('Kegel und Rand der Liste sind ein Stück: außen im Drehsinn des Kegels, i
   }
 });
 
-test('Liste weicht einem Fenster nach oben oder unten aus, so weit der Kegel reicht', () => {
-  const box = { left: 100, top: 100, width: 200, height: 300 }, block = { left: 250, right: 500, top: 350, bottom: 600 };
-  assert.equal(clearShift(box, undefined, 0, 100), 0, 'kein Fenster: bleibt');
-  assert.equal(clearShift({ ...box, left: 20 }, { ...block, left: 300 }, 0, 100), 0, 'daneben: bleibt');
-  assert.equal(clearShift(box, block, 0, 100), -58, 'so weit nach oben, dass 8 px Luft bleiben');
-  assert.equal(clearShift(box, block, 0, 40), null, 'mehr, als der Kegel erlaubt: diese Seite ist verstellt');
-});
 
 test('Titel: oben ist der Rand so viel breiter, die helle Fläche beginnt darunter', () => {
   const inner = path => path.split(' Z ').at(-1);

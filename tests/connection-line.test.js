@@ -37,7 +37,7 @@ test('Linie: eine einzige Kurve als Strich; sie setzt dort an, wo der Schweif en
 test('Schattenbreite im CSS passt zum Umriss (FRAME_LEFT)', () => {
   const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
   const left = read('js/map/connection-line.js').match(/const FRAME_LEFT = (\d+);/)[1];
-  assert.match(read('css/main-components.css'), new RegExp(`\\.nearby-popover::after \\{[^}]*inset: 0 auto 0 -${left}px;`));
+  assert.match(read('css/main-components.css'), new RegExp(`\\.dropdown-main::after \\{[^}]*inset: 0 auto 0 -${left}px;`));
 });
 
 test('Linie: der zweite Bogen ist 20 % der Breite, aber mindestens 60 px und höchstens die Hälfte', () => {

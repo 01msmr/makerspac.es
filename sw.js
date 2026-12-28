@@ -82,7 +82,6 @@ const STATIC_ASSETS = [
   '/js/search/search-counter.js',
   '/js/search/admin-shortcut.js',
   '/js/nearby/nearby-header.js',
-  '/js/nearby/nearby-popover.js',
   '/js/nearby/nearby-panel.js',
   '/js/nearby/nearby-circle.js',
   '/js/nearby/nearby-radius.js',

@@ -7,8 +7,8 @@ import { gridSpec } from '../js/shared/layout-mode.js';
 const css = readFileSync(new URL('../css/result-list.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 const LAYOUTS = [
   ['Handy', { tablet: false, landscape: false }, 'grid-template-columns: 1fr 1fr'],
-  ['Tablet hochkant', { tablet: true, landscape: false }, 'grid-template-columns: repeat(4, 1fr)'],
-  ['Tablet quer', { tablet: true, landscape: true }, 'grid-template-columns: repeat(6, 1fr)'],
+  ['Tablet hochkant', { tablet: true, landscape: false }, 'grid-template-columns: repeat(3, 1fr)'],
+  ['Tablet quer', { tablet: true, landscape: true }, 'grid-template-columns: repeat(4, 1fr)'],
 ];
 
 for (const [name, mode, columns] of LAYOUTS) {

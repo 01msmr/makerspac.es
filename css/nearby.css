@@ -137,136 +137,6 @@
    POPOVER (Das Fenster)
    ================================================================= */
 
-.nearby-popover {
-  display: flex;
-  flex-direction: column;
-  position: absolute;
-  /* z-index: 10000; */
-  z-index: var(--z-controls);
-  width: 380px;
-  background-color: var(--dropdown-bg);
-  border-radius: 16px;
-  border: none;
-  box-shadow: 5px -3px 16px 9px var(--shadow-color);   /* wie das ruhende Logo (.title) und die Trefferliste */
-  overflow: visible;
-  text-align: left;
-}
-
-/* Zweizeiliger Header */
-.nearby-popover-header {
-  flex-direction: column;
-  align-items: stretch;
-  display: flex;
-  padding: 4px 7px 10px;
-  gap: 8px;
-  height: auto;
-  background: var(--nearby-title);
-  color: var(--nearby-text);
-  --text-color: var(--nearby-text);   /* auch „Umkreis (km)“, Ort und Zahlen im Kopf: auf Mint die Schriftfarbe dazu */
-  border-radius: 16px 16px 0 0;   /* obere Ecken wie das Popover (sonst ragt die Header-Fläche eckig heraus) */
-}
-
-/* Schließen-Knopf (.close-btn) in der Ecke; die Titelzeile liegt auf seiner Höhe */
-.nearby-popover-close { --corner-r: 16px; color: var(--nearby-close); }
-
-.nearby-header-row-top {
-  font-size: 1.1em;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 100%;
-  cursor: grab;
-}
-
-
-.nearby-grip-wrapper {
-  flex: 1;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 0 26px;   /* rechts sitzt das ×, links ebenso viel: der Titel bleibt mittig */
-  cursor: grab;
-}
-
-.nearby-grip-wrapper i {
-  font-size: 10px;
-  color: var(--text-muted);
-  transform: scaleX(20);
-  pointer-events: none;
-  opacity: 0.5;
-}
-
-.nearby-header-row-address {
-  font-size: 0.8em;
-  color: var(--nearby-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  text-align: center;
-}
-
-.nearby-header-row-bottom {
-  display: flex;
-  justify-content: flex-start;
-  align-items: center;
-  padding-top: 5px;
-}
-
-/* =================================================================
-   LISTE & EINTRÄGE
-   ================================================================= */
-
-.nearby-popover-list {
-  padding: 0;
-  max-height: 210px;
-  overflow-y: auto;
-  overscroll-behavior-y: none;   /* wie die Trefferliste: die Linie zum Pin bleibt am Eintrag */
-  scroll-snap-type: y mandatory;
-  scrollbar-width: thin;
-}
-
-.nearby-popover-list .listing-item {
-  scroll-snap-align: start;
-}
-
-/* Resize-Handle am unteren Rand */
-.nearby-resize-handle {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  height: 16px;
-  cursor: ns-resize;
-  color: var(--text-muted);
-  background: var(--nearby-title);
-  border-top: 1px solid var(--dropdown-border);
-  border-radius: 0 0 var(--radius-card) var(--radius-card);
-  transition: background var(--dur-fast), color var(--dur-fast);
-  user-select: none;
-}
-
-.nearby-resize-handle:hover {
-  background: var(--dropdown-hover-bg, #f0f0f0);
-  color: var(--text-color);
-}
-
-.nearby-resize-handle i {
-  font-size: 10px;
-  pointer-events: none;
-  transform: scaleX(5);
-}
-
-/* Flicker-Animation wenn Liste nicht weiter erweiterbar */
-@keyframes nearby-limit-flicker {
-  0%, 100% { background-color: var(--dropdown-bg); }
-  25%, 75% { background-color: var(--space-closed); }
-  50% { background-color: var(--dropdown-bg); }
-}
-
-.nearby-resize-handle.limit-reached {
-  animation: nearby-limit-flicker var(--dur-base) ease-out;
-}
-
 /* =================================================================
    RADIUS SLIDER (Draggable Pill)
    ================================================================= */
@@ -279,7 +149,6 @@
   width: 100%;
   margin: -1px 0;
 }
-
 .nearby-radius-slider-row {
   display: flex;
   flex-wrap: wrap;   /* schmales Handy: „Umkreis (km)“ rückt über die Schiene, statt sie zu stauchen */
@@ -478,5 +347,50 @@
   .nearby-mobile-panel .nearby-radius-label-prefix {
     color: white;
   }
+
+  /* === NEARBY (Mobile): Entfernung am Ende der Ortszeile; im Umkreis gefüllt, außerhalb nur Text und der Eintrag blasser === */
+  /* Mit Entfernung nie umbrechen (die zweite Zeile ist abgeschnitten): Reicht der Platz nicht, gibt zuerst die PLZ nach, dann die Stadt */
+  #suggestions-dropdown .listing-city-line:has(.listing-dist-pill) { flex-direction: row; flex-wrap: nowrap; justify-content: flex-start; }
+  #suggestions-dropdown .listing-city-line:has(.listing-dist-pill) .loc-plz { flex: 0 100 auto; min-width: 0; overflow: hidden; }
+  #suggestions-dropdown .listing-city-line:has(.listing-dist-pill) .loc-city { order: 0; }
+
+  #suggestions-dropdown .listing-item .listing-dist-pill {
+    flex: none;
+    margin-left: 5px;
+    font-weight: bold;
+    padding: 0 5px;
+    border-radius: var(--radius-small);
+    background: white;
+    color: var(--status-fill, var(--space-hover-fill));
+  }
+
+  #suggestions-dropdown .listing-item.active .listing-dist-pill {
+    background: var(--status-fill, var(--space-hover-fill));
+    color: white;
+  }
+
+  #suggestions-dropdown .listing-item.is-outside:not(.active) { opacity: 0.65; }
+  #suggestions-dropdown .listing-item.is-outside:not(.active) .listing-dist-pill { background: transparent; color: inherit; }
+}
+
+/* ── Tablet: Regler, Zahlen und × groß genug für den Finger (ab 48 px) ── */
+@media (min-width: 600px) and (pointer: coarse) {
+  .nearby-mobile-panel { --pill-edge: 40px; }
+  .nearby-mobile-title { font-size: 19px; }
+  .nearby-mobile-panel .nearby-mobile-close { width: 48px; height: 48px; font-size: 30px; }
+  .nearby-mobile-panel .nearby-radius-label-prefix { font-size: 19px; }
+  .nearby-mobile-panel .nearby-radius-track { height: 52px; flex: 1 1 420px; max-width: 640px; border-radius: 28px; }
+  .nearby-mobile-panel .nearby-radius-label { font-size: 24px; }
+  .nearby-mobile-panel .nearby-radius-pill { width: 76px; min-width: 76px; height: 46px; border-radius: 24px; font-size: 24px; }
+  .nearby-mobile-panel .nearby-radius-clickarea { height: 52px; width: 56px; }
+  #suggestions-dropdown .listing-item .listing-bookmark { position: relative; }
+  #suggestions-dropdown .listing-item .listing-bookmark::after { content: ''; position: absolute; inset: -14px -12px; }   /* Tippfläche 44 px, das Zeichen bleibt */
+}
+@media (min-width: 900px) and (pointer: coarse) and (orientation: landscape) {
+  .nearby-mobile-panel { display: grid; grid-template-columns: auto 1fr auto; align-items: center; column-gap: 24px; }
+  .nearby-mobile-panel .nearby-mobile-row-top { display: contents; }
+  .nearby-mobile-panel .nearby-mobile-title { grid-area: 1 / 1; }
+  .nearby-mobile-panel .nearby-radius-slider-container { grid-area: 1 / 2; }
+  .nearby-mobile-panel .nearby-mobile-close { grid-area: 1 / 3; }
 }
 }

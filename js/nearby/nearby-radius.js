@@ -10,6 +10,15 @@ export const { radiusOptions: RADII, radiusMinSpaces: MIN_SPACES } = AppConfig.s
 /** Abschnitt einer Entfernung: kleinste Stufe, in der sie liegt; dahinter Infinity @param {number} km */
 export const ringOf = (km) => RADII.find(step => km <= step) ?? Infinity;
 
+/** Pins (und Bündel, in denen alles) außerhalb des Umkreises stehen blasser; ohne Umkreis keiner @param {[number, number] | null} center @param {number} km */
+export function paintBeyond(center, km) {
+  const beyond = (/** @type {any} */ marker) => !!center && marker.getLatLng().distanceTo(center) > km * 1000;
+  for (const layer of /** @type {any} */ (appContext.clusterGroup)?._featureGroup.getLayers() ?? []) {
+    layer._icon?.classList.toggle('is-beyond', layer.getAllChildMarkers ? layer.getAllChildMarkers().every(beyond) : beyond(layer));
+  }
+  for (const marker of appContext.markerById.values()) marker._icon?.classList.toggle('is-beyond', beyond(marker));
+}
+
 // ── Ausschnitt: Sichtbares bleibt stehen; sonst Ursprung und Spaces im Kreis zeigen ──
 const FILL_MIN = 0.5, FILL_AIM = 0.8;   // so viel der freien Fläche nutzen die Spaces mindestens / nach einem Zoom
 const CLOSEST_ZOOM = 14;                // Stadtteil: näher zoomt die Karte nie von selbst
@@ -59,7 +68,7 @@ export function framing(map, latlngs, inset) {
 const PILL_EDGE = 21;
 
 /** left-Wert für Stufe `index` von `count` @param {number} index @param {number} count */
-const pillLeft = (index, count) => `calc(${PILL_EDGE}px + (100% - ${2 * PILL_EDGE}px) * ${index / (count - 1)})`;
+const pillLeft = (index, count) => `calc(var(--pill-edge, ${PILL_EDGE}px) + (100% - 2 * var(--pill-edge, ${PILL_EDGE}px)) * ${index / (count - 1)})`;
 
 /** @param {number} index @param {number} count */
 const clampIndex = (index, count) => Math.max(0, Math.min(index, count - 1));
@@ -120,14 +129,15 @@ export function connectSlider(root, { radii, onPick, onStep, onGrab }) {
   const track = /** @type {HTMLElement | null} */ (root.querySelector('.nearby-radius-track'));
   if (!pill || !track) return;
   let dragging = false;
+  const edge = () => (pill.offsetWidth ? pill.offsetWidth / 2 + 2 : PILL_EDGE);
 
   /** Mauszeiger → Pillenmitte in px ab Innenrand der Schiene (Bezug von left:… ist die Padding-Box, ohne 1 px Rand) @param {MouseEvent} e */
   const pillX = (e) => {
     const x = e.clientX - track.getBoundingClientRect().left - track.clientLeft;
-    return Math.max(PILL_EDGE, Math.min(x, track.clientWidth - PILL_EDGE));
+    return Math.max(edge(), Math.min(x, track.clientWidth - edge()));
   };
   /** @param {number} x */
-  const indexAt = (x) => clampIndex(Math.round((x - PILL_EDGE) / (track.clientWidth - 2 * PILL_EDGE) * (radii.length - 1)), radii.length);
+  const indexAt = (x) => clampIndex(Math.round((x - edge()) / (track.clientWidth - 2 * edge()) * (radii.length - 1)), radii.length);
 
   // Pille ziehen
   pill.addEventListener('pointerdown', (e) => {

@@ -29,7 +29,7 @@
      Stacking kommt vom Parent .settings-switcher (z-index: 1000). */
 }
 
-/* Am Zahnrad wächst das Menü aus dessen Kreis (settings-menu.js grow); .nearby-popover trägt dieselbe Klasse und blendet weiter ein. */
+/* Am Zahnrad wächst das Menü aus dessen Kreis (settings-menu.js grow). */
 .settings-switcher .settings-popover { animation: none; background: var(--settings-header-bg); }
 /* Während des Wachsens ändert sich nur der Ausschnitt: Der Inhalt behält seine Breite und hängt rechts oben. */
 .settings-popover.is-morphing {
