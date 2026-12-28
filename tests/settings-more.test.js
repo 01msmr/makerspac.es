@@ -48,13 +48,16 @@ test('Zeilen aus vorhandenen Klassen; Klapp-Verhalten nur auf Touch (Verhalten: 
 
 test('Schreibweise: alle Beschriftungen der fünf Bereiche klein (alle Sprachen, auch Deutsch); nur die Überschrift „Mehr zu …“ folgt „Einstellungen“ (de groß)', () => {
   for (const k of ['moreNews', 'moreAdd', 'moreEdit', 'moreEmbed', 'moreAbout']) {
-    for (const l of LANGS) assert.equal(settings[k][l], settings[k][l].toLowerCase(), `${k}.${l}`);
+    for (const l of LANGS) {
+      const text = l === 'de' ? settings[k][l].replace('Makerspace', 'makerspace') : settings[k][l];   // deutsches Hauptwort bleibt groß
+      assert.equal(text, text.toLowerCase(), `${k}.${l}`);
+    }
   }
   for (const l of LANGS.filter(x => x !== 'de')) assert.equal(settings.moreTitle[l], settings.moreTitle[l].toLowerCase(), `moreTitle.${l}`);
   assert.deepEqual(['moreNews', 'moreAdd', 'moreEdit', 'moreEmbed', 'moreAbout'].map(k => settings[k].de),
-    ['news', 'space hinzufügen', 'space bearbeiten', 'einbetten', 'über']);
+    ['news', 'Makerspace hinzufügen', 'Makerspace bearbeiten', 'einbetten', 'über']);
   assert.deepEqual(['moreNews', 'moreAdd', 'moreEdit', 'moreEmbed', 'moreAbout'].map(k => settings[k].en),
-    ['news', 'add space', 'edit space', 'embed', 'about']);
+    ['news', 'add makerspace', 'edit makerspace', 'embed', 'about']);
 });
 
 test('Overlay-Titel = Überschrift des Bereichs in den Einstellungen („Mehr zu makerspac.es“, settings.moreTitle, 7 Sprachen)', () => {

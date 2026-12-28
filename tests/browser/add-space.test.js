@@ -42,6 +42,7 @@ test('„+“-Formular', { concurrency: 4 }, async t => {
       const calls = await fakeServices(page);
       await ready(page);
       await page.click('.tool-add');
+      await page.click('.embed-tab[data-tab="addspace"]');
       await page.locator('.addspace-form').waitFor();
       const field = n => page.locator(`.addspace-form [name="${n}"]`);
       const value = n => field(n).inputValue();

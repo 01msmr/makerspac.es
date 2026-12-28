@@ -188,6 +188,7 @@ test('Abläufe', { concurrency: 4 }, async t => {
     flow('„+“-Fenster: alle Reiter öffnen, Vorlage kopieren, schließen', DESKTOP, { permissions: ['clipboard-read', 'clipboard-write'] }, async page => {
       await page.click('.tool-add');
       await page.locator('.embed-overlay').waitFor();
+      await page.locator('.embed-tab.active[data-tab="changes"]').waitFor();   // „news“ ist beim Öffnen aktiv
       for (const tab of ['editspace', 'embed', 'about', 'changes', 'addspace']) {
         await page.click(`.embed-tab[data-tab="${tab}"]`);
         await eventually(async () => assert.ok((await page.locator('.embed-overlay').innerText()).length > 100, tab));

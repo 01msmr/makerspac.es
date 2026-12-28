@@ -10,8 +10,8 @@ const newsText = () => changesText(appContext.i18n?.currentLang);
 /** Fünf feste Reiter; auf dem Handy nur Icons, nur der aktive zeigt sein (kurzes) Wort (CSS). Lange Namen = Einträge in „Mehr zu makerspac.es“ (data-store.js) */
 const tabs = () => [
   { id: 'changes',   icon: 'fa-newspaper',       short: newsText().tab, name: newsText().tab },
-  { id: 'addspace',  icon: 'fa-square-plus',     short: 'add',   name: ts('moreAdd', 'add space') },
-  { id: 'editspace', icon: 'fa-pen-to-square',   short: 'edit',  name: ts('moreEdit', 'edit space') },
+  { id: 'addspace',  icon: 'fa-square-plus',     short: 'add',   name: ts('moreAdd', 'add makerspace') },
+  { id: 'editspace', icon: 'fa-pen-to-square',   short: 'edit',  name: ts('moreEdit', 'edit makerspace') },
   { id: 'embed',     icon: 'fa-code',            short: 'embed', name: ts('moreEmbed', 'embed') },
   { id: 'about',     icon: 'fa-circle-info',     short: 'about', name: ts('moreAbout', 'about') },
 ];

@@ -331,7 +331,7 @@
 
 /* „Mehr zu makerspac.es“ am Ende des Settings-Popovers: nur Ergänzungen zu den vorhandenen Zeilen (.settings-header / -content) */
 
-.settings-more-heading { border-bottom: 1px solid var(--dropdown-border); }
+.settings-more-heading { border-bottom: 1px solid var(--dropdown-border); padding-top: 10px; }   /* oben wie unten (nicht die 5px des Titels): Text mittig */
 
 /* Trenner zwischen Überschrift und erstem Link (zugeklappt auf Touch: aus, s. .is-collapsed) */
 

@@ -78,6 +78,6 @@ export function initOverlayTrigger() {
   btn.addEventListener('click', e => {
     e.preventDefault();
     e.stopPropagation();
-    openOverlayTab('addspace');
+    openOverlayTab('changes');   // erster Reiter „news“
   });
 }

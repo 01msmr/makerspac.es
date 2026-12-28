@@ -306,9 +306,15 @@ test('Karte', { concurrency: 4 }, async t => {
         const { locations, searchHeader } = window.app, result = [];
         for (const space of locations.toSorted((a, b) => b.name.length - a.name.length).slice(0, 5)) {
           searchHeader.handleItemClick(space);
-          await new Promise(r => setTimeout(r, 450));
-          const popup = [...document.querySelectorAll('.leaflet-popup-content-wrapper')].at(-1);
-          result.push(popup.getBoundingClientRect().right - popup.querySelector('.popup-bookmark').getBoundingClientRect().right);
+          // Messen, sobald das neue Popup fertig gewachsen ist (langsamer Runner: mitten in der Animation wäre der Abstand 0)
+          let gap = 0;
+          for (const end = Date.now() + 4000; gap < 10 && Date.now() < end;) {
+            await new Promise(r => setTimeout(r, 450));
+            const popup = [...document.querySelectorAll('.leaflet-popup-content-wrapper')].at(-1);
+            const mark = popup?.querySelector('.popup-bookmark');
+            gap = mark ? popup.getBoundingClientRect().right - mark.getBoundingClientRect().right : 0;
+          }
+          result.push(gap);
         }
         return result;
       });
