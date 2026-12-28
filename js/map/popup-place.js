@@ -10,7 +10,7 @@ const HINT_FRAME = 48;   // Innenabstand und Rand des gelben Hinweises, soweit s
 //   maxShift = wrapperBreite/2 − borderRadius (Pfeil bleibt auf der flachen Kante)
 // - Vertikal: spiegelt das Popup unter den Marker wenn es oben aus dem Screen ragt
 //   Nutzt CSS `translate`-Property (unabhängig von Leaflet's `transform`) + CSS-Variable
-// - pan: Rest per Kartenbewegung ausgleichen (nur beim Öffnen)
+// - pan: Rest per Kartenbewegung ausgleichen (nur beim Öffnen): seitlich, und senkrecht wenn der Pin nicht im Bild ist
 // - side: Seite vorgeben (flaches Popup: dieselbe wie später das große, popup-peek.js)
 // - tight: passt es weder über noch unter den Pin → noch einmal mit engeren Abständen (.popup-tight)
 /**
@@ -87,11 +87,22 @@ export function adjustPopupPosition(popup, map, { pan = true, tight = false, sid
     } else if (!tight) return adjustPopupPosition(popup, map, { pan, tight: true });
   }
 
+  // Vertikal per Kartenbewegung nur, wenn der Pin selbst nicht im Bild ist (Durchschalten der Liste): dann wie waagrecht, bis Pin und Popup passen.
+  // Sichtbare Pins bewegen die Karte nicht, für sie reicht das Umklappen
+  let dy = 0;
+  if (pan && popup.getLatLng()) {
+    const pinY = mapRect.top + map.latLngToContainerPoint(popup.getLatLng()).y, pinTop = pinY - pinHeight;
+    if (pinTop < mapRect.top || pinY > mapRect.bottom) {
+      const top = Math.min(pinTop, popupRect.top + flipDy), bottom = Math.max(pinY, popupRect.bottom + flipDy);
+      dy = top < topBoundary ? top - topBoundary : Math.max(0, bottom - bottomBoundary);
+    }
+  }
+
   // Horizontal: Popup links/rechts aus dem Container oder hinter UI-Elementen
   // Nach einem Flip hat sich das Popup vertikal um flipDy verschoben; wrapperRect ist aber
   // noch vor dem Flip gemessen → effektive Position berechnen statt stale Rect verwenden.
-  const effectiveWrapperTop = wrapperRect.top + flipDy;
-  const effectiveWrapperBottom = wrapperRect.bottom + flipDy;
+  const effectiveWrapperTop = wrapperRect.top + flipDy - dy;
+  const effectiveWrapperBottom = wrapperRect.bottom + flipDy - dy;
   const vOverlap = r => r.bottom > effectiveWrapperTop && r.top < effectiveWrapperBottom;
   const midX = mapRect.left + mapRect.width / 2;
 
@@ -103,16 +114,18 @@ export function adjustPopupPosition(popup, map, { pan = true, tight = false, sid
   const overflowL = (mapRect.left + sidePad) - wrapperRect.left;
   const overflowR = wrapperRect.right - rightBoundary;
 
-  let shift = 0;
+  let shift = 0, dx = 0;
   if (overflowL > 0) {
     shift = Math.min(overflowL, maxShift);
     const extra = overflowL - shift;
-    if (extra > 0 && pan) map.panBy([-extra, 0], { animate: true, duration: 0.3 });
+    if (extra > 0) dx = -extra;
   } else if (overflowR > 0) {
     shift = -Math.min(overflowR, maxShift);
     const extra = overflowR - Math.abs(shift);
-    if (extra > 0 && pan) map.panBy([extra, 0], { animate: true, duration: 0.3 });
+    if (extra > 0) dx = extra;
   }
+
+  if (pan && (dx || dy)) map.panBy([dx, dy], { animate: true, duration: 0.3 });   // EIN Aufruf: ein zweiter bräche den ersten ab
 
   if (shift !== 0) {
     wrapper.style.transform = `translateX(${shift}px)`;

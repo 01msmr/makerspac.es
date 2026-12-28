@@ -64,6 +64,25 @@ test('Karte', { concurrency: 4 }, async t => {
   });
 
   await Promise.all([
+    flow('Popup zu einem Pin außerhalb des Bildes: die Karte rückt ihn her, oben und unten wie seitlich', DESKTOP, async page => {
+      await page.evaluate(() => window.app.map.setView([51, 10], 9, { animate: false }));
+      for (const [x, y] of [[400, -300], [400, 1100], [-300, 400]]) {
+        await page.evaluate(([x, y]) => {
+          const { map, markerById } = window.app, marker = [...markerById.values()][0];
+          map.closePopup();
+          const size = map.getSize(), at = map.project(marker.getLatLng(), 9);
+          map.setView(map.unproject(at.add([size.x / 2 - x, size.y / 2 - y]), 9), 9, { animate: false });
+          if (!map.hasLayer(marker)) marker.addTo(map);
+          marker._openedByHover = true;
+          marker.openPopup();
+        }, [x, y]);
+        await until(async () => assert.ok(await page.evaluate(() => {
+          const { map, markerById } = window.app, p = map.latLngToContainerPoint([...markerById.values()][0].getLatLng()), size = map.getSize();
+          return p.x > 0 && p.x < size.x && p.y > 41 && p.y <= size.y;
+        }), `Pin von ${x}/${y} im Bild`));
+      }
+    }),
+
     flow('Vektor-Kacheln: Hell/Dunkel wechselt nur den Filter, die Karte bleibt; die Einstellung geht vor', DESKTOP, async page => {
       await page.waitForSelector('#map .maplibregl-canvas', { state: 'attached' });
       const filter = () => page.evaluate(() => { const canvas = document.querySelector('#map .maplibregl-canvas'); window.firstCanvas ??= canvas; return window.firstCanvas === canvas ? getComputedStyle(canvas).filter : 'neu gebaut'; });
