@@ -11,9 +11,8 @@ import { recordStep } from './map-buttons.js';
 /** @type {any} */ let clusterGroup = null;
 let isEnabled = true;
 const CITY_ZOOM = 14;      // so nah fährt ein Klick auf einen Kreis heran, wenn Platz ist
-const OVERLAP_PX = 20;     // näher beieinander verdeckt ein Pin den anderen
 const PIN_PX = 25;         // Pinbreite: näher berühren sich zwei Pins
-const STACK_PX = 20;       // was der kleinste Kreis (Radius 14) verdeckt oder bis auf 6 px erreicht, gehört hinein
+const STACK_PX = 34;       // zwei kleine Kreise (Radius 14), die sich bis auf 6 px nahekommen, werden einer
 const SMALL_FROM = 9;      // ab dieser (gerundeten) Zoomstufe: kleine Pins statt Kreise
 const CALM_HITS = 40;      // bis so viele Pins wird nur gebündelt, was sich verdeckt
 let isCalm = false;
@@ -22,8 +21,8 @@ const PIN_TAP_MS = 350;   // so lange nach dem Tippen auf einen Pin gehört der 
 
 export const isClusteringEnabled = () => isEnabled;
 
-/** Weit draußen bündeln; ab SMALL_FROM nur noch, was praktisch am selben Ort steht — was sich bloß berührt, wird klein (shrinkCrowded) @param {number} zoom */
-const clusterRadius = zoom => (zoom >= SMALL_FROM ? STACK_PX : isCalm || zoom >= 8 ? OVERLAP_PX : 50);
+/** Weit draußen kräftig bündeln, sonst nur, was sich nahekommt @param {number} zoom */
+const clusterRadius = zoom => (isCalm || zoom >= 8 ? STACK_PX : 50);
 
 /**
  * Pin klein, wenn ein anderer näher als eine Pinbreite steht (Spitze bleibt am Ort). Aus den Orten gerechnet, nicht aus dem, was gerade gezeichnet ist:
