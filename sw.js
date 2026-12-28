@@ -88,6 +88,7 @@ const STATIC_ASSETS = [
   '/js/nearby/nearby-hint.js',
   '/js/nearby/long-press.js',
   '/js/nearby/nearest-mode.js',
+  '/js/nearby/place-field.js',
   '/js/embed.js',
   '/js/embed-loader.js',
   '/js/overlay/address-fields.js',

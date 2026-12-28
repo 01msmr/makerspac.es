@@ -1,0 +1,50 @@
+// tests/place-field.test.js — Vorschläge für „PLZ oder Ort“ und das Umwandeln der GeoNames-Dateien
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { parseQuery, suggest } from '../js/nearby/place-field.js';
+import { rowsOf } from '../tools/build-plz.js';
+
+const table = {
+  DE: [['01067', 'Dresden', 51, 13.7], ['80001', 'München', 48.1, 11.5], ['89231', 'Neu-Ulm', 48.4, 10], ['89073', 'Ulm', 48.4, 9.9], ['89075', 'Ulm', 48.4, 9.9], ['89290', 'Buch', 48.2, 10.1], ['89290', 'Gannertshofen', 48.2, 10.1]],
+  CH: [['8000', 'Zürich', 47.3, 8.5]],
+  AT: [['1020', 'Wien', 48.2, 16.4]],
+};
+const names = (query, preferred) => suggest(table, query, preferred).map(h => `${h.country} ${h.plz} ${h.place}`);
+
+test('Eingabe: Länderkürzel, Ortsname hinter der PLZ, Buchstaben der Niederlande', () => {
+  assert.deepEqual(parseQuery('D-89290 Buch'), { country: 'DE', digits: '89290', name: 'buch' });
+  assert.deepEqual(parseQuery('ch 80'), { country: 'CH', digits: '80', name: '' });
+  assert.deepEqual(parseQuery('1234 AB'), { country: '', digits: '1234', name: '' });
+  assert.deepEqual(parseQuery('Aalen'), { country: '', digits: '', name: 'aalen' });
+});
+
+test('PLZ: ab 2 Ziffern, führende Null, vollständige zuerst, eine Zeile je PLZ', () => {
+  assert.deepEqual(names('8'), []);
+  assert.deepEqual(names('01'), ['DE 01067 Dresden']);
+  assert.deepEqual(names('8000', ['DE']), ['CH 8000 Zürich', 'DE 80001 München']);
+  assert.equal(suggest(table, '89290')[0].more, 1);
+  assert.deepEqual(names('89290 Gann'), ['DE 89290 Gannertshofen']);
+});
+
+test('Land: bevorzugtes zuerst, Kürzel schließt die anderen aus', () => {
+  assert.deepEqual(names('80', ['CH'])[0], 'CH 8000 Zürich');
+  assert.deepEqual(names('80', ['DE'])[0], 'DE 80001 München');
+  assert.deepEqual(names('CH 80'), ['CH 8000 Zürich']);
+});
+
+test('Ort: ohne Umlaute, genauer Name zuerst, ein Ort mit mehreren PLZ nur einmal', () => {
+  assert.deepEqual(names('zur'), ['CH 8000 Zürich']);
+  assert.deepEqual(names('ulm'), ['DE 89073 Ulm']);
+  assert.equal(suggest(table, 'Ulm')[0].more, 1);
+  assert.deepEqual(names('99998'), []);
+});
+
+test('Ort: die zentralste PLZ; gleichnamige Orte weit auseinander bleiben getrennt', () => {
+  const towns = { DE: [['10001', 'Stadt', 50, 10], ['10002', 'Stadt', 50, 10.05], ['10003', 'Stadt', 50, 10.1], ['90000', 'Stadt', 48, 12]] };
+  assert.deepEqual(suggest(towns, 'Stadt').map(h => [h.plz, h.more]), [['10002', 2], ['90000', 0]]);
+});
+
+test('GeoNames-Zeilen: PLZ bleibt Text, je PLZ und Ort einmal, ohne Koordinate weg', () => {
+  const line = (plz, place, lat) => ['DE', plz, place, '', '', '', '', '', '', lat, '13.73725', '4'].join('\t');
+  assert.deepEqual(rowsOf([line('01067', 'Dresden', '51.05771'), line('01067', 'Dresden', '51.0'), line('01069', 'Dresden', '')].join('\n')), [['01067', 'Dresden', 51.058, 13.737]]);
+});

@@ -1,0 +1,8 @@
+# ADR-019: Eigene PLZ-Tabelle für „PLZ oder Ort“
+
+**Entscheidung.** Vorschläge im Umkreis-Menü kommen aus `data/plz.json` (GeoNames, CC BY 4.0; DE, AT, CH, NL), eingecheckt und erst beim Tippen geladen.
+
+**Warum.** Vorschläge von vorn, sofort und je Land. Eine Abfrage beim Ortsdienst je Tastendruck wäre langsam, gäbe Eingaben nach außen und kann PLZ-Anfänge nicht.
+
+**Folgen.** Die Datei altert langsam; erneuern mit `node tools/build-plz.js`. Andere Länder und Unbekanntes sucht Enter wie bisher über den Ortsdienst.
+Die Namensnennung (GeoNames) gehört sichtbar auf die Seite, sobald die Daten ausgeliefert werden.

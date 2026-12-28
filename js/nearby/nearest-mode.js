@@ -13,6 +13,7 @@ import { appContext } from '../shared/app-context.js';
 import { showToast } from '../shared/toast.js';
 import { coordsOf } from '../overlay/address-lookup.js';
 import { nearbyRenderer } from './nearby-circle.js';
+import { placeField } from './place-field.js';
 import { BEYOND, MIN_SPACES, RADII, circleScope, fitView, framing, isVisible, paintBeyond, ringOf } from './nearby-radius.js';
 
 const FRAME_KM = RADII[RADII.length - 1];   // größte Stufe; dahinter „> 65 km“
@@ -253,6 +254,14 @@ export function enable(header) {
     start(hit[0], hit[1], { place });
   };
 
+  /** Länder, deren Vorschläge zuerst kommen: das gefilterte, sonst das um die Kartenmitte */
+  const preferredCountries = () => {
+    const { lat, lng } = map.getCenter();
+    const nearest = (appContext.locations ?? []).reduce((/** @type {any} */ best, /** @type {any} */ s) => (!best || kmFrom(lat, lng, s) < kmFrom(lat, lng, best) ? s : best), null);
+    return [at ? back : appContext.routingManager?._activeCountryFilter, nearest?.loc.country]
+      .filter(Boolean).map(name => String(AppConfig.getCountryCode(name)).toUpperCase());
+  };
+
   const locate = () => {
     const failed = () => showToast(t('lcNoLocation'), { quiet: true });
     if (!navigator.geolocation) return failed();
@@ -299,18 +308,12 @@ export function enable(header) {
     /** @type {HTMLElement} */ (own.lastElementChild).textContent = t('lcLocate');
     asButton(own, { pressed: !!at?.own });
     own.addEventListener('click', () => { menu.remove(); locate(); });
-    const field = Object.assign(document.createElement('div'), { className: 'nearest-place' });
-    const input = Object.assign(document.createElement('input'), { type: 'text', value: at?.place ?? '', placeholder: t('lcPlaceInput'), autocomplete: 'off', size: 12 });
-    input.setAttribute('aria-label', t('lcPlaceInput'));
-    input.addEventListener('keydown', (e) => {
-      e.stopPropagation();   // Pfeiltasten gehören dem Feld
-      const query = input.value.trim();
-      if (e.key === 'Escape') { menu.remove(); pill.focus(); }
-      if (e.key !== 'Enter' || !query) return;
-      menu.remove();
-      goTo(query, /^\d{4,5}$/.test(query) ? query : '');
+    const field = placeField({
+      value: at?.place ?? '', label: t('lcPlaceInput'), preferred: preferredCountries,
+      pick: (hit) => { menu.remove(); search.searchBar.value = ''; start(hit.lat, hit.lng, { place: hit.plz }); },
+      search: (query) => { menu.remove(); goTo(query, /^\d{4,5}$/.test(query) ? query : ''); },
+      close: () => { menu.remove(); pill.focus(); },
     });
-    field.append(input);
     menu.querySelectorAll('.filter-popover-item').forEach(row => previewOn(row, parseInt(row.textContent ?? '', 10)));
     menu.addEventListener('click', hidePreview);
     menu.prepend(own, field);
