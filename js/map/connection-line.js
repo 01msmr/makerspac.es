@@ -20,7 +20,7 @@ function lift(icon) {
 }
 const TAIL_WIDTH = 82;   // Schweif von der Listenkante bis zur Linie
 const CORNER = 30;       // Umriss des Rahmens reicht so weit in die Liste (runde Ecke unten; wie viel davon gemalt wird, regelt das CSS)
-const FRAME_LEFT = 14;   // so weit reicht das ::after des Rahmens nach links (= Schattenbreite, main-components.css)
+const FRAME_LEFT = 20;   // so weit reicht das ::after des Rahmens nach links (= Reichweite des Schattens nach links, main-components.css)
 const BEND_STEPS = 12;   // Stützstellen des mitbiegenden Schweifendes
 const SVG = 'http://www.w3.org/2000/svg';
 const OVERLAP = 28;      // so weit vor dem Ende der Verengung beginnt schon der erste Bogen: der Schweif biegt mit
