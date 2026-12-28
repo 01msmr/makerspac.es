@@ -433,7 +433,7 @@ class ZoomManager {
     const zoomTight = zRef + Math.log2(fit.scale), overview = phone && zoomTight < OVERVIEW_BELOW;
     if (overview) {
       ({ leftUI, rightUI } = this._getUIExclusionRects(OVERVIEW_EDGE - GAP));
-      fit = fitWith(margins = { top: OVERVIEW_EDGE, right: OVERVIEW_EDGE, bottom: FIT_MARGINS.bottom, left: OVERVIEW_EDGE });
+      fit = fitWith(margins = { ...FIT_MARGINS, top: OVERVIEW_EDGE });   // seitlich bleibt Platz für Popups
     }
     if (zoomTight > CONTEXT_FROM) fit = fitWith(margins = contextMargins(zoomTight, Math.min(mapSize.x, mapSize.y), FIT_MARGINS));
     if (phone) {   // auch Nachbarn des Ziels nicht halb unter der Statusleiste stehen lassen
