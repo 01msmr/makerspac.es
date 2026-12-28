@@ -27,9 +27,12 @@ const LOCATION_MAX_AGE_MS = 360 * 60 * 1000;   // so lange gilt ein einmal ermit
 
 /** Abschnitt einer Entfernung: kleinste Stufe, in der sie liegt; dahinter „weiter als …“ @param {number} km */
 export const ringOf = (km) => STEPS.find(step => km <= step) ?? Infinity;
+/** Zoomen erst ab zwei Stufen Abstand zur Größe, bei der zuletzt gezoomt wurde: 15 → 25 km nie, 15 → 40 oder 25 → 65 km schon @param {number} from @param {number} to */
+export const mayZoom = (from, to) => Math.abs(STEPS.indexOf(ringOf(to)) - STEPS.indexOf(ringOf(from))) >= 2;
 
 /** @param {any} header NearbyHeader nach init() */
 export function enable(header) {
+  /** Größe, auf die der Ausschnitt zuletzt gestellt wurde */ let framedKm = 0;
   if (!header.map) return;   // ohne Karte: eingebettet
 
   const { map, circle, hint, listingCore } = header;
@@ -179,6 +182,7 @@ export function enable(header) {
       nur so weit eingerückt, dass Luft bleibt; sonst Mitte neben der Liste @param {number} km @param {number} share @param {any} [point] */
   const frame = (km, share, point) => {
     if (!at) return;
+    framedKm = km;
     const zoom = appContext.zoomManager;
     if (zoom) { zoom._isAutoZooming = true; zoom._userMoved = false; }
     map.once('moveend', () => { if (zoom) zoom._isAutoZooming = false; });
@@ -217,6 +221,7 @@ export function enable(header) {
     bar.render();
     showPlace();
     // Auf eine sichtbare Stelle gezeigt: sie läuft nicht weg; gezoomt wird nur, wenn der Kreis nicht gut zu sehen ist
+    framedKm = at.km;   // auch ohne Zoom: ab hier zählen die Stufen
     const share = at.km === FRAME_KM ? LARGEST : SHOW;
     if (!pointed) frame(at.km, share);
     else if (!wellSeen(at.km)) frame(at.km, share, centerOnScreen());
@@ -256,7 +261,7 @@ export function enable(header) {
     });
     mark();
     bar.render();
-    if (wellSeen(km)) return;
+    if (!mayZoom(framedKm, km) || wellSeen(km)) return;
     const [top, bottom] = boxOf(km), share = (bottom.y - top.y) / map.getSize().y;
     frame(km, km === FRAME_KM ? LARGEST : share > MAX_SHARE ? AFTER_GROWING : SHOW);   // neben der Liste zentriert: so passt die nächste Größe am ehesten
   };

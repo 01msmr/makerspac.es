@@ -75,3 +75,9 @@ test('Verkleinern des Umkreises: fällt der markierte Space heraus, wird NICHTS 
   const fits = run([1, 2], 9, 140);
   assert.deepEqual([fits.calls, fits.index, fits.top], [[], -1, 0]);
 });
+
+test('Zoom erst ab zwei Größen-Stufen: 15 → 25 km nie, 15 → 40 und 25 → 65 km schon', async () => {
+  const { mayZoom } = await import('../js/nearby/nearest-mode.js');
+  for (const [from, to] of [[15, 25], [25, 15], [40, 65], [5, 10], [25, 25]]) assert.equal(mayZoom(from, to), false, `${from} → ${to}`);
+  for (const [from, to] of [[15, 40], [25, 65], [65, 25], [5, 15]]) assert.equal(mayZoom(from, to), true, `${from} → ${to}`);
+});
