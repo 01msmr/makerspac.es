@@ -1,4 +1,4 @@
-// tests/nearby-radius.test.js — Nearby-Umkreis: Pfeile ‹ › neben dem aktiven Wert, Werte ohne „km“, Schrittlogik
+// tests/nearby-radius.test.js — Nearby-Umkreis: Regler, Werte ohne „km“, Schrittlogik
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -12,9 +12,9 @@ Object.defineProperty(global, 'navigator', { value: { languages: ['de-DE'], lang
 global.L = { divIcon: o => o };
 
 const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
-let steppedRadius, setPillValue, radiusSliderHtml;
+let setPillValue, radiusSliderHtml;
 before(async () => {
-  ({ steppedRadius, setPillValue, radiusSliderHtml } = await import('../js/nearby/nearby-radius.js'));
+  ({ setPillValue, radiusSliderHtml } = await import('../js/nearby/nearby-radius.js'));
 });
 
 const RADII = [10, 15, 25, 40, 65];
@@ -23,40 +23,22 @@ const fakePill = () => {
   return { value, classes, dataset: {}, classList: { toggle: (c, on) => (on ? classes.add(c) : classes.delete(c)) }, querySelector: () => value };
 };
 
-test('steppedRadius: ein Schritt kleiner/größer, an den Enden ohne Wirkung (Pfeil-Buttons und ← → teilen die Logik)', () => {
-  assert.equal(steppedRadius(RADII, 25, 1), 40);
-  assert.equal(steppedRadius(RADII, 25, -1), 15);
-  assert.equal(steppedRadius(RADII, 65, 1), 65, 'am Ende bleibt es beim größten Wert');
-  assert.equal(steppedRadius(RADII, 10, -1), 10, 'am Anfang beim kleinsten');
-});
 
-test('setPillValue: zeigt nur die Zahl; at-min / at-max an den Enden (Pfeil dort weg)', () => {
+test('setPillValue: zeigt Zahl und „km“', () => {
   const pill = fakePill();
-  setPillValue(pill, RADII, 0);  assert.equal(pill.value.textContent, '10 km'); assert.ok(pill.classes.has('at-min') && !pill.classes.has('at-max'));
-  setPillValue(pill, RADII, 2);  assert.ok(!pill.classes.has('at-min') && !pill.classes.has('at-max'));
-  setPillValue(pill, RADII, 4);  assert.ok(!pill.classes.has('at-min') && pill.classes.has('at-max'));
+  setPillValue(pill, RADII, 2);
+  assert.equal(pill.value.textContent, '25 km');
 });
 
-test('Slider-HTML: keine Beschriftung davor, „km“ nur in der Pille, Pfeile ‹ › als Buttons in der Pille (ohne Tab-Stopp, mit aria-label), at-max am Ende', () => {
+test('Slider-HTML: keine Beschriftung davor, „km“ nur in der Pille, keine Pfeile', () => {
   const html = radiusSliderHtml(RADII, 65);
   assert.match(html, /aria-label="Umkreis \(km\)"/);
   assert.doesNotMatch(html, /label-prefix/);
   assert.deepEqual([...html.matchAll(/class="nearby-radius-label[^"]*"[^>]*>(\d+)</g)].map(m => m[1]), ['10', '15', '25', '40', '65']);
-  assert.match(html, /nearby-radius-step-prev" tabindex="-1" aria-label="[^"]+">&lsaquo;</);
-  assert.match(html, /nearby-radius-step-next" tabindex="-1" aria-label="[^"]+">&rsaquo;</);
-  assert.match(html, /class="nearby-radius-pill at-max"/);
   assert.match(html, /nearby-radius-pill-value">65 km</);
-  const first = radiusSliderHtml(RADII, 10);
-  assert.match(first, /class="nearby-radius-pill at-min"/);
+  assert.doesNotMatch(html, /radius-step/);
 });
 
-test('Pfeile: CSS: an den Enden display:none, beim Ziehen aus; 7 Sprachen', () => {
-  const css = read('css/nearby.css');   // Verhalten von Pfeilen, Tasten und Ziehen: tests/browser/nearby.test.js
-  assert.match(css, /\.nearby-radius-pill\.at-max \.nearby-radius-step-next \{ display: none; \}/);
-  assert.match(css, /\.nearby-radius-pill\.dragging \.nearby-radius-step \{ opacity: 0; \}/);
-  const n = JSON.parse(read('lang.json')).nearbySpaces;
-  for (const k of ['radiusPrev', 'radiusNext']) for (const l of ['de', 'en', 'fr', 'it', 'nl', 'da', 'uk']) assert.ok(n[k]?.[l], `${k}.${l}`);
-});
 
 
 test('Umkreis leer: der Ausschnitt richtet sich nach dem Kreis selbst, sonst nach Ursprung und Spaces darin', async () => {

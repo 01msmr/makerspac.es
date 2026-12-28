@@ -12,7 +12,7 @@ import { onLongPress } from './long-press.js';
 import { SearchCircle } from './nearby-circle.js';
 import { NearbyHint } from './nearby-hint.js';
 import { NearbyPanel } from './nearby-panel.js';
-import { MIN_SPACES, RADII, circleScope, framing, moveSliderTo, paintBeyond, steppedRadius } from './nearby-radius.js';
+import { MIN_SPACES, RADII, circleScope, framing, moveSliderTo, paintBeyond } from './nearby-radius.js';
 
 const { defaultRadius } = AppConfig.settings;
 const PHONE_CIRCLE_DELAY_MS = 500;  // Handy: erst Panel + Liste, dann Kreis und Kartenfahrt
@@ -57,7 +57,6 @@ export class NearbyHeader {
     const callbacks = {
       radii: RADII,
       onRadius: (/** @type {number} */ radius) => this.changeRadius(radius),
-      onStep: (/** @type {number} */ delta) => this.changeRadius(steppedRadius(RADII, this.radius, delta)),
       onClose: () => this.hide(),
       onGrab: () => this.map.fire('closepopups'),
     };

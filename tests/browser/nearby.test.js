@@ -335,7 +335,7 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       assert.ok(await page.evaluate(() => { const { map, nearbyHeader } = window.app; return nearbyHeader.spacesWithin(nearbyHeader.radius).every(s => map.getBounds().contains([s.loc.lat, s.loc.long])); }), 'alle Spaces im Kreis sichtbar; der Kreisrand darf hinausragen');
       assert.ok(await page.evaluate(() => { const { markerById, nearbyHeader: n } = window.app; return [...markerById.values()].every(m => !m._icon || m._icon.classList.contains('is-beyond') === m.getLatLng().distanceTo([n.center.lat, n.center.lon]) > n.radius * 1000); }), 'Pins außerhalb blasser');
       const radius = () => page.evaluate(() => window.app.nearbyHeader.radius), before = await radius();
-      await page.locator('.nearby-mobile-panel .nearby-radius-step-next').click();
+      await page.locator(`.nearby-mobile-panel .nearby-radius-clickarea[data-index="${await page.evaluate(() => Number(document.querySelector('.nearby-radius-pill').dataset.currentIndex) + 1)}"]`).click();
       await until(async () => { assert.ok(await radius() > before); assert.ok(await inside() >= n); assert.equal(parseInt(await page.locator('.nearby-mobile-title').innerText()), await inside()); });
       await page.click('.nearby-mobile-close');
       await page.waitForFunction(k => document.querySelectorAll('#suggestions-dropdown .listing-item').length >= k, all);   // alle Filter sind gelöscht, auch das Land

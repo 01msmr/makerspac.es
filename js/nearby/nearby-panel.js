@@ -11,7 +11,7 @@ import { closeButtonHtml } from '../shared/close-button.js';
 export class NearbyPanel {
   /**
    * @param {{ listingCore: import('../search/listing-core.js').ListingCore, radii: number[],
-   *           onRadius: (radius: number) => void, onStep: (delta: number) => void, onClose: () => void, onGrab?: () => void }} o
+   *           onRadius: (radius: number) => void, onClose: () => void, onGrab?: () => void }} o
    */
   constructor(o) {
     this.o = o;
@@ -40,7 +40,7 @@ export class NearbyPanel {
     `;
     this.setPlace(place);
     this.el.querySelector('.nearby-mobile-close')?.addEventListener('click', () => this.o.onClose());
-    connectSlider(this.el, { radii: this.o.radii, onPick: this.o.onRadius, onStep: this.o.onStep, onGrab: this.o.onGrab });
+    connectSlider(this.el, { radii: this.o.radii, onPick: this.o.onRadius, onGrab: this.o.onGrab });
     this.fillList(spaces, radius);
   }
 

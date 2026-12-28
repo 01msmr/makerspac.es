@@ -188,8 +188,8 @@
   user-select: none;
   transition: left var(--dur-base) ease-out, transform var(--dur-base) ease-out, box-shadow var(--dur-base) ease-out;
   z-index: 15;
-  min-width: 60px;
-  width: 60px;   /* „‹ 100 km ›“; JS: PILL_EDGE in nearby-radius.js hängt an dieser Breite */
+  min-width: 52px;
+  width: 52px;   /* „100 km“; JS: PILL_EDGE in nearby-radius.js hängt an dieser Breite */
   height: 22px;   /* Innenhöhe der Schiene 26 px − 2 × 2 px Abstand (rundum 2 px, auch seitlich an den Enden) */
   display: flex;
   align-items: center;
@@ -198,33 +198,6 @@
 }
 
 .nearby-radius-pill-value { pointer-events: none; line-height: 1; }
-
-/* Pfeile ‹ › links/rechts NEBEN dem aktiven Wert (nur das Zeichen, ohne Kreis); Pfeile = ← → auf der Tastatur.
-   An den Enden weg (absolut positioniert, die Pille springt nicht); beim Ziehen ausgeblendet. */
-.nearby-radius-step {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-52%);
-  width: 14px;
-  height: 100%;
-  padding: 0;
-  border: none;
-  background: none;
-  color: white;
-  font-family: inherit;
-  font-size: 1.4em;
-  font-weight: 900;
-  line-height: 1;
-  cursor: pointer;
-  transition: opacity var(--dur-quick);
-}
-/* IN der Pille („‹ 10 km ›“): daneben stießen sie an die Nachbarzahlen */
-.nearby-radius-step-prev { left: 0; }
-.nearby-radius-step-next { right: 0; }
-.nearby-radius-pill.at-min .nearby-radius-step-prev,
-.nearby-radius-pill.at-max .nearby-radius-step-next { display: none; }
-.nearby-radius-pill.dragging .nearby-radius-step { opacity: 0; }
-.nearby-radius-pill.at-max .nearby-radius-pill-value { padding-left: 6px; }   /* „‹ 100 km“: nur ein Pfeil, Abstand zu ihm */
 
 .nearby-radius-pill.dragging {
   cursor: grabbing;
@@ -363,12 +336,12 @@
 
 /* ── Tablet: Regler, Zahlen und × groß genug für den Finger (ab 48 px) ── */
 @media (min-width: 600px) and (pointer: coarse) {
-  .nearby-mobile-panel { --pill-edge: 50px; }
+  .nearby-mobile-panel { --pill-edge: 46px; }
   .nearby-mobile-title { font-size: 19px; }
   .nearby-mobile-panel .nearby-mobile-close { width: 48px; height: 48px; font-size: 30px; }
   .nearby-mobile-panel .nearby-radius-track { height: 52px; border-radius: 28px; }
   .nearby-mobile-panel .nearby-radius-label { font-size: 24px; }
-  .nearby-mobile-panel .nearby-radius-pill { width: 96px; min-width: 96px; height: 46px; border-radius: 24px; font-size: 21px; }
+  .nearby-mobile-panel .nearby-radius-pill { width: 88px; min-width: 88px; height: 46px; border-radius: 24px; font-size: 21px; }
   .nearby-mobile-panel .nearby-radius-clickarea { height: 52px; width: 56px; }
   #suggestions-dropdown .listing-item .listing-bookmark { position: relative; }
   #suggestions-dropdown .listing-item .listing-bookmark::after { content: ''; position: absolute; inset: -14px -12px; }   /* Tippfläche 44 px, das Zeichen bleibt */
