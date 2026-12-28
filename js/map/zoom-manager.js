@@ -1,4 +1,4 @@
-import AppConfig, { popupPinMargin, popupAnchorY } from '../shared/config.js';
+import AppConfig, { popupPinMargin, popupAnchorY, PIN_GEOMETRY } from '../shared/config.js';
 import { appContext } from '../shared/app-context.js';
 import { isMobileUI, safeTop, isPhone } from '../shared/layout-mode.js';
 
@@ -454,7 +454,7 @@ class ZoomManager {
     if (phone) {   // sichtbar gleich viel Rest oben und unten: mittig zwischen Logo/Zahnrad und Quellenhinweis; Pins ragen nach oben, Kreise nicht
       const up = overview ? OVERVIEW_EDGE - GAP : PIN_UP, head = Math.max(top, ...[leftUI, rightUI].map(ui => (ui ? ui.bottom - GAP - up : 0)));
       const credit = /** @type {HTMLElement|null} */ (this.map.getContainer().querySelector('.leaflet-control-attribution'))?.offsetHeight ?? 0;
-      balance = (head + mapSize.y - credit) / 2 + (overview ? 0 : PIN_UP / 2);
+      balance = (head + mapSize.y - credit) / 2 + (overview ? 0 : PIN_GEOMETRY.VIEW_H / 2);   // sichtbare Pin-Höhe, nicht die des Popup-Ankers
       fit = fitWith(margins);
     }
     if (zoomTight > CONTEXT_FROM) fit = fitWith(margins = contextMargins(zoomTight, Math.min(mapSize.x, mapSize.y), FIT_MARGINS));

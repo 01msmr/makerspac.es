@@ -779,6 +779,25 @@ test('Karte', { concurrency: 4 }, async t => {
       assert.ok(isGone, 'hinausgerollt');
     }),
 
+    flow('Handy: nach dem Tippen auf einen Kreis sitzen seine Spaces mittig zwischen Logo und Quellenhinweis', PHONE, async page => {
+      await settledZoom(page);
+      const size = () => page.locator('.marker-cluster').evaluateAll(list => Math.max(...list.map(el => parseInt(el.textContent, 10))));
+      const circle = page.locator('.marker-cluster', { hasText: new RegExp(`^${await size()} `) }).first();
+      await page.evaluate(() => { const { clusterGroup, map } = window.app; window.__ids = []; clusterGroup.on('clusterclick', e => { window.__ids = e.layer.getAllChildMarkers(); }); void map; });
+      await circle.click();
+      await page.waitForTimeout(1500);
+      await settledZoom(page);
+      const free = await page.evaluate(() => {
+        const { map } = window.app, box = map.getContainer().getBoundingClientRect(), rect = sel => document.querySelector(sel).getBoundingClientRect();
+        const at = window.__ids.map(m => map.latLngToContainerPoint(m.getLatLng())), ys = at.map(p => p.y);
+        const head = Math.max(rect('.title-bar').bottom, rect('.settings-switcher').bottom) - box.top, foot = rect('.leaflet-control-attribution').top - box.top;
+        return { count: at.length, top: Math.min(...ys) - 41 - head, bottom: foot - Math.max(...ys) };
+      });
+      assert.ok(free.count > 5, `${free.count} Spaces`);
+      assert.ok(free.top >= 0 && free.bottom >= 0, JSON.stringify(free));
+      assert.ok(Math.abs(free.top - free.bottom) <= 12, `nicht mittig: ${JSON.stringify(free)}`);
+    }, { hash: '#/germany' }),
+
     flow('Klick auf einen Kreis: Liste zeigt nur seine Spaces (Chip mit Ort), die übrigen Pins bleiben; Chip und Escape stellen Liste und Ausschnitt wieder her', DESKTOP, async page => {
       const start = await settledZoom(page);
       const listed = () => page.locator('#suggestions-dropdown .listing-item').count();
