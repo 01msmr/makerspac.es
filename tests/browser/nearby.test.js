@@ -183,6 +183,7 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       assert.deepEqual(marks.map(m => m.ring), [...marks.map(m => m.ring)].sort((a, b) => a - b));
       const beyond = marks.pop();
       assert.equal(beyond.title, '> 65 km', 'dahinter eine Grenze ohne Knopf');
+      assert.equal(await heads.last().locator('.country-filter-button').evaluate(el => getComputedStyle(el).pointerEvents), 'none', 'ohne Knopf auch kein Überfahr-Zustand');
       assert.equal(beyond.count, total - marks.at(-1).count);
       assert.equal(await heads.last().locator('[role="button"]').count(), 0);
       for (const { ring, title, count } of marks) {
