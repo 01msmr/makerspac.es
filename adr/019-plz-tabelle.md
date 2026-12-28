@@ -1,6 +1,6 @@
 # ADR-019: Eigene PLZ-Tabelle für „PLZ oder Ort“
 
-**Entscheidung.** Vorschläge im Umkreis-Menü kommen aus `data/plz.json` (GeoNames, CC BY 4.0; DE, AT, CH, NL), eingecheckt und erst beim Tippen geladen.
+**Entscheidung.** Vorschläge im Umkreis-Menü kommen aus `data/plz.json` (GeoNames, CC BY 4.0; DE, AT, CH, NL; Städte ab 15 000 Einwohnern auch in den Sprachen der Seite), eingecheckt und erst beim Tippen geladen.
 
 **Warum.** Vorschläge von vorn, sofort und je Land. Eine Abfrage beim Ortsdienst je Tastendruck wäre langsam, gäbe Eingaben nach außen und kann PLZ-Anfänge nicht.
 

@@ -5,8 +5,11 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { fold } from '../js/nearby/place-field.js';
 
 export const COUNTRIES = ['DE', 'AT', 'CH', 'NL'];
+const LANGUAGES = ['de', 'en', 'fr', 'it', 'nl', 'da', 'uk'];   // die der Seite (lang.json)
+const NEAR_KM = 20;
 
 // Firmen- und Behördennamen („Commerzbank AG“, „Finanzamt“) stehen in GeoNames als Orte, ohne Genauigkeit [11]
 const FIRM = /\d|&|\/|GmbH|mbH|\b(AG|KG|eG|SE|PF|OHG|GbR|Co)\b|e\.\s?V|bank|kasse|gericht|verwaltung|ministerium|amt\b|^Amts|Finanz|Deutsche|^Stadt |Versicherung|Verlag|Universität|Institut|Agentur|\b(AOK|IKK|BKK|DAK)\b|werke?\b|versand|zentrale|Gesellschaft|Kammer|Anstalt|Stiftung|Verband|Polizei|Gruppe|Group|Brauerei|Businesszentrum|Paraplegiker|Helsana|Sonderdienste|spéciaux|\bETH\b/i;
@@ -26,16 +29,50 @@ export function rowsOf(text) {
   return [...rows.values()].sort((a, b) => a[0].localeCompare(b[0]) || a[1].localeCompare(b[1]));
 }
 
+/**
+ * Andere Schreibweisen je Ort der PLZ-Tabelle. `cities` = GeoNames cities15000 (Tabulatoren: Id, Name, …, alle Namen [3], Breite [4], Länge [5], …, Land [8]),
+ * `names` = alternatenames je Land (Id, Ort-Id, Sprache [2], Name [3], …, umgangssprachlich [6], historisch [7]).
+ * @returns {Record<string, string[]>} „DE München“ → ['Munich', …]
+ */
+export function aliasesOf(code, rows, cities, names) {
+  const foreign = new Map();
+  for (const line of names.split('\n')) {
+    const [, id, language, name, , , colloquial, historic] = line.trimEnd().split('\t');
+    if (LANGUAGES.includes(language) && !colloquial && !historic) foreign.set(id, [...foreign.get(id) ?? [], name]);
+  }
+  const byName = Map.groupBy(rows, row => fold(row[1])), result = {};
+  for (const cell of cities.split('\n').map(line => line.split('\t'))) {
+    const [id, name, , all] = cell, lat = Number(cell[4]), lng = Number(cell[5]);
+    if (cell[8] !== code) continue;
+    const spellings = [name, ...foreign.get(id) ?? []];
+    const near = row => 111 * Math.hypot(row[2] - lat, (row[3] - lng) * Math.cos(lat * Math.PI / 180)) <= NEAR_KM;
+    const local = new Set([...spellings, ...all.split(',')].flatMap(spelling => byName.get(fold(spelling)) ?? []).filter(near).map(row => row[1]));
+    for (const place of local) {
+      const other = new Map(spellings.map(spelling => [fold(spelling), spelling]));
+      other.delete(fold(place));
+      if (other.size) result[`${code} ${place}`] = [...other.values()];
+    }
+  }
+  return result;
+}
+
 async function main() {
-  const dir = mkdtempSync(path.join(tmpdir(), 'plz-')), table = {};
+  const dir = mkdtempSync(path.join(tmpdir(), 'plz-')), table = { alias: {} };
+  /** Datei aus einem GeoNames-Archiv */
+  const read = async (url, file) => {
+    const res = await fetch(`https://download.geonames.org/export/${url}`);
+    if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
+    const zip = path.join(dir, 'part.zip');
+    writeFileSync(zip, Buffer.from(await res.arrayBuffer()));
+    return execFileSync('unzip', ['-p', zip, file], { encoding: 'utf8', maxBuffer: 256 << 20 });
+  };
   try {
+    const cities = await read('dump/cities15000.zip', 'cities15000.txt');
     for (const code of COUNTRIES) {
-      const res = await fetch(`https://download.geonames.org/export/zip/${code}.zip`);
-      if (!res.ok) throw new Error(`${code}: HTTP ${res.status}`);
-      const zip = path.join(dir, `${code}.zip`);
-      writeFileSync(zip, Buffer.from(await res.arrayBuffer()));
-      table[code] = rowsOf(execFileSync('unzip', ['-p', zip, `${code}.txt`], { encoding: 'utf8', maxBuffer: 64 << 20 }));
-      console.log(code, table[code].length, 'Zeilen');
+      table[code] = rowsOf(await read(`zip/${code}.zip`, `${code}.txt`));
+      const aliases = aliasesOf(code, table[code], cities, await read(`dump/alternatenames/${code}.zip`, `${code}.txt`));
+      Object.assign(table.alias, aliases);
+      console.log(code, table[code].length, 'Zeilen,', Object.keys(aliases).length, 'Orte mit anderen Schreibweisen');
     }
   } finally { rmSync(dir, { recursive: true, force: true }); }
   writeFileSync(new URL('../data/plz.json', import.meta.url), JSON.stringify(table));

@@ -3,13 +3,13 @@
 // geladen beim ersten Tippen. Ohne Tabelle oder ohne Treffer sucht Enter wie bisher über den Ortsdienst.
 
 /** Zeile der Tabelle @typedef {[string, string, number, number]} Row PLZ, Ort, Breite, Länge */
-/** @typedef {Record<string, Row[]>} Table Länderkürzel (groß) → Zeilen */
-/** @typedef {{ country: string, plz: string, place: string, more: number, lat: number, lng: number }} Hit */
+/** @typedef {Record<string, any>} Table Länderkürzel (groß) → Row[]; dazu `alias`: „DE München“ → andere Schreibweisen („Munich“, „Мюнхен“) */
+/** @typedef {{ country: string, plz: string, place: string, alias: string, more: number, lat: number, lng: number }} Hit `alias` = getroffene andere Schreibweise, sonst leer */
 
 const LIMIT = 5;
 const SAME_TOWN_KM = 20;   // gleichnamige Zeilen näher beieinander sind ein Ort, sonst zwei („Buch“ gibt es mehrfach)
 const PREFIX = { D: 'DE', DE: 'DE', A: 'AT', AT: 'AT', CH: 'CH', NL: 'NL' };
-const fold = (/** @type {string} */ text) => text.toLowerCase().replaceAll('ß', 'ss').normalize('NFD').replace(/\p{M}/gu, '').replace(/[^a-z0-9]+/g, ' ').trim().replace(/\bsankt\b/g, 'st');
+export const fold = (/** @type {string} */ text) => text.toLowerCase().replaceAll('ß', 'ss').normalize('NFD').replace(/\p{M}/gu, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim().replace(/\bsankt\b/g, 'st');
 /** Schreibweisen eines Ortsnamens: „munchen“ und „muenchen“ @type {Map<string, string[]>} */
 const spellings = new Map();
 const formsOf = (/** @type {string} */ place) => {
@@ -54,24 +54,31 @@ export function parseQuery(query) {
 export function suggest(table, query, preferred = []) {
   const { country, digits, name } = parseQuery(query);
   if (digits ? digits.length < 2 : name.length < 2 || /\d/.test(name)) return [];
-  /** Treffer je PLZ (bei Ziffern) bzw. je Ortsname (ohne Ziffern) @type {Map<string, { country: string, rows: Row[] }>} */
+  const { alias: aliases = {}, ...countries } = table;
+  const starts = (/** @type {string} */ place) => formsOf(place).some(form => form.startsWith(name));
+  /** Treffer je PLZ (bei Ziffern) bzw. je Ortsname (ohne Ziffern) @type {Map<string, { country: string, alias: string, rows: Row[] }>} */
   const found = new Map();
-  for (const [code, rows] of Object.entries(table)) {
+  for (const [code, rows] of /** @type {[string, Row[]][]} */ (Object.entries(countries))) {
     if (country && code !== country) continue;
     for (const row of rows) {
       if (digits && !row[0].startsWith(digits)) continue;
-      if (name && !formsOf(row[1]).some(form => form.startsWith(name))) continue;
+      let alias = '';
+      if (name && !starts(row[1])) {
+        const others = /** @type {string[]} */ (aliases[`${code} ${row[1]}`] ?? []).filter(starts);
+        alias = others.find(other => formsOf(other).includes(name)) ?? others[0] ?? '';
+        if (!alias) continue;
+      }
       const key = `${code} ${digits ? row[0] : row[1]}`;
-      if (!found.has(key)) found.set(key, { country: code, rows: [] });
+      if (!found.has(key)) found.set(key, { country: code, alias, rows: [] });
       found.get(key)?.rows.push(row);
     }
   }
-  const hits = [...found.values()].flatMap(({ country: code, rows }) => (digits ? [rows] : towns(rows)).map(same => {
+  const hits = [...found.values()].flatMap(({ country: code, alias, rows }) => (digits ? [rows] : towns(rows)).map(same => {
     const [plz, place, lat, lng] = digits ? same[0] : central(same);
-    return { key: `${code} ${digits ? plz : place} ${plz}`, country: code, plz, place, more: same.length - 1, lat, lng };
+    return { key: `${code} ${digits ? plz : place} ${plz}`, country: code, plz, place, alias, more: same.length - 1, lat, lng };
   }));
   const rank = (/** @type {Hit} */ h) => { const i = preferred.indexOf(h.country); return i < 0 ? preferred.length : i; };
-  const exact = (/** @type {Hit} */ h) => Number(digits ? h.plz === digits : formsOf(h.place).includes(name));
+  const exact = (/** @type {Hit} */ h) => Number(digits ? h.plz === digits : formsOf(h.alias || h.place).includes(name));
   return hits
     .sort((a, b) => exact(b) - exact(a) || rank(a) - rank(b) || (digits ? 0 : b.more - a.more) || a.key.localeCompare(b.key))
     .slice(0, LIMIT)
@@ -118,7 +125,7 @@ export function placeField({ value, label, preferred, pick, search, close }) {
       row.setAttribute('role', 'option');
       const flag = Object.assign(document.createElement('span'), { className: `fi fi-${hit.country.toLowerCase()}` });
       const text = document.createElement('span');
-      text.textContent = `${hit.plz} ${hit.place}${hit.more ? ` +${hit.more}` : ''}`;
+      text.textContent = `${hit.plz} ${hit.place}${hit.alias ? ` (${hit.alias})` : ''}${hit.more ? ` +${hit.more}` : ''}`;
       row.append(flag, ' ', text);
       row.addEventListener('mousedown', e => e.preventDefault());   // das Feld behält den Fokus
       row.addEventListener('click', e => { e.stopPropagation(); pick(hits[i]); });

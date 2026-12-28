@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseQuery, suggest } from '../js/nearby/place-field.js';
-import { rowsOf } from '../tools/build-plz.js';
+import { aliasesOf, rowsOf } from '../tools/build-plz.js';
 
 const table = {
   DE: [['01067', 'Dresden', 51, 13.7], ['80001', 'München', 48.1, 11.5], ['89231', 'Neu-Ulm', 48.4, 10], ['89073', 'Ulm', 48.4, 9.9], ['89075', 'Ulm', 48.4, 9.9], ['89290', 'Buch', 48.2, 10.1], ['89290', 'Gannertshofen', 48.2, 10.1]],
@@ -45,6 +45,17 @@ test('Ort: ohne Umlaute, genauer Name zuerst, ein Ort mit mehreren PLZ nur einma
 test('Ort: die zentralste PLZ; gleichnamige Orte weit auseinander bleiben getrennt', () => {
   const towns = { DE: [['10001', 'Stadt', 50, 10], ['10002', 'Stadt', 50, 10.05], ['10003', 'Stadt', 50, 10.1], ['90000', 'Stadt', 48, 12]] };
   assert.deepEqual(suggest(towns, 'Stadt').map(h => [h.plz, h.more]), [['10002', 2], ['90000', 0]]);
+});
+
+test('Andere Sprachen: Munich, Monaco di Baviera und Мюнхен finden München', () => {
+  const rows = [['80335', 'München', 48.14, 11.56]];
+  const cities = ['1', 'Munich', 'Munich', 'Muenchen,München', '48.137', '11.575', 'P', 'PPLA', 'DE'].join('\t');
+  const name = (lang, text, historic = '') => ['9', '1', lang, text, '', '', '', historic].join('\t');
+  const alias = aliasesOf('DE', rows, cities, [name('it', 'Monaco di Baviera'), name('uk', 'Мюнхен'), name('ja', 'ミュンヘン'), name('de', 'Alt', '1')].join('\n'));
+  assert.deepEqual(alias, { 'DE München': ['Munich', 'Monaco di Baviera', 'Мюнхен'] });
+  for (const query of ['Munich', 'Monaco di B', 'Мюнх']) assert.equal(suggest({ DE: rows, alias }, query)[0]?.place, 'München', query);
+  assert.equal(suggest({ DE: rows, alias }, 'Munich')[0].alias, 'Munich');
+  assert.equal(suggest({ DE: rows, alias }, 'Münch')[0].alias, '');
 });
 
 test('GeoNames-Zeilen: PLZ bleibt Text, je PLZ und Ort einmal, ohne Koordinate weg', () => {
