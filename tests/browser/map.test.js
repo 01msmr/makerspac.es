@@ -570,8 +570,11 @@ test('Karte', { concurrency: 4 }, async t => {
           if (icon && document.elementFromPoint(x, y)?.closest('.leaflet-marker-icon') === icon) return { x, y };
         }
       });
-      /** Bild für Bild: Größe, Lage der Spitze und Deckkraft dessen, was zu sehen ist */
-      const record = act => page.evaluate(async ([x, y, act]) => {
+      /**
+       * Größe, Lage der Spitze und Deckkraft dessen, was zu sehen ist: nach dem Klick die Bewegung anhalten und selbst auf jeden Zeitpunkt stellen.
+       * So hängt nichts am Tempo des Rechners (alle Bewegungen starten noch im Klick, element.animate in popup-morph.js).
+       */
+      const record = act => page.evaluate(([x, y, act]) => {
         const icon = document.elementFromPoint(x, y).closest('.leaflet-marker-icon'), frames = [];
         const look = () => {
           const seen = [...document.querySelectorAll('.leaflet-popup')].filter(p => getComputedStyle(p).visibility === 'visible' && getComputedStyle(p).opacity > 0);
@@ -580,8 +583,11 @@ test('Karte', { concurrency: 4 }, async t => {
         };
         look();
         for (let k = 0; k < act; k++) icon.click();
-        const until = performance.now() + 320;
-        while (performance.now() < until) { await new Promise(requestAnimationFrame); look(); }
+        const moves = document.getAnimations().filter(a => a.effect.target?.closest('.leaflet-popup'));
+        moves.forEach(a => a.pause());
+        const end = Math.max(0, ...moves.map(a => Number(a.effect.getComputedTiming().endTime)));
+        for (const share of [0, 0.25, 0.5, 0.75, 0.999]) { moves.forEach(a => { a.currentTime = share * end; }); look(); }
+        moves.forEach(a => a.finish());
         return frames;
       }, [pin.x, pin.y, act]);
       const isSmooth = (frames, name) => {
@@ -590,9 +596,9 @@ test('Karte', { concurrency: 4 }, async t => {
         const heights = frames.map(f => f.height), [low, high] = [Math.min(...heights), Math.max(...heights)];
         assert.ok(heights.some(h => h > low + 5 && h < high - 5), `${name}: Zwischengrößen: ${heights.map(Math.round)}`);
       };
-      await slowAnimations(page, 0.5);
       await page.mouse.move(pin.x, pin.y, { steps: 3 });
       await page.locator('.popup-peek').waitFor();
+      await page.waitForLoadState('networkidle');   // popup-morph.js lädt mit dem ersten flachen Popup
       await popupStill(page);
       isSmooth(await record(1), 'wachsen');
       await popupStill(page);
