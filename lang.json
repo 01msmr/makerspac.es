@@ -2430,6 +2430,7 @@
   },
   "changes": {
     "de": {
+      "and": "und",
       "tab": "news",
       "intro": "Neueste Änderungen",
       "empty": "Noch keine Änderungen verzeichnet.",
@@ -2458,6 +2459,7 @@
       }
     },
     "en": {
+      "and": "and",
       "tab": "news",
       "intro": "Latest changes",
       "empty": "No changes recorded yet.",
@@ -2486,6 +2488,7 @@
       }
     },
     "fr": {
+      "and": "et",
       "tab": "actus",
       "intro": "Dernières modifications",
       "empty": "Aucune modification enregistrée.",
@@ -2524,6 +2527,11 @@
           "change": "modifiée",
           "remove": "supprimée"
         },
+        "fp": {
+          "add": "ajoutées",
+          "change": "modifiées",
+          "remove": "supprimées"
+        },
         "mp": {
           "add": "ajoutés",
           "change": "modifiés",
@@ -2532,6 +2540,7 @@
       }
     },
     "it": {
+      "and": "e",
       "tab": "novità",
       "intro": "Ultime modifiche",
       "empty": "Nessuna modifica registrata.",
@@ -2567,6 +2576,11 @@
           "change": "modificata",
           "remove": "rimossa"
         },
+        "fp": {
+          "add": "aggiunte",
+          "change": "modificate",
+          "remove": "rimosse"
+        },
         "mp": {
           "add": "aggiunti",
           "change": "modificati",
@@ -2575,6 +2589,7 @@
       }
     },
     "nl": {
+      "and": "en",
       "tab": "nieuws",
       "intro": "Laatste wijzigingen",
       "empty": "Nog geen wijzigingen vastgelegd.",
@@ -2603,6 +2618,7 @@
       }
     },
     "da": {
+      "and": "og",
       "tab": "nyheder",
       "intro": "Seneste ændringer",
       "empty": "Ingen ændringer registreret endnu.",
@@ -2631,6 +2647,7 @@
       }
     },
     "uk": {
+      "and": "і",
       "tab": "новини",
       "intro": "Останні зміни",
       "empty": "Змін ще не зафіксовано.",

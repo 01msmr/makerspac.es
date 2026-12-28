@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { LANG, installI18n } from './_i18n.js';
 import { readFileSync } from 'node:fs';
-import { KIND_ORDER, changesText, changeLabel, changeSegments, statusOf, groupChanges, rowLabel, monthLabel, dayLabel } from '../js/overlay/changes-panel.js';
+import { KIND_ORDER, changesText, changeLabel, rowSegments, statusOf, groupChanges, rowLabel, monthLabel, dayLabel } from '../js/overlay/changes-panel.js';
 
 installI18n();   // appContext.i18n mit allen Sprachen aus lang.json (changes)
 
@@ -55,7 +55,7 @@ test('groupChanges: Monat → Tag → Zeile; mehrere Änderungen am selben Tag j
   assert.deepEqual(m.map(x => [x.ym, x.days.map(d => [d.d, d.rows.length])]), [['2026-11', [['2026-11-23', 2], ['2026-11-02', 1]]], ['2026-10', [['2026-10-30', 1]]]]);
   const row = m[0].days[0].rows[0];
   assert.equal(row.id, 126);
-  assert.equal(rowLabel(row, 'de'), 'Wöchentliches Treffen ergänzt, Werkstätten ergänzt');
+  assert.equal(rowLabel(row, 'de'), 'Wöchentliches Treffen und Werkstätten ergänzt');
   assert.equal(rowLabel(m[0].days[0].rows[1], 'de'), 'Adresse geändert');
 });
 
@@ -105,14 +105,25 @@ test('Position = Adresse: ältere Einträge mit k „position“ erscheinen als 
   assert.ok(!Object.values(CHANGES_TEXT).some(tx => 'position' in tx.kinds), 'keine Sprache nennt „Position“ als Art');
 });
 
-test('changeSegments: „8 Werkstätten“ als ein nicht umbrechbares Stück (nowrap-Span), der Rest darf umbrechen', () => {
-  const seg = (e, l = 'de') => changeSegments(e, l);
+test('rowSegments: „8 Werkstätten“ als ein nicht umbrechbares Stück (nowrap-Span), der Rest darf umbrechen', () => {
+  const seg = (e, l = 'de') => rowSegments([e], l);
   assert.deepEqual(seg({ k: 'workshops', o: 'add', n: 8 }), [{ text: '8 Werkstätten', nowrap: true }, { text: ' ergänzt' }]);
   assert.deepEqual(seg({ k: 'workshops', o: 'add', n: 2, more: 1 }), [{ text: '2 weitere Werkstätten', nowrap: true }, { text: ' ergänzt' }]);
   assert.deepEqual(seg({ k: 'workshops', o: 'remove', n: 1 }), [{ text: '1 Werkstatt', nowrap: true }, { text: ' entfernt' }]);
   assert.deepEqual(seg({ k: 'weekly', o: 'add' }), [{ text: 'Wöchentliches Treffen', nowrap: false }, { text: ' ergänzt' }]);
   assert.deepEqual(seg({ k: 'added' }), [{ text: 'Neuer Space' }]);
   assert.equal(changeLabel({ k: 'workshops', o: 'add', n: 8 }, 'de'), '8 Werkstätten ergänzt', 'Label unverändert');
+});
+
+test('Aufzählung: gleiches Verb nur einmal, „und“ vor dem Letzten; verschiedene Verben per Komma; Genus und Kleinschreibung je Sprache', () => {
+  const add = (k, extra = {}) => ({ k, o: 'add', ...extra });
+  const items = [add('weekly'), add('workshops', { n: 9 }), add('events')];
+  assert.equal(rowLabel({ items }, 'de'), 'Wöchentliches Treffen, 9 Werkstätten und Kalender ergänzt');
+  assert.equal(rowLabel({ items }, 'en'), 'Weekly meetup, 9 workshops and event calendar added');
+  assert.equal(rowLabel({ items }, 'it'), 'Incontro settimanale, 9 laboratori e calendario aggiunti');
+  assert.equal(rowLabel({ items: [{ k: 'address', o: 'change' }, { k: 'weekly', o: 'change' }] }, 'fr'), 'Adresse et rencontre hebdomadaire modifiées');
+  assert.equal(rowLabel({ items: [{ k: 'address', o: 'change' }, add('weekly'), add('events')] }, 'de'), 'Adresse geändert, Wöchentliches Treffen und Kalender ergänzt');
+  for (const [lang, tx] of Object.entries(CHANGES_TEXT)) assert.ok(tx.and, `${lang}.and`);
 });
 
 test('statusOf: aktueller Status wie im Popover (offen/geschlossen/unbekannt/ohne)', () => {

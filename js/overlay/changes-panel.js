@@ -1,11 +1,12 @@
 // changes-panel.js — Reiter „news“ im Overlay: letzte Änderungen/Ergänzungen, nach Monaten gebündelt (wie ein Blog).
 // Je Tag steht das Datum einmal, darunter eine fortlaufend nummerierte Liste (Nummern je Tag); mehrere Änderungen am selben Tag
-// an einem Space stehen unter EINER Nummer, durch Komma getrennt („Wöchentliches Treffen ergänzt, Werkstätten ergänzt“).
+// an einem Space stehen unter EINER Nummer, gleiche Verben zusammengefasst („Wöchentliches Treffen und Kalender ergänzt“).
 // Daten: data/changes.json (tools/build-changelog.js, bei jedem Deploy aus der Git-Historie). Leaf-Modul ohne Abhängigkeiten.
 
 // Texte je Sprache: lang.json → changes (Bundle „overlay“, siehe i18n.js loadBundle). Aufbau je Sprache:
 // `more` = Muster „2 weitere Werkstätten“ (zu schon vorhandenen Werkstätten ergänzt; optional `forms` für andere Wortform).
-// `ops` = Verb-Formen; bei Sprachen mit Genus/Numerus (fr, it) nach Form `m | f | mp` getrennt, `gender` ordnet die Art zu.
+// `ops` = Verb-Formen; bei Sprachen mit Genus/Numerus (fr, it) nach Form `m | f | mp | fp` getrennt, `gender` ordnet die Art zu.
+// `and` = Wort vor der letzten Angabe einer Aufzählung.
 
 import { appContext } from '../shared/app-context.js';
 
@@ -14,35 +15,59 @@ export const KIND_ORDER = ['added', 'name', 'address', 'link', 'style', 'weekly'
 
 export const changesText = lang => appContext.i18n?.get('changes', lang) || appContext.i18n?.get('changes', 'en');
 
-/**
- * Eine Angabe als Textstücke: Bei Werkstatt-Zahlen steht „8 Werkstätten“ in einem Stück (`nowrap` → <span class="nowrap">, kein Umbruch
- * zwischen Zahl und Wort); der Rest („ergänzt“) darf umbrechen.
- * @returns {{ text: string, nowrap?: boolean }[]}
- */
-export function changeSegments(entry, lang) {
+/** Art einer Angabe („Kalender“, „8 Werkstätten“) samt Genus für das Verb (nur fr/it) */
+function noun(entry, lang) {
   const tx = changesText(lang);
-  let kind = tx.kinds[entry.k] ?? entry.k;
-  let gender = tx.gender?.[entry.k] ?? 'm';
-  let counted = false;
-  if (entry.k === 'workshops' && entry.n) {   // „3 Werkstätten ergänzt“ / „1 Werkstatt entfernt“
-    let cat = 'other';
-    try { cat = new Intl.PluralRules(lang).select(entry.n); } catch { /* unbekannte Sprache */ }
-    const noun = tx.workshopForms[cat] ?? tx.workshopForms.other;
-    kind = `${entry.n} ${noun}`;
-    if (entry.more && entry.o === 'add') {   // zu schon vorhandenen Werkstätten: „2 weitere Werkstätten“
-      const tpl = tx.more[cat] ?? tx.more.other;
-      kind = tpl.replace('{n}', entry.n).replace('{w}', tx.more.forms?.[cat] ?? noun);
-    }
-    gender = cat === 'one' ? 'm' : 'mp';
-    counted = true;
+  if (entry.k !== 'workshops' || !entry.n) return { text: tx.kinds[entry.k] ?? entry.k, gender: tx.gender?.[entry.k] ?? 'm', counted: false };
+  let cat = 'other';
+  try { cat = new Intl.PluralRules(lang).select(entry.n); } catch { /* unbekannte Sprache */ }
+  const word = tx.workshopForms[cat] ?? tx.workshopForms.other;
+  let text = `${entry.n} ${word}`;
+  if (entry.more && entry.o === 'add') {   // zu schon vorhandenen Werkstätten: „2 weitere Werkstätten“
+    const tpl = tx.more[cat] ?? tx.more.other;
+    text = tpl.replace('{n}', entry.n).replace('{w}', tx.more.forms?.[cat] ?? word);
   }
-  if (!entry.o) return [{ text: kind }];
-  const ops = tx.ops.add ? tx.ops : tx.ops[gender];
-  return [{ text: kind, nowrap: counted }, { text: ` ${ops[entry.o] ?? entry.o}` }];
+  return { text, gender: cat === 'one' ? 'm' : 'mp', counted: true };
 }
 
-/** „Werkstätten ergänzt“ (ohne Trennpunkt); neuer Space nur „Neuer Space“ */
-export const changeLabel = (entry, lang) => changeSegments(entry, lang).map(s => s.text).join('');
+/** Verb zur Art; bei mehreren Arten Plural: nur weibliche → `fp`, sonst `mp` (fr, it) */
+function verb(o, parts, lang) {
+  const tx = changesText(lang);
+  const gender = parts.length === 1 ? parts[0].gender : parts.every(p => p.gender === 'f') ? 'fp' : 'mp';
+  return ` ${(tx.ops.add ? tx.ops : tx.ops[gender])[o] ?? o}`;
+}
+
+/**
+ * Alle Änderungen einer Zeile als Textstücke. Regel: Angaben mit demselben Verb werden aufgezählt und das Verb steht einmal dahinter
+ * („Wöchentliches Treffen, 9 Werkstätten und Kalender ergänzt“); verschiedene Verben trennt ein Komma. Bei Werkstatt-Zahlen steht
+ * „8 Werkstätten“ in einem Stück (`nowrap` → <span class="nowrap">), der Rest darf umbrechen.
+ * @returns {{ text: string, nowrap?: boolean }[]}
+ */
+export function rowSegments(items, lang) {
+  const tx = changesText(lang);
+  const groups = new Map();
+  for (const item of items) {
+    const key = item.o ?? item.k;   // ohne Verb („Neuer Space“): für sich
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(item);
+  }
+  const segments = [];
+  for (const group of groups.values()) {
+    if (segments.length) segments.push({ text: ', ' });
+    const parts = group.map(item => noun(item, lang));
+    parts.forEach((part, i) => {
+      if (i) segments.push({ text: i === parts.length - 1 ? ` ${tx.and} ` : ', ' });
+      // Mitten in der Aufzählung klein; im Deutschen bleiben Hauptwörter groß
+      const text = i && lang !== 'de' ? part.text.charAt(0).toLocaleLowerCase(lang) + part.text.slice(1) : part.text;
+      segments.push(group[0].o ? { text, nowrap: part.counted } : { text });
+    });
+    if (group[0].o) segments.push({ text: verb(group[0].o, parts, lang) });
+  }
+  return segments;
+}
+
+/** Eine einzelne Angabe: „Werkstätten ergänzt“ (ohne Trennpunkt); neuer Space nur „Neuer Space“ */
+export const changeLabel = (entry, lang) => rowSegments([entry], lang).map(s => s.text).join('');
 
 /**
  * Aktueller Status eines Spaces für den Link — gleiche Regeln wie der Titel im Popover (popup-builder.js, dort mitpflegen):
@@ -97,8 +122,8 @@ export function groupChanges(entries, features = []) {
   return months;
 }
 
-/** Alle Änderungen einer Zeile, durch Komma getrennt */
-export const rowLabel = (row, lang) => row.items.map(e => changeLabel(e, lang)).join(', ');
+/** Alle Änderungen einer Zeile als ein Text */
+export const rowLabel = (row, lang) => rowSegments(row.items, lang).map(s => s.text).join('');
 
 /**
  * Zeichnet die Liste in `container` (nur textContent/DOM-API, kein innerHTML).
@@ -146,13 +171,10 @@ export function renderChanges(container, entries, { lang, locationById, onOpen, 
         btn.append(loc.name);
         btn.addEventListener('click', () => onOpen(loc));
         const what = Object.assign(document.createElement('span'), { className: 'changes-what' });
-        row.items.forEach((item, i) => {
-          if (i) what.append(', ');
-          for (const seg of changeSegments(item, lang)) {
-            if (seg.nowrap) what.append(Object.assign(document.createElement('span'), { className: 'nowrap', textContent: seg.text }));   // „8 Werkstätten“ nicht trennen
-            else what.append(seg.text);
-          }
-        });
+        for (const seg of rowSegments(row.items, lang)) {
+          if (seg.nowrap) what.append(Object.assign(document.createElement('span'), { className: 'nowrap', textContent: seg.text }));   // „8 Werkstätten“ nicht trennen
+          else what.append(seg.text);
+        }
         li.append(btn, what);
         ol.append(li);
       }
