@@ -798,21 +798,24 @@ test('Karte', { concurrency: 4 }, async t => {
       await settledZoom(page);
       const circles = () => page.evaluate(() => window.app.clusterGroup.getLayers().map(m => window.app.clusterGroup.getVisibleParent(m)?.getChildCount?.() ?? 1).sort((a, b) => a - b).join());
       const view = await page.evaluate(() => [window.app.map.getCenter(), window.app.map.getZoom()]);
-      const home = async () => { await page.waitForTimeout(1500); await page.evaluate(([c, z]) => window.app.map.setView(c, z, { animate: false }), view); await page.waitForTimeout(800); };
-      await home();
       const start = await circles();
+      const home = async () => { await settledZoom(page); await page.evaluate(([c, z]) => window.app.map.setView(c, z, { animate: false }), view); };
+      const sameAsStart = why => until(async () => assert.equal(await circles(), start, why));
       await page.evaluate(() => document.querySelector('.pill-clear-x').click());   // alle Länder
       await home();
       await page.evaluate(() => window.app.routingManager.applyCountryFilter('Germany'));
       await home();
-      assert.equal(await circles(), start, 'nach Filter ab und an');
+      await sameAsStart('nach Filter ab und an');
       await page.evaluate(() => {
         const group = window.app.clusterGroup, parent = group._featureGroup.getLayers().find(l => l._childClusters?.length);
         group._featureGroup.addLayer(parent._childClusters[0]);
         document.dispatchEvent(new Event('visibilitychange'));
       });
-      await home();
-      assert.equal(await circles(), start, 'nach der Reparatur');
+      await until(async () => assert.equal(await page.evaluate(() => {   // die Reparatur ist gelaufen: kein Pin mehr doppelt
+        const drawn = window.app.clusterGroup._featureGroup.getLayers().flatMap(l => (l.getAllChildMarkers ? l.getAllChildMarkers() : [l]));
+        return drawn.length - new Set(drawn).size;
+      }), 0));
+      await sameAsStart('nach der Reparatur');
     }, { hash: '#/germany' }),
 
     flow('Demo endet, sobald die App in den Hintergrund geht', PHONE, async page => {
