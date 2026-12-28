@@ -776,6 +776,10 @@ test('Karte', { concurrency: 4 }, async t => {
       await until(async () => assert.equal((await state()).at, clicked.at + 1, '↓ nimmt den Eintrag darunter'));
       await page.keyboard.press('ArrowUp');
       await until(async () => assert.equal((await state()).at, clicked.at));
+      await page.keyboard.press('Escape');
+      await until(async () => assert.deepEqual([(await state()).line, await page.locator('.leaflet-popup:not(.popup-leaving)').count()], [false, 0], 'Escape schließt auch das per ↑/↓ geöffnete Popup'));
+      await page.keyboard.press('ArrowDown');
+      await until(async () => assert.equal((await state()).at, clicked.at + 1, 'danach geht es an derselben Stelle weiter'));
     }, { hash: '#/germany' }),
 
     flow('Desktop: Linie und Schweif bleiben an Eintrag und Pin: Karte ziehen, zoomen, Liste rollen; Eintrag hinausgerollt = keine Linie', DESKTOP, async page => {
