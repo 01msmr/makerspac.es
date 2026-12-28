@@ -13,16 +13,15 @@ import { SearchCircle } from './nearby-circle.js';
 import { NearbyHint } from './nearby-hint.js';
 import { NearbyPanel } from './nearby-panel.js';
 import { NearbyPopover } from './nearby-popover.js';
-import { moveSliderTo, steppedRadius } from './nearby-radius.js';
+import { MIN_SPACES, RADII, knotted, mayZoom, moveSliderTo, steppedRadius, wellSeen } from './nearby-radius.js';
 
-const { radiusOptions: RADII, defaultRadius } = AppConfig.settings;
-const MIN_RESULTS = 2;              // kleinster Umkreis mit mindestens so vielen Treffern
+const { defaultRadius } = AppConfig.settings;
 const PHONE_CIRCLE_DELAY_MS = 500;  // Handy: erst Panel + Liste, dann Kreis und Kartenfahrt
 const RADIUS_UPDATE_MS = 320;       // Liste erst neu bauen, wenn die Pille angekommen ist
 const LONG_PRESS_GUARD_MS = 1200;   // so lange nach dem langen Tippen zählen contextmenu/click desselben Fingers nicht
 
 /** Umkreis, mit dem die Ansicht öffnet @param {{ distance: number }[]} spaces */
-const autoRadius = (spaces) => RADII.find(r => spaces.filter(s => s.distance <= r).length >= MIN_RESULTS) ?? RADII[RADII.length - 1];
+const autoRadius = (spaces) => RADII.find(r => spaces.filter(s => s.distance <= r).length >= MIN_SPACES) ?? RADII[RADII.length - 1];
 
 export class NearbyHeader {
   constructor() {
@@ -208,7 +207,9 @@ export class NearbyHeader {
     this.circle.draw(this.center.lat, this.center.lon, radius, { draggable: !isPhone(), animate: true });
     setTimeout(() => {
       this.render();
-      if (this.panel.isOpen) this.fitCircle();
+      if (!this.panel.isOpen) return;
+      if (this.needsZoom()) this.fitCircle();
+      else if (appContext.zoomManager) appContext.zoomManager.previousZoomBounds = this.circle.layer.getBounds().pad(0.2);   // Rezoom-Knopf zielt auf den neuen Kreis
     }, RADIUS_UPDATE_MS);
   }
 
@@ -246,12 +247,22 @@ export class NearbyHeader {
 
   // ── Karte (Handy) ───────────────────────────────────────────────────────
 
+  /** Geknäulte Pins, oder ab zwei Stufen ein schlecht sichtbarer Kreis (#map endet über der Bottom-UI; oben geht die Statusleiste ab) */
+  needsZoom() {
+    const bounds = this.circle.layer.getBounds(), top = safeTop(), size = this.map.getSize(), free = { x: size.x, y: size.y - top };
+    const at = (/** @type {any} */ point) => { const p = this.map.latLngToContainerPoint(point); return { x: p.x, y: p.y - top }; };
+    const a = at(bounds.getNorthWest()), b = at(bounds.getSouthEast());
+    return knotted(a, b, free, this.spacesWithin(this.radius).map((/** @type {any} */ s) => at([s.loc.lat, s.loc.long])))
+      || (mayZoom(this.framedRadius, this.radius) && !wellSeen(a, b, free));
+  }
+
   /** Karte auf den Suchkreis fahren; der Kreis ist auch das Ziel des Rezoom-Knopfs */
   fitCircle() {
     const { zoomManager } = appContext;
     // Das Panel wurde gerade eingehängt → --mobile-ui-height stimmt erst nach dem ResizeObserver
     requestAnimationFrame(() => requestAnimationFrame(() => {
       if (!this.circle.layer || !zoomManager) return;
+      this.framedRadius = this.radius;
       const bounds = this.circle.layer.getBounds().pad(0.2);
       zoomManager.previousZoomBounds = bounds;
       zoomManager._isAutoZooming = true;

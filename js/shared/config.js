@@ -99,7 +99,8 @@ const COUNTRY_CODES = {
 // ═══════════════════════════════════════════════════════════════════════════
 
 const SETTINGS = {
-  radiusOptions:          [10, 15, 25, 40, 65, 100],   // je rund 1,6-mal weiter
+  radiusOptions:          [5, 10, 15, 25, 40, 65],   // Umkreis-Stufen (km) für alle Geräte, ab 10 je rund 1,6-mal weiter
+  radiusMinSpaces:        5,                          // Start: die kleinste Stufe mit so vielen Spaces
   defaultRadius:          25,
   maxListItems:           20, // used only by nearby-popover.js (Nearby-Popover cap); dropdown renders all filtered locations without cap
   itemHeight:             70,
@@ -185,6 +186,8 @@ const G = POPUP_GEOMETRY;
 const TIP_VERTEX_BELOW_TOP = G.TIP_MARGIN_TOP + G.TIP_BOX / 2 + (G.TIP_BOX / 2) * Math.SQRT2;   // 12,935
 /** Pin im 25 × 41-Raster (createLeafletIcon): Pfad y = 1 … 39 (Spitze bei 39), Außenkontur 1,5 (3-px-Weiß-Unterlage). */
 export const PIN_GEOMETRY = Object.freeze({ VIEW_H: 41, TOP_Y: 1, TIP_Y: 39, OUTLINE: 1.5, TIP_X: 12.5 });
+/** Pinbreite auf dem Bildschirm: näher berühren sich zwei Pins (Bündeln, geknäulter Umkreis) */
+export const PIN_WIDTH = 2 * PIN_GEOMETRY.TIP_X;
 /** Zwei Pin-Größen: normal und groß — Maus auf dem Pin oder dem Listeneintrag, Popup offen (CSS `.pin-big .pin-body`, um die Pin-Spitze); der Popup-Anker folgt daraus */
 export const PIN_BIG_SCALE = 1.4;
 const P = PIN_GEOMETRY;

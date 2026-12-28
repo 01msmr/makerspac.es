@@ -1,7 +1,7 @@
 // map-clusters.js — Pins bündeln (Leaflet.markercluster): Gruppe anlegen, antippen/anklicken, Bündelung ein-/ausschalten
 
 import { appContext } from '../shared/app-context.js';
-import AppConfig from '../shared/config.js';
+import AppConfig, { PIN_WIDTH } from '../shared/config.js';
 import { isTouch } from '../shared/layout-mode.js';
 import { clearStickyPopup, getAllMarkers, getLastMarkerTapTime } from './marker-manager.js';
 import { MAX_NAMES, enterCircle, hideNames, leaveCircle } from './cluster-names.js';
@@ -12,7 +12,6 @@ import { recordStep } from './map-buttons.js';
 let isEnabled = true;
 const CITY_ZOOM = 14;      // so nah fährt ein Klick auf einen Kreis heran, wenn Platz ist
 const OVERLAP_PX = 20;     // näher beieinander verdeckt ein Pin den anderen
-const PIN_PX = 25;         // Pinbreite: näher berühren sich zwei Pins
 const STACK_PX = 20;       // was der kleinste Kreis (Radius 14) verdeckt oder bis auf 6 px erreicht, gehört hinein
 const SMALL_FROM = 9;      // ab dieser (gerundeten) Zoomstufe: kleine Pins statt Kreise
 const CALM_HITS = 40;      // bis so viele Pins wird nur gebündelt, was sich verdeckt
@@ -34,7 +33,7 @@ function shrink(marker, all = clusterGroup.getLayers()) {
   if (!marker._icon || marker.getChildCount) return;
   const zoom = map.getZoom(), at = map.project(marker.getLatLng(), zoom);
   marker._icon.classList.toggle('is-small', Math.round(zoom) >= SMALL_FROM
-    && all.some(other => other !== marker && at.distanceTo(map.project(other.getLatLng(), zoom)) < PIN_PX));
+    && all.some(other => other !== marker && at.distanceTo(map.project(other.getLatLng(), zoom)) < PIN_WIDTH));
 }
 function shrinkCrowded() {
   const all = clusterGroup.getLayers();

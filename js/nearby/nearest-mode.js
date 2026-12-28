@@ -13,22 +13,14 @@ import { appContext } from '../shared/app-context.js';
 import { showToast } from '../shared/toast.js';
 import { coordsOf } from '../overlay/address-lookup.js';
 import { nearbyRenderer } from './nearby-circle.js';
+import { MARGIN, MAX_SHARE, MIN_SPACES, RADII, knotted, mayZoom, ringOf, wellSeen } from './nearby-radius.js';
 
-const FRAME_KM = 65;                   // größte Größe; dahinter „> 65 km“
-const WANTED = 5;                      // Größe beim Start: die kleinste mit so vielen Spaces
-const STEPS = [5, ...AppConfig.settings.radiusOptions.filter(km => km <= FRAME_KM)];   // bis zur größten
+const FRAME_KM = RADII[RADII.length - 1];   // größte Stufe; dahinter „> 65 km“
 const PLACE_PILL = 'tool-place';
 // Anteil des Kreises an der Kartenhöhe. Zwischen MIN und MAX bleibt die Karte stehen; 65 km darf sie füllen, alle kleineren behalten Luft
-const MIN_SHARE = 0.2, MAX_SHARE = 0.75;
 // Wird gezoomt, dann mit Vorrat in Richtung des Weges, damit die nächste Größe meist ohne Zoom passt
 const SHOW = 0.5, AFTER_GROWING = 0.35, LARGEST = 0.7;
-const MARGIN = 0.08;                   // so viel der Kartenhöhe bleibt rundum frei (außer bei 65 km)
 const LOCATION_MAX_AGE_MS = 360 * 60 * 1000;   // so lange gilt ein einmal ermittelter Standort
-
-/** Abschnitt einer Entfernung: kleinste Stufe, in der sie liegt; dahinter „weiter als …“ @param {number} km */
-export const ringOf = (km) => STEPS.find(step => km <= step) ?? Infinity;
-/** Zoomen erst ab zwei Stufen Abstand zur Größe, bei der zuletzt gezoomt wurde: 15 → 25 km nie, 15 → 40 oder 25 → 65 km schon @param {number} from @param {number} to */
-export const mayZoom = (from, to) => Math.abs(STEPS.indexOf(ringOf(to)) - STEPS.indexOf(ringOf(from))) >= 2;
 
 /** @param {any} header NearbyHeader nach init() */
 export function enable(header) {
@@ -60,10 +52,10 @@ export function enable(header) {
   /** Kleinste Größe mit genug Spaces, sonst die größte (auch ohne Treffer) */
   const autoLimit = (/** @type {number} */ lat, /** @type {number} */ lng) => {
     const near = candidates().map(s => kmFrom(lat, lng, s)), within = (/** @type {number} */ km) => near.filter(d => d <= km).length;
-    return STEPS.find(step => within(step) >= WANTED) ?? FRAME_KM;
+    return RADII.find(step => within(step) >= MIN_SPACES) ?? FRAME_KM;
   };
   /** Grenzen, hinter denen etwas Neues liegt */
-  const rings = () => STEPS.filter((step, i) => totalWithin(step) > (i ? totalWithin(STEPS[i - 1]) : 0));
+  const rings = () => RADII.filter((step, i) => totalWithin(step) > (i ? totalWithin(RADII[i - 1]) : 0));
 
   // ── Kreis, Liste, Ort ───────────────────────────────────────────────────
 
@@ -173,10 +165,14 @@ export function enable(header) {
     return [map.latLngToContainerPoint(box.getNorthWest()), map.latLngToContainerPoint(box.getSouthEast())];
   };
   /** Ist der Kreis neben der Liste zu sehen, mit Luft, und weder verloren noch zu groß? */
-  const wellSeen = (/** @type {number} */ km) => {
-    const size = map.getSize(), [a, b] = boxOf(km), share = (b.y - a.y) / size.y, largest = km === FRAME_KM;
-    const air = largest ? 0 : size.y * MARGIN;
-    return share >= MIN_SHARE && share <= (largest ? 1 : MAX_SHARE) && a.x >= air && a.y >= air && b.x <= size.x - listWidth() - air && b.y <= size.y - air;
+  const isSeen = (/** @type {number} */ km) => {
+    const size = map.getSize(), [a, b] = boxOf(km);
+    return wellSeen(a, b, { x: size.x - listWidth(), y: size.y }, km === FRAME_KM);
+  };
+  const isKnotted = (/** @type {number} */ km) => {
+    const size = map.getSize(), [a, b] = boxOf(km);
+    const pins = candidates().filter(s => at && kmFrom(at.lat, at.lng, s) <= km).map(s => map.latLngToContainerPoint([s.loc.lat, s.loc.long]));
+    return knotted(a, b, { x: size.x - listWidth(), y: size.y }, pins);
   };
   /** Zoomen, bis der Kreis von `km` den Anteil `share` der Kartenhöhe füllt. Mit `point` (Rechtsklick) bleibt die Mitte dort auf dem Bildschirm,
       nur so weit eingerückt, dass Luft bleibt; sonst Mitte neben der Liste @param {number} km @param {number} share @param {any} [point] */
@@ -224,7 +220,7 @@ export function enable(header) {
     framedKm = at.km;   // auch ohne Zoom: ab hier zählen die Stufen
     const share = at.km === FRAME_KM ? LARGEST : SHOW;
     if (!pointed) frame(at.km, share);
-    else if (!wellSeen(at.km)) frame(at.km, share, centerOnScreen());
+    else if (!isSeen(at.km) || isKnotted(at.km)) frame(at.km, share, centerOnScreen());
   };
 
   /** `stay` = nur aufräumen: der Aufrufer bestimmt Liste und Ausschnitt selbst @param {unknown} [stay] */
@@ -261,7 +257,7 @@ export function enable(header) {
     });
     mark();
     bar.render();
-    if (!mayZoom(framedKm, km) || wellSeen(km)) return;
+    if (!isKnotted(km) && (!mayZoom(framedKm, km) || isSeen(km))) return;
     const [top, bottom] = boxOf(km), share = (bottom.y - top.y) / map.getSize().y;
     frame(km, km === FRAME_KM ? LARGEST : share > MAX_SHARE ? AFTER_GROWING : SHOW);   // neben der Liste zentriert: so passt die nächste Größe am ehesten
   };

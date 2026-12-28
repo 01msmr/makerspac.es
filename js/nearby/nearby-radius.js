@@ -3,6 +3,37 @@
 // Kennt weder Karte noch Liste; meldet nur den gewählten Wert.
 
 import { appContext } from '../shared/app-context.js';
+import AppConfig, { PIN_WIDTH } from '../shared/config.js';
+
+// ── Regeln des Umkreises: EINE Definition für Maus, Handy und Tablet ──
+export const { radiusOptions: RADII, radiusMinSpaces: MIN_SPACES } = AppConfig.settings;
+/** Abschnitt einer Entfernung: kleinste Stufe, in der sie liegt; dahinter Infinity @param {number} km */
+export const ringOf = (km) => RADII.find(step => km <= step) ?? Infinity;
+/** Zoomen erst ab zwei Stufen Abstand zur Größe, bei der zuletzt gezoomt wurde: 15 → 25 km nie, 15 → 40 oder 25 → 65 km schon @param {number} from @param {number} to */
+export const mayZoom = (from, to) => Math.abs(RADII.indexOf(ringOf(to)) - RADII.indexOf(ringOf(from))) >= 2;
+
+const MIN_SHARE = 0.2;
+export const MARGIN = 0.08, MAX_SHARE = 0.75;   // Anteil des Kreises an der kürzeren Seite der freien Fläche; so viel davon bleibt rundum frei
+const CLOSER = 0.35;                     // so klein muss der Kreis noch sein, damit Heranfahren spürbar mehr trennt
+/**
+ * Geknäult: Im Kreis verdecken sich Pins, und Heranfahren trennte sie spürbar. Dann wird auch bei einer Stufe gezoomt.
+ * @param {{ x: number, y: number }} a oben links @param {{ x: number, y: number }} b unten rechts @param {{ x: number, y: number }} free
+ * @param {{ x: number, y: number }[]} pins Pins im Kreis, in Bildschirmpunkten
+ */
+export function knotted(a, b, free, pins) {
+  return (b.y - a.y) / Math.min(free.x, free.y) < CLOSER
+    && pins.some((p, i) => pins.slice(i + 1).some(q => Math.hypot(p.x - q.x, p.y - q.y) < PIN_WIDTH));
+}
+
+/**
+ * Ist der Kreis gut zu sehen (ganz, mit Luft, weder verloren noch zu groß)? Dann wird nicht gezoomt.
+ * @param {{ x: number, y: number }} a oben links, in Bildschirmpunkten @param {{ x: number, y: number }} b unten rechts
+ * @param {{ x: number, y: number }} free freie Fläche @param {boolean} [largest] die größte Stufe darf die Fläche füllen
+ */
+export function wellSeen(a, b, free, largest = false) {
+  const side = Math.min(free.x, free.y), share = (b.y - a.y) / side, air = largest ? 0 : side * MARGIN;
+  return share >= MIN_SHARE && share <= (largest ? 1 : MAX_SHARE) && a.x >= air && a.y >= air && b.x <= free.x - air && b.y <= free.y - air;
+}
 
 /** Abstand der Pillenmitte vom Innenrand der Schiene in px = halbe Pillenbreite (19) + Abstand 2 px — derselbe Abstand wie oben/unten (Innenhöhe 26 − Pille 22 = 2 × 2 px),
  *  damit die Pille an den Enden konzentrisch in der Schiene sitzt. Die Beschriftungen stehen auf denselben Plätzen (pillLeft) → die Pille sitzt auf jedem Wert mittig. */

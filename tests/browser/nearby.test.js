@@ -201,7 +201,7 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
 
       // Titel stellt nur den Kreis: Liste, Pins und Stelle in der Liste bleiben; die Karte zoomt nur, wenn der Kreis nicht gut zu sehen wäre
       const limit = marks[1].ring, pins = () => page.evaluate(() => window.app.searchFilter.lastFilteredIds.size);
-      const inView = () => page.evaluate(() => { const { map } = window.app, c = window.app.nearbyHeader.circle.layer; return map.getBounds().contains(c.getBounds()) && c.getBounds().toBBoxString() && (map.latLngToContainerPoint(c.getBounds().getSouthWest()).y - map.latLngToContainerPoint(c.getBounds().getNorthEast()).y) >= map.getSize().y / 5 - 1; });
+      const inView = () => page.evaluate(() => { const { map } = window.app, c = window.app.nearbyHeader.circle.layer; return map.getBounds().contains(c.getBounds()) && c.getBounds().toBBoxString() && (map.latLngToContainerPoint(c.getBounds().getSouthWest()).y - map.latLngToContainerPoint(c.getBounds().getNorthEast()).y) >= map.getSize().y * 0.19; });
       await heads.nth(1).locator('.country-filter-button').hover();
       assert.equal(await page.locator('.leaflet-nearby-pane path[stroke-dasharray="3 5"]').count(), 1, 'Vorschau beim Überfahren');
       await heads.nth(1).locator('.country-filter-button').click();
@@ -323,7 +323,7 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
 
     desktop('Umkreis: Pfeile in der Pille, ← →, Klick auf den Wert und Ziehen; Liste und Kreis folgen', async page => {
       const first = await value(page), n = await count(page), w = (await circle(page)).width;
-      const steps = [10, 15, 25, 40, 65, 100], up = steps[steps.indexOf(first) + 1];
+      const steps = [5, 10, 15, 25, 40, 65], up = steps[steps.indexOf(first) + 1];
       await page.click('.nearby-radius-step-next');
       await waitRadius(page, up);
       await page.waitForFunction(k => parseInt(document.querySelector('.nearby-header-text').innerText) > k, n);
@@ -333,16 +333,16 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       await waitRadius(page, first);
       await page.waitForFunction(k => parseInt(document.querySelector('.nearby-header-text').innerText) === k, n);
       await page.locator('.nearby-radius-clickarea').last().dispatchEvent('pointerdown');
-      await waitRadius(page, 100);
+      await waitRadius(page, 65);
       await page.waitForTimeout(400);
       const pill = await page.locator('.nearby-radius-pill-value').boundingBox(), track = await page.locator('.nearby-radius-track').boundingBox();
       await page.mouse.move(pill.x + pill.width / 2, pill.y + pill.height / 2);
       await page.mouse.down();
       await page.mouse.move(track.x + 40, pill.y + 8, { steps: 5 });
       await page.mouse.move(track.x + 5, pill.y + 8, { steps: 5 });
-      assert.equal(await value(page), 10, 'zeigt schon beim Ziehen den Wert');
+      assert.equal(await value(page), 5, 'zeigt schon beim Ziehen den Wert');
       await page.mouse.up();
-      await waitRadius(page, 10);
+      await waitRadius(page, 5);
       assert.ok(await page.locator('.nearby-radius-pill.at-min').count());
     }),
 

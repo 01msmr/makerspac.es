@@ -49,6 +49,8 @@ Pixel-Nachschieben für ein einzelnes Element) zuerst **negativ** bewerten; füh
 Kommt ein Baustein ein zweites Mal vor (Knopf, Symbol, Textform, Maß, Regel), gibt es genau **eine** Definition, und alle rufen sie auf; nie abschreiben
 oder nachbauen. Beispiel Schließen-×: `closeButtonHtml()` (`shared/close-button.js`) + `.close-btn` (`css/close-button.css`); ein Fenster setzt nur Größe und Platz (Wächter `tests/close-button.test.js`).
 
+**Funktion nie uneinheitlich** (Stufen, Schwellen, Zoom-Regeln, Startwerte): eine Definition für alle Geräte; eine Abweichung je Gerät nur nach Rückfrage.
+
 ### Farben
 Nie Hex-Farben in JS (`AppConfig.colours.*`) und nicht in CSS, wenn eine Variable passt. **Hell und Dunkel immer gespiegelt ändern.** Alles Weitere: `.claude/rules/farben-css.md`.
 
