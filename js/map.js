@@ -16,7 +16,7 @@ import { errorMonitor } from './shared/error-monitor.js';
 import { I18n } from './shared/i18n.js';
 import { initApp, initializeLeafletIcons } from './main.js';
 import { initMapButtons, stepBack } from './map/map-buttons.js';
-import { initClusters, isClusteringEnabled, revealPin, setClusterHits, toggleClustering } from './map/map-clusters.js';
+import { initClusters, isClusteringEnabled, refreshClusters, revealPin, setClusterHits, toggleClustering } from './map/map-clusters.js';
 import { initGestures } from './map/map-gestures.js';
 import { initTiles } from './map/map-tiles.js';
 import { createMap } from './map/map-view.js';
@@ -84,7 +84,7 @@ async function loadData() {
 
     const spaceAPI = new StaticSpaceAPI();
     appContext.spaceAPI = spaceAPI;
-    spaceAPI.onStatusUpdate((/** @type {MakerSpace[]} */ updated) => updated.forEach(updateMarkerIconForLocation));
+    spaceAPI.onStatusUpdate((/** @type {MakerSpace[]} */ updated) => { updated.forEach(updateMarkerIconForLocation); refreshClusters(); });
 
     indexById(spaces);
     await createMarkers(spaces);   // „data“ erst, wenn alle Pins angelegt sind
