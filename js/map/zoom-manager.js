@@ -422,7 +422,8 @@ class ZoomManager {
     let { leftUI, rightUI } = this._getUIExclusionRects();
     const maxZoom = this.map.getMaxZoom();
     const phone = isPhone(), top = safeTop() + (phone ? PHONE_AIR : 0);
-    const bottom = (/** @type {number} */ margin) => (phone ? Math.max(margin, PHONE_BOTTOM) : margin);
+    let floor = phone ? PHONE_BOTTOM : 0;
+    const bottom = (/** @type {number} */ margin) => Math.max(margin, floor);
     const fitWith = (/** @type {typeof FIT_MARGINS} */ margins) => computePolygonFit(pts, mapSize.x, mapSize.y, leftUI, rightUI, {
       ...margins,
       top: margins.top + top,
@@ -433,7 +434,9 @@ class ZoomManager {
     const zoomTight = zRef + Math.log2(fit.scale), overview = phone && zoomTight < OVERVIEW_BELOW;
     if (overview) {
       ({ leftUI, rightUI } = this._getUIExclusionRects(OVERVIEW_EDGE - GAP));
-      fit = fitWith(margins = { ...FIT_MARGINS, top: OVERVIEW_EDGE });   // seitlich bleibt Platz für Popups
+      floor = 0;   // unten ebenso eng, gemessen ab der Oberkante des Quellenhinweises
+      const credit = /** @type {HTMLElement|null} */ (this.map.getContainer().querySelector('.leaflet-control-attribution'))?.offsetHeight ?? 0;
+      fit = fitWith(margins = { ...FIT_MARGINS, top: OVERVIEW_EDGE, bottom: credit + OVERVIEW_EDGE });   // seitlich bleibt Platz für Popups
     }
     if (zoomTight > CONTEXT_FROM) fit = fitWith(margins = contextMargins(zoomTight, Math.min(mapSize.x, mapSize.y), FIT_MARGINS));
     if (phone) {   // auch Nachbarn des Ziels nicht halb unter der Statusleiste stehen lassen
