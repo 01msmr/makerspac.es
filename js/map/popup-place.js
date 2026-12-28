@@ -72,13 +72,17 @@ export function adjustPopupPosition(popup, map, { pan = true, tight = false, sid
   // Obere Grenze: Unterkante der oberen UI-Elemente die horizontal mit dem Popup überlappen
   // Auch Zahnrad-Leiste und Statusleiste/Dynamic Island
   const gear = document.querySelector('.settings-switcher')?.getBoundingClientRect();
-  const topBoundary = [...uiRects, ...(gear?.height ? [gear] : [])]
-    .filter(r => r.top < midY && hOverlap(r))
+  const topRects = [...uiRects, ...(gear?.height ? [gear] : [])];
+  // Rechts daneben (Liste, Zahnrad) und durch Seitwärtsrücken zu umgehen: kein Grund, unter den Pin zu klappen
+  const midX = mapRect.left + mapRect.width / 2;
+  const aside = r => r.left > midX && wrapperRect.right - (r.left - sidePad) <= maxShift;
+  const topBoundary = topRects
+    .filter(r => r.top < midY && hOverlap(r) && !aside(r))
     .reduce((acc, r) => Math.max(acc, r.bottom), Math.max(mapRect.top, safeTop())) + pad;
 
   // Untere Grenze: Oberkante der unteren UI-Elemente die horizontal mit dem Popup überlappen
   const bottomBoundary = uiRects
-    .filter(r => r.top >= midY && hOverlap(r))
+    .filter(r => r.top >= midY && hOverlap(r) && !aside(r))
     .reduce((acc, r) => Math.min(acc, r.top), mapRect.bottom) - pad;
 
   // Vertikal: Popup über Oberkante → unter den Marker spiegeln
@@ -121,18 +125,14 @@ export function adjustPopupPosition(popup, map, { pan = true, tight = false, sid
   const effectiveWrapperTop = wrapperRect.top + flipDy - dy;
   const effectiveWrapperBottom = wrapperRect.bottom + flipDy - dy;
   const vOverlap = r => r.bottom > effectiveWrapperTop && r.top < effectiveWrapperBottom;
-  const midX = mapRect.left + mapRect.width / 2;
 
   // Rechte Grenze: Linkskante der rechten UI-Elemente, die vertikal mit dem Popup überlappen
-  const rightBoundary = uiRects
+  const rightBoundary = topRects.filter(r => uiRects.includes(r) || aside(r))
     .filter(r => r.left > midX && vOverlap(r))
     .reduce((acc, r) => Math.min(acc, r.left), mapRect.right) - sidePad;
 
   const overflowL = (mapRect.left + sidePad) - wrapperRect.left;
-  // Schweif freihalten, wo das Popup auf Höhe des Eintrags liegt (nur, wenn der Pin links vom Schweif steht: sonst läuft keine Linie nach links)
-  const tail = entry && vOverlap(entry) && popup.getLatLng() && mapRect.left + map.latLngToContainerPoint(popup.getLatLng()).x < entry.left - TAIL_WIDTH
-    ? entry.left - TAIL_WIDTH : Infinity;
-  const overflowR = wrapperRect.right - Math.min(rightBoundary, tail);
+  const overflowR = wrapperRect.right - rightBoundary;
 
   let shift = 0, dx = 0;
   if (overflowL > 0) {
@@ -143,6 +143,12 @@ export function adjustPopupPosition(popup, map, { pan = true, tight = false, sid
     shift = -Math.min(overflowR, maxShift);
     const extra = overflowR - Math.abs(shift);
     if (extra > 0) dx = extra;
+  }
+
+  // Zuletzt: Schweif an der Liste freihalten, wo das Popup auf Höhe des Eintrags liegt. Nur durch Rücken, so weit die Spitze mitkommt — NIE die Karte
+  if (entry && popup.getLatLng() && vOverlap(entry) && mapRect.left + map.latLngToContainerPoint(popup.getLatLng()).x < entry.left - TAIL_WIDTH && overflowL <= 0) {
+    const over = wrapperRect.right - (entry.left - TAIL_WIDTH), room = wrapperRect.left - (mapRect.left + sidePad);
+    if (over > -shift) shift = -Math.max(-shift, Math.min(over, maxShift, room));
   }
 
   if (pan && (dx || dy)) map.panBy([dx, dy], { animate: true, duration: 0.3 });   // EIN Aufruf: ein zweiter bräche den ersten ab
