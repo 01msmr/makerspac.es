@@ -97,7 +97,7 @@ test('sw.js: nur GET wird abgefangen — ein POST (push/subscribe.php) wird nie 
 
 test('Overlay: fünf feste Reiter in fester Reihenfolge, add/edit teilen ein Panel (Reiter bestimmt den Modus), kein Umschalter mehr', () => {
   const o = read('js/overlay/embed-overlay.js');
-  assert.deepEqual(tabs().map(t => t.id), ['addspace', 'editspace', 'embed', 'about', 'changes']);
+  assert.deepEqual(tabs().map(t => t.id), ['changes', 'addspace', 'editspace', 'embed', 'about']);
   assert.match(o, /const PANEL_OF = \{ editspace: 'addspace' \}/);
   assert.match(o, /setEditMode\(tab === 'editspace'/);
   assert.ok(!/addspace_mode|modeRadios|addspace-mode-toggle/.test(overlayHtml() + componentsCss()), 'Umschalter ist entfernt');

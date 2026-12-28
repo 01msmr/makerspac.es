@@ -24,7 +24,7 @@ test('„news“-Beschriftung in den Einstellungen = Reiter-Name im Overlay (cha
 
 test('Liste: fünf Einträge in Reiter-Reihenfolge mit den Reiter-Icons (dieselben wie im Overlay)', () => {
   const links = [...menuHtml(k => settings[k].de).matchAll(/settings-more-link" data-tab="(\w+)">\s*<div[^>]*><i class="fas (fa-[\w-]+)"/g)].map(m => `${m[1]}:${m[2]}`);
-  assert.deepEqual(links, ['addspace:fa-square-plus', 'editspace:fa-pen-to-square', 'embed:fa-code', 'about:fa-circle-info', 'changes:fa-newspaper']);
+  assert.deepEqual(links, ['changes:fa-newspaper', 'addspace:fa-square-plus', 'editspace:fa-pen-to-square', 'embed:fa-code', 'about:fa-circle-info']);
   assert.deepEqual(overlayTabs().map(t => `${t.id}:${t.icon}`), links);
 });
 
@@ -36,7 +36,7 @@ test('Menü: jede Beschriftung und jeder Tooltip hat einen Text in allen 7 Sprac
 });
 
 test('Reiter-Namen im Overlay = Einträge der Liste (eine Quelle: settings.more*)', () => {
-  for (const l of LANGS) assert.deepEqual(overlayTabs(l).map(t => t.name), ['moreAdd', 'moreEdit', 'moreEmbed', 'moreAbout', 'moreNews'].map(k => settings[k][l]), l);
+  for (const l of LANGS) assert.deepEqual(overlayTabs(l).map(t => t.name), ['moreNews', 'moreAdd', 'moreEdit', 'moreEmbed', 'moreAbout'].map(k => settings[k][l]), l);
 });
 
 test('Zeilen aus vorhandenen Klassen; Klapp-Verhalten nur auf Touch (Verhalten: tests/browser/settings.test.js)', () => {
@@ -47,14 +47,14 @@ test('Zeilen aus vorhandenen Klassen; Klapp-Verhalten nur auf Touch (Verhalten: 
 });
 
 test('Schreibweise: alle Beschriftungen der fünf Bereiche klein (alle Sprachen, auch Deutsch); nur die Überschrift „Mehr zu …“ folgt „Einstellungen“ (de groß)', () => {
-  for (const k of ['moreAdd', 'moreEdit', 'moreEmbed', 'moreAbout', 'moreNews']) {
+  for (const k of ['moreNews', 'moreAdd', 'moreEdit', 'moreEmbed', 'moreAbout']) {
     for (const l of LANGS) assert.equal(settings[k][l], settings[k][l].toLowerCase(), `${k}.${l}`);
   }
   for (const l of LANGS.filter(x => x !== 'de')) assert.equal(settings.moreTitle[l], settings.moreTitle[l].toLowerCase(), `moreTitle.${l}`);
-  assert.deepEqual(['moreAdd', 'moreEdit', 'moreEmbed', 'moreAbout', 'moreNews'].map(k => settings[k].de),
-    ['space hinzufügen', 'space bearbeiten', 'einbetten', 'über', 'news']);
-  assert.deepEqual(['moreAdd', 'moreEdit', 'moreEmbed', 'moreAbout', 'moreNews'].map(k => settings[k].en),
-    ['add space', 'edit space', 'embed', 'about', 'news']);
+  assert.deepEqual(['moreNews', 'moreAdd', 'moreEdit', 'moreEmbed', 'moreAbout'].map(k => settings[k].de),
+    ['news', 'space hinzufügen', 'space bearbeiten', 'einbetten', 'über']);
+  assert.deepEqual(['moreNews', 'moreAdd', 'moreEdit', 'moreEmbed', 'moreAbout'].map(k => settings[k].en),
+    ['news', 'add space', 'edit space', 'embed', 'about']);
 });
 
 test('Overlay-Titel = Überschrift des Bereichs in den Einstellungen („Mehr zu makerspac.es“, settings.moreTitle, 7 Sprachen)', () => {

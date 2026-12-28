@@ -18,11 +18,11 @@ export const LANGUAGES = [
 
 /** „Mehr zu makerspac.es“: Reiter des „+“-Fensters. Texte in lang.json (Schreibweise: außer Deutsch klein) */
 const MORE_LINKS = [
+  { tab: 'changes',   icon: 'fa-newspaper',      key: 'moreNews' },
   { tab: 'addspace',  icon: 'fa-square-plus',    key: 'moreAdd' },
   { tab: 'editspace', icon: 'fa-pen-to-square',  key: 'moreEdit' },
   { tab: 'embed',     icon: 'fa-code',           key: 'moreEmbed' },
   { tab: 'about',     icon: 'fa-circle-info',    key: 'moreAbout' },
-  { tab: 'changes',   icon: 'fa-newspaper',      key: 'moreNews' },
 ];
 
 /** Zeilenkopf: Symbol + Text @param {Translate} t @param {string} icon @param {string} key */
