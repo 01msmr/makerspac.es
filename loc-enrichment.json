@@ -1644,14 +1644,33 @@
       "endpoint": "http://cccfr.de/status/spaceapi.py"
     }
   },
-  "194": {
-    "events": "https://www.fablab-muenchen.de/kalender/",
+  "193": {
     "workshops": [
       "3d",
+      "bike",
       "cnc",
       "electronics",
       "laser",
       "metal",
+      "screenprint",
+      "textile",
+      "wood"
+    ],
+    "events": "https://freilab.de/?page_id=1364",
+    "weekly": {
+      "weekday": 3,
+      "time": 1900
+    }
+  },
+  "194": {
+    "events": "https://www.fablab-muenchen.de/kalender/",
+    "workshops": [
+      "3d",
+      "laser",
+      "cnc",
+      "electronics",
+      "metal",
+      "textile",
       "screenprint"
     ]
   },
@@ -1659,18 +1678,31 @@
     "events": "https://www.munichmakerlab.de/events",
     "spaceapi": {
       "endpoint": "https://status.munichmakerlab.de/spaceapi.json"
-    }
+    },
+    "workshops": [
+      "3d",
+      "bike",
+      "laser",
+      "metal",
+      "screenprint",
+      "wood"
+    ]
   },
   "196": {
     "events": "https://www.werkbox3.de/kalender/",
     "workshops": [
-      "ceramics",
+      "cnc",
       "electronics",
+      "wood",
       "metal",
-      "screenprint",
       "textile",
-      "wood"
-    ]
+      "screenprint",
+      "ceramics"
+    ],
+    "weekly": {
+      "weekday": 3,
+      "time": 1900
+    }
   },
   "197": {
     "workshops": [
