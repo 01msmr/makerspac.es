@@ -38,6 +38,8 @@ const FIT_MARGINS = { top: GAP + PIN_UP, right: POPUP_PIN_MARGIN, bottom: 36, le
  * der kürzeren Seite, mindestens CONTEXT_MIN_PX (sonst bliebe am Handy kaum mehr als bisher) */
 /** Handy: oben doppelter Mindestabstand (GAP ist schon in den Rändern), sonst klebt ein Pin an der Dynamic Island; unten GAP über „‹“ und Trefferzahl (48 px) */
 const PHONE_AIR = GAP, PHONE_BOTTOM = 48 + GAP;
+/** Handy, Übersicht (ab so weit draußen stehen dort Kreise, keine offenen Popups): Rand nur ein kleiner Kreis (Radius 14) + GAP statt Pin-Höhe */
+const OVERVIEW_BELOW = 7, OVERVIEW_EDGE = 14 + GAP;
 const CONTEXT_FROM = 11, CONTEXT_FULL = 14, CONTEXT_MIN_PX = 80;
 /** @param {number} zoom @param {number} shorter kürzere Kartenseite (px) @param {{top:number,right:number,bottom:number,left:number}} base (pure) */
 function contextMargins(zoom, shorter, base) {
@@ -417,7 +419,7 @@ class ZoomManager {
     ];
     const pts = lls.map(ll => this.map.project(ll, zRef));
 
-    const { leftUI, rightUI } = this._getUIExclusionRects();
+    let { leftUI, rightUI } = this._getUIExclusionRects();
     const maxZoom = this.map.getMaxZoom();
     const phone = isPhone(), top = safeTop() + (phone ? PHONE_AIR : 0);
     const bottom = (/** @type {number} */ margin) => (phone ? Math.max(margin, PHONE_BOTTOM) : margin);
@@ -428,13 +430,17 @@ class ZoomManager {
       maxScale: Number.isFinite(maxZoom) ? 2 ** (maxZoom - zRef) : undefined,
     });
     let margins = FIT_MARGINS, fit = fitWith(margins);
-    const zoomTight = zRef + Math.log2(fit.scale);
+    const zoomTight = zRef + Math.log2(fit.scale), overview = phone && zoomTight < OVERVIEW_BELOW;
+    if (overview) {
+      ({ leftUI, rightUI } = this._getUIExclusionRects(OVERVIEW_EDGE - GAP));
+      fit = fitWith(margins = { top: OVERVIEW_EDGE, right: OVERVIEW_EDGE, bottom: FIT_MARGINS.bottom, left: OVERVIEW_EDGE });
+    }
     if (zoomTight > CONTEXT_FROM) fit = fitWith(margins = contextMargins(zoomTight, Math.min(mapSize.x, mapSize.y), FIT_MARGINS));
     if (phone) {   // auch Nachbarn des Ziels nicht halb unter der Statusleiste stehen lassen
       const at = (/** @type {any} */ p) => ({ x: p.x * fit.scale + fit.tx, y: p.y * fit.scale + fit.ty });
       const tips = (appContext.clusterGroup?.getLayers() ?? []).map((/** @type {any} */ m) => at(this.map.project(m.getLatLng(), zRef)))
         .filter((/** @type {any} */ p) => p.x > 0 && p.x < mapSize.x).map((/** @type {any} */ p) => p.y);
-      fit.ty += clearTopShift(tips, top + PIN_UP, mapSize.y - bottom(margins.bottom) - Math.max(...pts.map(p => at(p).y)));
+      fit.ty += clearTopShift(tips, top + (overview ? OVERVIEW_EDGE - GAP : PIN_UP), mapSize.y - bottom(margins.bottom) - Math.max(...pts.map(p => at(p).y)));
     }
 
     const zoom = zRef + Math.log2(fit.scale);
@@ -451,13 +457,13 @@ class ZoomManager {
    * (Handy/Tablet: Suche und Liste liegen unter der Karte).
    * @returns {{leftUI: {right:number,bottom:number}|null, rightUI: {left:number,bottom:number}|null}}
    */
-  _getUIExclusionRects() {
+  _getUIExclusionRects(up = PIN_UP) {
     const mapRect = document.getElementById('map')?.getBoundingClientRect();
     if (!mapRect) return { leftUI: null, rightUI: null };
     const rects = (/** @type {(Element | null | undefined)[]} */ ...elements) => elements
       .map(el => el?.getBoundingClientRect())
       .filter(r => r && r.width > 0 && r.height > 0 && r.top < mapRect.top + mapRect.height / 2);
-    const bottom = found => Math.max(...found.map(r => r.bottom)) - mapRect.top + GAP + PIN_UP;
+    const bottom = found => Math.max(...found.map(r => r.bottom)) - mapRect.top + GAP + up;
 
     const left = rects(document.querySelector('.title-bar'));
     const right = rects(
