@@ -151,7 +151,6 @@
 }
 .nearby-radius-slider-row {
   display: flex;
-  flex-wrap: wrap;   /* schmales Handy: „Umkreis (km)“ rückt über die Schiene, statt sie zu stauchen */
   row-gap: 2px;
   align-items: center;
   justify-content: center;
@@ -160,13 +159,6 @@
   font-size: 1.1em;
 }
 
-.nearby-radius-label-prefix {
-  font-size: 0.85em;
-  font-weight: normal;
-  color: var(--text-color);
-  white-space: nowrap;
-  flex-shrink: 0;
-}
 
 /* Track (die Schiene) */
 .nearby-radius-track {
@@ -178,9 +170,8 @@
   margin: 0;
   padding: 0 3px;
   box-shadow: 1px 3px 9px rgba(0, 0, 0, 0.4) inset;
-  flex: 1 1 228px;   /* bricht erst um, wenn die kleinste Breite nicht mehr neben „Umkreis (km)“ passt */
+  flex: 1 1 auto;
   min-width: 228px;  /* darunter läge ein Pfeil der Pille auf dem Nachbarwert */
-  max-width: 248px;
 }
 
 /* Die Pill (draggable) */
@@ -197,8 +188,8 @@
   user-select: none;
   transition: left var(--dur-base) ease-out, transform var(--dur-base) ease-out, box-shadow var(--dur-base) ease-out;
   z-index: 15;
-  min-width: 38px;
-  width: 38px;   /* nur noch die Zahl; JS: PILL_EDGE in nearby-radius.js hängt an dieser Breite */
+  min-width: 60px;
+  width: 60px;   /* „‹ 100 km ›“; JS: PILL_EDGE in nearby-radius.js hängt an dieser Breite */
   height: 22px;   /* Innenhöhe der Schiene 26 px − 2 × 2 px Abstand (rundum 2 px, auch seitlich an den Enden) */
   display: flex;
   align-items: center;
@@ -214,24 +205,26 @@
   position: absolute;
   top: 50%;
   transform: translateY(-52%);
-  width: 24px;
-  height: 28px;   /* Trefferfläche größer als das Zeichen */
+  width: 14px;
+  height: 100%;
   padding: 0;
   border: none;
   background: none;
-  color: var(--space-hover);
+  color: white;
   font-family: inherit;
-  font-size: 22px;
+  font-size: 1.4em;
   font-weight: 900;
   line-height: 1;
   cursor: pointer;
   transition: opacity var(--dur-quick);
 }
-.nearby-radius-step-prev { right: 100%; margin-right: -4px; }
-.nearby-radius-step-next { left: 100%; margin-left: -4px; }
+/* IN der Pille („‹ 10 km ›“): daneben stießen sie an die Nachbarzahlen */
+.nearby-radius-step-prev { left: 0; }
+.nearby-radius-step-next { right: 0; }
 .nearby-radius-pill.at-min .nearby-radius-step-prev,
 .nearby-radius-pill.at-max .nearby-radius-step-next { display: none; }
 .nearby-radius-pill.dragging .nearby-radius-step { opacity: 0; }
+.nearby-radius-pill.at-max .nearby-radius-pill-value { padding-left: 6px; }   /* „‹ 100 km“: nur ein Pfeil, Abstand zu ihm */
 
 .nearby-radius-pill.dragging {
   cursor: grabbing;
@@ -343,11 +336,6 @@
     font-size: 13px;
   }
 
-  /* Panel ist schwarz — --text-color des Popover-Kontexts wäre unsichtbar */
-  .nearby-mobile-panel .nearby-radius-label-prefix {
-    color: white;
-  }
-
   /* === NEARBY (Mobile): Entfernung am Ende der Ortszeile; im Umkreis gefüllt, außerhalb nur Text und der Eintrag blasser === */
   /* Mit Entfernung nie umbrechen (die zweite Zeile ist abgeschnitten): Reicht der Platz nicht, gibt zuerst die PLZ nach, dann die Stadt */
   #suggestions-dropdown .listing-city-line:has(.listing-dist-pill) { flex-direction: row; flex-wrap: nowrap; justify-content: flex-start; }
@@ -375,22 +363,26 @@
 
 /* ── Tablet: Regler, Zahlen und × groß genug für den Finger (ab 48 px) ── */
 @media (min-width: 600px) and (pointer: coarse) {
-  .nearby-mobile-panel { --pill-edge: 40px; }
+  .nearby-mobile-panel { --pill-edge: 50px; }
   .nearby-mobile-title { font-size: 19px; }
   .nearby-mobile-panel .nearby-mobile-close { width: 48px; height: 48px; font-size: 30px; }
-  .nearby-mobile-panel .nearby-radius-label-prefix { font-size: 19px; }
-  .nearby-mobile-panel .nearby-radius-track { height: 52px; flex: 1 1 420px; max-width: 640px; border-radius: 28px; }
+  .nearby-mobile-panel .nearby-radius-track { height: 52px; border-radius: 28px; }
   .nearby-mobile-panel .nearby-radius-label { font-size: 24px; }
-  .nearby-mobile-panel .nearby-radius-pill { width: 76px; min-width: 76px; height: 46px; border-radius: 24px; font-size: 24px; }
+  .nearby-mobile-panel .nearby-radius-pill { width: 96px; min-width: 96px; height: 46px; border-radius: 24px; font-size: 21px; }
   .nearby-mobile-panel .nearby-radius-clickarea { height: 52px; width: 56px; }
   #suggestions-dropdown .listing-item .listing-bookmark { position: relative; }
   #suggestions-dropdown .listing-item .listing-bookmark::after { content: ''; position: absolute; inset: -14px -12px; }   /* Tippfläche 44 px, das Zeichen bleibt */
 }
-@media (min-width: 900px) and (pointer: coarse) and (orientation: landscape) {
+/* Eine Zeile: Titel · Regler · × */
+@media (min-width: 600px) and (pointer: coarse) {
   .nearby-mobile-panel { display: grid; grid-template-columns: auto 1fr auto; align-items: center; column-gap: 24px; }
   .nearby-mobile-panel .nearby-mobile-row-top { display: contents; }
   .nearby-mobile-panel .nearby-mobile-title { grid-area: 1 / 1; }
   .nearby-mobile-panel .nearby-radius-slider-container { grid-area: 1 / 2; }
   .nearby-mobile-panel .nearby-mobile-close { grid-area: 1 / 3; }
+}
+/* Hochkant: nur Zahl und PLZ, damit die Stufen weit genug auseinander stehen */
+@media (min-width: 600px) and (pointer: coarse) and (orientation: portrait) {
+  .nearby-mobile-word, .nearby-mobile-town { display: none; }
 }
 }

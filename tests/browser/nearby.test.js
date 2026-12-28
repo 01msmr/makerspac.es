@@ -327,7 +327,7 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       assert.equal(parseInt(await page.locator('.nearby-mobile-title').innerText()), n);
       const km = await page.locator('#suggestions-dropdown .listing-dist-pill').evaluateAll(l => l.slice(0, 20).map(e => parseFloat(e.textContent.replace(',', '.'))));
       assert.deepEqual(km, [...km].sort((x, y) => x - y), 'nach Entfernung');
-      await page.locator('.nearby-mobile-place', { hasText: /^12345$/ }).waitFor();
+      await page.locator('.nearby-mobile-place', { hasText: '12345 Musterstadt' }).waitFor();
       assert.ok(await page.evaluate(() => [...document.querySelectorAll('#suggestions-dropdown .listing-item')].slice(0, 4).every(item => { const pill = item.querySelector('.listing-dist-pill').getBoundingClientRect(), row = item.getBoundingClientRect(); return pill.top >= row.top && pill.bottom <= row.bottom && pill.right <= row.right; })), 'Entfernung sichtbar, nicht umbrochen oder abgeschnitten');
       assert.equal(await page.locator('.search-container').getByText('DE', { exact: true }).count(), 0, 'Länderfilter weicht dem Umkreis, auch in der Chip-Leiste');
       await page.locator('path.nearby-circle-draggable').waitFor({ state: 'attached' });

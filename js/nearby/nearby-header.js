@@ -257,8 +257,8 @@ export class NearbyHeader {
 
   coordinates() { return this.center ? `${this.center.lat.toFixed(4)}, ${this.center.lon.toFixed(4)}` : ''; }
 
-  /** PLZ (ohne sie der Ort, ohne Netz die Koordinaten) */
-  place() { const city = this.address?.city; return city ? /^\d{4,5}/.exec(city)?.[0] ?? city : this.coordinates(); }
+  /** „PLZ Ort“, ohne Netz die Koordinaten */
+  place() { return this.address?.city || this.coordinates(); }
 
   // ── Karte (Handy) ───────────────────────────────────────────────────────
 

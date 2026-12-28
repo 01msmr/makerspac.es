@@ -65,7 +65,7 @@ export function framing(map, latlngs, inset) {
 
 /** Abstand der Pillenmitte vom Innenrand der Schiene in px = halbe Pillenbreite (19) + Abstand 2 px — derselbe Abstand wie oben/unten (Innenhöhe 26 − Pille 22 = 2 × 2 px),
  *  damit die Pille an den Enden konzentrisch in der Schiene sitzt. Die Beschriftungen stehen auf denselben Plätzen (pillLeft) → die Pille sitzt auf jedem Wert mittig. */
-const PILL_EDGE = 21;
+const PILL_EDGE = 32;
 
 /** left-Wert für Stufe `index` von `count` @param {number} index @param {number} count */
 const pillLeft = (index, count) => `calc(var(--pill-edge, ${PILL_EDGE}px) + (100% - 2 * var(--pill-edge, ${PILL_EDGE}px)) * ${index / (count - 1)})`;
@@ -81,16 +81,15 @@ export function radiusSliderHtml(radii, current, nearest = 0) {
   const t = (/** @type {string} */ k) => appContext.i18n?.t(`nearbySpaces.${k}`);
   const index = radii.indexOf(current), last = radii.length - 1;
   return `
-    <div class="nearby-radius-slider-container">
+    <div class="nearby-radius-slider-container" role="group" aria-label="${t('radius') || 'Umkreis'} (km)">
       <div class="nearby-radius-slider-row">
-        <span class="nearby-radius-label-prefix">${t('radius') || 'Umkreis'} (km)</span>
         <div class="nearby-radius-track">
           <div class="nearby-radius-labels">
             ${radii.map((r, i) => `<span class="nearby-radius-label${r < nearest ? ' is-empty' : ''}${i === index ? ' active' : ''}" data-index="${i}" style="left: ${pillLeft(i, radii.length)}">${r}</span>`).join('')}
           </div>
           <div class="nearby-radius-pill${index <= 0 ? ' at-min' : ''}${index >= last ? ' at-max' : ''}" data-current-index="${index}" style="left: ${pillLeft(index, radii.length)}">
             <button type="button" class="nearby-radius-step nearby-radius-step-prev" tabindex="-1" aria-label="${t('radiusPrev') || 'smaller radius'}">&lsaquo;</button>
-            <span class="nearby-radius-pill-value">${current}</span>
+            <span class="nearby-radius-pill-value">${current} km</span>
             <button type="button" class="nearby-radius-step nearby-radius-step-next" tabindex="-1" aria-label="${t('radiusNext') || 'larger radius'}">&rsaquo;</button>
           </div>
           ${radii.map((_, i) => `<button class="nearby-radius-clickarea" data-index="${i}" style="left: ${pillLeft(i, radii.length)}"></button>`).join('')}
@@ -103,7 +102,7 @@ export function radiusSliderHtml(radii, current, nearest = 0) {
 /** Zahl in der Pille; an den Enden blendet das CSS den jeweiligen Pfeil aus @param {HTMLElement} pill @param {number[]} radii @param {number} index */
 export function setPillValue(pill, radii, index) {
   const value = pill.querySelector('.nearby-radius-pill-value');
-  if (value) value.textContent = String(radii[index]);
+  if (value) value.textContent = `${radii[index]} km`;
   pill.classList.toggle('at-min', index <= 0);
   pill.classList.toggle('at-max', index >= radii.length - 1);
   pill.dataset.currentIndex = String(index);

@@ -33,7 +33,7 @@ export class NearbyPanel {
     const inside = spaces.filter(space => space.distance <= radius).length;
     this.el.innerHTML = `
       <div class="nearby-mobile-row-top">
-        <span class="nearby-mobile-title"><b>${inside} ${appContext.i18n?.spacesWord(inside) || 'Makerspaces'}</b>&nbsp;${t('nearLocation') || 'nahe'}&nbsp;<span class="nearby-mobile-place"></span></span>
+        <span class="nearby-mobile-title"><b>${inside}<span class="nearby-mobile-word"> ${appContext.i18n?.spacesWord(inside) || 'Makerspaces'}</span></b>&nbsp;${t('nearLocation') || 'nahe'}&nbsp;<span class="nearby-mobile-place"></span></span>
         ${closeButtonHtml(appContext.i18n?.t('close') || 'close', 'nearby-mobile-close')}
       </div>
       ${radiusSliderHtml(this.o.radii, radius, nearest)}
@@ -47,7 +47,9 @@ export class NearbyPanel {
   /** @param {string} place */
   setPlace(place) {
     const el = this.el?.querySelector('.nearby-mobile-place');
-    if (el) el.textContent = place;
+    if (!el) return;
+    const [, plz = place, town = ''] = /^(\d{4,5})( .*)$/.exec(place) ?? [];   // Ort einzeln: hochkant am Tablet bleibt nur die PLZ
+    el.replaceChildren(plz, Object.assign(document.createElement('span'), { className: 'nearby-mobile-town', textContent: town }));
   }
 
   close() {

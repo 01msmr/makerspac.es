@@ -1,4 +1,4 @@
-// tests/nearby-radius.test.js — Nearby-Umkreis: Pfeile ‹ › neben dem aktiven Wert, „Umkreis (km)“, Werte ohne „km“, Schrittlogik
+// tests/nearby-radius.test.js — Nearby-Umkreis: Pfeile ‹ › neben dem aktiven Wert, Werte ohne „km“, Schrittlogik
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -32,20 +32,20 @@ test('steppedRadius: ein Schritt kleiner/größer, an den Enden ohne Wirkung (Pf
 
 test('setPillValue: zeigt nur die Zahl; at-min / at-max an den Enden (Pfeil dort weg)', () => {
   const pill = fakePill();
-  setPillValue(pill, RADII, 0);  assert.equal(pill.value.textContent, '10'); assert.ok(pill.classes.has('at-min') && !pill.classes.has('at-max'));
+  setPillValue(pill, RADII, 0);  assert.equal(pill.value.textContent, '10 km'); assert.ok(pill.classes.has('at-min') && !pill.classes.has('at-max'));
   setPillValue(pill, RADII, 2);  assert.ok(!pill.classes.has('at-min') && !pill.classes.has('at-max'));
   setPillValue(pill, RADII, 4);  assert.ok(!pill.classes.has('at-min') && pill.classes.has('at-max'));
 });
 
-test('Slider-HTML: „Umkreis (km)“, Werte ohne „km“, Pfeile ‹ › als Buttons in der Pille (ohne Tab-Stopp, mit aria-label), at-max am Ende', () => {
+test('Slider-HTML: keine Beschriftung davor, „km“ nur in der Pille, Pfeile ‹ › als Buttons in der Pille (ohne Tab-Stopp, mit aria-label), at-max am Ende', () => {
   const html = radiusSliderHtml(RADII, 65);
-  assert.match(html, /Umkreis \(km\)/);
-  assert.ok(!/\bkm<|&thinsp;km| km/.test(html.replace('Umkreis (km)', '')), 'Werte und Pille ohne „km“');
+  assert.match(html, /aria-label="Umkreis \(km\)"/);
+  assert.doesNotMatch(html, /label-prefix/);
   assert.deepEqual([...html.matchAll(/class="nearby-radius-label[^"]*"[^>]*>(\d+)</g)].map(m => m[1]), ['10', '15', '25', '40', '65']);
   assert.match(html, /nearby-radius-step-prev" tabindex="-1" aria-label="[^"]+">&lsaquo;</);
   assert.match(html, /nearby-radius-step-next" tabindex="-1" aria-label="[^"]+">&rsaquo;</);
   assert.match(html, /class="nearby-radius-pill at-max"/);
-  assert.match(html, /nearby-radius-pill-value">65</);
+  assert.match(html, /nearby-radius-pill-value">65 km</);
   const first = radiusSliderHtml(RADII, 10);
   assert.match(first, /class="nearby-radius-pill at-min"/);
 });
