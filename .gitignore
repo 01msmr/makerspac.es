@@ -22,7 +22,8 @@ node_modules/
 package-lock.json
 
 # AI / Internal
-.claude/
+.claude/*
+!.claude/rules/
 # Laufzeitdaten der Push-Abos (nie committen); .htaccess bleibt
 push/data/*.json
 push/data/vapid.php
