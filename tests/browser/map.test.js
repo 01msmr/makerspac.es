@@ -39,7 +39,7 @@ const tap = (page, fingers, { move = false } = {}) => page.evaluate(({ fingers, 
   fire('touchend', []);
 }, { fingers, move });
 
-/** Läuft in der Seite: größter Abstand der Linie von ihren drei Bezugspunkten (Pin-Spitze, Listenkante, Mitte des sichtbaren Eintrags) in px; keine Linie = Infinity */
+/** Läuft in der Seite: größter Abstand der Linie von ihren drei Bezugspunkten (Pin-Spitze, Ansatz 4 px hinter der Listenkante = TUCK, Mitte des sichtbaren Eintrags) in px; keine Linie = Infinity */
 function gapInPage() {
   const el = document.querySelector('.connection-line'), item = document.querySelector('.listing-item.active');
   if (!el || !item) return Infinity;
@@ -49,7 +49,7 @@ function gapInPage() {
   const icon = window.app.markerById.get(Number(item.dataset.locationId))._icon, box = icon.getBoundingClientRect(), css = getComputedStyle(icon);
   const pin = [box.left - parseFloat(css.marginLeft), box.top - parseFloat(css.marginTop)];
   const row = item.getBoundingClientRect(), list = item.parentElement.getBoundingClientRect(), frame = item.closest('.dropdown-main, .nearby-popover').getBoundingClientRect();
-  return Math.max(Math.hypot(at.left + end[0] - pin[0], at.top + end[1] - pin[1]), Math.abs(at.left + start[0] - frame.left), Math.abs(at.top + start[1] - Math.max(row.top, list.top)));
+  return Math.max(Math.hypot(at.left + end[0] - pin[0], at.top + end[1] - pin[1]), Math.abs(at.left + start[0] - frame.left - 4), Math.abs(at.top + start[1] - Math.max(row.top, list.top)));
 }
 const lineGap = page => page.evaluate(gapInPage);
 

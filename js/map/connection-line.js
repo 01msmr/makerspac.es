@@ -21,6 +21,7 @@ function lift(icon) {
 const TAIL_WIDTH = 82;   // Schweif von der Listenkante bis zur Linie
 const CORNER = 30;       // Umriss des Rahmens reicht so weit in die Liste (runde Ecke unten; wie viel davon gemalt wird, regelt das CSS)
 const FRAME_LEFT = 20;   // so weit reicht das ::after des Rahmens nach links (= Reichweite des Schattens nach links, main-components.css)
+const TUCK = 4;          // so weit setzt der Schweif hinter der Listenkante an; der Eintrag hat dort dieselbe Farbe (weiter rechts blitzte oben und unten der Rand durch)
 const BEND_STEPS = 12;   // Stützstellen des mitbiegenden Schweifendes
 const SVG = 'http://www.w3.org/2000/svg';
 const OVERLAP = 28;      // so weit vor dem Ende der Verengung beginnt schon der erste Bogen: der Schweif biegt mit
@@ -190,13 +191,13 @@ function draw() {
   line.style.left = `${origin.x}px`;
   line.style.top = `${origin.y}px`;
   line.style.color = color;
-  const { bend, stroke } = linePath({ x: x - TAIL_WIDTH, y }, pin, w, h), [tail, rest] = line.children;
-  tail.setAttribute('d', tailPath(x, y, h, w, bend, 0, OVERLAP));
+  const { bend, stroke } = linePath({ x: x + TUCK - TAIL_WIDTH, y }, pin, w, h), [tail, rest] = line.children;
+  tail.setAttribute('d', tailPath(x + TUCK, y, h, w, bend, 0, OVERLAP));
   rest.setAttribute('d', stroke);
   rest.setAttribute('stroke-width', String(weight));
   frame = box;
   lift(marker._icon ?? null);
-  frame.style.setProperty('--tail', `path("${tailPath(FRAME_LEFT, top + h - snap(edge.top), h, w, '', CORNER)}")`);
+  frame.style.setProperty('--tail', `path("${tailPath(FRAME_LEFT + TUCK, top + h - snap(edge.top), h, w, '', CORNER)}")`);
   frame.style.setProperty('--tail-color', color);
 }
 
