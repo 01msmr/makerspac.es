@@ -522,20 +522,15 @@ class SearchFilter {
       }
     });
 
-    // Batch-Operationen: MarkerCluster baut den Baum nur einmal neu
-    if (toRemove.length) {
-      if (isClusteringActive) {
-        clusterGroup.removeLayers(toRemove);
-      } else {
-        toRemove.forEach(m => map.removeLayer(m));
+    if (isClusteringActive) {
+      // Andere Menge: ganz neu aufbauen, sonst hingen die Kreise am Verlauf der Filter
+      if (toRemove.length || toAdd.length) {
+        toRemove.forEach(m => map.removeLayer(m));   // einzeln dazugelegte (Popup im Kreis)
+        appContext.mapUtils.rebuildClusters(new Set(this.allMarkers.filter(marker => newVisibleIds.has(marker.locationId))));
       }
-    }
-    if (toAdd.length) {
-      if (isClusteringActive) {
-        clusterGroup.addLayers(toAdd);
-      } else {
-        toAdd.forEach(m => map.addLayer(m));
-      }
+    } else {
+      toRemove.forEach(m => map.removeLayer(m));
+      toAdd.forEach(m => map.addLayer(m));
     }
 
     this._visibleMarkerIds = newVisibleIds;

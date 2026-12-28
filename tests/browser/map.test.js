@@ -794,6 +794,27 @@ test('Karte', { concurrency: 4 }, async t => {
       await until(async () => assert.equal(await faded(), 0));
     }, { hash: '#/germany' }),
 
+    flow('Gleiche Pins, gleiche Kreise: nach Filter ab und an und nach einer Reparatur wie beim Start', PHONE, async page => {
+      await settledZoom(page);
+      const circles = () => page.evaluate(() => window.app.clusterGroup.getLayers().map(m => window.app.clusterGroup.getVisibleParent(m)?.getChildCount?.() ?? 1).sort((a, b) => a - b).join());
+      const view = await page.evaluate(() => [window.app.map.getCenter(), window.app.map.getZoom()]);
+      const home = async () => { await page.waitForTimeout(1500); await page.evaluate(([c, z]) => window.app.map.setView(c, z, { animate: false }), view); await page.waitForTimeout(800); };
+      await home();
+      const start = await circles();
+      await page.evaluate(() => document.querySelector('.pill-clear-x').click());   // alle Länder
+      await home();
+      await page.evaluate(() => window.app.routingManager.applyCountryFilter('Germany'));
+      await home();
+      assert.equal(await circles(), start, 'nach Filter ab und an');
+      await page.evaluate(() => {
+        const group = window.app.clusterGroup, parent = group._featureGroup.getLayers().find(l => l._childClusters?.length);
+        group._featureGroup.addLayer(parent._childClusters[0]);
+        document.dispatchEvent(new Event('visibilitychange'));
+      });
+      await home();
+      assert.equal(await circles(), start, 'nach der Reparatur');
+    }, { hash: '#/germany' }),
+
     flow('Demo endet, sobald die App in den Hintergrund geht', PHONE, async page => {
       await settledZoom(page);
       await until(async () => {

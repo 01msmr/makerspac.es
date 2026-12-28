@@ -56,6 +56,16 @@ export function setClusterHits(count) {
   return true;
 }
 
+/**
+ * Die Gruppe neu aufbauen, immer in derselben Reihenfolge: Die Kreise hängen davon ab, wann ein Pin dazukommt. So gehören zu denselben Pins
+ * dieselben Kreise, egal auf welchem Weg man dorthin kam (Start, Filter ab und wieder an, Reparatur).
+ * @param {Set<any>} pins die Pins, die in die Gruppe sollen
+ */
+export function rebuildClusters(pins) {
+  clusterGroup.clearLayers();
+  clusterGroup.addLayers(getAllMarkers().filter((/** @type {any} */ marker) => pins.has(marker)));
+}
+
 /** Aus der Gruppe und einzeln liegende von der Karte */
 function removeAllPins() {
   clusterGroup.clearLayers();
@@ -114,10 +124,7 @@ function markTouch() {
 function healClusters() {
   if (!isEnabled) return;
   const drawn = clusterGroup._featureGroup.getLayers().flatMap(members);
-  if (new Set(drawn).size === drawn.length) return;
-  const pins = clusterGroup.getLayers();
-  clusterGroup.clearLayers();
-  clusterGroup.addLayers(pins);
+  if (new Set(drawn).size !== drawn.length) rebuildClusters(new Set(clusterGroup.getLayers()));
 }
 let healTimer = 0;
 const healSoon = () => { clearTimeout(healTimer); healTimer = window.setTimeout(healClusters, 700); };   // nach der Animation (0,3 s)

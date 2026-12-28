@@ -180,9 +180,9 @@ test('resetMarkerDiff: updateMarkers fügt danach alle Marker erneut hinzu', asy
   const { appContext } = await import('../js/shared/app-context.js');
   const fakeMarkers = MOCK_LOCATIONS.map(l => ({ locationId: l.ID, options: {}, setIcon: noop }));
   const added = [];
-  appContext.clusterGroup = { addLayers: (arr) => added.push(...arr), removeLayers: noop };
+  appContext.clusterGroup = {};
   appContext.map = { addLayer: noop, removeLayer: noop };
-  appContext.mapUtils = { isClusteringEnabled: () => true };
+  appContext.mapUtils = { isClusteringEnabled: () => true, rebuildClusters: pins => added.push(...pins) };
   MOCK_LOCATIONS.forEach(l => appContext.locationById.set(l.ID, l));
 
   const sf = new SearchFilter(MOCK_LOCATIONS, fakeMarkers, MOCK_ICONS);
