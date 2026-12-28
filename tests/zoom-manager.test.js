@@ -31,10 +31,11 @@ Object.defineProperty(global, 'navigator', { value: { languages: ['de-DE'], lang
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
 
-let computePolygonFit, findFitTranslation;
+let computePolygonFit, findFitTranslation, clearTopShift;
 before(async () => {
   const m = await import('../js/map/zoom-manager.js');
   computePolygonFit = m.computePolygonFit;
+  clearTopShift = m.clearTopShift;
   findFitTranslation = m.findFitTranslation;
 });
 
@@ -133,4 +134,12 @@ test('maxScale wird respektiert (Max-Zoom-Kappung)', () => {
 test('findFitTranslation: unlösbar → null (Punkte breiter als Viewport)', () => {
   const pts = [{ x: 0, y: 0 }, { x: 2000, y: 0 }];
   assert.equal(findFitTranslation(pts, 1000, 800, null, null, M), null);
+});
+
+test('clearTopShift: kein Pin halb unter dem oberen Rand; schiebt nur, wenn unten Platz ist', () => {
+  assert.equal(clearTopShift([300, 500], 108, 100), 0, 'nichts angeschnitten');
+  assert.equal(clearTopShift([-20, 300], 108, 100), 0, 'ganz außerhalb zählt nicht');
+  assert.equal(clearTopShift([50, 300], 108, 100), 58);
+  assert.equal(clearTopShift([50, -10], 108, 130), 118, 'was dabei neu hereinrutscht, wird auch ganz sichtbar');
+  assert.equal(clearTopShift([10, 300], 108, 40), 0, 'zu wenig Platz unten: Ausschnitt bleibt');
 });

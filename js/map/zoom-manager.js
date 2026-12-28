@@ -1,6 +1,6 @@
 import AppConfig, { POPUP_PIN_MARGIN, popupAnchorY } from '../shared/config.js';
 import { appContext } from '../shared/app-context.js';
-import { isMobileUI, safeTop } from '../shared/layout-mode.js';
+import { isMobileUI, safeTop, isPhone } from '../shared/layout-mode.js';
 
 /** „/zoom“ im Suchfeld schaltet die Zoom-Anzeige (pure) */
 export const isZoomCommand = value => /^\/zoom$/i.test(String(value ?? '').trim());
@@ -36,6 +36,8 @@ const PIN_UP = -popupAnchorY();
 const FIT_MARGINS = { top: GAP + PIN_UP, right: POPUP_PIN_MARGIN, bottom: 36, left: POPUP_PIN_MARGIN };
 /** Nah heran wachsen die Ränder, damit um die äußeren Pins Stadt zu sehen bleibt: bis Stufe 11 wie oben, ab 14 AppConfig.settings.fitContextShare
  * der kürzeren Seite, mindestens CONTEXT_MIN_PX (sonst bliebe am Handy kaum mehr als bisher) */
+/** Handy, senkrecht: doppelter Mindestabstand (GAP ist schon in den Rändern), sonst klebt ein Pin an der Dynamic Island. Unten dazu „‹“, Trefferzahl, Quellenangabe (72 px) */
+const PHONE_AIR = GAP, PHONE_BOTTOM = 72 + 2 * GAP;
 const CONTEXT_FROM = 11, CONTEXT_FULL = 14, CONTEXT_MIN_PX = 80;
 /** @param {number} zoom @param {number} shorter kürzere Kartenseite (px) @param {{top:number,right:number,bottom:number,left:number}} base (pure) */
 function contextMargins(zoom, shorter, base) {
@@ -153,6 +155,19 @@ function computePolygonFit(pts, mapW, mapH, leftUI, rightUI, opts) {
     if (t) { best = { scale: s, ...t }; lo = s; } else { hi = s; }
   }
   return best ?? fallback();
+}
+
+/**
+ * Wie weit den Ausschnitt nach unten schieben, damit oben kein Pin halb unter der Statusleiste bzw. am Rand steckt (auch keiner, der gar nicht zum Ziel
+ * gehört): kleinste Verschiebung, nach der keine Spitze zwischen 0 und `limit` liegt. Reicht die Luft unten (`slack`) nicht: 0. (pure)
+ * @param {number[]} tips y der Pin-Spitzen im Ausschnitt @param {number} limit ab hier ist ein Pin ganz zu sehen @param {number} slack
+ */
+function clearTopShift(tips, limit, slack) {
+  for (let shift = 0, cut; shift <= slack; shift += limit - Math.min(...cut)) {
+    cut = tips.map(y => y + shift).filter(y => y > 0 && y < limit);
+    if (!cut.length) return shift;
+  }
+  return 0;
 }
 
 class ZoomManager {
@@ -404,14 +419,23 @@ class ZoomManager {
 
     const { leftUI, rightUI } = this._getUIExclusionRects();
     const maxZoom = this.map.getMaxZoom();
+    const phone = isPhone(), top = safeTop() + (phone ? PHONE_AIR : 0);
+    const bottom = (/** @type {number} */ margin) => (phone ? Math.max(margin, PHONE_BOTTOM) : margin);
     const fitWith = (/** @type {typeof FIT_MARGINS} */ margins) => computePolygonFit(pts, mapSize.x, mapSize.y, leftUI, rightUI, {
       ...margins,
-      top: margins.top + safeTop(),
+      top: margins.top + top,
+      bottom: bottom(margins.bottom),
       maxScale: Number.isFinite(maxZoom) ? 2 ** (maxZoom - zRef) : undefined,
     });
-    let fit = fitWith(FIT_MARGINS);
+    let margins = FIT_MARGINS, fit = fitWith(margins);
     const zoomTight = zRef + Math.log2(fit.scale);
-    if (zoomTight > CONTEXT_FROM) fit = fitWith(contextMargins(zoomTight, Math.min(mapSize.x, mapSize.y), FIT_MARGINS));
+    if (zoomTight > CONTEXT_FROM) fit = fitWith(margins = contextMargins(zoomTight, Math.min(mapSize.x, mapSize.y), FIT_MARGINS));
+    if (phone) {   // auch Nachbarn des Ziels nicht halb unter der Statusleiste stehen lassen
+      const at = (/** @type {any} */ p) => ({ x: p.x * fit.scale + fit.tx, y: p.y * fit.scale + fit.ty });
+      const tips = (appContext.clusterGroup?.getLayers() ?? []).map((/** @type {any} */ m) => at(this.map.project(m.getLatLng(), zRef)))
+        .filter((/** @type {any} */ p) => p.x > 0 && p.x < mapSize.x).map((/** @type {any} */ p) => p.y);
+      fit.ty += clearTopShift(tips, top + PIN_UP, mapSize.y - bottom(margins.bottom) - Math.max(...pts.map(p => at(p).y)));
+    }
 
     const zoom = zRef + Math.log2(fit.scale);
     // Container-Punkt (W/2 − tx, H/2 − ty) ist die Projektion des Map-Centers
@@ -688,5 +712,5 @@ class ZoomManager {
 }
 
 
-export { ZoomManager, computePolygonFit, findFitTranslation };
+export { ZoomManager, computePolygonFit, findFitTranslation, clearTopShift };
 export const zoomManager = new ZoomManager();
