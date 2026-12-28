@@ -447,11 +447,15 @@ class ZoomManager {
       ({ leftUI, rightUI } = this._getUIExclusionRects(OVERVIEW_EDGE - GAP));
       floor = 0;   // unten ebenso eng, gemessen ab der Oberkante des Quellenhinweises
       const credit = /** @type {HTMLElement|null} */ (this.map.getContainer().querySelector('.leaflet-control-attribution'))?.offsetHeight ?? 0;
-      // sichtbar gleich viel Rest: mittig zwischen Unterkante Logo/Zahnrad und Oberkante Hinweis
-      balance = (Math.max(top, ...[leftUI, rightUI].map(ui => (ui ? ui.bottom - OVERVIEW_EDGE : 0))) + mapSize.y - credit) / 2;
       margins = { top: OVERVIEW_EDGE, right: OVERVIEW_EDGE, bottom: credit + OVERVIEW_EDGE, left: OVERVIEW_EDGE };
       fit = fitWith(margins);   // Kreise öffnen kein Popup; 25 = halber Cluster-Radius: so nah liegende Pins stecken sicher in einem Kreis
       if (loneAtSide(pts, 25 / fit.scale)) fit = fitWith(margins = { ...margins, left: FIT_MARGINS.left, right: FIT_MARGINS.right });
+    }
+    if (phone) {   // sichtbar gleich viel Rest oben und unten: mittig zwischen Logo/Zahnrad und Quellenhinweis; Pins ragen nach oben, Kreise nicht
+      const up = overview ? OVERVIEW_EDGE - GAP : PIN_UP, head = Math.max(top, ...[leftUI, rightUI].map(ui => (ui ? ui.bottom - GAP - up : 0)));
+      const credit = /** @type {HTMLElement|null} */ (this.map.getContainer().querySelector('.leaflet-control-attribution'))?.offsetHeight ?? 0;
+      balance = (head + mapSize.y - credit) / 2 + (overview ? 0 : PIN_UP / 2);
+      fit = fitWith(margins);
     }
     if (zoomTight > CONTEXT_FROM) fit = fitWith(margins = contextMargins(zoomTight, Math.min(mapSize.x, mapSize.y), FIT_MARGINS));
     if (phone) {   // auch Nachbarn des Ziels nicht halb unter der Statusleiste stehen lassen
