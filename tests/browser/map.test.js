@@ -749,6 +749,35 @@ test('Karte', { concurrency: 4 }, async t => {
       }
     }),
 
+    flow('Desktop: Klick auf einen Pin verbindet ihn mit seinem Eintrag; Popup zu = keine Linie; ↓ geht von dort weiter', DESKTOP, async page => {
+      await settledZoom(page);
+      const id = await page.evaluate(() => {   // ein Space allein im Ausschnitt
+        const app = window.app, marker = app.markerById.get([...app.locationById.values()].find(l => /SonnenLab/i.test(l.name)).ID);
+        app.map.setView(marker.getLatLng(), 14, { animate: false });
+        return marker.locationId;
+      });
+      const state = () => page.evaluate(() => {
+        const items = [...document.querySelectorAll('#suggestions-dropdown .listing-item')];
+        return { line: !!document.querySelector('.connection-line path[d^="M"]'), at: items.findIndex(i => i.classList.contains('active')), id: Number(items.find(i => i.classList.contains('active'))?.dataset.locationId) };
+      });
+      await page.waitForFunction(id => window.app.markerById.get(id)._icon, id);
+      const pin = await page.evaluate(id => window.app.markerById.get(id)._icon.getBoundingClientRect().toJSON(), id);
+      const click = () => page.mouse.click(pin.x + pin.width / 2, pin.y + pin.height / 3);
+      let clicked;
+      const connected = () => until(async () => { clicked = await state(); assert.deepEqual([clicked.line, clicked.id], [true, id]); });
+      await click();
+      await connected();
+      await page.evaluate(() => window.app.map.closePopup());
+      await until(async () => assert.equal((await state()).line, false, 'Popup zu: keine Linie'));
+      await page.waitForTimeout(600);   // sonst zählt der zweite Klick als Doppelklick
+      await click();
+      await connected();
+      await page.keyboard.press('ArrowDown');
+      await until(async () => assert.equal((await state()).at, clicked.at + 1, '↓ nimmt den Eintrag darunter'));
+      await page.keyboard.press('ArrowUp');
+      await until(async () => assert.equal((await state()).at, clicked.at));
+    }, { hash: '#/germany' }),
+
     flow('Desktop: Linie und Schweif bleiben an Eintrag und Pin: Karte ziehen, zoomen, Liste rollen; Eintrag hinausgerollt = keine Linie', DESKTOP, async page => {
       await settledZoom(page);
       const items = page.locator('#suggestions-dropdown .listing-item'), row = await items.nth(1).boundingBox();

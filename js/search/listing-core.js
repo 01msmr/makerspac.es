@@ -55,6 +55,7 @@ class ListingCore {
   constructor() {
     this.currentHoverItem = null;
     this.keyboardIndex = -1;
+    /** @type {number|null} Space des fest offenen Popups */ this.stickyId = null;
     this.dropdownItems = [];
     this.connectionWeight = AppConfig.settings.connectionWeightSearch;
     this.popupTimeout = null;
@@ -476,7 +477,7 @@ class ListingCore {
     // NUR visuelle Effekte entfernen - CSS-Klassen werden woanders verwaltet!
     this.isDropdownHovering = false;
     this.currentHoverItem = null;
-    disconnect();
+    this.updateConnection();   // zurück zum fest offenen Popup, sonst keine Linie
 
     if (this.popupTimeout) {
       clearTimeout(this.popupTimeout);
@@ -599,9 +600,26 @@ class ListingCore {
 
   /** Markierten Eintrag mit seinem Pin verbinden; auch nach jeder Bewegung der Liste aufrufen */
   updateConnection() {
-    const item = this.currentHoverItem, location = item && this.getLocationFromItem(item), marker = location && this.findMarkerByLocation(location);
-    if (marker) connect(item, marker, statusFillVar(location), this.connectionWeight);
+    const item = this.currentHoverItem ?? this._stickyItem(), location = item && this.getLocationFromItem(item), marker = location && this.findMarkerByLocation(location);
+    if (marker) connect(item, marker, statusFillVar(location), this.connectionWeight ?? AppConfig.settings.connectionWeightSearch);
     else disconnect();
+  }
+
+  /** Eintrag des fest offenen Popups in der Trefferliste */
+  _stickyItem() {
+    return this.stickyId == null ? null : document.querySelector(`#suggestions-dropdown .listing-item[data-location-id="${this.stickyId}"]`);
+  }
+
+  /**
+   * Fest offenes Popup (oder keines): Die Linie verbindet es mit seinem Eintrag, und ↑/↓ gehen von dort weiter. Nur am Desktop.
+   * @param {number|null} id
+   */
+  setSticky(id) {
+    if (isTouch() || isPhone()) return;
+    this.stickyId = id;
+    const item = this._stickyItem();
+    if (item) this.keyboardIndex = Array.from(document.querySelectorAll('#suggestions-dropdown .listing-item')).indexOf(item);
+    this.updateConnection();
   }
 
   /** Nichts mehr markiert, Linie weg */

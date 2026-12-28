@@ -64,6 +64,7 @@ export class ResultList {
     }
     this.el.appendChild(fragment);
     listingCore.setupItemListeners(this.el, { onItemClick, connectionWeight: AppConfig.settings.connectionWeightSearch });
+    if (listingCore.stickyId != null) listingCore.setSticky(listingCore.stickyId);   // Popup noch offen: Linie und Tastaturplatz am neuen Eintrag
   }
 
   /** Kein Treffer: sagen, woran es liegt, und den Weg heraus anbieten (nur Knöpfe, die auch etwas ändern) */

@@ -384,6 +384,7 @@ function _applyPopupCloseHandler(marker) {
     if (currentStickyMarker === marker) {
       currentStickyMarker = null;
       isPopupSticky = false;
+      appContext.searchHeader?.listingCore.setSticky(null);
     }
   });
 }
@@ -465,6 +466,7 @@ function setStickyPopup(marker) {
   }
   currentStickyMarker = marker;
   isPopupSticky = true;
+  requestAnimationFrame(() => { if (currentStickyMarker === marker) appContext.searchHeader?.listingCore.setSticky(marker.locationId); });   // nach dem Markieren und Rollen der Liste
 }
 
 // ─── Init-Wrapper ───────────────────────────────────────────────────────────
