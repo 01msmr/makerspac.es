@@ -77,6 +77,51 @@ function clusterIcon(cluster) {
   return new L.DivIcon({ html: `<div>${count}<span class="visually-hidden"> ${appContext.i18n?.spacesWord(count) || 'makerspaces'}</span></div>`, className: `marker-cluster marker-cluster-${name}`, iconSize: [size, size] });
 }
 
+// ── Angetippter Kreis: die übrigen Spaces verblassen, bis man die Karte weiterbewegt ──
+/** So weit darf die Karte wandern (Anteil der kürzeren Seite) bzw. der Zoom sich ändern, dann gilt wieder alles gleich */
+const FOCUS_PAN = 0.25, FOCUS_ZOOM = 1;
+/** @type {Set<number>|null} */ let circle = null;
+/** @type {{center: any, zoom: number}|null} Ausschnitt bei der ersten Berührung: ab hier zählt das Weiterbewegen */ let arrived = null;
+let faded = false;
+
+const members = (/** @type {any} */ layer) => (layer.getAllChildMarkers ? layer.getAllChildMarkers() : [layer]);
+function paintFocus() {
+  for (const layer of clusterGroup._featureGroup.getLayers()) {
+    layer._icon?.classList.toggle('is-faded', faded && !members(layer).some((/** @type {any} */ m) => circle?.has(m.locationId)));
+  }
+}
+function followFocus() {
+  const next = appContext.searchHeader?.searchFilter?.circle ?? null;
+  if (next !== circle) { circle = next; faded = !!next; arrived = null; }
+  requestAnimationFrame(paintFocus);
+}
+function leaveFocusOnMove() {
+  if (!faded || !arrived) return;
+  const size = map.getSize(), moved = map.latLngToContainerPoint(arrived.center).distanceTo(size.divideBy(2));
+  faded = moved <= Math.min(size.x, size.y) * FOCUS_PAN && Math.abs(map.getZoom() - arrived.zoom) < FOCUS_ZOOM;
+  paintFocus();
+}
+
+/** Finger/Maus auf der Karte: Eigene Fahrten (Hinflug, Höhenänderung) zählen nicht als Weiterbewegen */
+function markTouch() {
+  if (faded) arrived ||= { center: map.getCenter(), zoom: map.getZoom() };
+}
+
+/**
+ * Selbstheilung: Steht ein Pin in zwei gezeichneten Kreisen (Zoom-Animation hängen geblieben, etwa weil das System die App eingefroren hatte),
+ * alle Kreise neu aufbauen.
+ */
+function healClusters() {
+  if (!isEnabled) return;
+  const drawn = clusterGroup._featureGroup.getLayers().flatMap(members);
+  if (new Set(drawn).size === drawn.length) return;
+  const pins = clusterGroup.getLayers();
+  clusterGroup.clearLayers();
+  clusterGroup.addLayers(pins);
+}
+let healTimer = 0;
+const healSoon = () => { clearTimeout(healTimer); healTimer = window.setTimeout(healClusters, 700); };   // nach der Animation (0,3 s)
+
 /** @param {any} leafletMap */
 export function initClusters(leafletMap) {
   map = leafletMap;
@@ -96,8 +141,13 @@ export function initClusters(leafletMap) {
   });
   map.addLayer(clusterGroup);
   appContext.clusterGroup = clusterGroup;
-  clusterGroup._featureGroup.on('layeradd', (/** @type {any} */ e) => { shrink(e.layer); shrinkSoon(); });   // sofort: ein neuer Pin erscheint gleich in seiner Größe
+  clusterGroup._featureGroup.on('layeradd', (/** @type {any} */ e) => { shrink(e.layer); shrinkSoon(); if (faded) requestAnimationFrame(paintFocus); });   // sofort: ein neuer Pin erscheint gleich in seiner Größe
   map.on('zoomend moveend', shrinkCrowded);
+  map.on('moveend', () => { leaveFocusOnMove(); healSoon(); });
+  map.on('popupclose', () => { if (faded) requestAnimationFrame(paintFocus); });   // das Symbol wird dabei neu gesetzt
+  document.addEventListener('filterResultsChanged', followFocus);
+  for (const type of ['pointerdown', 'wheel']) map.getContainer().addEventListener(type, markTouch, { passive: true });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) healSoon(); });
   document.addEventListener('filterResultsChanged', shrinkSoon);   // auch nach Status-Updates: neue Symbole verlieren die Klasse
   clusterGroup.on('clusterclick', (/** @type {any} */ e) => openCluster(e.layer));
   if (isTouch()) openOnNearTap(); else nameOnHover();

@@ -779,23 +779,47 @@ test('Karte', { concurrency: 4 }, async t => {
       assert.ok(isGone, 'hinausgerollt');
     }),
 
-    flow('Handy: nach dem Tippen auf einen Kreis sitzen seine Spaces mittig zwischen Logo und Quellenhinweis', PHONE, async page => {
+    flow('Handy: nach dem Tippen auf einen Kreis verblassen die übrigen Spaces, bis man die Karte verschiebt', PHONE, async page => {
       await settledZoom(page);
-      const size = () => page.locator('.marker-cluster').evaluateAll(list => Math.max(...list.map(el => parseInt(el.textContent, 10))));
-      const circle = page.locator('.marker-cluster', { hasText: new RegExp(`^${await size()} `) }).first();
-      await page.evaluate(() => { const { clusterGroup, map } = window.app; window.__ids = []; clusterGroup.on('clusterclick', e => { window.__ids = e.layer.getAllChildMarkers(); }); void map; });
-      await circle.click();
+      const faded = () => page.locator('.leaflet-marker-icon.is-faded').count();
+      await page.locator('.marker-cluster', { hasText: /^9 / }).first().click();
       await page.waitForTimeout(1500);
+      await page.evaluate(() => window.app.map.zoomOut(3, { animate: false }));   // am Ziel stehen sonst keine Nachbarn im Bild
+      await until(async () => assert.ok(await faded() > 0, 'die übrigen verblassen'));
+      assert.ok(await page.locator('.leaflet-marker-icon:not(.is-faded)').count() > 0, 'die angetippten nicht');
+      await page.evaluate(() => window.app.map.getContainer().dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })));   // Finger aufgesetzt
+      await page.evaluate(() => window.app.map.panBy([40, 0], { animate: false }));
+      assert.ok(await faded() > 0, 'ein kleiner Schubs ändert nichts');
+      await page.evaluate(() => window.app.map.panBy([150, 0], { animate: false }));
+      await until(async () => assert.equal(await faded(), 0));
+    }, { hash: '#/germany' }),
+
+    flow('Demo endet, sobald die App in den Hintergrund geht', PHONE, async page => {
       await settledZoom(page);
-      const free = await page.evaluate(() => {
-        const { map } = window.app, box = map.getContainer().getBoundingClientRect(), rect = sel => document.querySelector(sel).getBoundingClientRect();
-        const at = window.__ids.map(m => map.latLngToContainerPoint(m.getLatLng())), ys = at.map(p => p.y);
-        const head = Math.max(rect('.title-bar').bottom, rect('.settings-switcher').bottom) - box.top, foot = rect('.leaflet-control-attribution').top - box.top;
-        return { count: at.length, top: Math.min(...ys) - 41 - head, bottom: foot - Math.max(...ys) };
+      await until(async () => {
+        await page.evaluate(() => { const bar = document.getElementById('search-bar'); bar.value = '/demo'; bar.dispatchEvent(new Event('input', { bubbles: true })); });
+        assert.equal(await page.locator('#demo-indicator').isVisible(), true);
       });
-      assert.ok(free.count > 5, `${free.count} Spaces`);
-      assert.ok(free.top >= 0 && free.bottom >= 0, JSON.stringify(free));
-      assert.ok(Math.abs(free.top - free.bottom) <= 12, `nicht mittig: ${JSON.stringify(free)}`);
+      await page.evaluate(() => {
+        Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
+        document.dispatchEvent(new Event('visibilitychange'));
+      });
+      await until(async () => assert.equal(await page.locator('#demo-indicator').isVisible(), false));
+    }),
+
+    flow('Hängende Kreise (Pin doppelt gezeichnet) werden beim Zurückkehren neu aufgebaut', PHONE, async page => {
+      await settledZoom(page);
+      const twice = () => page.evaluate(() => {
+        const drawn = window.app.clusterGroup._featureGroup.getLayers().flatMap(l => (l.getAllChildMarkers ? l.getAllChildMarkers() : [l]));
+        return drawn.length - new Set(drawn).size;
+      });
+      await page.evaluate(() => {   // wie nach einer eingefrorenen Animation: ein Unterkreis bleibt unter seinem Kreis liegen
+        const group = window.app.clusterGroup, parent = group._featureGroup.getLayers().find(l => l._childClusters?.length);
+        group._featureGroup.addLayer(parent._childClusters[0]);
+      });
+      assert.ok(await twice() > 0);
+      await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+      await until(async () => assert.equal(await twice(), 0));
     }, { hash: '#/germany' }),
 
     flow('Klick auf einen Kreis: Liste zeigt nur seine Spaces (Chip mit Ort), die übrigen Pins bleiben; Chip und Escape stellen Liste und Ausschnitt wieder her', DESKTOP, async page => {

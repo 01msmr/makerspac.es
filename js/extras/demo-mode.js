@@ -391,6 +391,12 @@ export class DemoMode extends _DemoBase {
     };
     ['pointermove', 'keydown', 'mousedown', 'touchstart', 'wheel']
       .forEach(e => document.addEventListener(e, reset, { passive: true }));
+    // Im Hintergrund weder Demo noch Frist: Das System hält Zeitgeber an und löste sie sonst beim Öffnen der App sofort aus
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) { reset(); return; }
+      clearTimeout(this._inactT);
+      _runningDemo?.stop();
+    });
     reset();
   }
 

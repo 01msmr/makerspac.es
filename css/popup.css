@@ -538,4 +538,7 @@ a.popup-visit-row:active > i { color: white; }
   padding: 2px 4px;
   margin: -2px -4px;
 }
+
+/* Flagge vor der PLZ, ohne Rand so hoch wie ihre Ziffern; overflow + margin setzen sie auf die Grundlinie, der Rand steht darunter über */
+.popup-flag { font-size: 0.72em; overflow: hidden; margin-bottom: -1px; }
 }

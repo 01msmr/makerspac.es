@@ -124,7 +124,7 @@ export function buildPopupHTML(location, opts = {}) {
           <i></i>
           <div class="popup-address-lines">
             <div>${streetName} ${streetNumber}<span class="streetext">${streetExt}</span></div>
-            <div>${AppConfig.zfill(location.loc?.plz || '', countryName)} <b>${location.loc?.city || ''}</b> <span class="fi fi-${AppConfig.getCountryCode(countryName)}" role="img" aria-label="${translatedCtry}"></span></div>
+            <div><span class="fi fi-${AppConfig.getCountryCode(countryName)} popup-flag" role="img" aria-label="${translatedCtry}"></span> ${AppConfig.zfill(location.loc?.plz || '', countryName)} <b>${location.loc?.city || ''}</b></div>
           </div>
         </a>
       </div>
