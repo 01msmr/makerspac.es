@@ -459,8 +459,8 @@ export class SearchHeader {
     const isCompact = isPhone() || isTouch();   // auch das schmale Desktop-Fenster
     const marker = this._findMarker(location);
     if (marker) {
-      if (isCompact) this._bringMarkerIntoView(marker);
-      this._openPopup(marker);
+      if (isCompact) this._bringMarkerIntoView(marker, () => this._openPopup(marker));
+      else this._openPopup(marker);
     }
     if (isCompact) this._markTapped(location);
     else this._focusOnLocation(location, marker);
@@ -477,14 +477,14 @@ export class SearchHeader {
     if (wasOpen) appContext.mapUtils?.setStickyPopup?.(marker);   // sonst übernimmt das der popupopen-Handler
   }
 
-  /** Touch: Pin aus dem Cluster holen, damit Popup + Pin sichtbar werden @param {any} marker */
-  _bringMarkerIntoView(marker) {
-    const { clusterGroup, map } = appContext;
-    // Pin außerhalb des Ausschnitts ist nicht gezeichnet (kein Elternteil) → sein Popup ginge nie auf: Karte zuerst dorthin (gleicher Zoom)
-    if (clusterGroup?.hasLayer(marker) && !clusterGroup.getVisibleParent(marker)) {
-      map.setView(marker.getLatLng(), map.getZoom(), { animate: false });
-    }
-    appContext.mapUtils?.revealPin?.(marker);
+  /** Touch: Pin ins Bild und aus dem Cluster holen, dann `then` (Popup öffnen) @param {any} marker @param {() => void} then */
+  _bringMarkerIntoView(marker, then) {
+    const { clusterGroup, map, mapUtils } = appContext;
+    const show = () => { mapUtils?.revealPin?.(marker); then(); };
+    // Pin außerhalb des Ausschnitts ist nicht gezeichnet (kein Elternteil) → sein Popup ginge nie auf: erst hinfahren (gleicher Zoom)
+    if (!clusterGroup?.hasLayer(marker) || clusterGroup.getVisibleParent(marker)) return show();
+    map.once('moveend', show);
+    map.flyTo(marker.getLatLng(), map.getZoom(), { duration: 0.8 });
   }
 
   /** Touch: Eintrag hervorheben, Tastatur zu; Doppeltippen übernimmt den Namen in die Suche. Karte und Liste bleiben. @param {MakerSpace} location */

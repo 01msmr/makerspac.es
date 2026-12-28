@@ -87,9 +87,13 @@ export class NearbyHeader {
     map.on('contextmenu', (/** @type {any} */ e) => { if (!afterLongPress()) showAt(e); });
 
     map.on('singletap', (/** @type {any} */ e) => {   // Klick bzw. einzelner Tipp: Doppeltippen zoomt nur (map-gestures.js)
-      if (isPhone() || afterLongPress()) return;   // Handy: nur lange tippen; die Karte bleibt für Popups und Verschieben frei
+      if (afterLongPress()) return;
       const { classList } = e.originalEvent.target;
-      if (classList.contains('nearby-circle-draggable') || this.circle.contains(e.latlng)) return;   // Tipp in den Umkreis ändert nichts
+      if (classList.contains('nearby-circle-draggable') || this.circle.contains(e.latlng)) {   // Tipp in den Umkreis holt ihn zurück
+        if (!map._popup?.isOpen() && !classList.contains('leaflet-marker-icon')) this.reactivate();   // mit offenem Popup schließt der Tipp nur das
+        return;
+      }
+      if (isPhone()) return;   // Handy: ein neuer Umkreis nur durch langes Tippen; die Karte bleibt für Popups und Verschieben frei
       if (classList.contains('leaflet-container') || classList.contains('maplibregl-canvas')) showAt(e);
       else this.hide();
     });
@@ -149,11 +153,9 @@ export class NearbyHeader {
       searchHeader._manualSpaceClick = true;
       searchHeader._skipAutoZoom = true;   // die Karte gehört jetzt dem Umkreis (wie in nearest-mode.js)
       searchHeader.zoomManager?.cancelAutoZoom();
+      // VOR clearSearch merken (das löscht ihn): Beim Schließen kommt der Länderfilter zurück, wie mit Maus
+      if (!this.panel.isOpen) this.backCountry = appContext.routingManager?._activeCountryFilter ?? null;
       searchHeader.clearSearch(false, true);   // (shouldFocus=false, silent=true)
-      if (!this.panel.isOpen) {   // auch der Länderfilter weicht; beim Schließen kommt er zurück
-        this.backCountry = appContext.routingManager?._activeCountryFilter ?? null;
-        appContext.routingManager?.resetRouteState();
-      }
       if (searchHeader.searchFilter) searchHeader.searchFilter.circle = null;
       searchHeader.refresh();                  // Pins und `lastOnMap` zeigen jetzt genau die übrigen Filter
       appContext.mobileFilterUI?.updateChipBar?.();   // die Chip-Leiste baut sich im Nearby-Modus nicht selbst neu
@@ -176,8 +178,11 @@ export class NearbyHeader {
     const { searchHeader } = appContext;
     if (searchHeader?._nearbyMode) {   // Handy: normale Liste wiederherstellen
       searchHeader._nearbyMode = false;
-      if (this.backCountry) appContext.routingManager?.applyCountryFilter(this.backCountry);
+      if (this.backCountry && !appContext.routingManager?._activeCountryFilter) appContext.routingManager?.applyCountryFilter(this.backCountry);
       searchHeader.triggerFilterUpdate();
+      searchHeader.list?.scrollToTop();
+      searchHeader.zoomManager?.resetUserMoved();   // und die Karte zurück: auf das Land von vorher, sonst auf alles
+      searchHeader.reZoom();
     }
     this.map.keyboard.enable();
     this.map.dragging.enable();
@@ -221,9 +226,17 @@ export class NearbyHeader {
       .sort((/** @type {NearbySpace} */ a, /** @type {NearbySpace} */ b) => a.distance - b.distance);
   }
 
+  /** Noch einmal auf den Umkreis oder seine Größe getippt: Karte wieder auf ihn, Liste von oben (mit Maus: nearest-mode.js) */
+  reactivate() {
+    if (!this.panel.isOpen) return;
+    appContext.searchHeader?.list?.scrollToTop();
+    this.fitCircle();
+  }
+
   /** @param {number} radius */
   changeRadius(radius) {
-    if (radius === this.radius || !this.center) return;
+    if (!this.center) return;
+    if (radius === this.radius) return this.reactivate();
     this.radius = radius;
     this.map.fire('closepopups');   // Popup am Pin, Namensschild, Namensliste: sie gälten dem alten Stand
     moveSliderTo(this.panel.el, RADII, radius);

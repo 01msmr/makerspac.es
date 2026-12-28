@@ -337,8 +337,16 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       const radius = () => page.evaluate(() => window.app.nearbyHeader.radius), before = await radius();
       await page.locator(`.nearby-mobile-panel .nearby-radius-clickarea[data-index="${await page.evaluate(() => Number(document.querySelector('.nearby-radius-pill').dataset.currentIndex) + 1)}"]`).click();
       await until(async () => { assert.ok(await radius() > before); assert.ok(await inside() >= n); assert.equal(parseInt(await page.locator('.nearby-mobile-title').innerText()), await inside()); });
+      // Blättern rastet genau ins Raster, auch unter der Chip-Leiste
+      await page.locator('#dropdown-nav-down').tap();
+      await page.waitForTimeout(900);   // das Blättern läuft 420 ms; erst danach steht die Liste
+      await until(async () => assert.ok(await page.evaluate(() => { const list = document.getElementById('suggestions-dropdown'), top = list.getBoundingClientRect().top; return list.scrollTop > 0 && [...list.querySelectorAll('.listing-item')].some(i => Math.abs(i.getBoundingClientRect().top - top) < 1); }), 'eine Zeile beginnt an der Oberkante'));
+      // erneutes Wählen der Größe holt Karte und Liste zum Umkreis zurück
+      await page.evaluate(() => { const { map, nearbyHeader: n } = window.app; map.setView([53, 10], 6, { animate: false }); n.changeRadius(n.radius); });
+      await until(async () => assert.ok(await page.evaluate(() => { const { map, nearbyHeader: n } = window.app; return map.getZoom() > 8 && map.getBounds().contains([n.center.lat, n.center.lon]) && document.getElementById('suggestions-dropdown').scrollTop < 1; })));
       await page.click('.nearby-mobile-close');
-      await page.waitForFunction(k => document.querySelectorAll('#suggestions-dropdown .listing-item').length >= k, all);   // alle Filter sind gelöscht, auch das Land
+      await until(async () => assert.equal(await page.evaluate(() => window.app.routingManager._activeCountryFilter), 'Germany', 'Länderfilter von vorher ist zurück'));
+      await page.waitForFunction(k => document.querySelectorAll('#suggestions-dropdown .listing-item').length >= k, all);
       assert.equal(await page.locator('.nearby-mobile-panel, path.nearby-circle-draggable, .leaflet-marker-icon.is-beyond').count(), 0);
     })),
   ]);

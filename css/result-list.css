@@ -251,6 +251,9 @@
     touch-action: pan-y;
     overscroll-behavior: contain;
   }
+  /* Im Raster klebt keine Länderzeile: ohne Abstände rastet die Liste genau ein, auch unter der Chip-Leiste (dort gälten sonst 31,5px) */
+  .dropdown-wrap #suggestions-dropdown { scroll-padding-top: 0; }
+  .dropdown-wrap #suggestions-dropdown .listing-item { scroll-margin-top: 0; }
 
   /* SVG-Objekte im Dropdown ausblenden */
   .no-results { color: white; }   /* schwarze Fläche in Hell und Dunkel */

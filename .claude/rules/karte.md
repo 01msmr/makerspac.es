@@ -26,3 +26,6 @@ _isAutoZooming      → true während executeZoom() + executeThreeFrameZoom() (D
 `updateMarkers()` in `search-filter.js`:
 - Diff-basiert: vergleicht `_visibleMarkerIds` (Set) mit neuen Locations → nur Deltas ändern
 - Batch: `clusterGroup.addLayers([...])` / `removeLayers([...])` statt Einzel-Calls
+
+## Umkreis: Gruppen werden nicht geteilt (entschieden)
+Pins innerhalb und außerhalb bündeln gemeinsam; **nicht** getrennt bündeln. Blass wird eine Gruppe erst, wenn alle ihre Spaces außerhalb liegen. Grund: doppelte Gruppen am Kreisrand, Springen bei jeder Größe, viel Umbau; die genaue Antwort steht in der Liste.

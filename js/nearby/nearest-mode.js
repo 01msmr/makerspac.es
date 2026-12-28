@@ -229,7 +229,8 @@ export function enable(header) {
   /** Größe wählen: nur Kreis, Titel und Pille ändern sich; die Liste bleibt, wo sie ist */
   const choose = (/** @type {number} */ km) => {
     hidePreview();
-    if (!at || km === at.km) return;
+    if (!at) return;
+    if (km === at.km) return header.reactivate();
     at.km = km;
     drawCircle(true);
     list.el.querySelectorAll('.radius-header').forEach((/** @type {HTMLElement} */ head) => {
@@ -353,6 +354,7 @@ export function enable(header) {
   extend(header, 'hide', (old, options) => { if (!at) old(options); });
 
   // Hinweis am Mauszeiger: Vorschaukreis in wahrer Größe, so wie er nach dem Klick steht
+  extend(header, 'reactivate', () => { search.list?.scrollToTop(); reframe(); });
   header.foundAt = (/** @type {MouseEvent} */ event) => {
     const here = map.mouseEventToLatLng(event), distances = candidates().map(s => kmFrom(here.lat, here.lng, s));
     const radius = autoLimit(here.lat, here.lng);
