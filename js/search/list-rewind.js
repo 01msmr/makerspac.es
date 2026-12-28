@@ -1,9 +1,10 @@
 // @ts-check
 // list-rewind.js — Umbruch Ende ↔ Anfang der Trefferliste (Pfeiltasten): anfahren, unter einem verwischten Symbolbild über die Mitte springen, ins Ziel
-// ausrollen. Immer gleich lang, egal wie weit. Rad oder Klick beenden die Fahrt sofort. Leaf, erst bei der ersten Pfeiltaste geladen (listing-core.js).
+// ausrollen. Bei kurzen Listen (unter FAR Listenhöhen) ohne Bild und Sprung: die ganze Strecke rollt. Immer gleich lang, egal wie weit. Rad oder Klick beenden die Fahrt sofort. Leaf, erst bei der ersten Pfeiltaste geladen (listing-core.js).
 
 const DURATION_MS = 600;
 const SCREENS = 4;   // so viele Listenhöhen werden von der Strecke gezeigt
+const FAR = 3;       // erst ab so vielen Listenhöhen Inhalt: Symbolbild und Sprung
 
 // Symbolbild: drei Einträge je Kachel (Symbol, Name, Anschrift, Lesezeichen), senkrecht verwischt; Zeilen oben und unten doppelt → nahtlos.
 // Hier statt in einer CSS-Datei, damit es den Start nicht belastet (erst mit dieser Datei geladen).
@@ -17,7 +18,8 @@ const IMAGE = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 240'><fi
  * @returns {() => void} beendet die Fahrt sofort am Ziel; weitere Aufrufe tun nichts
  */
 export function rewind(list, remaining) {
-  const from = list.scrollTop, way = remaining(), shown = Math.sign(way) * Math.min(Math.abs(way), SCREENS * list.clientHeight);
+  const far = list.scrollHeight >= FAR * list.clientHeight;
+  const from = list.scrollTop, way = remaining(), shown = far ? Math.sign(way) * Math.min(Math.abs(way), SCREENS * list.clientHeight) : way;
   const veil = document.createElement('div'), box = list.getBoundingClientRect(), outer = /** @type {HTMLElement} */ (list.parentElement),
     at = outer.getBoundingClientRect(), head = /** @type {HTMLElement | null} */ (list.querySelector('.country-group-header'))?.offsetHeight ?? 0;
   veil.className = 'rush-veil';
@@ -25,7 +27,7 @@ export function rewind(list, remaining) {
   veil.style.cssText = 'position:absolute;z-index:2;pointer-events:none;opacity:0;border-radius:0 0 var(--radius-panel) var(--radius-panel);'
     + `top:${box.top - at.top + head}px;left:${box.left - at.left + 1}px;width:${box.width - 2}px;height:${box.height - head - 1}px;`
     + `background:var(--dropdown-bg) url("data:image/svg+xml,${encodeURIComponent(IMAGE)}") 0 0/100% auto repeat-y`;
-  outer.append(veil);
+  if (far) outer.append(veil);
 
   let start = 0, frame = 0, over = false;
   const stop = () => {

@@ -61,3 +61,6 @@ export function placePopover(anchor, size, viewport, { gap = 8, margin = 8 } = {
   const maxHeight = Math.max(0, flip ? above : below);
   return { left, top: flip ? anchor.top - gap - Math.min(size.height, maxHeight) : anchor.bottom + gap, maxHeight };
 }
+
+/** Schweif der Verbindungslinie, von der Listenkante nach links (connection-line.js); Popups halten ihn frei (popup-place.js) */
+export const TAIL_WIDTH = 82;

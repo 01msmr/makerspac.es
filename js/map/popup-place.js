@@ -1,7 +1,7 @@
 // popup-place.js — wohin das Popup kommt: über oder unter den Pin, seitlich verschoben am Rand, frei von Logo, Zahnrad und Suche
 
 import { POPUP_EDGE_GAP, popupSideGap, POPUP_TIP_HALF, popupFlipGap } from '../shared/config.js';
-import { safeTop } from '../shared/layout-mode.js';
+import { safeTop, isMobileUI, isTouch, TAIL_WIDTH } from '../shared/layout-mode.js';
 
 const HINT_FRAME = 48;   // Innenabstand und Rand des gelben Hinweises, soweit sie rechts über den Text hinausgehen
 
@@ -13,6 +13,18 @@ const HINT_FRAME = 48;   // Innenabstand und Rand des gelben Hinweises, soweit s
 // - pan: Rest per Kartenbewegung ausgleichen (nur beim Öffnen): seitlich, und senkrecht wenn der Pin nicht im Bild ist
 // - side: Seite vorgeben (flaches Popup: dieselbe wie später das große, popup-peek.js)
 // - tight: passt es weder über noch unter den Pin → noch einmal mit engeren Abständen (.popup-tight)
+// Zuletzt, nach allem anderen (Desktop, Eintrag zum Pin sichtbar): die Seite ohne Linie, und der Schweif an der Liste bleibt frei
+
+/** Platz des Listeneintrags zum Popup: von ihm läuft die Verbindungslinie. Rollt die Liste ihn gerade erst her (Klick auf den Pin), zählt, wo er ankommt @param {any} popup */
+function lineStart(popup) {
+  if (isTouch() || isMobileUI()) return null;
+  const item = document.querySelector(`#suggestions-dropdown .listing-item[data-location-id="${popup._source?.locationId}"]`);
+  const box = item?.getBoundingClientRect(), list = item?.parentElement?.getBoundingClientRect();
+  if (!box?.height || !list?.height) return null;
+  const top = Math.max(list.top, Math.min(box.top, list.bottom - box.height));
+  return { left: box.left, top, bottom: top + box.height };
+}
+
 /**
  * @param {any} popup @param {any} map
  * @param {{ pan?: boolean, tight?: boolean, side?: 'above' | 'below' | null }} [options]
@@ -74,7 +86,12 @@ export function adjustPopupPosition(popup, map, { pan = true, tight = false, sid
   // flipDy in Screen-Koordinaten: Popup-Oberkante → Marker-Y (Tip zeigt dann nach oben zum Marker)
   let flipDy = 0;
   const overflowTop = topBoundary - popupRect.top;
-  if (side ? side === 'below' : overflowTop > 0) {
+  const entry = lineStart(popup);
+  // Kommt die Linie von oben (Eintrag höher als der Pin), liefe sie durch ein Popup darüber: dann darunter, wenn es dort passt
+  const pinMid = popup.getLatLng() ? mapRect.top + map.latLngToContainerPoint(popup.getLatLng()).y - pinHeight / 2 : 0;
+  const lineAbove = !!entry && !!popup.getLatLng() && (entry.top + entry.bottom) / 2 < pinMid
+    && pinMid + pinHeight / 2 + FLIP_GAP + popupRect.height <= bottomBoundary;
+  if (side ? side === 'below' : overflowTop > 0 || lineAbove) {
     const latlng = popup.getLatLng();
     if (!latlng) return;
     const markerContainerPt = map.latLngToContainerPoint(latlng);
@@ -112,7 +129,10 @@ export function adjustPopupPosition(popup, map, { pan = true, tight = false, sid
     .reduce((acc, r) => Math.min(acc, r.left), mapRect.right) - sidePad;
 
   const overflowL = (mapRect.left + sidePad) - wrapperRect.left;
-  const overflowR = wrapperRect.right - rightBoundary;
+  // Schweif freihalten, wo das Popup auf Höhe des Eintrags liegt (nur, wenn der Pin links vom Schweif steht: sonst läuft keine Linie nach links)
+  const tail = entry && vOverlap(entry) && popup.getLatLng() && mapRect.left + map.latLngToContainerPoint(popup.getLatLng()).x < entry.left - TAIL_WIDTH
+    ? entry.left - TAIL_WIDTH : Infinity;
+  const overflowR = wrapperRect.right - Math.min(rightBoundary, tail);
 
   let shift = 0, dx = 0;
   if (overflowL > 0) {

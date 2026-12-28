@@ -4,7 +4,7 @@
 // Beim Wechsel zum nächsten Eintrag sitzt der Schweif sofort an ihm (er darf der Liste nie nachlaufen); nur das Ende am Pin gleitet zum nächsten Pin.
 // Rand und Schatten der Liste liegen über der Karte. Dieses Stück malt der Listenrahmen selbst (::after, main-components.css) mit derselben Form (--tail).
 
-import { isMobileUI, isPhone, isTouch } from '../shared/layout-mode.js';
+import { isMobileUI, isPhone, isTouch, TAIL_WIDTH } from '../shared/layout-mode.js';
 
 const LINE_PANE = 'linePane';
 const LINE_PANE_Z = 645;              // über Pins (600) und Umkreis „In der Nähe“ (640)
@@ -18,7 +18,6 @@ function lift(icon) {
   lifted = icon;
   if (icon && icon.parentElement !== front) front.append(icon);
 }
-const TAIL_WIDTH = 82;   // Schweif von der Listenkante bis zur Linie
 const CORNER = 30;       // Umriss des Rahmens reicht so weit in die Liste (runde Ecke unten; wie viel davon gemalt wird, regelt das CSS)
 const FRAME_LEFT = 20;   // so weit reicht das ::after des Rahmens nach links (= Reichweite des Schattens nach links, main-components.css)
 const TUCK = 4;          // so weit setzt der Schweif hinter der Listenkante an; der Eintrag hat dort dieselbe Farbe (weiter rechts blitzte oben und unten der Rand durch)
