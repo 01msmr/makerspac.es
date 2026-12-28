@@ -5,4 +5,4 @@
 **Warum.** Vorschläge von vorn, sofort und je Land. Eine Abfrage beim Ortsdienst je Tastendruck wäre langsam, gäbe Eingaben nach außen und kann PLZ-Anfänge nicht.
 
 **Folgen.** Die Datei altert langsam; erneuern mit `node tools/build-plz.js`. Andere Länder und Unbekanntes sucht Enter wie bisher über den Ortsdienst.
-Die Namensnennung (GeoNames) gehört sichtbar auf die Seite, sobald die Daten ausgeliefert werden.
+Die Namensnennung steht unter den Vorschlägen („© GeoNames“). Firmen-PLZ und Firmennamen aus den Rohdaten filtert das Werkzeug heraus.

@@ -11,6 +11,7 @@
 .filter-pill.filter-pill-radius.filter-pill-active { font-weight: 600; }
 .nearest-place { padding: 4px 8px; }
 .nearest-place-hits .filter-popover-item { white-space: nowrap; }
+.nearest-place-credit { display: block; padding-top: 2px; font-size: 0.65em; text-align: right; color: inherit; opacity: 0.6; }
 .filter-popover.is-suggesting > .nearest-place ~ .filter-popover-item { display: none; }
 .nearest-place input { box-sizing: border-box; width: 100%; padding: 4px 10px; border: 1px solid var(--space-hover); border-radius: var(--radius-card); background: var(--dropdown-bg); color: var(--text-color); font: inherit; }
 

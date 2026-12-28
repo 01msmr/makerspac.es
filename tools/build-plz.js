@@ -8,12 +8,20 @@ import { pathToFileURL } from 'node:url';
 
 export const COUNTRIES = ['DE', 'AT', 'CH', 'NL'];
 
-/** GeoNames-Text (Tabulatoren: Land, PLZ, Ort, …, Breite [9], Länge [10]) → [PLZ, Ort, Breite, Länge], je PLZ und Ort eine Zeile */
+// Firmen- und Behördennamen („Commerzbank AG“, „Finanzamt“) stehen in GeoNames als Orte, ohne Genauigkeit [11]
+const FIRM = /\d|&|\/|GmbH|mbH|\b(AG|KG|eG|SE|PF|OHG|GbR|Co)\b|e\.\s?V|bank|kasse|gericht|verwaltung|ministerium|amt\b|^Amts|Finanz|Deutsche|^Stadt |Versicherung|Verlag|Universität|Institut|Agentur|\b(AOK|IKK|BKK|DAK)\b|werke?\b|versand|zentrale|Gesellschaft|Kammer|Anstalt|Stiftung|Verband|Polizei|Gruppe|Group|Brauerei|Businesszentrum|Paraplegiker|Helsana|Sonderdienste|spéciaux|\bETH\b/i;
+
+/**
+ * GeoNames-Text (Tabulatoren: Land, PLZ, Ort, …, Gemeinde [7], …, Breite [9], Länge [10], Genauigkeit [11]) → [PLZ, Ort, Breite, Länge], je PLZ und Ort
+ * eine Zeile. Zeilen ohne Genauigkeit zählen nur ohne Firmennamen; hat die ganze PLZ keine bewertete, nur mit dem Namen der Gemeinde (sonst Firmen-PLZ).
+ */
 export function rowsOf(text) {
   const rows = new Map();
-  for (const line of text.split('\n')) {
-    const cell = line.split('\t'), [, plz, place] = cell, lat = Number(cell[9]), lng = Number(cell[10]);
-    if (plz && place && cell[9] && cell[10] && !rows.has(`${plz} ${place}`)) rows.set(`${plz} ${place}`, [plz, place, Math.round(lat * 1000) / 1000, Math.round(lng * 1000) / 1000]);
+  const cells = text.split('\n').map(line => line.trimEnd().split('\t')), rated = new Set(cells.filter(cell => cell[11]).map(cell => cell[1]));
+  for (const cell of cells) {
+    const [, plz, place] = cell, lat = Number(cell[9]), lng = Number(cell[10]);
+    const real = cell[11] || (!FIRM.test(place ?? '') && (rated.has(plz) || cell[7] === place));
+    if (real && plz && place && cell[9] && cell[10] && !rows.has(`${plz} ${place}`)) rows.set(`${plz} ${place}`, [plz, place, Math.round(lat * 1000) / 1000, Math.round(lng * 1000) / 1000]);
   }
   return [...rows.values()].sort((a, b) => a[0].localeCompare(b[0]) || a[1].localeCompare(b[1]));
 }

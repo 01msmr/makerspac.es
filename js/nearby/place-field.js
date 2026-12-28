@@ -9,7 +9,14 @@
 const LIMIT = 5;
 const SAME_TOWN_KM = 20;   // gleichnamige Zeilen näher beieinander sind ein Ort, sonst zwei („Buch“ gibt es mehrfach)
 const PREFIX = { D: 'DE', DE: 'DE', A: 'AT', AT: 'AT', CH: 'CH', NL: 'NL' };
-const fold = (/** @type {string} */ text) => text.toLowerCase().replaceAll('ß', 'ss').normalize('NFD').replace(/\p{M}/gu, '').replace(/[^a-z0-9]+/g, ' ').trim();
+const fold = (/** @type {string} */ text) => text.toLowerCase().replaceAll('ß', 'ss').normalize('NFD').replace(/\p{M}/gu, '').replace(/[^a-z0-9]+/g, ' ').trim().replace(/\bsankt\b/g, 'st');
+/** Schreibweisen eines Ortsnamens: „munchen“ und „muenchen“ @type {Map<string, string[]>} */
+const spellings = new Map();
+const formsOf = (/** @type {string} */ place) => {
+  let forms = spellings.get(place);
+  if (!forms) spellings.set(place, forms = [fold(place), fold(place.toLowerCase().replace(/[äöü]/g, c => ({ ä: 'ae', ö: 'oe', ü: 'ue' })[/** @type {'ä'} */ (c)]))]);
+  return forms;
+};
 
 const km = (/** @type {Row} */ a, /** @type {Row} */ b) => 111 * Math.hypot(a[2] - b[2], (a[3] - b[3]) * Math.cos(a[2] * Math.PI / 180));   // auf kurze Strecken genau genug
 
@@ -53,7 +60,7 @@ export function suggest(table, query, preferred = []) {
     if (country && code !== country) continue;
     for (const row of rows) {
       if (digits && !row[0].startsWith(digits)) continue;
-      if (name && !fold(row[1]).startsWith(name)) continue;
+      if (name && !formsOf(row[1]).some(form => form.startsWith(name))) continue;
       const key = `${code} ${digits ? row[0] : row[1]}`;
       if (!found.has(key)) found.set(key, { country: code, rows: [] });
       found.get(key)?.rows.push(row);
@@ -64,12 +71,19 @@ export function suggest(table, query, preferred = []) {
     return { key: `${code} ${digits ? plz : place} ${plz}`, country: code, plz, place, more: same.length - 1, lat, lng };
   }));
   const rank = (/** @type {Hit} */ h) => { const i = preferred.indexOf(h.country); return i < 0 ? preferred.length : i; };
-  const exact = (/** @type {Hit} */ h) => Number(digits ? h.plz === digits : fold(h.place) === name);
+  const exact = (/** @type {Hit} */ h) => Number(digits ? h.plz === digits : formsOf(h.place).includes(name));
   return hits
     .sort((a, b) => exact(b) - exact(a) || rank(a) - rank(b) || (digits ? 0 : b.more - a.more) || a.key.localeCompare(b.key))
     .slice(0, LIMIT)
     .map(({ key, ...hit }) => hit);
 }
+
+/** Quellenangabe der Tabelle (CC BY 4.0) */
+const credit = () => {
+  const link = Object.assign(document.createElement('a'), { className: 'nearest-place-credit', href: 'https://www.geonames.org/', target: '_blank', rel: 'noopener', textContent: '© GeoNames' });
+  link.addEventListener('mousedown', e => e.preventDefault());
+  return link;
+};
 
 /** @type {Promise<Table> | null} */
 let loading = null;
@@ -109,7 +123,7 @@ export function placeField({ value, label, preferred, pick, search, close }) {
       row.addEventListener('mousedown', e => e.preventDefault());   // das Feld behält den Fokus
       row.addEventListener('click', e => { e.stopPropagation(); pick(hits[i]); });
       return row;
-    }));
+    }), ...(hits.length ? [credit()] : []));
     field.parentElement?.classList.toggle('is-suggesting', !!hits.length);   // solange weichen die Größen
     mark(-1);
   };

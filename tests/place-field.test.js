@@ -37,6 +37,9 @@ test('Ort: ohne Umlaute, genauer Name zuerst, ein Ort mit mehreren PLZ nur einma
   assert.deepEqual(names('ulm'), ['DE 89073 Ulm']);
   assert.equal(suggest(table, 'Ulm')[0].more, 1);
   assert.deepEqual(names('99998'), []);
+  assert.deepEqual(names('Muenchen'), ['DE 80001 München']);
+  assert.deepEqual(names('Zuerich'), names('Zurich'));
+  assert.deepEqual(suggest({ CH: [['9000', 'St. Gallen', 47.4, 9.4]] }, 'Sankt Gallen').length, 1);
 });
 
 test('Ort: die zentralste PLZ; gleichnamige Orte weit auseinander bleiben getrennt', () => {
@@ -45,6 +48,7 @@ test('Ort: die zentralste PLZ; gleichnamige Orte weit auseinander bleiben getren
 });
 
 test('GeoNames-Zeilen: PLZ bleibt Text, je PLZ und Ort einmal, ohne Koordinate weg', () => {
-  const line = (plz, place, lat) => ['DE', plz, place, '', '', '', '', '', '', lat, '13.73725', '4'].join('\t');
+  const line = (plz, place, lat, rated = '4', town = 'Dresden') => ['DE', plz, place, '', '', '', '', town, '', lat, '13.73725', rated].join('\t');
+  assert.deepEqual(rowsOf([line('01053', 'Commerzbank AG', '51', ''), line('01054', 'Langeneß', '54', '', 'Langeneß'), line('01067', 'Finanzamt', '51', ''), line('01067', 'Löbtau', '51', ''), line('01067', 'Dresden', '51')].join('\n')).map(r => r[1]), ['Langeneß', 'Dresden', 'Löbtau']);
   assert.deepEqual(rowsOf([line('01067', 'Dresden', '51.05771'), line('01067', 'Dresden', '51.0'), line('01069', 'Dresden', '')].join('\n')), [['01067', 'Dresden', 51.058, 13.737]]);
 });
