@@ -36,8 +36,8 @@ const PIN_UP = -popupAnchorY();
 const FIT_MARGINS = { top: GAP + PIN_UP, right: POPUP_PIN_MARGIN, bottom: 36, left: POPUP_PIN_MARGIN };
 /** Nah heran wachsen die Ränder, damit um die äußeren Pins Stadt zu sehen bleibt: bis Stufe 11 wie oben, ab 14 AppConfig.settings.fitContextShare
  * der kürzeren Seite, mindestens CONTEXT_MIN_PX (sonst bliebe am Handy kaum mehr als bisher) */
-/** Handy, senkrecht: doppelter Mindestabstand (GAP ist schon in den Rändern), sonst klebt ein Pin an der Dynamic Island. Unten dazu „‹“, Trefferzahl, Quellenangabe (72 px) */
-const PHONE_AIR = GAP, PHONE_BOTTOM = 72 + 2 * GAP;
+/** Handy: oben doppelter Mindestabstand (GAP ist schon in den Rändern), sonst klebt ein Pin an der Dynamic Island; unten GAP über „‹“ und Trefferzahl (48 px) */
+const PHONE_AIR = GAP, PHONE_BOTTOM = 48 + GAP;
 const CONTEXT_FROM = 11, CONTEXT_FULL = 14, CONTEXT_MIN_PX = 80;
 /** @param {number} zoom @param {number} shorter kürzere Kartenseite (px) @param {{top:number,right:number,bottom:number,left:number}} base (pure) */
 function contextMargins(zoom, shorter, base) {

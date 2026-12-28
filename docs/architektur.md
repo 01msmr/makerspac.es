@@ -381,7 +381,7 @@ Wenn `_isOnLocationRoute = true` und kein Query/Pill aktiv → Fast-Path: nur `a
   der Einpassung (sonst doppelt abgezogen). Wächter: `tests/mobile-layout-guards.test.js`.
 - **App oder Browser-Tab:** nicht abfragen, sondern `--safe-top` nutzen (`tokens.css`): installierte App = Höhe der Statusleiste über der Karte, Browser-Tab = 0. Logo und Zahnrad (Handy) rücken damit im Tab an den oberen Rand.
 - **Startzoom — EINE Regel für Handy, Tablet und Desktop (`ZoomManager.fitView`):** Die Karte reicht bis zur Displaykante; eingepasst werden die Pins aber in ein
-  kleineres Feld (`FIT_MARGINS`): seitlich `POPUP_PIN_MARGIN` (44 px, `config.js`) zum Rand, zu Logo, Zahnrad und Suche; senkrecht am Handy doppelter `GAP` (16 px) unter der Statusleiste und über „‹“/Quellenangabe, und kein Pin (auch kein Nachbar des Ziels) bleibt oben halb abgeschnitten (`clearTopShift`) — so passt jedes Popup, ohne dass die Karte
+  kleineres Feld (`FIT_MARGINS`): seitlich `POPUP_PIN_MARGIN` (44 px, `config.js`) zum Rand, zu Logo, Zahnrad und Suche; am Handy doppelter `GAP` (16 px) unter der Statusleiste, `GAP` über „‹“/Trefferzahl, und kein Pin (auch kein Nachbar des Ziels) bleibt oben halb abgeschnitten (`clearTopShift`) — so passt jedes Popup, ohne dass die Karte
   beim Antippen verrutscht (der Pfeil kann nur bis zur Popup-Rundung wandern) —, oben Statusleiste/Dynamic Island (`--safe-top` in `tokens.css`, `safeTop()`) plus Höhe
   des großen Pins. Unterschiedlich ist nur die Anfahrt (Handy/Tablet `showArea` direkt, Desktop `flyExact` mit Flug und grauem Rahmen, beide aus `destination()`). Popups platziert allein
   `adjustPopupPosition`: Sie weichen Statusleiste, Logo, Zahnrad und Suche aus, solange Platz ist; sonst dürfen sie über das Logo (es wird blass: `dimCovered`).
