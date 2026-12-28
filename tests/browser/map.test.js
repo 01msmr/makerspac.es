@@ -159,7 +159,7 @@ test('Karte', { concurrency: 4 }, async t => {
       assert.deepEqual(result.crooked, [], 'Popup-Spitze genau auf der Pin-Mitte (sonst 1 px Versatz), Unschärfe-Ebene genau unter der Fläche');
       if (device === PHONE) assert.ok(result.shifted > 0, 'mindestens ein Popup am Rand verschoben, sonst prüft der Test nichts');
       assert.deepEqual({ logoHits: result.logoHits, wrongDim: result.wrongDim, crowding: result.crowding }, { logoHits: 0, wrongDim: 0, crowding: 0 }, 'Logo bleibt frei und wird nur blass, wenn es verdeckt ist');
-      assert.ok(result.side >= 43, `Randabstand ${result.side}`);
+      assert.ok(result.side >= (device === PHONE ? 35 : 43), `Randabstand ${result.side}`);   // am Handy darf das Popup bis 2 px an den Rand
       assert.ok(result.pinTop >= SAFE_TOP, `Pin in der Statusleiste: ${result.pinTop}`);
       assert.ok(Math.min(...result.popupTops) >= SAFE_TOP, `Popup in der Statusleiste: ${Math.min(...result.popupTops)}`);
     }, { hash: '#/?open', safeTop: SAFE_TOP })),

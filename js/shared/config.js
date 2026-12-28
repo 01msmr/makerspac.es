@@ -7,6 +7,7 @@
 //
 // Alle bestehenden Imports (import AppConfig from './config.js') bleiben unverändert.
 
+import { isPhone } from './layout-mode.js';
 import { calculateDistance, escapeHtml, zfill } from './place.js';
 import {
   COLOURS,
@@ -238,12 +239,14 @@ export function popupFlipGap(scale = 1) {
 
 /** Popup am Kartenrand: Abstand zum Rand und halbe Basis des Pfeils (px) — der Pfeil muss mit seiner ganzen Basis auf der geraden Popup-Kante bleiben */
 export const POPUP_EDGE_GAP = 10;
+/** Seitlich darf das Popup am Handy fast an den Rand (die Pins nicht) */
+export const popupSideGap = () => (isPhone() ? 2 : POPUP_EDGE_GAP);
 export const POPUP_TIP_HALF = 13;
 /**
  * So weit muss ein Pin vom linken/rechten Kartenrand weg sein, damit sein Popup OHNE Verschieben der Karte passt (marker-manager.js `adjustPopupPosition`;
  * unabhängig von der Popup-Breite). 20 = Popup-Rundung `--radius-panel`, +1 gegen Rundungsfehler. Der Auto-Zoom hält diesen Abstand ein.
  */
-export const POPUP_PIN_MARGIN = POPUP_EDGE_GAP + 20 + POPUP_TIP_HALF + 1;
+export const popupPinMargin = () => popupSideGap() + 20 + POPUP_TIP_HALF + 1;
 
 export function createLeafletIcon(color, scale = 1.0, pinOpacity = 1) {
   const w = 2 * Math.round((25 * scale - 1) / 2) + 1;   // ungerade (25, 31 …): Pin-Mitte auf einer Pixelmitte, s. iconAnchor

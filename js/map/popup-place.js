@@ -1,6 +1,6 @@
 // popup-place.js — wohin das Popup kommt: über oder unter den Pin, seitlich verschoben am Rand, frei von Logo, Zahnrad und Suche
 
-import { POPUP_EDGE_GAP, POPUP_TIP_HALF, popupFlipGap } from '../shared/config.js';
+import { POPUP_EDGE_GAP, popupSideGap, POPUP_TIP_HALF, popupFlipGap } from '../shared/config.js';
 import { safeTop } from '../shared/layout-mode.js';
 
 const HINT_FRAME = 48;   // Innenabstand und Rand des gelben Hinweises, soweit sie rechts über den Text hinausgehen
@@ -42,7 +42,7 @@ export function adjustPopupPosition(popup, map, { pan = true, tight = false, sid
   const br = parseFloat(getComputedStyle(wrapper).borderRadius) || 12;
   // maxShift: Pfeil muss mit seiner GANZEN Basis (25 px, halbe Basis 13) auf der flachen Kante bleiben → wrapperBreite/2 − borderRadius − 14
   const maxShift = Math.max(0, wrapperRect.width / 2 - br - POPUP_TIP_HALF);
-  const pad = POPUP_EDGE_GAP;
+  const pad = POPUP_EDGE_GAP, sidePad = popupSideGap();   // oben/unten · links/rechts
 
   // UI-Elemente die den nutzbaren Kartenbereich einschränken
   const uiRects = ['.title-bar', '.search-container', '#suggestions-dropdown.is-active']
@@ -54,7 +54,7 @@ export function adjustPopupPosition(popup, map, { pan = true, tight = false, sid
   const midY = mapRect.top + mapRect.height / 2;
 
   // Horizontale Überlappung mit dem Popup prüfen (nur überlappende Elemente schränken ein) — dort, wo es nach dem Einrücken vom Rand steht
-  const inset = Math.max(0, mapRect.left + pad - wrapperRect.left) || Math.min(0, mapRect.right - pad - wrapperRect.right);
+  const inset = Math.max(0, mapRect.left + sidePad - wrapperRect.left) || Math.min(0, mapRect.right - sidePad - wrapperRect.right);
   const hOverlap = r => r.right > popupRect.left + inset && r.left < popupRect.right + inset;
 
   // Obere Grenze: Unterkante der oberen UI-Elemente die horizontal mit dem Popup überlappen
@@ -98,9 +98,9 @@ export function adjustPopupPosition(popup, map, { pan = true, tight = false, sid
   // Rechte Grenze: Linkskante der rechten UI-Elemente, die vertikal mit dem Popup überlappen
   const rightBoundary = uiRects
     .filter(r => r.left > midX && vOverlap(r))
-    .reduce((acc, r) => Math.min(acc, r.left), mapRect.right) - pad;
+    .reduce((acc, r) => Math.min(acc, r.left), mapRect.right) - sidePad;
 
-  const overflowL = (mapRect.left + pad) - wrapperRect.left;
+  const overflowL = (mapRect.left + sidePad) - wrapperRect.left;
   const overflowR = wrapperRect.right - rightBoundary;
 
   let shift = 0;

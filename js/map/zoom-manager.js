@@ -1,4 +1,4 @@
-import AppConfig, { POPUP_PIN_MARGIN, popupAnchorY } from '../shared/config.js';
+import AppConfig, { popupPinMargin, popupAnchorY } from '../shared/config.js';
 import { appContext } from '../shared/app-context.js';
 import { isMobileUI, safeTop, isPhone } from '../shared/layout-mode.js';
 
@@ -33,7 +33,7 @@ const PIN_UP = -popupAnchorY();
  * Rand der Karte, in dem kein Punkt liegen darf — für ALLE Geräte gleich; seitlich gilt derselbe Abstand auch zu Logo, Zahnrad und Suche.
  * Oben kommt die Statusleiste/Dynamic Island dazu (safeTop); unten: halber großer Gruppen-Kreis (48 px, map-clusters.js) + Quellenangabe-Zeile.
  */
-const FIT_MARGINS = { top: GAP + PIN_UP, right: POPUP_PIN_MARGIN, bottom: 36, left: POPUP_PIN_MARGIN };
+const FIT_MARGINS = { top: GAP + PIN_UP, get right() { return popupPinMargin(); }, bottom: 36, get left() { return popupPinMargin(); } };
 /** Nah heran wachsen die Ränder, damit um die äußeren Pins Stadt zu sehen bleibt: bis Stufe 11 wie oben, ab 14 AppConfig.settings.fitContextShare
  * der kürzeren Seite, mindestens CONTEXT_MIN_PX (sonst bliebe am Handy kaum mehr als bisher) */
 /** Handy: oben doppelter Mindestabstand (GAP ist schon in den Rändern), sonst klebt ein Pin an der Dynamic Island; unten GAP über „‹“ und Trefferzahl (48 px) */
@@ -490,8 +490,8 @@ class ZoomManager {
       document.querySelector('.settings-switcher'),
     );
     return {
-      leftUI: left.length ? { right: Math.max(...left.map(r => r.right)) - mapRect.left + POPUP_PIN_MARGIN, bottom: bottom(left) } : null,
-      rightUI: right.length ? { left: Math.min(...right.map(r => r.left)) - mapRect.left - POPUP_PIN_MARGIN, bottom: bottom(right) } : null,
+      leftUI: left.length ? { right: Math.max(...left.map(r => r.right)) - mapRect.left + popupPinMargin(), bottom: bottom(left) } : null,
+      rightUI: right.length ? { left: Math.min(...right.map(r => r.left)) - mapRect.left - popupPinMargin(), bottom: bottom(right) } : null,
     };
   }
 
