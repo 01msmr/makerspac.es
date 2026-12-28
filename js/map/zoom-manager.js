@@ -66,7 +66,7 @@ const FRAME_PANE = 'zoomframe';   // über der Grundkarte, unter Linien, Umkreis
  * @param {number} mapW @param {number} mapH
  * @param {{right:number,bottom:number}|null} leftUI - Logo (inkl. Icon-Puffer)
  * @param {{left:number,bottom:number}|null} rightUI - Search/Dropdown (inkl. Icon-Puffer)
- * @param {{top:number,right:number,bottom:number,left:number,balance?:boolean}} m - Randabstände; balance: senkrecht zwischen ihnen mittig statt auf der Kartenmitte
+ * @param {{top:number,right:number,bottom:number,left:number,balance?:number}} m - Randabstände; balance: auf diese Höhe mittig statt auf die Kartenmitte
  * @returns {{tx:number,ty:number}|null} Verschiebung oder null (passt nicht)
  */
 function findFitTranslation(pts, mapW, mapH, leftUI, rightUI, m) {
@@ -82,7 +82,7 @@ function findFitTranslation(pts, mapW, mapH, leftUI, rightUI, m) {
   if (txLo0 > txHi0 || tyLo > tyHi) return null;
 
   const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), hi);
-  const tyCentered = clamp(m.balance ? (tyLo + tyHi) / 2 : (mapH - minY - maxY) / 2, tyLo, tyHi);
+  const tyCentered = clamp((m.balance ?? mapH / 2) - (minY + maxY) / 2, tyLo, tyHi);
 
   // Kandidaten: zentrierte Lage, Extrema, alle Band-Wechsel-Breakpoints
   const cands = new Set([tyCentered, tyHi, tyLo]);
@@ -117,7 +117,7 @@ function findFitTranslation(pts, mapW, mapH, leftUI, rightUI, m) {
  * @param {number} mapW @param {number} mapH
  * @param {{right:number,bottom:number}|null} leftUI
  * @param {{left:number,bottom:number}|null} rightUI
- * @param {{top:number,right:number,bottom:number,left:number,maxScale?:number,balance?:boolean}} opts
+ * @param {{top:number,right:number,bottom:number,left:number,maxScale?:number,balance?:number}} opts
  * @returns {{scale:number,tx:number,ty:number}}
  */
 function computePolygonFit(pts, mapW, mapH, leftUI, rightUI, opts) {
@@ -433,7 +433,7 @@ class ZoomManager {
     const phone = isPhone(), top = safeTop() + (phone ? PHONE_AIR : 0);
     let floor = phone ? PHONE_BOTTOM : 0;
     const bottom = (/** @type {number} */ margin) => Math.max(margin, floor);
-    let balance = false;
+    let balance;   // Höhe, auf die die Punkte mittig kommen (sonst Kartenmitte)
     const fitWith = (/** @type {typeof FIT_MARGINS} */ margins) => computePolygonFit(pts, mapSize.x, mapSize.y, leftUI, rightUI, {
       ...margins,
       balance,
@@ -445,9 +445,10 @@ class ZoomManager {
     const zoomTight = zRef + Math.log2(fit.scale), overview = phone && zoomTight < OVERVIEW_BELOW;
     if (overview) {
       ({ leftUI, rightUI } = this._getUIExclusionRects(OVERVIEW_EDGE - GAP));
-      balance = true;   // Rest oben und unten gleich verteilen
       floor = 0;   // unten ebenso eng, gemessen ab der Oberkante des Quellenhinweises
       const credit = /** @type {HTMLElement|null} */ (this.map.getContainer().querySelector('.leaflet-control-attribution'))?.offsetHeight ?? 0;
+      // sichtbar gleich viel Rest: mittig zwischen Unterkante Logo/Zahnrad und Oberkante Hinweis
+      balance = (Math.max(top, ...[leftUI, rightUI].map(ui => (ui ? ui.bottom - OVERVIEW_EDGE : 0))) + mapSize.y - credit) / 2;
       margins = { top: OVERVIEW_EDGE, right: OVERVIEW_EDGE, bottom: credit + OVERVIEW_EDGE, left: OVERVIEW_EDGE };
       fit = fitWith(margins);   // Kreise öffnen kein Popup; 25 = halber Cluster-Radius: so nah liegende Pins stecken sicher in einem Kreis
       if (loneAtSide(pts, 25 / fit.scale)) fit = fitWith(margins = { ...margins, left: FIT_MARGINS.left, right: FIT_MARGINS.right });
