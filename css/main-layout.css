@@ -269,8 +269,8 @@ body {
 .zoom-frame i { position: absolute; left: 0; top: 0; width: 100px; height: 100px; transform-origin: 0 0; background: var(--zoom-veil); will-change: transform; }
 .zoom-frame i:nth-child(n+5) { background: var(--zoom-veil-line); }
 
-/* Punkt am Kreis (map-clusters.js openDot) */
-.cluster-open { position: absolute; top: -2px; right: -2px; width: 10px; height: 10px; border: 1.5px solid white; border-radius: 50%; background: var(--space-open-fill); }   /* mindestens ein Space offen */
+/* Punkt am Kreis (map-clusters.js openDot); 14,6 % = Kreisrand bei 45° */
+.cluster-open { position: absolute; top: calc(14.6% - 5px); right: calc(14.6% - 5px); width: 10px; height: 10px; border: 1.5px solid white; border-radius: 50%; background: var(--space-open-fill); }   /* mindestens ein Space offen */
 
 /* ═══ Namensliste am Kreis (cluster-names.js) ═══ */
 /* Hover erst nach kurzem Verweilen: beim Scrollen zöge die Fläche sonst zitternd über die Zeilen */
