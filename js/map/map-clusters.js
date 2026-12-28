@@ -70,21 +70,12 @@ export function revealPin(marker) {
   marker._isTemporarilyUnclustered = true;
 }
 
-/** Grüner Punkt wie bei Benachrichtigungen: mindestens ein Space in der Gruppe ist offen @param {any[]} markers */
-function openDot(markers) {
-  if (!markers.some(marker => appContext.locationById?.get(marker.locationId)?.isOpen === true)) return '';
-  return `<i class="cluster-open"></i><span class="visually-hidden"> ${appContext.i18n?.t('tooltips.spaceOpen') || 'open'}</span>`;
-}
-
 /** Größe = Verhalten: Nur die kleinen nennen unter der Maus ihre Namen, die größeren fahren nur hinein (Mauszeiger: Lupe) @param {any} cluster */
 function clusterIcon(cluster) {
   const count = cluster.getChildCount();
   const [name, size] = count > 19 ? ['large', 52] : count > MAX_NAMES ? ['medium', 36] : ['small', 28];
-  return new L.DivIcon({ html: `<div>${count}<span class="visually-hidden"> ${appContext.i18n?.spacesWord(count) || 'makerspaces'}</span></div>${openDot(cluster.getAllChildMarkers())}`, className: `marker-cluster marker-cluster-${name}`, iconSize: [size, size] });
+  return new L.DivIcon({ html: `<div>${count}<span class="visually-hidden"> ${appContext.i18n?.spacesWord(count) || 'makerspaces'}</span></div>`, className: `marker-cluster marker-cluster-${name}`, iconSize: [size, size] });
 }
-
-/** Türstatus kam an: Punkte neu setzen */
-export const refreshClusters = () => clusterGroup?.refreshClusters();
 
 /** @param {any} leafletMap */
 export function initClusters(leafletMap) {
