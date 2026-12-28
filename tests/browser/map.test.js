@@ -14,6 +14,21 @@ async function until(check, ms = 8000) {
     try { return await check(); } catch (e) { if (Date.now() > end) throw e; await new Promise(r => setTimeout(r, 100)); }
   }
 }
+// Auf Zustände warten statt auf feste Zeiten: ein ausgelasteter Rechner braucht für dasselbe länger
+/** popup-scale.js (Leerlaufzeit) ist geladen: nur dieses Modul hört auf „popupdismiss“ */
+const popupScaleReady = page => page.waitForFunction(() => window.app.map.listens('popupdismiss'));
+/** Kein Popup wächst oder schrumpft mehr (erst nach zwei Bildern geprüft: die Bewegung beginnt ein Bild nach dem Auslöser) */
+const popupStill = page => page.evaluate(async () => {
+  const moving = p => p.matches('.popup-growing, .popup-shrinking') || p.getAnimations({ subtree: true }).some(a => a.playState === 'running' && a.effect.getTiming().iterations !== Infinity);
+  const frame = () => new Promise(requestAnimationFrame);
+  do { await frame(); await frame(); } while ([...document.querySelectorAll('.leaflet-popup')].some(moving));
+});
+/** Animationen langsamer: auf einem langsamen Rechner passen 120 ms sonst zwischen zwei Bilder, und der Test sieht nichts davon */
+const slowAnimations = async (page, rate) => {
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Animation.enable');
+  await cdp.send('Animation.setPlaybackRate', { playbackRate: rate });
+};
 /** Tippen mit einem oder zwei Fingern in der Kartenmitte (zweimal direkt nacheinander = Doppeltippen, ab 0,35 s Abstand nicht mehr) */
 const tap = (page, fingers, { move = false } = {}) => page.evaluate(({ fingers, move }) => {
   const el = window.app.map.getContainer(), pane = el.querySelector('.leaflet-map-pane'), r = el.getBoundingClientRect();
@@ -271,7 +286,8 @@ test('Karte', { concurrency: 4 }, async t => {
 
     ...[['Phone', PHONE], ['Desktop', DESKTOP]].map(([name, device]) => flow(`${name}: Von einem Pin zum nächsten: erst verschwindet das alte Popup, dann erscheint das neue; ohne altes erscheint es sofort`, device, async page => {
       await settledZoom(page);
-      await page.waitForTimeout(1800);   // popup-scale.js kommt in der Leerlaufzeit
+      await popupScaleReady(page);
+      await slowAnimations(page, 0.25);
       const frames = await page.evaluate(async () => {
         const { map, markerById } = window.app, view = map.getContainer().getBoundingClientRect();
         const pins = [...markerById.values()].filter(pin => { const box = map.hasLayer(pin) && pin._icon?.getBoundingClientRect(); return box && box.left > view.left && box.right < view.right && box.top > view.top && box.bottom < view.bottom; });
@@ -285,7 +301,8 @@ test('Karte', { concurrency: 4 }, async t => {
           await new Promise(requestAnimationFrame);
           await new Promise(requestAnimationFrame);   // das Wachsen beginnt ein Bild nach dem Öffnen
           const grows = scales(pin.getPopup()._container);
-          while (performance.now() - start < 500) { await new Promise(requestAnimationFrame); seen.push([shown(old), shown(pin.getPopup()._container)]); }
+          do { await new Promise(requestAnimationFrame); seen.push([shown(old), shown(pin.getPopup()._container)]); }
+          while (performance.now() - start < 500 || (shown(pin.getPopup()._container) < 1 && performance.now() - start < 5000));
           const element = pin.getPopup()._container;
           await Promise.all(element.getAnimations().map(animation => animation.finished));   // auf einem langsamen Rechner dauert es länger als die 500 ms oben
           return { seen, grows, leaves, delay: getComputedStyle(element).transitionDelay, rest: getComputedStyle(element).scale };
@@ -306,15 +323,20 @@ test('Karte', { concurrency: 4 }, async t => {
         const { locations, searchHeader } = window.app, result = [];
         for (const space of locations.toSorted((a, b) => b.name.length - a.name.length).slice(0, 5)) {
           searchHeader.handleItemClick(space);
-          // Messen, sobald das neue Popup fertig gewachsen ist (langsamer Runner: mitten in der Animation wäre der Abstand 0)
-          let gap = 0;
-          for (const end = Date.now() + 4000; gap < 10 && Date.now() < end;) {
-            await new Promise(r => setTimeout(r, 450));
-            const popup = [...document.querySelectorAll('.leaflet-popup-content-wrapper')].at(-1);
-            const mark = popup?.querySelector('.popup-bookmark');
-            gap = mark ? popup.getBoundingClientRect().right - mark.getBoundingClientRect().right : 0;
+          // Messen, sobald DIESES Popup offen ist und steht (kein Wachsen mehr, voll sichtbar)
+          const marker = window.app.markerById.get(space.ID), frame = () => new Promise(requestAnimationFrame);
+          const ready = () => {
+            const element = marker.isPopupOpen() && marker.getPopup()._container;
+            return element && getComputedStyle(element).opacity === '1' && element.querySelector('.popup-bookmark')
+              && !element.matches('.popup-growing, .popup-shrinking, .is-waiting') && !element.getAnimations({ subtree: true }).some(a => a.playState === 'running' && a.effect.getTiming().iterations !== Infinity);
+          };
+          for (const end = Date.now() + 8000, still = []; still.length < 3;) {
+            if (Date.now() > end) throw new Error(`Popup steht nicht: ${space.name}`);
+            await frame();
+            if (ready()) still.push(1); else still.length = 0;
           }
-          result.push(gap);
+          const popup = marker.getPopup()._container.querySelector('.leaflet-popup-content-wrapper');
+          result.push(popup.getBoundingClientRect().right - popup.querySelector('.popup-bookmark').getBoundingClientRect().right);
         }
         return result;
       });
@@ -502,7 +524,8 @@ test('Karte', { concurrency: 4 }, async t => {
       await page.mouse.move(pin.x, pin.y, { steps: 3 });
       await until(async () => assert.deepEqual(await popups(), [1, 0]));
       const zoom = () => page.evaluate(() => window.app.map.getZoom()), before = await zoom();
-      await page.evaluate(() => Promise.all(document.getAnimations().filter(a => a.id === 'popup-scale').map(a => a.finished.catch(() => {}))));
+      await popupScaleReady(page);
+      await popupStill(page);
       await page.locator('.popup-peek').click();
       await page.waitForTimeout(700);
       assert.deepEqual(await popups(), [1, 0], 'Klick auf das Schild: es bleibt stehen, nichts öffnet');
@@ -567,13 +590,15 @@ test('Karte', { concurrency: 4 }, async t => {
         const heights = frames.map(f => f.height), [low, high] = [Math.min(...heights), Math.max(...heights)];
         assert.ok(heights.some(h => h > low + 5 && h < high - 5), `${name}: Zwischengrößen: ${heights.map(Math.round)}`);
       };
+      await slowAnimations(page, 0.5);
       await page.mouse.move(pin.x, pin.y, { steps: 3 });
       await page.locator('.popup-peek').waitFor();
-      await page.waitForTimeout(300);
+      await popupStill(page);
       isSmooth(await record(1), 'wachsen');
-      await page.waitForTimeout(200);
+      await popupStill(page);
       isSmooth(await record(1), 'schrumpfen');
       assert.equal(await page.locator('.popup-peek').count(), 1);
+      await popupStill(page);
       isSmooth(await record(2), 'Doppelklick');
       assert.equal(await page.locator('.leaflet-popup:not(.popup-peek)').count(), 1);
     }),
@@ -636,7 +661,7 @@ test('Karte', { concurrency: 4 }, async t => {
     flow('Desktop: Von Eintrag zu Eintrag gleiten Schweif und Linie zum nächsten Pin', DESKTOP, async page => {
       await settledZoom(page);
       const items = page.locator('#suggestions-dropdown .listing-item[data-location-id]');
-      await page.waitForTimeout(1800);   // popup-scale.js wird in Leerlaufzeit nachgeladen
+      await popupScaleReady(page);
       await items.nth(2).hover();   // die erste Mausbewegung zählt nicht (hasMouseMoved)
       await items.nth(1).hover();
       await page.waitForTimeout(600);
