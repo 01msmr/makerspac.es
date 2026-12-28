@@ -111,6 +111,10 @@ export function enable(header) {
     return head;
   };
 
+  /** Kennzeichnet, was im Umkreis liegt (CSS füllt dort die Entfernung) */
+  const mark = () => list.el.querySelectorAll('.listing-item').forEach((/** @type {HTMLElement} */ el) =>
+    el.classList.toggle('is-inside', !!at && Number(el.dataset.km) <= at.km));
+
   /** Gezeigte Liste nach Entfernung mit Sprungmarken. Stellt nur um: die Einträge und ihre Zuhörer bleiben */
   const split = () => {
     if (!at) return;
@@ -133,8 +137,10 @@ export function enable(header) {
         const far = ring === Infinity, inside = rows.filter(row => (far ? row.km > FRAME_KM : row.km <= ring)).length;   // „25 km“ zählt alles bis 25 km
         list.el.append(section(ring, inside, far ? filter.json.length - totalWithin(FRAME_KM) : totalWithin(ring)));
       }
+      item.dataset.km = String(km);
       list.el.append(item);
     }
+    mark();
   };
 
   /** PLZ des Mittelpunkts in die Pille (ohne PLZ der Ort, ohne Netz die Koordinaten) */
@@ -248,6 +254,7 @@ export function enable(header) {
       button?.classList.toggle('country-filter-active', on);
       button?.setAttribute('aria-pressed', String(on));
     });
+    mark();
     bar.render();
     if (wellSeen(km)) return;
     const [top, bottom] = boxOf(km), share = (bottom.y - top.y) / map.getSize().y;
