@@ -18,6 +18,8 @@ Kennzeichen: **[B]** bestätigt · **[V]** Vorschlag, noch nicht bestätigt.
 
 ## Eingabe
 - [V] Nur die große Suche nimmt Text an. Sie filtert wie bisher (Name, ID, Ort, Anschrift, PLZ-Anfang).
+- [B] **Regionen über den PLZ-Anfang eingrenzen bleibt** („88“): Liste und Kartenausschnitt wie heute, ID-Treffer zusätzlich oben.
+- [V] Findet die Suche nichts, stehen in der leeren Liste bis zu 5 Orts-Vorschläge; Antippen aktiviert den Umkreis.
 - [B] Passt ein Ort, erscheint `⌖ Umkreis um 89290` (angeboten). Wann „passt“: siehe Offen 1.
 - [B] Ein Ortsname setzt die **zentralste PLZ** des Ortes ein. Gleichnamige Orte weiter als 20 km auseinander sind verschiedene Orte.
 - [B] Länder DE, AT, CH, NL; ohne Firmen; führende Null bleibt; `D-`, `CH ` legen das Land fest.
@@ -68,7 +70,8 @@ Kennzeichen: **[B]** bestätigt · **[V]** Vorschlag, noch nicht bestätigt.
 - Eingebettete Karte ohne Umkreis: keine Orts-Pille.
 
 ## Offen (vor dem Bau)
-1. **Halbe und mehrdeutige Eingaben.** Eine Pille zeigt nur einen Ort; „89“ oder „Buch“ passen auf viele. [V] Pille erst bei vollständiger PLZ oder genauem Ortsnamen, bei Gleichnamigen der erste nach Rangfolge. Dann fehlen die Vorschläge ab 2 Zeichen: gewollt, oder eine kurze Vorschlagsliste (max. 5) über den Treffern?
+1. **Halbe und mehrdeutige Eingaben.** [V] Mit Treffern nur filtern, Orts-Pille erst bei vollständiger PLZ oder genauem Ortsnamen (bei Gleichnamigen nach Rangfolge);
+   ohne Treffer Vorschläge in der Liste. Bestätigen.
 2. **PLZ-Feld im Umkreis-Menü** (online seit v327): entfernen, durch Zeile „PLZ oder Ort eingeben“ ersetzen (setzt den Cursor in die Suche), oder behalten?
 3. **Tausch statt Checkbox** (Zustandstabelle): bestätigen.
 4. **Andere Länder / unbekannte PLZ:** heute sucht Enter beim Ortsdienst. [V] Vollständige Eingabe ohne Tabellentreffer: Pille anbieten, Ortsdienst erst beim Antippen fragen.
@@ -77,5 +80,5 @@ Kennzeichen: **[B]** bestätigt · **[V]** Vorschlag, noch nicht bestätigt.
 7. **Handy:** Umkreis-Bereich (Anzahl, PLZ, Regler) und Orts-Pille zeigen die PLZ doppelt. [V] Im Bereich die PLZ streichen.
 
 ## Prüffälle für den Bau
-`89290` · `8929` · `01067` · `8000` · `1020` · `D-89290` · `99998` · `10115` (Berlin, Space-los) · `Ulm` · `Buch` · `Muenchen` · `Vienna` · `Мюнхен` · `Berlin` · `Fablab Hamburg` · `Laser` · `123` (ID)
+`88` (Region) · `89290` · `8929` · `01067` · `8000` · `1020` · `D-89290` · `99998` · `10115` (Berlin, Space-los) · `Ulm` · `Buch` · `Muenchen` · `Vienna` · `Мюнхен` · `Berlin` · `Fablab Hamburg` · `Laser` · `123` (ID)
 Je Desktop, Touch-Laptop, Tablet hoch/quer, Handy: anbieten, aktivieren, tauschen, ×, Esc, Länderfilter davor, Rechtsklick/langes Drücken, „Mein Standort“ abgelehnt.
