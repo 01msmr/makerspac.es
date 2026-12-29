@@ -349,7 +349,7 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       await page.click('.mf-chip-place .mf-chip-remove');
       await until(async () => assert.equal(await page.evaluate(() => window.app.routingManager._activeCountryFilter), 'Germany', 'Länderfilter von vorher ist zurück'));
       await page.waitForFunction(k => document.querySelectorAll('#suggestions-dropdown .listing-item').length >= k, all);
-      assert.equal(await page.locator('.nearby-mobile-panel, path.nearby-circle-draggable, .leaflet-marker-icon.is-beyond').count(), 0);
+      await until(async () => assert.equal(await page.locator('.nearby-mobile-panel, path.nearby-circle-draggable, .leaflet-marker-icon.is-beyond').count(), 0));   // die Zeile gleitet noch hinaus
     })),
   ]);
 });

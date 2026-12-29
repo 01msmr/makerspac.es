@@ -296,16 +296,14 @@
     color: white;
     padding: 7px 0 0 calc(var(--nav-col) - 8px);   /* links bündig mit Pille und Liste, rechts die 8 px der Regler-Zeile */
       /* sichtbar senkrecht überall 6 px (Schiene ragt 1 px aus ihrer Zeile): über dem Regler, bis zur Pille (3 px Rand + 4 px), darunter */
-    max-height: 34px;   /* knapp über der Höhe der Zeile, sonst wäre die Animation nach einem Bruchteil fertig */
-    overflow: hidden;
-    animation: nearby-open var(--dur-base) ease-out;   /* nur beim Öffnen: das Element bleibt, nur sein Inhalt wird neu gebaut */
   }
 
-  .search-container:has(.nearby-mobile-panel) .dropdown-wrap { border-top-color: var(--grey-27); box-shadow: none; }   /* weder Strich noch Schatten zwischen Regler und Pille */
-  .search-container:has(.nearby-mobile-panel) .mobile-active-filters { padding-top: 4px; }
+  /* weder Strich noch Schatten zwischen Regler und Pille; der Strich ist auch ohne Umkreis so grau wie die Leiste */
+  .dropdown-wrap:has(.mobile-active-filters .mf-chip) { border-top-color: var(--grey-27); }
+  .search-container:has(.nearby-mobile-panel:not(.is-sliding)) .dropdown-wrap { box-shadow: none; }
+  .search-container:has(.nearby-mobile-panel) .mobile-active-filters { padding-top: 4px; }   /* 1 px: so weit ragt die Schiene aus ihrer Zeile */
   .nearby-mobile-panel .nearby-radius-slider-container { box-sizing: border-box; }   /* sonst steht die Zeile um 16 px nach rechts über */
-  @keyframes nearby-open { from { max-height: 0; padding-top: 0; opacity: 0; } }
-  @media (prefers-reduced-motion: reduce) { .nearby-mobile-panel { animation: none; } }
+  .nearby-mobile-panel.is-sliding { position: absolute; left: 0; right: 0; bottom: 100%; pointer-events: none; }   /* nearby-panel.js */
   .nearby-mobile-panel { box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.65); }   /* der Schatten zur Karte (result-list.css) rückt an die Oberkante der Fläche */
 
   /* === NEARBY (Mobile): Entfernung am Ende der Ortszeile; im Umkreis gefüllt, außerhalb nur Text und der Eintrag blasser === */
@@ -335,7 +333,7 @@
 
 /* ── Tablet: Regler so hoch wie die Filter-Pillen (mobile-filter.css) ── */
 @media (min-width: 600px) and (pointer: coarse) {
-  .nearby-mobile-panel { --pill-edge: 40px; max-height: 52px; }
+  .nearby-mobile-panel { --pill-edge: 40px; }
   .nearby-mobile-panel .nearby-radius-track { height: var(--tablet-control); border-radius: var(--radius-panel); }
   .nearby-mobile-panel .nearby-radius-label { font-size: 18px; }
   .nearby-mobile-panel .nearby-radius-pill { width: 76px; min-width: 76px; height: 38px; border-radius: var(--radius-panel); font-size: 17px; }

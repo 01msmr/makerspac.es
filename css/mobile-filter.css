@@ -29,6 +29,7 @@
     position: relative;
     transform: translateY(100%);
     transition: transform 0.25s ease-out;
+    box-shadow: 5px -3px 16px 9px var(--shadow-color);   /* liegt über der Karte, wie das ruhende Logo */
   }
 
   .mf-sheet.mf-sheet-open {
@@ -140,7 +141,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 6px;
-    padding: 6px 10px;
+    padding: 3px 10px 6px;   /* oben 3 px + 3 px Rand der Liste (result-list.css) = 6 */
     background: var(--grey-27);   /* eine Fläche mit dem Umkreis-Regler darüber (nearby.css) */
     box-shadow: calc(-1 * var(--nav-col)) 0 0 var(--grey-27);   /* auch die Zelle links: die Leiste beginnt erst rechts der Knopf-Säule */
   }
