@@ -571,12 +571,23 @@ class MobileFilterUI {
     const activeEntries = Object.keys(categories).flatMap(key =>
       (appContext.searchHeader?.filters.active(key) ?? []).map(val => ({ key, cfg: categories[key], val })));
 
-    if (!activeEntries.length || !isMobileUI()) {
+    const near = appContext.nearbyHeader?.panel.isOpen ? appContext.nearbyHeader : null;   // Orts-Pille des Umkreises; beendet wird er im Panel (×)
+    if ((!activeEntries.length && !near) || !isMobileUI()) {
       bar.style.display = 'none';
       bar.innerHTML = '';
     } else {
       bar.style.display = 'flex';
       bar.innerHTML = '';
+
+      if (near) {
+        const chip = document.createElement('span');
+        chip.className = 'mf-chip mf-chip-place';
+        chip.innerHTML = `<i class="${AppConfig.icons.ui.crosshairs}"></i> <span class="mf-chip-label"></span>`;
+        /** @type {HTMLElement} */ (chip.lastElementChild).textContent = isPhone() ? near.pillPlace() : `${near.pillPlace()}, ${near.radius} km`;   // am Handy steht die Größe am Regler
+        asButton(chip);
+        chip.addEventListener('click', e => { e.stopPropagation(); near.reactivate(); });
+        bar.appendChild(chip);
+      }
 
       activeEntries.forEach(({ key, cfg, val }) => {
         const statusClass = key === 'doorState' || key === 'circle' ? ` mf-chip-${val}` : '';
@@ -605,7 +616,7 @@ class MobileFilterUI {
       });
 
       // „Alles löschen“ ganz rechts, wie am Desktop erst ab zwei Dingen (category-bar.js)
-      if (activeEntries.length > 1 || hasPlacePill()) {
+      if (activeEntries.length + (near ? 1 : 0) > 1 || hasPlacePill()) {
         const clearAll = document.createElement('span');
         clearAll.className = 'filter-pill filter-pill-clear-all mf-clear-all-btn';
         clearAll.setAttribute('role', 'tooltip');
@@ -615,6 +626,7 @@ class MobileFilterUI {
         clearAll.innerHTML = `<i class="${AppConfig.icons.ui.close}"></i>`;
         clearAll.addEventListener('click', e => {
           e.stopPropagation();
+          appContext.nearbyHeader?.hide();
           appContext.searchHeader?.clearAllFilters();
           this.updateChipBar();
         });

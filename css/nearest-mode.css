@@ -15,10 +15,6 @@
 .filter-popover.is-suggesting > .nearest-place ~ .filter-popover-item { display: none; }
 .nearest-place input { box-sizing: border-box; width: 100%; padding: 4px 10px; border: 1px solid var(--space-hover); border-radius: var(--radius-card); background: var(--dropdown-bg); color: var(--text-color); font: inherit; }
 
-/* PLZ im Suchfeld sieht aus wie der Kreis; beim Überfahren der PLZ gilt das rote × jeder Pille */
-.search-input-wrapper .search-pill[data-id="tool-place"][data-type="tool"]:not(:hover) { border: 2px dashed var(--space-hover); background: color-mix(in srgb, var(--space-hover-fill) 8%, var(--dropdown-bg)); color: var(--space-hover); font-family: var(--font-family); font-weight: 700; }
-.search-input-wrapper .search-pill[data-id="tool-place"][data-type="tool"]:hover { border: 2px dashed transparent; }
-.search-input-wrapper .search-pill[data-id="tool-place"]:not(:hover) .search-pill-text { color: inherit; }
 
 .listing-item-name > .listing-km { flex: none; margin-inline: auto 4px; padding-left: 6px; font-size: 0.75em; font-weight: 600; font-variant-numeric: tabular-nums; opacity: 0.65; }
 

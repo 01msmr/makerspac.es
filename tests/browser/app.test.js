@@ -212,7 +212,7 @@ test('Abläufe', { concurrency: 4 }, async t => {
       await page.locator('.leaflet-popup, .leaflet-marker-icon').first().waitFor();
       await settledZoom(page);   // während der Fahrt träfe der Klick jedes Mal einen anderen Ort
       await page.mouse.click(500, 420, { button: 'right' });
-      const pill = page.locator('.filter-pill-radius'), km = async () => parseInt(await pill.innerText(), 10);
+      const pill = page.locator('.filter-pill-radius'), km = async () => Number(/(\d+) km/.exec(await pill.innerText())?.[1]);
       await eventually(async () => assert.ok(await km() > 0));
       await pill.click();
       const choice = page.locator('.filter-popover-item:not(.active)', { hasText: / km/ }).first(), other = parseInt(await choice.innerText(), 10);

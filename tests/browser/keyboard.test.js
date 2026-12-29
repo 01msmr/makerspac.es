@@ -90,7 +90,7 @@ test('Tastatur und Vorlese-Programme', { concurrency: 4 }, async t => {
       await inSearch();
       await page.keyboard.type('kiel');   // Tippen filtert im Umkreis
       assert.equal(await search.inputValue(), 'kiel');
-      await page.locator('.search-pill[data-id="tool-place"]').click();   // × am Ort: beendet, der Suchtext bleibt
+      await page.locator('.filter-pill-radius .pill-clear-x').dispatchEvent('click');   // × der Orts-Pille: beendet, der Suchtext bleibt
       await nearby.waitFor({ state: 'detached' });
       await inSearch();
       await ride();

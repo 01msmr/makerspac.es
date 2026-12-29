@@ -7,7 +7,7 @@
 
 import AppConfig from '../shared/config.js';
 import { appContext } from '../shared/app-context.js';
-import { isMobileUI, isPhone, isTouch, safeTop } from '../shared/layout-mode.js';
+import { isPhone, isTouch, safeTop } from '../shared/layout-mode.js';
 import { onLongPress } from './long-press.js';
 import { SearchCircle } from './nearby-circle.js';
 import { NearbyHint } from './nearby-hint.js';
@@ -40,6 +40,8 @@ export class NearbyHeader {
     this.paintFrame = 0;
     /** @type {string | null} Land vor dem Umkreis */
     this.backCountry = null;
+    /** was für die Pille eingegeben wurde; leer = die PLZ der Adresse */
+    this.label = '';
     /** @type {any} Bausteine für nearest-mode.js (mit Maus) */
     this.listParts = null;
   }
@@ -76,10 +78,6 @@ export class NearbyHeader {
 
   setupTriggers() {
     const { map } = this;
-    // Suchen beendet die Ansicht. Am Desktop steht der Cursor ohnehin im Suchfeld (search-cursor.js): dort zählt erst das Tippen
-    const searchBar = document.getElementById('search-bar');
-    searchBar?.addEventListener('focus', () => { if (isMobileUI()) this.hide(); });
-
     const afterLongPress = () => Date.now() - this.lastLongPress < LONG_PRESS_GUARD_MS;
     const showAt = (/** @type {any} */ e) => this.showAtCursor(e.latlng.lat, e.latlng.lng);
 
@@ -115,6 +113,7 @@ export class NearbyHeader {
     // Kategorie-Filter oder neuer Türstatus: Liste und Pins nach dem neuen Stand
     document.addEventListener('filterResultsChanged', () => {
       if (!this.panel.isOpen || !this.center) return;
+      if (appContext.routingManager?._activeCountryFilter) { this.backCountry = null; this.hide(); return; }   // ein Land gewählt: es gilt nur eine Ortsangabe
       const before = this.byDistance.map(space => space.ID).join();
       this.sortFrom(this.center.lat, this.center.lon);
       if (before !== this.byDistance.map(space => space.ID).join()) this.render();
@@ -125,21 +124,25 @@ export class NearbyHeader {
 
   // ── Zeigen / Schließen ──────────────────────────────────────────────────
 
-  /** Ort aus der Auswahl an der Suche (place-picker.js); mit Maus übernimmt nearest-mode.js @param {number} lat @param {number} lon @param {string} plz @param {string} town */
-  startAt(lat, lon, plz, town) {
+  /** Ort aus der Auswahl an der Suche (place-picker.js); mit Maus übernimmt nearest-mode.js
+      @param {number} lat @param {number} lon @param {string} plz @param {string} town @param {string} label was getippt wurde (PLZ oder Ort), für die Pille */
+  startAt(lat, lon, plz, town, label) {
     this.showAtCursor(lat, lon);
     this.center = { lat, lon };   // neues Objekt: die laufende Anfrage beim Ortsdienst gilt nicht mehr, der Ort ist bekannt
     this.address = { street: '', city: `${plz} ${town}` };
-    this.panel.setPlace(this.place());
+    this.label = label;
+    this.showPill();
   }
 
   /** @param {number} lat @param {number} lon */
   showAtCursor(lat, lon) {
+    this.label = '';
     this.resetSearch();
     this.setCenter(lat, lon);
     this.radius = autoRadius(this.byDistance);
     this.hint.hide();
     this.panel.show(this.view());
+    this.showPill();
     clearTimeout(this.phoneZoomTimer);
     this.phoneZoomTimer = setTimeout(() => {
       this.circle.draw(lat, lon, this.radius);   // nicht verschiebbar: ein Finger gehört dem Verschieben der Karte
@@ -180,6 +183,7 @@ export class NearbyHeader {
     this.listingCore.clearAllHoverEffects();
     this.listingCore.keyboardIndex = -1;
     this.panel.close();
+    appContext.mobileFilterUI?.updateChipBar?.();
     this.paintSoon();
     this.circle.remove();
 
@@ -212,7 +216,7 @@ export class NearbyHeader {
 
   /** Alles, was das Panel anzeigt: Liste vollständig, der Umkreis hebt nur hervor */
   view() {
-    return { spaces: this.byDistance, radius: this.radius, place: this.place(), nearest: this.byDistance[0]?.distance };
+    return { spaces: this.byDistance, radius: this.radius, nearest: this.byDistance[0]?.distance };
   }
 
   /** Offene Ansicht neu aufbauen */
@@ -272,13 +276,18 @@ export class NearbyHeader {
       street: [p.street, p.housenumber].filter(Boolean).join(' '),
       city: [p.postcode, p.city || p.town || p.village].filter(Boolean).join(' '),
     };
-    this.panel.setPlace(this.place());
+    this.showPill();
   }
 
   coordinates() { return this.center ? `${this.center.lat.toFixed(4)}, ${this.center.lon.toFixed(4)}` : ''; }
 
   /** „PLZ Ort“, ohne Netz die Koordinaten */
   place() { return this.address?.city || this.coordinates(); }
+
+  /** Ort für die Orts-Pille unten (Handy, Tablet) */
+  pillPlace() { return this.label || (/^\d{4,5}/.exec(this.place())?.[0] ?? this.place()); }
+
+  showPill() { appContext.mobileFilterUI?.updateChipBar?.(); }
 
   // ── Karte (Handy) ───────────────────────────────────────────────────────
 

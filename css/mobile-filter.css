@@ -157,6 +157,9 @@
     font-size: 0.85em;
   }
 
+  /* Orts-Pille ohne ×: rechts so viel Luft wie links */
+  .mf-chip-place { padding-right: 9px; }
+
   .mf-chip-label {
     overflow: hidden;
     text-overflow: ellipsis;

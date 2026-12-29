@@ -356,6 +356,6 @@
 }
 /* Hochkant: nur Zahl und PLZ, damit die Stufen weit genug auseinander stehen */
 @media (min-width: 600px) and (pointer: coarse) and (orientation: portrait) {
-  .nearby-mobile-word, .nearby-mobile-town { display: none; }
+  .nearby-mobile-word { display: none; }
 }
 }

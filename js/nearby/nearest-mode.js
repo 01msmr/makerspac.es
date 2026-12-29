@@ -17,7 +17,6 @@ import { placeField } from './place-field.js';
 import { BEYOND, MIN_SPACES, RADII, circleScope, fitView, framing, isVisible, paintBeyond, ringOf } from './nearby-radius.js';
 
 const FRAME_KM = RADII[RADII.length - 1];   // größte Stufe; dahinter „> 65 km“
-const PLACE_PILL = 'tool-place';
 const LOCATION_MAX_AGE_MS = 360 * 60 * 1000;   // so lange gilt ein einmal ermittelter Standort
 
 /** @param {any} header NearbyHeader nach init() */
@@ -28,7 +27,7 @@ export function enable(header) {
   const { ensureCss, asButton } = header.listParts;   // aus main.js: eigene Importe zerlegten das Startpaket
   const styles = ensureCss('css/nearest-mode.css');
   const search = /** @type {any} */ (appContext.searchHeader), filter = /** @type {any} */ (appContext.searchFilter);
-  const { filters, categoryBar: bar, list, autocompleteManager: suggest, pillsManager: pills } = search;
+  const { filters, categoryBar: bar, list, autocompleteManager: suggest } = search;
   const t = (/** @type {string} */ k) => appContext.i18n?.t(`nearbySpaces.${k}`) || k;
   const root = document.documentElement;
   (map.getPane('nearby') || map.createPane('nearby')).style.zIndex = '450';   // unter den Pins: sie bleiben bedienbar
@@ -135,20 +134,16 @@ export function enable(header) {
     mark();
   };
 
-  /** PLZ des Mittelpunkts in die Pille (ohne PLZ der Ort, ohne Netz die Koordinaten) */
+  /** Ort des Mittelpunkts für die Pille: was eingegeben wurde, sonst die PLZ (ohne PLZ der Ort, ohne Netz die Koordinaten) */
   const showPlace = async () => {
     const mine = at;
-    if (!mine) return;
-    const put = (/** @type {string} */ text) => pills.setToolPill(PLACE_PILL, text, end);
-    if (mine.place) return put(mine.place);
-    put('…');
+    if (!mine || mine.place) return;
     const center = header.center = { lat: mine.lat, lon: mine.lng };
     await header.lookUpAddress(center);
     if (at !== mine || header.center !== center) return;
     const text = header.place();
     mine.place = /^\d{4,5}/.exec(text)?.[0] ?? text;
-    put(mine.place);
-    bar.render();   // der Ort steht auch in der Sprechblase
+    bar.render();
   };
 
   /** Breite, die die Liste rechts von der Karte verdeckt */
@@ -215,7 +210,6 @@ export function enable(header) {
     circle.remove();
     listingCore.popupPans = true;
     paint();
-    pills.removeToolPill(PLACE_PILL);
     root.classList.remove('nearest-on');
     hint.reset();
     search.refresh();   // Liste wieder nach Ländern
@@ -283,7 +277,7 @@ export function enable(header) {
   extend(filters, 'active', (old, key) => (key === 'radius' ? (at ? [String(at.km)] : []) : old(key)));
   extend(filters, 'toggle', (old, key, option) => (key !== 'radius' ? old(key, option) : choose(Number(option))));
   extend(filters, 'clear', (old, key) => (key === 'radius' ? end() : old(key)));   // × der Pille: Kreis und Ort
-  extend(bar, 'activeHtml', (old, key, ...args) => (key !== 'radius' ? old(key, ...args) : `<i class="${AppConfig.icons.ui.crosshairs}"></i>${at ? ` ${at.km} km` : ''}`));   // wie die anderen: beim Überfahren sitzt das × über dem Symbol
+  extend(bar, 'activeHtml', (old, key, ...args) => (key !== 'radius' ? old(key, ...args) : `<i class="${AppConfig.icons.ui.crosshairs}"></i>${at ? ` ${at.place ? `${AppConfig.escapeHtml(at.place)}, ` : ''}${at.km} km` : ''}`));   // wie die anderen: beim Überfahren sitzt das × über dem Symbol
   extend(bar, 'optionHtml', (old, key, option) => (key === 'radius'
     ? `<span>${t('lcUpTo').replace('{km}', option)}</span> <span class="country-total-count">(${totalWithin(Number(option))})</span>` : old(key, option)));
 
@@ -355,7 +349,7 @@ export function enable(header) {
   map.getContainer().addEventListener('contextmenu', () => { isRightClick = true; setTimeout(() => { isRightClick = false; }); }, true);
   extend(header, 'showAtCursor', (old, lat, lng) => { if (!at || isRightClick) start(lat, lng); });
   extend(header, 'hide', (old, options) => { if (!at) old(options); });
-  extend(header, 'startAt', (old, lat, lng, place) => start(lat, lng, { place }));
+  extend(header, 'startAt', (old, lat, lng, plz, town, label) => start(lat, lng, { place: label }));
 
   // Hinweis am Mauszeiger: Vorschaukreis in wahrer Größe, so wie er nach dem Klick steht
   extend(header, 'reactivate', () => { search.list?.scrollToTop(); reframe(); });

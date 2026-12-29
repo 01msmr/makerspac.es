@@ -49,10 +49,12 @@ export async function attach(input, ensureCss) {
 
   const pick = (/** @type {Hit} */ hit) => {
     close();
+    const typed = parseQuery(asked).digits ? hit.plz : hit.place;   // die Pille zeigt, was getippt wurde
     input.value = '';
     update();
     input.blur();
-    appContext.nearbyHeader?.startAt(hit.lat, hit.lng, hit.plz, hit.place);
+    appContext.mobileFilterUI?.close?.();   // am Handy verdeckte der Filterbereich das Ergebnis
+    appContext.nearbyHeader?.startAt(hit.lat, hit.lng, hit.plz, hit.place, typed);
   };
 
   const open = () => {

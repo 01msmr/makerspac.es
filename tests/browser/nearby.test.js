@@ -60,7 +60,7 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
   await Promise.all([
     flow('Desktop: Umkreis sortiert die Liste ohne zu filtern, Abschnitte „… km“ wie Länder stellen nur den Kreis; × und Esc beenden alles', DESKTOP, async page => {
       const STEPS = [5, 10, 15, 25, 40, 65, 100];
-      const rows = () => page.locator('#suggestions-dropdown .listing-item'), place = page.locator('.search-pill[data-id="tool-place"]'), heads = page.locator('.radius-header');
+      const rows = () => page.locator('#suggestions-dropdown .listing-item'), place = page.locator('.filter-pill-radius.filter-pill-active'), heads = page.locator('.radius-header');
       const ids = () => rows().evaluateAll(list => list.map(row => row.dataset.locationId));
       const distances = async () => (await page.locator('#suggestions-dropdown .listing-km').allTextContents()).map(text => parseFloat(text.replace(',', '.')));
       /** Umkreis des gezeichneten Kreises in km */
@@ -79,11 +79,11 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       const all = await rows().count();
       await page.mouse.click(START.x, START.y, { button: 'right' });
       await heads.first().waitFor();
-      await until(async () => assert.equal(await place.locator('.search-pill-text').innerText(), '42275'));
+      await until(async () => assert.match(await place.innerText(), /^42275, \d+ km/));
       // Beim ersten Mal wählt sie selbst die kleinste Grenze mit mindestens fünf Spaces: ein Filter wie jeder andere
       const pill = page.locator('.filter-pill-radius');
-      await until(async () => assert.match(await pill.innerText(), /^\d+ km/));
-      const auto = parseInt(await pill.innerText(), 10);
+      await until(async () => assert.match(await pill.innerText(), /\d+ km/));
+      const auto = parseInt((await pill.innerText()).split(', ').pop() ?? '', 10);
       assert.ok(STEPS.includes(auto), `${auto} km`);
       const everywhere = spaces().filter(space => space.workshops?.includes('laser')).length;   // das Land fällt beim Start weg
       await until(async () => assert.equal(await rows().count(), everywhere, 'der Kreis filtert nichts'));
@@ -105,7 +105,7 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       const pick = async km => { await pill.click(); await menu.locator('.filter-popover-item', { hasText: new RegExp(`^${km} km`) }).click(); };
       /** abgewählt heißt ganz aus: kein Ort, kein Kreis, keine Entfernungen, wieder nach Ländern */
       const gone = async () => {
-        await until(async () => assert.equal(await page.locator('.radius-header, .listing-km, .search-pill[data-id="tool-place"], .nearby-circle-draggable, .nearest-on').count(), 0));
+        await until(async () => assert.equal(await page.locator('.radius-header, .listing-km, .filter-pill-radius.filter-pill-active, .nearby-circle-draggable, .nearest-on').count(), 0));
         await until(async () => assert.match(await pill.getAttribute('class'), /filter-pill-passive/, 'ohne Ort gestrichelt'));
         await until(async () => assert.ok(await rows().count() >= all));
         // und zurück: auf das Land von vorher, alle seine Treffer im Bild
@@ -116,7 +116,7 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
         await holdRuhr(page);
         await page.mouse.click(START.x, START.y, { button: 'right' });
         await heads.first().waitFor();
-        await until(async () => assert.equal(await place.locator('.search-pill-text').innerText(), '42275'));
+        await until(async () => assert.match(await place.innerText(), /^42275, \d+ km/));
         await page.waitForTimeout(1200);
       };
       await pill.locator('.pill-clear-x').dispatchEvent('click');
@@ -162,7 +162,6 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       assert.ok((await ids()).every(id => lasers.has(id)), 'der Laser-Filter gilt weiter');
       assert.match(await pill.getAttribute('class'), /filter-pill-active/, 'mit Ort gefüllt wie ein Filter');
       assert.ok((await page.locator('#suggestions-dropdown .listing-km').first().boundingBox()).width < 60, 'die Entfernung nimmt dem Namen keinen Platz');
-      assert.equal(await place.evaluate(el => getComputedStyle(el).borderTopStyle), 'dashed', 'PLZ-Pille wie der Kreis');
       // Grenzen: Stufen aufsteigend, „X km“ zählt alles bis X; grauer Balken wie bei den Ländern
       const marks = await heads.evaluateAll(list => list.map(h => ({ ring: Number(h.dataset.ring), title: h.querySelector('.radius-title').textContent, count: Number(/\d+/.exec(h.querySelector('.country-count').textContent)[0]) })));
       const [ground, row] = await heads.first().evaluate(h => [h, h.nextElementSibling].map(el => getComputedStyle(el).backgroundColor));
@@ -237,7 +236,7 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       await holdRuhr(page);
       await page.mouse.click(60, 700);
       await page.waitForTimeout(700);
-      assert.equal(await place.locator('.search-pill-text').innerText(), '42275', 'ein Klick daneben verschiebt nicht');
+      assert.match(await place.innerText(), /^42275, \d+ km/, 'ein Klick daneben verschiebt nicht');
 
       // Pin außerhalb eines angeklickten Kreises: die Einschränkung fällt weg, sein Eintrag ist markiert und zu sehen
       const listed = await ids(), last = Number(listed.at(-1));
@@ -253,26 +252,26 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       await pill.click();
       await page.locator('.nearest-place input').fill('10115');
       await page.locator('.nearest-place input').press('Enter');
-      await until(async () => assert.equal(await place.locator('.search-pill-text').innerText(), '10115'));
+      await until(async () => assert.match(await place.innerText(), /^10115, \d+ km/));
       await until(async () => assert.equal(await page.evaluate(() => window.app.map.getCenter().lat > 52), true));
       assert.equal(await page.inputValue('#search-bar'), '');
 
       await page.locator('#search-bar').press('Escape');
-      await until(async () => assert.equal(await page.locator('.radius-header, .listing-km, .search-pill[data-id="tool-place"], .nearby-circle-draggable, .nearest-on').count(), 0));
+      await until(async () => assert.equal(await page.locator('.radius-header, .listing-km, .filter-pill-radius.filter-pill-active, .nearby-circle-draggable, .nearest-on').count(), 0));
       await until(async () => assert.ok(await page.locator('#suggestions-dropdown .country-group-header').count() > 0, 'wieder nach Ländern'));
 
       await holdRuhr(page);
       await page.mouse.click(START.x, START.y, { button: 'right' });
       await heads.first().waitFor();
       await page.waitForTimeout(1500);
-      await place.click();   // × der Pille
+      await place.locator('.pill-clear-x').dispatchEvent('click');   // × der Pille
       await until(async () => assert.match(await page.locator('.filter-pill-radius').getAttribute('class'), /filter-pill-passive/, 'ohne Ort gestrichelt'));
       await until(async () => assert.equal(await page.locator('.radius-header, .nearby-circle-draggable').count(), 0));
     }),
 
     flow('Laptop mit Touchscreen: Rechtsklick setzt den Umkreis in die Trefferliste, wie mit Maus allein', TOUCH_LAPTOP, async page => {
       await page.mouse.click(START.x, START.y, { button: 'right' });
-      await page.locator('.search-pill[data-id="tool-place"]').waitFor();
+      await page.locator('.filter-pill-radius.filter-pill-active').waitFor();
       assert.equal(await page.locator('.nearby-mobile-panel').count(), 0);
     }),
 
@@ -327,7 +326,7 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       assert.equal(parseInt(await page.locator('.nearby-mobile-title').innerText()), n);
       const km = await page.locator('#suggestions-dropdown .listing-dist-pill').evaluateAll(l => l.slice(0, 20).map(e => parseFloat(e.textContent.replace(',', '.'))));
       assert.deepEqual(km, [...km].sort((x, y) => x - y), 'nach Entfernung');
-      await page.locator('.nearby-mobile-place', { hasText: '12345 Musterstadt' }).waitFor();
+      await page.locator('.mf-chip-place', { hasText: '12345' }).waitFor();
       assert.ok(await page.evaluate(() => [...document.querySelectorAll('#suggestions-dropdown .listing-item')].slice(0, 4).every(item => { const pill = item.querySelector('.listing-dist-pill').getBoundingClientRect(), row = item.getBoundingClientRect(); return pill.top >= row.top && pill.bottom <= row.bottom && pill.right <= row.right; })), 'Entfernung sichtbar, nicht umbrochen oder abgeschnitten');
       assert.equal(await page.locator('.search-container').getByText('DE', { exact: true }).count(), 0, 'Länderfilter weicht dem Umkreis, auch in der Chip-Leiste');
       await page.locator('path.nearby-circle-draggable').waitFor({ state: 'attached' });

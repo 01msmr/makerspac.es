@@ -21,8 +21,8 @@ export class NearbyPanel {
 
   get isOpen() { return this.el !== null; }
 
-  /** Öffnen oder aktualisieren @param {{ spaces: NearbySpace[], radius: number, place: string, nearest?: number }} view */
-  show({ spaces, radius, place, nearest }) {
+  /** Öffnen oder aktualisieren @param {{ spaces: NearbySpace[], radius: number, nearest?: number }} view */
+  show({ spaces, radius, nearest }) {
     if (!this.el) {
       this.el = document.createElement('div');
       this.el.className = 'nearby-mobile-panel';
@@ -33,23 +33,14 @@ export class NearbyPanel {
     const inside = spaces.filter(space => space.distance <= radius).length;
     this.el.innerHTML = `
       <div class="nearby-mobile-row-top">
-        <span class="nearby-mobile-title"><b>${inside}<span class="nearby-mobile-word"> ${appContext.i18n?.spacesWord(inside) || 'Makerspaces'}</span></b>&nbsp;${t('nearLocation') || 'nahe'}&nbsp;<span class="nearby-mobile-place"></span></span>
+        <span class="nearby-mobile-title"><b>${inside}<span class="nearby-mobile-word"> ${appContext.i18n?.spacesWord(inside) || 'Makerspaces'}</span></b>&nbsp;${t('lcInside') || 'im Umkreis'}</span>
         ${closeButtonHtml(appContext.i18n?.t('close') || 'close', 'nearby-mobile-close')}
       </div>
       ${radiusSliderHtml(this.o.radii, radius, nearest)}
     `;
-    this.setPlace(place);
     this.el.querySelector('.nearby-mobile-close')?.addEventListener('click', () => this.o.onClose());
     connectSlider(this.el, { radii: this.o.radii, onPick: this.o.onRadius, onGrab: this.o.onGrab });
     this.fillList(spaces, radius);
-  }
-
-  /** @param {string} place */
-  setPlace(place) {
-    const el = this.el?.querySelector('.nearby-mobile-place');
-    if (!el) return;
-    const [, plz = place, town = ''] = /^(\d{4,5})( .*)$/.exec(place) ?? [];   // Ort einzeln: hochkant am Tablet bleibt nur die PLZ
-    el.replaceChildren(plz, Object.assign(document.createElement('span'), { className: 'nearby-mobile-town', textContent: town }));
   }
 
   close() {
@@ -63,7 +54,7 @@ export class NearbyPanel {
     const dropdown = document.getElementById('suggestions-dropdown');
     if (!searchHeader || !dropdown) return;
 
-    dropdown.querySelectorAll('.listing-item, .country-group-header, .id-match-separator, .nearby-empty').forEach(el => el.remove());
+    dropdown.querySelectorAll('.listing-item, .country-group-header, .id-match-separator, .no-results, .nearby-empty').forEach(el => el.remove());
     // showStreet: Das Handy-CSS versteckt die erste Adresszeile (result-list.css: address-lines > div:first-child); ohne Straße träfe es die PLZ-Zeile.
     dropdown.append(...spaces.map(space => {
       const item = listingCore.createItem(space, {
