@@ -126,8 +126,9 @@ export function initSpaceEditor(panel) {
   const locationMap = initLocationMap(form);
   initAddressFields(form);
 
-  function showEmptyForm() {
-    form.hidden = false;
+  /** Alle Felder, ohne Inhalt. `locked`: „edit“ vor der Auswahl — sichtbar (das Fenster hat gleich seine Größe), aber nicht ausfüllbar */
+  function showEmptyForm(locked = false) {
+    form.inert = locked;
     locationMap?.invalidate();
     form.reset();
   }
@@ -159,7 +160,7 @@ export function initSpaceEditor(panel) {
       : t('tabIntro', 'Submit your makerspace to the map. A maintainer will review and publish it.');
     lookup.hidden = !on;
     if (on) {
-      form.hidden = true;
+      showEmptyForm(true);
       if (focus) requestAnimationFrame(() => lookupInput.focus());
       return;
     }
@@ -173,7 +174,7 @@ export function initSpaceEditor(panel) {
 
   // ── Suchfeld ──
   lookupInput.addEventListener('input', () => {
-    if (edit.space) { resetEdit(); form.hidden = true; }   // andere Eingabe = Auswahl verworfen → Formular wieder zu
+    if (edit.space) { resetEdit(); showEmptyForm(true); }   // andere Eingabe = Auswahl verworfen → Formular wieder leer und gesperrt
     results.show(searchSpaces(lookupInput.value));
   });
   // Erneuter Klick ins (schon fokussierte) Feld: Trefferliste sofort zeigen — bei gewähltem Space alle (Auswahl wechseln), sonst gefiltert

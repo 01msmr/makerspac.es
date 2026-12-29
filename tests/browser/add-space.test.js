@@ -125,7 +125,7 @@ test('„+“-Formular', { concurrency: 4 }, async t => {
       const lookup = page.locator('.addspace-lookup-input'), results = page.locator('.addspace-lookup-item');
       assert.deepEqual(await lookup.evaluate(i => [document.activeElement === i, i.selectionEnd - i.selectionStart === i.value.length]), [true, true]);
       await page.keyboard.type('zz');
-      await page.locator('.addspace-form').waitFor({ state: 'hidden' });
+      await page.locator('.addspace-form[inert]').waitFor();
       await lookup.fill(`${one.ID}`);
       await results.first().click();
       await page.locator('.addspace-form [name="workshop"]:checked').first().waitFor();
