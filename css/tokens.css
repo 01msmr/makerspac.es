@@ -73,5 +73,5 @@
 
 /* Tablet: etwas mehr Luft, größere Bedienelemente */
 @media (min-width: 600px) and (pointer: coarse) {
-  :root { --bar-gap: 6px; --control-height: 44px; }   /* 44 px: übliche Tippfläche */
+  :root { --bar-gap: 6px; --control-height: 40px; }   /* je etwa 1,5 × Handy (Höhe samt Rand: 42 zu 28) */
 }
