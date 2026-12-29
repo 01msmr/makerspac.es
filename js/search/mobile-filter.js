@@ -554,13 +554,14 @@ class MobileFilterUI {
       const colIdx   = i % numCols;
       const groupIdx = Math.floor(i / numCols);
       const rowBase  = groupOffsets[groupIdx];
+      const locate = section.querySelector('.mf-opt-locate'), max = groupMaxRows[groupIdx];
       Array.from(section.children).forEach((child, rowIdx) => {
         child.style.gridColumn = String(colIdx + 1);
-        child.style.gridRow    = String(rowBase + rowIdx + 1);
+        child.style.gridRow    = String(rowBase + (child === locate ? max : rowIdx + 1));   // „In meiner Nähe“ steht ganz unten
       });
 
-      const realRows = section.children.length;
-      for (let r = realRows; r < groupMaxRows[groupIdx]; r++) {
+      const realRows = section.children.length - (locate ? 1 : 0);
+      for (let r = realRows; r < max - (locate ? 1 : 0); r++) {
         const ghost = document.createElement('div');
         ghost.className = 'mf-ghost-cell';
         ghost.style.gridColumn = String(colIdx + 1);
