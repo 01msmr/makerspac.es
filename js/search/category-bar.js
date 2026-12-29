@@ -48,10 +48,14 @@ export class CategoryBar {
     parent.querySelector('.active-filters-section')?.remove();
 
     const bar = element('div', 'active-filters-section');
-    const pills = [...this.extra, ...BAR].map(category => this.pill(category));
+    // Mehrfachauswahl: eine Pille je Wert, wie am Handy (mobile-filter.js)
+    const pills = [...this.extra, ...BAR].flatMap(category => {
+      const values = filters.isMulti(category.key) ? filters.active(category.key) : [];
+      return values.length > 1 ? values.map(value => this.pill(category, value)) : [this.pill(category)];
+    });
     if (filters.active('circle').length) pills.push(this.circlePill());
     const active = pills.filter(pill => pill.classList.contains('filter-pill-active'));
-    active.sort((a, b) => filters.rank(a.dataset.category ?? '') - filters.rank(b.dataset.category ?? ''));
+    active.sort((a, b) => filters.rank(a.dataset.category ?? '', a.dataset.value) - filters.rank(b.dataset.category ?? '', b.dataset.value));
     const rows = [pills.filter(pill => !active.includes(pill))];   // erste Zeile: was noch zur Wahl steht
     if (active.length) {                                          // zweite Zeile: was gerade filtert
       if (active.length > 1) {   // „alles löschen“ davor erst, wenn es mehr entfernt als das × an der einen Pille
@@ -81,16 +85,17 @@ export class CategoryBar {
     return pill;
   }
 
-  /** @param {typeof BAR[number]} category */
-  pill({ key, icon, label, fallback }) {
+  /** @param {typeof BAR[number]} category @param {string} [value] nur dieser Wert (Mehrfachauswahl) */
+  pill({ key, icon, label, fallback }, value) {
     const { filters } = this.o;
-    const active = filters.active(key);
+    const active = value ? [value] : filters.active(key);
     const isBookmarks = key === 'bookmarks';
     const name = appContext.i18n?.t(`filter.${label}`) || fallback;
 
     const pill = element('div', `filter-pill ${active.length ? 'filter-pill-active' : 'filter-pill-passive'}`,
       () => { if (isBookmarks) filters.select('bookmarks', 'bookmarked'); else this.togglePopover(pill, key); });
     pill.dataset.category = key;
+    if (value) pill.dataset.value = value;
     const hint = (appContext.i18n?.t('filter.tooltip') || '{name}').replace('{name}', name);   // „Favoriten-Filter“
     setTooltip(pill, isBookmarks ? `${hint} (${appContext.bookmarks?.getCount() || 0})` : hint);
     asButton(pill, { pressed: active.length > 0 });
@@ -98,18 +103,18 @@ export class CategoryBar {
     if (!active.length || isBookmarks) return pill;
 
     if (key === 'doorState') pill.classList.add(`filter-pill-${active[0]}`);
-    pill.appendChild(element('i', `${ICONS.close} pill-clear-x`, () => filters.clear(key)));   // erst beim Überfahren, über dem Symbol (CSS)
+    pill.appendChild(element('i', `${ICONS.close} pill-clear-x`, () => { if (value) filters.deselect(key, value); else filters.clear(key); }));   // erst beim Überfahren, über dem Symbol (CSS)
     return pill;
   }
 
-  /** Symbol + gewählter Wert; mehrere Werte: „Wert +N“ @param {string} key @param {string[]} active @param {string} categoryIcon */
+  /** Symbol + gewählter Wert @param {string} key @param {string[]} active @param {string} categoryIcon */
   activeHtml(key, active, categoryIcon) {
     const { filters } = this.o, [value] = active;
     if (key === 'country') {
       const code = AppConfig.getCountryCode(value);
       return `<span class="fi fi-${code} flag-in-pill"></span> ${code.toUpperCase()}`;
     }
-    return `<i class="${filters.icon(key, value) || categoryIcon}"></i> ${filters.label(key, value)}${active.length > 1 ? ` +${active.length - 1}` : ''}`;
+    return `<i class="${filters.icon(key, value) || categoryIcon}"></i> ${filters.label(key, value)}`;
   }
 
   // ── Auswahl ─────────────────────────────────────────────────────────────

@@ -104,8 +104,11 @@ test('Such-Kopf', { concurrency: 4 }, async t => {
       await page.click(pill('workshops'));
       assert.equal(await page.locator('.filter-popover .active').count(), 1);
       await option(page, 1).click();
-      await until(async () => assert.match(await page.locator(pill('workshops')).innerText(), /\+1/));
+      await until(async () => assert.equal(await page.locator(pill('workshops')).count(), 2, 'eine Pille je Werkstatt'));
       assert.ok(await count(page) <= one, 'zwei Werkstätten = beide vorhanden');
+      await page.hover(`${pill('workshops')} >> nth=1`);
+      await page.click(`${pill('workshops')} >> nth=1 >> .pill-clear-x`);   // das × nimmt nur diese eine
+      await until(async () => assert.equal(await page.locator(pill('workshops')).count(), 1));
 
       await page.click(pill('style'));   // Einzelauswahl: der zweite Wert ersetzt den ersten
       await option(page, 0).click();

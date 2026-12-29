@@ -262,8 +262,8 @@ export function enable(header) {
 
   // Fadenkreuz-Pille vorn in der Filterzeile
   bar.extra.push({ key: 'radius', icon: AppConfig.icons.ui.crosshairs, label: 'radius', fallback: 'radius' });
-  extend(bar, 'pill', (old, category) => {
-    const pill = old(category);
+  extend(bar, 'pill', (old, category, value) => {
+    const pill = old(category, value);
     if (category.key !== 'radius') return pill;
     pill.classList.add('filter-pill-radius');
     const tip = !at ? t('lcTipNone') : t('lcTipLimit').replace('{km}', String(at.km)).replace('{place}', at.place || '…');

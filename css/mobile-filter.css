@@ -140,7 +140,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 3px;
-    padding: calc(var(--bar-gap) - 3px) 10px var(--bar-gap);   /* oben zählt der 3-px-Rand der Liste (result-list.css) mit */
+    padding: calc(var(--bar-gap) - 3px) 10px var(--bar-gap) 0;   /* links beginnt jede Zeile mit dem Raster; oben zählt der 3-px-Rand der Liste (result-list.css) mit */
     background: var(--filterbar-bg);   /* eine Fläche mit dem Umkreis-Regler darüber (nearby.css) */
     box-shadow: calc(-1 * var(--nav-col)) 0 0 var(--filterbar-bg);   /* auch die Zelle links: die Leiste beginnt erst rechts der Knopf-Säule */
   }
@@ -163,10 +163,10 @@
   /* Frei getippter Suchbegriff: umgekehrt zu den festen Filtern */
 
   /* „Mein Standort“: nur das Fadenkreuz, wie Pfeile und Lupe in derselben Säule */
-  .mf-chip-locate { box-sizing: border-box; width: calc(var(--nav-col) - 12px); justify-content: center; margin-left: calc(-4px - var(--nav-col)); padding: 0; background: transparent; color: white; border: 0; font-size: 18px; }
+  .mf-chip-locate { box-sizing: border-box; width: var(--nav-col); justify-content: center; margin: 0 -3px 0 calc(-1 * var(--nav-col)); padding: 0; background: transparent; color: white; border: 0; font-size: 18px; }
 
   /* Orts-Pille des Umkreises: davor die Trefferzahl („3 bei“) */
-  .mf-chip-count { box-sizing: border-box; min-width: var(--nav-col); margin: 0 -6px 0 calc(-10px - var(--nav-col)); padding: 0 2px; text-align: center; color: white; font-size: 0.85em; white-space: nowrap; }   /* in der linken Säule, die Pille bündig mit der Liste */
+  .mf-chip-count { box-sizing: border-box; min-width: var(--nav-col); margin: 0 -3px 0 calc(-1 * var(--nav-col)); padding: 0 2px; text-align: center; color: white; font-size: 0.85em; white-space: nowrap; }   /* in der linken Säule, die Pille bündig mit der Liste */
   .mf-chip-go { display: inline-flex; align-items: center; gap: 4px; align-self: stretch; cursor: pointer; }
 
   .mf-chip-label {
