@@ -33,7 +33,7 @@ Stand: 29.12.2026. **Noch nicht gebaut.** Nach dem Bau wandert Gültiges nach `a
 15. Ein Land wählen oder „alle löschen“ beendet den Umkreis.
 
 ### Darstellung
-16. Aktive Pille: eingegebener Ortsname bzw. Postleitzahl und Größe, z. B. „Ulm, 25 km“. Ohne Maus am Handy ohne km.
+16. Aktive Pille: eingegebener Ortsname bzw. Postleitzahl und Größe, z. B. „Ulm, 25 km“. Ohne Maus am Handy ohne km. Auch bei „Mein Standort“ und beim Start über die Karte steht dort die Postleitzahl (ohne sie der Ort, ohne Netz die Koordinaten).
 17. Mit Maus erscheint das × beim Überfahren der aktiven Pille. Ohne Maus steht das × im Umkreis-Bereich; dessen Überschrift nennt den Ort nicht mehr.
 
 ### Start über die Karte (wie heute)
