@@ -159,6 +159,9 @@
     font-size: 0.85em;
   }
 
+  /* Frei getippter Suchbegriff: umgekehrt zu den festen Filtern */
+  .mf-chip-term { background: var(--dropdown-bg); color: var(--space-hover); border-color: var(--space-hover-fill); }
+  .mf-chip-term .mf-chip-remove { color: inherit; }
   .mf-chip-term .mf-chip-label { max-width: 40vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
   /* „Mein Standort“: nur das Fadenkreuz, wie Pfeile und Lupe in derselben Säule */
