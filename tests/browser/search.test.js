@@ -28,7 +28,7 @@ test('Such-Kopf', { concurrency: 4 }, async t => {
 
   await Promise.all([
     ...[DESKTOP, PHONE].map(device => flow(`Ortspfeil (${device === PHONE ? 'Phone' : 'Desktop'}): PLZ + Enter startet den Umkreis, die Pille zeigt die PLZ, das Feld ist leer`, device, async page => {
-      if (device === PHONE) await page.click('#search-open-btn');
+      if (device === PHONE) await page.click('#filter-toggle-btn');
       await page.click('#search-bar');
       await page.keyboard.type('89');   // Region: nur die Liste, noch kein Pfeil
       await page.waitForTimeout(600);
@@ -307,7 +307,7 @@ test('Such-Kopf', { concurrency: 4 }, async t => {
 
     flow('Phone: Werkstätten im Filter-Pane, Chip erscheint und löscht einzeln', PHONE, async page => {
       const all = await count(page);
-      await page.tap('#search-open-btn');
+      await page.tap('#filter-toggle-btn');
       const opts = page.locator('.mf-overlay .mf-section[data-key="workshops"] .mf-opt-item');
       await opts.first().waitFor({ state: 'attached' });
       await opts.nth(0).evaluate(e => e.scrollIntoView({ inline: 'center', block: 'nearest' }));
@@ -323,7 +323,7 @@ test('Such-Kopf', { concurrency: 4 }, async t => {
 
     flow('Phone: Filter-Pane schließt 4 s nach der Auswahl von selbst, mit Cursor im Suchfeld bleibt es offen', PHONE, async page => {
       const pane = page.locator('.mf-overlay'), tip = page.locator('.mf-closing-tip');
-      await page.tap('#search-open-btn');
+      await page.tap('#filter-toggle-btn');
       await page.tap('#search-bar');
       await page.waitForTimeout(8500);
       assert.deepEqual([await pane.count(), await tip.count()], [1, 0]);

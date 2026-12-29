@@ -194,10 +194,6 @@
   transform: scale(1.2);
 }
 
-#search-open-btn {
-  display: none;
-}
-
 /* ── Handy, Tablet und schmales Fenster (Mobile-UI) ── */
 @media (max-width: 1024px), (min-width: 600px) and (pointer: coarse) {
   /* mf-opt-user-country: no special styling */
@@ -467,7 +463,7 @@
 
 /* ── Nur Handy ── */
 @media (max-width: 599px), (max-width: 767px) and (pointer: fine) {
-  /* === PHONE: Nav-Spalte = Hoch | Runter | Lupe (je 40px) neben dem 3-Zeilen-Grid (3×40px) === */
+  /* === PHONE: Nav-Spalte = Hoch | Runter (je 60px) neben dem 3-Zeilen-Grid (3×40px) === */
   .dropdown-wrap { display: flex; }
   .dropdown-nav  {
     display: flex; min-height: 40px;
@@ -475,17 +471,11 @@
     align-self: flex-end;
   }
 
-  #search-open-btn {
-    display: flex;
-    border-top: 1px solid grey;
-    font-size: 1.1em;
-  }
-
-  /* Ohne Treffer: nur die Lupe */
+  /* Ohne Treffer: keine Blätterknöpfe */
   .dropdown-wrap:not(:has(#suggestions-dropdown.is-active)) #dropdown-nav-up,
   .dropdown-wrap:not(:has(#suggestions-dropdown.is-active)) #dropdown-nav-down { display: none; }
 
-  .dropdown-nav .dropdown-nav-btn { flex: 0 0 40px; }
+  .dropdown-nav .dropdown-nav-btn { flex: 0 0 60px; }
 }
 
 /* Tablet Landscape: 4 Spalten × 3 Zeilen (dieselben 12 Einträge wie hochkant) */

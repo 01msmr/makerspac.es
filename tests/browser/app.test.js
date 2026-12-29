@@ -232,7 +232,7 @@ test('Abläufe', { concurrency: 4 }, async t => {
       await page.waitForTimeout(1000);
       assert.equal(await page.evaluate(() => document.querySelector('#suggestions-dropdown').scrollTop), 0, 'Liste beginnt beim ersten Eintrag');
       await noSideways(page);
-      await page.tap('#search-open-btn');
+      await page.tap('#filter-toggle-btn');
       await page.locator('.mf-overlay').waitFor();
       await page.locator('.mf-opt-item', { hasText: 'Laser' }).first().tap();
       await eventually(async () => { const n = await count(page); assert.ok(n > 10 && n < all); });

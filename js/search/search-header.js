@@ -219,6 +219,7 @@ export class SearchHeader {
       // Rückfall, falls der Pop-up-Schutz den Tab beim Tippen geblockt hat: Enter (Tastendruck) öffnet ihn
       if (isAdminCommand(this.searchBar.value)) { openAdminTab(); this.clearSearch(); return; }
       this.handleEnterKey();
+      if (isMobileUI()) this.searchBar.blur();   // Handy/Tablet: Enter schließt die Tastatur, die Suche steht
     }
   }
 

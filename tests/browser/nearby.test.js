@@ -14,7 +14,7 @@ const waitRadius = (page, r) => page.waitForFunction(x => document.querySelector
 
 /** Nächste Stelle ohne Pin oder Kreis: lang auf einen Pin gedrückt öffnet nichts */
 const freeSpot = (page, x, y) => page.evaluate(([x, y]) => {
-  const isFree = (a, b) => [[0, 0], [-14, 0], [14, 0], [0, -14], [0, 14]].every(([dx, dy]) => !document.elementFromPoint(a + dx, b + dy)?.closest('.leaflet-marker-icon'));
+  const isFree = (a, b) => [[0, 0], [-14, 0], [14, 0], [0, -14], [0, 14], [-24, 0], [24, 0], [0, -24], [0, 24], [-18, -18], [18, 18], [-18, 18], [18, -18]].every(([dx, dy]) => !document.elementFromPoint(a + dx, b + dy)?.closest('.leaflet-marker-icon'));
   for (let r = 0; r <= 100; r += 10) {
     for (let i = 0; i < 8; i++) {
       const a = Math.round(x + r * Math.cos(i * Math.PI / 4)), b = Math.round(y + r * Math.sin(i * Math.PI / 4));
@@ -317,6 +317,7 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
   })),
 
   ...[['Phone', PHONE], ['Tablet', TABLET]].map(([name, device]) => flow(`${name}: lang drücken öffnet Panel + Liste (alle nach Entfernung, außerhalb blasser), Kreis folgt; × stellt die normale Liste wieder her`, /** @type {any} */ (device), async page => {
+      await holdRuhr(page);   // sonst rückt beim Start noch ein Pin unter den Finger
       const all = await page.locator('#suggestions-dropdown .listing-item').count();
       const client = await page.context().newCDPSession(page);
       await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [await freeSpot(page, 120, 330)] });

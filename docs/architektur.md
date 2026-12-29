@@ -360,7 +360,7 @@ Wenn `_isOnLocationRoute = true` und kein Query/Pill aktiv → Fast-Path: nur `a
 `applyCountryFilter()` setzt zusätzlich `_isOnLocationRoute = false`.
 
 ### Phone-Suche (Phone-Block, 2026-10)
-- Untere Leiste: Nav-Spalte **Hoch | Runter | Lupe** (`#search-open-btn`, je 40px) neben dem Grid mit **3 Zeilen × 40px**
+- Untere Leiste: Nav-Spalte **Hoch | Runter** (je 60px; Filter-Pane öffnet und schließt `#filter-toggle-btn` ▴/▾ in der immer sichtbaren Eingabezeile) neben dem Grid mit **3 Zeilen × 40px**
   (Snap-Seite = 6 Items; `gridSpec()` in `layout-mode.js`, Tablet: Hochformat 3×4, Querformat 4×3, Zeile 44px, Up/Down-Tasten doppelt so hoch wie ein Element).
 - Eingabezeile (`.search-input-row`) liegt **nur im geöffneten Filter-Pane** (ganz unten): `MobileFilterUI` verschiebt
   sie beim Öffnen ins Overlay und beim Schließen zurück in den Container (dort `display: none`). **Kein Auto-Fokus** —

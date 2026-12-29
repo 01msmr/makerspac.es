@@ -160,10 +160,6 @@
   }
 
   /* Frei getippter Suchbegriff: umgekehrt zu den festen Filtern */
-  .mf-chip-term { background: var(--dropdown-bg); color: var(--space-hover); }
-  .mf-chip-term .mf-chip-remove { color: inherit; }
-  .mf-chip-term .place-arrow { align-self: stretch; color: inherit; font-size: 1.2em; }
-  .mf-chip-term .mf-chip-label { max-width: 40vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
   /* „Mein Standort“: nur das Fadenkreuz, wie Pfeile und Lupe in derselben Säule */
   .mf-chip-locate { box-sizing: border-box; width: calc(var(--nav-col) - 12px); justify-content: center; margin-left: calc(-4px - var(--nav-col)); padding: 0; background: transparent; color: white; border: 0; font-size: 18px; }
@@ -288,13 +284,6 @@
 /* ── Nur Handy ── */
 @media (max-width: 599px), (max-width: 767px) and (pointer: fine) {
   .mf-overlay { flex-direction: column; align-items: stretch; justify-content: flex-end; }
-  .mf-overlay > .search-input-row {
-    flex-shrink: 0;
-    /* Stadt-/PLZ-Vorschläge direkt über der Eingabezeile im Pane (statt fixed über dem Container → viel zu hoch) */
-    position: relative;
-  }
-
-
   /* Pane grows to natural height — no clipping */
   .mf-sheet {
     max-height: none;

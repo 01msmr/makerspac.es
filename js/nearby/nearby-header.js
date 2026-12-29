@@ -276,6 +276,16 @@ export class NearbyHeader {
   changeRadius(radius) {
     if (!this.center) return;
     if (radius === this.radius) return this.reactivate();
+    const from = this.radius;
+    appContext.mapUtils?.recordStep(this.map, () => this.applyRadius(radius), () => this.applyRadius(from));   // „‹“ führt zur vorigen Größe
+  }
+
+  /** Zu welchem Mittelpunkt der Verlauf von „‹“ gehört */
+  placeKey() { return this.panel?.isOpen && this.center ? this.coordinates() : ''; }
+
+  /** @param {number} radius */
+  applyRadius(radius) {
+    if (!this.center) return;
     this.radius = radius;
     this.map.fire('closepopups');   // Popup am Pin, Namensschild, Namensliste: sie gälten dem alten Stand
     moveSliderTo(this.panel.el, RADII, radius);

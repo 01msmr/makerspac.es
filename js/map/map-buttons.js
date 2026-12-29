@@ -13,7 +13,7 @@ const updateButtons = () => updates.forEach(update => update());
 /** Filter und Suche, zu denen der Verlauf gehört */
 const filterState = () => {
   const search = appContext.searchHeader;
-  return JSON.stringify([search.searchBar?.value ?? '', [...search.searchFilter.selectedStyles]]);
+  return JSON.stringify([search.searchBar?.value ?? '', [...search.searchFilter.selectedStyles], appContext.nearbyHeader?.placeKey?.() ?? '']);
 };
 
 /** Neue Suche, neuer Filter, × am Chip oder Logo: Der Verlauf gilt nicht mehr */
@@ -22,12 +22,21 @@ function prune() {
   if (top && (top.own !== appContext.searchHeader.searchFilter.circle || top.filters !== filterState())) steps.length = 0;
 }
 
-/** Merkt den Stand vor einem Kreis. @param {any} map @param {() => void} enter schränkt die Liste ein und fährt hinein */
-export function recordStep(map, enter) {
+/** So kurz nacheinander gehört eine Änderung derselben Art zum selben Schritt (Ziehen am Regler) */
+const SAME_STEP_MS = 1500;
+
+/**
+ * Merkt den Stand vor einer Änderung des Ausschnitts (Kreis, Umkreisgröße).
+ * @param {any} map @param {() => void} enter führt sie aus
+ * @param {(() => void) | null} [undo] stellt zurück, was nicht Ausschnitt oder Kreis ist (Umkreisgröße)
+ */
+export function recordStep(map, enter, undo = null) {
   const filter = appContext.searchHeader.searchFilter;
   const step = { center: map.getCenter(), zoom: map.getZoom(), circle: filter.circle, bounds: zoomManager.previousZoomBounds, area: zoomManager._area, moved: zoomManager._userMoved };
   enter();
-  steps.push({ ...step, own: filter.circle, filters: filterState() });
+  const top = steps.at(-1), now = Date.now();
+  if (undo && top?.undo && now - top.at < SAME_STEP_MS) top.at = now;
+  else steps.push({ ...step, undo, at: now, own: filter.circle, filters: filterState() });
   updateButtons();
 }
 
@@ -37,7 +46,8 @@ export function stepBack() {
   const step = steps.pop();
   if (!step) return false;
   clearStickyPopup();
-  appContext.searchHeader.restoreCircle(step.circle);
+  if (step.undo) step.undo();
+  else appContext.searchHeader.restoreCircle(step.circle);
   zoomManager.flyBack(step);
   updateButtons();
   return true;

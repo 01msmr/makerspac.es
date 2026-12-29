@@ -427,9 +427,5 @@
   .map-counter.is-clearable { pointer-events: auto; }
   .map-counter.is-pill { padding: 0 8px; }
 
-  /* Eingabezeile liegt nur im geöffneten Filter-Pane (mobile-filter.js verschiebt sie dorthin und zurück).
-     Im Container ist sie unsichtbar — außer beim frühen Tipp auf die Lupe, bevor die Module geladen sind. */
-  .search-container > .search-input-row { display: none; }
-  .search-container.search-open > .search-input-row { display: flex; }
 }
 }

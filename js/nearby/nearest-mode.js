@@ -223,6 +223,12 @@ export function enable(header) {
     hidePreview();
     if (!at) return;
     if (km === at.km) return header.reactivate();
+    const from = at.km;
+    appContext.mapUtils?.recordStep(map, () => applyRadius(km), () => applyRadius(from));   // „‹“ führt zur vorigen Größe
+  };
+
+  const applyRadius = (/** @type {number} */ km) => {
+    if (!at) return;
     at.km = km;
     drawCircle(true);
     list.el.querySelectorAll('.radius-header').forEach((/** @type {HTMLElement} */ head) => {
@@ -306,6 +312,7 @@ export function enable(header) {
   extend(header, 'startAt', (old, lat, lng, plz, town, label) => start(lat, lng, { place: label }));
   extend(header, 'startOwn', (old, lat, lng) => start(lat, lng, { own: true }));
   extend(header, 'isActive', () => !!at);
+  extend(header, 'placeKey', () => (at ? `${at.lat},${at.lng}` : ''));
 
   // Hinweis am Mauszeiger: Vorschaukreis in wahrer Größe, so wie er nach dem Klick steht
   extend(header, 'reactivate', () => { search.list?.scrollToTop(); reframe(); });

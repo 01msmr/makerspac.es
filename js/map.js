@@ -15,7 +15,7 @@ import { initKeyboard } from './shared/keyboard.js';
 import { errorMonitor } from './shared/error-monitor.js';
 import { I18n } from './shared/i18n.js';
 import { initApp, initializeLeafletIcons } from './main.js';
-import { initMapButtons, stepBack } from './map/map-buttons.js';
+import { initMapButtons, stepBack, recordStep } from './map/map-buttons.js';
 import { initClusters, isClusteringEnabled, rebuildClusters, revealPin, setClusterHits, toggleClustering, groupJustOpened } from './map/map-clusters.js';
 import { initGestures } from './map/map-gestures.js';
 import { initTiles } from './map/map-tiles.js';
@@ -43,7 +43,7 @@ appContext.dataStore = dataStore;
 appContext.zoomManager = zoomManager;
 appContext.bookmarks = bookmarkManager;
 appContext.markerStateManager = markerStateManager;
-appContext.mapUtils = { groupJustOpened, toggleClustering, isClusteringEnabled, setClusterHits, rebuildClusters, revealPin, stepBack };   // Marker-Funktionen ergänzt initMarkerManager()
+appContext.mapUtils = { recordStep, groupJustOpened, toggleClustering, isClusteringEnabled, setClusterHits, rebuildClusters, revealPin, stepBack };   // Marker-Funktionen ergänzt initMarkerManager()
 appContext.ready('services');
 
 initOverlayTrigger();

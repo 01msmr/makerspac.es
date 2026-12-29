@@ -31,11 +31,8 @@ class MobileFilterUI {
   };
 
   init() {
-    // Phone: Lupe in der Nav-Spalte (öffnet Eingabezeile + Filter-Pane); Tablet/Desktop: Filter-Button
-    for (const id of ['filter-toggle-btn', 'search-open-btn']) {
-      document.getElementById(id)
-        ?.addEventListener('click', () => this.sheet ? this.close() : this.open());
-    }
+    // Pfeil links in der Eingabezeile: ▴ öffnet das Filter-Pane, ▾ an derselben Stelle schließt es
+    document.getElementById('filter-toggle-btn')?.addEventListener('click', () => this.sheet ? this.close() : this.open());
 
     // Cursor im Suchfeld hält das Pane offen; danach läuft die Zeit neu
     for (const type of ['focus', 'blur']) document.getElementById('search-bar')?.addEventListener(type, () => this._resetAutoClose());
@@ -117,8 +114,6 @@ class MobileFilterUI {
 
     // Suche offen: das Pane (z-index 10001) liegt über der Liste; auf Phone sitzt die Eingabezeile ganz unten im Pane.
     // Kein Auto-Fokus: Tastatur erst beim Tippen ins Feld.
-    document.querySelector('.search-container')?.classList.add('search-open');
-    if (isPhone()) this._moveInputRowIntoSheet();
     this.sheet.style.left  = '0';
     this.sheet.style.right = '0';
     this._positionSheet();
@@ -154,7 +149,6 @@ class MobileFilterUI {
     window.visualViewport?.addEventListener('resize', this._resizeHandler);
 
     document.querySelector('#filter-toggle-btn i')?.setAttribute('class', 'fas fa-angle-down');
-    document.querySelector('#search-open-btn i')?.setAttribute('class', 'fas fa-angle-down');
 
     this._hasInteracted = false;
     this._resetAutoClose();
@@ -187,41 +181,23 @@ class MobileFilterUI {
       overlay.remove();
     }
 
-    document.querySelector('#filter-toggle-btn i')?.setAttribute('class', 'fas fa-filter');
-    document.querySelector('#search-open-btn i')?.setAttribute('class', 'fas fa-magnifying-glass');
+    document.querySelector('#filter-toggle-btn i')?.setAttribute('class', 'fas fa-angle-up');
 
-    this._restoreInputRow(); // vor dem Slide-out: die Zeile darf nicht mit dem Overlay entfernt werden
-    document.querySelector('.search-container')?.classList.remove('search-open');
     document.getElementById('search-bar')?.blur(); // Tastatur weg
 
     this.updateChipBar();
   }
 
-  _moveInputRowIntoSheet() {
-    this._inputRow = document.querySelector('.search-input-row');
-    if (this._inputRow) this.sheet.appendChild(this._inputRow);
-  }
-
-  _restoreInputRow() {
-    if (!this._inputRow) return;
-    document.querySelector('.search-container')?.prepend(this._inputRow);
-    this._inputRow = null;
-  }
-
-  /**
-   * Pane-Unterkante: Phone = unterer Rand (die Eingabezeile sitzt im Pane); Tablet = Oberkante der Eingabezeile
-   * (sie bleibt im Container). Das Pane überdeckt in beiden Fällen die Liste (z-Achse).
-   */
+  /** Pane-Unterkante = Oberkante der Eingabezeile (sie bleibt stehen); das Pane überdeckt die Liste (z-Achse) */
   _positionSheet() {
     if (!this.sheet) return;
-    if (isPhone()) { this.sheet.style.bottom = '0'; return; }
     const rect = document.querySelector('.search-input-row')?.getBoundingClientRect();
     this.sheet.style.bottom = (rect ? window.innerHeight - rect.top : 44) + 'px';
   }
 
   /**
    * Zeilenhöhe so klein wie nötig (höchstens 32 px), damit ALLE Zeilen ins Pane passen — nur so viel kürzen, wie fehlt.
-   * Verfügbar = sichtbare Höhe (visualViewport; läuft bei Größenänderung neu) − Abstand der Pane-Unterkante − Eingabezeile (Phone: im Pane) ; Titel behalten ihre Höhe (CSS), Gitterlinien 1 px.
+   * Verfügbar = sichtbare Höhe (visualViewport; läuft bei Größenänderung neu) − Abstand der Pane-Unterkante ; Titel behalten ihre Höhe (CSS), Gitterlinien 1 px.
    * Ergebnis als --mf-row-h am Track (CSS .mf-opt-item, Ghost-Zellen). Untergrenze 20 px: darunter scrollt der Track statt zu schrumpfen.
    */
   _fitRows() {
@@ -237,9 +213,8 @@ class MobileFilterUI {
     const items = rows.size - titleRows.size;
     if (!items) return;
     const titleH = track.querySelector('.mf-section-title')?.offsetHeight || 21;
-    const inputH = isPhone() && this._inputRow ? this._inputRow.offsetHeight : 0;
     const viewH = window.visualViewport?.height ?? window.innerHeight;   // sichtbare Höhe, nicht Layout-Höhe
-    const avail = viewH - (parseFloat(overlay.style.bottom) || 0) - inputH;
+    const avail = viewH - (parseFloat(overlay.style.bottom) || 0);
     const fixed = 2 + (rows.size - 1) + titleRows.size * titleH;   // Track-Padding + Gitterlinien + Titelzeilen
     const h = Math.max(MIN, Math.min(MAX, Math.floor((avail - fixed) / items)));
     if (h < MAX) track.style.setProperty('--mf-row-h', h + 'px');
@@ -604,8 +579,7 @@ class MobileFilterUI {
     const near = appContext.nearbyHeader?.panel.isOpen ? appContext.nearbyHeader : null;   // Orts-Pille des Umkreises; beendet wird er im Panel (×)
     const offer = !near && !!appContext.nearbyHeader && !appContext.nearbyHeader.listParts;   // Touch: „Mein Standort“ (mit Maus steht das in der Filterzeile)
     // Handy: Die Eingabezeile ist zu, der Suchbegriff steht deshalb als Pille in der Leiste (Tablet: er steht sichtbar im Suchfeld)
-    const terms = isPhone() ? appContext.searchHeader?.searchTerms() ?? [] : [];
-    if ((!activeEntries.length && !terms.length && !near && !offer) || !isMobileUI()) {
+    if ((!activeEntries.length && !near && !offer) || !isMobileUI()) {
       bar.style.display = 'none';
       bar.innerHTML = '';
     } else {
@@ -664,20 +638,9 @@ class MobileFilterUI {
         bar.appendChild(chip);
       });
 
-      terms.forEach(term => {
-        const chip = document.createElement('span');
-        chip.className = 'mf-chip mf-chip-term';
-        chip.innerHTML = `<i class="${AppConfig.icons.ui.search}"></i> <span class="mf-chip-label"></span><span class="mf-chip-remove"><i class="fas fa-xmark"></i></span>`;
-        /** @type {HTMLElement} */ (chip.querySelector('.mf-chip-label')).textContent = term;
-        const remove = /** @type {HTMLElement} */ (chip.querySelector('.mf-chip-remove'));
-        asButton(remove, { name: `${appContext.i18n?.t('searchResults.clearTerms') || 'clear search term'}: ${term}` });
-        remove.addEventListener('click', e => { e.stopPropagation(); appContext.searchHeader?.clearSearchTerms(); });
-        bar.appendChild(chip);
-        appContext.searchHeader?.offerPlaceOnPill(chip, term);
-      });
 
       // „Alles löschen“ ganz rechts, wie am Desktop erst ab zwei Dingen (category-bar.js)
-      if (activeEntries.length + terms.length + (near ? 1 : 0) > 1) {
+      if (activeEntries.length + (near ? 1 : 0) > 1) {
         const clearAll = document.createElement('span');
         clearAll.className = 'filter-pill filter-pill-clear-all mf-clear-all-btn';
         clearAll.setAttribute('role', 'tooltip');
@@ -688,7 +651,6 @@ class MobileFilterUI {
         clearAll.addEventListener('click', e => {
           e.stopPropagation();
           appContext.nearbyHeader?.hide();
-          if (terms.length) appContext.searchHeader?.clearSearchTerms();
           appContext.searchHeader?.clearAllFilters();
           this.updateChipBar();
         });

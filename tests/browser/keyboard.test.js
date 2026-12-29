@@ -32,7 +32,7 @@ test('Tastatur und Vorlese-Programme', { concurrency: 4 }, async t => {
     Start: [[DESKTOP, PHONE], async () => {}],
     Einstellungen: [[DESKTOP, PHONE], page => page.click('.settings-gear-button-solo:has(.fa-gear)')],
     'Filter-Auswahl': [[DESKTOP], page => page.click('.filter-pill[data-category="workshops"]')],
-    'Filter-Pane': [[PHONE], page => page.click('#search-open-btn')],
+    'Filter-Pane': [[PHONE], page => page.click('#filter-toggle-btn')],
     '„+“-Fenster': [[DESKTOP], page => page.click('.tool-add')],
   };
   await Promise.all([
@@ -120,7 +120,7 @@ test('Tastatur und Vorlese-Programme', { concurrency: 4 }, async t => {
     }),
 
     flow('Phone: Filter-Pane nimmt auch Klicks ohne Koordinaten an (Vorlese-Programm)', PHONE, async page => {
-      await page.click('#search-open-btn');
+      await page.click('#filter-toggle-btn');
       const laser = page.locator('.mf-opt-item', { hasText: 'Laser' });
       await laser.waitFor();
       await page.waitForTimeout(600);
