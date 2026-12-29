@@ -206,9 +206,9 @@
   /* Search input row: min 36px (collapsed bar), wächst wenn bar expandiert */
   .search-input-row {
     background-color: black;
-    padding: 0 0 0 8px;   /* rechts bündig mit der Liste */
+    padding: 0;   /* rechts bündig mit der Liste, links mit der Knopf-Säule */
     display: flex;
-    gap: 6px;
+    gap: 0;
     align-items: center;
   }
 
@@ -218,9 +218,9 @@
     min-width: 0;
   }
 
-  /* 46px-Säule für Filter-Button (gleich breit wie .dropdown-nav) */
+  /* Säule für den Filter-Button (gleich breit wie .dropdown-nav): das Suchfeld beginnt bündig mit der Liste */
   .filter-btn-area {
-    width: 32px;
+    width: var(--nav-col);
     flex-shrink: 0;
     display: flex;
     align-items: center;

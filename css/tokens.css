@@ -64,7 +64,7 @@
   --control-border: 1px;   /* ihr Rand; am Tablet 2 px (unten) */
   --shadow-up: 0 16px 24px 24px rgba(0, 0, 0, 0.65);   /* Schatten der unteren Flächen zur Karte; die 24 px ragen seitlich hinaus, sonst läuft er dort aus. Mit clip-path, sonst fiele er auch nach unten */
   --filterbar-bg: var(--grey-33);   /* Fläche um Umkreis-Regler und Filter-Pillen */
-  --nav-col: 46px;   /* linke Säule am Handy/Tablet: Blätter-Pfeile, Lupe/Filter, „3 bei“ */
+  --nav-col: 34px;   /* linke Säule am Handy/Tablet: Blätter-Pfeile, Lupe/Filter, „3 bei“ */
 }
 
 /* Breakpoints (CSS kann Variablen nicht in @media nutzen; JS-Seite: layout-mode.js = SSOT):
