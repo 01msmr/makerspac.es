@@ -10,7 +10,7 @@ const REST_MS = 150;   // ruht die Maus so lange, gilt die Zahl für diese Stell
 /** Maus mit gefüllter rechter Taste (selbst gezeichnet: die Symbolschrift kennt nur die neutrale Maus); steht statt des Worts „Rechtsklick“ */
 const RIGHT_CLICK = '<svg class="hint-mouse" viewBox="0 -4 18 22" width="15" height="18" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">'
   + '<path fill="currentColor" d="M6 1A5 5 0 0 1 11 6V8H6Z"/><rect x="1" y="1" width="10" height="16" rx="5"/><path d="M1 8H11M6 1V8"/>'
-  + '<path stroke-width="1.1" stroke-linecap="round" d="M10 .3A5.5 5.5 0 0 1 13.8 4M11 -2.6A8.5 8.5 0 0 1 16.8 3.6"/></svg>';   // Bewegungslinien: es wird gedrückt
+  + '<path stroke-width="1.1" stroke-linecap="round" d="M8.57 -1.05A7.5 7.5 0 0 1 13.05 3.43M9.42 -3.4A10 10 0 0 1 15.4 2.58"/></svg>';   // Bewegungslinien, Mittelpunkt wie die Rundung der Maus (6,6)
 
 /** Mit Maus und Treffern: „3 [Pin] bis 10 km [Maus]“, der Pin steht für „Makerspaces“ (als HTML, nur eigene Texte und Zahlen) @param {{ count: number, radius: number }} [found] */
 function hintText(found) {
