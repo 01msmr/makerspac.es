@@ -1,5 +1,5 @@
 // @ts-check
-// place-picker.js — Ortspfeil an der Suche: passt die Eingabe zu PLZ oder Ort, steht ▾ direkt dahinter; er öffnet die Auswahl „Umkreis um …“.
+// place-picker.js — Ortsknopf an der Suche: passt die Eingabe zu PLZ oder Ort, steht er direkt dahinter (ein Treffer: Fadenkreuz, startet sofort; mehrere: ▾ öffnet „Umkreis um …“).
 // Die Suche selbst filtert unverändert. Lazy aus search-header.js (ab dem 2. Zeichen).
 
 import AppConfig from '../shared/config.js';
@@ -31,6 +31,17 @@ export function isComplete(query, hits) {
 function placeAt(anchor) {
   const box = anchor.getBoundingClientRect(), screen = window.visualViewport?.height ?? window.innerHeight;
   return { box, screen, above: box.top > screen - box.bottom };
+}
+
+/**
+ * Zeichen am Knopf, für Suchfeld und Pille gleich: ein Treffer = Fadenkreuz (Tippen startet den Umkreis), mehrere = Pfeil zur Auswahl
+ * @param {HTMLElement} arrow @param {Hit[]} hits @param {boolean} above Auswahl geht nach oben auf
+ */
+function mark(arrow, hits, above) {
+  const one = hits.length === 1;
+  if (one) arrow.replaceChildren(Object.assign(document.createElement('i'), { className: AppConfig.icons.ui.crosshairs }));
+  else arrow.textContent = above ? '▴' : '▾';
+  if (one) arrow.removeAttribute('aria-haspopup'); else arrow.setAttribute('aria-haspopup', 'listbox');
 }
 
 /**
@@ -91,15 +102,16 @@ export async function pillArrow(chip, term, ensureCss, clear) {
   const hits = suggest(await load(term), term, preferred());
   if (!hits.length || !chip.isConnected) return;
   const arrow = Object.assign(document.createElement('button'), { type: 'button', className: 'place-arrow' });
-  arrow.setAttribute('aria-haspopup', 'listbox');
   arrow.setAttribute('aria-label', t('lcAround').replace('{plz}', term));
   chip.querySelector('.mf-chip-remove')?.before(arrow);
-  arrow.textContent = placeAt(arrow).above ? '▴' : '▾';
+  mark(arrow, hits, placeAt(arrow).above);
+  const start = (/** @type {Hit} */ hit) => { clear(); appContext.nearbyHeader?.startAt(hit.lat, hit.lng, hit.plz, hit.place, parseQuery(term).digits ? hit.plz : hit.place); };
   arrow.addEventListener('click', (e) => {
     e.stopPropagation();
+    if (hits.length === 1) return start(hits[0]);
     if (document.querySelector('.place-picker')) return;   // der Tipp daneben (unten) hat sie gerade geschlossen oder sie ist offen
     const menu = showMenu(placeAt(chip), term, hits, {
-      onPick: hit => { done(); clear(); appContext.nearbyHeader?.startAt(hit.lat, hit.lng, hit.plz, hit.place, parseQuery(term).digits ? hit.plz : hit.place); },
+      onPick: hit => { done(); start(hit); },
       onEscape: () => done(),
     });
     menu.style.maxWidth = '';
@@ -115,8 +127,7 @@ export async function attach(input, ensureCss) {
   await ensureCss('css/place-picker.css');
   const mirror = Object.assign(document.createElement('div'), { className: 'place-mirror' });
   const ghost = Object.assign(document.createElement('span'), { className: 'place-ghost' });
-  const arrow = Object.assign(document.createElement('button'), { type: 'button', className: 'place-arrow', textContent: '▾', hidden: true });
-  arrow.setAttribute('aria-haspopup', 'listbox');
+  const arrow = Object.assign(document.createElement('button'), { type: 'button', className: 'place-arrow', hidden: true });
   ghost.setAttribute('aria-hidden', 'true');
   mirror.append(ghost, arrow);
   input.after(mirror);
@@ -146,7 +157,7 @@ export async function attach(input, ensureCss) {
   };
 
   const place = () => placeAt(input);
-  const point = () => { arrow.textContent = place().above ? '▴' : '▾'; };
+  const point = () => mark(arrow, hits, place().above);
   // Eingeklappt (Handy, Stadt-Link) hat die Leiste noch keinen Platz: nachstellen, sobald sie sichtbar wird
   new ResizeObserver(point).observe(input);
   input.addEventListener('focus', () => requestAnimationFrame(point));
@@ -166,7 +177,7 @@ export async function attach(input, ensureCss) {
   };
 
   arrow.addEventListener('mousedown', e => e.preventDefault());
-  arrow.addEventListener('click', () => (menu ? close() : open()));
+  arrow.addEventListener('click', () => { if (hits.length === 1) pick(hits[0]); else if (menu) close(); else open(); });
   arrow.addEventListener('keydown', (e) => { if (e.key === 'ArrowDown') { e.preventDefault(); e.stopPropagation(); if (!menu) open(); /** @type {HTMLElement | null} */ (menu?.querySelector('.place-picker-row'))?.focus(); } });
   input.addEventListener('input', update);
   input.addEventListener('keydown', (e) => {
@@ -181,7 +192,7 @@ export async function attach(input, ensureCss) {
     open();
     /** @type {HTMLElement | null} */ (menu?.querySelector('.place-picker-row'))?.focus();
   });
-  document.addEventListener('pointerdown', (e) => { if (menu && !menu.contains(/** @type {Node} */ (e.target)) && e.target !== arrow) close(); });
+  document.addEventListener('pointerdown', (e) => { if (menu && !menu.contains(/** @type {Node} */ (e.target)) && !arrow.contains(/** @type {Node} */ (e.target))) close(); });
   // Auch Löschen durch × oder „alle löschen“ (ohne input-Ereignis)
   document.addEventListener('filterResultsChanged', () => { if (input.value.trim() !== asked) update(); });
   update();
