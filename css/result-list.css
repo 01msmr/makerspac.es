@@ -278,6 +278,7 @@
     overflow: hidden;
     align-items: flex-start;
     position: relative;
+    box-shadow: none;   /* Trennschatten der Desktop-Liste (listing-core.css): hier trennen die Rasterlinien, an runden Ecken blitzte er hell hervor */
   }
 
   /* Raster: Linien, runde Außenecken und Seitenanfänge. Gezählt werden nur Einträge und Füll-Kacheln („of …“) — nicht die ausgeblendeten Länder-Überschriften,
