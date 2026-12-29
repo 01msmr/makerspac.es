@@ -78,7 +78,6 @@
 
 /* Das Symbol sitzt genau unter dem ×: gleiche Mitte, gleiches Feld */
 .filter-pill-active:has(> .pill-clear-x) > i:first-child { width: 18px; margin-left: -4px; text-align: center; }
-.filter-pill-active:has(> .pill-clear-x) > .flag-in-pill:first-child { width: 16px; margin-left: -3px; }   /* die Flagge behält 4 : 3 */
 
 /* Bei offenem Menü keine Sprechblase: sie legte sich über das Suchfeld */
 body:has(> .filter-popover) .active-filters-section [role~="tooltip"]::before,
@@ -130,12 +129,12 @@ body:has(> .filter-popover) .active-filters-section [role~="tooltip"]::after { o
   font-size: 0.9em;
 }
 
-.flag-in-pill {
-  display: inline-block;
-  width: 16px;
-  height: 12px;        /* 4 : 3 wie das Bild, sonst bleibt am Rand ein Spalt */
-  line-height: 12px;
-  margin-right: 4px;
+.flag-in-pill {   /* rund wie am Handy, füllt die linke Rundung; Mitte wie das × darüber */
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background-size: cover;
+  margin: -3px 2px -3px -6px;
 }
 
 /* ═══ Auswahl-Menü einer Pille ═══ */
