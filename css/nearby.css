@@ -15,7 +15,7 @@
   pointer-events: none;
   background: var(--space-hover-fill);
   color: white;
-  padding: 0 9px 0 0;
+  padding: 0 5px 0 0;
   border-radius: var(--radius-panel);
   font-family: var(--font-family);
   font-size: 0.75em;
@@ -74,7 +74,7 @@
 
 .hint-icon-wrapper i { line-height: 22px; }   /* Zeile so hoch wie das Schild: Zeichen und Text auf einer Mitte */
 
-.hint-mouse { vertical-align: -3px; margin-left: 2px; }
+.hint-mouse { vertical-align: middle; margin-left: 2px; position: relative; top: -1.5px; }   /* die Linien oben zählen mit: so steht die Maus auf Textmitte */
 
 .nearby-cursor-hint.icon-only {
   max-width: 22px;
@@ -86,6 +86,7 @@
 }
 
 .nearby-cursor-hint > span {
+  line-height: 23px;   /* so hoch wie das Schild, Ziffern mittig: Text und Maus auf seiner Mitte */
   max-width: 320px;
   overflow: hidden;
   transition: opacity var(--dur-base) ease-in-out, max-width var(--dur-base) ease-in-out;
