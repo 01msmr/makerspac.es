@@ -177,17 +177,17 @@
     min-width: 0;
   }
 
-  /* Länderflagge im Chip: so hoch wie die Pille samt Rand und bündig in ihrer linken Rundung, ohne Ring dazwischen */
+  /* Länderflagge im Chip: füllt die linke Rundung innerhalb des weißen Rands, ohne Abstand */
   .mf-chip .mf-country-flag {
     box-sizing: border-box;
-    width: calc(var(--control-height) + 2 * var(--control-border));
-    height: calc(var(--control-height) + 2 * var(--control-border));
+    width: var(--control-height);
+    height: var(--control-height);
     border-radius: 50%;
     overflow: hidden;
     flex-shrink: 0;
     background-size: cover;
     background-position: center;
-    margin-left: calc(-1 * (var(--chip-pad) + var(--control-border)));
+    margin-left: calc(-1 * var(--chip-pad));
   }
 
   /* Länderflagge in Tabellen-Zelle: kleiner Kreis links */
