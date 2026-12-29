@@ -3,7 +3,7 @@
 import { WORKSHOP_TYPES } from '../js/data/workshop-types.js';
 import { WEEKDAY_NAMES } from '../js/data/date-utils.js';
 import { detectTypesLoose } from '../js/data/workshop-keywords.js';
-import { calculateDistance } from '../js/shared/place.js';
+import { calculateDistance, normalizePostcode } from '../js/shared/place.js';
 
 export const REPO = '01msmr/makerspac.es';
 export const OK_LABEL = 'ok';
@@ -158,16 +158,16 @@ export function newSpaceEnrichment(data) {
   };
 }
 
-const asNumber = v => (/^[1-9]\d*$/.test(v) ? Number(v) : v);   // führende Null („06000“) und Buchstaben bleiben Text
 
 /** Eintrag für locations.json; today = YYYYMMDD als Zahl */
 export function newSpaceEntry(data, id, today) {
   const d = cleanSpaceData(data);
-  const nl = d.country === 'Netherlands' && /^(\d{4})\s?([A-Z]{2})$/i.exec(d.plz);   // wie im Bestand: „1234 AB Leiden“ = PLZ 1234, Ort „AB Leiden“
-  if (nl) Object.assign(d, { plz: nl[1], city: `${nl[2].toUpperCase()} ${d.city}` });
+  d.plz = normalizePostcode(d.plz, d.country);
+  const house = /^(\d+)\s*(\D.*)$/.exec(d.number);   // „30a“ im Nummernfeld → Nummer 30, Zusatz a
+  if (house) Object.assign(d, { number: house[1], ext: house[2] + d.ext });
   return {
     name: d.name, ID: id,
-    loc: { lat: d.lat, long: d.long, plz: asNumber(d.plz), city: d.city, street: { name: d.street, number: asNumber(d.number), ext: d.ext }, country: d.country },
+    loc: { lat: d.lat, long: d.long, plz: d.plz, city: d.city, street: { name: d.street, number: d.number, ext: d.ext }, country: d.country },
     style: d.style,
     ...(d.website ? { link: { url: d.website, text: d.linkText || d.website.replace(/^https?:\/\/(www\.)?/, '').split('/')[0] } } : {}),
     dates: { 'space.init': initNumber(d.init) || 20010000, 'space.edited.latest': today },

@@ -146,7 +146,7 @@ jobs:
               "loc": {
                 "lat": lat,
                 "long": long,
-                "plz": getInt("Postal code"),
+                "plz": getField("Postal code"),
                 "city": city,
                 "street": {
                   "name": getField("Street"),
@@ -248,7 +248,7 @@ jobs:
               if (cComp > 0) { insertIndex = i; break; }
 
               if (cComp === 0) {
-                const pComp = (item.loc?.plz || 0) - newEntry.loc.plz;
+                const pComp = String(item.loc?.plz || '').localeCompare(String(newEntry.loc.plz), undefined, { numeric: true });
                 if (pComp > 0) { insertIndex = i; break; }
 
                 if (pComp === 0) {

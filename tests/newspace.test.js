@@ -30,8 +30,8 @@ test('IDs der Reihe nach, offene Formular-Zweige zählen mit, Einträge bestehen
   assert.equal(locations.length, 3);
   for (const l of locations.slice(0)) if (l.ID > 10) assert.deepEqual(validateEntry(l, 0), []);
   const entry = locations.find(l => l.ID === 13);
-  assert.equal(entry.loc.plz, 8010);
-  assert.equal(entry.loc.street.number, 1);
+  assert.equal(entry.loc.plz, '8010');
+  assert.equal(entry.loc.street.number, '1');
   assert.deepEqual(entry.link, { url: DATA.website, text: 'test.example' });
 });
 
@@ -61,7 +61,7 @@ test('Schnell bestätigen: Name, Website und klare Adresse genügen; der Rest da
   assert.deepEqual(newSpaceErrors(quick, OLD), []);
   const entry = newSpaceEntry(quick, 11, 20261225);
   assert.deepEqual(validateEntry(entry, 0), []);
-  assert.equal(entry.loc.plz, 8010);
+  assert.equal(entry.loc.plz, '8010');
   assert.equal(entry.style, 'for all');
   for (const key of ['name', 'website', 'street', 'plz', 'city']) assert.equal(newSpaceErrors({ ...quick, [key]: '' }, OLD).length, 1, key);
   assert.deepEqual(addressFromPhoton({ town: 'Weiz', postcode: '8160', street: 'Markt', country: 'Austria' }), { city: 'Weiz', plz: '8160', street: 'Markt' });
@@ -69,13 +69,13 @@ test('Schnell bestätigen: Name, Website und klare Adresse genügen; der Rest da
 
 test('Hausnummer wird von der Straße getrennt; niederländische PLZ wie im Bestand', () => {
   const at = street => { const { loc } = newSpaceEntry({ ...DATA, street, number: '', ext: '' }, 11, 20261225); return [loc.street.name, loc.street.number, loc.street.ext]; };
-  assert.deepEqual(at('Zielona 30'), ['Zielona', 30, '']);
-  assert.deepEqual(at('Żelazna 103A'), ['Żelazna', 103, 'A']);
-  assert.deepEqual(at('Quai de Brazza 10-16'), ['Quai de Brazza', 10, '-16']);
-  assert.deepEqual(at('Rue Montplaisir 13 bis'), ['Rue Montplaisir', 13, 'bis']);
+  assert.deepEqual(at('Zielona 30'), ['Zielona', '30', '']);
+  assert.deepEqual(at('Żelazna 103A'), ['Żelazna', '103', 'A']);
+  assert.deepEqual(at('Quai de Brazza 10-16'), ['Quai de Brazza', '10', '-16']);
+  assert.deepEqual(at('Rue Montplaisir 13 bis'), ['Rue Montplaisir', '13', 'bis']);
   assert.deepEqual(at('Straße des 17. Juni'), ['Straße des 17. Juni', '', '']);
   const nl = newSpaceEntry({ ...DATA, country: 'Netherlands', plz: '2312 pg', city: 'Leiden' }, 11, 20261225).loc;
-  assert.deepEqual([nl.plz, nl.city], [2312, 'PG Leiden']);
+  assert.deepEqual([nl.plz, nl.city], ['2312 PG', 'Leiden']);
 });
 
 test('Selbes Haus: andere Website und anderer Name sind erlaubt, nur ein Hinweis', () => {

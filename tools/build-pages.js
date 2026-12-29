@@ -21,10 +21,8 @@ const NEAREST = 6;
 const lang = JSON.parse(readFileSync(new URL('../lang.json', import.meta.url), 'utf8'));
 const LANGS = Object.keys(TEXTS);
 
-/** Niederländische Postleitzahlen stehen in den Daten geteilt: plz 2312, Stadt „PG Leiden“ */
-const dutch = s => s.loc.country === 'Netherlands' ? s.loc.city.match(/^([A-Z]{2}) (.+)$/) : null;
-const cityOf = s => dutch(s)?.[2] || s.loc.city;
-const postcode = s => [zfill(s.loc.plz, s.loc.country), dutch(s)?.[1]].filter(Boolean).join(' ');
+const cityOf = s => s.loc.city;
+const postcode = s => zfill(s.loc.plz, s.loc.country);
 const street = s => `${s.loc.street.name.trim()} ${s.loc.street.number || ''}${s.loc.street.ext || ''}`.trim();
 const cityName = (city, l) => l === 'en' && CITY_ENGLISH[city] || city;
 const kind = s => /fab\s?lab/i.test(s.name) ? 'FabLab' : /hack|chaos|\bccc\b/i.test(s.name) ? 'Hackerspace' : 'Makerspace';
@@ -56,10 +54,10 @@ function nextDate(weekday, now) {
 export function buildPages(spaces, { now = new Date() } = {}) {
   const files = new Map(), sitemap = [];
   const countries = group(spaces, s => s.loc.country);
-  const cities = group(spaces, s => `${slug(s.loc.country)}/${citySlug(cityOf(s))}/`);
+  const cities = group(spaces, s => `${slug(s.loc.country)}/${citySlug(s.loc.city)}/`);
   const workshops = group(spaces, s => getSortedWorkshops(s.workshops));
   const orderedWorkshops = getSortedWorkshops([...workshops.keys()]);
-  const cityKey = s => `${slug(s.loc.country)}/${citySlug(cityOf(s))}/`;
+  const cityKey = s => `${slug(s.loc.country)}/${citySlug(s.loc.city)}/`;
   const spacePath = s => `${cityKey(s)}${s.ID}-${slug(s.name).replace(/-{2,}/g, '-').replace(/^-|-$/g, '')}/`;
   const hasCity = s => cities.get(cityKey(s)).length >= MIN_GROUP;
   const hasCountry = c => countries.get(c).length >= MIN_GROUP;
@@ -77,13 +75,13 @@ export function buildPages(spaces, { now = new Date() } = {}) {
     ...(s && hasCountry(s.loc.country) ? [[lang.countries[s.loc.country]?.[l] || s.loc.country, `${t.base}${slug(s.loc.country)}/`]] : []),
     ...more,
   ]);
-  const cityCrumb = (l, t, s) => [cityName(cityOf(s), l), t.base + cityKey(s)];
+  const cityCrumb = (l, t, s) => [cityName(s.loc.city, l), t.base + cityKey(s)];
   const weekday = (l, m) => lang.weekdays[m.day][l];
   const workshopList = (l, s) => getSortedWorkshops(s.workshops).map(w => lang.workshops[w][l]);
 
   const card = (l, t, s, extra) => {
     const m = meeting(s);
-    return `<li class="space">${link(t.base + spacePath(s), s.name)} ${door(s)}<p>${esc(extra || [street(s), cityName(cityOf(s), l)].filter(Boolean).join(', '))}</p>`
+    return `<li class="space">${link(t.base + spacePath(s), s.name)} ${door(s)}<p>${esc(extra || [street(s), cityName(s.loc.city, l)].filter(Boolean).join(', '))}</p>`
       + (m ? `<p data-day="${m.day}">${t.meeting}: ${weekday(l, m)}, ${t.time(m.time)}</p>` : '')
       + (s.workshops?.length ? `<p>${esc(workshopList(l, s).join(', '))}</p>` : '') + '</li>';
   };
@@ -130,11 +128,11 @@ export function buildPages(spaces, { now = new Date() } = {}) {
   for (const [key, all] of cityPages) {
     const first = all[0], near = nearest(first, o => cityKey(o) === key);
     add(key, edited(all), (l, t) => {
-      const city = cityName(cityOf(first), l), where = t.inCity(city), lead = t.placeLead(where, all.length, weeklyCount(all), top(l, t, all));
+      const city = cityName(first.loc.city, l), where = t.inCity(city), lead = t.placeLead(where, all.length, weeklyCount(all), top(l, t, all));
       return {
         title: t.cityTitle(city, all.length), description: lead, crumbs: crumbs(l, t, first, cityCrumb(l, t, first)), ld: [itemList(t, all)],
         body: heading(t.placeH1(where)) + `<p class="lead">${esc(lead)}</p>` + nowBoxes(l) + actions([[`/#/${key.slice(0, -1)}`, t.onMap]])
-          + cards(l, t, all, street) + section(t.nearbyIn, `<ul class="cards">${near.map(({ o, km }) => card(l, t, o, `${cityName(cityOf(o), l)}, ${Math.round(km)} km`)).join('')}</ul>`)
+          + cards(l, t, all, street) + section(t.nearbyIn, `<ul class="cards">${near.map(({ o, km }) => card(l, t, o, `${cityName(o.loc.city, l)}, ${Math.round(km)} km`)).join('')}</ul>`)
           + section(t.byWorkshop, workshopLinks(l, t, getSortedWorkshops([...new Set(all.flatMap(s => s.workshops || []))]))),
       };
     });
@@ -158,14 +156,14 @@ export function buildPages(spaces, { now = new Date() } = {}) {
   for (const s of spaces) {
     const m = meeting(s), near = nearest(s);
     add(spacePath(s), edited([s]), (l, t) => {
-      const city = cityName(cityOf(s), l), country = lang.countries[s.loc.country]?.[l] || s.loc.country, url = SITE + t.base + spacePath(s);
+      const city = cityName(s.loc.city, l), country = lang.countries[s.loc.country]?.[l] || s.loc.country, url = SITE + t.base + spacePath(s);
       const style = t.style[s.style] || s.style, names = workshopList(l, s);
       const lead = t.spaceLead(s.name, kind(s), city, country, style);
-      const named = slug(s.name).includes(slug(cityOf(s))) || /makerspace|fab\s?lab|hack(er)?space/i.test(s.name);
+      const named = slug(s.name).includes(slug(s.loc.city)) || /makerspace|fab\s?lab|hack(er)?space/i.test(s.name);
       const founded = String(s.dates?.['space.init'] || '').match(/^(19|20)\d\d/)?.[0];
       const place = {
         '@type': 'Place', '@id': `${url}#place`, name: s.name, url, sameAs: s.link?.url,
-        address: { '@type': 'PostalAddress', streetAddress: street(s), postalCode: postcode(s), addressLocality: cityOf(s), addressCountry: s.loc.country },
+        address: { '@type': 'PostalAddress', streetAddress: street(s), postalCode: postcode(s), addressLocality: s.loc.city, addressCountry: s.loc.country },
         geo: { '@type': 'GeoCoordinates', latitude: s.loc.lat, longitude: s.loc.long },
         ...(names.length && { amenityFeature: names.map(name => ({ '@type': 'LocationFeatureSpecification', name, value: true })) }),
       };
@@ -183,13 +181,13 @@ export function buildPages(spaces, { now = new Date() } = {}) {
         body: `<h1>${esc(s.name)} ${door(s)}</h1><p class="lead">${esc(lead)}</p>`
           + actions([[`/#/${s.ID}`, t.onMap], s.link?.url && [s.link.url, t.website], s.events && [s.events, t.events]].filter(Boolean))
           + definitions([
-            [t.address, [street(s), `${postcode(s)} ${cityOf(s)}`.trim(), country].filter(Boolean).map(esc).join('<br>')],
+            [t.address, [street(s), `${postcode(s)} ${s.loc.city}`.trim(), country].filter(Boolean).map(esc).join('<br>')],
             [t.meeting, m && `<span data-day="${m.day}">${weekday(l, m)}, ${t.time(m.time)}</span>`],
             [t.workshops, getSortedWorkshops(s.workshops).map(w => workshops.get(w).length >= MIN_GROUP ? link(`${t.base}${workshopSlug(w)}/`, lang.workshops[w][l]) : esc(lang.workshops[w][l])).join(', ')],
             [t.openFor, esc(style)], [t.since, founded],
             [t.checked, (d => d && `<time datetime="${d}">${new Date(d).toLocaleDateString(l === 'de' ? 'de-DE' : 'en-GB', { year: 'numeric', month: 'long', timeZone: 'UTC' })}</time>`)(edited([s]))],
           ])
-          + section(t.nearby, `<ul class="cards">${near.map(({ o, km }) => card(l, t, o, `${cityName(cityOf(o), l)}, ${km < 10 ? km.toLocaleString(l, { maximumFractionDigits: 1 }) : Math.round(km)} km`)).join('')}</ul>`)
+          + section(t.nearby, `<ul class="cards">${near.map(({ o, km }) => card(l, t, o, `${cityName(o.loc.city, l)}, ${km < 10 ? km.toLocaleString(l, { maximumFractionDigits: 1 }) : Math.round(km)} km`)).join('')}</ul>`)
           + section(t.yours, `<p>${t.yoursEdit}</p><p>${t.yoursEmbed}</p><pre tabindex="0">${esc(`<iframe src="${SITE}/embed.html?id=${s.ID}" width="100%" height="440" frameborder="0"></iframe>\n<a href="${url}">${s.name} – makerspac.es</a>`)}</pre>`),
       };
     });

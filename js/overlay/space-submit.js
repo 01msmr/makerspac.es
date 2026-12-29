@@ -3,6 +3,7 @@
 
 import { t } from './overlay-texts.js';
 import { WORKSHOPS } from './space-form-view.js';
+import { POSTCODE_FORMATS, isHouseNumber, isPostcode, normalizePostcode } from '../shared/place.js';
 
 /** @typedef {{ space: { ID: number } | null, workshopsAvailable: boolean, snapshot: Record<string, string> | null }} EditState space-editor.js; space = null → neuer Space */
 
@@ -82,11 +83,21 @@ export async function createIssueWithToken(token, title, body, fetchImpl = fetch
 
 // ─── Absenden ────────────────────────────────────────────────────────────────
 
+/** PLZ und Hausnummer landestypisch? Die PLZ wird dabei in die Schreibweise des Landes gebracht → Hinweistext, sonst null */
+function addressComplaint(form) {
+  const { plz, street_number: number, country } = form.elements;
+  if (!plz) return null;
+  plz.value = normalizePostcode(plz.value, country.value);
+  if (plz.value && !isPostcode(plz.value, country.value)) { plz.focus(); return t('statusPostcode', 'Postal code format, e.g. {example}').replace('{example}', POSTCODE_FORMATS[country.value][1]); }
+  if (!isHouseNumber(number.value.trim())) { number.focus(); return t('statusHouseNumber', 'Street number: digits only — letters and ranges go into the address addition.'); }
+  return null;
+}
+
 /** Fehlt etwas? → Hinweistext, sonst null */
 function complaint(form, isUpdate, openedAt) {
   if (!isUpdate && Date.now() - openedAt < MIN_FILL_MS) return t('statusTooFast', 'Please take a moment to fill in the form completely.');
   const missing = ['name', 'lat', 'long', 'url', ...(isUpdate ? [] : ['style'])].filter(name => !form.elements[name].value.trim());
-  if (!missing.length) return null;
+  if (!missing.length) return addressComplaint(form);
   if (missing.join() === 'style') form.elements.style.focus();   // nur der Stil fehlt (startet bewusst ohne Vorauswahl)
   return t('statusRequired', 'Please fill in all required fields.');
 }

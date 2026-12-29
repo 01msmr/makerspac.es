@@ -19,7 +19,7 @@ const gh = (...a) => execFileSync('gh', a, { cwd: ROOT, encoding: 'utf8', stdio:
 
 /** Reihenfolge in locations.json: Land, PLZ, Name (wie add-makerspace-pr.yml) */
 const order = (a, b) => (a.loc?.country || '').localeCompare(b.loc?.country || '')
-  || (Number(a.loc?.plz) || 0) - (Number(b.loc?.plz) || 0) || (a.name || '').localeCompare(b.name || '');
+  || String(a.loc?.plz ?? '').localeCompare(String(b.loc?.plz ?? ''), undefined, { numeric: true }) || (a.name || '').localeCompare(b.name || '');
 
 /** @param {string[]} refs z. B. „refs/heads/add-space-id-279“ → [279] */
 export const reservedIds = refs => refs.map(r => Number(/add-space-id-(\d+)$/.exec(r)?.[1])).filter(Boolean);

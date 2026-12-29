@@ -5,6 +5,7 @@
 // Läuft mit: node tests/validate-locations.js
 // Oder als Teil von: npm run validate
 
+import { POSTCODE_FORMATS, isHouseNumber, isPostcode } from '../js/shared/place.js';
 import { readFileSync } from 'fs';
 import { fileURLToPath, pathToFileURL } from 'url';
 import path from 'path';
@@ -81,9 +82,14 @@ export function validateEntry(entry, index) {
       errors.push(`${loc}: "loc.country" fehlt, ist leer oder ist ein Platzhalter`);
     }
 
-    if (plz !== undefined && plz !== null && typeof plz !== 'number' && typeof plz !== 'string') {
-      errors.push(`${loc}: "loc.plz" muss eine Zahl oder ein String sein (ist: ${JSON.stringify(plz)})`);
+    // PLZ und Hausnummer sind Text: Buchstaben („2312 PG“), führende Nullen („04155“) und Bereiche
+    for (const [field, value] of [['loc.plz', plz], ['loc.street.number', entry.loc.street?.number]]) {
+      if (value !== undefined && value !== null && typeof value !== 'string') errors.push(`${loc}: "${field}" muss ein String sein (ist: ${JSON.stringify(value)})`);
     }
+    // nur landestypische Werte (shared/place.js)
+    if (typeof plz === 'string' && plz && !isPostcode(plz, country)) errors.push(`${loc}: "loc.plz" passt nicht zu ${country} (Beispiel ${POSTCODE_FORMATS[country][1]}, ist: "${plz}")`);
+    const number = entry.loc.street?.number;
+    if (typeof number === 'string' && !isHouseNumber(number)) errors.push(`${loc}: "loc.street.number" nur Ziffern, Rest in "ext" (ist: "${number}")`);
   }
 
   // style

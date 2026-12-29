@@ -13,11 +13,11 @@ export {};
  * @typedef {Object} MakerSpaceAddress
  * @property {number}           lat
  * @property {number}           long
- * @property {number|string}    [plz]
+ * @property {string}           [plz]     Text: „04155“, „2312 PG“, „92-318“
  * @property {number|string}    [zip]
  * @property {string}           city
  * @property {string}           country   - Vollständiger Ländername (z.B. 'Germany')
- * @property {{ name: string, number: string|number, ext: string }} [street]
+ * @property {{ name: string, number: string, ext: string }} [street]
  */
 
 /**

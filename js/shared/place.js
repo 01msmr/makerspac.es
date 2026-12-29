@@ -24,6 +24,24 @@ export const COUNTRY_CODES = {
   'Luxembourg':  'lu',
 };
 
+/** Postleitzahl je Land: Muster und Beispiel. Unbekannte Länder: alles zulässig @type {Record<string, [RegExp, string]>} */
+export const POSTCODE_FORMATS = {
+  Germany: [/^\d{5}$/, '10115'], Austria: [/^\d{4}$/, '1010'], Switzerland: [/^\d{4}$/, '8001'], Belgium: [/^\d{4}$/, '9000'],
+  Luxembourg: [/^\d{4}$/, '1009'], Denmark: [/^\d{4}$/, '2100'], Netherlands: [/^\d{4} [A-Z]{2}$/, '2312 PG'], France: [/^\d{5}$/, '75001'],
+  Italy: [/^\d{5}$/, '39100'], Spain: [/^\d{5}$/, '28001'], Poland: [/^\d{2}-\d{3}$/, '80-268'], Ukraine: [/^\d{5}$/, '02000'], Czechia: [/^\d{3} \d{2}$/, '110 00'],
+};
+/** Eingabe in die Schreibweise des Landes: „2312pg“ → „2312 PG“, „80268“ → „80-268“ */
+export function normalizePostcode(/** @type {string} */ plz, /** @type {string} */ country) {
+  const text = plz.trim();
+  if (country === 'Netherlands') return text.toUpperCase().replace(/^(\d{4})\s*([A-Z]{2})$/, '$1 $2');
+  if (country === 'Poland') return text.replace(/^(\d{2})\s*(\d{3})$/, '$1-$2');
+  if (country === 'Czechia') return text.replace(/^(\d{3})\s*(\d{2})$/, '$1 $2');
+  return text;
+}
+export const isPostcode = (/** @type {string} */ plz, /** @type {string} */ country) => POSTCODE_FORMATS[country]?.[0].test(plz) ?? true;
+/** Hausnummer: nur Ziffern (leer erlaubt); Buchstaben und Bereiche gehören in den Adresszusatz */
+export const isHouseNumber = (/** @type {string} */ number) => /^\d*$/.test(number);
+
 /** Für den Vergleich in der Suche: klein und ohne Akzente („Gdansk“ findet „Gdańsk“, „lodz“ findet „Łódź“; ł zerlegt NFD nicht) */
 export const foldText = (/** @type {string} */ text) => text.toLowerCase().replaceAll('ł', 'l').replaceAll('ß', 'ss').normalize('NFD').replace(/\p{M}/gu, '');
 

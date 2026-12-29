@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { validateEntry, validateLocations, isValidDate } from './validate-locations.js';
 
 const entry = (o = {}) => ({
-  name: 'X', ID: 1, loc: { lat: 50, long: 8, city: 'Z', country: 'Germany', plz: 12345, street: { name: 'S', number: 1, ext: '' } },
+  name: 'X', ID: 1, loc: { lat: 50, long: 8, city: 'Z', country: 'Germany', plz: '12345', street: { name: 'S', number: '1', ext: '' } },
   style: 'for all', link: { url: 'https://x.de', text: 'x.de' }, dates: { 'space.edited.latest': 20251115 }, ...o,
 });
 const errs = o => validateEntry(entry(o), 0);
@@ -48,4 +48,13 @@ test('echte locations.json ist vollständig valide', () => {
   const locations = JSON.parse(readFileSync(new URL('../locations.json', import.meta.url), 'utf8'));
   const errors = validateLocations(locations);
   assert.deepEqual(errors, []);
+});
+
+test('PLZ und Hausnummer: nur landestypische Werte', async () => {
+  const { isPostcode, isHouseNumber, normalizePostcode } = await import('../js/shared/place.js');
+  assert.ok(isPostcode('04155', 'Germany') && isPostcode('2312 PG', 'Netherlands') && isPostcode('80-268', 'Poland'));
+  assert.ok(!isPostcode('4155', 'Germany') && !isPostcode('2312', 'Netherlands') && !isPostcode('80268', 'Poland'));
+  assert.equal(normalizePostcode('2312pg', 'Netherlands'), '2312 PG');
+  assert.equal(normalizePostcode('80268', 'Poland'), '80-268');
+  assert.ok(isHouseNumber('') && isHouseNumber('112') && !isHouseNumber('112h'));
 });

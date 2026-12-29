@@ -125,7 +125,7 @@ jobs:
             const streetExt = getField('Address addition');
             if (streetExt) space.loc.street.ext = streetExt;
 
-            const newPlz  = getInt('Postal code');
+            const newPlz  = getField('Postal code');
             if (newPlz)  space.loc.plz  = newPlz;
 
             const newLat  = getNumber('Latitude');
