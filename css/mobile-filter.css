@@ -142,7 +142,12 @@
     gap: 6px;
     padding: 2px 10px;
     background: black;
-    border-bottom: 1px solid var(--dropdown-border);   /* Trennlinie zu Liste und Knopf-Säule darunter */
+    position: relative;
+  }
+
+  /* Trennlinie zu Liste und Knopf-Säule darunter, über die volle Breite (die Leiste selbst beginnt erst rechts der Säule) */
+  .mobile-active-filters::after {
+    content: ''; position: absolute; left: calc(-1 * var(--nav-col)); right: 0; bottom: 0; border-bottom: 1px solid var(--dropdown-border);
   }
 
   .mf-chip {
