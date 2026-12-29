@@ -216,7 +216,7 @@
     border-radius: 0;
     border-top: 3px solid black;
     box-shadow: var(--shadow-up);   /* nur nach oben zur Karte */
-    clip-path: inset(-40px 0 0 0);
+    clip-path: inset(-100vh 0 0 0);   /* oben offen: „‹“ (search.css) steht über der Fläche und würde sonst beschnitten */
   }
 
   .dropdown-wrap:has(#suggestions-dropdown.is-active) {

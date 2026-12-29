@@ -89,6 +89,8 @@ function clusterIcon(cluster) {
 // ── Angetippter Kreis: die übrigen Spaces verblassen, bis man die Karte weiterbewegt ──
 /** So weit darf die Karte wandern (Anteil der kürzeren Seite) bzw. der Zoom sich ändern, dann gilt wieder alles gleich */
 const FOCUS_PAN = 0.25, FOCUS_ZOOM = 1;
+/** So lange nach dem Öffnen gehört ein Klick noch zur Gruppe (der einzelne Tipp meldet sich erst nach der Doppeltipp-Pause) */
+const GROUP_TAP_MS = 600;
 /** @type {Set<number>|null} */ let circle = null;
 /** @type {{center: any, zoom: number}|null} Ausschnitt bei der ersten Berührung: ab hier zählt das Weiterbewegen */ let arrived = null;
 let faded = false;
@@ -159,12 +161,17 @@ export function initClusters(leafletMap) {
   if (isTouch()) openOnNearTap(); else nameOnHover();
 }
 
+let openedAt = 0;
+/** Der letzte Tipp hat eine Gruppe geöffnet (auch knapp daneben): Er gilt dann nicht zusätzlich der Karte darunter (nearby-header.js) */
+export const groupJustOpened = () => Date.now() - openedAt < GROUP_TAP_MS;
+
 /**
  * Hineinfahren, bis alle Pins der Gruppe nebeneinander in der freien Kartenfläche liegen: jeder an seinem echten Ort. Kein Auffächern — das setzte
  * die Pins in einen Kreis, weit draußen also viele Kilometer neben ihren Ort. Die Liste zeigt dann genau diese Spaces; zurück führt der Chip „9 in Hamburg ×“.
  * @param {any} cluster
  */
 function openCluster(cluster) {
+  openedAt = Date.now();
   hideNames();
   clearStickyPopup();
   /** @type {any[]} */ const markers = cluster.getAllChildMarkers();

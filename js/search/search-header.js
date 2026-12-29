@@ -306,11 +306,12 @@ export class SearchHeader {
     this._filterWithoutZoom();
   }
 
-  /** Kreis aufheben: Liste und Ausschnitt zeigen wieder alles, was zum Filter passt */
+  /** Kreis aufheben: Liste und Ausschnitt zeigen wieder, was darüber gilt — der laufende Umkreis, sonst alles, was zum Filter passt */
   leaveCircle() {
     this.restoreCircle(null);
     this.zoomManager?.resetUserMoved();
-    this.reZoom();   // sofort, nicht erst nach der Eingabepause
+    if (appContext.nearbyHeader?.isActive()) appContext.nearbyHeader.reactivate();
+    else this.reZoom();   // sofort, nicht erst nach der Eingabepause
   }
 
   /** Liste auf einen früheren Kreis (oder keinen) stellen, ohne zu zoomen @param {Set<number> | null} circle */

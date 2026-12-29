@@ -305,6 +305,7 @@ export function enable(header) {
   extend(header, 'hide', (old, options) => { if (!at) old(options); });
   extend(header, 'startAt', (old, lat, lng, plz, town, label) => start(lat, lng, { place: label }));
   extend(header, 'startOwn', (old, lat, lng) => start(lat, lng, { own: true }));
+  extend(header, 'isActive', () => !!at);
 
   // Hinweis am Mauszeiger: Vorschaukreis in wahrer Größe, so wie er nach dem Klick steht
   extend(header, 'reactivate', () => { search.list?.scrollToTop(); reframe(); });
@@ -332,9 +333,14 @@ export function enable(header) {
   });
   circle.onDrag = moveDot;
   // Durchschalten mit ↑/↓: Ist der Pin nicht im Bild, herauszoomen (mit Vorrat), der Ursprung bleibt Mitte. Die Maus bewegt die Karte nie
+  // Zurück beim ersten Eintrag (auch über den Umbruch): wieder der Ausschnitt des Umkreises
+  let wandered = false;
   extend(listingCore, 'applyHoverEffects', (old, item, location, weight) => {
     old(item, location, weight);
-    if (!at || listingCore.lastInputMethod !== 'keyboard' || isVisible(map, [location.loc.lat, location.loc.long], inset())) return;
+    if (!at || listingCore.lastInputMethod !== 'keyboard') return;
+    if (wandered && listingCore.keyboardIndex === 0) { wandered = false; return reframe(); }
+    if (isVisible(map, [location.loc.lat, location.loc.long], inset())) return;
+    wandered = true;
     fly(fitView(map, L.latLng(at.lat, at.lng).toBounds(kmFrom(at.lat, at.lng, location) * BEYOND * 2000), inset(), 1));
   });
 

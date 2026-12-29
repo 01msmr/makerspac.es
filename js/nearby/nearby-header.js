@@ -87,7 +87,7 @@ export class NearbyHeader {
     map.on('contextmenu', (/** @type {any} */ e) => { if (!afterLongPress()) showAt(e); });
 
     map.on('singletap', (/** @type {any} */ e) => {   // Klick bzw. einzelner Tipp: Doppeltippen zoomt nur (map-gestures.js)
-      if (afterLongPress()) return;
+      if (afterLongPress() || appContext.mapUtils?.groupJustOpened()) return;
       const { classList } = e.originalEvent.target;
       if (classList.contains('nearby-circle-draggable') || this.circle.contains(e.latlng)) {   // Tipp in den Umkreis holt ihn zurück
         if (!map._popup?.isOpen() && !classList.contains('leaflet-marker-icon')) this.reactivate();   // mit offenem Popup schließt der Tipp nur das
@@ -116,9 +116,10 @@ export class NearbyHeader {
     document.addEventListener('filterResultsChanged', () => {
       if (!this.panel.isOpen || !this.center) return;
       if (appContext.routingManager?._activeCountryFilter) { this.backCountry = null; this.hide(); return; }   // ein Land gewählt: es gilt nur eine Ortsangabe
-      const before = this.byDistance.map(space => space.ID).join();
+      const listed = () => this.view().spaces.map(space => space.ID).join(), before = this.shown;
       this.sortFrom(this.center.lat, this.center.lon);
-      if (before !== this.byDistance.map(space => space.ID).join()) this.render();
+      if (before !== listed()) this.render();   // auch ein angetippter Kreis (Gruppe) ändert die Liste
+      else this.showPill();                     // die Filterzeile baut sich hier nicht selbst neu
       this.paintSoon();
     });
     map.on('moveend zoomend layeradd', () => { if (this.panel.isOpen) this.paintSoon(); });
@@ -144,7 +145,7 @@ export class NearbyHeader {
     this.setCenter(lat, lon);
     this.radius = kept ? keptRadius(this.byDistance, kept) : autoRadius(this.byDistance);
     this.hint.hide();
-    this.panel.show(this.view());
+    this.show();
     this.showPill();
     clearTimeout(this.phoneZoomTimer);
     this.phoneZoomTimer = setTimeout(() => {
@@ -228,15 +229,25 @@ export class NearbyHeader {
   /** @param {number} km */
   spacesWithin(km) { return this.byDistance.filter(s => s.distance <= km); }
 
-  /** Alles, was das Panel anzeigt: Liste vollständig, der Umkreis hebt nur hervor */
+  /** Alles, was das Panel anzeigt: Liste vollständig, der Umkreis hebt nur hervor. Ein angetippter Kreis (Gruppe) schränkt sie ein, wie überall */
   view() {
-    return { spaces: this.byDistance, radius: this.radius, nearest: this.byDistance[0]?.distance };
+    const inner = appContext.searchHeader?.searchFilter?.circle;
+    return { spaces: inner ? this.byDistance.filter(space => inner.has(space.ID)) : this.byDistance, radius: this.radius, nearest: this.byDistance[0]?.distance };
+  }
+
+  /** Läuft ein Umkreis? Mit Maus übernimmt nearest-mode.js */
+  isActive() { return this.panel.isOpen; }
+
+  show() {
+    const view = this.view();
+    this.shown = view.spaces.map(space => space.ID).join();   // was jetzt in der Liste steht
+    this.panel.show(view);
   }
 
   /** Offene Ansicht neu aufbauen */
   render() {
     if (!this.panel.isOpen) return;
-    this.panel.show(this.view());
+    this.show();
     this.showPill();   // die Pille trägt die Trefferzahl
   }
 
