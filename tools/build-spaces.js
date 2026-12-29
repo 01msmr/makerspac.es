@@ -8,6 +8,7 @@ import { fileURLToPath } from 'url';
 import path from 'path';
 import { applyEnrichment, isActive } from '../js/data/enrichment-merge.js';
 import { COUNTRY_CODES } from '../js/shared/place.js';
+import { cityAltOf } from './lib/city-alt.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -34,8 +35,9 @@ if (enrichedCount > 0) {
 // Andere Schreibweisen des Orts für die Suche (GeoNames, aus der eingecheckten Ortstabelle): „PL Gdańsk“ → Danzig, Danzica …
 const { alias } = JSON.parse(readFileSync(path.join(ROOT, 'data', 'plz.json'), 'utf8'));
 const locations = merged.map(loc => {
-  const cityAlt = alias[`${COUNTRY_CODES[loc.loc?.country]?.toUpperCase()} ${loc.loc?.city}`];
-  return cityAlt ? { ...loc, cityAlt } : loc;
+  const code = COUNTRY_CODES[loc.loc?.country]?.toUpperCase();
+  const cityAlt = code && loc.loc.city ? cityAltOf(alias, code, loc.loc.city) : [];
+  return cityAlt.length ? { ...loc, cityAlt } : loc;
 });
 
 // Output-Verzeichnis anlegen
