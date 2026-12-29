@@ -371,10 +371,8 @@ Wenn `_isOnLocationRoute = true` und kein Query/Pill aktiv → Fast-Path: nur `a
   (Phone; Tablet: Oberkante der Eingabezeile, `MobileFilterUI._positionSheet()`). Es schließt nicht beim Tippen ins Feld;
   `resize` schließt nur bei Breitenänderung (Tastatur ändert nur die Höhe). Von selbst schließt es 8 s nach dem Öffnen bzw. 4 s nach der letzten Auswahl
   (dann 1,75 s Hinweis); Tippen und Wischen starten die Zeit neu, Cursor im Suchfeld hält sie an (`_resetAutoClose()`).
-- Karten-Status (nur Phone): `#map-status` rechts unten direkt über der Attribution = schwarze Suchbegriff-Chips
-  (`.map-term`: Suchtext) vor dem Treffer-Zähler `#map-counter` (`SearchCounter.update` /
-  `renderMapTerms`). Tippen löscht die Suchbegriffe (`clearSearchTerms()`), nicht die Filter. Der Zähler in der
-  Eingabezeile ist auf Phone ausgeblendet.
+- Karten-Status (nur Phone): `#map-status` rechts unten über der Attribution, nur noch für den Chip „zoom“. Die Trefferzahl steht auf allen Geräten rechts im Suchfeld
+  (`#search-counter`, `SearchCounter.update`).
 - Früher Klick-Handler für die Lupe inline in `index.html` (zeigt die Eingabezeile, bevor die Module geladen sind).
 - Auto-Zoom (`zoom-manager.js`): `#map` endet bereits über der Bottom-UI → **kein** `--mobile-ui-height`-Padding in
   der Einpassung (sonst doppelt abgezogen). Wächter: `tests/mobile-layout-guards.test.js`.

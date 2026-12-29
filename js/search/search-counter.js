@@ -1,5 +1,5 @@
 // @ts-check
-// search-counter.js - Trefferzahl (Pille im Suchfeld, Handy: in der Karte) und in der Karte der Chip „zoom“
+// search-counter.js - Trefferzahl (Pille im Suchfeld) und in der Karte (Handy) der Chip „zoom“
 
 import { appContext } from '../shared/app-context.js';
 import { asButton } from '../shared/keyboard.js';
@@ -12,11 +12,8 @@ export class SearchCounter {
   constructor(o) {
     this.o = o;
     this.bar = document.getElementById('search-counter');
-    this.map = document.getElementById('map-counter');
     this.mapTerms = document.getElementById('map-terms');
-    for (const el of [this.bar, document.getElementById('map-status')]) {
-      el?.addEventListener('click', (e) => { e.stopPropagation(); if (o.isClearable()) o.onClear(); });
-    }
+    this.bar?.addEventListener('click', (e) => { e.stopPropagation(); if (o.isClearable()) o.onClear(); });
   }
 
   /** @param {number} count */
@@ -25,25 +22,21 @@ export class SearchCounter {
     let label = `${count} ${appContext.i18n?.spacesWord(count) || 'makerspaces'}`;
     // beim × auch sagen, was der Klick tut: er löscht nur den Suchbegriff, die Filter bleiben
     if (isClearable && this.o.getTerms().length) label += ` – ${appContext.i18n?.t('searchResults.clearTerms') || 'clear search term'}?`;
-    for (const el of [this.bar, this.map]) {
-      if (!el) continue;
-      el.classList.add('visible');
-      el.classList.toggle('is-pill', count > 99);
-      el.classList.toggle('is-clearable', isClearable);
-      el.setAttribute('aria-label', label);
-    }
     if (this.bar) {
       this.bar.innerHTML = count + '<span class="counter-x" aria-hidden="true"></span>';
+      this.bar.classList.add('visible');
+      this.bar.classList.toggle('is-pill', count > 99);
+      this.bar.classList.toggle('is-clearable', isClearable);
       this.bar.classList.toggle('has-results', count > 0);
+      this.bar.setAttribute('aria-label', label);
       this.bar.setAttribute('role', 'tooltip');
       if (isClearable) asButton(this.bar); else this.bar.removeAttribute('tabindex');
       this.bar.setAttribute('data-microtip-position', 'bottom-left');
     }
-    if (this.map) this.map.textContent = String(count);
     this.renderTerms();
   }
 
-  /** Handy, Zoom-Anzeige an: Chip „zoom“ vor dem Zähler, Tippen schaltet sie aus (Suchbegriffe stehen in der Filterzeile, mobile-filter.js) */
+  /** Handy, Zoom-Anzeige an: Chip „zoom“ in der Karte, Tippen schaltet sie aus (Suchbegriffe stehen in der Filterzeile, mobile-filter.js) */
   renderTerms() {
     if (!this.mapTerms) return;
     const chip = (/** @type {string} */ text, className = 'map-term') => Object.assign(document.createElement('span'), { className, textContent: text });

@@ -347,9 +347,8 @@
 
 /* ── Nur Handy ── */
 @media (max-width: 599px), (max-width: 767px) and (pointer: fine) {
-  /* Treffer-Zähler: statt in der Eingabezeile als Pille unten rechts in der Karte (über der Attribution) */
-  .search-input-wrapper .search-counter { display: none; }
-
+  /* Zoom-Anzeige unten rechts in der Karte (über der Attribution); die Trefferzahl steht wie überall im Suchfeld */
+  .search-input-wrapper .search-counter { right: 3px; }   /* wie oben und unten: konzentrisch in der Rundung */
   .map-status {
     display: flex;
     position: fixed;
@@ -385,33 +384,6 @@
   /* Zoom-Chip „/zoom N“ (Werkzeug, kein Suchbegriff): antippbar, auch wenn .map-status sonst keine Klicks annimmt */
   .map-term-tool { background: var(--tool-chip); font-family: monospace; pointer-events: auto; cursor: pointer; }
   .map-term-tool::after { content: ' ×'; opacity: .7; }
-  .map-status:has(.map-counter.is-clearable) { pointer-events: auto; cursor: pointer; }
-
-  .map-counter {
-    display: flex;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    min-width: 28px;
-    height: 28px;
-    padding: 0 4px;
-    box-sizing: border-box;
-    font: inherit;
-    font-family: var(--font-family);
-    font-weight: bold;
-    color: var(--space-hover);
-    background-color: var(--dropdown-bg);
-    border: 1px solid var(--space-hover);
-    border-radius: 14px;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity var(--dur-base) ease-in-out;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  .map-counter.visible { opacity: 1; }
-  .map-counter.is-clearable { pointer-events: auto; }
-  .map-counter.is-pill { padding: 0 8px; }
 
 }
 }
