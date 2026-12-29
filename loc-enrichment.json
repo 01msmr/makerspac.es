@@ -2472,5 +2472,31 @@
     "workshops": [
       "3d"
     ]
+  },
+  "291": {
+    "workshops": [
+      "3d",
+      "electronics",
+      "textile"
+    ],
+    "events": "https://haszcze.eu/kalendarz/",
+    "spaceapi": {
+      "endpoint": "https://haszcze.eu/spaceapi/status.json"
+    },
+    "weekly": {
+      "weekday": 1,
+      "time": 1800
+    }
+  },
+  "292": {
+    "workshops": [
+      "3d",
+      "electronics",
+      "coding",
+      "music"
+    ],
+    "spaceapi": {
+      "endpoint": "https://hs3.pl/spaceapi.json"
+    }
   }
 }
