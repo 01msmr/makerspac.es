@@ -333,13 +333,13 @@
   #suggestions-dropdown .listing-item.is-outside:not(.active) .listing-dist-pill { background: transparent; color: inherit; }
 }
 
-/* ── Tablet: Regler und Zahlen groß genug für den Finger (ab 48 px) ── */
+/* ── Tablet: Regler so hoch wie die Filter-Pillen (mobile-filter.css) ── */
 @media (min-width: 600px) and (pointer: coarse) {
-  .nearby-mobile-panel { --pill-edge: 46px; max-height: 62px; }
-  .nearby-mobile-panel .nearby-radius-track { height: 52px; border-radius: 28px; }
-  .nearby-mobile-panel .nearby-radius-label { font-size: 24px; }
-  .nearby-mobile-panel .nearby-radius-pill { width: 88px; min-width: 88px; height: 46px; border-radius: 24px; font-size: 21px; }
-  .nearby-mobile-panel .nearby-radius-clickarea { height: 52px; width: 56px; }
+  .nearby-mobile-panel { --pill-edge: 40px; max-height: 52px; }
+  .nearby-mobile-panel .nearby-radius-track { height: var(--tablet-control); border-radius: var(--radius-panel); }
+  .nearby-mobile-panel .nearby-radius-label { font-size: 18px; }
+  .nearby-mobile-panel .nearby-radius-pill { width: 76px; min-width: 76px; height: 38px; border-radius: var(--radius-panel); font-size: 17px; }
+  .nearby-mobile-panel .nearby-radius-clickarea { height: var(--tablet-control); width: 56px; }
   #suggestions-dropdown .listing-item .listing-bookmark { position: relative; }
   #suggestions-dropdown .listing-item .listing-bookmark::after { content: ''; position: absolute; inset: -14px -12px; }   /* Tippfläche 44 px, das Zeichen bleibt */
 }

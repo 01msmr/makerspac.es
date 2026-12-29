@@ -256,6 +256,16 @@
 
 /* ── Tablet ── */
 @media (min-width: 600px) and (pointer: coarse) {
+  /* Pillen so hoch wie der Umkreis-Regler (nearby.css) */
+  .mf-chip { height: var(--tablet-control); font-size: 18px; gap: 6px; padding-left: 14px; }
+  .mf-chip-count { font-size: 15px; }
+  .mf-chip-go { gap: 6px; }
+  .mf-chip-remove { padding: 0 10px; }
+  .mf-chip-remove i { font-size: 20px; }
+  .mf-chip-locate { padding: 0; font-size: 22px; }
+  .mf-chip .mf-country-flag { width: var(--tablet-control); height: var(--tablet-control); margin-left: -14px; }
+  .mobile-active-filters .filter-pill-clear-all { width: var(--tablet-control); height: var(--tablet-control); }
+
   /* Filter-Pane: 6-column grid (applied by JS), limit height, allow scroll */
   .mf-sheet {
     max-height: 60vh;
