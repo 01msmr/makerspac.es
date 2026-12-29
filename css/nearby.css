@@ -292,14 +292,14 @@
 @media (max-width: 1024px), (min-width: 600px) and (pointer: coarse) {
   /* === NEARBY (Mobile): kompaktes Panel fix über der Item-Liste === */
   .nearby-mobile-panel {
-    background: var(--grey-27);   /* eine Fläche mit der Orts-Pille darunter (mobile-filter.css) */
+    background: var(--filterbar-bg);   /* eine Fläche mit der Orts-Pille darunter (mobile-filter.css) */
     color: white;
     padding: calc(var(--bar-gap) + 1px) 0 0 calc(var(--nav-col) - 8px);   /* links bündig mit Pille und Liste, rechts die 8 px der Regler-Zeile */
       /* sichtbar senkrecht überall --bar-gap; die Schiene ist 1 px höher als ihre Zeile, deshalb je 1 px Ausgleich */
   }
 
   /* weder Strich noch Schatten zwischen Regler und Pille; der Strich ist auch ohne Umkreis so grau wie die Leiste */
-  .dropdown-wrap:has(.mobile-active-filters .mf-chip) { border-top-color: var(--grey-27); }
+  .dropdown-wrap:has(.mobile-active-filters .mf-chip) { border-top-color: var(--filterbar-bg); }
   .search-container:has(.nearby-mobile-panel:not(.is-sliding)) .dropdown-wrap { box-shadow: none; }
   .search-container:has(.nearby-mobile-panel) .mobile-active-filters { padding-top: calc(var(--bar-gap) - 2px); }   /* 3 px Rand der Liste, 1 px Überstand der Schiene */
   .nearby-mobile-panel .nearby-radius-slider-container { box-sizing: border-box; }   /* sonst steht die Zeile um 16 px nach rechts über */
