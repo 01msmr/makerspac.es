@@ -59,8 +59,7 @@ export async function attach(input, ensureCss) {
 
   const open = () => {
     close();
-    const box = input.getBoundingClientRect(), screen = window.visualViewport?.height ?? window.innerHeight;
-    const above = box.top > screen - box.bottom;   // am Handy steht die Suche unten
+    const { box, screen, above } = place();
     menu = Object.assign(document.createElement('div'), { className: 'place-picker' });
     const head = Object.assign(document.createElement('div'), { className: 'place-picker-head', textContent: t('lcPick') });
     const list = Object.assign(document.createElement('div'), { className: 'place-picker-list' });
@@ -101,6 +100,16 @@ export async function attach(input, ensureCss) {
     }
   };
 
+  /** Wohin die Auswahl aufgeht: am Handy und Tablet steht die Suche unten, also nach oben; der Pfeil zeigt dieselbe Richtung */
+  const place = () => {
+    const box = input.getBoundingClientRect(), screen = window.visualViewport?.height ?? window.innerHeight;
+    return { box, screen, above: box.top > screen - box.bottom };
+  };
+  const point = () => { arrow.textContent = place().above ? '▴' : '▾'; };
+  // Eingeklappt (Handy, Stadt-Link) hat die Leiste noch keinen Platz: nachstellen, sobald sie sichtbar wird
+  new ResizeObserver(point).observe(input);
+  input.addEventListener('focus', () => requestAnimationFrame(point));
+
   const update = async () => {
     const query = asked = input.value.trim();
     ghost.textContent = input.value;
@@ -110,6 +119,7 @@ export async function attach(input, ensureCss) {
     if (asked !== query) return;
     hits = suggest(table, query, preferred());
     arrow.hidden = !hits.length;
+    point();
     arrow.setAttribute('aria-label', t('lcAround').replace('{plz}', query));
     if (menu) { if (hits.length) open(); else close(); }
   };
