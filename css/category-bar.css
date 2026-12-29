@@ -129,12 +129,15 @@ body:has(> .filter-popover) .active-filters-section [role~="tooltip"]::after { o
   font-size: 0.9em;
 }
 
-.flag-in-pill {   /* rund wie am Handy, füllt die linke Rundung; Mitte wie das × darüber */
+.filter-pill .flag-in-pill {   /* rund wie am Handy, füllt die linke Rundung; Mitte wie das × darüber */
+  box-sizing: border-box;
   width: 22px;
   height: 22px;
+  border: 0;
   border-radius: 50%;
   background-size: cover;
-  margin: -3px 2px -3px -6px;
+  background-position: center;
+  margin: -3px 2px -3px -6px;   /* 2 px Luft links, oben und unten */
 }
 
 /* ═══ Auswahl-Menü einer Pille ═══ */

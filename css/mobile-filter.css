@@ -180,6 +180,7 @@
   /* Länderflagge im Chip: füllt die linke Rundung innerhalb des weißen Rands, ohne Abstand */
   .mf-chip .mf-country-flag {
     box-sizing: border-box;
+    border: 0;   /* der allgemeine Flaggenrand (main-layout.css) wäre hier ein zweiter Ring */
     width: var(--control-height);
     height: var(--control-height);
     border-radius: 50%;
