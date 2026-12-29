@@ -25,6 +25,7 @@ export const LAYER_OF = {
   'css/mobile-filter.css': 'app',
   'css/nearby.css': 'app',
   'css/nearest-mode.css': 'app',
+  'css/place-picker.css': 'app',
   'css/close-button.css': 'app',
   'css/styles-autocomplete.css': 'app',
   'css/embed.css': 'app',

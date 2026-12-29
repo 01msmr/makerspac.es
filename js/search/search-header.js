@@ -16,6 +16,7 @@ import { ResultList } from './result-list.js';
 import { SearchCounter } from './search-counter.js';
 import { keepCursorInSearch } from './search-cursor.js';
 import { SearchPillsManager } from './search-pills.js';
+import { ensureCss } from '../overlay/overlay-loader.js';
 import { markerStateManager } from '../map/marker-state.js';
 import { isZoomCommand, isZoomCommandPrefix } from '../map/zoom-manager.js';
 
@@ -39,6 +40,7 @@ export class SearchHeader {
     /** @type {any} */ this.zoomManager = null;
     /** @type {SearchPillsManager | null} */ this.pillsManager = null;
     /** @type {AutocompleteManager | null} */ this.autocompleteManager = null;
+    /** Ortspfeil, ab dem 2. Zeichen geladen @type {Promise<void> | null} */ this._placePicker = null;
     this.filters = new CategoryFilters(() => this.searchFilter, () => this.afterFilterChange());
 
     /** true = Klick auf einen Eintrag/Pin läuft: kein Auto-Zoom (auch von routing.js, marker-manager.js, nearby-header.js gesetzt) */
@@ -134,6 +136,7 @@ export class SearchHeader {
     if (isZoomCommandPrefix(value)) return;
     this._valueBeforeCommand = value;
     this.handleSearchInput();
+    if (value.trim().length >= 2) this._placePicker ??= import('./place-picker.js').then(m => m.attach(this.searchBar, ensureCss));
   }
 
   _bindDropdown() {

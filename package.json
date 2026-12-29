@@ -1,7 +1,7 @@
 {
   "type": "module",
   "scripts": {
-    "generate": "node tools/build-spaces.js && node tools/split-lang.js",
+    "generate": "node tools/build-spaces.js && node tools/split-lang.js && node tools/split-plz.js",
     "split:lang": "node tools/split-lang.js",
     "sync:forms": "node tools/sync-workshop-forms.js",
     "test": "node --test 'tests/*.test.js'",

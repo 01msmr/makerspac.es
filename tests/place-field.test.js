@@ -1,7 +1,7 @@
 // tests/place-field.test.js — Vorschläge für „PLZ oder Ort“ und das Umwandeln der GeoNames-Dateien
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseQuery, suggest } from '../js/nearby/place-field.js';
+import { parseQuery, shardOf, suggest } from '../js/nearby/place-field.js';
 import { aliasesOf, rowsOf } from '../tools/build-plz.js';
 
 const table = {
@@ -19,17 +19,17 @@ test('Eingabe: Länderkürzel, Ortsname hinter der PLZ, Buchstaben der Niederlan
 });
 
 test('PLZ: ab 2 Ziffern, führende Null, vollständige zuerst, eine Zeile je PLZ', () => {
-  assert.deepEqual(names('8'), []);
-  assert.deepEqual(names('01'), ['DE 01067 Dresden']);
+  assert.deepEqual(names('89'), []);
+  assert.deepEqual(names('010'), ['DE 01067 Dresden']);
   assert.deepEqual(names('8000', ['DE']), ['CH 8000 Zürich', 'DE 80001 München']);
   assert.equal(suggest(table, '89290')[0].more, 1);
   assert.deepEqual(names('89290 Gann'), ['DE 89290 Gannertshofen']);
 });
 
 test('Land: bevorzugtes zuerst, Kürzel schließt die anderen aus', () => {
-  assert.deepEqual(names('80', ['CH'])[0], 'CH 8000 Zürich');
-  assert.deepEqual(names('80', ['DE'])[0], 'DE 80001 München');
-  assert.deepEqual(names('CH 80'), ['CH 8000 Zürich']);
+  assert.deepEqual(names('800', ['CH'])[0], 'CH 8000 Zürich');
+  assert.deepEqual(names('800', ['DE'])[0], 'DE 80001 München');
+  assert.deepEqual(names('CH 800'), ['CH 8000 Zürich']);
 });
 
 test('Ort: ohne Umlaute, genauer Name zuerst, ein Ort mit mehreren PLZ nur einmal', () => {
@@ -56,6 +56,17 @@ test('Andere Sprachen: Munich, Monaco di Baviera und Мюнхен finden Münche
   for (const query of ['Munich', 'Monaco di B', 'Мюнх']) assert.equal(suggest({ DE: rows, alias }, query)[0]?.place, 'München', query);
   assert.equal(suggest({ DE: rows, alias }, 'Munich')[0].alias, 'Munich');
   assert.equal(suggest({ DE: rows, alias }, 'Münch')[0].alias, '');
+});
+
+test('Kurz: ab 3 Zeichen; ein Ort mit zwei Buchstaben zählt erst vollständig', () => {
+  const short = { DE: [['88000', 'Au', 48, 8], ['88001', 'Aulen', 48, 9]] };
+  assert.deepEqual(suggest(short, 'Au').map(h => h.place), ['Au']);
+  assert.deepEqual(suggest(short, 'Aul').map(h => h.place), ['Aulen']);
+});
+
+test('Teil der Tabelle nach den ersten 2 Zeichen', () => {
+  assert.equal(shardOf('892'), '38-39');
+  assert.equal(shardOf('мюн'), '43c-44e');
 });
 
 test('GeoNames-Zeilen: PLZ bleibt Text, je PLZ und Ort einmal, ohne Koordinate weg', () => {

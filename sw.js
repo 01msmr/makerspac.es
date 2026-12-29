@@ -31,6 +31,7 @@ const STATIC_ASSETS = [
   '/css/mobile-filter.css',
   '/css/nearby.css',
   '/css/nearest-mode.css',
+  '/css/place-picker.css',
   '/css/close-button.css',
   '/css/styles-autocomplete.css',
   // Libs CSS
@@ -70,6 +71,7 @@ const STATIC_ASSETS = [
   '/js/settings/settings-dialogs.js',
   '/js/search/listing-core.js',
   '/js/search/list-rewind.js',
+  '/js/search/place-picker.js',
   '/js/map/zoom-manager.js',
   '/js/search/search-filter.js',
   '/js/search/search-cursor.js',

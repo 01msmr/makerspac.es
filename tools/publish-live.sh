@@ -13,7 +13,7 @@ cd "$(git rev-parse --show-toplevel)"
 EXCLUDE='^(\.github|_OLD|tests|tools|adr|docs|images/origin|AI logs|\.claude|\.vscode|_design)/|^(package(-lock)?\.json|jsconfig\.json|globals\.d\.ts|status(-memory)?\.json)$|(^|/)(\.gitignore|\.DS_Store)$|\.(md|py|afdesign)$'
 # Ausnahmen aus tools/: Module, die die Admin-Seite im Browser importiert (Wächter: tests/publish-live.test.js)
 BROWSER_TOOLS=(tools/lib/weekly-extract.js tools/lib/crawl-original.js)
-GENERATED=(data/spaces-all.json data/changes.json data/push-plan.json data/lang.*.json)
+GENERATED=(data/spaces-all.json data/changes.json data/push-plan.json data/lang.*.json data/plz/*.json)
 
 for f in "${GENERATED[@]}"; do
   [ -s "$f" ] || { echo "❌ $f fehlt oder ist leer: erst die Generatoren ausführen"; exit 1; }

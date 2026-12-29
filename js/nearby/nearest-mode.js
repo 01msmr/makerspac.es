@@ -355,6 +355,7 @@ export function enable(header) {
   map.getContainer().addEventListener('contextmenu', () => { isRightClick = true; setTimeout(() => { isRightClick = false; }); }, true);
   extend(header, 'showAtCursor', (old, lat, lng) => { if (!at || isRightClick) start(lat, lng); });
   extend(header, 'hide', (old, options) => { if (!at) old(options); });
+  extend(header, 'startAt', (old, lat, lng, place) => start(lat, lng, { place }));
 
   // Hinweis am Mauszeiger: Vorschaukreis in wahrer Größe, so wie er nach dem Klick steht
   extend(header, 'reactivate', () => { search.list?.scrollToTop(); reframe(); });

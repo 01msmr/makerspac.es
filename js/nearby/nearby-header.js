@@ -125,6 +125,14 @@ export class NearbyHeader {
 
   // ── Zeigen / Schließen ──────────────────────────────────────────────────
 
+  /** Ort aus der Auswahl an der Suche (place-picker.js); mit Maus übernimmt nearest-mode.js @param {number} lat @param {number} lon @param {string} plz @param {string} town */
+  startAt(lat, lon, plz, town) {
+    this.showAtCursor(lat, lon);
+    this.center = { lat, lon };   // neues Objekt: die laufende Anfrage beim Ortsdienst gilt nicht mehr, der Ort ist bekannt
+    this.address = { street: '', city: `${plz} ${town}` };
+    this.panel.setPlace(this.place());
+  }
+
   /** @param {number} lat @param {number} lon */
   showAtCursor(lat, lon) {
     this.resetSearch();

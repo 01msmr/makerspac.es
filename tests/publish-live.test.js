@@ -33,6 +33,7 @@ before(() => {
   commit('erster');
   for (const f of ['changes', 'push-plan', 'lang.de']) write(`data/${f}.json`, '{}');
   write('data/spaces-all.json', JSON.stringify([SPACE]));
+  write('data/plz/index.json', '[]');
   files = new Set(publish({ DRY_RUN: '1' }).trim().split('\n'));
 });
 after(() => rmSync(tmp, { recursive: true, force: true }));
