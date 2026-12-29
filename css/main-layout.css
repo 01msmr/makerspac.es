@@ -145,7 +145,7 @@
     --button-quiet-text: var(--grey-67); --button-quiet-text-hover: var(--grey-80);
     --qr-bg: white;
     --badge-bg: rgba(100, 100, 100, 0.8); --badge-text: var(--grey-93);
-    --track-bg: var(--dropdown-alt-border); --track-text: var(--grey-80); --track-empty: var(--grey-47); --nearby-title: rgba(54, 122, 86, .95); --nearby-text: white; --nearby-muted: var(--grey-93); --nearby-close: #ffc4c0;
+    --track-bg: var(--grey-20); --track-text: var(--grey-80); --track-empty: var(--grey-47); --nearby-title: rgba(54, 122, 86, .95); --nearby-text: white; --nearby-muted: var(--grey-93); --nearby-close: #ffc4c0;
     --chip-bg: white; --chip-text: black; --chip-bg-hover: var(--grey-87);
     --suggestion-focus-text: #000; --suggestion-focus-weight: 700; --suggestion-focus-outline: 2px solid var(--focus-color);
     --filter-idle-bg: var(--grey-27); --filter-idle-text: var(--grey-67);
@@ -194,7 +194,7 @@
   --button-quiet-text: var(--grey-67); --button-quiet-text-hover: var(--grey-80);
   --qr-bg: white;
   --badge-bg: rgba(100, 100, 100, 0.8); --badge-text: var(--grey-93);
-  --track-bg: var(--dropdown-alt-border); --track-text: var(--grey-80); --track-empty: var(--grey-47); --nearby-title: rgba(54, 122, 86, .95); --nearby-text: white; --nearby-muted: var(--grey-93); --nearby-close: #ffc4c0;
+  --track-bg: var(--grey-20); --track-text: var(--grey-80); --track-empty: var(--grey-47); --nearby-title: rgba(54, 122, 86, .95); --nearby-text: white; --nearby-muted: var(--grey-93); --nearby-close: #ffc4c0;
   --chip-bg: white; --chip-text: black; --chip-bg-hover: var(--grey-87);
   --suggestion-focus-text: #000; --suggestion-focus-weight: 700; --suggestion-focus-outline: 2px solid var(--focus-color);
   --filter-idle-bg: var(--grey-27); --filter-idle-text: var(--grey-67);
