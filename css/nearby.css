@@ -170,6 +170,7 @@
   margin: 0;
   padding: 0 3px;
   box-shadow: 1px 3px 9px rgba(0, 0, 0, 0.4) inset;
+  touch-action: none;
   flex: 1 1 auto;
   min-width: 228px;  /* darunter läge ein Pfeil der Pille auf dem Nachbarwert */
 }
@@ -186,7 +187,7 @@
   font-weight: bold;
   cursor: grab;
   user-select: none;
-  transition: left var(--dur-base) ease-out, transform var(--dur-base) ease-out, box-shadow var(--dur-base) ease-out;
+  transition: left var(--dur-fast) ease-out, transform var(--dur-fast) ease-out, box-shadow var(--dur-fast) ease-out;
   z-index: 15;
   min-width: 52px;
   width: 52px;   /* „100 km“; JS: PILL_EDGE in nearby-radius.js hängt an dieser Breite */
@@ -207,10 +208,12 @@
   background: var(--space-hover-fill);
 }
 
-.nearby-radius-pill:hover {
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
-  transform: translate(-50%, -50%) scale(1.05);
-  transition: all 0.1s ease-in;
+/* nur mit Maus: auf Touch bliebe :hover hängen und die Pille liefe dem Finger nach */
+@media (hover: hover) {
+  .nearby-radius-pill:not(.dragging):hover {
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
+    transform: translate(-50%, -50%) scale(1.05);
+  }
 }
 
 /* Transparente Klick-Bereiche über den Labels */

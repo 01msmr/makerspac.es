@@ -70,6 +70,7 @@ export function framing(map, latlngs, inset) {
 /** Abstand der Pillenmitte vom Innenrand der Schiene in px = halbe Pillenbreite (19) + Abstand 2 px — derselbe Abstand wie oben/unten (Innenhöhe 26 − Pille 22 = 2 × 2 px),
  *  damit die Pille an den Enden konzentrisch in der Schiene sitzt. Die Beschriftungen stehen auf denselben Plätzen (pillLeft) → die Pille sitzt auf jedem Wert mittig. */
 const PILL_EDGE = 28;
+const DRAG_SLACK = 4;   // px: darunter ist es ein Antippen
 
 /** left-Wert für Stufe `index` von `count` @param {number} index @param {number} count */
 const pillLeft = (index, count) => `calc(var(--pill-edge, ${PILL_EDGE}px) + (100% - 2 * var(--pill-edge, ${PILL_EDGE}px)) * ${index / (count - 1)})`;
@@ -136,44 +137,42 @@ export function connectSlider(root, { radii, onPick, onGrab }) {
   /** @param {number} x */
   const indexAt = (x) => clampIndex(Math.round((x - edge()) / (track.clientWidth - 2 * edge()) * (radii.length - 1)), radii.length);
 
-  // Pille ziehen
-  pill.addEventListener('pointerdown', (e) => {
-    e.stopPropagation();
-    e.preventDefault();
-    dragging = true;
-    onGrab?.();
-    pill.classList.add('dragging');
-    pill.setPointerCapture(e.pointerId);
-  });
-  pill.addEventListener('pointermove', (e) => {
-    if (!dragging) return;
-    e.stopPropagation();
+  // Ganze Schiene: antippen oder von überall ziehen (die Pille muss man nicht treffen)
+  let startX = 0;
+  const follow = (/** @type {PointerEvent} */ e) => {
     const x = pillX(e);
     pill.style.left = `${x}px`;
-    setPillValue(pill, radii, indexAt(x));   // zeigt beim Ziehen sofort den Wert, auf den sie einrastet
+    setPillValue(pill, radii, indexAt(x));   // zeigt sofort den Wert, auf den sie einrastet
+  };
+  track.addEventListener('pointerdown', (e) => {
+    e.stopPropagation();   // zieht nicht das Popover
+    e.preventDefault();
+    dragging = true;
+    startX = e.clientX;
+    onGrab?.();
+    track.setPointerCapture(e.pointerId);
+    follow(e);   // beim Antippen gleitet sie hin
   });
-  pill.addEventListener('pointerup', (e) => {
+  track.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    e.stopPropagation();
+    if (!pill.classList.contains('dragging') && Math.abs(e.clientX - startX) < DRAG_SLACK) return;
+    pill.classList.add('dragging');   // ab hier ohne Gleiten: sie klebt am Finger
+    follow(e);
+  });
+  const release = (/** @type {PointerEvent} */ e) => {
     if (!dragging) return;
     e.stopPropagation();
     dragging = false;
     pill.classList.remove('dragging');
-    pill.releasePointerCapture(e.pointerId);
     onPick(radii[Number(pill.dataset.currentIndex)]);
-  });
-
-  // Klick auf die Schiene oder einen Wert
-  track.addEventListener('pointerdown', (e) => e.stopPropagation());   // zieht nicht das Popover
-  track.addEventListener('click', (e) => {
-    const target = /** @type {HTMLElement} */ (e.target);
-    if (dragging || pill.contains(target)) return;
-    onPick(radii[target.classList.contains('nearby-radius-label') ? Number(target.dataset.index) : indexAt(pillX(e))]);
-  });
-  root.querySelectorAll('.nearby-radius-clickarea').forEach(area => area.addEventListener('pointerdown', (e) => {
-    e.stopPropagation();
-    onPick(radii[Number(/** @type {HTMLElement} */ (area).dataset.index)]);
+  };
+  track.addEventListener('pointerup', release);
+  track.addEventListener('pointercancel', release);
+  // Tastatur und Vorlese-Programme (ohne Zeiger: detail 0)
+  root.querySelectorAll('.nearby-radius-clickarea').forEach(area => area.addEventListener('click', (e) => {
+    if (!(/** @type {MouseEvent} */ (e).detail)) onPick(radii[Number(/** @type {HTMLElement} */ (area).dataset.index)]);
   }));
-
-  // Pfeile neben dem aktiven Wert: ein Schritt kleiner / größer (wie ← → auf der Tastatur)
 }
 
 /** Die gewählte Größe bleibt am neuen Ort; liegt darin nichts, die nächste mit Spaces @param {{ distance: number }[]} spaces @param {number} km */

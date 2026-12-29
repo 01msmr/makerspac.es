@@ -18,7 +18,7 @@ import { MIN_SPACES, RADII, circleScope, framing, keptRadius, moveSliderTo, pain
 const { defaultRadius } = AppConfig.settings;
 const PHONE_CIRCLE_DELAY_MS = 500;  // Handy: erst Panel + Liste, dann Kreis und Kartenfahrt
 const LOCATION_MAX_AGE_MS = 360 * 60 * 1000;   // so lange gilt ein einmal ermittelter Standort
-const RADIUS_UPDATE_MS = 320;       // Liste erst neu bauen, wenn die Pille angekommen ist
+const RADIUS_UPDATE_MS = 170;       // Liste erst neu bauen, wenn die Pille angekommen ist
 const LONG_PRESS_GUARD_MS = 1200;   // so lange nach dem langen Tippen zählen contextmenu/click desselben Fingers nicht
 
 /** Umkreis, mit dem die Ansicht öffnet @param {{ distance: number }[]} spaces */
