@@ -334,9 +334,9 @@
 /* ── Tablet: Regler so hoch wie die Filter-Pillen (mobile-filter.css) ── */
 @media (min-width: 600px) and (pointer: coarse) {
   .nearby-mobile-panel { --pill-edge: 40px; }
-  .nearby-mobile-panel .nearby-radius-track { height: var(--tablet-control); border-radius: var(--radius-panel); }
+  .nearby-mobile-panel .nearby-radius-track { height: var(--tablet-control); border-radius: var(--tablet-control); }
   .nearby-mobile-panel .nearby-radius-label { font-size: 18px; }
-  .nearby-mobile-panel .nearby-radius-pill { width: 76px; min-width: 76px; height: 38px; border-radius: var(--radius-panel); font-size: 17px; }
+  .nearby-mobile-panel .nearby-radius-pill { width: 76px; min-width: 76px; height: 38px; border-radius: var(--tablet-control); font-size: 17px; }
   .nearby-mobile-panel .nearby-radius-clickarea { height: var(--tablet-control); width: 56px; }
   #suggestions-dropdown .listing-item .listing-bookmark { position: relative; }
   #suggestions-dropdown .listing-item .listing-bookmark::after { content: ''; position: absolute; inset: -14px -12px; }   /* Tippfläche 44 px, das Zeichen bleibt */

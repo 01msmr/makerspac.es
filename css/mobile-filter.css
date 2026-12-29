@@ -257,7 +257,7 @@
 /* ── Tablet ── */
 @media (min-width: 600px) and (pointer: coarse) {
   /* Pillen so hoch wie der Umkreis-Regler (nearby.css) */
-  .mf-chip { height: var(--tablet-control); font-size: 18px; gap: 6px; padding-left: 14px; }
+  .mf-chip { height: var(--tablet-control); border-radius: var(--tablet-control); font-size: 18px; gap: 6px; padding-left: 14px; }
   .mf-chip-count { font-size: 15px; }
   .mf-chip-go { gap: 6px; }
   .mf-chip-remove { padding: 0 10px; }
