@@ -23,8 +23,7 @@
     align-items: stretch;
     width: 100%;
     background: var(--dropdown-bg);
-    border-radius: var(--radius-panel) var(--radius-panel) 0 0;
-    overflow: hidden;
+    overflow: hidden;   /* Ecken gerade: eine Rundung zöge auch den Schatten an den Seiten nach unten */
     opacity: 0.95;
     position: relative;
     transform: translateY(100%);
