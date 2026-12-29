@@ -44,7 +44,10 @@ export function circleScope(center, km, spaces) {
 }
 
 /** Ausschnitt, in dem `bounds` den Anteil `share` der freien Fläche nutzt @param {any} map @param {any} bounds @param {Inset} inset @param {number} [share] */
-export function fitView(map, bounds, inset, share = FILL_AIM) {
+export function fitView(map, bounds, inset, share = FILL_AIM, latlngs = null) {
+  // Rand-Regeln wie bei jedem Zoom (zoom-manager.js); die eigene Rechnung nur ohne ZoomManager
+  const rules = appContext.zoomManager;
+  if (rules?.map === map) return rules.fitView(bounds, latlngs?.map(at => L.latLng(at)) ?? null, CLOSEST_ZOOM);
   const { size, w, h, top } = freeArea(map, inset);
   const zoom = Math.min(CLOSEST_ZOOM, map.getBoundsZoom(bounds, false, L.point(size.x - w * share, size.y - h * share)));
   const spot = L.point(w / 2, top + h / 2).subtract(size.divideBy(2));
@@ -54,12 +57,13 @@ export function fitView(map, bounds, inset, share = FILL_AIM) {
 /** Nötiger neuer Ausschnitt, oder null: alles sichtbar und groß genug (oder näher ginge es nicht)
  *  @param {any} map @param {[number, number][]} latlngs @param {Inset} inset */
 export function framing(map, latlngs, inset) {
-  const { w, h } = freeArea(map, inset), seen = latlngs.every(at => isVisible(map, at, inset));
+  const rules = appContext.zoomManager?.map === map ? appContext.zoomManager : null;
+  const { w, h } = freeArea(map, inset), seen = latlngs.every(at => isVisible(map, at, inset) && (rules?.keepsMargins(at) ?? true));
   if (seen) {
     const points = latlngs.map(at => map.latLngToContainerPoint(at)), span = (/** @type {'x' | 'y'} */ k) => Math.max(...points.map(p => p[k])) - Math.min(...points.map(p => p[k]));
     if (Math.max(span('x') / w, span('y') / h) >= FILL_MIN) return null;
   }
-  const view = fitView(map, L.latLngBounds(latlngs), inset);
+  const view = fitView(map, L.latLngBounds(latlngs), inset, FILL_AIM, latlngs);
   return seen && view.zoom <= map.getZoom() ? null : view;
 }
 

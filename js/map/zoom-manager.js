@@ -418,8 +418,9 @@ class ZoomManager {
    * Handy, Tablet und Desktop: Jeder Pin hat genug Abstand zum Rand, dass sein Popup passt, ohne dass die Karte verrutscht;
    * Statusleiste/Dynamic Island, Logo, Zahnrad und Suche liegen nie über Pins (die Karte selbst läuft bis zur Displaykante).
    * @param {import('leaflet').LatLngBounds} bounds @param {import('leaflet').LatLng[]|null} [latlngs] Pin-Positionen, sonst zählen die 4 Ecken
+   * @param {number} [closest] näher nie (Umkreis: Stadtteil)
    */
-  fitView(bounds, latlngs = null) {
+  fitView(bounds, latlngs = null, closest = Infinity) {
     const mapSize = this.map.getSize();
     const zRef = this.map.getZoom();
     const lls = (latlngs && latlngs.length) ? latlngs : [
@@ -429,7 +430,7 @@ class ZoomManager {
     const pts = lls.map(ll => this.map.project(ll, zRef));
 
     let { leftUI, rightUI } = this._getUIExclusionRects();
-    const maxZoom = this.map.getMaxZoom();
+    const maxZoom = Math.min(this.map.getMaxZoom(), closest);
     const phone = isPhone(), top = safeTop() + (phone ? PHONE_AIR : 0);
     let floor = phone ? PHONE_BOTTOM : 0;
     const bottom = (/** @type {number} */ margin) => Math.max(margin, floor);
@@ -467,6 +468,16 @@ class ZoomManager {
       L.point(mapSize.x / 2 - fit.tx, mapSize.y / 2 - fit.ty), zoom
     );
     return { center, zoom };
+  }
+
+  /** Hält der Punkt an seiner jetzigen Stelle die Rand-Regeln von fitView ein (Ränder, Statusleiste, Logo, Zahnrad, Suche)? @param {any} latlng */
+  keepsMargins(latlng) {
+    const p = this.map.latLngToContainerPoint(latlng), size = this.map.getSize(), phone = isPhone(), slack = 1;   // Rundung der Karte
+    const top = safeTop() + (phone ? PHONE_AIR : 0) + FIT_MARGINS.top, bottom = Math.max(FIT_MARGINS.bottom, phone ? PHONE_BOTTOM : 0);
+    if (p.x < FIT_MARGINS.left - slack || p.x > size.x - FIT_MARGINS.right + slack || p.y < top - slack || p.y > size.y - bottom + slack) return false;
+    const { leftUI, rightUI } = this._getUIExclusionRects();
+    if (leftUI && p.x < leftUI.right - slack && p.y < leftUI.bottom - slack) return false;
+    return !(rightUI && p.x > rightUI.left + slack && p.y < rightUI.bottom - slack);
   }
 
   /**
