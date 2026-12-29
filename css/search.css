@@ -53,6 +53,8 @@
   animation: pulse 3.0s infinite ease-in-out;
 }
 
+#search-bar::placeholder { color: var(--text-color); opacity: 1; }   /* volle Textfarbe: auf dem pulsierenden Grund sonst kaum lesbar */
+
 #search-bar:hover {
   /* ÜBERGANG BEIM REINGEHEN (0.3s) */
   transition: background-color var(--dur-base) ease-in-out;
@@ -246,7 +248,6 @@
     top: 50%;
     transform: translateY(-50%);
     color: var(--text-color);
-    opacity: 0.45;
     pointer-events: none;
     z-index: 3;
     font-size: 0.85em;
