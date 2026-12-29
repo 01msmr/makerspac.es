@@ -272,8 +272,9 @@
     counter-increment: space;
     flex-direction: column;
     gap: 0;
-    --item-icon: 16px;   /* eine Spalte je Seite: links Art und Status, rechts Favorit und Nummer */
-    padding: 4px;
+    --item-icon: 15px;   /* eine Spalte je Seite: links Art und Status, rechts Favorit und Nummer */
+    --item-gap: 2px;
+    padding: 4px var(--item-gap);
     background: var(--status-fill, var(--space-hover-fill));
     color: white;
     overflow: hidden;
@@ -307,7 +308,7 @@
     content: counter(space);
     position: absolute;
     bottom: 4px;
-    right: 4px;
+    right: var(--item-gap);
     min-width: var(--item-icon);
     text-align: center;
     font-size: 0.7em;
@@ -347,7 +348,7 @@
     max-width: 100%;
   }
 
-  #suggestions-dropdown .listing-item-address { gap: 4px; }
+  #suggestions-dropdown .listing-item-address { gap: var(--item-gap); }
   #suggestions-dropdown .listing-item-details { font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   /* PLZ + Stadt: reicht der Platz nicht für beides, bricht die PLZ in eine (abgeschnittene) zweite Zeile um —
@@ -365,7 +366,7 @@
   #suggestions-dropdown .loc-city { order: -1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 
   /* Icon-Spalten: alle gleich breit und mittig; `float` schluckt das Leerzeichen hinter dem Art-Icon → Name und Stadt beginnen auf derselben Linie */
-  #suggestions-dropdown .style-icon { float: left; width: var(--item-icon); margin-right: 4px; text-align: center; line-height: inherit; }
+  #suggestions-dropdown .style-icon { float: left; width: var(--item-icon); margin-right: var(--item-gap); text-align: center; line-height: inherit; }
   #suggestions-dropdown .listing-status-icon { width: var(--item-icon); justify-content: center; font-size: 12px; }   /* so groß wie das Art-Icon (Name) */
   #suggestions-dropdown .listing-status-icon i { margin: 0; }   /* der Abstand der Desktop-Liste schöbe das Zeichen aus der Spaltenmitte */
   #suggestions-dropdown .listing-bookmark { width: var(--item-icon); text-align: center; }
@@ -446,7 +447,7 @@
 /* ── Tablet ── */
 @media (min-width: 600px) and (pointer: coarse) {
   /* 3 Spalten × 4 Zeilen Dropdown-Grid (Portrait) */
-  #suggestions-dropdown .listing-item { height: 44px; padding: 6px 4px; }
+  #suggestions-dropdown .listing-item { height: 44px; padding: 6px var(--item-gap); }
   #suggestions-dropdown :is(.listing-item-name, .listing-status-icon) { font-size: 14px; }
 
   #suggestions-dropdown.is-active {
