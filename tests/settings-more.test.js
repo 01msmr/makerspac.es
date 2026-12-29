@@ -9,10 +9,10 @@ import { componentsCss } from './_css.js';
 const CHANGES_TEXT = LANG.changes;
 
 const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
-const LANGS = ['de', 'en', 'fr', 'it', 'nl', 'da', 'uk'];
+const LANGS = ['de', 'en', 'fr', 'it', 'nl', 'da', 'uk', 'pl'];
 const settings = JSON.parse(read('lang.json')).settings;
 
-test('Übersetzungen: moreTitle / moreAbout / moreNews in allen 7 Sprachen; Titel nennt makerspac.es', () => {
+test('Übersetzungen: moreTitle / moreAbout / moreNews in allen 8 Sprachen; Titel nennt makerspac.es', () => {
   for (const k of ['moreTitle', 'moreAdd', 'moreEdit', 'moreEmbed', 'moreAbout', 'moreNews']) for (const l of LANGS) assert.ok(settings[k]?.[l], `${k}.${l}`);
   assert.equal(settings.moreTitle.de, 'Mehr zu makerspac.es');
   for (const l of LANGS) assert.ok(settings.moreTitle[l].includes('makerspac.es'), l);
@@ -28,7 +28,7 @@ test('Liste: fünf Einträge in Reiter-Reihenfolge mit den Reiter-Icons (dieselb
   assert.deepEqual(overlayTabs().map(t => `${t.id}:${t.icon}`), links);
 });
 
-test('Menü: jede Beschriftung und jeder Tooltip hat einen Text in allen 7 Sprachen; alle Sprachen wählbar', () => {
+test('Menü: jede Beschriftung und jeder Tooltip hat einen Text in allen 8 Sprachen; alle Sprachen wählbar', () => {
   const keys = [...menuHtml(k => k).matchAll(/data-(?:label|aria)="(\w+)"/g)].map(m => m[1]);
   assert.ok(keys.length >= 20, `${keys.length} Schlüssel`);
   for (const k of keys) for (const l of LANGS) assert.ok(settings[k]?.[l], `settings.${k}.${l}`);

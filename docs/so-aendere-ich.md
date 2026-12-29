@@ -5,7 +5,7 @@ Danach immer: `node --test 'tests/*.test.js'`, bei Änderungen an der Oberfläch
 
 | Ich möchte … | Datei | Danach |
 |---|---|---|
-| einen **Text** ändern | `lang.json` (alle 7 Sprachen) | `npm run generate` |
+| einen **Text** ändern | `lang.json` (alle 8 Sprachen) | `npm run generate` |
 | einen Text der **Seiten für Google** (`/de/…`, `/en/…`) ändern | `tools/pages/texts.js` | – (entsteht beim Veröffentlichen) |
 | einen **Space** eintragen oder ändern | `/admin/` → „Spaces“ (oder `locations.json`, `loc-enrichment.json`) | `npm run validate` |
 | eine **Statusfarbe** ändern | `js/shared/colours.js` | `npm run visual` |

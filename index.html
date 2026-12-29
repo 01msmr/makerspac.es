@@ -20,7 +20,7 @@
     (function () {
       try {
         var early = window.__early = {};
-        var langs = ['de', 'en', 'fr', 'it', 'nl', 'da', 'uk'], lang = 'en', saved = null, i, b;
+        var langs = ['de', 'en', 'fr', 'it', 'nl', 'da', 'uk', 'pl'], lang = 'en', saved = null, i, b;
         try { saved = localStorage.getItem('preferred_language'); } catch (e) { /* kein localStorage */ }
         var cand = [saved].concat(navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || '']);
         for (i = 0; i < cand.length; i++) {
@@ -192,7 +192,7 @@
     "url": "https://makerspac.es/",
     "description": "Karte der Makerspaces, FabLabs und Hackerspaces in Deutschland, Österreich, der Schweiz und Europa: Werkstätten, Termine und ob gerade offen ist.",
     "applicationCategory": "Map",
-    "inLanguage": ["de", "en", "fr", "nl", "it", "da", "uk"]
+    "inLanguage": ["de", "en", "fr", "nl", "it", "da", "uk", "pl"]
   }
   </script>
 

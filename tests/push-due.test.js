@@ -77,7 +77,7 @@ test('buildPayload: Titel = Name des Spaces (eine Zeile, sofort sichtbar), Text 
   assert.equal(buildPayload(due, 'en').body, '🕖 19:00 meetup\nAre you coming too?');
   assert.deepEqual(buildPayload(due, 'xx'), buildPayload(due, 'en'));
   assert.equal(buildPayload({ ...due, startMinutes: 485 }, 'de').body, '🕗 08:05 Treffen\nKommst Du auch?');
-  for (const l of ['fr', 'it', 'nl', 'da', 'uk']) {
+  for (const l of ['fr', 'it', 'nl', 'da', 'uk', 'pl']) {
     const p = buildPayload(due, l);
     assert.equal(p.title, 'Abendlab', `${l}: Titel = Name`);
     assert.ok(p.body.includes('19:00') && p.body.split('\n').length === 2 && !p.body.includes('{'), `${l}: Uhrzeit in Zeile 1, Frage in Zeile 2, keine offenen Platzhalter`);
@@ -87,7 +87,7 @@ test('buildPayload: Titel = Name des Spaces (eine Zeile, sofort sichtbar), Text 
 
 test('buildPayload: die erste Textzeile ist in jeder Sprache so kurz, dass sie auch auf der Watch in eine Zeile passt (≤ 18 Zeichen, Emoji = 1)', () => {
   const due = { id: 1, name: 'X', weekday: 3, startMinutes: 1140, inMinutes: 5, date: 'd' };
-  for (const l of ['de', 'en', 'fr', 'it', 'nl', 'da', 'uk']) {
+  for (const l of ['de', 'en', 'fr', 'it', 'nl', 'da', 'uk', 'pl']) {
     const first = buildPayload(due, l).body.split('\n')[0];
     assert.ok([...first].length <= 18, `${l}: „${first}“ (${[...first].length})`);
   }

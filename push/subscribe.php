@@ -18,7 +18,7 @@ const MAX_SUBS   = 20000;
 const MAX_FAVS   = 300;
 const MAX_BODY   = 8192;
 const ALLOWED_ORIGINS = ['https://makerspac.es', 'https://www.makerspac.es'];
-const LANGS      = ['de', 'en', 'fr', 'it', 'nl', 'da', 'uk'];
+const LANGS      = ['de', 'en', 'fr', 'it', 'nl', 'da', 'uk', 'pl'];
 // Nur echte Push-Dienste der Browser (verhindert, dass das Skript als Relay für beliebige URLs missbraucht wird)
 const PUSH_HOST_PATTERNS = [
     '/^fcm\.googleapis\.com$/', '/^android\.googleapis\.com$/', '/^updates\.push\.services\.mozilla\.com$/',

@@ -8,7 +8,7 @@ Programmed and curated by Ulrich Maasmeier & AI.
 
 ## Features
 
-- **Karte + Liste** mit Suche, Filtern (Stil, Status, Wochentag, Workshops), Nearby-Popover, Lesezeichen, 7 Sprachen
+- **Karte + Liste** mit Suche, Filtern (Stil, Status, Wochentag, Workshops), Nearby-Popover, Lesezeichen, 8 Sprachen
 - **Live-Status** offen/geschlossen: SpaceAPI-Endpoints (Cron → `status.json`), dazu Adapter für Spaces ohne SpaceAPI; ein „offen“ gilt nur, wenn sein Zeitstempel jünger als 24 h ist (sonst „unbekannt“), „geschlossen“ bleibt — siehe [adr/010](adr/010-status-adapter-ohne-spaceapi.md)
 - **Bearbeiten** direkt im Popover (Stift → Edit-Overlay, vorbefüllt); mit Admin-Token wird das Korrektur-Issue direkt angelegt
 - **Favoriten-Meldungen** (PWA, optional): Web Push „🕖 19:00 Meeting – Kommst Du auch?“ für Favoriten mit Wochentermin in den nächsten 3 Stunden (iPhone, iPad, Apple Watch, Android); Abos auf dem Netcup-Webspace, Versand per Netcup-Cron — [adr/011](adr/011-push-meldungen-favoriten.md)
@@ -74,7 +74,7 @@ Programmed and curated by Ulrich Maasmeier & AI.
 | `tools/` | Crawler, Apply-Skripte, Status-Adapter (`tools/lib/status-adapters.js`, `status-freshness.js`), Changelog-Bau |
 | `.github/workflows/` | Deploy, Status, Crawler, Apply (`apply-all-issues.yml`), Validierung |
 | `docs/architektur.md` · `adr/` | Vollständige Referenz und Designentscheidungen (ADR-001 …) |
-| `lang.json` | Übersetzungen (de, en, fr, it, nl, da, uk) |
+| `lang.json` | Übersetzungen (de, en, fr, it, nl, da, uk, pl) |
 | `sw.js` | Service Worker (Cache-First Assets, Daten: Netz zuerst, Push-Anzeige) |
 | `push/` · `js/settings/push-notify.js` · `js/data/push-due.js` | Web-Push: Abo-Verwaltung (PHP), Client, Fälligkeitsregel — ADR-011 |
 

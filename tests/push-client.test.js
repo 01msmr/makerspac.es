@@ -54,10 +54,10 @@ test('sw.js: push zeigt die Meldung (tag je Space), notificationclick öffnet nu
   assert.match(sw, /openWindow\(url\)/);
 });
 
-test('Übersetzungen: alle Schlüssel in allen 7 Sprachen', () => {
+test('Übersetzungen: alle Schlüssel in allen 8 Sprachen', () => {
   const s = JSON.parse(read('lang.json')).settings;
   for (const k of ['notifications', 'notificationsOn', 'notificationsOff', 'notificationsInstall', 'notificationsDenied', 'notificationsError']) {
-    for (const l of ['de', 'en', 'fr', 'it', 'nl', 'da', 'uk']) assert.ok(s[k]?.[l], `settings.${k}.${l}`);
+    for (const l of ['de', 'en', 'fr', 'it', 'nl', 'da', 'uk', 'pl']) assert.ok(s[k]?.[l], `settings.${k}.${l}`);
   }
 });
 
@@ -105,11 +105,11 @@ test('Overlay: fünf feste Reiter in fester Reihenfolge, add/edit teilen ein Pan
   for (const t of tabs()) assert.equal(t.aria, t.name, 'jeder Reiter hat ein aria-label (Icon-only auf dem Handy)');
 });
 
-test('Overlay-Reiter: bis 899 px nur Icons (aktiver zeigt sein Wort); Icon „new“ = Zeitung, im Subset; Intro-Text für edit in 7 Sprachen', () => {
+test('Overlay-Reiter: bis 899 px nur Icons (aktiver zeigt sein Wort); Icon „new“ = Zeitung, im Subset; Intro-Text für edit in 8 Sprachen', () => {
   const css = componentsCss();
   assert.match(css, /@media \(max-width: 899px\) \{\s*\.tab-label-full \{ display: none; \}[\s\S]*?\.embed-tab\.active \.tab-label-short \{ display: inline; \}/);
   assert.equal(tabs().find(t => t.id === 'changes').icon, 'fa-newspaper');
   assert.match(read('libs/fontawesome/css/subset.min.css'), /\.fa-newspaper\{--fa:"\\f1ea"\}/);
   const intro = JSON.parse(read('lang.json')).addMakerspace.editIntro;
-  for (const l of ['de', 'en', 'fr', 'it', 'nl', 'da', 'uk']) assert.ok(intro[l], l);
+  for (const l of ['de', 'en', 'fr', 'it', 'nl', 'da', 'uk', 'pl']) assert.ok(intro[l], l);
 });

@@ -112,7 +112,7 @@ test('9: ohne state.lastchange: frischer Sensor genügt; alter Sensor allein →
 test('10: Tooltip für unbekannten Status heißt „unknown“ (7 Sprachen), nie „wird geladen“', () => {
   const lang = JSON.parse(readFileSync(new URL('../lang.json', import.meta.url), 'utf8'));
   assert.equal(lang.tooltips.spaceStatusLoading, undefined);
-  for (const l of ['de', 'en', 'fr', 'it', 'nl', 'da', 'uk']) {
+  for (const l of ['de', 'en', 'fr', 'it', 'nl', 'da', 'uk', 'pl']) {
     const txt = lang.tooltips.spaceUnknown[l];
     assert.ok(txt, `fehlt: ${l}`);
     assert.ok(!/laden|loading|charg|caricamento|geladen|indlæs|завантаж/i.test(txt), `${l}: ${txt}`);

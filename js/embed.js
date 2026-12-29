@@ -329,7 +329,7 @@ class EmbedMapExtended {
   // ═══════════════════════════════════════════════════════════════════════════
 
   getLanguageForCountry(country) {
-    const map = { 'Germany': 'de', 'Austria': 'de', 'Switzerland': 'de', 'France': 'fr', 'Italy': 'it', 'Netherlands': 'nl', 'Belgium': 'nl', 'Denmark': 'da', 'Ukraine': 'uk' };
+    const map = { 'Germany': 'de', 'Austria': 'de', 'Switzerland': 'de', 'France': 'fr', 'Italy': 'it', 'Netherlands': 'nl', 'Belgium': 'nl', 'Denmark': 'da', 'Ukraine': 'uk', 'Poland': 'pl' };
     return map[country] || 'en';
   }
 
@@ -341,7 +341,8 @@ class EmbedMapExtended {
       { code: 'nl', flag: 'nl' },
       { code: 'it', flag: 'it' },
       { code: 'da', flag: 'dk' },
-      { code: 'uk', flag: 'ua' }
+      { code: 'uk', flag: 'ua' },
+      { code: 'pl', flag: 'pl' }
     ];
 
     const startLang = this.currentLang;

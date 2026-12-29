@@ -56,10 +56,10 @@ before(async () => {
 
 // ─── Tests ────────────────────────────────────────────────────────────────
 
-test('getSupportedLanguages: gibt 7 Codes zurück', () => {
+test('getSupportedLanguages: gibt 8 Codes zurück', () => {
   const i18n = new I18n();
   const langs = i18n.getSupportedLanguages();
-  assert.equal(langs.length, 7);
+  assert.equal(langs.length, 8);
   assert.ok(langs.includes('de'));
   assert.ok(langs.includes('en'));
   assert.ok(langs.includes('uk'));

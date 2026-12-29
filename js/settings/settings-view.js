@@ -13,7 +13,8 @@ export const LANGUAGES = [
   { code: 'nl', flag: 'nl', name: 'Nederlands' },
   { code: 'it', flag: 'it', name: 'Italiano' },
   { code: 'da', flag: 'dk', name: 'Dansk' },
-  { code: 'uk', flag: 'ua', name: 'Українська' }
+  { code: 'uk', flag: 'ua', name: 'Українська' },
+  { code: 'pl', flag: 'pl', name: 'Polski' }
 ];
 
 /** „Mehr zu makerspac.es“: Reiter des „+“-Fensters. Texte in lang.json (Schreibweise: außer Deutsch klein) */

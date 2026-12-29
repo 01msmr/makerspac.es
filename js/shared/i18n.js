@@ -8,7 +8,7 @@
 import { appContext } from './app-context.js';
 import { fetchEarly, withTexts } from '../data/data-preload.js';
 
-export const SUPPORTED_LANGS = ['de', 'en', 'fr', 'it', 'nl', 'da', 'uk'];
+export const SUPPORTED_LANGS = ['de', 'en', 'fr', 'it', 'nl', 'da', 'uk', 'pl'];
 
 /** Sprachdatei einer Sprache (relativ zur Seite) */
 export const langFileUrl = (lang, bundle) => withTexts(`./data/lang.${lang}${bundle ? `.${bundle}` : ''}.json`);

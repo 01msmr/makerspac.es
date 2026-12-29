@@ -51,11 +51,11 @@ test('getWorkshopsTooltip: Überschrift + Leerzeile (die Linie zeichnet das CSS)
   assert.doesNotMatch(getWorkshopsTooltip(ws, 2), /–/);                          // keine Strich-Zeichen: die Linie kommt aus dem CSS
 });
 
-test('Werkstatt-Namen kurz in allen 7 Sprachen („Fahrrad“, „Holz“ …) — überall (Tooltip, Filter, Formular); Spaltenbreite nach der längsten Beschriftung', async () => {
+test('Werkstatt-Namen kurz in allen 8 Sprachen („Fahrrad“, „Holz“ …) — überall (Tooltip, Filter, Formular); Spaltenbreite nach der längsten Beschriftung', async () => {
   const lang = JSON.parse(read('lang.json'));
   assert.equal(lang.workshopsShort, undefined, 'keine getrennten Kurzfassungen mehr');
-  const want = { bike: ['Fahrrad', 'bike', 'vélo', 'bici', 'fiets', 'cykel', 'велосипед'], wood: ['Holz', 'wood', 'bois', 'legno', 'hout', 'træ', 'дерево'] };
-  const L7 = ['de', 'en', 'fr', 'it', 'nl', 'da', 'uk'];
+  const want = { bike: ['Fahrrad', 'bike', 'vélo', 'bici', 'fiets', 'cykel', 'велосипед', 'Rower'], wood: ['Holz', 'wood', 'bois', 'legno', 'hout', 'træ', 'дерево', 'Drewno'] };
+  const L7 = ['de', 'en', 'fr', 'it', 'nl', 'da', 'uk', 'pl'];
   for (const [key, vals] of Object.entries(want)) L7.forEach((l, i) => assert.equal(lang.workshops[key][l], vals[i], `${key}/${l}`));
   // bike/wood gehören nirgends mehr zu den längsten Beschriftungen einer Sprache (sie bestimmten vorher die Spaltenbreite)
   for (const l of L7) {

@@ -11,10 +11,10 @@ import { renderLabelsJson, renderTemplate, LABELS_FILE, TEMPLATE_FILE } from '..
 
 const read = f => readFileSync(new URL('../' + f, import.meta.url), 'utf-8');
 const KEYS = Object.keys(WORKSHOP_TYPES);
-const LANGS = ['de', 'en', 'fr', 'it', 'nl', 'da', 'uk'];
+const LANGS = ['de', 'en', 'fr', 'it', 'nl', 'da', 'uk', 'pl'];
 const HINT = ' — bitte "npm run sync:forms" ausführen und die Dateien mit committen';
 
-test('lang.json: jeder Workshop-Typ ist in allen 7 Sprachen übersetzt', () => {
+test('lang.json: jeder Workshop-Typ ist in allen 8 Sprachen übersetzt', () => {
   const ws = JSON.parse(read('lang.json')).workshops;
   for (const k of KEYS) for (const l of LANGS) assert.ok(ws[k]?.[l], `lang.json workshops.${k}.${l}`);
 });

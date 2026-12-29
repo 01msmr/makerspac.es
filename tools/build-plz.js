@@ -8,7 +8,7 @@ import { pathToFileURL } from 'node:url';
 import { fold } from '../js/nearby/place-table.js';
 
 export const COUNTRIES = ['DE', 'AT', 'CH', 'NL', 'BE', 'LU', 'DK', 'IT', 'PL', 'UA'];   // jedes Land mit einem Space
-const LANGUAGES = ['de', 'en', 'fr', 'it', 'nl', 'da', 'uk'];   // die der Seite (lang.json)
+const LANGUAGES = ['de', 'en', 'fr', 'it', 'nl', 'da', 'uk', 'pl'];   // die der Seite (lang.json)
 const NEAR_KM = 20;
 
 // Firmen- und Behördennamen („Commerzbank AG“, „Finanzamt“) stehen in GeoNames als Orte, ohne Genauigkeit [11]

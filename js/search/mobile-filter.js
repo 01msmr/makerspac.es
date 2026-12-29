@@ -639,7 +639,7 @@ class MobileFilterUI {
       });
 
 
-      // „Alles löschen“ ganz rechts, wie am Desktop erst ab zwei Dingen (category-bar.js)
+      // „Alles löschen“ vorn, wie am Desktop erst ab zwei Dingen (category-bar.js)
       if (activeEntries.length + (near ? 1 : 0) > 1) {
         const clearAll = document.createElement('span');
         clearAll.className = 'filter-pill filter-pill-clear-all mf-clear-all-btn';
@@ -654,7 +654,7 @@ class MobileFilterUI {
           appContext.searchHeader?.clearAllFilters();
           this.updateChipBar();
         });
-        bar.appendChild(clearAll);
+        bar.insertBefore(clearAll, bar.querySelector('.mf-chip:not(.mf-chip-locate)'));
       }
     }
 

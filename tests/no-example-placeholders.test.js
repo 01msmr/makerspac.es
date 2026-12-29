@@ -19,9 +19,9 @@ test('1: Admin (Spaces + Reiter) und Add-/Edit-Overlay: Platzhalter nie mit Beis
   }
 });
 
-test('2: i18n-Platzhalter: Lookup ohne Beispiel in 7 Sprachen, kein Adresszusatz-Beispiel', () => {
+test('2: i18n-Platzhalter: Lookup ohne Beispiel in 8 Sprachen, kein Adresszusatz-Beispiel', () => {
   const am = JSON.parse(read('lang.json')).addMakerspace;
-  for (const l of ['de', 'en', 'fr', 'it', 'nl', 'da', 'uk']) { assert.ok(am.lookupPlaceholder[l], l); assert.ok(!/Toolbox|\d/.test(am.lookupPlaceholder[l]), `${l}: ${am.lookupPlaceholder[l]}`); }
+  for (const l of ['de', 'en', 'fr', 'it', 'nl', 'da', 'uk', 'pl']) { assert.ok(am.lookupPlaceholder[l], l); assert.ok(!/Toolbox|\d/.test(am.lookupPlaceholder[l]), `${l}: ${am.lookupPlaceholder[l]}`); }
   assert.equal(am.addressAdditionPlaceholder, undefined);
 });
 
