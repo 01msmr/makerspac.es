@@ -51,6 +51,7 @@ export class CategoryBar {
     const pills = [...this.extra, ...BAR].map(category => this.pill(category));
     if (filters.active('circle').length) pills.push(this.circlePill());
     const active = pills.filter(pill => pill.classList.contains('filter-pill-active'));
+    active.sort((a, b) => filters.rank(a.dataset.category ?? '') - filters.rank(b.dataset.category ?? ''));
     const rows = [pills.filter(pill => !active.includes(pill))];   // erste Zeile: was noch zur Wahl steht
     if (active.length) {                                          // zweite Zeile: was gerade filtert
       if (active.length > 1) {   // „alles löschen“ davor erst, wenn es mehr entfernt als das × an der einen Pille

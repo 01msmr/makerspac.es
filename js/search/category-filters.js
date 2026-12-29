@@ -28,6 +28,20 @@ export class CategoryFilters {
   constructor(getSearchFilter, onUserChange) {
     this.getSearchFilter = getSearchFilter;
     this.onUserChange = onUserChange;
+    /** @type {string[]} aktive Filter, der zuletzt dazugekommene hinten */
+    this.since = [];
+  }
+
+  /**
+   * Platz eines aktiven Filters in der Filterzeile: das Land vorn, alles Weitere rechts angehängt, wie es dazukam
+   * (Einzelauswahl behält beim Wechsel ihren Platz). Ohne `value`: der früheste Wert der Kategorie. @param {string} key @param {string} [value]
+   */
+  rank(key, value) {
+    if (key === 'country') return -1;
+    const now = Object.keys(CATEGORIES).concat('circle').filter(k => k !== 'country')
+      .flatMap(k => this.active(k).map(v => this.isMulti(k) ? `${k}:${v}` : k));
+    this.since = [...this.since.filter(id => now.includes(id)), ...now.filter(id => !this.since.includes(id))];
+    return this.since.findIndex(id => id === key || (value === undefined ? id.startsWith(`${key}:`) : id === `${key}:${value}`));
   }
 
   /** @returns {string[]} */

@@ -575,6 +575,8 @@ class MobileFilterUI {
     const categories = { circle: { icon: 'fas fa-circle' }, ...this.getCategories() };
     const activeEntries = Object.keys(categories).flatMap(key =>
       (appContext.searchHeader?.filters.active(key) ?? []).map(val => ({ key, cfg: categories[key], val })));
+    const rank = (/** @type {{ key: string, val: string }} */ e) => appContext.searchHeader?.filters.rank(e.key, e.val) ?? 0;
+    activeEntries.sort((a, b) => rank(a) - rank(b));   // Land vorn, Neues rechts (category-filters.js)
 
     const near = appContext.nearbyHeader?.panel.isOpen ? appContext.nearbyHeader : null;   // Orts-Pille des Umkreises; beendet wird er im Panel (×)
     const offer = !near && !!appContext.nearbyHeader && !appContext.nearbyHeader.listParts;   // Touch: „Mein Standort“ (mit Maus steht das in der Filterzeile)
