@@ -5,7 +5,7 @@
 //   Network-First → HTML (immer aktuelle Version)
 
 // Strategie-Update: status.json → Network-First (immer aktuell); Rest s.o.
-const VERSION = 'v344'; // Deploy-Bot erhöht sie bei JEDEM Deploy mit geänderten App-Dateien → neues sw.js → Geräte installieren neu + „Veraltet“-Hinweis
+const VERSION = 'v345'; // Deploy-Bot erhöht sie bei JEDEM Deploy mit geänderten App-Dateien → neues sw.js → Geräte installieren neu + „Veraltet“-Hinweis
 const TILES_VERSION = 'v1'; // Kartenkacheln unabhängig von VERSION: ein Deploy löscht sie NICHT (nur bei geänderter Kachel-Strategie von Hand erhöhen)
 const CACHE_STATIC = `ms-static-${VERSION}`;
 const CACHE_DATA = `ms-data-${VERSION}`;
@@ -25,8 +25,8 @@ const STATIC_ASSETS = [
   '/css/overlay-IV6UKCTE.css',
   '/css/main-responsive-PW4FU7II.css',
   '/css/listing-core-OK6AMO6V.css',
-  '/css/search-QKQVZIJ5.css',
-  '/css/result-list-ZURKLM6S.css',
+  '/css/search-CTPCDIAW.css',
+  '/css/result-list-BGD4KDCH.css',
   '/css/category-bar-GO67FF5Z.css',
   '/css/mobile-filter-5VQI7YPT.css',
   '/css/nearby-WRD3XN3U.css',
