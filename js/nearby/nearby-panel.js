@@ -4,7 +4,6 @@
 import AppConfig from '../shared/config.js';
 import { appContext } from '../shared/app-context.js';
 import { radiusSliderHtml, connectSlider } from './nearby-radius.js';
-import { closeButtonHtml } from '../shared/close-button.js';
 
 /** @typedef {import('../shared/types.js').MakerSpace & { distance: number }} NearbySpace */
 
@@ -29,16 +28,7 @@ export class NearbyPanel {
       // column-reverse im .search-container: letztes DOM-Kind = optisch oben (an der Karte)
       document.querySelector('.search-container')?.appendChild(this.el);
     }
-    const t = (/** @type {string} */ k) => appContext.i18n?.t(`nearbySpaces.${k}`);
-    const inside = spaces.filter(space => space.distance <= radius).length;
-    this.el.innerHTML = `
-      <div class="nearby-mobile-row-top">
-        <span class="nearby-mobile-title"><b>${inside}<span class="nearby-mobile-word"> ${appContext.i18n?.spacesWord(inside) || 'Makerspaces'}</span></b>&nbsp;${t('lcInside') || 'im Umkreis'}</span>
-        ${closeButtonHtml(appContext.i18n?.t('close') || 'close', 'nearby-mobile-close')}
-      </div>
-      ${radiusSliderHtml(this.o.radii, radius, nearest)}
-    `;
-    this.el.querySelector('.nearby-mobile-close')?.addEventListener('click', () => this.o.onClose());
+    this.el.innerHTML = radiusSliderHtml(this.o.radii, radius, nearest);   // Trefferzahl und × stehen in der Orts-Pille (mobile-filter.js)
     connectSlider(this.el, { radii: this.o.radii, onPick: this.o.onRadius, onGrab: this.o.onGrab });
     this.fillList(spaces, radius);
   }

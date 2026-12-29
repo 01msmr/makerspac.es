@@ -235,7 +235,9 @@ export class NearbyHeader {
 
   /** Offene Ansicht neu aufbauen */
   render() {
-    if (this.panel.isOpen) this.panel.show(this.view());
+    if (!this.panel.isOpen) return;
+    this.panel.show(this.view());
+    this.showPill();   // die Pille trägt die Trefferzahl
   }
 
   /** @param {number} lat @param {number} lon */

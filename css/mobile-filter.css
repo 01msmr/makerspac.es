@@ -160,8 +160,9 @@
   /* „Mein Standort“: gestrichelt wie ohne Ort mit Maus */
   .mf-chip-locate { padding: 0 9px; background: transparent; color: var(--space-hover); border: 2px dashed var(--space-hover); }
 
-  /* Orts-Pille ohne ×: rechts so viel Luft wie links */
-  .mf-chip-place { padding-right: 9px; }
+  /* Orts-Pille des Umkreises: davor die Trefferzahl („3 bei“) */
+  .mf-chip-count { color: white; font-size: 0.85em; white-space: nowrap; }
+  .mf-chip-go { display: inline-flex; align-items: center; gap: 4px; align-self: stretch; cursor: pointer; }
 
   .mf-chip-label {
     overflow: hidden;
@@ -217,7 +218,10 @@
     align-items: center;
     padding: 0 2px;
     margin-left: 1px;
+    position: relative;
   }
+
+  .mf-chip-remove::after { content: ''; position: absolute; inset: -10px -8px; }   /* Tippfläche größer als das Zeichen */
 
   .mf-chip-remove i {
     font-size: 14px;

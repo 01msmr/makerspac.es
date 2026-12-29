@@ -326,7 +326,7 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       const n = await inside();
       assert.ok(n >= 2, `${n} im Umkreis`);
       assert.ok(await page.locator('#suggestions-dropdown .listing-item.is-outside').count() > 0, 'die Liste bleibt vollständig');
-      assert.equal(parseInt(await page.locator('.nearby-mobile-title').innerText()), n);
+      assert.equal(parseInt(await page.locator('.mf-chip-count').innerText()), n);
       const km = await page.locator('#suggestions-dropdown .listing-dist-pill').evaluateAll(l => l.slice(0, 20).map(e => parseFloat(e.textContent.replace(',', '.'))));
       assert.deepEqual(km, [...km].sort((x, y) => x - y), 'nach Entfernung');
       await page.locator('.mf-chip-place', { hasText: '12345' }).waitFor();
@@ -338,7 +338,7 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       assert.ok(await page.evaluate(() => { const { markerById, nearbyHeader: n } = window.app; return [...markerById.values()].every(m => !m._icon || m._icon.classList.contains('is-beyond') === m.getLatLng().distanceTo([n.center.lat, n.center.lon]) > n.radius * 1000); }), 'Pins außerhalb blasser');
       const radius = () => page.evaluate(() => window.app.nearbyHeader.radius), before = await radius();
       await page.locator(`.nearby-mobile-panel .nearby-radius-clickarea[data-index="${await page.evaluate(() => Number(document.querySelector('.nearby-radius-pill').dataset.currentIndex) + 1)}"]`).click();
-      await until(async () => { assert.ok(await radius() > before); assert.ok(await inside() >= n); assert.equal(parseInt(await page.locator('.nearby-mobile-title').innerText()), await inside()); });
+      await until(async () => { assert.ok(await radius() > before); assert.ok(await inside() >= n); assert.equal(parseInt(await page.locator('.mf-chip-count').innerText()), await inside()); });
       // Blättern rastet genau ins Raster, auch unter der Chip-Leiste
       await page.locator('#dropdown-nav-down').tap();
       await page.waitForTimeout(900);   // das Blättern läuft 420 ms; erst danach steht die Liste
@@ -346,7 +346,7 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       // erneutes Wählen der Größe holt Karte und Liste zum Umkreis zurück
       await page.evaluate(() => { const { map, nearbyHeader: n } = window.app; map.setView([53, 10], 6, { animate: false }); n.changeRadius(n.radius); });
       await until(async () => assert.ok(await page.evaluate(() => { const { map, nearbyHeader: n } = window.app; return map.getZoom() > 8 && map.getBounds().contains([n.center.lat, n.center.lon]) && document.getElementById('suggestions-dropdown').scrollTop < 1; })));
-      await page.click('.nearby-mobile-close');
+      await page.click('.mf-chip-place .mf-chip-remove');
       await until(async () => assert.equal(await page.evaluate(() => window.app.routingManager._activeCountryFilter), 'Germany', 'Länderfilter von vorher ist zurück'));
       await page.waitForFunction(k => document.querySelectorAll('#suggestions-dropdown .listing-item').length >= k, all);
       assert.equal(await page.locator('.nearby-mobile-panel, path.nearby-circle-draggable, .leaflet-marker-icon.is-beyond').count(), 0);
