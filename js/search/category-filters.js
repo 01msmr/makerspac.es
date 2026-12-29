@@ -118,7 +118,7 @@ export class CategoryFilters {
     if (key === 'weekly' && value === WEEKLY_ANY) return 'fas fa-rotate';   // „mit Treffen“; einzelne Tage haben kein Symbol
     if (key === 'workshops') return AppConfig.getWorkshopIcon(value);
     if (key === 'style') return AppConfig.getStyleIcon(value);
-    if (key === 'doorState' && value === STATUS_ANY) return 'fas fa-circle-half-stroke';   // „mit Status“ = offen und geschlossen
+    if (key === 'doorState' && value === STATUS_ANY) return 'icon-door-live';   // „mit Status“: die Tür meldet ihn (main-layout.css)
     return null;
   }
 }
