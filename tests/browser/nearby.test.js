@@ -242,6 +242,7 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       const listed = await ids(), last = Number(listed.at(-1));
       await page.evaluate(list => window.app.searchHeader.showCircle(list.map(Number)), listed.slice(0, 3));
       await until(async () => assert.equal(await rows().count(), 3));
+      await page.mouse.move(2, 2);   // ruht die Maus, wo der Pin erscheint, öffnet schon das Darüberfahren sein Popup, und openPopup tut nichts mehr
       await page.evaluate(id => window.app.markerById.get(id).addTo(window.app.map).openPopup(), last);
       await until(async () => assert.equal(await rows().count(), total));
       const marked = page.locator(`#suggestions-dropdown .listing-item[data-location-id="${last}"]`);
