@@ -7,6 +7,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'fs';
 import { fileURLToPath } from 'url';
 import path from 'path';
 import { applyEnrichment, isActive } from '../js/data/enrichment-merge.js';
+import { COUNTRY_CODES } from '../js/shared/place.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -23,12 +24,19 @@ const enrichment = existsSync(enrichmentPath)
 const locationsPath = path.join(ROOT, 'locations.json');
 const rawLocations  = JSON.parse(readFileSync(locationsPath, 'utf8'));
 const activeRaw     = rawLocations.filter(isActive);   // deaktivierte Spaces (Admin) erscheinen nirgends auf der Seite
-const locations     = activeRaw.map(loc => applyEnrichment(loc, enrichment[String(loc.ID)]));
+const merged        = activeRaw.map(loc => applyEnrichment(loc, enrichment[String(loc.ID)]));
 
-const enrichedCount = locations.filter((loc, i) => loc !== activeRaw[i]).length;
+const enrichedCount = merged.filter((loc, i) => loc !== activeRaw[i]).length;
 if (enrichedCount > 0) {
   console.log(`ℹ️  loc-enrichment.json: ${enrichedCount} Spaces angereichert`);
 }
+
+// Andere Schreibweisen des Orts für die Suche (GeoNames, aus der eingecheckten Ortstabelle): „PL Gdańsk“ → Danzig, Danzica …
+const { alias } = JSON.parse(readFileSync(path.join(ROOT, 'data', 'plz.json'), 'utf8'));
+const locations = merged.map(loc => {
+  const cityAlt = alias[`${COUNTRY_CODES[loc.loc?.country]?.toUpperCase()} ${loc.loc?.city}`];
+  return cityAlt ? { ...loc, cityAlt } : loc;
+});
 
 // Output-Verzeichnis anlegen
 const outDir = path.join(ROOT, 'data');

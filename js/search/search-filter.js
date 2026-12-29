@@ -4,6 +4,7 @@ import { bookmarkManager } from '../data/bookmark-manager.js';
 import { appContext } from '../shared/app-context.js';
 import { isPhone } from '../shared/layout-mode.js';
 import { WEEKLY_ANY, STATUS_ANY, STYLE_MATCHES } from './filter-config.js';
+import { foldText } from '../shared/place.js';
 
 // search-filter.js - Zentrale Such- und Filter-Logik
 // Reine Geschäftslogik ohne UI-Komponenten
@@ -394,7 +395,7 @@ class SearchFilter {
 
     // Text-Suche
     if (query.length > 0) {
-      const normalizedQuery = query.toLowerCase();
+      const normalizedQuery = foldText(query);
 
       // ID-Match prüfen
       if (/^\d+$/.test(normalizedQuery)) {
@@ -414,15 +415,16 @@ class SearchFilter {
         if (plz && plz.startsWith(normalizedQuery)) return true;
 
         // Name: ab 3 Zeichen auch mitten im Wort („box“ findet „Toolbox“); kürzer wäre fast alles ein Treffer
-        if (normalizedQuery.length >= 3 && location.name?.toLowerCase().includes(normalizedQuery)) return true;
+        if (normalizedQuery.length >= 3 && foldText(location.name ?? '').includes(normalizedQuery)) return true;
 
         // Wortanfang-Match (Ort, Land, Straße und kurze Eingaben)
         const fieldsToSearch = [
           location.name,
           location.loc.city,
           location.loc.country,
-          location.loc.street?.name
-        ].filter(Boolean).map(f => f.toLowerCase());
+          location.loc.street?.name,
+          ...location.cityAlt ?? []   // andere Schreibweisen des Orts („Danzig“, „Munich“), tools/build-spaces.js
+        ].filter(Boolean).map(foldText);
 
         const separators = /[\s,-]/;
         return fieldsToSearch.some(field =>

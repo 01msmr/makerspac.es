@@ -8,7 +8,7 @@
 // Alle bestehenden Imports (import AppConfig from './config.js') bleiben unverändert.
 
 import { isPhone } from './layout-mode.js';
-import { calculateDistance, escapeHtml, zfill } from './place.js';
+import { COUNTRY_CODES, calculateDistance, escapeHtml, zfill } from './place.js';
 import {
   COLOURS,
   isDarkMode,
@@ -77,22 +77,6 @@ const ICONS = {
 // ═══════════════════════════════════════════════════════════════════════════
 // LÄNDER-CODES (für Flag-Icons)
 // ═══════════════════════════════════════════════════════════════════════════
-
-const COUNTRY_CODES = {
-  'Germany':     'de',
-  'Austria':     'at',
-  'Switzerland': 'ch',
-  'France':      'fr',
-  'Netherlands': 'nl',
-  'Belgium':     'be',
-  'Italy':       'it',
-  'Spain':       'es',
-  'Ukraine':     'ua',
-  'Denmark':     'dk',
-  'Poland':      'pl',
-  'Czechia':     'cz',
-  'Luxembourg':  'lu',
-};
 
 // ═══════════════════════════════════════════════════════════════════════════
 // UI-EINSTELLUNGEN

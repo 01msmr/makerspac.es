@@ -7,6 +7,26 @@ export const CITY_ENGLISH = {
   'München': 'Munich', 'Köln': 'Cologne', 'Nürnberg': 'Nuremberg', 'Wien': 'Vienna', 'Zürich': 'Zurich', 'Genf': 'Geneva',
 };
 
+/** Ländername wie in locations.json → Länderkürzel (klein); hier, weil auch tools/build-spaces.js es ohne Browser braucht @type {Record<string, string>} */
+export const COUNTRY_CODES = {
+  'Germany':     'de',
+  'Austria':     'at',
+  'Switzerland': 'ch',
+  'France':      'fr',
+  'Netherlands': 'nl',
+  'Belgium':     'be',
+  'Italy':       'it',
+  'Spain':       'es',
+  'Ukraine':     'ua',
+  'Denmark':     'dk',
+  'Poland':      'pl',
+  'Czechia':     'cz',
+  'Luxembourg':  'lu',
+};
+
+/** Für den Vergleich in der Suche: klein und ohne Akzente („Gdansk“ findet „Gdańsk“, „lodz“ findet „Łódź“; ł zerlegt NFD nicht) */
+export const foldText = (/** @type {string} */ text) => text.toLowerCase().replaceAll('ł', 'l').replaceAll('ß', 'ss').normalize('NFD').replace(/\p{M}/gu, '');
+
 /** Text → Teil einer Adresse: „Frankfurt am Main“ → frankfurt-am-main, „Köln“ → koeln */
 export function slug(/** @type {string} */ str) {
   return str.trim().toLowerCase()
