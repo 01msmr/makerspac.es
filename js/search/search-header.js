@@ -180,6 +180,11 @@ export class SearchHeader {
     if (this.searchBar.value.trim().length >= 2) this._placePicker ??= import('./place-picker.js').then(m => m.attach(this.searchBar, ensureCss));
   }
 
+  /** Pille mit dem Suchbegriff (Handy, mobile-filter.js): Ortspfeil wie im Feld @param {HTMLElement} chip @param {string} term */
+  offerPlaceOnPill(chip, term) {
+    import('./place-picker.js').then(m => m.pillArrow(chip, term, ensureCss, () => this.clearSearchTerms()));
+  }
+
   /** Ort, Land oder Link haben sich geändert: neu filtern, Adresse und Filterzeile nachführen */
   placeChanged() {
     this.offerPlaces();

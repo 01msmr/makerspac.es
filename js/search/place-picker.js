@@ -27,6 +27,88 @@ export function isComplete(query, hits) {
   return hits.length === 1 && !!digits && plain(hits[0].plz) === digits;
 }
 
+/** Wohin die Auswahl aufgeht: am Handy und Tablet steht die Suche unten, also nach oben; der Pfeil zeigt dieselbe Richtung @param {Element} anchor */
+function placeAt(anchor) {
+  const box = anchor.getBoundingClientRect(), screen = window.visualViewport?.height ?? window.innerHeight;
+  return { box, screen, above: box.top > screen - box.bottom };
+}
+
+/**
+ * Die Auswahl „Umkreis um …“, am <body> fest über bzw. unter `box`: so liegt sie auch über dem Filterbereich am Handy.
+ * @param {ReturnType<typeof placeAt>} at @param {string} asked Eingabe @param {Hit[]} hits
+ * @param {{ onPick: (hit: Hit) => void, onEscape: () => void }} on @returns {HTMLElement}
+ */
+function showMenu({ box, screen, above }, asked, hits, { onPick, onEscape }) {
+  const menu = Object.assign(document.createElement('div'), { className: 'place-picker' });
+  const head = Object.assign(document.createElement('div'), { className: 'place-picker-head', textContent: t('lcPick') });
+  const list = Object.assign(document.createElement('div'), { className: 'place-picker-list' });
+  list.setAttribute('role', 'listbox');
+  const rows = hits.map(hit => {
+    const row = Object.assign(document.createElement('button'), { type: 'button', className: 'place-picker-row' });
+    row.setAttribute('role', 'option');
+    const flag = Object.assign(document.createElement('span'), { className: `fi fi-${hit.country.toLowerCase()}` });
+    const alias = hit.alias ? ` (${hit.alias})` : '';
+    // Ortsname mit mehreren PLZ: nur der Name (eine PLZ plus „+13“ versteht niemand). Bei Ziffern heißt „+N“: weitere Orte dieser PLZ
+    row.append(flag, !parseQuery(asked).digits && hit.more ? ` ${hit.place}${alias}` : ` ${hit.plz} ${hit.place}${alias}${hit.more ? ` +${hit.more}` : ''}`);
+    row.addEventListener('click', () => onPick(hit));
+    return row;
+  });
+  list.append(...rows);
+  menu.append(head, list);
+  menu.addEventListener('mousedown', e => e.preventDefault());   // das Suchfeld behält den Fokus (am Handy bliebe es sonst nicht offen)
+  menu.addEventListener('keydown', (e) => {
+    const at = rows.indexOf(/** @type {HTMLButtonElement} */ (document.activeElement));
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onEscape(); }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault(); e.stopPropagation();
+      rows[(at + (e.key === 'ArrowDown' ? 1 : -1) + rows.length) % rows.length]?.focus();
+    }
+    if (e.key === 'Enter') e.stopPropagation();   // der Knopf klickt selbst
+  });
+  Object.assign(menu.style, { left: `${box.left}px`, maxWidth: `${box.width}px`, [above ? 'bottom' : 'top']: `${(above ? window.innerHeight - box.top : box.bottom) + 4}px` });
+  document.body.append(menu);
+  menu.style.left = `${Math.max(4, Math.min(box.left, window.innerWidth - menu.offsetWidth - 4))}px`;   // nie über den rechten Rand
+
+  // Seitenweise rollen: so viele Zeilen, wie über der Tastatur Platz haben; die letzte Seite wird mit Leerraum aufgefüllt
+  const height = rows[0].offsetHeight, room = (above ? box.top : screen - box.bottom) - head.offsetHeight - 16;
+  const page = Math.min(PAGE, Math.max(MIN_PAGE, Math.floor(room / height)));
+  list.style.maxHeight = `${page * height}px`;
+  if (rows.length > page) {
+    rows.forEach((row, i) => row.classList.toggle('is-page', i % page === 0));
+    const rest = (page - rows.length % page) % page;
+    if (rest) list.append(Object.assign(document.createElement('div'), { className: 'place-picker-rest', style: `height:${rest * height}px` }));
+  }
+  return menu;
+}
+
+/**
+ * Pille mit dem Suchbegriff (Handy): derselbe Pfeil wie im Suchfeld, wenn der Begriff zu PLZ oder Ort passt.
+ * @param {HTMLElement} chip die Pille; der Pfeil steht vor ihrem × @param {string} term
+ * @param {(href: string) => Promise<unknown>} ensureCss @param {() => void} clear Suchbegriff löschen
+ */
+export async function pillArrow(chip, term, ensureCss, clear) {
+  await ensureCss('css/place-picker.css');
+  const hits = suggest(await load(term), term, preferred());
+  if (!hits.length || !chip.isConnected) return;
+  const arrow = Object.assign(document.createElement('button'), { type: 'button', className: 'place-arrow' });
+  arrow.setAttribute('aria-haspopup', 'listbox');
+  arrow.setAttribute('aria-label', t('lcAround').replace('{plz}', term));
+  chip.querySelector('.mf-chip-remove')?.before(arrow);
+  arrow.textContent = placeAt(arrow).above ? '▴' : '▾';
+  arrow.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (document.querySelector('.place-picker')) return;   // der Tipp daneben (unten) hat sie gerade geschlossen oder sie ist offen
+    const menu = showMenu(placeAt(chip), term, hits, {
+      onPick: hit => { done(); clear(); appContext.nearbyHeader?.startAt(hit.lat, hit.lng, hit.plz, hit.place, parseQuery(term).digits ? hit.plz : hit.place); },
+      onEscape: () => done(),
+    });
+    menu.style.maxWidth = '';
+    const outside = (/** @type {Event} */ ev) => { if (!menu.contains(/** @type {Node} */ (ev.target))) done(); };
+    const done = () => { menu.remove(); document.removeEventListener('pointerdown', outside); };
+    document.addEventListener('pointerdown', outside);
+  });
+}
+
 /** @param {HTMLInputElement} input das Suchfeld; der Aufruf kommt beim Tippen, die erste Prüfung folgt sofort
     @param {(href: string) => Promise<unknown>} ensureCss vom Such-Kopf: eigene Importe zerlegten das Startpaket */
 export async function attach(input, ensureCss) {
@@ -59,54 +141,11 @@ export async function attach(input, ensureCss) {
 
   const open = () => {
     close();
-    const { box, screen, above } = place();
-    menu = Object.assign(document.createElement('div'), { className: 'place-picker' });
-    const head = Object.assign(document.createElement('div'), { className: 'place-picker-head', textContent: t('lcPick') });
-    const list = Object.assign(document.createElement('div'), { className: 'place-picker-list' });
-    list.setAttribute('role', 'listbox');
-    const rows = hits.map(hit => {
-      const row = Object.assign(document.createElement('button'), { type: 'button', className: 'place-picker-row' });
-      row.setAttribute('role', 'option');
-      const flag = Object.assign(document.createElement('span'), { className: `fi fi-${hit.country.toLowerCase()}` });
-      const alias = hit.alias ? ` (${hit.alias})` : '';
-      // Ortsname mit mehreren PLZ: nur der Name (eine PLZ plus „+13“ versteht niemand). Bei Ziffern heißt „+N“: weitere Orte dieser PLZ
-      row.append(flag, !parseQuery(asked).digits && hit.more ? ` ${hit.place}${alias}` : ` ${hit.plz} ${hit.place}${alias}${hit.more ? ` +${hit.more}` : ''}`);
-      row.addEventListener('click', () => pick(hit));
-      return row;
-    });
-    list.append(...rows);
-    menu.append(head, list);
-    menu.addEventListener('mousedown', e => e.preventDefault());   // das Suchfeld behält den Fokus (am Handy bliebe es sonst nicht offen)
-    menu.addEventListener('keydown', (e) => {
-      const at = rows.indexOf(/** @type {HTMLButtonElement} */ (document.activeElement));
-      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); input.focus(); }
-      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-        e.preventDefault(); e.stopPropagation();
-        rows[(at + (e.key === 'ArrowDown' ? 1 : -1) + rows.length) % rows.length]?.focus();
-      }
-      if (e.key === 'Enter') e.stopPropagation();   // der Knopf klickt selbst
-    });
-    // Am <body>, fest über bzw. unter der Leiste: so liegt sie auch über dem Filterbereich am Handy
-    Object.assign(menu.style, { left: `${box.left}px`, maxWidth: `${box.width}px`, [above ? 'bottom' : 'top']: `${(above ? window.innerHeight - box.top : box.bottom) + 4}px` });
-    document.body.append(menu);
+    menu = showMenu(place(), asked, hits, { onPick: pick, onEscape: () => { close(); input.focus(); } });
     arrow.setAttribute('aria-expanded', 'true');
-
-    // Seitenweise rollen: so viele Zeilen, wie über der Tastatur Platz haben; die letzte Seite wird mit Leerraum aufgefüllt
-    const height = rows[0].offsetHeight, room = (above ? box.top : screen - box.bottom) - head.offsetHeight - 16;
-    const page = Math.min(PAGE, Math.max(MIN_PAGE, Math.floor(room / height)));
-    list.style.maxHeight = `${page * height}px`;
-    if (rows.length > page) {
-      rows.forEach((row, i) => row.classList.toggle('is-page', i % page === 0));
-      const rest = (page - rows.length % page) % page;
-      if (rest) list.append(Object.assign(document.createElement('div'), { className: 'place-picker-rest', style: `height:${rest * height}px` }));
-    }
   };
 
-  /** Wohin die Auswahl aufgeht: am Handy und Tablet steht die Suche unten, also nach oben; der Pfeil zeigt dieselbe Richtung */
-  const place = () => {
-    const box = input.getBoundingClientRect(), screen = window.visualViewport?.height ?? window.innerHeight;
-    return { box, screen, above: box.top > screen - box.bottom };
-  };
+  const place = () => placeAt(input);
   const point = () => { arrow.textContent = place().above ? '▴' : '▾'; };
   // Eingeklappt (Handy, Stadt-Link) hat die Leiste noch keinen Platz: nachstellen, sobald sie sichtbar wird
   new ResizeObserver(point).observe(input);

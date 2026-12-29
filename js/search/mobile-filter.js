@@ -672,6 +672,7 @@ class MobileFilterUI {
         asButton(remove, { name: `${appContext.i18n?.t('searchResults.clearTerms') || 'clear search term'}: ${term}` });
         remove.addEventListener('click', e => { e.stopPropagation(); appContext.searchHeader?.clearSearchTerms(); });
         bar.appendChild(chip);
+        appContext.searchHeader?.offerPlaceOnPill(chip, term);
       });
 
       // „Alles löschen“ ganz rechts, wie am Desktop erst ab zwei Dingen (category-bar.js)
