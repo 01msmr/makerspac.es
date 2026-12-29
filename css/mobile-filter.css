@@ -140,7 +140,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 6px;
-    padding: 1px 10px 4px;   /* oben 1 px + 3 px Rand der Liste (result-list.css) = 4 */
+    padding: calc(var(--bar-gap) - 3px) 10px var(--bar-gap);   /* oben zählt der 3-px-Rand der Liste (result-list.css) mit */
     background: var(--grey-27);   /* eine Fläche mit dem Umkreis-Regler darüber (nearby.css) */
     box-shadow: calc(-1 * var(--nav-col)) 0 0 var(--grey-27);   /* auch die Zelle links: die Leiste beginnt erst rechts der Knopf-Säule */
   }
