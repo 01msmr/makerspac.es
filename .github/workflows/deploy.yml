@@ -60,6 +60,8 @@ jobs:
         env:
           SITE_DIR: ${{ runner.temp }}/site
         run: |
+          # Weiche: „[ohne-tests]“ in der Nachricht des obersten Commits lässt die Browser-Tests weg (Daten- und Unit-Tests oben laufen immer)
+          if git log -1 --format=%B | grep -qF '[ohne-tests]'; then echo "::notice::Browser-Tests übersprungen ([ohne-tests])"; exit 0; fi
           if node tools/only-values.js ${{ steps.base.outputs.sha }}; then exit 0; fi
           mkdir "$SITE_DIR"
           DRY_RUN=1 OUT="$SITE_DIR" tools/publish-live.sh > /dev/null

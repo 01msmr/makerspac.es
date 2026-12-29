@@ -119,6 +119,7 @@ npm run validate                 # locations.json + loc-enrichment.json prüfen
 - Eine CSS-Regel, ein Wert, ein Verhalten: Unit-Tests + die betroffene Browser-Datei (`node --test tests/browser/<name>.test.js`), einmal
 - Neuer oder korrigierter Browser-Test: höchstens zwei Läufe seiner Datei; misst er Zeiten, einen davon mit gebremstem Rechner (CDP `Emulation.setCPUThrottlingRate` 6)
 - Ganze Suite (`npm run test:browser`) und Bildvergleich (`npm run visual`) nur bei Umbau, Ladepfad oder `sw.js`, je einmal
+- **Weiche:** `[ohne-tests]` in der Nachricht des obersten Commits (auch eines Merge-Commits) → `deploy.yml` veröffentlicht ohne Browser-Tests (~1 statt ~3–6 min). Nur, wenn der Nutzer das will oder die Änderung klein ist (Symbol, Abstand, Text)
 - Nichts „zur Sicherheit“ wiederholen; was länger als 2 Minuten dauert, vorher in einem Satz begründen
 
 ## Deployment
