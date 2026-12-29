@@ -168,7 +168,7 @@
   position: relative;
   height: var(--control-height);
   background: var(--track-bg);
-  border: 1px solid rgba(88, 160, 122, 1);
+  border: var(--control-border) solid rgba(88, 160, 122, 1);
   border-radius: 16px;
   margin: 0;
   padding: 0 3px;

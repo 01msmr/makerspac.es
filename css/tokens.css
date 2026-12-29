@@ -61,6 +61,7 @@
 
   --control-height: 26px;   /* Umkreis-Regler und Filter-Pillen gleich hoch; am Tablet größer (unten) */
   --bar-gap: 4px;   /* senkrechter Abstand um Umkreis-Regler und Pillenleiste; am Tablet größer (unten) */
+  --control-border: 1px;   /* ihr Rand; am Tablet 2 px (unten) */
   --nav-col: 46px;   /* linke Säule am Handy/Tablet: Blätter-Pfeile, Lupe/Filter, „3 bei“ */
 }
 
@@ -73,5 +74,5 @@
 
 /* Tablet: etwas mehr Luft, größere Bedienelemente */
 @media (min-width: 600px) and (pointer: coarse) {
-  :root { --bar-gap: 6px; --control-height: 40px; }   /* je etwa 1,5 × Handy (Höhe samt Rand: 42 zu 28) */
+  :root { --bar-gap: 6px; --control-height: 40px; --control-border: 2px; }   /* etwa 1,5 × Handy (samt Rand: 44 zu 28) */
 }

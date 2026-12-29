@@ -150,11 +150,11 @@
     align-items: center;
     gap: 4px;
     box-sizing: border-box;
-    height: calc(var(--control-height) + 2px);   /* außen so hoch wie die Schiene samt Rand */
+    height: calc(var(--control-height) + 2 * var(--control-border));   /* außen so hoch wie die Schiene samt Rand */
     background: var(--space-hover-fill);
     color: white;
     border-radius: var(--radius-card);
-    border: 1px solid white;
+    border: var(--control-border) solid white;
     padding: 0 0 0 8px;
     font-size: 0.85em;
   }
