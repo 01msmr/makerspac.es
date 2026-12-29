@@ -32,9 +32,9 @@ test('Such-Kopf', { concurrency: 4 }, async t => {
       await page.click('#search-bar');
       await page.keyboard.type('89');   // Region: nur die Liste, noch kein Pfeil
       await page.waitForTimeout(600);
-      assert.equal(await page.locator('.place-arrow:visible').count(), 0);
+      assert.equal(await page.locator('.place-mirror .place-arrow:visible').count(), 0);
       await page.keyboard.type('233');
-      await page.locator('.place-arrow').waitFor();
+      await page.locator('.place-mirror .place-arrow').waitFor();
       await page.keyboard.press('Enter');
       const pill = page.locator(device === PHONE ? '.mf-chip-place' : '.filter-pill-radius.filter-pill-active');
       await until(async () => assert.match(await pill.innerText(), /89233/));
@@ -43,7 +43,7 @@ test('Such-Kopf', { concurrency: 4 }, async t => {
 
     flow('Stadt-Link: der Name steht im Suchfeld, mit Ortspfeil', DESKTOP, async page => {
       await page.evaluate(() => { location.hash = '#/germany/berlin'; });
-      await page.locator('.place-arrow').waitFor();
+      await page.locator('.place-mirror .place-arrow').waitFor();
       assert.equal(await page.inputValue('#search-bar'), 'Berlin');
     }),
 
