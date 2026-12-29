@@ -119,9 +119,9 @@ const SETTINGS = {
   popupGraceFromListMs: 1500,    // Karenz nach Verlassen eines LISTENEINTRAGS (Weg Dropdown → Pin/Popup ist länger als Pin → Popup); Betreten des Popups macht es sticky
   pinOpacity:            0.8,    // leichte Transparenz der Pins (alle Geräte; war 0,66); im SVG, nicht am Marker-Element (sonst träfe sie auch den Schein, pin-halo.js)
   haloMinZoom:           14,     // Pin-Halo erst ab diesem Zoom (dichte Stadtkarte; nur einzelne Pins, Cluster haben keinen Halo), 0,8 s Einblenden (CSS)
-  hintShrinkMs:           1350,
+  hintShrinkMs:           2500,
   hintFadeMs:             1200,
-  inactivityMs:           3500,
+  inactivityMs:           5000,
   defaultZoomLevel:       15,
   connectionWeightSearch: 6,
   connectionWeightNearby: 5,
