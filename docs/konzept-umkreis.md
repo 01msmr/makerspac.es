@@ -4,9 +4,9 @@ Stand: 29.12.2026. **Noch nicht gebaut.** Nach dem Bau wandert Gültiges nach `a
 
 ## Begriffe
 - **Orts-Pille:** die Pille für einen Ort des Umkreises.
-- **Angebot:** gestrichelte Orts-Pille rechts im Suchfeld. Sie ändert nichts.
+- **Ortspfeil:** ▾ direkt hinter dem letzten getippten Zeichen. Er ändert nichts, er öffnet die Auswahl.
 - **Aktive Pille:** gefüllte Orts-Pille in der Filterleiste. Der Umkreis läuft.
-- **Auswahl:** das Menü mit den passenden Orten.
+- **Auswahl:** das Menü mit den passenden Orten, Überschrift „Umkreis um …“.
 - **Mit Maus:** Desktop und Touch-Laptop. **Ohne Maus:** Handy und Tablet.
 
 ## Regelwerk
@@ -16,16 +16,18 @@ Stand: 29.12.2026. **Noch nicht gebaut.** Nach dem Bau wandert Gültiges nach `a
 2. Orte werden für Deutschland, Österreich, die Schweiz und die Niederlande erkannt, ohne Firmen. Städte ab 15 000 Einwohnern auch in den Sprachen der Seite.
 3. Bei einem Ortsnamen ist die zentralste Postleitzahl des Ortes der Mittelpunkt. Gleichnamige Orte, die mehr als 20 km auseinander liegen, sind verschiedene Orte.
 
-### Angebot und Auswahl
-4. Das Angebot erscheint ab drei Zeichen, wenn ein Ort dazu passt. Ein Ortsname mit nur zwei Buchstaben zählt, sobald er vollständig ist.
-5. Passt genau ein Ort, startet Antippen sofort. Passen mehrere, hat die Pille ein ▾ und öffnet die Auswahl.
-6. Die Auswahl enthält alle passenden Orte. Höchstens 10 sind sichtbar, bei mehr wird gerollt (am Handy so viele, wie über der Tastatur Platz haben).
+### Ortspfeil und Auswahl
+4. Der Pfeil erscheint ab drei Zeichen, wenn ein Ort dazu passt. Ein Ortsname mit nur zwei Buchstaben zählt, sobald er vollständig ist.
+5. Antippen öffnet die Auswahl, auch wenn nur ein Ort passt. Es gibt dafür weder Pille noch Fadenkreuz im Suchfeld.
+6. 10 Orte sind sichtbar; Rollen oder Wischen springt um 10 vor oder zurück (am Handy so viele, wie über der Tastatur Platz haben).
 7. Reihenfolge: vollständige Treffer zuerst, dann das gefilterte Land, ohne Filter das Land in der Kartenmitte.
 8. Enter startet den Umkreis nur bei einer vollständigen Postleitzahl, zu der genau ein Ort passt.
-9. Passt die Eingabe nicht mehr, verschwindet das Angebot.
+9. Passt die Eingabe nicht mehr, verschwinden Pfeil und Auswahl.
+10a. Technik: nur das rahmenlose Textfeld in der Suchleiste ist so breit wie sein Inhalt (`field-sizing: content`); der Pfeil ist ein `<button>`.
+     Wo das fehlt, steht er rechts. Ein Klick in die freie Fläche setzt den Cursor ins Feld.
 
 ### Umkreis
-10. Er beginnt nur durch eine Handlung: Angebot oder Ort antippen, Enter nach Regel 8, Karte (Regel 18), „Mein Standort“.
+10. Er beginnt nur durch eine Handlung: Ort in der Auswahl wählen, Enter nach Regel 8, Karte (Regel 18), „Mein Standort“.
 11. Es gibt nur einen Umkreis. Ein neuer Ort ersetzt den alten.
 12. Beim Start wird das Suchfeld leer, und der Länderfilter wird ausgesetzt. Beim Beenden kommt er zurück. Andere Filter wie „Laser“ gelten weiter.
 13. Der Umkreis sortiert nach Entfernung und filtert nicht. Spaces außerhalb stehen blasser.
@@ -47,11 +49,11 @@ Stand: 29.12.2026. **Noch nicht gebaut.** Nach dem Bau wandert Gültiges nach `a
 21. „© GeoNames“ steht in der Quellenzeile der Karte.
 
 ## Ablauf
-1. „892“ tippen: Die Liste filtert, rechts im Suchfeld steht „Umkreis um 892… ▾“.
-2. Pille antippen, „89231 Neu-Ulm“ wählen.
+1. „892“ tippen: Die Liste filtert, hinter „892“ steht ▾.
+2. ▾ antippen, „89231 Neu-Ulm“ wählen.
 3. Die Pille steht gefüllt in der Filterleiste, der Kreis erscheint, die Liste ist nach Entfernung sortiert.
 4. Größe ändern: mit Maus über das Menü der Pille oder die Überschriften der Liste, ohne Maus über den Regler.
-5. „Berlin“ tippen: Die aktive Pille bleibt unten, oben erscheint das Angebot. Antippen verschiebt den Kreis, die alte Pille verschwindet.
+5. „Berlin“ tippen: Die aktive Pille bleibt unten, oben erscheint ▾. Wählen verschiebt den Kreis, die alte Pille verschwindet.
 6. × beendet: Liste und Karte wie vorher.
 
 ## Umbauten gegenüber heute (leicht zu übersehen)
