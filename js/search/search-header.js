@@ -19,6 +19,9 @@ import { ensureCss } from '../overlay/overlay-loader.js';
 import { markerStateManager } from '../map/marker-state.js';
 import { isZoomCommand, isZoomCommandPrefix } from '../map/zoom-manager.js';
 
+/** Wächst die sichtbare Höhe um mehr, ist die Tastatur zugegangen (Browser-Leisten sind kleiner) */
+const KEYBOARD_MIN_PX = 150;
+
 const DOUBLE_TAP_MS = 400;
 const ITEM_ZOOM = 13;               // Zoomstufe nach dem Klick auf einen Eintrag (Desktop)
 const NO_AUTO_ZOOM_MS = 1000;       // so lange nach dem Klick auf einen Eintrag bleibt die Karte dort
@@ -113,6 +116,7 @@ export class SearchHeader {
     this.searchBar.addEventListener('input', () => this._onInput());
     this.searchBar.addEventListener('focus', () => { this._valueBeforeCommand = this.searchBar.value; this.handleSearchFocus(); });
     this.searchBar.addEventListener('blur', () => this.handleSearchBlur());
+    this._watchKeyboard();
     // Filter-Button: Blur soll die Leiste nicht einklappen
     document.getElementById('filter-toggle-btn')?.addEventListener('pointerdown', () => { this._filterBtnDown = true; });
   }
@@ -236,6 +240,17 @@ export class SearchHeader {
     this.searchFilter.circle = null;   // eine neue Suche gilt überall, nicht nur im gewählten Kreis
     this.zoomManager?.resetUserMoved();
     this.triggerFilterUpdate();
+  }
+
+  /** Handy/Tablet: Geschlossene Tastatur = inaktives Feld. Nicht jede Tastatur nimmt beim Schließen den Cursor mit (Android „zurück“) */
+  _watchKeyboard() {
+    const view = window.visualViewport;
+    if (!view) return;
+    let height = view.height;
+    view.addEventListener('resize', () => {
+      if (view.height - height > KEYBOARD_MIN_PX && isMobileUI() && document.activeElement === this.searchBar) this.searchBar.blur();
+      height = view.height;
+    });
   }
 
   /** Handy/Tablet: Tipp ins Suchfeld zeigt die Liste. Am Desktop ist sie immer da, der Cursor im Feld ändert nichts. */

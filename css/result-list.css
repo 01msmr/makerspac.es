@@ -307,7 +307,7 @@
   #suggestions-dropdown .listing-item::after {
     content: counter(space);
     position: absolute;
-    bottom: 4px;
+    bottom: 6px;
     right: 3px;
     min-width: var(--item-icon);
     text-align: center;
@@ -336,7 +336,7 @@
 
 
   #suggestions-dropdown .listing-item-name {
-    padding-bottom: 1px;
+    padding-bottom: 3px;   /* Stadtzeile auf der Höhe der laufenden Nummer */
     font-size: 12px;
     gap: 0;
   }
@@ -466,7 +466,7 @@
   .dropdown-nav .dropdown-nav-btn { flex: 0 0 88px; }
 
   /* Laufende Nummer in der Stadtzeile, am Zeilenende (statt in einer fast leeren dritten Zeile — die Einträge sind dafür 44 statt 58 px hoch) */
-  #suggestions-dropdown .listing-item::after { bottom: 9px; }
+  #suggestions-dropdown .listing-item::after { bottom: 5px; }
 }
 
 /* ── Nur Handy ── */

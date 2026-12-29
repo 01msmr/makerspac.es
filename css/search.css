@@ -54,6 +54,7 @@
 }
 
 #search-bar::placeholder { color: var(--text-color); opacity: 1; }   /* volle Textfarbe: auf dem pulsierenden Grund sonst kaum lesbar */
+#search-bar:focus::placeholder { opacity: 0.25; }   /* Cursor im Feld: der Hinweis tritt zurück */
 
 #search-bar:hover {
   /* ÜBERGANG BEIM REINGEHEN (0.3s) */
