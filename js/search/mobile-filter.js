@@ -141,7 +141,8 @@ class MobileFilterUI {
     this._outsideHandler = (e) => {
       const filterBtn = document.getElementById('filter-toggle-btn');
       const container = document.querySelector('.search-container');
-      if (this.sheet && !this.sheet.contains(e.target) && !container?.contains(e.target) && !filterBtn?.contains(e.target)) this.close();
+      // Die Ortsauswahl (place-picker.js) hängt am <body>, gehört aber zur Suche: sonst nähme schon das Aufsetzen des Fingers die Tastatur weg und der Tipp ginge ins Leere
+      if (this.sheet && !this.sheet.contains(e.target) && !container?.contains(e.target) && !filterBtn?.contains(e.target) && !e.target.closest?.('.place-picker')) this.close();
     };
     setTimeout(() => document.addEventListener('pointerdown', this._outsideHandler), 0);
 
