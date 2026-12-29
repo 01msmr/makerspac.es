@@ -74,6 +74,8 @@
 
 .hint-icon-wrapper i { line-height: 22px; }   /* Zeile so hoch wie das Schild: Zeichen und Text auf einer Mitte */
 
+.hint-mouse { vertical-align: -3px; margin-left: 2px; }
+
 .nearby-cursor-hint.icon-only {
   max-width: 22px;
   padding-right: 0;

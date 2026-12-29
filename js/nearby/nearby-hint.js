@@ -1,5 +1,5 @@
 // @ts-check
-// nearby-hint.js - Hinweis am Mauszeiger („Rechtsklick: Makerspaces im Umkreis“) mit gestricheltem Vorschaukreis: folgt der Maus, schrumpft zum Symbol, verblasst
+// nearby-hint.js - Hinweis am Mauszeiger („Makerspaces im Umkreis [rechte Maustaste]“) mit gestricheltem Vorschaukreis: folgt der Maus, schrumpft zum Symbol, verblasst
 
 import { appContext } from '../shared/app-context.js';
 import AppConfig from '../shared/config.js';
@@ -7,13 +7,17 @@ import { isTouch } from '../shared/layout-mode.js';
 
 const REST_MS = 150;   // ruht die Maus so lange, gilt die Zahl für diese Stelle
 
-/** Mit Maus und Treffern: „Rechtsklick: 3 [Pin] bis 10 km“, der Pin steht für „Makerspaces“ (als HTML, nur eigene Texte und Zahlen) @param {{ count: number, radius: number }} [found] */
+/** Maus mit gefüllter rechter Taste (selbst gezeichnet: die Symbolschrift kennt nur die neutrale Maus); steht statt des Worts „Rechtsklick“ */
+const RIGHT_CLICK = '<svg class="hint-mouse" viewBox="0 0 12 18" width="10" height="15" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">'
+  + '<path fill="currentColor" d="M6 1A5 5 0 0 1 11 6V8H6Z"/><rect x="1" y="1" width="10" height="16" rx="5"/><path d="M1 8H11M6 1V8"/></svg>';
+
+/** Mit Maus und Treffern: „3 [Pin] bis 10 km [Maus]“, der Pin steht für „Makerspaces“ (als HTML, nur eigene Texte und Zahlen) @param {{ count: number, radius: number }} [found] */
 function hintText(found) {
   const { i18n } = appContext;
   if (isTouch()) return i18n?.t('nearbySpaces.hintTouch') || 'Lange tippen: Makerspaces im Umkreis';
-  if (!found?.count || !i18n) return i18n?.t('nearbySpaces.hint') || 'Rechtsklick: Makerspaces im Umkreis';
+  if (!found?.count || !i18n) return `${i18n?.t('nearbySpaces.hint') || 'Makerspaces im Umkreis'} ${RIGHT_CLICK}`;
   const pin = `<i class="${AppConfig.icons.ui.marker} fa-width-auto" aria-hidden="true"></i><span class="visually-hidden">${i18n.spacesWord(found.count)}</span>`;
-  return i18n.t('nearbySpaces.hintCount').replace('{count}', String(found.count)).replace('{spaces}', pin).replace('{radius}', String(found.radius));
+  return i18n.t('nearbySpaces.hintCount').replace('{count}', String(found.count)).replace('{spaces}', pin).replace('{radius}', String(found.radius)) + ` ${RIGHT_CLICK}`;
 }
 
 export class NearbyHint {
