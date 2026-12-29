@@ -468,14 +468,25 @@ class MobileFilterUI {
     const item = document.createElement('div');
     item.className = 'mf-opt-item mf-opt-locate';
     item.innerHTML = `<i class="${AppConfig.icons.ui.crosshairs}"></i> <span></span>`;
-    /** @type {HTMLElement} */ (item.lastElementChild).textContent = appContext.i18n?.t('nearbySpaces.lcLocate') || 'near me';
     asButton(item);
     item.addEventListener('click', (e) => {
       e.stopPropagation();
+      const header = appContext.nearbyHeader;
+      if (header?.panel.isOpen) return header.hide();   // aktiv: wie jeder Eintrag schaltet ein zweiter Tipp ab
       this.close();
-      appContext.nearbyHeader?.locate();
+      header?.locate();
     });
+    this.syncLocate(item);
     return item;
+  }
+
+  /** Läuft der Umkreis, steht sein Eintrag im Filter wie jeder aktive Filter da, mit dem Ort @param {HTMLElement | null} [item] */
+  syncLocate(item = /** @type {HTMLElement | null} */ (document.querySelector('.mf-opt-locate'))) {
+    if (!item) return;
+    const header = appContext.nearbyHeader, near = header?.panel.isOpen ? header : null;
+    item.classList.toggle('mf-opt-active', !!near);
+    item.setAttribute('aria-pressed', String(!!near));
+    /** @type {HTMLElement} */ (item.lastElementChild).textContent = near && (near.label || near.address?.city) ? near.pillPlace() : appContext.i18n?.t('nearbySpaces.lcLocate') || 'near me';
   }
 
   _resetAutoClose() {
@@ -583,6 +594,7 @@ class MobileFilterUI {
   updateChipBar() {
     const bar = document.getElementById('mobile-active-filters');
     if (!bar) return;
+    this.syncLocate();   // Umkreis an, aus oder Ort erkannt: auch sein Eintrag im Filter
 
     const categories = { circle: { icon: 'fas fa-circle' }, ...this.getCategories() };
     const activeEntries = Object.keys(categories).flatMap(key =>
