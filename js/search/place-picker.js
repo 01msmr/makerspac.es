@@ -68,7 +68,9 @@ export async function attach(input, ensureCss) {
       const row = Object.assign(document.createElement('button'), { type: 'button', className: 'place-picker-row' });
       row.setAttribute('role', 'option');
       const flag = Object.assign(document.createElement('span'), { className: `fi fi-${hit.country.toLowerCase()}` });
-      row.append(flag, ` ${hit.plz} ${hit.place}${hit.alias ? ` (${hit.alias})` : ''}${hit.more ? ` +${hit.more}` : ''}`);
+      const alias = hit.alias ? ` (${hit.alias})` : '';
+      // Ortsname mit mehreren PLZ: nur der Name (eine PLZ plus „+13“ versteht niemand). Bei Ziffern heißt „+N“: weitere Orte dieser PLZ
+      row.append(flag, !parseQuery(asked).digits && hit.more ? ` ${hit.place}${alias}` : ` ${hit.plz} ${hit.place}${alias}${hit.more ? ` +${hit.more}` : ''}`);
       row.addEventListener('click', () => pick(hit));
       return row;
     });
