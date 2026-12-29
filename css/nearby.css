@@ -166,7 +166,7 @@
 /* Track (die Schiene) */
 .nearby-radius-track {
   position: relative;
-  height: 26px;
+  height: var(--control-height);
   background: var(--track-bg);
   border: 1px solid rgba(88, 160, 122, 1);
   border-radius: 16px;
@@ -194,7 +194,7 @@
   z-index: 15;
   min-width: 52px;
   width: 52px;   /* „100 km“; JS: PILL_EDGE in nearby-radius.js hängt an dieser Breite */
-  height: 22px;   /* Innenhöhe der Schiene 26 px − 2 × 2 px Abstand (rundum 2 px, auch seitlich an den Enden) */
+  height: calc(var(--control-height) - 4px);   /* rundum 2 px Abstand zur Schiene, auch seitlich an den Enden */
   display: flex;
   align-items: center;
   justify-content: center;
@@ -225,7 +225,7 @@
   top: 50%;
   transform: translate(-50%, -50%);
   width: 42px;
-  height: 26px;
+  height: var(--control-height);
   background: transparent;
   border: none;
   cursor: pointer;
@@ -334,10 +334,10 @@
 /* ── Tablet: Regler so hoch wie die Filter-Pillen (mobile-filter.css) ── */
 @media (min-width: 600px) and (pointer: coarse) {
   .nearby-mobile-panel { --pill-edge: 40px; }
-  .nearby-mobile-panel .nearby-radius-track { height: var(--tablet-control); border-radius: var(--tablet-control); }
+  .nearby-mobile-panel .nearby-radius-track { border-radius: var(--control-height); }
   .nearby-mobile-panel .nearby-radius-label { font-size: 18px; }
-  .nearby-mobile-panel .nearby-radius-pill { width: 76px; min-width: 76px; height: 38px; border-radius: var(--tablet-control); font-size: 17px; }
-  .nearby-mobile-panel .nearby-radius-clickarea { height: var(--tablet-control); width: 56px; }
+  .nearby-mobile-panel .nearby-radius-pill { width: 76px; min-width: 76px; border-radius: var(--control-height); font-size: 17px; }
+  .nearby-mobile-panel .nearby-radius-clickarea { width: 56px; }
   #suggestions-dropdown .listing-item .listing-bookmark { position: relative; }
   #suggestions-dropdown .listing-item .listing-bookmark::after { content: ''; position: absolute; inset: -14px -12px; }   /* Tippfläche 44 px, das Zeichen bleibt */
 }

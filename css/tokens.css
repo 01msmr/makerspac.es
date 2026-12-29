@@ -59,7 +59,7 @@
   --dur-base: .3s;
   --dur-slow: .5s;
 
-  --tablet-control: 44px;   /* Tablet: Umkreis-Regler und Filter-Pillen gleich hoch (Standard-Tippfläche) */
+  --control-height: 26px;   /* Umkreis-Regler und Filter-Pillen gleich hoch; am Tablet größer (unten) */
   --bar-gap: 4px;   /* senkrechter Abstand um Umkreis-Regler und Pillenleiste; am Tablet größer (unten) */
   --nav-col: 46px;   /* linke Säule am Handy/Tablet: Blätter-Pfeile, Lupe/Filter, „3 bei“ */
 }
@@ -71,7 +71,7 @@
      Embed schmal     @media (max-width: 800px) / (max-height: 600px)  (embed.css) */
 }
 
-/* Tablet: etwas mehr Luft */
+/* Tablet: etwas mehr Luft, größere Bedienelemente */
 @media (min-width: 600px) and (pointer: coarse) {
-  :root { --bar-gap: 6px; }
+  :root { --bar-gap: 6px; --control-height: 44px; }   /* 44 px: übliche Tippfläche */
 }
