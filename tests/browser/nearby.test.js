@@ -209,9 +209,9 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       assert.equal(await circleKm(), limit);
       await unmoved(chosen, 'Filtern zoomt nicht');
 
-      // Menü der Fadenkreuz-Pille: Standort, PLZ/Ort, Größen; die gewählte Zeile lässt alles, wie es ist
+      // Menü der Fadenkreuz-Pille: Standort, Größen; die gewählte Zeile lässt alles, wie es ist
       await pill.click();
-      assert.equal(await menu.locator('input').inputValue(), '42275');
+      assert.equal(await menu.locator('input').count(), 0, 'Orte gibt man in die große Suche ein');
       assert.match(await menu.innerText(), /In meiner Nähe/);
       await menu.locator('.filter-popover-item.active', { hasText: ' km' }).click();
       assert.equal(await circleKm(), limit);
@@ -249,9 +249,10 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       await until(async () => assert.equal(await marked.evaluate(el => { const r = el.getBoundingClientRect(), l = el.closest('#suggestions-dropdown').getBoundingClientRect(); return r.top >= l.top && r.bottom <= l.bottom + 1; }), true));
       await page.evaluate(() => window.app.map.closePopup());
 
-      await pill.click();
-      await page.locator('.nearest-place input').fill('10115');
-      await page.locator('.nearest-place input').press('Enter');
+      // Neuer Ort über die große Suche: PLZ + Enter verschiebt den Umkreis
+      await page.fill('#search-bar', '10115');
+      await page.locator('.place-arrow:visible').waitFor();
+      await page.locator('#search-bar').press('Enter');
       await until(async () => assert.match(await place.innerText(), /^10115 · \d+ km/));
       await until(async () => assert.equal(await page.evaluate(() => window.app.map.getCenter().lat > 52), true));
       assert.equal(await page.inputValue('#search-bar'), '');
