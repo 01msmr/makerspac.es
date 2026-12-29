@@ -58,6 +58,8 @@
   --dur-quick: .2s;
   --dur-base: .3s;
   --dur-slow: .5s;
+
+  --nav-col: 46px;   /* linke Säule am Handy/Tablet: Blätter-Pfeile, Lupe/Filter, „3 bei“ */
 }
 
 /* Breakpoints (CSS kann Variablen nicht in @media nutzen; JS-Seite: layout-mode.js = SSOT):

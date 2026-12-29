@@ -158,10 +158,10 @@
   }
 
   /* „Mein Standort“: gestrichelt wie ohne Ort mit Maus */
-  .mf-chip-locate { padding: 0 9px; background: transparent; color: var(--space-hover); border: 2px dashed var(--space-hover); }
+  .mf-chip-locate { box-sizing: border-box; width: calc(var(--nav-col) - 12px); justify-content: center; margin-left: calc(-4px - var(--nav-col)); padding: 0; background: transparent; color: white; border: 2px dashed white; }
 
   /* Orts-Pille des Umkreises: davor die Trefferzahl („3 bei“) */
-  .mf-chip-count { color: white; font-size: 0.85em; white-space: nowrap; }
+  .mf-chip-count { box-sizing: border-box; min-width: var(--nav-col); margin: 0 -6px 0 calc(-10px - var(--nav-col)); padding: 0 2px; text-align: center; color: white; font-size: 0.85em; white-space: nowrap; }   /* in der linken Säule, die Pille bündig mit der Liste */
   .mf-chip-go { display: inline-flex; align-items: center; gap: 4px; align-self: stretch; cursor: pointer; }
 
   .mf-chip-label {

@@ -377,7 +377,7 @@
     flex-direction: column;
     background: black;
     flex-shrink: 0;
-    width: 46px;
+    width: var(--nav-col);
     border-radius: 0;
     overflow: visible;
     position: relative;
