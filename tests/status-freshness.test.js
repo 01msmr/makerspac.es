@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { PRESENCE_SENSORS, extractSignalTime, extractSensorTime, applyOpenAgeRule, signatureOf, updateMemory, applyMemoryRule, decideFreshness } from '../tools/lib/status-freshness.js';
+import { SUPPORTED_LANGS } from '../js/shared/i18n.js';
 
 const NOW = Date.parse('2026-11-25T12:00:00Z');
 const H = 3600e3;
@@ -112,7 +113,7 @@ test('9: ohne state.lastchange: frischer Sensor genügt; alter Sensor allein →
 test('10: Tooltip für unbekannten Status heißt „unknown“ (7 Sprachen), nie „wird geladen“', () => {
   const lang = JSON.parse(readFileSync(new URL('../lang.json', import.meta.url), 'utf8'));
   assert.equal(lang.tooltips.spaceStatusLoading, undefined);
-  for (const l of ['de', 'en', 'fr', 'it', 'nl', 'da', 'uk', 'pl']) {
+  for (const l of SUPPORTED_LANGS) {
     const txt = lang.tooltips.spaceUnknown[l];
     assert.ok(txt, `fehlt: ${l}`);
     assert.ok(!/laden|loading|charg|caricamento|geladen|indlæs|завантаж/i.test(txt), `${l}: ${txt}`);

@@ -3,6 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { SUPPORTED_LANGS } from '../js/shared/i18n.js';
 
 const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const ALLOWED = new Set(['Space öffnen: Name oder ID', 'https://', 'github_pat_…']);   // neutrales Schema-Präfix bzw. Token-Format
@@ -19,9 +20,9 @@ test('1: Admin (Spaces + Reiter) und Add-/Edit-Overlay: Platzhalter nie mit Beis
   }
 });
 
-test('2: i18n-Platzhalter: Lookup ohne Beispiel in 8 Sprachen, kein Adresszusatz-Beispiel', () => {
+test('2: i18n-Platzhalter: Lookup ohne Beispiel in allen Sprachen, kein Adresszusatz-Beispiel', () => {
   const am = JSON.parse(read('lang.json')).addMakerspace;
-  for (const l of ['de', 'en', 'fr', 'it', 'nl', 'da', 'uk', 'pl']) { assert.ok(am.lookupPlaceholder[l], l); assert.ok(!/Toolbox|\d/.test(am.lookupPlaceholder[l]), `${l}: ${am.lookupPlaceholder[l]}`); }
+  for (const l of SUPPORTED_LANGS) { assert.ok(am.lookupPlaceholder[l], l); assert.ok(!/Toolbox|\d/.test(am.lookupPlaceholder[l]), `${l}: ${am.lookupPlaceholder[l]}`); }
   assert.equal(am.addressAdditionPlaceholder, undefined);
 });
 

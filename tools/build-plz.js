@@ -6,9 +6,10 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { fold } from '../js/nearby/place-table.js';
+import { SUPPORTED_LANGS } from '../js/shared/i18n.js';
 
 export const COUNTRIES = ['DE', 'AT', 'CH', 'NL', 'BE', 'LU', 'DK', 'IT', 'PL', 'UA'];   // jedes Land mit einem Space
-const LANGUAGES = ['de', 'en', 'fr', 'it', 'nl', 'da', 'uk', 'pl'];   // die der Seite (lang.json)
+const LANGUAGES = SUPPORTED_LANGS;
 const NEAR_KM = 20;
 
 // Firmen- und Behördennamen („Commerzbank AG“, „Finanzamt“) stehen in GeoNames als Orte, ohne Genauigkeit [11]

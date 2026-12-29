@@ -4,13 +4,14 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { LANG } from './_i18n.js';
 import { aboutPanel, embedPanel, inLang } from './_overlay.js';
+import { SUPPORTED_LANGS } from '../js/shared/i18n.js';
 
 const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const editor = read('js/overlay/space-editor.js');
 
-const ORDER = ['de', 'en', 'fr', 'nl', 'it', 'da', 'uk', 'pl'];
+const ORDER = SUPPORTED_LANGS;
 
-test('Über-Reiter: Einleitung in allen 8 Sprachen nennt Öffnungsstatus, Werkstätten, Event-Kalender und die Benachrichtigung zu Treffen der Favoriten (zwei Zeilen), ohne „Live“-Versprechen', () => {
+test('Über-Reiter: Einleitung in allen Sprachen nennt Öffnungsstatus, Werkstätten, Event-Kalender und die Benachrichtigung zu Treffen der Favoriten (zwei Zeilen), ohne „Live“-Versprechen', () => {
   assert.deepEqual(Object.keys(LANG.about).sort(), [...ORDER].sort());
   for (const lang of ORDER) {
     const text = LANG.about[lang].lead;
@@ -21,7 +22,7 @@ test('Über-Reiter: Einleitung in allen 8 Sprachen nennt Öffnungsstatus, Werkst
   assert.match(LANG.about.de.lead, /Öffnungsstatus, vorhandenen Werkstätten und dem Link zum Event-Kalender des jeweiligen Ortes\.<br>Favorisiere Deine Lieblingsorte, um Benachrichtigungen zu deren nächsten regelmäßigen Treffen zu /);
 });
 
-test('Über-Reiter: Abschnitt „Was kann die Karte?“ in allen 8 Sprachen mit 5 Punkten (Umkreissuche, Filter, Heute, Farben, Mitmachen) direkt unter der Einleitung', () => {
+test('Über-Reiter: Abschnitt „Was kann die Karte?“ in allen Sprachen mit 5 Punkten (Umkreissuche, Filter, Heute, Farben, Mitmachen) direkt unter der Einleitung', () => {
   for (const lang of ORDER) {
     const a = LANG.about[lang];
     assert.ok(a.featH && Array.isArray(a.feat), lang);
@@ -33,7 +34,7 @@ test('Über-Reiter: Abschnitt „Was kann die Karte?“ in allen 8 Sprachen mit 
   assert.ok(panel.indexOf(a.lead) < panel.indexOf(a.featH) && panel.indexOf(a.featH) < panel.indexOf(a.makerH), 'Reihenfolge: Einleitung, Funktionen, Makerspace …');
 });
 
-test('Embed-Reiter vollständig übersetzt: embedGuide in 8 Sprachen mit identischen Schlüsseln, Markup ohne fest eingebauten englischen Text, Kopier-Knopf übersetzt; Texte kommen aus lang.json (Bundle overlay)', () => {
+test('Embed-Reiter vollständig übersetzt: embedGuide in allen Sprachen mit identischen Schlüsseln, Markup ohne fest eingebauten englischen Text, Kopier-Knopf übersetzt; Texte kommen aus lang.json (Bundle overlay)', () => {
   assert.deepEqual(Object.keys(LANG.embedGuide).sort(), [...ORDER].sort());
   const enKeys = Object.keys(LANG.embedGuide.en);
   for (const lang of ORDER) assert.deepEqual(Object.keys(LANG.embedGuide[lang]), enKeys, `${lang}: gleiche Schlüssel wie en`);

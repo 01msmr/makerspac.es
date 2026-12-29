@@ -5,6 +5,7 @@ import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { componentsCss } from './_css.js';
+import { SUPPORTED_LANGS } from '../js/shared/i18n.js';
 
 const noop = () => {};
 global.location = { hash: '', hostname: 'localhost', search: '' };
@@ -61,9 +62,9 @@ test('3d: Navigations-Symbol vor der Adresse: data-service ab Aufbau (OSM-Standa
   assert.match(read('libs/fontawesome/css/subset.min.css'), /\.fa-map\{--fa:"\\f279"\}/);
 });
 
-test('4: Tooltip-Text in allen 8 Sprachen vorhanden', () => {
+test('4: Tooltip-Text in allen Sprachen vorhanden', () => {
   const t = JSON.parse(read('lang.json')).tooltips.editSpace;
-  for (const l of ['de', 'en', 'fr', 'it', 'nl', 'da', 'uk', 'pl']) assert.match(t[l] ?? '', /\{id\}/, `fehlt oder ohne Nummer: ${l}`);
+  for (const l of SUPPORTED_LANGS) assert.match(t[l] ?? '', /\{id\}/, `fehlt oder ohne Nummer: ${l}`);
 });
 
 test('Popup: Name, darunter alle Werkstätten mit Symbol und Name; Termin und Adresse sind zwei eigene Links; keine zweite Ebene', () => {

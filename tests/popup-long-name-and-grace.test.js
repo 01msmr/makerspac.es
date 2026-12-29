@@ -15,6 +15,7 @@ test('Mobile Filter-Chip zeigt das Länderkürzel', () => {
 });
 
 import { componentsCss } from './_css.js';
+import { SUPPORTED_LANGS } from '../js/shared/i18n.js';
 
 test('Popup: drei Spalten Werkstätten; bei langen Namen und auf schmalen Bildschirmen weniger, nie breiter als der Bildschirm', async () => {
   const { workshopColumns } = await import('../js/data/workshop-types.js');
@@ -51,14 +52,14 @@ test('getWorkshopsTooltip: Überschrift + Leerzeile (die Linie zeichnet das CSS)
   assert.doesNotMatch(getWorkshopsTooltip(ws, 2), /–/);                          // keine Strich-Zeichen: die Linie kommt aus dem CSS
 });
 
-test('Werkstatt-Namen kurz in allen 8 Sprachen („Fahrrad“, „Holz“ …) — überall (Tooltip, Filter, Formular); Spaltenbreite nach der längsten Beschriftung', async () => {
+test('Werkstatt-Namen kurz in allen Sprachen („Fahrrad“, „Holz“ …) — überall (Tooltip, Filter, Formular); Spaltenbreite nach der längsten Beschriftung', async () => {
   const lang = JSON.parse(read('lang.json'));
   assert.equal(lang.workshopsShort, undefined, 'keine getrennten Kurzfassungen mehr');
   const want = { bike: ['Fahrrad', 'bike', 'vélo', 'bici', 'fiets', 'cykel', 'велосипед', 'Rower'], wood: ['Holz', 'wood', 'bois', 'legno', 'hout', 'træ', 'дерево', 'Drewno'] };
-  const L7 = ['de', 'en', 'fr', 'it', 'nl', 'da', 'uk', 'pl'];
-  for (const [key, vals] of Object.entries(want)) L7.forEach((l, i) => assert.equal(lang.workshops[key][l], vals[i], `${key}/${l}`));
+  const LANGS = SUPPORTED_LANGS;
+  for (const [key, vals] of Object.entries(want)) LANGS.forEach((l, i) => assert.equal(lang.workshops[key][l], vals[i], `${key}/${l}`));
   // bike/wood gehören nirgends mehr zu den längsten Beschriftungen einer Sprache (sie bestimmten vorher die Spaltenbreite)
-  for (const l of L7) {
+  for (const l of LANGS) {
     const longest = Math.max(...Object.entries(lang.workshops).filter(([k]) => k !== 'bike' && k !== 'wood').map(([, v]) => v[l].length));
     assert.ok(lang.workshops.bike[l].length <= longest && lang.workshops.wood[l].length <= longest, l);
   }

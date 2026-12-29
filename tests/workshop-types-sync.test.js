@@ -8,13 +8,14 @@ import { readFileSync } from 'node:fs';
 import { WORKSHOP_TYPES } from '../js/data/workshop-types.js';
 import { WORKSHOP_KEYWORDS } from '../js/data/workshop-keywords.js';
 import { renderLabelsJson, renderTemplate, LABELS_FILE, TEMPLATE_FILE } from '../tools/sync-workshop-forms.js';
+import { SUPPORTED_LANGS } from '../js/shared/i18n.js';
 
 const read = f => readFileSync(new URL('../' + f, import.meta.url), 'utf-8');
 const KEYS = Object.keys(WORKSHOP_TYPES);
-const LANGS = ['de', 'en', 'fr', 'it', 'nl', 'da', 'uk', 'pl'];
+const LANGS = SUPPORTED_LANGS;
 const HINT = ' — bitte "npm run sync:forms" ausführen und die Dateien mit committen';
 
-test('lang.json: jeder Workshop-Typ ist in allen 8 Sprachen übersetzt', () => {
+test('lang.json: jeder Workshop-Typ ist in allen Sprachen übersetzt', () => {
   const ws = JSON.parse(read('lang.json')).workshops;
   for (const k of KEYS) for (const l of LANGS) assert.ok(ws[k]?.[l], `lang.json workshops.${k}.${l}`);
 });
