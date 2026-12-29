@@ -610,10 +610,10 @@ class MobileFilterUI {
       bar.innerHTML = '';
 
       if (near) {   // „3 bei ( ⊕ 33335 × )“: Trefferzahl davor, × beendet den Umkreis
-        const known = !!(near.label || near.address?.city);   // eigener Standort, Ort (noch) unbekannt: „3 in der Nähe“, nie Koordinaten
+        const known = !!(near.label || near.address?.city);   // eigener Standort, Ort (noch) unbekannt: die Säule bleibt leer, nie Koordinaten
         const count = document.createElement('span');
         count.className = 'mf-chip-count';
-        count.textContent = `${near.spacesWithin(near.radius).length} ${appContext.i18n?.t(`nearbySpaces.${known ? 'lcAt' : 'lcNearby'}`) || (known ? 'bei' : 'in der Nähe')}`;
+        count.textContent = known ? `${near.spacesWithin(near.radius).length} ${appContext.i18n?.t('nearbySpaces.lcAt') || 'bei'}` : '';
         const chip = document.createElement('span');
         chip.className = 'mf-chip mf-chip-place';
         chip.innerHTML = `<span class="mf-chip-go"><i class="${AppConfig.icons.ui.crosshairs}"></i> <span class="mf-chip-label"></span></span><span class="mf-chip-remove"><i class="fas fa-xmark"></i></span>`;
