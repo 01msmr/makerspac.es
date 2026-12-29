@@ -110,7 +110,7 @@ export class RoutingManager {
     else this.updateAddress(true);
   }
 
-  /** Beim Laden eines Links kurz nennen, was gefiltert ist („aktive Filter:“, darunter je Filterart eine Zeile: „in Deutschland“ / „offen“ / „Laser • Holz“) — sonst wirkt eine kurze Liste wie die ganze Karte. */
+  /** Beim Laden eines Links kurz nennen, was gefiltert ist („aktive Filter“ als Kopf, darunter je Filterart ein Listenpunkt: „in Deutschland“ / „offen“ / „Laser • Holz“) — sonst wirkt eine kurze Liste wie die ganze Karte. */
   _announceFilters() {
     if (this._isOnLocationRoute) return;   // einzelner Space oder alte Favoriten-Liste
     const label = (category, value) => this.searchManager?.filters?.label(category, value) || value;
@@ -124,7 +124,7 @@ export class RoutingManager {
       if (selected?.has(value)) lines.set(category, [...(lines.get(category) || []), label(category, value)]);
     }
     const text = [...lines.values()].map(l => l.join(' • ')).filter(Boolean);
-    if (text.length) showToast([appContext.i18n?.t('filter.active'), ...text].filter(Boolean).join('<br>'));
+    if (text.length) showToast(`<strong class="toast-head">${appContext.i18n?.t('filter.active') || ''}</strong><ul class="toast-list">${text.map(line => `<li>${line}</li>`).join('')}</ul>`);
   }
 
   /** @param {string} hash @param {boolean} isStart Adresse beim Laden der Seite @returns {number|undefined} ID, wenn der Link genau einen Space zeigt */
