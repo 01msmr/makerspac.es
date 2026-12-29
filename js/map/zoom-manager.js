@@ -309,6 +309,7 @@ class ZoomManager {
       else this.executeThreeFrameZoom(markersToZoom);
 
       this.previousZoomBounds = newBounds;
+      this._area = { bounds: newBounds, latlngs };   // Ziel von „‹“
     }
   }
 
@@ -384,11 +385,13 @@ class ZoomManager {
   /** Ein Auto-Zoom läuft oder steht unmittelbar bevor */
   get isBusy() { return !!this.zoomDebounceTimeout || this._isAutoZooming; }
 
-  /** Handy/Tablet: zurück zum letzten Ausschnitt (Auto-Zoom oder „In der Nähe“-Kreis, der nur previousZoomBounds setzt) */
+  /** „‹“: zurück zum letzten Ausschnitt (Auto-Zoom oder „In der Nähe“-Kreis, der nur previousZoomBounds setzt) */
   showLastArea() {
     if (!this.previousZoomBounds) return;
     const latlngs = this._area?.bounds === this.previousZoomBounds ? this._area.latlngs : null;
-    if (!this._zoomOutIfWider(this.previousZoomBounds, latlngs)) this.showArea(this.previousZoomBounds, latlngs);
+    if (this._zoomOutIfWider(this.previousZoomBounds, latlngs)) return;
+    const { center, zoom } = this.fitView(this.previousZoomBounds, latlngs);
+    this.flyToArea(this.previousZoomBounds, latlngs, center, zoom);   // „‹“ fliegt immer gleich schnell, wie beim Kreis
   }
 
   /**

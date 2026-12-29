@@ -45,10 +45,10 @@ export function stepBack() {
 
 /** @param {any} map */
 export function initMapButtons(map) {
-  connectRezoomButton(map, document.getElementById('map-zoom-out-btn'), () => zoomManager.showLastArea());
+  connectRezoomButton(map, document.getElementById('map-zoom-out-btn'), () => zoomManager.showLastArea());   // „‹“: Handy, Tablet und Desktop gleich
 
   const desktopButton = isTouch() ? null : document.getElementById('desktop-rezoom-btn');
-  connectRezoomButton(map, desktopButton, () => appContext.searchHeader?.reZoom());
+  connectRezoomButton(map, desktopButton, () => zoomManager.showLastArea());
   document.addEventListener('filterResultsChanged', () => queueMicrotask(() => { prune(); updateButtons(); }));   // nach recordStep
   if (desktopButton) {
     document.addEventListener('filterResultsChanged', () => {
