@@ -153,14 +153,14 @@
     height: calc(var(--control-height) + 2 * var(--control-border));   /* außen so hoch wie die Schiene samt Rand */
     background: var(--space-hover-fill);
     color: white;
-    border-radius: var(--radius-card);
+    border-radius: var(--control-height);
     border: var(--control-border) solid white;
     padding: 0 0 0 8px;
     font-size: 0.85em;
   }
 
   /* Frei getippter Suchbegriff: umgekehrt zu den festen Filtern */
-  .mf-chip-term { background: var(--dropdown-bg); color: var(--space-hover); border-color: var(--space-hover-fill); }
+  .mf-chip-term { background: var(--dropdown-bg); color: var(--space-hover); }
   .mf-chip-term .mf-chip-remove { color: inherit; }
   .mf-chip-term .mf-chip-label { max-width: 40vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
@@ -263,7 +263,7 @@
 /* ── Tablet ── */
 @media (min-width: 600px) and (pointer: coarse) {
   /* Pillen so hoch wie der Umkreis-Regler (nearby.css) */
-  .mf-chip { border-radius: var(--control-height); font-size: 18px; gap: 6px; padding-left: 14px; }
+  .mf-chip { font-size: 18px; gap: 6px; padding-left: 14px; }
   .mf-chip-count { font-size: 15px; }
   .mf-chip-go { gap: 6px; }
   .mf-chip-remove { padding: 0 10px; }
