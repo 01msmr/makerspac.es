@@ -379,23 +379,16 @@ class SearchFilter {
   /**
    * Führt eine Text-Suche durch
    * @param {string} query - Suchbegriff
-   * @param {Pill[]} pills - Aktive Pills
    * @param {(plz: any, country?: string) => string} zfill - PLZ-Formatierung
    * @returns {MakerSpace[]} Gefilterte Locations
    */
-  filterByText(query, pills = [], zfill = (plz) => plz) {
+  filterByText(query, zfill = (plz) => plz) {
     const router = appContext.routingManager;
-    const hasCityPill = pills.some(p => p.type === 'city');
-
-    // City-Pill deaktiviert Country-Filter
-    if (hasCityPill && router?._activeCountryFilter) {
-      router._activeCountryFilter = null;
-    }
 
     let filtered = this.json;
 
     // Country-Filter anwenden
-    if (router?._activeCountryFilter && !hasCityPill) {
+    if (router?._activeCountryFilter) {
       filtered = filtered.filter(loc => loc.loc?.country === router._activeCountryFilter);
     }
 
@@ -439,21 +432,6 @@ class SearchFilter {
       });
     } else {
       this._currentIdMatch = null;
-    }
-
-    // Pill-Filter anwenden
-    if (pills.length > 0) {
-      pills.forEach(pill => {
-        filtered = filtered.filter(loc => {
-          if (pill.type === 'city' && router) {
-            return router.cityToSlug(loc.loc.city) === router.cityToSlug(pill.text);
-          }
-          if (pill.type === 'zip') {
-            return loc.loc.plz?.toString() === pill.text;
-          }
-          return true;
-        });
-      });
     }
 
     return filtered;

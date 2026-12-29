@@ -79,11 +79,11 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       const all = await rows().count();
       await page.mouse.click(START.x, START.y, { button: 'right' });
       await heads.first().waitFor();
-      await until(async () => assert.match(await place.innerText(), /^42275, \d+ km/));
+      await until(async () => assert.match(await place.innerText(), /^42275 · \d+ km/));
       // Beim ersten Mal wählt sie selbst die kleinste Grenze mit mindestens fünf Spaces: ein Filter wie jeder andere
       const pill = page.locator('.filter-pill-radius');
       await until(async () => assert.match(await pill.innerText(), /\d+ km/));
-      const auto = parseInt((await pill.innerText()).split(', ').pop() ?? '', 10);
+      const auto = parseInt((await pill.innerText()).split(' · ').pop() ?? '', 10);
       assert.ok(STEPS.includes(auto), `${auto} km`);
       const everywhere = spaces().filter(space => space.workshops?.includes('laser')).length;   // das Land fällt beim Start weg
       await until(async () => assert.equal(await rows().count(), everywhere, 'der Kreis filtert nichts'));
@@ -116,7 +116,7 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
         await holdRuhr(page);
         await page.mouse.click(START.x, START.y, { button: 'right' });
         await heads.first().waitFor();
-        await until(async () => assert.match(await place.innerText(), /^42275, \d+ km/));
+        await until(async () => assert.match(await place.innerText(), /^42275 · \d+ km/));
         await page.waitForTimeout(1200);
       };
       await pill.locator('.pill-clear-x').dispatchEvent('click');
@@ -236,7 +236,7 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       await holdRuhr(page);
       await page.mouse.click(60, 700);
       await page.waitForTimeout(700);
-      assert.match(await place.innerText(), /^42275, \d+ km/, 'ein Klick daneben verschiebt nicht');
+      assert.match(await place.innerText(), /^42275 · \d+ km/, 'ein Klick daneben verschiebt nicht');
 
       // Pin außerhalb eines angeklickten Kreises: die Einschränkung fällt weg, sein Eintrag ist markiert und zu sehen
       const listed = await ids(), last = Number(listed.at(-1));
@@ -252,7 +252,7 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       await pill.click();
       await page.locator('.nearest-place input').fill('10115');
       await page.locator('.nearest-place input').press('Enter');
-      await until(async () => assert.match(await place.innerText(), /^10115, \d+ km/));
+      await until(async () => assert.match(await place.innerText(), /^10115 · \d+ km/));
       await until(async () => assert.equal(await page.evaluate(() => window.app.map.getCenter().lat > 52), true));
       assert.equal(await page.inputValue('#search-bar'), '');
 

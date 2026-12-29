@@ -1,12 +1,11 @@
 // @ts-check
 // search-header.js - Such-Kopf: Eingabe, Tastatur und Ablauf „Eingabe → Filter → Liste/Zähler/Zoom“, Klick auf einen Eintrag.
 // Die Teile: category-filters.js (Filter-Logik), category-bar.js (Filter-Leiste), result-list.js (Trefferliste),
-// search-counter.js (Trefferzahl, Chips in der Karte), search-pills.js (Ort/PLZ-Pillen), autocomplete-manager.js (Vorschläge)
+// search-counter.js (Trefferzahl, Chips in der Karte), search-pills.js (Werkzeug-Pillen), place-picker.js (Orte zur Eingabe)
 
 /** @typedef {import('../shared/types.js').MakerSpace} MakerSpace */
 
 import { appContext } from '../shared/app-context.js';
-import { AutocompleteManager } from './autocomplete-manager.js';
 import { isAdminCommand, openAdminTab } from './admin-shortcut.js';
 import { CategoryBar } from './category-bar.js';
 import { CategoryFilters } from './category-filters.js';
@@ -39,8 +38,7 @@ export class SearchHeader {
     /** @type {any} */ this.searchFilter = null;
     /** @type {any} */ this.zoomManager = null;
     /** @type {SearchPillsManager | null} */ this.pillsManager = null;
-    /** @type {AutocompleteManager | null} */ this.autocompleteManager = null;
-    /** Ortspfeil, ab dem 2. Zeichen geladen @type {Promise<void> | null} */ this._placePicker = null;
+    /** Ortspfeil, geladen, sobald 2 Zeichen im Feld stehen @type {Promise<void> | null} */ this._placePicker = null;
     this.filters = new CategoryFilters(() => this.searchFilter, () => this.afterFilterChange());
 
     /** true = Klick auf einen Eintrag/Pin läuft: kein Auto-Zoom (auch von routing.js, marker-manager.js, nearby-header.js gesetzt) */
@@ -90,7 +88,7 @@ export class SearchHeader {
     keepCursorInSearch(focusSearch);
     this._bindSearchBar();
     this._bindDropdown();
-    this._createPillsAndAutocomplete();
+    this.pillsManager = new SearchPillsManager(this.searchBar);
     this._bindZoomChip();
     searchFilter.onResultsChange((filtered, forZoom, idMatch) => this.handleFilterResults(filtered, forZoom, idMatch));
     this._bindGlobalEvents();
@@ -136,7 +134,7 @@ export class SearchHeader {
     if (isZoomCommandPrefix(value)) return;
     this._valueBeforeCommand = value;
     this.handleSearchInput();
-    if (value.trim().length >= 2) this._placePicker ??= import('./place-picker.js').then(m => m.attach(this.searchBar, ensureCss));
+    this.offerPlaces();
   }
 
   _bindDropdown() {
@@ -177,26 +175,17 @@ export class SearchHeader {
     });
   }
 
-  _createPillsAndAutocomplete() {
-    this.pillsManager = new SearchPillsManager(this.searchBar);
-    this.pillsManager.onChange(() => {
-      this.triggerFilterUpdate();
-      appContext.routingManager?.updateAddress();
-      this.categoryBar?.render();
-    });
+  /** Ortspfeil zum Text im Feld, getippt oder von einem Stadt-Link */
+  offerPlaces() {
+    if (this.searchBar.value.trim().length >= 2) this._placePicker ??= import('./place-picker.js').then(m => m.attach(this.searchBar, ensureCss));
+  }
 
-    this.autocompleteManager = new AutocompleteManager(this.json, this.searchBar, this.searchFilter);
-    this.autocompleteManager.onSelect((/** @type {any} */ suggestion) => {
-      if (suggestion.type === 'country') {
-        const typed = this.searchBar.value;
-        appContext.routingManager?.applyCountryFilter(suggestion.text);
-        setTimeout(() => { this.searchBar.value = typed; this.focusSearchBarIfDesktop(); }, 10);   // der Länderwechsel leert das Feld
-      } else if (suggestion.type === 'city' || suggestion.type === 'zip') {
-        this.pillsManager?.addPill(suggestion);
-        this.searchBar.value = '';
-        this.focusSearchBarIfDesktop();
-      }
-    });
+  /** Ort, Land oder Link haben sich geändert: neu filtern, Adresse und Filterzeile nachführen */
+  placeChanged() {
+    this.offerPlaces();
+    this.triggerFilterUpdate();
+    appContext.routingManager?.updateAddress();
+    this.categoryBar?.render();
   }
 
   // ── Eingabe ─────────────────────────────────────────────────────────────
@@ -262,32 +251,31 @@ export class SearchHeader {
     this.searchBar.closest('.search-container')?.classList.remove('bar-focused');
   }
 
-  /** Aktive Suchbegriffe: Orts-Pillen + Text (Filter zählen nicht dazu) */
+  /** Aktive Suchbegriffe (Filter zählen nicht dazu) */
   searchTerms() {
-    return [...(this.pillsManager?.getPillsArray() ?? []).map(p => p.text), this.searchBar.value.trim()].filter(Boolean);
+    return [this.searchBar.value.trim()].filter(Boolean);
   }
 
-  /** Löscht Suchtext + Pillen, lässt die Filter stehen */
+  /** Löscht den Suchtext, lässt die Filter stehen */
   clearSearchTerms() {
     this.searchBar.value = '';
-    this.pillsManager?.clear();
     this._leaveLocationRoute();
     this.focusSearchBarIfDesktop();
     this.triggerFilterUpdate();
   }
 
-  /** Löscht alle Filter samt Land, lässt Suchtext + Pillen stehen (Gegenstück zu clearSearchTerms) */
+  /** Löscht alle Filter samt Land, lässt den Suchtext stehen (Gegenstück zu clearSearchTerms) */
   clearFiltersOnly() {
     this.searchFilter?.clearAllStyleFilters();
     appContext.routingManager?.clearAllPillsAndFilters();   // hebt nur das Land auf und startet den Filterlauf
     this.afterFilterChange();
   }
 
-  /** Suche und Ansicht (Ort, Land, Pillen) zurücksetzen @param {boolean} [shouldFocus] @param {boolean} [silent] ohne neue Filterung */
+  /** Suche und Ansicht (Ort, Land) zurücksetzen @param {boolean} [shouldFocus] @param {boolean} [silent] ohne neue Filterung */
   clearSearch(shouldFocus = true, silent = false) {
     this.searchBar.value = '';
     if (shouldFocus && !silent) this.focusSearchBarIfDesktop();
-    appContext.routingManager?.resetRouteState();   // leert auch die Pillen
+    appContext.routingManager?.resetRouteState();   // Land, Orts-Link
     if (!silent) this.triggerFilterUpdate();
   }
 
@@ -346,16 +334,15 @@ export class SearchHeader {
   // ── Filter → Anzeige ────────────────────────────────────────────────────
 
   triggerFilterUpdate() {
-    const pills = this.pillsManager?.getPillsArray() ?? [];
     const query = this.searchBar.value.trim();
-    // Orts-Link offen und nichts eingegeben: Vorfilter des Links behalten (sonst überschreiben ihn Status-Updates und das Leeren der Pillen).
+    // Orts-Link offen und nichts eingegeben: Vorfilter des Links behalten (sonst überschreiben ihn Status-Updates).
     // Mit Länderfilter immer über filterByText, damit die Vorauswahl das Land enthält.
     const routing = appContext.routingManager;
-    if (routing?._isOnLocationRoute && !routing._activeCountryFilter && !query && !pills.length) {
+    if (routing?._isOnLocationRoute && !routing._activeCountryFilter && !query) {
       this.searchFilter.applyFilters();
       return;
     }
-    this.searchFilter.applyPreFilters(this.searchFilter.filterByText(query, pills, this.zfill));
+    this.searchFilter.applyPreFilters(this.searchFilter.filterByText(query, this.zfill));
   }
 
   /** @param {MakerSpace[]} locations @param {MakerSpace[]} locationsForZoom @param {MakerSpace | null} idMatch */
@@ -373,12 +360,11 @@ export class SearchHeader {
     });
   }
 
-  /** Ist seit dem letzten Lauf nur etwas weggefallen (Kategorie, Pille, Land, Kreis)? Ein Wechsel zählt nicht, der Suchtext auch nicht. */
+  /** Ist seit dem letzten Lauf nur etwas weggefallen (Kategorie, Land, Kreis)? Ein Wechsel zählt nicht, der Suchtext auch nicht. */
   _isFilterRemoved() {
     const country = appContext.routingManager?._activeCountryFilter;
     const now = [
       ...this.searchFilter.selectedStyles,
-      ...(this.pillsManager?.getPillsArray() ?? []).map(pill => `pill:${pill.text}`),
       ...(this.searchFilter.circle ? ['circle'] : []),
       ...(country ? [`country:${country}`] : []),
     ];
@@ -394,7 +380,6 @@ export class SearchHeader {
     const hadItems = list.items.length > 0;
     this.categoryBar?.render();
     list.render(locations, idMatch);
-    if (locations.length === 1 && this.autocompleteManager?.isActive()) this.autocompleteManager.hide();
     appContext.mobileFilterUI?.updateChipBar?.();   // auch bei Änderungen durch einen Link
     if (hadItems && isPhone()) this.suggestionsDropdown.scrollTop = 0;   // erzwingt ein Layout → beim ersten Aufbau unnötig
     this._showList(locations.length > 0 || this.searchTerms().length > 0

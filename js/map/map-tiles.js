@@ -3,7 +3,8 @@
 
 import { getTileMode, loadMaplibreAfterPins, loadTrimmedStyle, splitSymbolLayers, MAPLIBRE_STYLE_URL } from './tile-loader.js';
 
-const ATTRIBUTION = '&copy; <a href="https://openfreemap.org/">OpenFreeMap</a> &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+const PLACES = ' &copy; <a href="https://www.geonames.org/">GeoNames</a>';   // Ortstabelle zur Suche (CC BY 4.0)
+const ATTRIBUTION = '&copy; <a href="https://openfreemap.org/">OpenFreeMap</a> &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' + PLACES;
 
 /** @type {any} */ let map;
 /** @type {any} */ let rasterLayer = null;
@@ -25,7 +26,7 @@ function addRasterLayer() {
   if (rasterLayer) return;
   rasterLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19,
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' + PLACES,
   }).addTo(map);
 }
 

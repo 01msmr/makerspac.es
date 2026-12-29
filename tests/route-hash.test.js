@@ -29,18 +29,8 @@ test('Space-Link auf der geöffneten Seite: Länderfilter, alte Suche und altes 
   const show = routing.slice(routing.indexOf('  showLocations('), routing.indexOf('  zoomToLocations('));
   assert.match(show, /_activeCountryFilter = null/);
   assert.match(show, /searchBar\.value = ''/);
-  assert.match(show, /pillsManager\?\.clear\(\)/);
+  assert.match(show, /_linkCity = null/);
   assert.match(readFileSync(new URL('../js/map/marker-manager.js', import.meta.url), 'utf8'), /clearLocationURL\(marker\.locationId\)/);
-});
-
-test('Suche: ein neuer Ort ersetzt den alten (zwei Orte zugleich ergeben immer 0 Treffer)', async () => {
-  const { SearchPillsManager } = await import('../js/search/search-pills.js');
-  const calls = [];
-  const m = Object.assign(Object.create(SearchPillsManager.prototype), { pills: new Map(), render() {}, updateSearchBarPadding() {}, onChangeCallback: p => calls.push(p.map(x => x.text)) });
-  m.addPill({ type: 'city', text: 'Berlin' });
-  m.addPill({ type: 'city', text: 'Wien' });
-  m.addPill({ type: 'zip', text: '1020' });
-  assert.deepEqual(calls, [['Berlin'], ['Wien'], ['1020']]);
 });
 
 test('QR-Code „an ein anderes Gerät“ enthält immer Einstellungen + Favoriten, nie die aktuelle Adresse (#/germany)', () => {

@@ -1,12 +1,11 @@
 // @ts-check
-// place-field.js — Feld „PLZ oder Ort“ im Umkreis-Menü (nearest-mode.js): Vorschläge von vorn aus data/plz.json (DE, AT, CH, NL; tools/build-plz.js),
-// geladen beim ersten Tippen. Ohne Tabelle oder ohne Treffer sucht Enter wie bisher über den Ortsdienst.
+// place-table.js — Orte zur Eingabe (place-picker.js): Vorschläge von vorn aus der Ortstabelle (DE, AT, CH, NL; tools/build-plz.js → data/plz.json,
+// tools/split-plz.js → data/plz/), in Teilen geladen. Ohne DOM; die Werkzeuge nutzen `fold`, `shardOf`, `spellingsOf`. Quelle: © GeoNames (CC BY 4.0).
 
 /** Zeile der Tabelle @typedef {[string, string, number, number]} Row PLZ, Ort, Breite, Länge */
 /** @typedef {Record<string, any>} Table Länderkürzel (groß) → Row[]; dazu `alias`: „DE München“ → andere Schreibweisen („Munich“, „Мюнхен“) */
 /** @typedef {{ country: string, plz: string, place: string, alias: string, more: number, lat: number, lng: number }} Hit `alias` = getroffene andere Schreibweise, sonst leer */
 
-const LIMIT = 5;   // Zeilen im Menü-Feld; die Auswahl an der Suche zeigt alle
 const SAME_TOWN_KM = 20;   // gleichnamige Zeilen näher beieinander sind ein Ort, sonst zwei („Buch“ gibt es mehrfach)
 const PREFIX = { D: 'DE', DE: 'DE', A: 'AT', AT: 'AT', CH: 'CH', NL: 'NL' };
 export const fold = (/** @type {string} */ text) => text.toLowerCase().replaceAll('ß', 'ss').normalize('NFD').replace(/\p{M}/gu, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim().replace(/\bsankt\b/g, 'st');
@@ -88,13 +87,6 @@ export function suggest(table, query, preferred = [], limit = Infinity) {
     .map(({ key, ...hit }) => hit);
 }
 
-/** Quellenangabe der Tabelle (CC BY 4.0) */
-const credit = () => {
-  const link = Object.assign(document.createElement('a'), { className: 'nearest-place-credit', href: 'https://www.geonames.org/', target: '_blank', rel: 'noopener', textContent: '© GeoNames' });
-  link.addEventListener('mousedown', e => e.preventDefault());
-  return link;
-};
-
 /** Teil der Tabelle: die ersten 2 Zeichen (tools/split-plz.js teilt genauso) */
 export const shardOf = (/** @type {string} */ text) => [...text.slice(0, 2)].map(c => c.codePointAt(0)?.toString(16)).join('-');
 
@@ -115,66 +107,4 @@ export async function load(/** @type {string} */ query) {
   if (key.length < 2) return {};
   const shard = shardOf(key), known = /** @type {string[] | null} */ (await json('data/plz/index.json'));
   return known?.includes(shard) ? await json(`data/plz/${shard}.json`) ?? {} : {};
-}
-
-/**
- * @param {{ value: string, label: string, preferred: () => string[], pick: (hit: Hit) => void, search: (query: string) => void, close: () => void }} o
- * @returns {HTMLElement}
- */
-export function placeField({ value, label, preferred, pick, search, close }) {
-  const field = Object.assign(document.createElement('div'), { className: 'nearest-place' });
-  const input = Object.assign(document.createElement('input'), { type: 'text', value, placeholder: label, autocomplete: 'off', size: 12 });
-  input.setAttribute('aria-label', label);
-  const options = Object.assign(document.createElement('div'), { className: 'nearest-place-hits' });
-  options.setAttribute('role', 'listbox');
-  /** @type {Hit[]} */
-  let hits = [];
-  let marked = -1, asked = '';
-
-  const mark = (/** @type {number} */ i) => {
-    marked = i;
-    [...options.children].forEach((row, n) => {
-      row.classList.toggle('active', n === i);
-      row.setAttribute('aria-selected', String(n === i));
-    });
-  };
-  const show = (/** @type {Hit[]} */ next) => {
-    hits = next;
-    options.replaceChildren(...hits.map((hit, i) => {
-      const row = Object.assign(document.createElement('div'), { className: 'filter-popover-item' });
-      row.setAttribute('role', 'option');
-      const flag = Object.assign(document.createElement('span'), { className: `fi fi-${hit.country.toLowerCase()}` });
-      const text = document.createElement('span');
-      text.textContent = `${hit.plz} ${hit.place}${hit.alias ? ` (${hit.alias})` : ''}${hit.more ? ` +${hit.more}` : ''}`;
-      row.append(flag, ' ', text);
-      row.addEventListener('mousedown', e => e.preventDefault());   // das Feld behält den Fokus
-      row.addEventListener('click', e => { e.stopPropagation(); pick(hits[i]); });
-      return row;
-    }), ...(hits.length ? [credit()] : []));
-    field.parentElement?.classList.toggle('is-suggesting', !!hits.length);   // solange weichen die Größen
-    mark(-1);
-  };
-  const update = async () => {
-    const query = asked = input.value.trim();
-    const table = await load(query);
-    if (asked === query) show(suggest(table, query, preferred(), LIMIT));
-  };
-
-  input.addEventListener('input', update);
-  input.addEventListener('focus', () => input.select());
-  input.addEventListener('keydown', async (e) => {
-    e.stopPropagation();   // Pfeiltasten gehören dem Feld
-    const query = input.value.trim();
-    if (e.key === 'Escape') { if (hits.length) { input.value = asked = ''; show([]); } else close(); }
-    if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && hits.length) {
-      e.preventDefault();
-      mark((marked + (e.key === 'ArrowDown' ? 1 : marked < 0 ? 0 : -1) + hits.length) % hits.length);
-    }
-    if (e.key !== 'Enter' || !query) return;
-    const table = await load(query);
-    const hit = (asked === query && hits[marked]) || suggest(table, query, preferred())[0];   // ohne Markierung der erste
-    if (hit) pick(hit); else search(query);
-  });
-  field.append(input, options);
-  return field;
 }

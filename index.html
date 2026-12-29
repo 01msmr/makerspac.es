@@ -86,7 +86,7 @@
   <link rel="stylesheet" href="css/mobile-filter.css" media="print" onload="this.media='all'" />
   <link rel="stylesheet" href="css/close-button.css" media="print" onload="this.media='all'" />
   <link rel="stylesheet" href="css/nearby.css" media="print" onload="this.media='all'" />
-  <link rel="stylesheet" href="css/styles-autocomplete.css" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="css/search-pills.css" media="print" onload="this.media='all'" />
 
   <script>
     // Promise: alle nicht-blockierenden Stylesheets angewendet (load oder error → nie hängen bleiben); map.js wartet darauf
@@ -110,7 +110,7 @@
     <link rel="stylesheet" href="css/mobile-filter.css" />
     <link rel="stylesheet" href="css/close-button.css" />
     <link rel="stylesheet" href="css/nearby.css" />
-    <link rel="stylesheet" href="css/styles-autocomplete.css" />
+    <link rel="stylesheet" href="css/search-pills.css" />
   </noscript>
 
   <!-- Bibliotheks-JS: defer → paralleler Download, Ausführung nach DOM-Parsing -->
@@ -171,7 +171,6 @@
   <link rel="modulepreload" href="js/shared/layout-mode.js" />
   <link rel="modulepreload" href="js/search/search-cursor.js" />
   <link rel="modulepreload" href="js/search/search-pills.js" />
-  <link rel="modulepreload" href="js/search/autocomplete-manager.js" />
 
   <!-- Früher Start: MapLibre-Laden (die Startdaten holt das Inline-Skript ganz oben im <head>). Klassisches Inline-Script mit dynamic import() läuft SOFORT beim
        Parsen — ein <script type="module"> wäre deferred und liefe erst nach CSS + defer-Libs (gemessen: ~5,7 s statt

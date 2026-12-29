@@ -1,7 +1,7 @@
 // tools/split-plz.js — teilt data/plz.json in data/plz/<erste 2 Zeichen>.json (npm run generate): eine Eingabe lädt nur ihren Teil.
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { shardOf, spellingsOf } from '../js/nearby/place-field.js';
+import { shardOf, spellingsOf } from '../js/nearby/place-table.js';
 
 /** @param {Record<string, any>} table @returns {Map<string, Record<string, any>>} Teil → Tabelle derselben Form */
 export function split({ alias = {}, ...countries }) {

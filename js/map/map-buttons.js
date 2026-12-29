@@ -13,7 +13,7 @@ const updateButtons = () => updates.forEach(update => update());
 /** Filter und Suche, zu denen der Verlauf gehört */
 const filterState = () => {
   const search = appContext.searchHeader;
-  return JSON.stringify([search.searchBar?.value ?? '', search.pillsManager?.getPillsArray(), [...search.searchFilter.selectedStyles]]);
+  return JSON.stringify([search.searchBar?.value ?? '', [...search.searchFilter.selectedStyles]]);
 };
 
 /** Neue Suche, neuer Filter, × am Chip oder Logo: Der Verlauf gilt nicht mehr */

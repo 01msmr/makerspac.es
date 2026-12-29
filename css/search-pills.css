@@ -1,96 +1,5 @@
 /* layer:app */
 @layer app {
-/*============================================AUTOCOMPLETE PILLS - Enhanced Search============================================*/
-
-/* Autocomplete Container - oberhalb der Searchbar */
-.autocomplete-container {
-  position: absolute;
-  /* KORREKTUR: Positionierung UNTERHALB der Searchbar */
-  top: 48px;
-  /* Ca. 36px (Searchbar Höhe) + 12px Abstand */
-  transform: none;
-  /* Transformation entfernen */
-  margin-bottom: 0;
-  /* Margin entfernen */
-
-  left: 5px;
-  right: 5px;
-  /* 10px schmäler als Searchbar */
-  z-index: var(--z-notice);
-  /* Über Searchbar (1001), unter Modals */
-  background: rgba(0, 0, 0, 0.08);
-  backdrop-filter: blur(10px);
-  border-radius: var(--radius-card);
-  padding: 8px;
-  display: none;
-
-  /* ✨ FIX: Flex-Eigenschaften für Pill-Anzeige in der Reihe */
-  flex-direction: row; /* Spalte -> Zeile */
-  flex-wrap: wrap; /* Umbruch, wenn kein Platz */
-
-  gap: 4px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.2);
-  max-height: 200px;
-  overflow-y: auto;
-}
-
-.autocomplete-container.is-active {
-  display: flex;
-}
-
-/* Autocomplete Pills - Vorschläge. Zustand über Variablen (--pill-bg/--pill-fg), keine Gegenregeln pro Modus.
-   (Die früheren Dark-Mode-Regeln für Container/Pille/Hover waren wirkungslos — von !important überdeckt — und sind entfernt; sichtbar war und ist: schwarze Pille, weißer Text.) */
-.autocomplete-pill {
-  --pill-bg: #000;
-  --pill-fg: #fff;
-  background: var(--pill-bg);
-  color: var(--pill-fg);
-  padding: 4px 8px;
-  border-radius: var(--radius-card);
-  font-size: 0.75em;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all var(--dur-fast) ease;
-  white-space: nowrap;
-  display: flex;
-  align-items: center;
-  font-family: var(--font-family);
-  user-select: none;
-}
-
-.autocomplete-pill:hover {
-  transform: scale(1.02);
-}
-
-.autocomplete-pill.focused {
-  --pill-bg: #fff;
-  --pill-fg: var(--suggestion-focus-text);
-  font-weight: var(--suggestion-focus-weight);
-  outline: var(--suggestion-focus-outline);
-  outline-offset: 2px;
-}
-
-/* Autocomplete Count (Anzahl Makerspaces) */
-.autocomplete-pill .count-badge {
-  margin-left: 4px;
-  margin-right: 0px;
-  padding: 2px;
-  text-align: center;
-  width: 11px;
-  height: 11px;
-  font-size: 0.9em;
-  /* opacity: 0.85; */
-  color: black;
-  background-color: white;
-  border-radius: 100%;
-}
-
-.autocomplete-pill:focus .count-badge {
-  color: white;
-  background-color: black;
-}
-
-
 /* ============================================
    SEARCH PILLS - In Searchbar
    ============================================ */
@@ -186,16 +95,6 @@
   display: none;
 }
 
-/* Pill Type Colors */
-.search-input-wrapper .search-pill[data-type="city"] {
-  background-color: black;
-  color: white;
-}
-
-.search-input-wrapper .search-pill[data-type="city"]:hover {
-  background-color: var(--danger);
-}
-
 /* Searchbar mit Pills - Text-Offset */
 #search-bar.has-pills {
   padding-left: var(--dynamic-pill-padding, 1em);
@@ -244,24 +143,8 @@
    ============================================ */
 
 /* Focus-Visible für Keyboard-Navigation */
-.autocomplete-pill:focus-visible {
-  outline: 3px solid var(--focus-color);
-  outline-offset: 2px;
-}
-
 .search-pill:focus-visible {
   outline: 2px solid var(--focus-color);
   outline-offset: 1px;
-}
-@media (max-width: 599px), (max-width: 767px) and (pointer: fine) {
-  .autocomplete-container {
-    position: fixed;
-    top: auto;
-    bottom: var(--mobile-ui-height, 50px);
-    left: 8px;
-    right: 8px;
-    width: auto;
-    max-height: 40vh;
-  }
 }
 }

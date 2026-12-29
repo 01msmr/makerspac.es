@@ -17,7 +17,8 @@ export class RoutingManager {
     this._homeMeta = { title: document.title || 'makerspac.es', description: document.querySelector('meta[name="description"]')?.getAttribute('content') || '' };
 
     this._countries = null;
-    this._cityCountMap = null;
+    /** @type {string | null} Stadt des geöffneten Links */
+    this._linkCity = null;
 
     /** Adresse gerade nicht nachführen (mehrere Änderungen gehören zusammen, oder die Start-Adresse ist noch nicht gelesen) */
     this._addressLocked = true;
@@ -35,12 +36,6 @@ export class RoutingManager {
     if (!this.json || this.json.length === 0) return;
 
     this._countries = this._findAllCountries();
-    // Cache city counts (static — never changes)
-    this._cityCountMap = new Map();
-    for (const loc of this.json) {
-      const city = loc.loc?.city;
-      if (city) this._cityCountMap.set(city, (this._cityCountMap.get(city) || 0) + 1);
-    }
   }
 
   // ========================================
@@ -122,7 +117,7 @@ export class RoutingManager {
     const selected = this.styleFilterManager?.selectedStyles;
     // Ort mit Verhältniswort: je Land ganz ausgeschrieben („in der Schweiz“, „aux Pays-Bas“), für Städte eine Vorlage
     const translated = (/** @type {string} */ path) => appContext.i18n?.get?.(path);
-    const country = this._activeCountryFilter, city = this._cityPill()?.text;
+    const country = this._activeCountryFilter, city = this._linkCity;
     const place = country ? translated(`countriesIn.${country}`) || label('country', country) : city && (translated('filter.inPlace')?.replace('{place}', city) || city);
     const lines = new Map([['place', place ? [place] : []]]);
     for (const { value, category } of FILTER_LINKS.values()) {
@@ -164,7 +159,11 @@ export class RoutingManager {
       this.styleFilterManager?.clearAllStyleFilters();
       filters.forEach(f => this.styleFilterManager?.setStyleFilter(f, true));
     }
-    this.searchManager?.pillsManager?.loadPills(city ? [{ text: city, type: 'city', count: this._countLocationsByCity(city) }] : []);   // onChange startet den Filterlauf
+    // Die Stadt eines Links steht als Suchtext da; ein früher so gesetzter Text geht wieder, Getipptes bleibt
+    const bar = this.searchManager?.searchBar;
+    if (bar && (city || (this._linkCity && bar.value === this._linkCity))) bar.value = city || '';
+    this._linkCity = city;
+    this.searchManager?.placeChanged();
     if (city) this.updatePageMeta(`Makerspaces in ${city}`, `Find makerspaces in ${city}`);
     else this.updatePageMeta(this._homeMeta.title, this._homeMeta.description);   // so steht die Startseite auch in Suchmaschinen (sie führen das Skript aus)
   }
@@ -217,14 +216,11 @@ export class RoutingManager {
     this.updateAddress();
   }
 
-  _cityPill() {
-    return this.searchManager?.pillsManager?.getPillsArray().find(p => p.type === 'city');
-  }
-
   /** Was man sieht, als Adresse: #/land, #/land/stadt oder #/ (alle Länder), dazu die aktiven Filter (?open&laser&fav). Favoriten selbst stehen nie darin. */
   viewHash() {
-    const city = this._cityPill();
-    const place = city ? this.findSlugByPill(city) : this._activeCountryFilter ? this.countryToSlug(this._activeCountryFilter) : '';
+    // die Stadt bleibt in der Adresse, solange ihr Name unverändert im Suchfeld steht
+    const city = this._linkCity && this.searchManager?.searchBar?.value.trim() === this._linkCity ? this._linkCity : null;
+    const place = city ? this.citySlugPath(city) : this._activeCountryFilter ? this.countryToSlug(this._activeCountryFilter) : '';
     const selected = this.styleFilterManager?.selectedStyles;
     const filters = [...FILTER_LINKS].filter(([, f]) => selected?.has(f.value)).map(([name]) => name).join('&');
     return `#/${place}${filters && '?' + filters}`;
@@ -243,14 +239,10 @@ export class RoutingManager {
     this.updateAddress();
   }
 
-  findSlugByPill(pill) {
-    const location = this.json.find(loc => loc.loc?.city === pill.text);
-    const city = this.cityToSlug(pill.text);
+  citySlugPath(name) {
+    const location = this.json.find(loc => loc.loc?.city === name);
+    const city = this.cityToSlug(name);
     return location?.loc?.country ? `${this.countryToSlug(location.loc.country)}/${city}` : city;
-  }
-
-  _countLocationsByCity(c) {
-    return this._cityCountMap?.get(c) ?? this.json.filter(l => l.loc?.city === c).length;
   }
 
   updatePageMeta(title, desc, loc = null) {
@@ -292,13 +284,12 @@ export class RoutingManager {
     }
   }
 
-  /** Hebt nur den Länderfilter auf; Suchtext, Stadt/PLZ und übrige Filter bleiben. */
+  /** Hebt nur den Länderfilter auf; Suchtext und übrige Filter bleiben. */
   clearAllPillsAndFilters() {
     this._withoutAddress(() => {
       this._activeCountryFilter = null;
       this._isOnLocationRoute = false;
-      const pills = this.searchManager?.pillsManager;
-      pills?.loadPills(pills.getPillsArray());   // onChange startet den Filterlauf
+      this.searchManager?.placeChanged();
     });
   }
 
@@ -340,7 +331,8 @@ export class RoutingManager {
     this._activeCountryFilter = null;
     if (this.searchManager.searchBar) this.searchManager.searchBar.value = '';
     this.searchManager.zoomManager?.cancelAutoZoom();
-    this.searchManager.pillsManager?.clear();
+    this._linkCity = null;
+    this.searchManager.placeChanged();
     if (this.styleFilterManager) {
       this.styleFilterManager.selectedStyles.clear();
       this.styleFilterManager.applyPreFilters(locations);
@@ -416,12 +408,13 @@ export class RoutingManager {
     else window.location.hash = hash;
   }
 
-  /** „Alles löschen“: kein Ort mehr (Land, Stadt/PLZ, Space) → alle Länder. */
+  /** „Alles löschen“: kein Ort mehr (Land, Stadt, Space) → alle Länder. */
   resetRouteState() {
     this._withoutAddress(() => {
       this._activeCountryFilter = null;
       this._isOnLocationRoute = false;
-      this.searchManager?.pillsManager?.clear();
+      this._linkCity = null;
+      this.searchManager?.placeChanged();
     });
   }
 }

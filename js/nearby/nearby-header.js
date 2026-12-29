@@ -8,14 +8,16 @@
 import AppConfig from '../shared/config.js';
 import { appContext } from '../shared/app-context.js';
 import { isPhone, isTouch, safeTop } from '../shared/layout-mode.js';
+import { showToast } from '../shared/toast.js';
 import { onLongPress } from './long-press.js';
 import { SearchCircle } from './nearby-circle.js';
 import { NearbyHint } from './nearby-hint.js';
 import { NearbyPanel } from './nearby-panel.js';
-import { MIN_SPACES, RADII, circleScope, framing, moveSliderTo, paintBeyond } from './nearby-radius.js';
+import { MIN_SPACES, RADII, circleScope, framing, keptRadius, moveSliderTo, paintBeyond } from './nearby-radius.js';
 
 const { defaultRadius } = AppConfig.settings;
 const PHONE_CIRCLE_DELAY_MS = 500;  // Handy: erst Panel + Liste, dann Kreis und Kartenfahrt
+const LOCATION_MAX_AGE_MS = 360 * 60 * 1000;   // so lange gilt ein einmal ermittelter Standort
 const RADIUS_UPDATE_MS = 320;       // Liste erst neu bauen, wenn die Pille angekommen ist
 const LONG_PRESS_GUARD_MS = 1200;   // so lange nach dem langen Tippen zählen contextmenu/click desselben Fingers nicht
 
@@ -138,8 +140,9 @@ export class NearbyHeader {
   showAtCursor(lat, lon) {
     this.label = '';
     this.resetSearch();
+    const kept = this.panel.isOpen ? this.radius : 0;
     this.setCenter(lat, lon);
-    this.radius = autoRadius(this.byDistance);
+    this.radius = kept ? keptRadius(this.byDistance, kept) : autoRadius(this.byDistance);
     this.hint.hide();
     this.panel.show(this.view());
     this.showPill();
@@ -150,6 +153,17 @@ export class NearbyHeader {
       this.paintSoon();
     }, PHONE_CIRCLE_DELAY_MS);
   }
+
+  /** „Mein Standort“: auf rund 1 km gerundet (genauer geht nichts an den Ortsdienst), nicht gespeichert. Der Browser fragt beim ersten Mal */
+  locate() {
+    const failed = () => showToast(appContext.i18n?.t('nearbySpaces.lcNoLocation') || '', { quiet: true });
+    if (!navigator.geolocation) return failed();
+    navigator.geolocation.getCurrentPosition(({ coords }) => this.startOwn(Math.round(coords.latitude * 100) / 100, Math.round(coords.longitude * 100) / 100),
+      failed, { maximumAge: LOCATION_MAX_AGE_MS, timeout: 10000 });
+  }
+
+  /** Umkreis um den eigenen Standort; mit Maus übernimmt nearest-mode.js @param {number} lat @param {number} lon */
+  startOwn(lat, lon) { this.showAtCursor(lat, lon); }
 
   paintSoon() {
     cancelAnimationFrame(this.paintFrame);

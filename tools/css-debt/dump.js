@@ -57,10 +57,6 @@ async function indexSession(b, scheme, dev) {
   await p.click('#search-bar', { force: true }).catch(() => {});
   await snap('focus');
   await p.keyboard.type('ber', { delay: 30 }); await sleep(p, 700); await snap('typed');
-  await p.evaluate(() => { const c = document.getElementById('autocomplete-container'); if (!c) return; c.innerHTML = ['Berlin|12', 'Bergen|3'].map((t, i) => { const [n, k] = t.split('|'); return `<div class="autocomplete-pill${i === 1 ? ' focused' : ''}" role="option"><span>${n}</span><span class="count-badge">${k}</span></div>`; }).join(''); c.classList.add('is-active'); });
-  await snap('pills');
-  await p.evaluate(() => { const c = document.getElementById('autocomplete-container'); c.classList.remove('is-active'); c.innerHTML = ''; });
-  await p.keyboard.press('ArrowDown'); await p.keyboard.press('ArrowDown'); await snap('arrow');
   await p.keyboard.press('Enter'); await sleep(p, 900); await snap('entered');
   await p.keyboard.type('fab', { delay: 30 }); await p.keyboard.press('Enter'); await sleep(p, 900); await snap('chips');
   await p.click('#filter-toggle-btn', { force: true }).catch(() => {}); await snap('filter');

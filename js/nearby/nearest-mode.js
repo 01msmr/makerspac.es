@@ -3,21 +3,18 @@
 // bzw. Panel (nearby-header.js). Kein eigenes Listen-Fenster. Der Kreis filtert nichts: Liste und Pins zeigen weiter alle Treffer. Seine Größe ist ein Wert,
 // einmal beim Start gewählt; danach ändern ihn nur die Abschnittstitel und das Menü. Die Abschnitte verhalten sich wie die der Länder (Überschrift
 // haftet oben, „[n von m]“, Sprungpfeile); „25 km“ zählt alles bis 25 km. × der Pille und Esc beenden.
-// Die Fadenkreuz-Pille in der Filterzeile öffnet: eigener Standort, PLZ/Ort, Größen. Start auch per Rechtsklick oder Vorschlag
-// „Umkreis um PLZ“; die PLZ steht als gestrichelte Pille im Suchfeld. Gezoomt wird beim Start (65 km), beim Beenden (zurück) und bei
+// Die Fadenkreuz-Pille in der Filterzeile öffnet: eigener Standort, Größen. Start auch per Rechtsklick oder Ort aus der Suche
+// (place-picker.js). Gezoomt wird beim Start (65 km), beim Beenden (zurück) und bei
 // einer Größenwahl nur, wenn der Kreis nicht gut zu sehen ist.
-// Nutzt nur Vorhandenes: Methoden des Such-Kopfs, der Filterleiste und der Vorschläge werden hier ergänzt.
+// Nutzt nur Vorhandenes: Methoden des Such-Kopfs und der Filterleiste werden hier ergänzt.
 
 import AppConfig from '../shared/config.js';
 import { appContext } from '../shared/app-context.js';
 import { showToast } from '../shared/toast.js';
-import { coordsOf } from '../overlay/address-lookup.js';
 import { nearbyRenderer } from './nearby-circle.js';
-import { placeField } from './place-field.js';
-import { BEYOND, MIN_SPACES, RADII, circleScope, fitView, framing, isVisible, paintBeyond, ringOf } from './nearby-radius.js';
+import { BEYOND, MIN_SPACES, RADII, circleScope, fitView, framing, isVisible, keptRadius, paintBeyond, ringOf } from './nearby-radius.js';
 
 const FRAME_KM = RADII[RADII.length - 1];   // größte Stufe; dahinter „> 65 km“
-const LOCATION_MAX_AGE_MS = 360 * 60 * 1000;   // so lange gilt ein einmal ermittelter Standort
 
 /** @param {any} header NearbyHeader nach init() */
 export function enable(header) {
@@ -27,7 +24,7 @@ export function enable(header) {
   const { ensureCss, asButton } = header.listParts;   // aus main.js: eigene Importe zerlegten das Startpaket
   const styles = ensureCss('css/nearest-mode.css');
   const search = /** @type {any} */ (appContext.searchHeader), filter = /** @type {any} */ (appContext.searchFilter);
-  const { filters, categoryBar: bar, list, autocompleteManager: suggest } = search;
+  const { filters, categoryBar: bar, list } = search;
   const t = (/** @type {string} */ k) => appContext.i18n?.t(`nearbySpaces.${k}`) || k;
   const root = document.documentElement;
   (map.getPane('nearby') || map.createPane('nearby')).style.zIndex = '450';   // unter den Pins: sie bleiben bedienbar
@@ -170,10 +167,10 @@ export function enable(header) {
   map.on('moveend zoomend layeradd', () => { if (at) paintSoon(); });
   document.addEventListener('filterResultsChanged', () => { if (at) paintSoon(); });
 
-  /** Neuer Ort (Rechtsklick, Fadenkreuz, PLZ) @param {number} lat @param {number} lng @param {{ own?: boolean, place?: string, pointed?: boolean }} [o] */
+  /** Neuer Ort (Rechtsklick, Fadenkreuz, Suche) @param {number} lat @param {number} lng @param {{ own?: boolean, place?: string, pointed?: boolean }} [o] */
   const start = async (lat, lng, { own = false, place = '' } = {}) => {
     await styles;
-    const kept = at?.km;   // die Größe gilt auch am neuen Ort
+    const kept = at?.km;   // die Größe gilt auch am neuen Ort (liegt darin nichts: die nächste mit Spaces)
     search.zoomManager?.cancelAutoZoom();
     search._skipAutoZoom = true;
     filter.circle = null;   // ein angeklickter Pin-Kreis gilt nicht für den neuen Ort
@@ -185,7 +182,7 @@ export function enable(header) {
     at = null;   // die alte Liste nicht noch einmal teilen
     search.refresh();
     search._skipAutoZoom = false;
-    at = { lat, lng, own, place, km: kept ?? autoLimit(lat, lng) };
+    at = { lat, lng, own, place, km: kept ? keptRadius(candidates().map(space => ({ distance: kmFrom(lat, lng, space) })), kept) : autoLimit(lat, lng) };
     map.closePopup();
     map.fire('closepopups');
     listingCore.clearConnection();
@@ -240,30 +237,6 @@ export function enable(header) {
     paintSoon();
   };
 
-  /** Ortsvorschlag gewählt @param {string} query @param {string} place schon bekannte PLZ */
-  const goTo = async (query, place) => {
-    const hit = await coordsOf(query, at ?? map.getCenter());
-    if (!hit) return showToast(t('lcNoPlace'), { quiet: true });
-    search.searchBar.value = '';
-    start(hit[0], hit[1], { place });
-  };
-
-  /** Länder, deren Vorschläge zuerst kommen: das gefilterte, sonst das um die Kartenmitte */
-  const preferredCountries = () => {
-    const { lat, lng } = map.getCenter();
-    const nearest = (appContext.locations ?? []).reduce((/** @type {any} */ best, /** @type {any} */ s) => (!best || kmFrom(lat, lng, s) < kmFrom(lat, lng, best) ? s : best), null);
-    return [at ? back : appContext.routingManager?._activeCountryFilter, nearest?.loc.country]
-      .filter(Boolean).map(name => String(AppConfig.getCountryCode(name)).toUpperCase());
-  };
-
-  const locate = () => {
-    const failed = () => showToast(t('lcNoLocation'), { quiet: true });
-    if (!navigator.geolocation) return failed();
-    // auf rund 1 km gerundet: genauer geht nichts an den Ortsdienst. Der Browser fragt beim ersten Mal
-    navigator.geolocation.getCurrentPosition(({ coords }) => start(Math.round(coords.latitude * 100) / 100, Math.round(coords.longitude * 100) / 100, { own: true }),
-      failed, { maximumAge: LOCATION_MAX_AGE_MS, timeout: 10000 });
-  };
-
   // ── Vorhandenes ergänzen ────────────────────────────────────────────────
 
   /** Methode ersetzen; `own` bekommt die alte als erstes Argument @param {any} target @param {string} name @param {(old: (...args: any[]) => any, ...args: any[]) => any} own */
@@ -277,7 +250,7 @@ export function enable(header) {
   extend(filters, 'active', (old, key) => (key === 'radius' ? (at ? [String(at.km)] : []) : old(key)));
   extend(filters, 'toggle', (old, key, option) => (key !== 'radius' ? old(key, option) : choose(Number(option))));
   extend(filters, 'clear', (old, key) => (key === 'radius' ? end() : old(key)));   // × der Pille: Kreis und Ort
-  extend(bar, 'activeHtml', (old, key, ...args) => (key !== 'radius' ? old(key, ...args) : `<i class="${AppConfig.icons.ui.crosshairs}"></i>${at ? ` ${at.place ? `${AppConfig.escapeHtml(at.place)}, ` : ''}${at.km} km` : ''}`));   // wie die anderen: beim Überfahren sitzt das × über dem Symbol
+  extend(bar, 'activeHtml', (old, key, ...args) => (key !== 'radius' ? old(key, ...args) : `<i class="${AppConfig.icons.ui.crosshairs}"></i>${at ? ` ${at.place ? `${AppConfig.escapeHtml(at.place)} · ` : ''}${at.km} km` : ''}`));   // wie die anderen: beim Überfahren sitzt das × über dem Symbol
   extend(bar, 'optionHtml', (old, key, option) => (key === 'radius'
     ? `<span>${t('lcUpTo').replace('{km}', option)}</span> <span class="country-total-count">(${totalWithin(Number(option))})</span>` : old(key, option)));
 
@@ -291,7 +264,7 @@ export function enable(header) {
     pill.setAttribute('aria-label', tip);
     return pill;
   });
-  // Ihr Menü: über den Grenzen der eigene Standort und das Feld für PLZ oder Ort
+  // Ihr Menü: über den Grenzen der eigene Standort
   extend(bar, 'togglePopover', (old, pill, key) => {
     old(pill, key);
     const menu = key === 'radius' && document.querySelector('.filter-popover[data-pill-category="radius"]');
@@ -301,16 +274,10 @@ export function enable(header) {
     own.innerHTML = `<i class="${AppConfig.icons.ui.crosshairs}"></i> <span></span>`;
     /** @type {HTMLElement} */ (own.lastElementChild).textContent = t('lcLocate');
     asButton(own, { pressed: !!at?.own });
-    own.addEventListener('click', () => { menu.remove(); locate(); });
-    const field = placeField({
-      value: at?.place ?? '', label: t('lcPlaceInput'), preferred: preferredCountries,
-      pick: (hit) => { menu.remove(); search.searchBar.value = ''; start(hit.lat, hit.lng, { place: hit.plz }); },
-      search: (query) => { menu.remove(); goTo(query, /^\d{4,5}$/.test(query) ? query : ''); },
-      close: () => { menu.remove(); pill.focus(); },
-    });
+    own.addEventListener('click', () => { menu.remove(); header.locate(); });
     menu.querySelectorAll('.filter-popover-item').forEach(row => previewOn(row, parseInt(row.textContent ?? '', 10)));
     menu.addEventListener('click', hidePreview);
-    menu.prepend(own, field);
+    menu.prepend(own);
     bar.placeAt(menu, pill);
   });
 
@@ -332,24 +299,12 @@ export function enable(header) {
   });
   extend(search, 'clearAllFilters', (old, silent) => { back = null; old(silent); end(silent === true); });   // „× alle“: auf alles
 
-  // Vorschläge: eine PLZ bietet den Umkreis an; bei offenem Kreis verschiebt auch ein gewählter Ort ihn
-  extend(suggest, 'generateSuggestions', (old, query) => {
-    const digits = query.trim();
-    if (!/^\d{4,5}$/.test(digits) || suggest.searchBar.value.endsWith(' ')) return old(query);
-    suggest.suggestions = [{ text: t('lcAround').replace('{plz}', digits), type: 'around', query: digits }];
-    suggest.render();
-  });
-  extend(suggest, 'onSelectCallback', (old, choice) => {
-    if (choice.type === 'around') return goTo(choice.query, choice.query);
-    if (at && (choice.type === 'city' || choice.type === 'zip')) return goTo(choice.text, '');
-    old(choice);
-  });
-
   // Auslöser: Rechtsklick wie bisher. Bei offenem Kreis verschiebt ein Klick daneben ihn nicht
   map.getContainer().addEventListener('contextmenu', () => { isRightClick = true; setTimeout(() => { isRightClick = false; }); }, true);
   extend(header, 'showAtCursor', (old, lat, lng) => { if (!at || isRightClick) start(lat, lng); });
   extend(header, 'hide', (old, options) => { if (!at) old(options); });
   extend(header, 'startAt', (old, lat, lng, plz, town, label) => start(lat, lng, { place: label }));
+  extend(header, 'startOwn', (old, lat, lng) => start(lat, lng, { own: true }));
 
   // Hinweis am Mauszeiger: Vorschaukreis in wahrer Größe, so wie er nach dem Klick steht
   extend(header, 'reactivate', () => { search.list?.scrollToTop(); reframe(); });

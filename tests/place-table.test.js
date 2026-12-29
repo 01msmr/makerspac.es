@@ -1,7 +1,7 @@
-// tests/place-field.test.js — Vorschläge für „PLZ oder Ort“ und das Umwandeln der GeoNames-Dateien
+// tests/place-table.test.js — Orte zur Eingabe und das Umwandeln der GeoNames-Dateien
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseQuery, shardOf, suggest } from '../js/nearby/place-field.js';
+import { parseQuery, shardOf, suggest } from '../js/nearby/place-table.js';
 import { aliasesOf, rowsOf } from '../tools/build-plz.js';
 
 const table = {

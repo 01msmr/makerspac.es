@@ -125,6 +125,7 @@ const CONFIG = AppConfig;
         const nearbyHeader = new NearbyHeader();
         await nearbyHeader.init(map, listingCore, { ensureCss, asButton });
         appContext.nearbyHeader = nearbyHeader;
+        nearbyHeader.showPill();   // Touch: unten steht jetzt das Fadenkreuz „Mein Standort“
       } catch (err) {
         console.warn('Nearby konnte nicht geladen werden:', err);
       }

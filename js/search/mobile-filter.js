@@ -5,7 +5,6 @@ import { WEEKLY_ANY, STATUS_ANY } from './filter-config.js';
 import { isMobileUI, isTablet, isPhone, isTouch } from '../shared/layout-mode.js';
 import { asButton } from '../shared/keyboard.js';
 import { DropdownPager } from './dropdown-pager.js';
-import { hasPlacePill } from './search-pills.js';
 
 // Das Fenster schließt von selbst: so lange nach der letzten Berührung, dann kurz der Hinweis
 const CLOSE_AFTER_MS        = 8000;   // noch nichts gewählt
@@ -572,7 +571,8 @@ class MobileFilterUI {
       (appContext.searchHeader?.filters.active(key) ?? []).map(val => ({ key, cfg: categories[key], val })));
 
     const near = appContext.nearbyHeader?.panel.isOpen ? appContext.nearbyHeader : null;   // Orts-Pille des Umkreises; beendet wird er im Panel (×)
-    if ((!activeEntries.length && !near) || !isMobileUI()) {
+    const offer = !near && !!appContext.nearbyHeader && !appContext.nearbyHeader.listParts;   // Touch: „Mein Standort“ (mit Maus steht das in der Filterzeile)
+    if ((!activeEntries.length && !near && !offer) || !isMobileUI()) {
       bar.style.display = 'none';
       bar.innerHTML = '';
     } else {
@@ -583,9 +583,18 @@ class MobileFilterUI {
         const chip = document.createElement('span');
         chip.className = 'mf-chip mf-chip-place';
         chip.innerHTML = `<i class="${AppConfig.icons.ui.crosshairs}"></i> <span class="mf-chip-label"></span>`;
-        /** @type {HTMLElement} */ (chip.lastElementChild).textContent = isPhone() ? near.pillPlace() : `${near.pillPlace()}, ${near.radius} km`;   // am Handy steht die Größe am Regler
+        /** @type {HTMLElement} */ (chip.lastElementChild).textContent = isPhone() ? near.pillPlace() : `${near.pillPlace()} · ${near.radius} km`;   // am Handy steht die Größe am Regler
         asButton(chip);
         chip.addEventListener('click', e => { e.stopPropagation(); near.reactivate(); });
+        bar.appendChild(chip);
+      }
+
+      if (offer) {
+        const chip = document.createElement('span');
+        chip.className = 'mf-chip mf-chip-locate';
+        chip.innerHTML = `<i class="${AppConfig.icons.ui.crosshairs}"></i>`;
+        asButton(chip, { name: appContext.i18n?.t('nearbySpaces.lcLocate') || 'near me' });
+        chip.addEventListener('click', e => { e.stopPropagation(); appContext.nearbyHeader?.locate(); });
         bar.appendChild(chip);
       }
 
@@ -616,7 +625,7 @@ class MobileFilterUI {
       });
 
       // „Alles löschen“ ganz rechts, wie am Desktop erst ab zwei Dingen (category-bar.js)
-      if (activeEntries.length + (near ? 1 : 0) > 1 || hasPlacePill()) {
+      if (activeEntries.length + (near ? 1 : 0) > 1) {
         const clearAll = document.createElement('span');
         clearAll.className = 'filter-pill filter-pill-clear-all mf-clear-all-btn';
         clearAll.setAttribute('role', 'tooltip');

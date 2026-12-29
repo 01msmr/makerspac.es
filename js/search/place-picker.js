@@ -4,9 +4,9 @@
 
 import AppConfig from '../shared/config.js';
 import { appContext } from '../shared/app-context.js';
-import { load, parseQuery, suggest } from '../nearby/place-field.js';
+import { load, parseQuery, suggest } from '../nearby/place-table.js';
 
-/** @typedef {import('../nearby/place-field.js').Hit} Hit */
+/** @typedef {import('../nearby/place-table.js').Hit} Hit */
 
 const PAGE = 10;   // so viele Orte sind zu sehen; Rollen springt um so viele
 const MIN_PAGE = 3;
@@ -73,9 +73,8 @@ export async function attach(input, ensureCss) {
       row.addEventListener('click', () => pick(hit));
       return row;
     });
-    const credit = Object.assign(document.createElement('a'), { className: 'place-picker-credit', href: 'https://www.geonames.org/', target: '_blank', rel: 'noopener', textContent: '© GeoNames' });
     list.append(...rows);
-    menu.append(head, list, credit);
+    menu.append(head, list);
     menu.addEventListener('mousedown', e => e.preventDefault());   // das Suchfeld behält den Fokus (am Handy bliebe es sonst nicht offen)
     menu.addEventListener('keydown', (e) => {
       const at = rows.indexOf(/** @type {HTMLButtonElement} */ (document.activeElement));
@@ -93,7 +92,7 @@ export async function attach(input, ensureCss) {
 
     // Seitenweise rollen: so viele Zeilen, wie über der Tastatur Platz haben; die letzte Seite wird mit Leerraum aufgefüllt
     const height = rows[0].offsetHeight, room = (above ? box.top : screen - box.bottom) - head.offsetHeight - 16;
-    const page = Math.min(PAGE, Math.max(MIN_PAGE, Math.floor((room - credit.offsetHeight) / height)));
+    const page = Math.min(PAGE, Math.max(MIN_PAGE, Math.floor(room / height)));
     list.style.maxHeight = `${page * height}px`;
     if (rows.length > page) {
       rows.forEach((row, i) => row.classList.toggle('is-page', i % page === 0));

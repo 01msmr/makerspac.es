@@ -49,7 +49,7 @@ function createHeader() {
   header.searchBar = { value: '', focus: noop };
   header.pillsManager = { getPillsArray: () => [], count: () => 0, clear: noop };
   header.searchFilter = {
-    filterByText: (query, pills) => { filterCalls.push(`filterByText:${query}`); return []; },
+    filterByText: (query) => { filterCalls.push(`filterByText:${query}`); return []; },
     applyPreFilters: () => { filterCalls.push('applyPreFilters'); },
     applyFilters: () => { filterCalls.push('applyFilters'); },
   };

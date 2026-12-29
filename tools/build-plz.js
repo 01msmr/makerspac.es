@@ -5,7 +5,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { fold } from '../js/nearby/place-field.js';
+import { fold } from '../js/nearby/place-table.js';
 
 export const COUNTRIES = ['DE', 'AT', 'CH', 'NL'];
 const LANGUAGES = ['de', 'en', 'fr', 'it', 'nl', 'da', 'uk'];   // die der Seite (lang.json)

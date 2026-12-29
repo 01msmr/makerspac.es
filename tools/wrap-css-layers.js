@@ -27,7 +27,7 @@ export const LAYER_OF = {
   'css/nearest-mode.css': 'app',
   'css/place-picker.css': 'app',
   'css/close-button.css': 'app',
-  'css/styles-autocomplete.css': 'app',
+  'css/search-pills.css': 'app',
   'css/embed.css': 'app',
   'admin/admin.css': 'app',
   'admin/spaces.css': 'app',

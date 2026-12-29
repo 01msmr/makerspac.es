@@ -157,6 +157,9 @@
     font-size: 0.85em;
   }
 
+  /* „Mein Standort“: gestrichelt wie ohne Ort mit Maus */
+  .mf-chip-locate { padding: 0 9px; background: transparent; color: var(--space-hover); border: 2px dashed var(--space-hover); }
+
   /* Orts-Pille ohne ×: rechts so viel Luft wie links */
   .mf-chip-place { padding-right: 9px; }
 
@@ -269,12 +272,6 @@
     position: relative;
   }
 
-  .mf-overlay .autocomplete-container {
-    position: absolute;
-    bottom: 100%;
-    left: 8px;
-    right: 8px;
-  }
 
   /* Pane grows to natural height — no clipping */
   .mf-sheet {

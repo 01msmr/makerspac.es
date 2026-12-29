@@ -21,7 +21,7 @@ import { appContext } from '../shared/app-context.js';
 
 const POPUP_DWELL_MS   = 7000;             // dwell on last selected space
 const OVERVIEW_MS      = 3000;             // Germany overview hold
-const AUTOCOMPLETE_MS  = 150;              // pause after last typed char before Tab/Enter
+const AUTOCOMPLETE_MS  = 150;              // pause after the last typed char
 const CHAR_DELAY_MS    = () => 85 + Math.random() * 55;  // 85–140 ms / char
 const NAV_STEP_MS      = () => 2000 + Math.random() * 1000;  // 2–3 s between ArrowDown steps
 
@@ -209,7 +209,6 @@ class _DemoBase {
       bar.value = '';
       bar.dispatchEvent(new Event('input', { bubbles: true }));
     }
-    appContext.searchHeader?.pillsManager?.clear();
     appContext.routingManager?.applyCountryFilter('Germany');
   }
 
@@ -536,25 +535,7 @@ export class DemoMode extends _DemoBase {
 
       this._timers.push(setTimeout(() => {
         if (!this._running) return;
-        const numSuggestions = document.querySelectorAll('#autocomplete-container .autocomplete-pill').length;
-
-        if (numSuggestions === 0) {
-          this._waitForZoom(() => this._navigateSpaces(cities, index, stepMs));
-          return;
-        }
-
-        this._clearConnectionLine();
-        this._dispatchDemoKey('Tab');
-
-        if (numSuggestions > 1) {
-          this._timers.push(setTimeout(() => {
-            if (!this._running) return;
-            this._dispatchDemoKey('Enter');
-            this._waitForZoom(() => this._navigateSpaces(cities, index, stepMs));
-          }, 350));
-        } else {
-          this._waitForZoom(() => this._navigateSpaces(cities, index, stepMs));
-        }
+        this._waitForZoom(() => this._navigateSpaces(cities, index, stepMs));
       }, t));
     }
   }
@@ -657,7 +638,6 @@ export class TodayDemoMode extends _LiveFilterDemo {
     this._clearConnectionLine();
     const bar = /** @type {HTMLInputElement|null} */ (document.getElementById('search-bar'));
     if (bar) { bar.value = ''; bar.dispatchEvent(new Event('input', { bubbles: true })); }
-    appContext.searchHeader?.pillsManager?.clear();
     appContext.routingManager?.clearAllPillsAndFilters();
   }
   _indicatorHtml()  { return '<i class="fas fa-calendar-day"></i><span class="demo-play-triangle"></span>'; }

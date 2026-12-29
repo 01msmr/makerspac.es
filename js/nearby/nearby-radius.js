@@ -171,3 +171,8 @@ export function connectSlider(root, { radii, onPick, onGrab }) {
 
   // Pfeile neben dem aktiven Wert: ein Schritt kleiner / größer (wie ← → auf der Tastatur)
 }
+
+/** Die gewählte Größe bleibt am neuen Ort; liegt darin nichts, die nächste mit Spaces @param {{ distance: number }[]} spaces @param {number} km */
+export function keptRadius(spaces, km) {
+  return RADII.find(step => step >= km && spaces.some(space => space.distance <= step)) ?? RADII[RADII.length - 1];
+}

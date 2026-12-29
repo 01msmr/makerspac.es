@@ -150,13 +150,12 @@ test('findCountryBySlug: unbekannter Slug → null', () => {
 
 /** Oberfläche ohne DOM: Pills + Style-Filter; jede Änderung meldet sich wie im Browser (onChange → Filterlauf → Adresse) */
 function ui({ favorites = [] } = {}) {
-  const pills = [], runs = [], written = [];
+  const bar = { value: '' }, runs = [], written = [];
   const changed = () => { runs.push(1); rm.onFiltersApplied(); rm.updateAddress(); };
   const styles = new Set();
   rm.styleFilterManager = { selectedStyles: styles, setStyleFilter: (s, on) => (on ? styles.add(s) : styles.delete(s)), clearAllStyleFilters: () => styles.clear(), applyPreFilters: noop };
   rm.searchManager = {
-    searchBar: { value: '' }, showOnly: noop,
-    pillsManager: { getPillsArray: () => pills, loadPills: p => { pills.splice(0, pills.length, ...p); changed(); }, clear: () => { pills.length = 0; changed(); } },
+    searchBar: bar, showOnly: noop, placeChanged: changed,
   };
   appContext.bookmarks = { getCount: () => favorites.length, getBookmarkedIds: () => favorites };
   appContext.locationById = new Map(MOCK_LOCATIONS.map(l => [l.ID, l]));
@@ -164,8 +163,8 @@ function ui({ favorites = [] } = {}) {
   global.document.head = { appendChild: noop };   // updatePageMeta
   Object.defineProperty(global.location, 'hash', { configurable: true, get: () => hash, set: v => { hash = v; written.push(['neu', v]); } });
   window.history.replaceState = (_a, _b, url) => { hash = url; written.push(['ersetzt', url]); };
-  Object.assign(rm, { _addressLocked: false, _ownHash: null, _activeCountryFilter: null, _isOnLocationRoute: false });
-  return { pills, runs, written, styles, open: h => { hash = h; written.length = 0; runs.length = 0; rm.handleRoute(); }, hash: () => hash };
+  Object.assign(rm, { _linkCity: null, _addressLocked: false, _ownHash: null, _activeCountryFilter: null, _isOnLocationRoute: false });
+  return { bar, runs, written, styles, open: h => { hash = h; written.length = 0; runs.length = 0; rm.handleRoute(); }, hash: () => hash };
 }
 
 test('Links stellen Ort und Favoriten-Filter her; die Adresse bleibt, wie sie war', () => {
@@ -176,7 +175,7 @@ test('Links stellen Ort und Favoriten-Filter her; die Adresse bleibt, wie sie wa
     ['#/', null, undefined, false], ['#/?fav', null, undefined, true],
   ]) {
     u.open(link);
-    assert.deepEqual([rm._activeCountryFilter, u.pills[0]?.text, u.styles.has('bookmarked'), u.hash()], [country, city, fav, link], link);
+    assert.deepEqual([rm._activeCountryFilter, (u.bar.value || undefined), u.styles.has('bookmarked'), u.hash()], [country, city, fav, link], link);
     assert.equal(u.runs.length, 1, `${link}: ein Filterlauf`);
     assert.deepEqual(u.written, [], `${link}: Adresse unberührt`);
   }
@@ -213,7 +212,7 @@ test('Eigene Änderungen: genau ein Verlaufseintrag, ihr hashchange startet nich
   rm.handleRoute();
   assert.equal(u.runs.length, n);
   u.open('#/germany/berlin');   // „Zurück“
-  assert.equal(u.pills[0].text, 'Berlin');
+  assert.equal(u.bar.value, 'Berlin');
 });
 
 test('Favoriten-Filter: UND mit dem Ort, beim Aus- und Einschalten bleibt der Ort', () => {
@@ -274,7 +273,7 @@ test('Filternamen kollidieren mit keinem Land und keiner Stadt', () => {
 
 test('Link auf einen Space: die Liste bleibt, wie sie ist; fehlt er darin (oder beim Laden), zeigt sie sein Land — nie nur ihn', () => {
   const u = ui();
-  const shown = () => [rm._activeCountryFilter, u.pills[0]?.text, u.styles.size, u.hash()];
+  const shown = () => [rm._activeCountryFilter, (u.bar.value || undefined), u.styles.size, u.hash()];
   Object.assign(rm, { openLocationPopup: noop, zoomToLocations: noop });
   try {
     u.open('#/2');                                                             // beim Laden

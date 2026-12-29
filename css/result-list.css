@@ -267,10 +267,6 @@
     display: none;
   }
 
-  /* Autocomplete-Container: volle Breite */
-  #suggestions-dropdown .autocomplete-container {
-    grid-column: 1 / -1;
-  }
 
   /* Space-Badges: status-color als Hintergrund, weißer Text, keine Ränder */
   #suggestions-dropdown .listing-item {
