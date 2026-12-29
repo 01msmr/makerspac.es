@@ -215,7 +215,7 @@
   /* Search input row: min 36px (collapsed bar), wächst wenn bar expandiert */
   .search-input-row {
     background-color: black;
-    padding: 0 8px 0;
+    padding: 0 0 0 8px;   /* rechts bündig mit der Liste */
     display: flex;
     gap: 6px;
     align-items: center;
