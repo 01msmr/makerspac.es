@@ -1,84 +1,71 @@
 # Konzept: Ortseingabe und Umkreis
 
-Stand: 29.12.2026 · **noch nicht gebaut**. Vor dem Bau Abschnitt „Offen“ klären; nach dem Bau wandert Gültiges nach `architektur.md`, diese Datei entfällt.
-
-Kennzeichen: **[B]** bestätigt · **[V]** Vorschlag, noch nicht bestätigt.
+Stand: 29.12.2026. **Noch nicht gebaut.** Nach dem Bau wandert Gültiges nach `architektur.md`, diese Datei entfällt.
 
 ## Begriffe
-- **Orts-Pille:** Pille in der Filterleiste für einen Ort des Umkreises.
-- **angeboten:** gestrichelt, ändert nichts. **aktiv:** gefüllt, Umkreis läuft.
-- **Ortsangabe:** Land oder Umkreis. Kategorien („Laser“, „offen“ …) sind keine.
+- **Orts-Pille:** die Pille für einen Ort des Umkreises.
+- **Angebot:** gestrichelte Orts-Pille rechts im Suchfeld. Sie ändert nichts.
+- **Aktive Pille:** gefüllte Orts-Pille in der Filterleiste. Der Umkreis läuft.
+- **Auswahl:** das Menü mit den passenden Orten.
+- **Mit Maus:** Desktop und Touch-Laptop. **Ohne Maus:** Handy und Tablet.
 
-## Grundregeln
-1. [B] Nichts wird von selbst aktiv. Umkreis beginnt oder wechselt nur durch eine Handlung: Antippen, Klick, Enter auf angewählter Pille, „Mein Standort“, Rechtsklick, langes Drücken.
-2. [V] Es gilt immer nur **eine** Ortsangabe; die neue ersetzt die alte. Kategorien bleiben.
-3. [B] Funktion auf allen Geräten gleich; Unterschiede nur, wo Maus und Finger sie erzwingen.
-4. [V] Keine neue Form: keine Checkbox, nur gestrichelt/gefüllt wie vorhanden.
-5. Die Suche findet, der Umkreis sortiert. Er filtert nicht; außerhalb steht blasser.
+## Regelwerk
 
-## Eingabe
-- [V] Nur die große Suche nimmt Text an. Sie filtert wie bisher (Name, ID, Ort, Anschrift, PLZ-Anfang).
-- [B] **Regionen über den PLZ-Anfang eingrenzen bleibt** („88“): Liste und Kartenausschnitt wie heute, ID-Treffer zusätzlich oben.
-- [V] Findet die Suche nichts, stehen in der leeren Liste bis zu 5 Orts-Vorschläge; Antippen aktiviert den Umkreis.
-- [B] Passt ein Ort, erscheint `⌖ Umkreis um 89290` (angeboten). Wann „passt“: siehe Offen 1.
-- [B] Ein Ortsname setzt die **zentralste PLZ** des Ortes ein. Gleichnamige Orte weiter als 20 km auseinander sind verschiedene Orte.
-- [B] Länder DE, AT, CH, NL; ohne Firmen; führende Null bleibt; `D-`, `CH ` legen das Land fest.
-- [B] Andere Schreibweisen (de, en, fr, it, nl, da, uk) für Städte ab 15 000 Einwohnern; ü = ue = u; „Sankt“ = „St.“.
-- [V] Rangfolge bei Mehrdeutigem: gefiltertes Land, sonst Land um die Kartenmitte.
-- [V] Eine nie aktivierte Pille verschwindet, sobald die Eingabe nicht mehr passt.
+### Eingabe
+1. Postleitzahlen und Orte werden in die große Suche eingegeben. Sie filtert wie heute, auch Regionen wie „88“; die ID 88 steht zusätzlich oben.
+2. Orte werden für Deutschland, Österreich, die Schweiz und die Niederlande erkannt, ohne Firmen. Städte ab 15 000 Einwohnern auch in den Sprachen der Seite.
+3. Bei einem Ortsnamen ist die zentralste Postleitzahl des Ortes der Mittelpunkt. Gleichnamige Orte, die mehr als 20 km auseinander liegen, sind verschiedene Orte.
 
-## Zustände und Übergänge
+### Angebot und Auswahl
+4. Das Angebot erscheint ab drei Zeichen, wenn ein Ort dazu passt. Ein Ortsname mit nur zwei Buchstaben zählt, sobald er vollständig ist.
+5. Passt genau ein Ort, startet Antippen sofort. Passen mehrere, hat die Pille ein ▾ und öffnet die Auswahl.
+6. Die Auswahl enthält alle passenden Orte. Höchstens 10 sind sichtbar, bei mehr wird gerollt (am Handy so viele, wie über der Tastatur Platz haben).
+7. Reihenfolge: vollständige Treffer zuerst, dann das gefilterte Land, ohne Filter das Land in der Kartenmitte.
+8. Enter startet den Umkreis nur bei einer vollständigen Postleitzahl, zu der genau ein Ort passt.
+9. Passt die Eingabe nicht mehr, verschwindet das Angebot.
 
-| Ausgangslage | Handlung | Ergebnis |
-|---|---|---|
-| kein Umkreis | Ort tippen | Pille A angeboten |
-| A angeboten | Text ändern oder löschen | A folgt dem Text oder verschwindet |
-| A angeboten | A antippen | A aktiv, Liste nach Entfernung, Suchtext leer, Länderfilter gemerkt und aus |
-| A aktiv | Ort B tippen | B angeboten neben A; Liste filtert, Kreis bleibt |
-| A aktiv, B angeboten | B antippen | B aktiv, **A angeboten**, Suchtext leer, Größe bleibt |
-| A aktiv, B angeboten (getippt) | Text löschen | B verschwindet |
-| B aktiv, A angeboten (getauscht) | A antippen | Tausch zurück, Größe bleibt |
-| zwei Pillen | dritten Ort tippen | er ersetzt die angebotene; höchstens zwei |
-| aktiv | aktive Pille antippen | Menü: Größen, „Mein Standort“ |
-| aktiv | × | beide Pillen weg, Länderfilter zurück, Karte zurück |
-| aktiv | „alle löschen“ / Logo | wie ×, aber auf alles (kein Länderfilter zurück) |
-| aktiv | Land wählen | Umkreis endet, Land gilt (Regel 2) |
-| aktiv | Kategorie wählen | filtert; Umkreis bleibt |
+### Umkreis
+10. Er beginnt nur durch eine Handlung: Angebot oder Ort antippen, Enter nach Regel 8, Karte (Regel 18), „Mein Standort“.
+11. Es gibt nur einen Umkreis. Ein neuer Ort ersetzt den alten.
+12. Beim Start wird das Suchfeld leer, und der Länderfilter wird ausgesetzt. Beim Beenden kommt er zurück. Andere Filter wie „Laser“ gelten weiter.
+13. Der Umkreis sortiert nach Entfernung und filtert nicht. Spaces außerhalb stehen blasser.
+14. Tippen während eines Umkreises filtert die Liste; Kreis und Karte bleiben stehen.
+15. Ein Land wählen oder „alle löschen“ beendet den Umkreis.
 
-## Aktiver Umkreis
-- [B] Pille `⌖ 89290 · 65 km`. **×** links über dem Symbol, am Desktop **nur beim Überfahren**.
-- [V] Handy: ohne „km“ (steht am Regler), × nur im Umkreis-Bereich (nicht zusätzlich in der Pille), Land nur als Flagge.
-- [V] Tablet: wie Handy, mit km, falls Platz reicht.
-- [B] Größe: Desktop über Menü und Abschnittstitel, Handy/Tablet über den Regler.
-- [V] Die gestrichelte PLZ-Pille **im Suchfeld** (Desktop) entfällt.
+### Darstellung
+16. Aktive Pille: eingegebener Ortsname bzw. Postleitzahl und Größe, z. B. „Ulm, 25 km“. Ohne Maus am Handy ohne km.
+17. Mit Maus erscheint das × beim Überfahren der aktiven Pille. Ohne Maus steht das × im Umkreis-Bereich; dessen Überschrift nennt den Ort nicht mehr.
 
-## Esc (Desktop), ein Schritt je Druck [B]
-1. offenes Menü · 2. offenes Popup bzw. angeklickter Pin-Kreis · 3. Suchtext (mit getippter angebotener Pille) · 4. Umkreis beenden (wie ×).
+### Start über die Karte (wie heute)
+18. Mit Maus: Klick oder Rechtsklick auf eine freie Stelle. Tablet: Tipp oder langes Drücken. Handy: nur langes Drücken.
 
-## Andere Startwege [V]
-- „Mein Standort“: Pille `⌖ Mein Standort`, sofort aktiv. Abgelehnt oder nicht verfügbar: Hinweis wie heute, nichts ändert sich.
-- Rechtsklick / langes Drücken: sofort aktiv, Beschriftung PLZ, sonst Ort, sonst Koordinaten. Bei laufendem Umkreis: alter Ort wird angeboten (wie Tausch).
-- Kreis ziehen: verschiebt den aktiven Ort, **keine** zweite Pille.
+### Esc (wie heute, Reihenfolge bleibt)
+19. Offenes Menü schließen, dann Suchtext leeren, dann Popup oder angeklickten Pin-Kreis schließen, dann Umkreis beenden.
 
-## Technik
-- [B] Orts-Tabelle optimieren. [V] Teilen nach den ersten 2 Zeichen (Ziffern und Buchstaben, Kyrillisch eigene), Koordinaten auf 2 Stellen; beim Veröffentlichen aus einer Quelle erzeugt (`npm run generate`), nicht eingecheckt. Gemessen ohne Kyrillisch: höchstens 18 KB statt 459 KB.
-- [V] Laden erst bei Ziffern oder wenn die Suche nichts findet bzw. ein Ort passen könnte.
-- Ein Baustein für Vorschläge (`js/nearby/place-field.js`, `suggest`).
-- Texte nur über `lang.json` (7 Sprachen), z. B. „Umkreis um {place}“.
-- Pillen per Tastatur erreichbar; Zustand für Vorleser (`aria-pressed`).
-- Ortsangaben stehen nicht in der Adresse; nach Neuladen ist der Umkreis weg.
-- Eingebettete Karte ohne Umkreis: keine Orts-Pille.
+### Sonstiges
+20. Die Stadt-Pille und die PLZ-Pille im Suchfeld entfallen. Ein Link auf eine Stadt schreibt den Stadtnamen in das Suchfeld. Die Zoom-Pille bleibt.
+21. „© GeoNames“ steht in der Quellenzeile der Karte.
 
-## Offen (vor dem Bau)
-1. **Halbe und mehrdeutige Eingaben.** [V] Mit Treffern nur filtern, Orts-Pille erst bei vollständiger PLZ oder genauem Ortsnamen (bei Gleichnamigen nach Rangfolge);
-   ohne Treffer Vorschläge in der Liste. Bestätigen.
-2. **PLZ-Feld im Umkreis-Menü** (online seit v327): entfernen, durch Zeile „PLZ oder Ort eingeben“ ersetzen (setzt den Cursor in die Suche), oder behalten?
-3. **Tausch statt Checkbox** (Zustandstabelle): bestätigen.
-4. **Andere Länder / unbekannte PLZ:** heute sucht Enter beim Ortsdienst. [V] Vollständige Eingabe ohne Tabellentreffer: Pille anbieten, Ortsdienst erst beim Antippen fragen.
-5. **Quellenangabe „© GeoNames“** (Pflicht): steht heute unter den Vorschlägen. Ohne Liste gehört sie in die Quellenzeile der Karte.
-6. **Stadt-Vorschläge der Suche** („Ulm“ als Such-Pille) neben der Orts-Pille: beide lassen, oder nur eines?
-7. **Handy:** Umkreis-Bereich (Anzahl, PLZ, Regler) und Orts-Pille zeigen die PLZ doppelt. [V] Im Bereich die PLZ streichen.
+## Ablauf
+1. „892“ tippen: Die Liste filtert, rechts im Suchfeld steht „Umkreis um 892… ▾“.
+2. Pille antippen, „89231 Neu-Ulm“ wählen.
+3. Die Pille steht gefüllt in der Filterleiste, der Kreis erscheint, die Liste ist nach Entfernung sortiert.
+4. Größe ändern: mit Maus über das Menü der Pille oder die Überschriften der Liste, ohne Maus über den Regler.
+5. „Berlin“ tippen: Die aktive Pille bleibt unten, oben erscheint das Angebot. Antippen verschiebt den Kreis, die alte Pille verschwindet.
+6. × beendet: Liste und Karte wie vorher.
+
+## Umbauten gegenüber heute (leicht zu übersehen)
+- **Ohne Maus beendet heute schon das Antippen des Suchfelds den Umkreis** (`nearby-header.js`). Für Regel 14 und Ablauf 5 muss das weg.
+- **Ohne Maus gibt es heute weder eine Orts-Pille in der Filterleiste noch „Mein Standort“** (beides nur in `nearest-mode.js`). Beides ist neu zu bauen.
+- Das Feld „PLZ oder Ort“ im Menü (online seit v327) entfällt; `place-field.js` liefert weiter die Vorschläge.
+- Orts-Tabelle nach den ersten 2 Zeichen teilen, beim Veröffentlichen erzeugen (höchstens 18 KB statt 459 KB, ohne Kyrillisch gemessen).
+- Texte in `lang.json` (7 Sprachen).
+
+## Offen
+1. Andere Länder und unbekannte Postleitzahlen: Vorschlag ist ein Angebot bei vollständiger Eingabe, das erst beim Antippen den Kartendienst fragt.
+2. „Mein Standort“ ohne Maus: Wo? Vorschlag: Fadenkreuz-Pille in der Filterleiste wie mit Maus.
+3. Mit Bildern zu prüfen: Platz für das Angebot im schmalen Suchfeld (sonst eigene Zeile darunter), Auswahl über der Handy-Tastatur, Quellenzeile am Handy.
 
 ## Prüffälle für den Bau
-`88` (Region) · `89290` · `8929` · `01067` · `8000` · `1020` · `D-89290` · `99998` · `10115` (Berlin, Space-los) · `Ulm` · `Buch` · `Muenchen` · `Vienna` · `Мюнхен` · `Berlin` · `Fablab Hamburg` · `Laser` · `123` (ID)
-Je Desktop, Touch-Laptop, Tablet hoch/quer, Handy: anbieten, aktivieren, tauschen, ×, Esc, Länderfilter davor, Rechtsklick/langes Drücken, „Mein Standort“ abgelehnt.
+`88` · `892` · `89290` · `8929` · `01067` · `8000` · `1020` · `D-89290` · `99998` · `10115` · `Au` · `Ulm` · `Buch` · `Muenchen` · `Vienna` · `Мюнхен` · `Berlin` · `Fablab Hamburg` · `Laser` · `123`
+Je Desktop, Touch-Laptop, Tablet hoch und quer, Handy: Angebot, Auswahl, Start, Ortswechsel, ×, Esc, Länderfilter davor, Karte, „Mein Standort“ abgelehnt, Link auf eine Stadt.
