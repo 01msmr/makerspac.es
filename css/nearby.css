@@ -292,10 +292,9 @@
 @media (max-width: 1024px), (min-width: 600px) and (pointer: coarse) {
   /* === NEARBY (Mobile): kompaktes Panel fix über der Item-Liste === */
   .nearby-mobile-panel {
-    background: black;
+    background: var(--grey-27);   /* eine Fläche mit der Orts-Pille darunter (mobile-filter.css) */
     color: white;
     padding: 8px;
-    border-bottom: 1px solid var(--dropdown-border);
   }
 
   /* === NEARBY (Mobile): Entfernung am Ende der Ortszeile; im Umkreis gefüllt, außerhalb nur Text und der Eintrag blasser === */

@@ -141,13 +141,8 @@
     align-items: center;
     gap: 6px;
     padding: 2px 10px;
-    background: black;
-    position: relative;
-  }
-
-  /* Trennlinie zu Liste und Knopf-Säule darunter, über die volle Breite (die Leiste selbst beginnt erst rechts der Säule) */
-  .mobile-active-filters::after {
-    content: ''; position: absolute; left: calc(-1 * var(--nav-col)); right: 0; bottom: 0; border-bottom: 1px solid var(--dropdown-border);
+    background: var(--grey-27);   /* eine Fläche mit dem Umkreis-Regler darüber (nearby.css) */
+    box-shadow: calc(-1 * var(--nav-col)) 0 0 var(--grey-27);   /* auch die Zelle links: die Leiste beginnt erst rechts der Knopf-Säule */
   }
 
   .mf-chip {
