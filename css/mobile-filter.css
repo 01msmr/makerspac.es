@@ -159,6 +159,8 @@
     font-size: 0.85em;
   }
 
+  .mf-chip-term .mf-chip-label { max-width: 40vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
   /* „Mein Standort“: nur das Fadenkreuz, wie Pfeile und Lupe in derselben Säule */
   .mf-chip-locate { box-sizing: border-box; width: calc(var(--nav-col) - 12px); justify-content: center; margin-left: calc(-4px - var(--nav-col)); padding: 0; background: transparent; color: white; border: 0; font-size: 18px; }
 

@@ -1,5 +1,5 @@
 // @ts-check
-// search-counter.js - Trefferzahl (Pille im Suchfeld, Handy: in der Karte) und Suchbegriffe als Chips in der Karte
+// search-counter.js - Trefferzahl (Pille im Suchfeld, Handy: in der Karte) und in der Karte der Chip „zoom“
 
 import { appContext } from '../shared/app-context.js';
 import { asButton } from '../shared/keyboard.js';
@@ -43,11 +43,11 @@ export class SearchCounter {
     this.renderTerms();
   }
 
-  /** Handy: aktive Suchbegriffe als schwarze Chips vor dem Zähler; Zoom-Anzeige an: Chip „zoom“ hinten, Tippen schaltet sie aus */
+  /** Handy, Zoom-Anzeige an: Chip „zoom“ vor dem Zähler, Tippen schaltet sie aus (Suchbegriffe stehen in der Filterzeile, mobile-filter.js) */
   renderTerms() {
     if (!this.mapTerms) return;
     const chip = (/** @type {string} */ text, className = 'map-term') => Object.assign(document.createElement('span'), { className, textContent: text });
-    this.mapTerms.replaceChildren(...this.o.getTerms().map(text => chip(text)));
+    this.mapTerms.replaceChildren();
     if (!this.o.isZoomShown()) return;
     const zoom = chip('zoom', 'map-term map-term-tool');
     asButton(zoom);

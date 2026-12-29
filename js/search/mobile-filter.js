@@ -602,7 +602,9 @@ class MobileFilterUI {
 
     const near = appContext.nearbyHeader?.panel.isOpen ? appContext.nearbyHeader : null;   // Orts-Pille des Umkreises; beendet wird er im Panel (×)
     const offer = !near && !!appContext.nearbyHeader && !appContext.nearbyHeader.listParts;   // Touch: „Mein Standort“ (mit Maus steht das in der Filterzeile)
-    if ((!activeEntries.length && !near && !offer) || !isMobileUI()) {
+    // Handy: Die Eingabezeile ist zu, der Suchbegriff steht deshalb als Pille in der Leiste (Tablet: er steht sichtbar im Suchfeld)
+    const terms = isPhone() ? appContext.searchHeader?.searchTerms() ?? [] : [];
+    if ((!activeEntries.length && !terms.length && !near && !offer) || !isMobileUI()) {
       bar.style.display = 'none';
       bar.innerHTML = '';
     } else {
@@ -661,8 +663,19 @@ class MobileFilterUI {
         bar.appendChild(chip);
       });
 
+      terms.forEach(term => {
+        const chip = document.createElement('span');
+        chip.className = 'mf-chip mf-chip-term';
+        chip.innerHTML = `<i class="${AppConfig.icons.ui.search}"></i> <span class="mf-chip-label"></span><span class="mf-chip-remove"><i class="fas fa-xmark"></i></span>`;
+        /** @type {HTMLElement} */ (chip.querySelector('.mf-chip-label')).textContent = term;
+        const remove = /** @type {HTMLElement} */ (chip.querySelector('.mf-chip-remove'));
+        asButton(remove, { name: `${appContext.i18n?.t('searchResults.clearTerms') || 'clear search term'}: ${term}` });
+        remove.addEventListener('click', e => { e.stopPropagation(); appContext.searchHeader?.clearSearchTerms(); });
+        bar.appendChild(chip);
+      });
+
       // „Alles löschen“ ganz rechts, wie am Desktop erst ab zwei Dingen (category-bar.js)
-      if (activeEntries.length + (near ? 1 : 0) > 1) {
+      if (activeEntries.length + terms.length + (near ? 1 : 0) > 1) {
         const clearAll = document.createElement('span');
         clearAll.className = 'filter-pill filter-pill-clear-all mf-clear-all-btn';
         clearAll.setAttribute('role', 'tooltip');
@@ -673,6 +686,7 @@ class MobileFilterUI {
         clearAll.addEventListener('click', e => {
           e.stopPropagation();
           appContext.nearbyHeader?.hide();
+          if (terms.length) appContext.searchHeader?.clearSearchTerms();
           appContext.searchHeader?.clearAllFilters();
           this.updateChipBar();
         });
