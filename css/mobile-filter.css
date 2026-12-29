@@ -220,7 +220,8 @@
     align-self: stretch;
     display: flex;
     align-items: center;
-    padding: 0 3px 0 1px;   /* vor und hinter dem × gleich viel Luft */
+    padding: 0 3px 0 0;
+    margin-left: -1px;   /* das × rückt an den Text heran */
     position: relative;
   }
 
@@ -262,7 +263,7 @@
   .mf-chip { font-size: 18px; gap: 6px; --chip-pad: 10px; }
   .mf-chip-count { font-size: 15px; }
   .mf-chip-go { gap: 6px; }
-  .mf-chip-remove { padding: 0 6px 0 8px; }
+  .mf-chip-remove { padding: 0 6px 0 5px; }
   .mf-chip-remove i { font-size: 20px; }
   .mf-chip-locate { padding: 0; font-size: 22px; }
   .mobile-active-filters .filter-pill-clear-all { width: var(--control-height); height: var(--control-height); }
