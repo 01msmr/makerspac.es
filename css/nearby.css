@@ -294,10 +294,17 @@
   .nearby-mobile-panel {
     background: var(--grey-27);   /* eine Fläche mit der Orts-Pille darunter (mobile-filter.css) */
     color: white;
-    padding: 8px;
+    padding: 7px 8px 0;   /* sichtbar senkrecht überall 6 px (Schiene ragt 1 px aus ihrer Zeile): über dem Regler, bis zur Pille (3 px Rand + 4 px), darunter */
+    max-height: 90px;
+    overflow: hidden;
+    animation: nearby-open var(--dur-base) ease-out;   /* nur beim Öffnen: das Element bleibt, nur sein Inhalt wird neu gebaut */
   }
 
-  .search-container:has(.nearby-mobile-panel) .dropdown-wrap { border-top-color: var(--grey-27); }   /* kein schwarzer Strich zwischen Regler und Pille */
+  .search-container:has(.nearby-mobile-panel) .dropdown-wrap { border-top-color: var(--grey-27); box-shadow: none; }   /* weder Strich noch Schatten zwischen Regler und Pille */
+  .search-container:has(.nearby-mobile-panel) .mobile-active-filters { padding-top: 4px; }
+  @keyframes nearby-open { from { max-height: 0; padding-top: 0; opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .nearby-mobile-panel { animation: none; } }
+  .nearby-mobile-panel { box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.65); }   /* der Schatten zur Karte (result-list.css) rückt an die Oberkante der Fläche */
 
   /* === NEARBY (Mobile): Entfernung am Ende der Ortszeile; im Umkreis gefüllt, außerhalb nur Text und der Eintrag blasser === */
   /* Mit Entfernung nie umbrechen (die zweite Zeile ist abgeschnitten): Reicht der Platz nicht, gibt zuerst die PLZ nach, dann die Stadt */
