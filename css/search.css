@@ -242,7 +242,9 @@
   }
 
   .search-lupe {
-    display: block;
+    display: flex;   /* sonst richtet die Schriftzeile das Zeichen an ihrer Grundlinie aus und es sitzt zu hoch */
+    align-items: center;
+    height: 1em;
     position: absolute;
     left: 0.75em;
     top: 50%;

@@ -272,7 +272,8 @@
     counter-increment: space;
     flex-direction: column;
     gap: 0;
-    padding: 4px 8px;
+    --item-icon: 16px;   /* eine Spalte je Seite: links Art und Status, rechts Favorit und Nummer */
+    padding: 4px;
     background: var(--status-fill, var(--space-hover-fill));
     color: white;
     overflow: hidden;
@@ -306,7 +307,9 @@
     content: counter(space);
     position: absolute;
     bottom: 4px;
-    right: 5px;
+    right: 4px;
+    min-width: var(--item-icon);
+    text-align: center;
     font-size: 0.7em;
     font-style: italic;
     color: white;
@@ -361,8 +364,10 @@
 
   #suggestions-dropdown .loc-city { order: -1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 
-  /* Status-Icon-Spalte so breit wie das Style-Icon im Titel → Stadt beginnt auf der x-Position des Titeltexts */
-  #suggestions-dropdown .listing-status-icon { width: 15px; justify-content: center; }
+  /* Icon-Spalten: alle gleich breit und mittig; `float` schluckt das Leerzeichen hinter dem Art-Icon → Name und Stadt beginnen auf derselben Linie */
+  #suggestions-dropdown .style-icon { float: left; width: var(--item-icon); margin-right: 4px; text-align: center; line-height: inherit; }
+  #suggestions-dropdown .listing-status-icon { width: var(--item-icon); justify-content: center; }
+  #suggestions-dropdown .listing-bookmark { width: var(--item-icon); text-align: center; }
   #suggestions-dropdown .listing-meeting-today { display: none; }
   #suggestions-dropdown .listing-workshops     { display: none; }
 
@@ -440,7 +445,7 @@
 /* ── Tablet ── */
 @media (min-width: 600px) and (pointer: coarse) {
   /* 3 Spalten × 4 Zeilen Dropdown-Grid (Portrait) */
-  #suggestions-dropdown .listing-item { height: 44px; padding: 6px 8px; }
+  #suggestions-dropdown .listing-item { height: 44px; padding: 6px 4px; }
   #suggestions-dropdown .listing-item-name { font-size: 14px; }
 
   #suggestions-dropdown.is-active {
