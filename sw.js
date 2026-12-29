@@ -5,7 +5,7 @@
 //   Network-First → HTML (immer aktuelle Version)
 
 // Strategie-Update: status.json → Network-First (immer aktuell); Rest s.o.
-const VERSION = 'v327'; // Deploy-Bot erhöht sie bei JEDEM Deploy mit geänderten App-Dateien → neues sw.js → Geräte installieren neu + „Veraltet“-Hinweis
+const VERSION = 'v328'; // Deploy-Bot erhöht sie bei JEDEM Deploy mit geänderten App-Dateien → neues sw.js → Geräte installieren neu + „Veraltet“-Hinweis
 const TILES_VERSION = 'v1'; // Kartenkacheln unabhängig von VERSION: ein Deploy löscht sie NICHT (nur bei geänderter Kachel-Strategie von Hand erhöhen)
 const CACHE_STATIC = `ms-static-${VERSION}`;
 const CACHE_DATA = `ms-data-${VERSION}`;
@@ -26,13 +26,14 @@ const STATIC_ASSETS = [
   '/css/main-responsive-PW4FU7II.css',
   '/css/listing-core-KACFSSSP.css',
   '/css/search-B3MN7NVV.css',
-  '/css/result-list-SLOT4UYG.css',
+  '/css/result-list-T5KDQE7X.css',
   '/css/category-bar-GO67FF5Z.css',
-  '/css/mobile-filter-BW7FU7WT.css',
-  '/css/nearby-CP7DYT2Y.css',
-  '/css/nearest-mode-2UAKMT6L.css',
+  '/css/mobile-filter-FL5A5LZ5.css',
+  '/css/nearby-7N4ATSBT.css',
+  '/css/nearest-mode-MFRKSPRG.css',
+  '/css/place-picker-NQ3XMQLQ.css',
   '/css/close-button-VFV2RJD3.css',
-  '/css/styles-autocomplete-5XCLXAYK.css',
+  '/css/search-pills-4NVXDEEA.css',
   // Libs CSS
   '/libs/leaflet/leaflet.css',
   '/libs/leaflet-markercluster/MarkerCluster.css',
@@ -49,25 +50,25 @@ const STATIC_ASSETS = [
   // → not precached here; SW caches them on first fetch via cacheFirst fallback
   '/libs/qrcode.min.js',
   // App JS
-  '/js/nearest-mode-5P5CKEI2.js',
-  '/js/nearby-header-H4KEGOG4.js',
-  '/js/chunk-BQA53KXD.js',
+  '/js/place-picker-YJIGAAHX.js',
+  '/js/nearest-mode-7W4LY3R4.js',
+  '/js/nearby-header-RLCYLWVW.js',
+  '/js/chunk-PT7KLYP2.js',
   '/js/popup-morph-QIWQT5JC.js',
-  '/js/demo-mode-KLURZO7I.js',
+  '/js/demo-mode-BW7HZX2G.js',
   '/js/smooth-zoom-D7GJLNYL.js',
   '/js/popup-scale-LMEMONJJ.js',
   '/js/favorite-greeting-XNJUD37H.js',
-  '/js/map-2JWVLQXL.js',
+  '/js/map-K3K3JPVO.js',
   '/js/map/tile-loader-S5UPQJFU.js',
   '/js/chunk-YRL2P3AG.js',
   '/js/extras/update-notice-HE77RXFZ.js',
-  '/js/embed-overlay-XLQBYZNP.js',
-  '/js/chunk-U6234TTO.js',
+  '/js/embed-overlay-3HESPPMB.js',
   '/js/chunk-S5NBMGUI.js',
   '/js/chunk-YHAJQIXH.js',
   '/js/push-notify-IJ4CKNLP.js',
-  '/js/settings-menu-UAEWYRA2.js',
-  '/js/chunk-XWJN4Z47.js',
+  '/js/settings-menu-ZN7NLGTU.js',
+  '/js/chunk-FZW2AD75.js',
   '/js/chunk-Y6BYSTQ4.js',
   '/js/chunk-LGYCSCDF.js',
   '/js/chunk-HVR7LPI6.js',

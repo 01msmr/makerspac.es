@@ -1825,14 +1825,23 @@
       "da": "{km} km",
       "uk": "{km} км"
     },
-    "lcPlaceInput": {
-      "de": "PLZ oder Ort",
-      "en": "Postcode or town",
-      "fr": "Code postal ou ville",
-      "it": "CAP o città",
-      "nl": "Postcode of plaats",
-      "da": "Postnummer eller by",
-      "uk": "Індекс або місто"
+    "lcInside": {
+      "de": "im Umkreis",
+      "en": "in range",
+      "fr": "à proximité",
+      "it": "nei dintorni",
+      "nl": "in de buurt",
+      "da": "i nærheden",
+      "uk": "поблизу"
+    },
+    "lcPick": {
+      "de": "Umkreis um …",
+      "en": "Search around …",
+      "fr": "Autour de …",
+      "it": "Nei dintorni di …",
+      "nl": "Rondom …",
+      "da": "Omkring …",
+      "uk": "Поблизу …"
     },
     "lcAround": {
       "de": "In der Nähe von {plz}",
@@ -1860,15 +1869,6 @@
       "nl": "Locatie niet beschikbaar",
       "da": "Placering ikke tilgængelig",
       "uk": "Місцезнаходження недоступне"
-    },
-    "lcNoPlace": {
-      "de": "Ort nicht gefunden",
-      "en": "Place not found",
-      "fr": "Lieu introuvable",
-      "it": "Luogo non trovato",
-      "nl": "Plaats niet gevonden",
-      "da": "Sted ikke fundet",
-      "uk": "Місце не знайдено"
     }
   },
   "consent": {
