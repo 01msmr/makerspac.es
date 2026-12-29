@@ -274,7 +274,7 @@
     gap: 0;
     --item-icon: 15px;   /* eine Spalte je Seite: links Art und Status, rechts Favorit und Nummer */
     --item-gap: 2px;
-    padding: 4px var(--item-gap);
+    padding: 4px 3px;
     background: var(--status-fill, var(--space-hover-fill));
     color: white;
     overflow: hidden;
@@ -308,7 +308,7 @@
     content: counter(space);
     position: absolute;
     bottom: 4px;
-    right: var(--item-gap);
+    right: 3px;
     min-width: var(--item-icon);
     text-align: center;
     font-size: 0.7em;
@@ -447,7 +447,7 @@
 /* ── Tablet ── */
 @media (min-width: 600px) and (pointer: coarse) {
   /* 3 Spalten × 4 Zeilen Dropdown-Grid (Portrait) */
-  #suggestions-dropdown .listing-item { height: 44px; padding: 6px var(--item-gap); }
+  #suggestions-dropdown .listing-item { height: 44px; padding: 6px 3px; }
   #suggestions-dropdown :is(.listing-item-name, .listing-status-icon) { font-size: 14px; }
 
   #suggestions-dropdown.is-active {
