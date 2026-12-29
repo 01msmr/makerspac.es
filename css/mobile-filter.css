@@ -29,7 +29,7 @@
     position: relative;
     transform: translateY(100%);
     transition: transform 0.25s ease-out;
-    box-shadow: 5px -3px 16px 9px var(--shadow-color);   /* liegt über der Karte, wie das ruhende Logo */
+    box-shadow: 0 -3px 16px 9px var(--shadow-color);   /* liegt über der Karte: Stärke wie beim Logo, ohne Versatz zur Seite */
   }
 
   .mf-sheet.mf-sheet-open {
