@@ -5,7 +5,7 @@
 //   Network-First → HTML (immer aktuelle Version)
 
 // Strategie-Update: status.json → Network-First (immer aktuell); Rest s.o.
-const VERSION = 'v339'; // Deploy-Bot erhöht sie bei JEDEM Deploy mit geänderten App-Dateien → neues sw.js → Geräte installieren neu + „Veraltet“-Hinweis
+const VERSION = 'v340'; // Deploy-Bot erhöht sie bei JEDEM Deploy mit geänderten App-Dateien → neues sw.js → Geräte installieren neu + „Veraltet“-Hinweis
 const TILES_VERSION = 'v1'; // Kartenkacheln unabhängig von VERSION: ein Deploy löscht sie NICHT (nur bei geänderter Kachel-Strategie von Hand erhöhen)
 const CACHE_STATIC = `ms-static-${VERSION}`;
 const CACHE_DATA = `ms-data-${VERSION}`;
@@ -25,10 +25,10 @@ const STATIC_ASSETS = [
   '/css/overlay-4WEHGFGZ.css',
   '/css/main-responsive-PW4FU7II.css',
   '/css/listing-core-OK6AMO6V.css',
-  '/css/search-B3MN7NVV.css',
-  '/css/result-list-RZSZH6LL.css',
+  '/css/search-O7NS5E3D.css',
+  '/css/result-list-2E57GJSB.css',
   '/css/category-bar-GO67FF5Z.css',
-  '/css/mobile-filter-S35GKKLI.css',
+  '/css/mobile-filter-5VQI7YPT.css',
   '/css/nearby-WRD3XN3U.css',
   '/css/nearest-mode-MFRKSPRG.css',
   '/css/place-picker-NQ3XMQLQ.css',
@@ -51,15 +51,15 @@ const STATIC_ASSETS = [
   '/libs/qrcode.min.js',
   // App JS
   '/js/place-picker-VBMP64IF.js',
-  '/js/nearest-mode-YTENWTMS.js',
-  '/js/nearby-header-JG5QL3CY.js',
+  '/js/nearest-mode-2J5UCCDE.js',
+  '/js/nearby-header-CC6M6GHX.js',
   '/js/chunk-MISXALR2.js',
   '/js/popup-morph-55WJAU5V.js',
   '/js/demo-mode-BW7HZX2G.js',
   '/js/smooth-zoom-D7GJLNYL.js',
   '/js/popup-scale-TNYY3UMZ.js',
   '/js/favorite-greeting-XNJUD37H.js',
-  '/js/map-KVIUVDL3.js',
+  '/js/map-T7DVUFQT.js',
   '/js/map/tile-loader-S5UPQJFU.js',
   '/js/chunk-YRL2P3AG.js',
   '/js/extras/update-notice-HE77RXFZ.js',

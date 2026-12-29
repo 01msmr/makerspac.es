@@ -80,10 +80,10 @@
   <link rel="stylesheet" href="css/greeting-IY5QH55P.css" media="print" onload="this.media='all'" />
   <link rel="stylesheet" href="css/main-responsive-PW4FU7II.css" />
   <link rel="stylesheet" href="css/listing-core-OK6AMO6V.css" media="print" onload="this.media='all'" />
-  <link rel="stylesheet" href="css/search-B3MN7NVV.css" />
-  <link rel="stylesheet" href="css/result-list-RZSZH6LL.css" />
+  <link rel="stylesheet" href="css/search-O7NS5E3D.css" />
+  <link rel="stylesheet" href="css/result-list-2E57GJSB.css" />
   <link rel="stylesheet" href="css/category-bar-GO67FF5Z.css" media="print" onload="this.media='all'" />
-  <link rel="stylesheet" href="css/mobile-filter-S35GKKLI.css" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="css/mobile-filter-5VQI7YPT.css" media="print" onload="this.media='all'" />
   <link rel="stylesheet" href="css/close-button-VFV2RJD3.css" media="print" onload="this.media='all'" />
   <link rel="stylesheet" href="css/nearby-WRD3XN3U.css" media="print" onload="this.media='all'" />
   <link rel="stylesheet" href="css/search-pills-4NVXDEEA.css" media="print" onload="this.media='all'" />
@@ -107,7 +107,7 @@
     <link rel="stylesheet" href="css/greeting-IY5QH55P.css" />
     <link rel="stylesheet" href="css/listing-core-OK6AMO6V.css" />
     <link rel="stylesheet" href="css/category-bar-GO67FF5Z.css" />
-    <link rel="stylesheet" href="css/mobile-filter-S35GKKLI.css" />
+    <link rel="stylesheet" href="css/mobile-filter-5VQI7YPT.css" />
     <link rel="stylesheet" href="css/close-button-VFV2RJD3.css" />
     <link rel="stylesheet" href="css/nearby-WRD3XN3U.css" />
     <link rel="stylesheet" href="css/search-pills-4NVXDEEA.css" />
@@ -133,7 +133,7 @@
   </script>
 
   <!-- App-JS: map.js als ES Module (importiert alle App-Module) -->
-  <link rel="modulepreload" href="js/map-KVIUVDL3.js" />
+  <link rel="modulepreload" href="js/map-T7DVUFQT.js" />
   <link rel="modulepreload" href="js/chunk-YRL2P3AG.js" />
   <link rel="modulepreload" href="js/chunk-S5NBMGUI.js" />
   <link rel="modulepreload" href="js/chunk-L5MLT6UP.js" />
@@ -141,7 +141,7 @@
   <link rel="modulepreload" href="js/chunk-Y6BYSTQ4.js" />
   <link rel="modulepreload" href="js/chunk-HVR7LPI6.js" />
   <link rel="modulepreload" href="js/chunk-TDJSPTPS.js" />
-  <script type="module" src="js/map-KVIUVDL3.js"></script>
+  <script type="module" src="js/map-T7DVUFQT.js"></script>
 
   <!-- JSON-LD: WebApplication -->
   <script type="application/ld+json">
@@ -245,7 +245,7 @@
     <div class="search-input-row">
       <div class="filter-btn-area">
         <button id="filter-toggle-btn" class="filter-toggle-btn" aria-label="Filter">
-          <i class="fas fa-filter"></i>
+          <i class="fas fa-angle-up"></i>
         </button>
       </div>
       <div class="search-input-wrapper">
@@ -269,16 +269,6 @@
             class="fas fa-angle-up"></i></button>
         <button class="dropdown-nav-btn" id="dropdown-nav-down" aria-label="Seite runter"><i
             class="fas fa-angle-down"></i></button>
-        <button class="dropdown-nav-btn search-open-btn" id="search-open-btn" aria-label="Suche"><i
-            class="fas fa-magnifying-glass"></i></button>
-        <script>
-          // Phone: Suche reagiert sofort (vor den Modulen): Eingabezeile einblenden (ohne Auto-Fokus/Tastatur).
-          // Sobald MobileFilterUI geladen ist, bindet dessen init() den Button selbst (öffnet zusätzlich das Filter-Pane).
-          document.getElementById('search-open-btn').addEventListener('click', function () {
-            if (window.app && window.app.mobileFilterUI) return;
-            document.querySelector('.search-container').classList.add('search-open');
-          });
-        </script>
       </div>
       <div class="dropdown-main">
         <div id="mobile-active-filters" class="mobile-active-filters"></div>
