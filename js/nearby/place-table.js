@@ -1,5 +1,5 @@
 // @ts-check
-// place-table.js — Orte zur Eingabe (place-picker.js): Vorschläge von vorn aus der Ortstabelle (DE, AT, CH, NL; tools/build-plz.js → data/plz.json,
+// place-table.js — Orte zur Eingabe (place-picker.js): Vorschläge von vorn aus der Ortstabelle (alle Länder mit Spaces; tools/build-plz.js → data/plz.json,
 // tools/split-plz.js → data/plz/), in Teilen geladen. Ohne DOM; die Werkzeuge nutzen `fold`, `shardOf`, `spellingsOf`. Quelle: © GeoNames (CC BY 4.0).
 
 /** Zeile der Tabelle @typedef {[string, string, number, number]} Row PLZ, Ort, Breite, Länge */
@@ -7,7 +7,9 @@
 /** @typedef {{ country: string, plz: string, place: string, alias: string, more: number, lat: number, lng: number }} Hit `alias` = getroffene andere Schreibweise, sonst leer */
 
 const SAME_TOWN_KM = 20;   // gleichnamige Zeilen näher beieinander sind ein Ort, sonst zwei („Buch“ gibt es mehrfach)
-const PREFIX = { D: 'DE', DE: 'DE', A: 'AT', AT: 'AT', CH: 'CH', NL: 'NL' };
+const PREFIX = { D: 'DE', DE: 'DE', A: 'AT', AT: 'AT', CH: 'CH', NL: 'NL', B: 'BE', BE: 'BE', L: 'LU', LU: 'LU', DK: 'DK', I: 'IT', IT: 'IT', PL: 'PL', UA: 'UA' };
+/** Polnische PLZ ohne Strich vergleichen: „59-700“ = „59700“ */
+export const plain = (/** @type {string} */ plz) => plz.replace('-', '');
 export const fold = (/** @type {string} */ text) => text.toLowerCase().replaceAll('ß', 'ss').normalize('NFD').replace(/\p{M}/gu, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim().replace(/\bsankt\b/g, 'st');
 /** Schreibweisen eines Ortsnamens: „munchen“ und „muenchen“ @type {Map<string, string[]>} */
 const spellings = new Map();
@@ -39,8 +41,8 @@ function central(rows) {
 
 /** `D-89290`, `CH 80`, `89290 Buch`, `1234 AB`, `Ulm` @param {string} query */
 export function parseQuery(query) {
-  const prefix = /^\s*(DE|D|AT|A|CH|NL)(?:\s*-\s*|\s+|(?=\d))/i.exec(query);
-  const rest = query.slice(prefix?.[0].length ?? 0).trim();
+  const prefix = /^\s*(DE|D|AT|A|CH|NL|BE|B|LU|L|DK|IT|I|PL|UA)(?:\s*-\s*|\s+|(?=\d))/i.exec(query);
+  const rest = query.slice(prefix?.[0].length ?? 0).trim().replace(/^(\d{2})-(\d{0,3})(?!\d)/, '$1$2');
   const [, digits = '', tail = ''] = /^(\d{1,5})(?!\d)(.*)$/.exec(rest) ?? [];
   const name = fold(digits ? tail.replace(/^\s*[A-Z]{2}\s*$/i, '') : rest);
   return { country: prefix ? PREFIX[/** @type {keyof typeof PREFIX} */ (prefix[1].toUpperCase())] : '', digits, name };
@@ -62,7 +64,7 @@ export function suggest(table, query, preferred = [], limit = Infinity) {
   for (const [code, rows] of /** @type {[string, Row[]][]} */ (Object.entries(countries))) {
     if (country && code !== country) continue;
     for (const row of rows) {
-      if (digits && !row[0].startsWith(digits)) continue;
+      if (digits && !plain(row[0]).startsWith(digits)) continue;
       let alias = '';
       if (short && !formsOf(row[1]).includes(name)) continue;
       if (name && !starts(row[1])) {
@@ -80,7 +82,7 @@ export function suggest(table, query, preferred = [], limit = Infinity) {
     return { key: `${code} ${digits ? plz : place} ${plz}`, country: code, plz, place, alias, more: same.length - 1, lat, lng };
   }));
   const rank = (/** @type {Hit} */ h) => { const i = preferred.indexOf(h.country); return i < 0 ? preferred.length : i; };
-  const exact = (/** @type {Hit} */ h) => Number(digits ? h.plz === digits : formsOf(h.alias || h.place).includes(name));
+  const exact = (/** @type {Hit} */ h) => Number(digits ? plain(h.plz) === digits : formsOf(h.alias || h.place).includes(name));
   return hits
     .sort((a, b) => exact(b) - exact(a) || rank(a) - rank(b) || (digits ? 0 : b.more - a.more) || a.key.localeCompare(b.key))
     .slice(0, limit)

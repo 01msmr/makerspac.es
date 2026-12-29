@@ -454,11 +454,28 @@ class MobileFilterUI {
       if (isActive || isUserCountry) activeItem = item;
     });
 
+    if (key === 'bookmarks' && appContext.nearbyHeader) section.appendChild(this.renderLocate());
+
     if (activeItem) {
       requestAnimationFrame(() => activeItem.scrollIntoView({ block: 'nearest' }));
     }
 
     return section;
+  }
+
+  /** „In meiner Nähe“ unter den Favoriten: der offene Bereich verdeckt das Fadenkreuz in der Filterleiste */
+  renderLocate() {
+    const item = document.createElement('div');
+    item.className = 'mf-opt-item mf-opt-locate';
+    item.innerHTML = `<i class="${AppConfig.icons.ui.crosshairs}"></i> <span></span>`;
+    /** @type {HTMLElement} */ (item.lastElementChild).textContent = appContext.i18n?.t('nearbySpaces.lcLocate') || 'near me';
+    asButton(item);
+    item.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.close();
+      appContext.nearbyHeader?.locate();
+    });
+    return item;
   }
 
   _resetAutoClose() {

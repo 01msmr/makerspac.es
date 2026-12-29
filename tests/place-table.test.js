@@ -74,3 +74,10 @@ test('GeoNames-Zeilen: PLZ bleibt Text, je PLZ und Ort einmal, ohne Koordinate w
   assert.deepEqual(rowsOf([line('01053', 'Commerzbank AG', '51', ''), line('01054', 'Langeneß', '54', '', 'Langeneß'), line('01067', 'Finanzamt', '51', ''), line('01067', 'Löbtau', '51', ''), line('01067', 'Dresden', '51')].join('\n')).map(r => r[1]), ['Langeneß', 'Dresden', 'Löbtau']);
   assert.deepEqual(rowsOf([line('01067', 'Dresden', '51.05771'), line('01067', 'Dresden', '51.0'), line('01069', 'Dresden', '')].join('\n')), [['01067', 'Dresden', 51.058, 13.737]]);
 });
+
+test('Polnische und luxemburgische PLZ: Strich und Länderkürzel', () => {
+  assert.deepEqual(parseQuery('59-700'), { country: '', digits: '59700', name: '' });
+  assert.deepEqual(parseQuery('L-4968'), { country: 'LU', digits: '4968', name: '' });
+  const table = { PL: [['59-700', 'Rakowice', 51.2, 15.5]] };
+  assert.equal(suggest(table, '59700')[0].plz, '59-700');
+});

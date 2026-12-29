@@ -4,7 +4,7 @@
 
 import AppConfig from '../shared/config.js';
 import { appContext } from '../shared/app-context.js';
-import { load, parseQuery, suggest } from '../nearby/place-table.js';
+import { load, parseQuery, plain, suggest } from '../nearby/place-table.js';
 
 /** @typedef {import('../nearby/place-table.js').Hit} Hit */
 
@@ -24,7 +24,7 @@ function preferred() {
 /** Vollständige PLZ mit genau einem Ort: Enter genügt @param {string} query @param {Hit[]} hits */
 export function isComplete(query, hits) {
   const { digits } = parseQuery(query);
-  return hits.length === 1 && hits[0].plz === digits && digits.length === (hits[0].country === 'DE' ? 5 : 4);
+  return hits.length === 1 && !!digits && plain(hits[0].plz) === digits;
 }
 
 /** @param {HTMLInputElement} input das Suchfeld; der Aufruf kommt beim Tippen, die erste Prüfung folgt sofort
@@ -130,7 +130,15 @@ export async function attach(input, ensureCss) {
   input.addEventListener('input', update);
   input.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && menu) { e.preventDefault(); close(); }
-    if (e.key === 'Enter' && asked === input.value.trim() && isComplete(asked, hits)) { e.preventDefault(); pick(hits[0]); }
+    if (e.key !== 'Enter' || asked !== input.value.trim()) return;
+    if (isComplete(asked, hits)) { e.preventDefault(); return void pick(hits[0]); }
+    // dieselbe PLZ in mehreren Ländern (oder mehrere Orte): Enter öffnet die Auswahl, das nächste Enter nimmt die erste Zeile
+    const { digits } = parseQuery(asked);
+    if (!digits || !hits.some(hit => plain(hit.plz) === digits)) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    open();
+    /** @type {HTMLElement | null} */ (menu?.querySelector('.place-picker-row'))?.focus();
   });
   document.addEventListener('pointerdown', (e) => { if (menu && !menu.contains(/** @type {Node} */ (e.target)) && e.target !== arrow) close(); });
   // Auch Löschen durch × oder „alle löschen“ (ohne input-Ereignis)

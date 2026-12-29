@@ -252,7 +252,8 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       // Neuer Ort über die große Suche: PLZ + Enter verschiebt den Umkreis
       await page.fill('#search-bar', '10115');
       await page.locator('.place-arrow:visible').waitFor();
-      await page.locator('#search-bar').press('Enter');
+      await page.locator('#search-bar').press('Enter');   // 10115 gibt es auch in Polen: die Auswahl öffnet, DE oben
+      await page.locator('.place-picker-row:focus').press('Enter');
       await until(async () => assert.match(await place.innerText(), /^10115 · \d+ km/));
       await until(async () => assert.equal(await page.evaluate(() => window.app.map.getCenter().lat > 52), true));
       assert.equal(await page.inputValue('#search-bar'), '');

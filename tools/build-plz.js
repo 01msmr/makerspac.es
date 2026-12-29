@@ -7,7 +7,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { fold } from '../js/nearby/place-table.js';
 
-export const COUNTRIES = ['DE', 'AT', 'CH', 'NL'];
+export const COUNTRIES = ['DE', 'AT', 'CH', 'NL', 'BE', 'LU', 'DK', 'IT', 'PL', 'UA'];   // jedes Land mit einem Space
 const LANGUAGES = ['de', 'en', 'fr', 'it', 'nl', 'da', 'uk'];   // die der Seite (lang.json)
 const NEAR_KM = 20;
 
@@ -20,9 +20,9 @@ const FIRM = /\d|&|\/|GmbH|mbH|\b(AG|KG|eG|SE|PF|OHG|GbR|Co)\b|e\.\s?V|bank|kass
  */
 export function rowsOf(text) {
   const rows = new Map();
-  const cells = text.split('\n').map(line => line.trimEnd().split('\t')), rated = new Set(cells.filter(cell => cell[11]).map(cell => cell[1]));
+  const cells = text.split('\n').map(line => line.trimEnd().split('\t')), rated = new Set(cells.filter(cell => cell[11]).map(cell => cell[1]?.replace(/^L-/, '')));
   for (const cell of cells) {
-    const [, plz, place] = cell, lat = Number(cell[9]), lng = Number(cell[10]);
+    const plz = cell[1]?.replace(/^L-/, ''), place = cell[2], lat = Number(cell[9]), lng = Number(cell[10]);
     const real = cell[11] || (!FIRM.test(place ?? '') && (rated.has(plz) || cell[7] === place));
     if (real && plz && place && cell[9] && cell[10] && !rows.has(`${plz} ${place}`)) rows.set(`${plz} ${place}`, [plz, place, Math.round(lat * 1000) / 1000, Math.round(lng * 1000) / 1000]);
   }
