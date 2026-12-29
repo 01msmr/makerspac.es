@@ -20,19 +20,10 @@
   width: 100%;
 }
 
+/* Nur der Hintergrund pulsiert, die Schrift bleibt stehen */
 @keyframes pulse {
-  0% {
-    opacity: var(--search-opacity);
-  }
-
-  50% {
-    opacity: 0.85;
-  }
-
-  /* Wie stark es pulsieren soll */
-  100% {
-    opacity: var(--search-opacity);
-  }
+  0%, 100% { background-color: color-mix(in srgb, var(--search-bg) calc(var(--search-opacity) * 100%), transparent); }
+  50% { background-color: color-mix(in srgb, var(--search-bg) 85%, transparent); }   /* wie stark es pulsieren soll */
 }
 
 /* ═══ Suchfeld ═══ */
@@ -47,14 +38,11 @@
   box-sizing: border-box;
   position: relative;
   z-index: 2;
-  background-color: var(--search-bg);
+  background-color: color-mix(in srgb, var(--search-bg) calc(var(--search-opacity) * 100%), transparent);
   color: var(--text-color);
 
-  /* Standard-Opacity für den Übergang */
-  opacity: var(--search-opacity);
-
   /* ÜBERGANG BEIM VERLASSEN (0.5s) */
-  transition: opacity var(--dur-slow) ease-in-out, border-color var(--dur-slow), box-shadow var(--dur-slow);
+  transition: background-color var(--dur-slow) ease-in-out, border-color var(--dur-slow), box-shadow var(--dur-slow);
 }
 
 /*
@@ -67,14 +55,14 @@
 
 #search-bar:hover {
   /* ÜBERGANG BEIM REINGEHEN (0.3s) */
-  transition: opacity var(--dur-base) ease-in-out;
-  opacity: var(--search-focus-opacity);
+  transition: background-color var(--dur-base) ease-in-out;
+  background-color: color-mix(in srgb, var(--search-bg) calc(var(--search-focus-opacity) * 100%), transparent);
 }
 
 #search-bar:focus {
   outline: none;
   /* Im Fokus bleibt die Suchbar stabil auf dem Focus-Wert */
-  opacity: var(--search-focus-opacity);
+  background-color: color-mix(in srgb, var(--search-bg) calc(var(--search-focus-opacity) * 100%), transparent);
   border-color: var(--search-outline);
 
   /* Keine Animation im Fokus-Zustand */
@@ -279,12 +267,6 @@
     transition: height var(--dur-quick) ease, padding var(--dur-quick) ease, border-color var(--dur-slow);
   }
 
-  /* Pulse-Animation nur im Ruhezustand (nicht fokussiert) deaktivieren */
-  #search-bar:not(:focus) {
-    animation: none;
-    opacity: 1;
-  }
-
   /* === Knopf „herauszoomen“ unten links in der Karte (map-buttons.js) === */
   .map-zoom-out-btn {
     width: 46px;
@@ -338,7 +320,7 @@
 
   /* Searchbar: immer volle Höhe, kein Höhen-Transition */
   #search-bar {
-    transition: opacity var(--dur-slow) ease-in-out, border-color var(--dur-slow), box-shadow var(--dur-slow);
+    transition: background-color var(--dur-slow) ease-in-out, border-color var(--dur-slow), box-shadow var(--dur-slow);
   }
 
   #filter-toggle-btn {
