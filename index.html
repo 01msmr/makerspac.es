@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html data-texts="1f5b3115" lang="de">
+<html data-texts="993d8c86" lang="de">
 
 <head>
   <meta charset="UTF-8" />
@@ -20,7 +20,7 @@
     (function () {
       try {
         var early = window.__early = {};
-        var langs = ['de', 'en', 'fr', 'it', 'nl', 'da', 'uk'], lang = 'en', saved = null, i, b;
+        var langs = ['de', 'en', 'fr', 'it', 'nl', 'da', 'uk', 'pl'], lang = 'en', saved = null, i, b;
         try { saved = localStorage.getItem('preferred_language'); } catch (e) { /* kein localStorage */ }
         var cand = [saved].concat(navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || '']);
         for (i = 0; i < cand.length; i++) {
@@ -80,10 +80,10 @@
   <link rel="stylesheet" href="css/greeting-IY5QH55P.css" media="print" onload="this.media='all'" />
   <link rel="stylesheet" href="css/main-responsive-PW4FU7II.css" />
   <link rel="stylesheet" href="css/listing-core-OK6AMO6V.css" media="print" onload="this.media='all'" />
-  <link rel="stylesheet" href="css/search-6FFVCL7P.css" />
+  <link rel="stylesheet" href="css/search-TWRANT44.css" />
   <link rel="stylesheet" href="css/result-list-IX6EUPSW.css" />
   <link rel="stylesheet" href="css/category-bar-GO67FF5Z.css" media="print" onload="this.media='all'" />
-  <link rel="stylesheet" href="css/mobile-filter-WJDFGPEU.css" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="css/mobile-filter-CMC67QLM.css" media="print" onload="this.media='all'" />
   <link rel="stylesheet" href="css/close-button-VFV2RJD3.css" media="print" onload="this.media='all'" />
   <link rel="stylesheet" href="css/nearby-WRD3XN3U.css" media="print" onload="this.media='all'" />
   <link rel="stylesheet" href="css/search-pills-4NVXDEEA.css" media="print" onload="this.media='all'" />
@@ -107,7 +107,7 @@
     <link rel="stylesheet" href="css/greeting-IY5QH55P.css" />
     <link rel="stylesheet" href="css/listing-core-OK6AMO6V.css" />
     <link rel="stylesheet" href="css/category-bar-GO67FF5Z.css" />
-    <link rel="stylesheet" href="css/mobile-filter-WJDFGPEU.css" />
+    <link rel="stylesheet" href="css/mobile-filter-CMC67QLM.css" />
     <link rel="stylesheet" href="css/close-button-VFV2RJD3.css" />
     <link rel="stylesheet" href="css/nearby-WRD3XN3U.css" />
     <link rel="stylesheet" href="css/search-pills-4NVXDEEA.css" />
@@ -133,7 +133,7 @@
   </script>
 
   <!-- App-JS: map.js als ES Module (importiert alle App-Module) -->
-  <link rel="modulepreload" href="js/map-T7J5R6ZQ.js" />
+  <link rel="modulepreload" href="js/map-C2C6ZT6D.js" />
   <link rel="modulepreload" href="js/chunk-YRL2P3AG.js" />
   <link rel="modulepreload" href="js/chunk-S5NBMGUI.js" />
   <link rel="modulepreload" href="js/chunk-L5MLT6UP.js" />
@@ -141,7 +141,7 @@
   <link rel="modulepreload" href="js/chunk-Y6BYSTQ4.js" />
   <link rel="modulepreload" href="js/chunk-HVR7LPI6.js" />
   <link rel="modulepreload" href="js/chunk-TDJSPTPS.js" />
-  <script type="module" src="js/map-T7J5R6ZQ.js"></script>
+  <script type="module" src="js/map-C2C6ZT6D.js"></script>
 
   <!-- JSON-LD: WebApplication -->
   <script type="application/ld+json">
@@ -152,7 +152,7 @@
     "url": "https://makerspac.es/",
     "description": "Karte der Makerspaces, FabLabs und Hackerspaces in Deutschland, Österreich, der Schweiz und Europa: Werkstätten, Termine und ob gerade offen ist.",
     "applicationCategory": "Map",
-    "inLanguage": ["de", "en", "fr", "nl", "it", "da", "uk"]
+    "inLanguage": ["de", "en", "fr", "nl", "it", "da", "uk", "pl"]
   }
   </script>
 
@@ -237,7 +237,6 @@
        Tippen auf den Zähler löscht den Suchbegriff, nicht die Filter. -->
   <div class="map-status" id="map-status">
     <span class="map-terms" id="map-terms"></span>
-    <button type="button" class="map-counter" id="map-counter" aria-live="polite"></button>
   </div>
 
   <!-- search bar container -->
