@@ -294,7 +294,8 @@
   .nearby-mobile-panel {
     background: var(--grey-27);   /* eine Fläche mit der Orts-Pille darunter (mobile-filter.css) */
     color: white;
-    padding: 7px 8px 0;   /* sichtbar senkrecht überall 6 px (Schiene ragt 1 px aus ihrer Zeile): über dem Regler, bis zur Pille (3 px Rand + 4 px), darunter */
+    padding: 7px 0 0 calc(var(--nav-col) - 8px);   /* links bündig mit Pille und Liste, rechts die 8 px der Regler-Zeile */
+      /* sichtbar senkrecht überall 6 px (Schiene ragt 1 px aus ihrer Zeile): über dem Regler, bis zur Pille (3 px Rand + 4 px), darunter */
     max-height: 34px;   /* knapp über der Höhe der Zeile, sonst wäre die Animation nach einem Bruchteil fertig */
     overflow: hidden;
     animation: nearby-open var(--dur-base) ease-out;   /* nur beim Öffnen: das Element bleibt, nur sein Inhalt wird neu gebaut */
