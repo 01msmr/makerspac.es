@@ -362,9 +362,8 @@ Wenn `_isOnLocationRoute = true` und kein Query/Pill aktiv → Fast-Path: nur `a
 ### Phone-Suche (Phone-Block, 2026-10)
 - Untere Leiste: Nav-Spalte **Hoch | Runter** (je 60px; Filter-Pane öffnet und schließt `#filter-toggle-btn` ▴/▾ in der immer sichtbaren Eingabezeile) neben dem Grid mit **3 Zeilen × 40px**
   (Snap-Seite = 6 Items; `gridSpec()` in `layout-mode.js`, Tablet: Hochformat 3×4, Querformat 4×3, Zeile 44px, Up/Down-Tasten doppelt so hoch wie ein Element).
-- Eingabezeile (`.search-input-row`) liegt **nur im geöffneten Filter-Pane** (ganz unten): `MobileFilterUI` verschiebt
-  sie beim Öffnen ins Overlay und beim Schließen zurück in den Container (dort `display: none`). **Kein Auto-Fokus** —
-  Tastatur erst beim Tippen ins Feld. Der Filter-Button links in der Zeile schließt das Pane.
+- Eingabezeile (`.search-input-row`) steht **immer sichtbar** unten im Container; das Filter-Pane liegt darüber. **Kein Auto-Fokus** —
+  Tastatur erst beim Tippen ins Feld. ▴/▾ links in der Zeile öffnet und schließt das Pane.
 - Chip-Leiste (`#mobile-active-filters`) steht über der Liste (Wrapper `.dropdown-main`), nicht über der Nav-Spalte.
 - Kachel-Adresszeile (`.listing-city-line`): PLZ (`.loc-plz`) fällt weg, wenn PLZ + Stadt nicht passen (flex row-reverse +
   wrap); Status-Icon-Spalte 15px → Text beginnt auf der x-Position des Titeltexts.

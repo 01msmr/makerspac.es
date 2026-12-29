@@ -155,7 +155,8 @@
     color: white;
     border-radius: var(--control-height);
     border: var(--control-border) solid white;
-    padding: 0 0 0 8px;
+    --chip-pad: 6px;   /* Luft vor dem Symbol */
+    padding: 0 0 0 var(--chip-pad);
     font-size: 0.85em;
   }
 
@@ -176,18 +177,17 @@
     min-width: 0;
   }
 
-  /* Länderflagge im Chip: exakter Kreis, konzentrisch links */
-  .mf-country-flag {
+  /* Länderflagge im Chip: so hoch wie die Pille samt Rand und bündig in ihrer linken Rundung, ohne Ring dazwischen */
+  .mf-chip .mf-country-flag {
     box-sizing: border-box;
-    width: 24px;
-    height: 24px;
+    width: calc(var(--control-height) + 2 * var(--control-border));
+    height: calc(var(--control-height) + 2 * var(--control-border));
     border-radius: 50%;
     overflow: hidden;
     flex-shrink: 0;
     background-size: cover;
     background-position: center;
-    margin-left: -8px;
-    margin-right: 4px;
+    margin-left: calc(-1 * (var(--chip-pad) + var(--control-border)));
   }
 
   /* Länderflagge in Tabellen-Zelle: kleiner Kreis links */
@@ -220,7 +220,7 @@
     align-self: stretch;
     display: flex;
     align-items: center;
-    padding: 0 2px;
+    padding: 0 0 0 2px;
     margin-left: 1px;
     position: relative;
   }
@@ -260,13 +260,12 @@
 /* ── Tablet ── */
 @media (min-width: 600px) and (pointer: coarse) {
   /* Pillen so hoch wie der Umkreis-Regler (nearby.css) */
-  .mf-chip { font-size: 18px; gap: 6px; padding-left: 14px; }
+  .mf-chip { font-size: 18px; gap: 6px; --chip-pad: 10px; }
   .mf-chip-count { font-size: 15px; }
   .mf-chip-go { gap: 6px; }
-  .mf-chip-remove { padding: 0 10px; }
+  .mf-chip-remove { padding: 0 6px 0 8px; }
   .mf-chip-remove i { font-size: 20px; }
   .mf-chip-locate { padding: 0; font-size: 22px; }
-  .mf-chip .mf-country-flag { width: var(--control-height); height: var(--control-height); margin-left: -14px; }
   .mobile-active-filters .filter-pill-clear-all { width: var(--control-height); height: var(--control-height); }
 
   /* Filter-Pane: 6-column grid (applied by JS), limit height, allow scroll */

@@ -25,7 +25,7 @@ im Phone-Block ausgeblendet. Karte: `#map` folgt `--mobile-ui-height`, `updateMa
 (mobile-filter.js) ruft danach `map.invalidateSize()` — nicht an anderer Stelle duplizieren.
 Details + Schnellprüfung: `docs/architektur.md` → „Mobile-Layout-Invarianten".
 
-### Phone-Suche — Eingabezeile nur im Filter-Pane
-Auf Phone (Touch ≤599px) liegt die Eingabezeile nur im geöffneten Filter-Pane (wird dorthin verschoben); die Lupe sitzt in der
-Nav-Spalte, das Pane liegt per z-index über der Liste, Chip-Leiste über der Liste, kein Auto-Fokus, Startzoom (`showArea`) ohne `--mobile-ui-height`-Padding
+### Phone-Suche — Eingabezeile immer sichtbar
+Die Eingabezeile steht auf allen Geräten unten in `.search-container`; `#filter-toggle-btn` (▴/▾, links in der Zeile) öffnet und schließt das Filter-Pane,
+das darüber liegt (nichts wird verschoben). Spalte links = `--nav-col` (`tokens.css`). Kein Auto-Fokus; Startzoom (`showArea`) ohne `--mobile-ui-height`-Padding
 (`#map` endet bereits über der Bottom-UI). Details: `docs/architektur.md` → „Phone-Suche".
