@@ -61,10 +61,6 @@ test('Switzerland: 4-stellig', () => {
   assert.equal(zfill('80', 'Switzerland'), '0080');
 });
 
-test('USA: 5-stellig', () => {
-  assert.equal(zfill('2', 'USA'), '00002');
-});
-
 test('Poland/Italy/Spain/France/Ukraine: 5-stellig', () => {
   assert.equal(zfill('1', 'Poland'), '00001');
   assert.equal(zfill('1', 'Italy'), '00001');
@@ -73,9 +69,9 @@ test('Poland/Italy/Spain/France/Ukraine: 5-stellig', () => {
   assert.equal(zfill('1', 'Ukraine'), '00001');
 });
 
-test('Netherlands/Luxemburg: 4-stellig', () => {
+test('Netherlands/Luxembourg: 4-stellig', () => {
   assert.equal(zfill('7', 'Netherlands'), '0007');
-  assert.equal(zfill('7', 'Luxemburg'), '0007');
+  assert.equal(zfill('7', 'Luxembourg'), '0007');
 });
 
 // ─── Unbekanntes Land: Passthrough (keine Padding-Länge bekannt) ────────────
@@ -85,11 +81,6 @@ test('unbekanntes Land → Passthrough (Länge unverändert)', () => {
 
 test('undefined Land → Passthrough', () => {
   assert.equal(zfill('42', undefined), '42');
-});
-
-test('Luxembourg (englische Schreibweise) NICHT in Map → Passthrough', () => {
-  // Quirk: die Map nutzt die Schreibweise "Luxemburg", nicht "Luxembourg".
-  assert.equal(zfill('12', 'Luxembourg'), '12');
 });
 
 // ─── Eingabe-Typen / Edge-Cases ─────────────────────────────────────────────

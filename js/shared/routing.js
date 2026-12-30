@@ -4,7 +4,7 @@ import AppConfig from './config.js';
 import { showToast } from './toast.js';
 import { zfill } from '../map/marker-manager.js';
 import { isTouch } from './layout-mode.js';
-import { citySlug, houseNumber, slug } from './place.js';
+import { citySlug, countryFromLanguages, houseNumber, slug } from './place.js';
 import { FILTER_LINKS, filtersFromLink } from '../search/filter-config.js';
 
 export class RoutingManager {
@@ -46,21 +46,7 @@ export class RoutingManager {
     this._ensureDataLoaded();
     if (!this._countries) return;
 
-    const userLangs = navigator.languages || [navigator.language];
-    const codeToName = {
-      'DE': 'Germany', 'AT': 'Austria', 'CH': 'Switzerland',
-      'FR': 'France', 'NL': 'Netherlands', 'BE': 'Belgium',
-      'IT': 'Italy', 'ES': 'Spain', 'UA': 'Ukraine', 'DK': 'Denmark'
-    };
-
-    let detectedCountry = null;
-    for (const lang of userLangs) {
-      const code = lang.split('-')[1]?.toUpperCase() || lang.split('-')[0]?.toUpperCase();
-      if (code && codeToName[code] && this._countries.includes(codeToName[code])) {
-        detectedCountry = codeToName[code];
-        break;
-      }
-    }
+    const detectedCountry = countryFromLanguages(navigator.languages || [navigator.language], this._countries);
 
     if (detectedCountry) {
       this._showPlace({ country: detectedCountry });

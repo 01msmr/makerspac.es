@@ -5,25 +5,12 @@
 
 /** @typedef {[number, number]} LatLng */
 import { appContext } from '../shared/app-context.js';
+import { COUNTRY } from '../shared/place.js';
 
 /** @typedef {{ geometry: { coordinates: [number, number] }, properties: Record<string, string> }} PhotonFeature */
 
-/** @type {Record<string, { name: string, center: LatLng }>} Länder des Formulars; `center`: Suche von hier aus, solange kein Pin gesetzt ist */
-const COUNTRIES = {
-  de: { name: 'Germany',     center: [51.0, 10.0] },
-  at: { name: 'Austria',     center: [47.5, 14.0] },
-  ch: { name: 'Switzerland', center: [46.8,  8.2] },
-  fr: { name: 'France',      center: [46.5,  2.0] },
-  nl: { name: 'Netherlands', center: [52.3,  5.3] },
-  be: { name: 'Belgium',     center: [50.5,  4.5] },
-  dk: { name: 'Denmark',     center: [56.0, 10.0] },
-  ua: { name: 'Ukraine',     center: [49.0, 32.0] },
-  lu: { name: 'Luxembourg',  center: [49.8,  6.1] },
-  it: { name: 'Italy',       center: [42.8, 12.6] },
-  es: { name: 'Spain',       center: [40.2, -3.6] },
-  pl: { name: 'Poland',      center: [52.1, 19.4] },
-  cz: { name: 'Czechia',     center: [49.8, 15.5] },
-};
+/** @type {Record<string, { name: string, center: LatLng }>} Länder des Formulars nach Kürzel; `center`: Suche von hier aus, solange kein Pin gesetzt ist */
+const COUNTRIES = Object.fromEntries(Object.entries(COUNTRY).map(([name, c]) => [c.code, { name, center: c.center }]));
 const OPENPLZ_COUNTRIES = ['de', 'at', 'ch'];
 const OPENPLZ_MAX_PAGES = 5;
 const PHOTON_LANGS = ['de', 'en', 'fr', 'it'];

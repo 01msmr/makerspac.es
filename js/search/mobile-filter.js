@@ -5,6 +5,7 @@ import { WEEKLY_ANY, STATUS_ANY } from './filter-config.js';
 import { isMobileUI, isTablet, isPhone, isTouch } from '../shared/layout-mode.js';
 import { asButton } from '../shared/keyboard.js';
 import { DropdownPager } from './dropdown-pager.js';
+import { countryFromLanguages } from '../shared/place.js';
 
 // Das Fenster schließt von selbst: so lange nach der letzten Berührung, dann kurz der Hinweis
 const CLOSE_AFTER_MS        = 8000;   // noch nichts gewählt
@@ -21,15 +22,6 @@ class MobileFilterUI {
   }
 
   // ISO 3166-1 alpha-2 → Länderbezeichnung (wie in locations.json verwendet)
-  static COUNTRY_CODE_MAP = {
-    'AT': 'Austria', 'BE': 'Belgium', 'CH': 'Switzerland', 'CZ': 'Czechia',
-    'DE': 'Germany', 'DK': 'Denmark', 'ES': 'Spain', 'FI': 'Finland',
-    'FR': 'France', 'GB': 'United Kingdom', 'GR': 'Greece', 'HU': 'Hungary',
-    'IE': 'Ireland', 'IT': 'Italy', 'LU': 'Luxembourg', 'NL': 'Netherlands',
-    'NO': 'Norway', 'PL': 'Poland', 'PT': 'Portugal', 'SE': 'Sweden',
-    'SK': 'Slovakia', 'UA': 'Ukraine', 'US': 'United States',
-  };
-
   init() {
     // Pfeil links in der Eingabezeile: ▴ öffnet das Filter-Pane, ▾ an derselben Stelle schließt es
     document.getElementById('filter-toggle-btn')?.addEventListener('click', () => this.sheet ? this.close() : this.open());
@@ -91,13 +83,7 @@ class MobileFilterUI {
   getUserCountry() {
     const available = appContext.searchFilter?.getUniqueCountries?.() || [];
     const langs = navigator.languages?.length ? Array.from(navigator.languages) : [navigator.language || ''];
-    for (const lang of langs) {
-      const code = lang.split('-')[1]?.toUpperCase();
-      if (!code) continue;
-      const name = MobileFilterUI.COUNTRY_CODE_MAP[code];
-      if (name && available.includes(name)) return name;
-    }
-    return null;
+    return countryFromLanguages(langs, available);
   }
 
   // ISO-Code für fi fi-XX Flag-Icons

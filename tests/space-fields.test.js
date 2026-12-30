@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { COUNTRIES, SPACE_STYLES, TIMES, WEEKDAYS, timeText } from '../js/shared/space-fields.js';
+import { COUNTRY } from '../js/shared/place.js';
 
 const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const template = read('.github/ISSUE_TEMPLATE/add-makerspace.yml');
@@ -16,9 +17,9 @@ test('GitHub-Vorlage: Länder, Art und Wochentage wie im Code', () => {
 
 test('Länder: jedes aus den Daten ist wählbar, übersetzt und auf der Karte bekannt', () => {
   const used = new Set(JSON.parse(read('locations.json')).map(l => l.loc.country));
-  const names = JSON.parse(read('lang.json')).countries, lookup = read('js/overlay/address-lookup.js');
+  const names = JSON.parse(read('lang.json')).countries;
   for (const c of used) assert.ok(COUNTRIES.includes(c), c);
-  for (const c of COUNTRIES) { assert.ok(names[c], `lang.json countries.${c}`); assert.match(lookup, new RegExp(`name: '${c}'`), c); }
+  for (const c of COUNTRIES) { assert.ok(names[c], `lang.json countries.${c}`); assert.ok(COUNTRY[c].code && COUNTRY[c].center, c); }
 });
 
 test('Uhrzeit: 30-Minuten-Raster, eine Schreibweise', () => {

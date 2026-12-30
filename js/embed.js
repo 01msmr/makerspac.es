@@ -6,6 +6,7 @@ import AppConfig, { createLeafletIcon, POPUP_OFFSET, useEvenPopupWidth } from '.
 import { buildPopupHTML } from './map/popup-builder.js';
 import { getTileMode, loadMaplibreIfNeeded, loadTrimmedStyle, MAPLIBRE_STYLE_URL } from './map/tile-loader.js';
 import { isWeeklyToday } from './data/date-utils.js';
+import { COUNTRY } from './shared/place.js';
 import { spaceState, statusColorVar, STATUS_ICONS } from './shared/colours.js';
 
 /** Text aus lang.json → embedMap.<key> */
@@ -324,8 +325,7 @@ class EmbedMapExtended {
   // ═══════════════════════════════════════════════════════════════════════════
 
   getLanguageForCountry(country) {
-    const map = { 'Germany': 'de', 'Austria': 'de', 'Switzerland': 'de', 'France': 'fr', 'Italy': 'it', 'Netherlands': 'nl', 'Belgium': 'nl', 'Denmark': 'da', 'Ukraine': 'uk', 'Poland': 'pl' };
-    return map[country] || 'en';
+    return COUNTRY[country]?.lang || 'en';
   }
 
   createLanguageSwitcher() {

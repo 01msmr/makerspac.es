@@ -18,29 +18,42 @@ export const CITY_ENGLISH = {
   'München': 'Munich', 'Köln': 'Cologne', 'Nürnberg': 'Nuremberg', 'Wien': 'Vienna', 'Zürich': 'Zurich', 'Genf': 'Geneva',
 };
 
-/** Ländername wie in locations.json → Länderkürzel (klein); hier, weil auch tools/build-spaces.js es ohne Browser braucht @type {Record<string, string>} */
-export const COUNTRY_CODES = {
-  'Germany':     'de',
-  'Austria':     'at',
-  'Switzerland': 'ch',
-  'France':      'fr',
-  'Netherlands': 'nl',
-  'Belgium':     'be',
-  'Italy':       'it',
-  'Spain':       'es',
-  'Ukraine':     'ua',
-  'Denmark':     'dk',
-  'Poland':      'pl',
-  'Czechia':     'cz',
-  'Luxembourg':  'lu',
+/**
+ * Länder — die eine Tabelle: Kürzel, Kartenmitte (Adresssuche ohne Pin), Postleitzahl (Muster, Beispiel, Länge für führende Nullen),
+ * Sprache der Einbettung (ohne Angabe: Englisch). Schlüssel = Ländername wie in locations.json; Reihenfolge = Auswahlliste des Formulars.
+ * @type {Record<string, { code: string, center: [number, number], postcode: [RegExp, string], pad?: number, lang?: string }>}
+ */
+export const COUNTRY = {
+  Germany:     { code: 'de', center: [51.0, 10.0], postcode: [/^\d{5}$/, '10115'],         pad: 5, lang: 'de' },
+  Austria:     { code: 'at', center: [47.5, 14.0], postcode: [/^\d{4}$/, '1010'],          pad: 4, lang: 'de' },
+  Switzerland: { code: 'ch', center: [46.8,  8.2], postcode: [/^\d{4}$/, '8001'],          pad: 4, lang: 'de' },
+  Belgium:     { code: 'be', center: [50.5,  4.5], postcode: [/^\d{4}$/, '9000'],          pad: 4, lang: 'nl' },
+  Luxembourg:  { code: 'lu', center: [49.8,  6.1], postcode: [/^\d{4}$/, '1009'],          pad: 4 },
+  Denmark:     { code: 'dk', center: [56.0, 10.0], postcode: [/^\d{4}$/, '2100'],          pad: 4, lang: 'da' },
+  Netherlands: { code: 'nl', center: [52.3,  5.3], postcode: [/^\d{4} [A-Z]{2}$/, '2312 PG'],       pad: 4, lang: 'nl' },
+  France:      { code: 'fr', center: [46.5,  2.0], postcode: [/^\d{5}$/, '75001'],         pad: 5, lang: 'fr' },
+  Italy:       { code: 'it', center: [42.8, 12.6], postcode: [/^\d{5}$/, '39100'],         pad: 5, lang: 'it' },
+  Spain:       { code: 'es', center: [40.2, -3.6], postcode: [/^\d{5}$/, '28001'],         pad: 5 },
+  Poland:      { code: 'pl', center: [52.1, 19.4], postcode: [/^\d{2}-\d{3}$/, '80-268'],         pad: 5, lang: 'pl' },
+  Ukraine:     { code: 'ua', center: [49.0, 32.0], postcode: [/^\d{5}$/, '02000'],         pad: 5, lang: 'uk' },
+  Czechia:     { code: 'cz', center: [49.8, 15.5], postcode: [/^\d{3} \d{2}$/, '110 00'] },
 };
-
+const column = (/** @type {'code'|'postcode'} */ key) => Object.fromEntries(Object.entries(COUNTRY).map(([name, c]) => [name, c[key]]));
+/** Ländername → Länderkürzel (klein) @type {Record<string, string>} */
+export const COUNTRY_CODES = /** @type {any} */ (column('code'));
 /** Postleitzahl je Land: Muster und Beispiel. Unbekannte Länder: alles zulässig @type {Record<string, [RegExp, string]>} */
-export const POSTCODE_FORMATS = {
-  Germany: [/^\d{5}$/, '10115'], Austria: [/^\d{4}$/, '1010'], Switzerland: [/^\d{4}$/, '8001'], Belgium: [/^\d{4}$/, '9000'],
-  Luxembourg: [/^\d{4}$/, '1009'], Denmark: [/^\d{4}$/, '2100'], Netherlands: [/^\d{4} [A-Z]{2}$/, '2312 PG'], France: [/^\d{5}$/, '75001'],
-  Italy: [/^\d{5}$/, '39100'], Spain: [/^\d{5}$/, '28001'], Poland: [/^\d{2}-\d{3}$/, '80-268'], Ukraine: [/^\d{5}$/, '02000'], Czechia: [/^\d{3} \d{2}$/, '110 00'],
-};
+export const POSTCODE_FORMATS = /** @type {any} */ (column('postcode'));
+
+/** Land des Nutzers nach den Browser-Sprachen („de-AT“ → Austria, „de“ → Germany), nur eines aus `available` */
+export function countryFromLanguages(/** @type {readonly string[]} */ languages, /** @type {string[]} */ available) {
+  for (const lang of languages) {
+    const [language, region] = lang.split('-');
+    const code = (region || language || '').toLowerCase();
+    const name = available.find(n => COUNTRY[n]?.code === code);
+    if (name) return name;
+  }
+  return null;
+}
 /** Eingabe in die Schreibweise des Landes: „2312pg“ → „2312 PG“, „80268“ → „80-268“ */
 export function normalizePostcode(/** @type {string} */ plz, /** @type {string} */ country) {
   const text = plz.trim();
@@ -76,10 +89,9 @@ export const citySlug = (/** @type {string} */ city) => slug(/** @type {Record<s
  * @returns {string}
  */
 export function zfill(plz, country) {
-  const expectedLengths = { Germany: 5, Austria: 4, Belgium: 4, Switzerland: 4, Poland: 5, USA: 5, Italy: 5, Spain: 5, France: 5, Luxemburg: 4, Netherlands: 4, Ukraine: 5 };
   if (!plz) return '';   // unbekannt: nichts zeigen (nicht „00000“)
   const plzStr = String(plz);
-  const expectedLength = expectedLengths[country] || plzStr.length;
+  const expectedLength = COUNTRY[country]?.pad || plzStr.length;
   return plzStr.padStart(expectedLength, '0');
 }
 

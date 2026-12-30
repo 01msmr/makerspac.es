@@ -125,7 +125,7 @@
 | `keyboard.js` | Bedienung ohne Maus (Leaf): `asButton()` macht `<div>`/`<span>` zu benannten Knöpfen mit Tabulator-Halt, `initKeyboard()` = Enter/Leertaste → Klick, `arrowKeys()` für Auswahlfelder, `announce()` für Vorlese-Programme. Wächter: `tests/browser/keyboard.test.js` | `asButton`, `initKeyboard`, `arrowKeys`, `announce` |
 | `close-button.js` | Das eine Schließen-× aller Fenster (Leaf, nur von nachgeladenen Fenstern importiert; Aussehen `css/close-button.css`) | `closeButtonHtml` |
 | `pointer.js` | Hover nur durch eigene Mausbewegung, nicht wenn etwas unter den ruhenden Zeiger rutscht (Leaf; Pins und Kreise) | `onRealHover` |
-| `place.js` | Reine Regeln: Adress-Kürzel (`slug`, `citySlug`), Postleitzahl (`zfill`), Entfernung, `escapeHtml` — gemeinsam für Karte und erzeugte Seiten (Leaf, kein DOM) | exports |
+| `place.js` | Reine Regeln: Adress-Kürzel (`slug`, `citySlug`), Ländertabelle `COUNTRY` (Kürzel, Kartenmitte, Postleitzahl, Sprache; `countryFromLanguages`), Postleitzahl (`zfill`), Entfernung, `escapeHtml` — gemeinsam für Karte und erzeugte Seiten (Leaf, kein DOM) | exports |
 | `space-fields.js` | Auswahlwerte eines Space (Länder, Art, Wochentage, 30-Minuten-Zeiten) für Formular und Admin; GitHub-Vorlage per Test gleich | `COUNTRIES`, `SPACE_STYLES`, `WEEKDAYS`, `TIMES`, `timeText`, `selectValue` |
 | `submission-check.js` | Vorprüfung für Formular und Admin-Karte (Koordinaten, PLZ, Hausnummer, Adressen, Uhrzeit, Gründungsjahr); Grenzen auch für `validate-locations.js` | `submissionProblems`, `BOUNDS` |
 | `issue-patterns.js` | Wie Vorschläge in GitHub-Issues stehen (Muster, Labels, Titel) — SSOT für Review-Seite, Apply-Skripte und Crawler | `RE_*`, `OK_LABEL`, `PROBLEM_LABEL`, `*_PREFIX`, `hasLabel` |
