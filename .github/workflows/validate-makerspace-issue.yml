@@ -146,7 +146,7 @@ jobs:
               } else {
                 const isCorrection = !!fields['Existing ID'];
                 const label = isCorrection ? 'update-space' : 'add-space';
-                commentBody += `\n---\n*Ein Maintainer kann jetzt das Label \`${label}\` setzen, um den PR zu erstellen.*`;
+                commentBody += `\n---\n*Ein Maintainer kann jetzt die Einsendung übernehmen (Admin „übernehmen“ oder Label \`${label}\`).*`;
               }
             }
 
