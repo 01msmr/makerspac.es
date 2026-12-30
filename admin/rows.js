@@ -46,8 +46,8 @@ export function buildInputs(key, value, options = null) {
     const init = Object.assign(document.createElement('input'), { type: 'date', value, min: '1900-01-01', max: new Date().toISOString().slice(0, 10) }); init.dataset.f = 'init'; init.ariaLabel = 'Vereinsgründung';
     wrap.append(init);
   } else if (key === 'disabled') {
-    const label = document.createElement('label'); label.className = 'off-check';
-    label.append(Object.assign(document.createElement('input'), { type: 'checkbox', checked: !value }), 'auf der Karte und in der Liste (ohne Häkchen ausgeblendet, Daten bleiben gespeichert)');
+    const label = document.createElement('label'); label.className = 'off-check'; label.title = 'Ohne Häkchen ausgeblendet; die Daten bleiben gespeichert';
+    label.append(Object.assign(document.createElement('input'), { type: 'checkbox', checked: !value }), 'auf Karte und Liste');
     wrap.append(label);
   } else if (options) {   // feste Auswahl (Land, Art); ein unbekannter Wert bleibt sichtbar
     const select = document.createElement('select');
