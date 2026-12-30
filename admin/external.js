@@ -94,7 +94,7 @@ export function externalRows(item, space, ctx) {
   reject.dataset.kind = 'reject';
   const run = async (kind, work) => {
     accept.disabled = reject.disabled = true;
-    try { await work(); ctx.audit?.(item.number, kind); ctx.toast(`#${item.number} ${kind === 'ok' ? 'übernommen – der Workflow läuft' : 'abgelehnt'}`, kind === 'ok' ? 'ok' : 'no'); await ctx.done(item); }
+    try { await work(); ctx.audit?.(item.number, kind); ctx.toast(`#${item.number} ${kind === 'ok' ? 'übernommen – der Workflow läuft' : 'abgelehnt'}`, kind === 'ok' ? 'ok' : 'no'); await ctx.done(item, kind); }
     catch (err) { message.textContent = `Fehler: ${err.message}`; accept.disabled = reject.disabled = false; }
   };
   accept.addEventListener('click', () => {

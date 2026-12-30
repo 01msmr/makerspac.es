@@ -68,12 +68,16 @@ function release() {
 }
 
 /** Eine Einsendung von außen ist entschieden: Bleibt beim Space nichts offen, geht es zum nächsten (nie festhalten) */
-const finishExtern = id => async done => {
+const finishExtern = id => async (done, kind) => {
   state.decidedExtern.add(done.number);
+  const name = state.locations.get(id)?.name;
+  state.undo.push({ spaceId: id, name, extern: done, records: [{ type: kind, number: done.number }] });
+  if (state.undo.length > 12) state.undo.shift();
   const g = state.groups.get(id);
   g.extern = g.extern.filter(i => i.number !== done.number);
   const next = g.extern.length || Object.keys(g.proposals).length ? id : state.queue[state.queue.indexOf(id) + 1];
   state.pinned = null;
+  if (kind === 'reject') toast(`${name}: Einsendung #${done.number} verworfen`, 'ok', { withUndo: true, onUndo: undo });
   await swap(() => { rebuild(next); ctx.onChange?.(); show(); });
 };
 
@@ -466,7 +470,8 @@ function show(restore = null) {
   const trs = FIELDS.map(f => buildRow(f, sp, restore));
   state.rows = new Map(FIELDS.map((f, i) => [f.key, { tr: trs[i], number: sp.proposals[f.key]?.number ?? null }]));
   const outside = (state.groups.get(id)?.extern ?? []).flatMap(item => externalRows(item, applyEnrichment(state.locations.get(id), state.enrichment[String(id)]), {
-    gh, toast, audit,
+    gh, audit,
+    toast: (text, tone) => { if (tone !== 'no') toast(text, tone); },   // Verworfenes meldet finishExtern selbst, mit „Rückgängig“
     done: finishExtern(id),
   }));
   $('sp-rows').replaceChildren(...outside, ...trs);
@@ -721,16 +726,30 @@ async function revert(rec) {
   return null;
 }
 
+/** Wieder geöffnete Einsendung zeigen, auch wenn GitHubs Liste noch nachhinkt */
+function restoreExtern(id, issue) {
+  const g = state.groups.get(id) ?? { spaceId: id, proposals: {} };
+  if (!g.extern?.some(i => i.number === issue.number)) (g.extern ??= []).push(issue);
+  state.groups.set(id, g);
+}
+
 /** Rückgängig: GitHub-Stand zurücksetzen und den Space MIT allen zuletzt gesetzten Häkchen/Werten wieder öffnen */
 async function undo() {
   if (state.busy) return;   // vor dem pop: sonst ginge der Eintrag verloren
   const entry = state.undo.pop();
   if (!entry) return;
+  // Übernommenes von außen läuft schon im Workflow: sagen, nicht still eine ältere Entscheidung zurücknehmen
+  if (entry.extern && entry.records[0].type === 'ok') {
+    $('sp-act-z').hidden = state.undo.length === 0;
+    toast(`#${entry.extern.number} ist schon übernommen und lässt sich nicht zurücknehmen`, 'warn'); return;
+  }
   state.busy = true;
   const warnings = [];
   try {
     for (const rec of [...entry.records].reverse()) { const w = await revert(rec); if (w) warnings.push(w); }
+    if (entry.extern) state.decidedExtern.delete(entry.extern.number);
     await loadIssues();
+    if (entry.extern) restoreExtern(entry.spaceId, entry.extern);
   } catch (err) {
     state.busy = false; state.undo.push(entry);
     toast(`Rückgängig fehlgeschlagen: ${err.message}`, 'no'); return;
