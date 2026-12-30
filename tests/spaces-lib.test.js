@@ -150,7 +150,7 @@ const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 
 test('11: Tasten — nie e l w a s d (Vivaldi), keine Ziffern; y n ä z und ← →', () => {
   const js = read('admin/spaces.js');
-  const keys = [...js.matchAll(/k === '(.)'/g)].map(m => m[1]).filter(k => /[a-zäöü]/.test(k));
+  const keys = [...read('admin/actions.js').matchAll(/^  \['\w+', '(.)', /gm)].map(m => m[1]);   // die eine Entscheider-Leiste aller Reiter
   assert.deepEqual(keys.sort(), ['n', 'y', 'z', 'ä']);
   assert.ok(!keys.some(k => 'elwasd'.includes(k)));
   assert.ok(!/\/\^\[0-\d\]\$\//.test(js), 'keine Ziffern-Tasten (Zoom/Tab-Wechsel im Browser)');

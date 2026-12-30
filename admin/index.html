@@ -56,21 +56,16 @@
     </div>
     <div id="sp-layout" class="sp-layout">
       <div id="sp-main">
-        <main id="sp-card" hidden>
+        <main id="sp-card" class="card" hidden>
           <p id="sp-meta"></p>
           <p id="sp-sources" aria-label="Quellen"></p>
           <div id="sp-free"></div>
           <table id="sp-rows"></table>
           <p id="sp-msg" role="status"></p>
-          <div class="sp-actions">
-            <button type="button" id="sp-act-y" data-tone="ok"><kbd>y</kbd> übernehmen</button>
-            <button type="button" id="sp-act-l" data-tone="warn"><kbd>ä</kbd> später</button>
-            <button type="button" id="sp-act-n" data-tone="no" aria-label="verwerfen" title="verwerfen"><kbd>n</kbd> <i class="fas fa-trash" aria-hidden="true"></i><span>verwerfen</span></button>
-            <button type="button" id="sp-act-z" data-tone="neutral" hidden><kbd>z</kbd> zurück</button>
-          </div>
+          <div id="sp-bar"></div>   <!-- Entscheider-Leiste (actions.js) -->
           <p id="sp-keys"><kbd>y</kbd> übernehmen · <kbd>n</kbd> verwerfen · <kbd>ä</kbd> später · <kbd>z</kbd> zurück · <kbd>←</kbd> <kbd>→</kbd> Bearbeiten-Auswahl</p>
         </main>
-        <p id="sp-done" hidden></p>
+        <p id="sp-done" class="card" hidden></p>
       </div>
       <div id="sp-split" role="separator" aria-orientation="vertical" aria-label="Breite des Seitenfensters" tabindex="0" title="Ziehen (oder ← → bei Fokus) ändert die Breite des Seitenfensters"><span class="grip"></span></div>
       <aside id="sp-pane" aria-label="Webseite zum Space">

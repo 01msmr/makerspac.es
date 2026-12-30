@@ -1,6 +1,7 @@
 // admin/spaces.js — Reiter „Spaces“ der Review-Seite: ein Space = eine Karte mit allen Eigenschaften (adr/009).
 // Läuft IM Admin (admin.js: Login/Token, Daten, Toasts, Übernehmen). Schreibt NUR Issues (Label/Body/Status/neu anlegen);
 // Daten schreibt ausschließlich der Apply-Workflow (adr/006).
+import { actionBar, actionForKey } from './actions.js';
 import { externalRows } from './external.js';
 import { externalUpdate } from './admin-lib.js';
 import { applyEnrichment } from '../js/data/enrichment-merge.js';
@@ -80,6 +81,16 @@ const finishExtern = id => async (done, kind) => {
   if (kind === 'reject') toast(`${name}: Einsendung #${done.number} verworfen`, 'ok', { withUndo: true, onUndo: undo });
   await swap(() => { rebuild(next); ctx.onChange?.(); show(); });
 };
+
+// ─── Entscheider-Leiste: was gerade nicht geht, ist grau ─────────────────
+let bar = null;
+/** Übernommenes von außen läuft schon im Workflow und lässt sich nicht zurücknehmen */
+const canUndo = () => { const top = state.undo.at(-1); return !!top && !(top.extern && top.records[0].type === 'ok'); };
+function syncBar() {
+  if (!bar) return;
+  const g = state.groups.get(state.current), open = !!g && (Object.keys(g.proposals).length > 0 || !!g.extern?.length);
+  bar.enable('later', open); bar.enable('reject', open); bar.enable('undo', canUndo());
+}
 
 // ─── Laden ───────────────────────────────────────────────────────────────
 async function loadIssues() {
@@ -449,7 +460,7 @@ function buildRow(f, sp, restore) {
 
 function show(restore = null) {
   const id = state.current;
-  $('sp-act-z').hidden = state.undo.length === 0;
+  syncBar();
   const pos = state.queue.indexOf(id);
   $('counter').textContent = id == null ? '' : `${pos + 1} /${state.queue.length}`;
   if (id == null) {
@@ -470,12 +481,15 @@ function show(restore = null) {
   const trs = FIELDS.map(f => buildRow(f, sp, restore));
   state.rows = new Map(FIELDS.map((f, i) => [f.key, { tr: trs[i], number: sp.proposals[f.key]?.number ?? null }]));
   const outside = (state.groups.get(id)?.extern ?? []).flatMap(item => externalRows(item, applyEnrichment(state.locations.get(id), state.enrichment[String(id)]), {
-    gh, audit,
+    gh, audit, later, undo, canUndo: canUndo(),
     toast: (text, tone) => { if (tone !== 'no') toast(text, tone); },   // Verworfenes meldet finishExtern selbst, mit „Rückgängig“
     done: finishExtern(id),
   }));
   $('sp-rows').replaceChildren(...outside, ...trs);
   $('sp-card').classList.toggle('has-extern', outside.length > 0);
+  // Ohne eigene Vorschläge gilt die Leiste unten der Einsendung – dann keine zweite darüber
+  $('sp-card').classList.toggle('only-extern', outside.length > 0 && !Object.keys(sp.proposals).length);
+  syncBar();
   $('sp-free').replaceChildren(buildFreeText(sp));
   msg('');
   const lock = spaceLock(state.groups.get(id), me()?.login);
@@ -658,7 +672,7 @@ async function decide(kind) {
   const sp = spaceModel();
   // Nur eine Änderung von außen offen: die gewohnten Tasten und Knöpfe gelten ihr
   if (!Object.keys(sp.proposals).length) {
-    const button = $('sp-rows').querySelector(`.extern-actions button[data-kind="${kind === 'reject' ? 'reject' : 'ok'}"]`);
+    const button = $('sp-rows').querySelector(`.extern-actions button[data-act="${kind === 'reject' ? 'reject' : 'ok'}"]`);
     if (button) { button.click(); return; }
   }
   const stale = [...state.rows].some(([key, r]) => r.number !== (sp.proposals[key]?.number ?? null));   // Vorschlags-Nummern beim Aufbau ↔ jetzt
@@ -740,7 +754,7 @@ async function undo() {
   if (!entry) return;
   // Übernommenes von außen läuft schon im Workflow: sagen, nicht still eine ältere Entscheidung zurücknehmen
   if (entry.extern && entry.records[0].type === 'ok') {
-    $('sp-act-z').hidden = state.undo.length === 0;
+    syncBar();
     toast(`#${entry.extern.number} ist schon übernommen und lässt sich nicht zurücknehmen`, 'warn'); return;
   }
   state.busy = true;
@@ -768,14 +782,10 @@ async function undo() {
 
 // ─── Aktivieren / Deaktivieren (Reiter) ─────────────────────────────────
 function onKey(e) {
-  if (!state.active || e.ctrlKey || e.metaKey || e.altKey) return;
-  if (/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) || e.target.closest?.('#sp-split')) return;
-  const k = e.key.toLowerCase();
-  if (k === 'y') decide('ok');
-  else if (k === 'n') decide('reject');
-  else if (k === 'ä') later();
-  else if (k === 'z') undo();
-  else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') stepMode(e.key === 'ArrowRight' ? 1 : -1);
+  if (!state.active) return;
+  const action = actionForKey(e);
+  if (action) ({ ok: () => decide('ok'), reject: () => decide('reject'), later, undo })[action]();
+  else if (!e.ctrlKey && !e.metaKey && !e.altKey && !/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) && !e.target.closest?.('#sp-split') && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) stepMode(e.key === 'ArrowRight' ? 1 : -1);
   else return;
   e.preventDefault();
 }
@@ -810,10 +820,8 @@ function trackStickyOffsets() {
 
 export function initSpaces(context) {
   ctx = context;
-  $('sp-act-y').addEventListener('click', () => decide('ok'));
-  $('sp-act-n').addEventListener('click', () => decide('reject'));
-  $('sp-act-l').addEventListener('click', later);
-  $('sp-act-z').addEventListener('click', undo);
+  bar = actionBar({ ok: () => decide('ok'), reject: () => decide('reject'), later, undo });
+  $('sp-bar').replaceWith(bar.el);
   $('sp-find').addEventListener('change', e => openSpace(e.target.value));
   document.addEventListener('keydown', onKey);
   initPane();

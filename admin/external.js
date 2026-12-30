@@ -2,6 +2,7 @@
 // „Übernehmen“ schreibt die (geprüften, ggf. korrigierten) Werte in das Issue und setzt add-space/update-space: den Rest macht der
 // vorhandene Workflow. Nichts Fremdes wird selbsttätig geladen; Links öffnen nur auf Klick in einem neuen Tab. Nur textContent.
 
+import { actionBar } from './actions.js';
 import { formBoxes, formEdits, rewriteFormBody, senderOf } from './admin-lib.js';
 
 const REPO = '01msmr/makerspac.es';
@@ -88,16 +89,16 @@ export function externalRows(item, space, ctx) {
   syncMap();
 
   const message = el('span', { className: 'ext-msg' });
-  const accept = el('button', { type: 'button', textContent: 'Von außen übernehmen' });
-  accept.dataset.kind = 'ok';
-  const reject = el('button', { type: 'button', textContent: 'Ablehnen' });
-  reject.dataset.kind = 'reject';
+  // dieselbe Leiste wie überall
+  const bar = actionBar({ ok: () => accept(), reject: () => reject(), later: ctx.later, undo: ctx.undo });
+  bar.enable('undo', !!ctx.canUndo);
+  const busy = on => { bar.button.ok.disabled = bar.button.reject.disabled = on; };
   const run = async (kind, work) => {
-    accept.disabled = reject.disabled = true;
+    busy(true);
     try { await work(); ctx.audit?.(item.number, kind); ctx.toast(`#${item.number} ${kind === 'ok' ? 'übernommen – der Workflow läuft' : 'abgelehnt'}`, kind === 'ok' ? 'ok' : 'no'); await ctx.done(item, kind); }
-    catch (err) { message.textContent = `Fehler: ${err.message}`; accept.disabled = reject.disabled = false; }
+    catch (err) { message.textContent = `Fehler: ${err.message}`; busy(false); }
   };
-  accept.addEventListener('click', () => {
+  const accept = () => {
     const values = new Map();
     for (const r of readers) {
       const v = r.include.checked ? r.read() : null;
@@ -109,8 +110,8 @@ export function externalRows(item, space, ctx) {
       await ctx.gh(`/repos/${REPO}/issues/${item.number}`, { method: 'PATCH', body: { body: rewriteFormBody(item.body, values) } });
       await ctx.gh(`/repos/${REPO}/issues/${item.number}/labels`, { method: 'POST', body: { labels: [space ? 'update-space' : 'add-space'] } });
     });
-  });
-  reject.addEventListener('click', () => run('reject', () => ctx.gh(`/repos/${REPO}/issues/${item.number}`, { method: 'PATCH', body: { state: 'closed', state_reason: 'not_planned' } })));
-  const actions = el('tr', { className: 'extern extern-actions' }, el('td', { colSpan: 4 }, accept, ' ', reject, ' ', map, ' ', message));
+  };
+  const reject = () => run('reject', () => ctx.gh(`/repos/${REPO}/issues/${item.number}`, { method: 'PATCH', body: { state: 'closed', state_reason: 'not_planned' } }));
+  const actions = el('tr', { className: 'extern extern-actions' }, el('td', { colSpan: 4 }, map, ' ', message, bar.el));
   return [full, ...rows, actions];
 }

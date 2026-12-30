@@ -1,5 +1,6 @@
 // admin/admin.js — Rahmen der Review-Seite: Anmeldung, Datenstand, Listen- und Probleme-Reiter, „Übernehmen“.
 // Geprüft wird im Reiter „Spaces“ (spaces.js). Die Seite schreibt NUR Issues und löst den Apply-Workflow aus; Daten schreibt ausschließlich GitHub (adr/006).
+import { actionBar, actionForKey } from './actions.js';
 import { externalRows } from './external.js';
 import {
   REPO, AUTO_APPLY_COUNT, autoApplyDelay,
@@ -31,7 +32,7 @@ let token = '';
 try { token = localStorage.getItem('admin-pat') || ''; } catch { /* privater Modus */ }
 
 /** ok = freigegebene, noch nicht übernommene Vorschläge (alle Arten): Anzahl + Zeitpunkt des jüngsten · list = offener Reiter: 'spaces', 'problems' oder eine Listen-Gruppe */
-const state = { ok: { count: 0, last: 0 }, dataSha: '', dataAt: 0, problems: { runs: [], stuck: [] }, me: null, list: null, inboxItems: [], locations: new Map(), enrichment: {}, busy: false };
+const state = { decidedNew: new Set(), rejectedNew: [], ok: { count: 0, last: 0 }, dataSha: '', dataAt: 0, problems: { runs: [], stuck: [] }, me: null, list: null, inboxItems: [], locations: new Map(), enrichment: {}, busy: false };
 
 async function gh(path, { method = 'GET', body } = {}) {
   const res = await fetch(`${API}${path}`, {
@@ -212,6 +213,36 @@ async function loadInbox() {
 
 const el = (tag, className, kids) => { const e = Object.assign(document.createElement(tag), { className }); e.append(...kids); return e; };
 
+async function refreshNew(restored) {
+  await loadInbox();
+  state.inboxItems = state.inboxItems.filter(i => !state.decidedNew.has(i.number));
+  if (restored && !state.inboxItems.some(i => i.number === restored.number)) state.inboxItems.push(restored);   // GitHubs Liste hinkt manchmal nach
+  updateBar();
+  if (state.list === 'add') renderList('add'); else showList('add');
+}
+
+/** Verworfene neue Einsendung wieder öffnen */
+async function undoNew() {
+  const last = state.rejectedNew.pop();
+  if (!last) return;
+  try {
+    await gh(`/repos/${REPO}/issues/${last.number}`, { method: 'PATCH', body: { state: 'open' } });
+    audit(last.number, 'undo');
+    state.decidedNew.delete(last.number);
+    await refreshNew(last);
+  } catch (err) { state.rejectedNew.push(last); toast(`Rückgängig fehlgeschlagen: ${err.message}`, 'no'); }
+}
+
+// Tasten wie in den anderen Reitern: sie gelten der obersten neuen Einsendung
+document.addEventListener('keydown', e => {
+  const action = state.list === 'add' && actionForKey(e);
+  if (action === 'undo') { e.preventDefault(); undoNew(); return; }
+  const button = action && $('inbox').querySelector(`.extern-actions button[data-act="${action}"]`);
+  if (!button) return;
+  e.preventDefault();
+  button.click();
+});
+
 function renderList(key) {
   const box = $('inbox');
   if (key === 'candidate') {
@@ -219,6 +250,7 @@ function renderList(key) {
       items: () => (state.list === 'candidate' ? groupInbox(state.inboxItems).candidate || [] : null),
       locations: () => state.locations.values(),
       gh, toast, audit,
+      undone: () => { state.ok = { ...state.ok, count: Math.max(0, state.ok.count - 1) }; updateBar(); },
       decided: ok => { if (ok) state.ok = { count: state.ok.count + 1, last: Date.now() }; updateBar(); },
     });
     return;
@@ -229,7 +261,11 @@ function renderList(key) {
   const h = document.createElement('h2');
   h.textContent = `${heading} (${list.length})`;
   box.append(h);
-  if (!list.length) { box.append('Nichts offen.'); return; }
+  if (!list.length) {
+    const bar = key === 'add' ? actionBar({ undo: undoNew }) : null;
+    bar?.enable('undo', !!state.rejectedNew.length);
+    box.append(el('div', 'card', [Object.assign(document.createElement('p'), { textContent: 'Nichts offen.' }), ...(bar ? [bar.el] : [])])); return;
+  }
   const ul = document.createElement('ul');
   let first = null;   // die erste Seite steht gleich rechts
   for (const it of list) {
@@ -253,7 +289,18 @@ function renderList(key) {
       first ??= [page, `#${it.number}`];
     }
     // Fremder neuer Space: dieselben änderbaren Zeilen wie im Reiter „Spaces“
-    if (sender && key === 'add') li.append(el('table', 'ext-table', externalRows(it, null, { gh, toast, audit, done: async () => { await loadInbox(); renderList(key); updateBar(); } })));
+    if (sender && key === 'add') {
+      li.className = 'card has-extern';
+      li.replaceChildren(el('table', 'ext-table', externalRows(it, null, {
+        gh, audit, later: () => ul.append(li), undo: undoNew, canUndo: !!state.rejectedNew.length,
+        toast: (text, tone) => toast(text, tone, tone === 'no' ? { withUndo: true, onUndo: undoNew } : {}),
+        done: async (done, kind) => {
+          // Übernommenes läuft schon im Workflow: davor geht es nicht zurück
+          if (kind === 'reject') state.rejectedNew.push(done); else state.rejectedNew.length = 0;
+          state.decidedNew.add(done.number); await refreshNew();
+        },
+      })));
+    }
     ul.append(li);
   }
   box.append(ul);

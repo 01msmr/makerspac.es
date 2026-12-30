@@ -29,7 +29,8 @@
 .sp-actions button[data-tone="no"] { background: var(--space-closed); }
 .sp-actions button[data-tone="warn"] { background: var(--space-unknown); }
 .sp-actions button[data-tone="neutral"] { background: var(--hover-text-color); }
-#sp-act-n i { display: none; }
+.sp-actions button :is(i, .glyph) { display: none; }
+.sp-actions button:disabled { filter: grayscale(1); opacity: .35; }
 .sp-actions button:hover:not(:disabled) { filter: brightness(1.12); }
 .sp-actions button kbd { font-size: 1.05rem; padding: .1rem .5rem; }
 .sp-actions button kbd { background: #fff; border-color: #fff; font-weight: 700; }   /* Tasten-Kürzel invertiert: Farbe des Knopfes auf weißem Grund */
@@ -53,7 +54,7 @@
 #sp-mode label { display: inline-flex; align-items: center; gap: .25rem; cursor: pointer; white-space: nowrap; }
 #sp-mode input { margin: 0; accent-color: var(--focus-color); }
 
-#sp-card { margin: .75rem 0 .75rem; padding: 1rem; max-width: 80rem; background: var(--dropdown-bg); border: 1px solid var(--dropdown-border); border-radius: 8px; }
+.card { margin: .75rem 0 .75rem; padding: 1rem; max-width: 80rem; background: var(--dropdown-bg); border: 1px solid var(--dropdown-border); border-radius: 8px; }
 /* Titel („#73 Makerspace …“) steht links in der festen zweiten Leiste, rechts daneben Zähler/Prüfer/Stand */
 #sp-title { margin: 0; font-size: 1.2rem; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem; }
 #sp-title[hidden] { display: none; }
@@ -107,21 +108,22 @@
 @media (max-width: 767px) {
   #bar { padding: .5rem .4rem; }
   #spaces-view { padding: 0 .4rem .5rem; }
-  #sp-card { margin: .5rem 0; padding: .75rem; }
+  .card { margin: .5rem 0; padding: .75rem; }
   .sp-actions { position: sticky; bottom: 0; z-index: 5; margin: .75rem -.75rem -.75rem; padding: .5rem .75rem; background: var(--dropdown-bg); border-top: 1px solid var(--dropdown-border); }
-  .sp-actions kbd, #sp-act-z { display: none; }
+  .sp-actions kbd { display: none; }
   .sp-actions { flex-wrap: nowrap; }
-  /* „verwerfen“ nur als Papierkorb: die drei Knöpfe bleiben in einer Zeile */
-  .sp-actions #sp-act-n { flex: 0 0 3.5rem; margin-left: .4rem; padding-inline: 0; }
-  #sp-act-n i { display: inline; }
-  #sp-act-n span { display: none; }
-  #sp-rows, #sp-rows tbody, #sp-rows tr, #sp-rows th, #sp-rows td { display: block; width: auto; }
-  #sp-rows tr { padding: .4rem 0; border-bottom: 1px solid var(--dropdown-alt-border); }
-  #sp-rows th, #sp-rows td { border: 0; padding: .15rem .25rem; }
-  #sp-rows th { width: auto; }
-  #sp-rows input[type="text"] { width: 100%; max-width: 100%; box-sizing: border-box; }
+  /* „verwerfen“ und „zurück“ nur als Zeichen: alle vier Knöpfe bleiben in einer Zeile */
+  .sp-actions button:is([data-tone="no"], [data-tone="neutral"]) { flex: 0 0 2.9rem; padding-inline: 0; }
+  .sp-actions button:is([data-tone="no"], [data-tone="neutral"]) :is(i, .glyph) { display: inline; }
+  .sp-actions button:is([data-tone="no"], [data-tone="neutral"]) span { display: none; }
+  :is(#sp-rows, .ext-table), :is(#sp-rows, .ext-table) tbody, :is(#sp-rows, .ext-table) tr, :is(#sp-rows, .ext-table) th, :is(#sp-rows, .ext-table) td { display: block; width: auto; }
+  :is(#sp-rows, .ext-table) tr { padding: .4rem 0; border-bottom: 1px solid var(--dropdown-alt-border); }
+  :is(#sp-rows, .ext-table) th, :is(#sp-rows, .ext-table) td { border: 0; padding: .15rem .25rem; }
+  :is(#sp-rows, .ext-table) th { width: auto; }
+  :is(#sp-rows, .ext-table) input[type="text"] { width: 100%; max-width: 100%; box-sizing: border-box; }
   .weekly-in { gap: .3rem; }
-  .sp-actions button { flex: 1 1 0; min-width: 0; padding-inline: .3rem; min-height: 44px; }
+  .sp-actions { gap: .4rem; }
+  .sp-actions button { flex: 1 1 0; min-width: 0; padding-inline: .1rem; min-height: 44px; font-size: 1rem; white-space: nowrap; }
   #sp-keys { display: none; }
 }
 @media (pointer: coarse) {
@@ -199,18 +201,13 @@
 /* Entscheider-Knöpfe (Desktop): breiter, klarer Abstand, alle in EINER Zeile.
    Tasten-Kürzel (kbd) immer linksbündig am Knopfrand, Text zentriert im verbleibenden Platz (links Platz per padding reserviert). */
 @media (min-width: 768px) {
-  .sp-actions { flex-wrap: nowrap; gap: 1.5rem; }
-  .sp-actions button { position: relative; flex: 1 1 0; min-width: 0; padding: .7rem .5rem .7rem 2.8rem; white-space: nowrap; display: flex; align-items: center; justify-content: center; text-align: center; }
-  /* Desktop + Tablet: Entscheider-Leiste bleibt beim Scrollen unten fixiert (wie auf Phone; Kopfzeile/Leiste oben sind ab 768 px ebenfalls fest) */
+  .sp-actions { flex-wrap: nowrap; gap: 1rem; }
+  .sp-actions button { position: relative; flex: 1 1 0; min-width: 0; padding: .7rem .25rem .7rem 2.1rem; font-size: .95rem; white-space: nowrap; display: flex; align-items: center; justify-content: center; text-align: center; }
   .sp-actions { position: sticky; bottom: 0; z-index: 5; margin: .75rem -1rem -1rem; padding: .6rem 1rem; background: var(--dropdown-bg); border-top: 1px solid var(--dropdown-border); border-radius: 0 0 8px 8px; }
-  .sp-actions button kbd { position: absolute; left: .7rem; top: 50%; transform: translateY(-50%); margin: 0; }
-  .sp-actions #sp-act-n { flex: .5 1 0; padding-left: 2.2rem; padding-right: .3rem; font-size: 1rem; }   /* „verwerfen“: halb so breit wie „übernehmen“ und „später“ */
-  .sp-actions #sp-act-n kbd { left: .45rem; padding-left: .35rem; padding-right: .35rem; }
-  /* mit „zurück“ (4 Knöpfe, schmal): kleinere Schrift/Abstände, „verwerfen“/„zurück“ etwas breiter als halb — nichts wird abgeschnitten */
-  .sp-actions:has(#sp-act-z:not([hidden])) { gap: 1rem; }
-  .sp-actions:has(#sp-act-z:not([hidden])) button { font-size: .95rem; padding-left: 2.1rem; padding-right: .25rem; }
-  .sp-actions:has(#sp-act-z:not([hidden])) #sp-act-n { flex: .75 1 0; }
-  .sp-actions:has(#sp-act-z:not([hidden])) #sp-act-z { flex: .65 1 0; }
-  .sp-actions:has(#sp-act-z:not([hidden])) kbd { left: .4rem; font-size: .85rem; padding: .05rem .35rem; }
+  .sp-actions button kbd { position: absolute; left: .4rem; top: 50%; transform: translateY(-50%); margin: 0; font-size: .85rem; padding: .05rem .35rem; }
+  .sp-actions button[data-tone="no"] { flex: .75 1 0; }
+  .sp-actions button[data-tone="neutral"] { flex: .65 1 0; }
 }
+.extern-actions .sp-actions { position: static; margin: .5rem 0 0; padding: 0; border: 0; background: none; }
+#sp-card.only-extern .extern-actions .sp-actions { display: none; }
 }
