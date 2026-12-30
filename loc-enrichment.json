@@ -342,14 +342,28 @@
     "weekly": {
       "weekday": 4,
       "time": 1400
-    }
+    },
+    "workshops": [
+      "3d",
+      "laser",
+      "wood",
+      "metal",
+      "bike",
+      "repair",
+      "textile"
+    ]
   },
   "29": {
     "events": "https://www.berlin.de/stadtbibliothek-mitte/angebote/makerspace/schiller-bibliothek-mit-hugo-jugendmedienetage/unsere-angebote-im-makerspace-845942.php",
     "weekly": {
       "weekday": 6,
       "time": 1000
-    }
+    },
+    "workshops": [
+      "3d",
+      "laser",
+      "textile"
+    ]
   },
   "30": {
     "events": "https://machbar-potsdam.de/termine/",
@@ -359,7 +373,13 @@
     "weekly": {
       "weekday": 4,
       "time": 1800
-    }
+    },
+    "workshops": [
+      "3d",
+      "cnc",
+      "electronics",
+      "laser"
+    ]
   },
   "31": {
     "events": "https://www.studio114.de/workshops/",
@@ -375,11 +395,25 @@
     "events": "https://offene-werkstatt.th-brandenburg.de/termine",
     "weekly": {
       "weekday": 3,
-      "time": 1600
-    }
+      "time": 1400
+    },
+    "workshops": [
+      "electronics",
+      "repair",
+      "textile"
+    ]
   },
   "33": {
-    "events": "https://cocolab.coconat-space.com/community-events/"
+    "events": "https://cocolab.coconat-space.com/community-events/",
+    "workshops": [
+      "3d",
+      "laser",
+      "cnc",
+      "electronics",
+      "vr",
+      "wood",
+      "screenprint"
+    ]
   },
   "35": {
     "events": "https://entitaet.org/termine",
