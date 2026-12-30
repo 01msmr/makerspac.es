@@ -736,12 +736,16 @@
   display: block;
   margin: 0;
   padding: .55em 0 .3em;
-  font-weight: 700;
-  color: var(--hover-text-color);
+  font-size: 1.35em;
+  font-weight: 800;
   background: var(--bg-color);   /* deckt die darunter scrollenden Einträge ab */
 }
 
 .changes-list-day { list-style: none; counter-reset: change; margin: 0; padding: 0; }
+
+/* Tage trennt Platz, keine Linie über der nächsten Überschrift */
+.changes-day-group + .changes-day-group { margin-top: 1.2em; }
+.changes-list-day li:last-child { border-bottom: 0; }
 
 /* Neue Funktion: Zeichen in der Spalte der Nummern, Text wie bei den Spaces */
 .changes-feature { display: grid; grid-template-columns: 2em 1fr; column-gap: .5em; align-items: baseline; margin: 0; padding: .45em 0; font-weight: 600; }
