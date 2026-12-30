@@ -48,10 +48,7 @@ const location = () => `
   </div>
   <div class="addspace-row">
     <div class="addspace-street-wrap">${requiredText('street_name', t('labelStreet', 'Street'), 'autocomplete="off"')}</div>
-    <div class="addspace-col-narrow">
-      ${label(t('labelStreetNo', 'Street no.'), optional(), 'street_number')}
-      <input type="text" id="space-street_number" name="street_number" class="addspace-input" autocomplete="off">
-    </div>
+    <div class="addspace-col-narrow">${requiredText('street_number', t('labelStreetNo', 'Street no.'), 'autocomplete="off"')}</div>
     <div>
       ${label(t('labelAddressAddition', 'Address addition'), optional(), 'street_ext')}
       <input type="text" id="space-street_ext" name="street_ext" class="addspace-input" autocomplete="off">

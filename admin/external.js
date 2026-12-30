@@ -129,6 +129,8 @@ export function externalRows(item, space, ctx) {
     const bad = submissionProblems({ country: valueOf('Country'), plz: changed('Postal code'), number: changed('Street number'), lat: changed('Latitude'),
       long: changed('Longitude'), url: changed('Website (URL)'), spaceapi: changed('SpaceAPI Endpoint'), events: changed('Event calendar URL'),
       time: changed('Weekly open time'), founded: changed('Founded') });
+    const missing = space ? [] : [['Street', 'Straße'], ['Street number', 'Hausnummer'], ['Postal code', 'PLZ'], ['City', 'Ort'], ['Country', 'Land']].filter(([l]) => !valueOf(l).trim()).map(([, title]) => title);
+    if (missing.length) { message.textContent = `Adresse unvollständig: ${missing.join(', ')}`; return; }
     if (bad.length) { message.textContent = `Bitte prüfen: ${bad.map(k => CHECK_TITLES[k]).join(', ')}`; return; }
     run('ok', async () => {
       if (failed) await ctx.gh(`/repos/${REPO}/issues/${item.number}/labels/${PROBLEM_LABEL}`, { method: 'DELETE' });

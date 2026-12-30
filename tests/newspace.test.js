@@ -56,14 +56,14 @@ test('Workflows: Übernahme läuft mit, die Formular-Prüfung nicht', () => {
   assert.match(read('.github/workflows/validate-makerspace-issue.yml'), /!startsWith\(github\.event\.issue\.title, 'Neuer Space:'\)/);
 });
 
-test('Schnell bestätigen: Name, Website und klare Adresse genügen; der Rest darf leer sein', () => {
-  const quick = { name: 'Kurz', website: 'https://kurz.example', street: 'Markt', plz: '8010', city: 'Graz', country: 'Austria', lat: 47.3, long: 15.4 };
+test('Schnell bestätigen: Name, Website und vollständige Adresse genügen; der Rest darf leer sein', () => {
+  const quick = { name: 'Kurz', website: 'https://kurz.example', street: 'Markt', number: '1', plz: '8010', city: 'Graz', country: 'Austria', lat: 47.3, long: 15.4 };
   assert.deepEqual(newSpaceErrors(quick, OLD), []);
   const entry = newSpaceEntry(quick, 11, 20261225);
   assert.deepEqual(validateEntry(entry, 0), []);
   assert.equal(entry.loc.plz, '8010');
   assert.equal(entry.style, 'for all');
-  for (const key of ['name', 'website', 'street', 'plz', 'city']) assert.equal(newSpaceErrors({ ...quick, [key]: '' }, OLD).length, 1, key);
+  for (const key of ['name', 'website', 'street', 'number', 'plz', 'city', 'country']) assert.equal(newSpaceErrors({ ...quick, [key]: '' }, OLD).length, 1, key);
   assert.deepEqual(addressFromPhoton({ town: 'Weiz', postcode: '8160', street: 'Markt', country: 'Austria' }), { city: 'Weiz', plz: '8160', street: 'Markt' });
 });
 

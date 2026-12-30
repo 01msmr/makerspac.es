@@ -138,8 +138,8 @@ function splitNumber(text) {
 /** @returns {string[]} warum dieser Space so nicht übernommen werden kann ([] = in Ordnung) */
 export function newSpaceErrors(data, locations) {
   const d = cleanSpaceData(data), errors = [];
-  // Pflicht: Name, Website und eine klare Adresse (Hausnummer nicht: manche Orte haben keine). Koordinaten bringt der Vorschlag mit.
-  for (const [k, label] of [['name', 'Name'], ['website', 'Website'], ['street', 'Straße'], ['plz', 'PLZ'], ['city', 'Ort'], ['country', 'Land']]) if (!d[k]) errors.push(`${label} fehlt`);
+  // Pflicht: Name, Website und die vollständige Adresse. Koordinaten bringt der Vorschlag mit.
+  for (const [k, label] of [['name', 'Name'], ['website', 'Website'], ['street', 'Straße'], ['number', 'Hausnummer'], ['plz', 'PLZ'], ['city', 'Ort'], ['country', 'Land']]) if (!d[k]) errors.push(`${label} fehlt`);
   if (!SPACE_STYLES.includes(d.style)) errors.push(`Art „${d.style}“ gibt es nicht`);
   // dieselbe Vorprüfung wie im Formular („30a“ teilt sich beim Übernehmen in Nummer und Zusatz, geprüft wird die Nummer)
   const bad = submissionProblems({ country: d.country, plz: normalizePostcode(d.plz, d.country), lat: d.lat ? String(d.lat) : '', long: d.long ? String(d.long) : '',

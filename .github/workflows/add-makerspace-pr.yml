@@ -143,6 +143,9 @@ jobs:
               { const reason = "Fehler: Stadt fehlt!"; core.setOutput("error", reason); core.setFailed(reason); }
               return;
             }
+            for (const [label, name] of [["Street", "Straße"], ["Street number", "Hausnummer"], ["Postal code", "PLZ"]]) {
+              if (!getField(label)) { const reason = `Fehler: ${name} fehlt!`; core.setOutput("error", reason); core.setFailed(reason); return; }
+            }
             if (lat === 0 || long === 0) {
               { const reason = "Fehler: Koordinaten fehlen oder sind ungültig! (lat=" + lat + ", long=" + long + ")"; core.setOutput("error", reason); core.setFailed(reason); }
               return;

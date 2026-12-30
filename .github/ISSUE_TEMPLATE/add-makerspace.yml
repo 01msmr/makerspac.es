@@ -58,7 +58,7 @@ body:
     attributes:
       label: Street number
     validations:
-      required: false
+      required: true
   - type: input
     id: street_ext
     attributes:
