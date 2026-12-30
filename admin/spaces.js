@@ -30,7 +30,7 @@ const state = {
   rates: {}, bodies: {}, groups: new Map(), queue: [], current: null,
   mode: store.get('spaces-mode', 'all'), later: store.get('spaces-later', []),
   undo: [], busy: false, active: false, loaded: false, claimed: null, pinned: null,   // pinned = über die Suche geöffneter Space (auch ohne Vorschlag)
-  rows: new Map(),
+  rows: new Map(), decidedExtern: new Set(),
 };
 Object.defineProperties(state, {
   locations: { get: () => ctx.data().locations },
@@ -67,6 +67,16 @@ function release() {
   for (const n of c.numbers) gh(`/repos/${REPO}/issues/${n}/assignees`, { method: 'DELETE', body: { assignees: [m.login] } }).catch(() => { /* nur Zusatz */ });
 }
 
+/** Eine Einsendung von außen ist entschieden: Bleibt beim Space nichts offen, geht es zum nächsten (nie festhalten) */
+const finishExtern = id => async done => {
+  state.decidedExtern.add(done.number);
+  const g = state.groups.get(id);
+  g.extern = g.extern.filter(i => i.number !== done.number);
+  const next = g.extern.length || Object.keys(g.proposals).length ? id : state.queue[state.queue.indexOf(id) + 1];
+  state.pinned = null;
+  await swap(() => { rebuild(next); ctx.onChange?.(); show(); });
+};
+
 // ─── Laden ───────────────────────────────────────────────────────────────
 async function loadIssues() {
   const [upd, wsd, wkd] = await Promise.all([listIssues('data-update'), listIssues('workshop-data'), listIssues('weekly-data')]);
@@ -77,7 +87,8 @@ async function loadIssues() {
   // Änderungen von außen (ohne Label, daher unter allen offenen Issues) stehen beim betroffenen Space, ganz vorn
   for (const issue of await listIssues('')) {
     const id = externalUpdate(issue);
-    if (id == null || !state.locations.has(id)) continue;
+    // GitHubs Liste hinkt manchmal nach: eben Entschiedenes nicht wieder anzeigen
+    if (id == null || !state.locations.has(id) || state.decidedExtern.has(issue.number)) continue;
     const g = state.groups.get(id) ?? { spaceId: id, proposals: {} };
     (g.extern ??= []).push(issue);
     state.groups.set(id, g);
@@ -456,7 +467,7 @@ function show(restore = null) {
   state.rows = new Map(FIELDS.map((f, i) => [f.key, { tr: trs[i], number: sp.proposals[f.key]?.number ?? null }]));
   const outside = (state.groups.get(id)?.extern ?? []).flatMap(item => externalRows(item, applyEnrichment(state.locations.get(id), state.enrichment[String(id)]), {
     gh, toast, audit,
-    done: async done => { const g = state.groups.get(id); g.extern = g.extern.filter(i => i.number !== done.number); state.pinned = id; rebuild(id); ctx.onChange?.(); show(); },
+    done: finishExtern(id),
   }));
   $('sp-rows').replaceChildren(...outside, ...trs);
   $('sp-card').classList.toggle('has-extern', outside.length > 0);
