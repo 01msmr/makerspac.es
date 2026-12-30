@@ -55,15 +55,15 @@ import{a as le}from"./chunk-S5NBMGUI.js";import{H as U,d as ae,e as oe,f as ie,g
 
           <h4 class="embed-h4">${e.m640}</h4>${s(we)}
 
-          <h3 class="embed-h3">${e.scriptH}</h3>
-          <p>${e.scriptP}</p>${s(ge)}
-
           <h4 class="embed-h4">${e.paramH}</h4>
           <table class="embed-param-table">
             <thead><tr><th>${e.thParam}</th><th>${e.thDesc}</th><th>${e.thEx}</th></tr></thead>
             <tbody>${n("id",e.idDesc,"id=1",!0)}${n("friends",e.friendsDesc,"friends=12,34,56")}${n("lang",e.langDesc,"lang=fr")}${n("minimap",e.minimapDesc,"minimap")}${n("noscroll",e.noscrollDesc,"noscroll=1")}${n("friendsrows",e.rowsDesc,"friendsrows=4")}
             </tbody>
           </table>
+
+          <h3 class="embed-h3">${e.scriptH}</h3>
+          <p>${e.scriptP}</p>${s(ge)}
 
           <h3 class="embed-h3">${e.faqH}</h3>
           <p><strong>${e.q1}</strong><br>
@@ -183,4 +183,4 @@ ${n?"yes":"no"}`,r("Website (URL)","url"),r("Link display text","url_text"),r("W
         ${be()}
       </div>
     </div>`,document.body.appendChild(s),document.body.style.overflow="hidden",s.addEventListener("click",r=>{r.target===s&&z()}),s.querySelector(".embed-close-btn").addEventListener("click",z),_t(s),At(s),Pt(s);let a=Re(s.querySelector('.embed-tab-panel[data-tab="addspace"]')),o=Ot(s,a),i=t==null?null:y.locationById?.get(t);i?(o("editspace",{focus:!1}),a.chooseSpace(i)):o(e)}var Ct='a[href],button:not([disabled]),input,select,textarea,[tabindex]:not([tabindex="-1"])';function _t(e){let t=n=>{if(!e.isConnected){document.removeEventListener("keydown",t,!0);return}(!["INPUT","SELECT","TEXTAREA"].includes(document.activeElement?.tagName)||n.key==="Escape"||n.key==="Tab")&&n.stopImmediatePropagation(),n.key==="Escape"&&z(),n.key==="Tab"&&Tt(e,n)};document.addEventListener("keydown",t,!0)}function Tt(e,t){let n=[...e.querySelectorAll(Ct)].filter(o=>o.offsetParent!==null),[s,a]=[n[0],n.at(-1)];document.activeElement!==(t.shiftKey?s:a)&&e.contains(document.activeElement)||(t.preventDefault(),(t.shiftKey?a:s)?.focus())}function At(e){let t=e.querySelector(".embed-modal-header"),n=e.querySelector(".embed-modal-scroll");n.addEventListener("scroll",()=>t.classList.toggle("scrolled",n.scrollTop>=100),{passive:!0}),t.addEventListener("wheel",s=>{n.scrollTop+=s.deltaY,s.preventDefault()},{passive:!1})}function Ot(e,t){let n=[...e.querySelectorAll(".embed-tab")],s=[...e.querySelectorAll(".embed-tab-panel")],a=!1;function o(i,{focus:r=!0}={}){let d=St[i]||i;n.forEach(c=>c.classList.toggle("active",c.dataset.tab===i)),s.forEach(c=>{c.hidden=c.dataset.tab!==d}),e.querySelector(".embed-modal-scroll").scrollTop=0,e.querySelector(".embed-modal-header").classList.remove("scrolled"),d==="addspace"&&t.setEditMode(i==="editspace",{focus:r}),i==="changes"&&!a&&(a=!0,Dt(e.querySelector(".changes-list")))}return n.forEach(i=>i.addEventListener("click",()=>o(i.dataset.tab))),o}function Pt(e){e.querySelectorAll(".embed-copy-btn").forEach((t,n)=>t.addEventListener("click",()=>{navigator.clipboard.writeText(ke[n]),t.textContent=N().copied,setTimeout(()=>{t.textContent=N().copy},2500)}))}async function Dt(e){let t=await fetch("./data/changes.json").then(async n=>n.ok?await n.json():null).catch(()=>null);ue(e,t?.entries??[],{features:t?.features,lang:y.i18n?.currentLang||"en",locationById:y.locationById,onOpen:It})}function It(e){z(),y.searchHeader?.handleItemClick(e);let t=y.markerById.get(e.ID);if(!t)return;let n=()=>{t.isPopupOpen()||(t._openedByItemClick=!0,t.openPopup()),y.mapUtils?.setStickyPopup?.(t)};setTimeout(()=>{let s=y.clusterGroup;t._map||t._icon||!s?.zoomToShowLayer?n():s.zoomToShowLayer(t,n)},500)}export{_n as openOverlayTab};
-//# sourceMappingURL=embed-overlay-2UA4XKPX.js.map
+//# sourceMappingURL=embed-overlay-V7LBZU44.js.map
