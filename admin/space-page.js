@@ -1,7 +1,7 @@
 // admin/space-page.js — DIE Seite zum Bearbeiten eines Eintrags, für jeden Reiter dieselbe (Space, Einsendung, „Neu“, Kandidaten).
 // Von grob zu fein: Seite → Abschnitte (Kopf · Angaben · Freitext · Meldung · Knöpfe) → Zeilen und Felder (rows.js).
 // Ein Reiter liefert nur seine Daten; er zeigt immer genau EINEN Eintrag. Neues an der Seite gehört hierher, nie in einen Reiter.
-import { el, columns, withMap, markGaps } from './rows.js';
+import { el, columns, withMap, withDerived, markGaps } from './rows.js';
 import { freeText } from './free-text.js';
 import { actionBar, keysHint } from './actions.js';
 
@@ -31,6 +31,7 @@ export function spacePage(card, handlers, { ids = false, keys = '' } = {}) {
       link.textContent = name;
       if (/^https?:\/\/\S+$/.test(url)) link.href = url; else link.removeAttribute('href');
       meta.textContent = sub;
+      withDerived(trs, { toast });
       rows.replaceChildren(...columns(withMap(trs, { before: stored, toast })));
       shown = { trs, rates }; gaps();
       free.replaceChildren(freeText({ rowEl: key => trs.find(tr => tr.dataset.key === key), id: freeId, website: url, issue, alive, gh, toast }));

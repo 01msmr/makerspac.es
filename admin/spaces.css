@@ -82,8 +82,8 @@
 .weekly-in { display: flex; flex-direction: column; gap: .35rem; }
 .weekly-in .line { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
 .weekly-in input { width: auto !important; }
-/* Workshop-Typen als Raster ohne Kantenlinien: so viele Spalten, wie Platz haben (höchstens 5 → 3 Zeilen), Phone 2 */
-.ws-checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(7.2rem, calc(20% - .5rem)), 1fr)); gap: .3rem .5rem; }
+/* Workshop-Typen als Raster ohne Kantenlinien: höchstens 5 je Zeile, auf dem Handy so viele, wie das längste Wort zulässt */
+.ws-checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(5.4rem, calc(20% - .2rem)), 1fr)); gap: .25rem; font-size: .8rem; }
 .ws-checks label { display: inline-flex; align-items: center; gap: .3rem; white-space: nowrap; }
 .row-hint { display: block; margin-bottom: .3rem; font-size: .85em; color: var(--hover-text-color); }
 .row-hint a { color: inherit; }
@@ -159,20 +159,18 @@
 
 /* Phone (nach den Basisregeln, damit sie gelten): Workshops 2 Spalten, Einfügen-Knopf unter dem Feld */
 @media (max-width: 767px) {
-  .ws-checks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .free-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* [data-key]: nur Eigenschaftszeilen — die Zeilen der eingebetteten Beleg-Tabellen bleiben normale Tabellenzeilen */
 /* Desktop: links eine schmale Spalte mit Eigenschaft, „Aktuell“ und „übernehmen“ untereinander; Eingaben und Belege bekommen den ganzen Rest */
 @media (min-width: 768px) {
-  :is(#sp-rows, .sp-rows) tr[data-key] { display: grid; grid-template-columns: 5.6rem minmax(0, 1fr); grid-template-rows: auto auto 1fr; column-gap: .5rem; padding: .3rem 0; }
+  :is(#sp-rows, .sp-rows) tr[data-key] { display: grid; grid-template-columns: 5.6rem minmax(0, 1fr); grid-template-areas: ". cur" "th inp" "inc inp"; grid-template-rows: auto auto 1fr; column-gap: .5rem; padding: .15rem 0; }
   :is(#sp-rows, .sp-rows) th, :is(#sp-rows, .sp-rows) td { border: 0; width: auto; min-width: 0; }
-  :is(#sp-rows, .sp-rows) th { grid-column: 1; grid-row: 1; padding: .2rem 0 .2rem .25rem; font-size: .78rem; white-space: normal; }
-  :is(#sp-rows, .sp-rows) td.cur { grid-column: 1; grid-row: 2; align-self: start; padding: .15rem .3rem; font-size: .8rem; word-break: break-word; }
-  :is(#sp-rows, .sp-rows) tr.differs td.cur:has(.none) { justify-self: start; }   /* nichts eingetragen: nur ein kleines „–“ statt eines Balkens über die ganze Spalte */
-  :is(#sp-rows, .sp-rows) td.inp { grid-column: 2; grid-row: 1 / span 3; }
-  :is(#sp-rows, .sp-rows) td.inc { grid-column: 1; grid-row: 3; padding-inline: .15rem 0; font-size: .82rem; word-break: normal; }
+  :is(#sp-rows, .sp-rows) th { grid-area: th; padding: .2rem 0 .2rem .25rem; font-size: .78rem; white-space: normal; }
+  :is(#sp-rows, .sp-rows) td.cur { grid-area: cur; padding: 0 .5rem; font-size: .8rem; word-break: break-word; }
+  :is(#sp-rows, .sp-rows) td.inp { grid-area: inp; }
+  :is(#sp-rows, .sp-rows) td.inc { grid-area: inc; padding-inline: .15rem 0; font-size: .82rem; word-break: normal; }
   :is(#sp-rows, .sp-rows) td.inc label { white-space: normal; gap: .2rem; }
   :is(#sp-rows, .sp-rows) td.inc input { margin: 0; }
   :is(#sp-rows, .sp-rows) tr.differs td.cur { box-shadow: inset 3px 0 0 var(--space-closed); background: color-mix(in srgb, var(--space-closed) 12%, transparent); }
@@ -213,10 +211,12 @@
 :is(#sp-rows, .sp-rows) tr.removed .row-hint { color: var(--space-closed); font-weight: 700; }
 :is(#sp-rows, .sp-rows) tr.removed td.cur { text-decoration: line-through; }
 /* „Bisher“ nur, wo sich etwas ändert: sonst stünde der Wert doppelt da */
-:is(#sp-rows, .sp-rows) tr[data-key]:not(.differs) td.cur { display: none; }
+:is(#sp-rows, .sp-rows) td.cur { min-height: .95rem; line-height: .95rem; font-size: .75rem; }   /* „Bisher“ hat in jeder Zeile seinen Platz, auch leer */
+:is(#sp-rows, .sp-rows) tr[data-key]:not(.differs) td.cur { visibility: hidden; max-height: .95rem; overflow: hidden; }   /* leer, aber genau eine Zeile hoch */
+:is(#sp-rows, .sp-rows) td.cur .cur-label { display: inline; margin-right: .35rem; }
 /* Was unverändert bleibt, tritt zurück (bleibt bedienbar) */
-:is(#sp-rows, .sp-rows) tr.same > td:is(.cur, .inp) { opacity: .45; }   /* nur die Werte treten zurück, die Bezeichner bleiben lesbar */
-:is(#sp-rows, .sp-rows) tr.same:focus-within > td { opacity: 1; }
+:is(#sp-rows, .sp-rows) tr.same > td.inp :is(input, textarea, select, .ws-checks label) { color: color-mix(in srgb, var(--text-color) 45%, var(--dropdown-bg)); }   /* nur die Werte treten zurück, Feld und Bezeichner bleiben */
+:is(#sp-rows, .sp-rows) tr.same:focus-within > td.inp :is(input, textarea, select, .ws-checks label) { color: var(--text-color); }
 /* Handy dicht: nichts eingeklappt, aber was in eine Zeile passt, steht in einer Zeile */
 @media (max-width: 767px) {
   #bar { padding: .25rem .4rem; gap: .25rem; }
@@ -234,24 +234,20 @@
   .card { margin: .25rem 0; padding: .4rem; }
   .sp-free, :is(#sp-rows, .sp-rows) { clear: both; }
   /* eine Angabe: Name | Inhalt | Häkchen; ohne Vorschlag genau eine Zeile (der heutige Wert steht schon im Feld) */
-  :is(#sp-rows, .sp-rows) tr[data-key] { display: grid; grid-template-columns: 5.9rem minmax(0, 1fr); align-items: center; column-gap: .3rem; padding: .2rem 0; }
+  :is(#sp-rows, .sp-rows) tr[data-key] { display: grid; grid-template-columns: 5.9rem minmax(0, 1fr); align-items: center; column-gap: .3rem; padding: .1rem 0; }
   :is(#sp-rows, .sp-rows) tr[data-key] > * { padding: 0; min-width: 0; }
-  :is(#sp-rows, .sp-rows) tr[data-key] th { grid-area: 1 / 1; font-size: .78rem; white-space: normal; overflow-wrap: anywhere; }
+  :is(#sp-rows, .sp-rows) tr[data-key] th { grid-area: 2 / 1; font-size: .78rem; white-space: normal; overflow-wrap: anywhere; }
   :is(#sp-rows, .sp-rows) tr[data-key] td.cur { grid-area: 1 / 2; font-size: .82rem; overflow-wrap: anywhere; }
   :is(#sp-rows, .sp-rows) tr[data-key] td.cur .cur-label { display: inline; margin-right: .35rem; }
   :is(#sp-rows, .sp-rows) tr[data-key] td.inp { grid-area: 2 / 2; }
-  :is(#sp-rows, .sp-rows) tr[data-key] td.inc { grid-area: 2 / 1; align-self: start; font-size: .72rem; }   /* unter dem Namen: der Inhalt behält die Breite */
-  :is(#sp-rows, .sp-rows) tr[data-key]:not(.differs) td.cur { display: none; }
-  :is(#sp-rows, .sp-rows) tr[data-key]:not(.differs) td.inp { grid-area: 1 / 2; }
+  :is(#sp-rows, .sp-rows) tr[data-key] td.inc { grid-area: 3 / 1; align-self: start; font-size: .72rem; }   /* unter dem Namen: der Inhalt behält die Breite */
   :is(#sp-rows, .sp-rows) .row-hint { margin: 0 0 .15rem; }
   :is(#sp-rows, .sp-rows) :is(input[type="text"], textarea.url), :is(#sp-rows, .sp-rows) input[type="date"], :is(#sp-rows, .sp-rows) select { padding-block: .2rem; min-height: 32px; }
   :is(#sp-rows, .sp-rows) .weekly-in .line { flex-wrap: nowrap; }
   /* Werkstätten über die ganze Breite, drei bis vier je Zeile */
   :is(#sp-rows, .sp-rows) tr[data-key="workshops"][data-proposal][data-off] td.inp { grid-area: 3 / 1 / 4 / -1; }
-  :is(#sp-rows, .sp-rows) .ws-checks { grid-template-columns: repeat(auto-fill, minmax(5.8rem, 1fr)); gap: .1rem .2rem; font-size: .8rem; }
   :is(#sp-rows, .sp-rows) .ws-checks input { width: 1.05rem; height: 1.05rem; margin: 0; }
   :is(#sp-rows, .sp-rows) .ws-checks label { gap: .2rem; min-height: 28px; }
-  :is(#sp-rows, .sp-rows) tr[data-key] td.cur:not(:has(.none)) { padding-inline: .3rem; }
   /* Belege: „Bisher“/„Neu“ samt Wert je in einer Zeile */
   :is(#sp-rows, .sp-rows) .inp .ev-change tr { display: flex; gap: .4rem; padding: 0; border: 0; font-size: .82rem; }
   :is(#sp-rows, .sp-rows) .inp .ev-change td { padding: .1rem .3rem; }
@@ -296,11 +292,6 @@
 .inline-open { display: inline-block; margin-left: .35em; padding: .1em .6em; border: 1px solid var(--dropdown-border); border-radius: .9em; color: var(--text-color); text-decoration: none; font-weight: 400; }   /* öffnet im Seitenfenster */
 .inline-open:not([href]) { display: none; }
 .inline-open[aria-pressed="true"] { background: var(--dropdown-alt-bg); font-weight: 700; }
-/* Eine alte Adresse braucht die Breite: „Bisher“ steht über der Eingabe statt in der schmalen Bezeichner-Spalte */
-@media (min-width: 768px) {
-  :is(#sp-rows, .sp-rows) tr.differs:is([data-key="website"], [data-key="calendar"], [data-key="spaceapi"]) td.cur { grid-column: 2; grid-row: 1; }
-  :is(#sp-rows, .sp-rows) tr.differs:is([data-key="website"], [data-key="calendar"], [data-key="spaceapi"]) td.inp { grid-column: 2; grid-row: 2 / span 2; }
-}
 .sp-actions button[data-tone="neutral"]:disabled { opacity: .55; }
 @media (min-width: 768px) { .sp-actions button:is([data-tone="no"], [data-tone="neutral"]) { flex: 0 0 4.4rem; padding-right: .5rem; } }
 /* Häkchen, die eine Änderung zum heutigen Stand bedeuten, tragen ihre Farbe; Unverändertes daneben tritt zurück */
@@ -313,7 +304,7 @@
 :is(#sp-rows, .sp-rows) :is(:is(input[type="text"], textarea.url), input[type="url"], input[type="date"], select) { padding-inline: .8rem; }
 :is(#sp-rows, .sp-rows) tr[data-key="lat"] { flex-basis: 55%; }
 :is(#sp-rows, .sp-rows) tr[data-key="city"] { flex: 1 1 0; }
-:is(#sp-rows, .sp-rows) tr[data-key="plz"] { flex: 0 0 13rem; }   /* eine PLZ hat höchstens 7 Zeichen */
+:is(#sp-rows, .sp-rows) tr[data-key="plz"] { flex: 0 0 12rem; }   /* eine PLZ hat höchstens 7 Zeichen */
 :is(#sp-rows, .sp-rows) tr[data-key="long"] { flex-basis: 45%; }
 /* Überschrift und (erstes) Formularfeld stehen auf einer Höhe: ein Feldmaß, die erste Textzeile darin mittig */
 :is(#sp-rows, .sp-rows) { --field-h: 2.4rem; }
@@ -324,15 +315,6 @@
 :is(#sp-rows, .sp-rows) tr[data-key] th { padding-top: calc((var(--field-h) - 1lh) / 2); }
 :is(#sp-rows, .sp-rows) tr[data-key="workshops"] th { padding-top: 0; }
 :is(#sp-rows, .sp-rows) .row-hint { margin: .2rem 0 0; }
-/* Steht „Bisher“ über der Eingabe, rückt die Überschrift mit zur Eingabe */
-@media (min-width: 768px) {
-  :is(#sp-rows, .sp-rows) tr.differs:is([data-key="website"], [data-key="calendar"], [data-key="spaceapi"]) th { grid-row: 2; }
-}
-@media (max-width: 767px) {
-  :is(#sp-rows, .sp-rows) tr[data-key].differs:not([data-key="workshops"]) th { grid-area: 2 / 1; }
-  :is(#sp-rows, .sp-rows) tr[data-key].differs:not([data-key="workshops"]) td.inc { grid-area: 3 / 1; }
-  :is(#sp-rows, .sp-rows) tr:is([data-key="number"], [data-key="city"], [data-key="long"])[data-key].differs td.inc { grid-area: 3 / 1 / 4 / -1; }
-}
 /* aktiv/inaktiv: erste Zeile, ohne Bezeichner und „Bisher“ (der gewählte Knopf ist der Stand) */
 :is(#sp-rows, .sp-rows) tr[data-key="disabled"][data-key] { display: block; }
 :is(#sp-rows, .sp-rows) tr[data-key="disabled"] > :is(th, td.cur, td.inc), :is(#sp-rows, .sp-rows) tr[data-key="disabled"] .row-hint { display: none; }
@@ -351,8 +333,8 @@
 #sp-mode label:has(input:checked) { border-color: var(--focus-color); background: color-mix(in srgb, var(--focus-color) 28%, transparent); }
 .off-check label:has(input[value="aktiv"]:checked) { border-color: var(--space-open); background: color-mix(in srgb, var(--space-open) 28%, transparent); }
 .off-check label:has(input[value="inaktiv"]:checked) { border-color: var(--space-closed); background: color-mix(in srgb, var(--space-closed) 28%, transparent); }
-:is(#sp-rows, .sp-rows) tr[data-key] :is(input, select).chg, :is(#sp-rows, .sp-rows) tr[data-key] .ws-checks label.chg { border-color: var(--space-open); background-color: color-mix(in srgb, var(--space-open) 28%, var(--dropdown-bg)); }
-:is(#sp-rows, .sp-rows) tr[data-key].removed :is(input, select).chg, :is(#sp-rows, .sp-rows) tr[data-key] .ws-checks label.chg:not(.add) { border-color: var(--space-closed); background-color: color-mix(in srgb, var(--space-closed) 28%, var(--dropdown-bg)); }
+:is(#sp-rows, .sp-rows) tr[data-key] :is(input, select).chg, :is(#sp-rows, .sp-rows) tr[data-key] .ws-checks label.chg { border-color: var(--space-open); }
+:is(#sp-rows, .sp-rows) tr[data-key].removed :is(input, select).chg, :is(#sp-rows, .sp-rows) tr[data-key] .ws-checks label.chg:not(.add) { border-color: var(--space-closed); }
 @media (max-width: 599px), (max-width: 767px) and (pointer: fine) { #sp-mode label { padding: .2rem .3rem .2rem .2rem; gap: .1rem; font-size: .85rem; } #bar.phone-head > #sp-mode { gap: .15rem; } #sp-mode input { width: .9rem; height: .9rem; } }   /* Handy: sechs Pillen in einer Zeile */
 :is(#sp-rows, .sp-rows) tr[data-key].differs > td.inp, :is(#sp-rows, .sp-rows) tr[data-key].differs.removed > td.inp { background: none; box-shadow: none; }   /* die Pille zeigt die Änderung, keine zweite Farbe dahinter */
 @media (max-width: 599px), (max-width: 767px) and (pointer: fine) { :is(#sp-rows, .sp-rows) tr[data-key="weekly"] td.inp :is(div, span):has(> select) { flex-wrap: wrap; } :is(#sp-rows, .sp-rows) tr[data-key="weekly"] td.inp select { min-width: 0; max-width: 100%; padding-inline: .6rem; } }
@@ -389,7 +371,7 @@
 body.sp-wide { --content-w: 64rem; --card-w: calc(var(--content-w) + 2 * var(--card-pad) + 2px); }
 body.sp-wide :is(#sp-rows, .sp-rows) { align-items: flex-start; column-gap: 0; }
 body.sp-wide :is(#sp-rows, .sp-rows) > tbody.col-a { flex: 1 1 0; min-width: 0; padding-right: 1.1rem; }
-body.sp-wide :is(#sp-rows, .sp-rows) > tbody.col-b { flex: 0 0 26rem; box-sizing: border-box; padding-left: 1.1rem; align-self: stretch; border-left: 1px solid var(--dropdown-border); }
+body.sp-wide :is(#sp-rows, .sp-rows) > tbody.col-b { flex: 0 0 30rem; box-sizing: border-box; padding-left: 1.1rem; align-self: stretch; border-left: 1px solid var(--dropdown-border); }
 :is(#sp-rows, .sp-rows) textarea.url { display: block; width: 100%; box-sizing: border-box; resize: none; overflow: hidden; font: inherit; line-height: 1.35; min-height: var(--field-h); padding-block: calc((var(--field-h) - 1.35em) / 2 - 1px); border-radius: calc(var(--field-h) / 2); overflow-wrap: anywhere; word-break: break-all; color: var(--text-color); background: var(--dropdown-bg); border: 1px solid var(--dropdown-border); }
 /* Knappe Außenränder: ein Innenmaß für die Karte (auch die Leiste unten rechnet damit) */
 :root { --card-pad: .6rem; }
@@ -406,8 +388,8 @@ th > .inline-open:not([href]) { display: none; }
 @media (max-width: 599px), (max-width: 767px) and (pointer: fine) {
   :is(#sp-rows, .sp-rows) tr[data-key="street"] { flex-basis: 76%; }
   :is(#sp-rows, .sp-rows) tr[data-key="number"] { flex-basis: 24%; }
-  :is(#sp-rows, .sp-rows) tr[data-key="city"] { flex: 0 0 46%; }
-  :is(#sp-rows, .sp-rows) tr[data-key="plz"] { flex: 0 0 54%; }
+  :is(#sp-rows, .sp-rows) tr[data-key="city"] { flex: 0 0 49%; }
+  :is(#sp-rows, .sp-rows) tr[data-key="plz"] { flex: 0 0 51%; }
   :is(#sp-rows, .sp-rows) tr:is([data-key="lat"], [data-key="long"]) { flex-basis: 100%; padding-right: 0; grid-template-columns: 5.9rem minmax(0, 1fr); }
 }
 /* Auswahllisten: der umgestaltbare Standard (base-select) hält auch beim Pfeil den Innenabstand ein; die Liste selbst bleibt die des Systems.
@@ -415,4 +397,20 @@ th > .inline-open:not([href]) { display: none; }
 :is(#sp-rows, .sp-rows) select:not([multiple]) { appearance: base-select; padding-inline: .65rem; min-width: 0; align-items: center; gap: .35rem; }
 :is(#sp-rows, .sp-rows) select::picker-icon { content: "\f107"; font-family: "Font Awesome 7 Free"; font-weight: 900; font-size: 1.15em; line-height: 1; }   /* der klassische Winkel (Icon-Subset, fa-angle-down) */
 .sp-map button { margin: .15rem 0 .35rem; }
+/* Feld-Hintergrund immer gleich (hell weiß, dunkel die Feldfarbe): kein Zeilen-, Lücken- oder Sperr-Ton scheint durch; Änderungen zeigt der Rahmen */
+:is(#sp-rows, .sp-rows) tr[data-key] td.inp :is(input:not([type="checkbox"], [type="radio"]), textarea, select) { background-color: var(--dropdown-bg); }
+:is(#sp-rows, .sp-rows) tr[data-key] .ws-checks label:not(.add, .del) { background-color: var(--dropdown-bg); }
+:is(#sp-rows, .sp-rows) .ws-checks label { padding-inline: .35rem; gap: .2rem; min-width: 0; }
+:is(#sp-rows, .sp-rows) .ws-checks input { margin: 0; flex: none; }
+:is(#sp-rows, .sp-rows) select:has(option:checked[value=""]) { color: var(--hover-text-color); }   /* Platzhalter wie in den Textfeldern grau */
+/* „aus … übernehmen“: unter dem Feld, das es füllt */
+.derive { margin: .15rem 0 0; font-size: .8rem; }
+/* Workshops über die ganze Zeile (Name darüber), damit fünf je Zeile Platz haben */
+:is(#sp-rows, .sp-rows) tr[data-key="workshops"][data-key][data-proposal][data-off] { grid-template-columns: minmax(0, 1fr); grid-template-areas: "cur" "th" "inp" "inc"; grid-template-rows: auto; }
+:is(#sp-rows, .sp-rows) tr[data-key="workshops"][data-key][data-proposal][data-off] > :is(th, td) { grid-area: auto; }
+:is(#sp-rows, .sp-rows) tr[data-key="workshops"][data-key] > td.cur { order: -1; }
+:is(#sp-rows, .sp-rows) tr[data-key][data-key] { align-content: start; }   /* Paare (PLZ · Ort) stehen auf einer Höhe, auch wenn eines höher ist */
+:is(#sp-rows, .sp-rows) .ws-checks label { padding-inline: .25rem; font-size: .76rem; }   /* auch „screenprint“ passt in ein Fünftel */
+@media (max-width: 767px) { :is(#sp-rows, .sp-rows) .ws-checks { grid-template-columns: repeat(auto-fill, minmax(6.4rem, 1fr)); } }   /* Handy: so viele, wie das längste Wort zulässt */
+:is(#sp-rows, .sp-rows) tr[data-key][data-key].differs > td.cur { padding-left: .5rem; }   /* Abstand zum roten Strich */
 }

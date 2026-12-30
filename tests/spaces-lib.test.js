@@ -189,7 +189,7 @@ test('22: Wochentag-Auswahl: „kein weekly“ zuerst, danach „–“ (keine I
   const m = js.match(/const WEEKDAYS = (\[[^;]*\]);/)[1];
   assert.match(m, /\.\.\.WEEKDAY_CHOICES/);
   const list = [...JSON.parse(m.replace(/, \.\.\.WEEKDAY_CHOICES/, '').replace(/'/g, '"')), ...WEEKDAY_CHOICES];
-  assert.deepEqual(list.map(x => x[1]), ['kein weekly', '–', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag']);
+  assert.deepEqual(list.map(x => x[1]), ['kein weekly', 'Wochentag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag']);
   assert.equal(list[1][0], '');                                  // Standard (leer) = keine Info
 });
 
@@ -206,7 +206,7 @@ test('23: Seitenfenster — Links öffnen dort statt im Tab; ID + Name sind EIN 
   assert.match(html, /id="sp-split"[^>]*role="separator"[^>]*tabindex="0"/);
   assert.match(css, /#sp-split \{ flex: 0 0 18px;/);          // breiter Griff-Bereich
   assert.match(css, /#sp-split::before \{[^}]*width: 4px;/);   // breitere Trennlinie
-  assert.match(css, /repeat\(auto-fill, minmax\(max\(7\.2rem, calc\(20% - \.5rem\)\), 1fr\)\)/); assert.match(css, /repeat\(2, minmax\(0, 1fr\)\)/);   // Workshop-Raster: höchstens 5 Spalten (Desktop), 2 (Phone)
+  assert.match(css, /repeat\(auto-fill, minmax\(max\(5\.4rem, calc\(20% - \.2rem\)\), 1fr\)\)/);   // Workshop-Raster: höchstens 5 Spalten, gleich breit
   assert.match(js, /closest\?\.\('#sp-split'\)/);               // Pfeiltasten am Trenner schalten nicht die Bearbeiten-Auswahl
 });
 

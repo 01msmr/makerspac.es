@@ -9,7 +9,7 @@ import { initAddressFields } from './address-fields.js';
 import { initLocationMap } from './location-map.js';
 import { t } from './overlay-texts.js';
 import { WORKSHOPS } from './space-form-view.js';
-import { isoDate } from '../shared/submission-check.js';
+import { isoDate, linkTextOf } from '../shared/submission-check.js';
 import { anonymousAvailable, submitSpace, completeUrls } from './space-submit.js';
 
 // ─── Space suchen ─────────────────────────────────────────────────────────────
@@ -82,18 +82,13 @@ function setFields(form, values) {
   }
 }
 
-/** Anzeigetext, wie ihn die Daten führen: die Domain ohne „www.“ (leer, solange die Adresse noch keine ist) */
-const linkText = url => {
-  try { const host = new URL(url).hostname.replace(/^www\./, ''); return host.includes('.') ? host : ''; } catch { return ''; }
-};
-
 /** Der Anzeigetext folgt der Website, bis ihn jemand selbst ändert */
 function prefillLinkText(form) {
   const { url, url_text: text } = form.elements;
   let auto = '';
   url.addEventListener('input', () => {
     if (text.value && text.value !== auto) return;
-    text.value = auto = linkText(url.value);
+    text.value = auto = linkTextOf(url.value);
   });
 }
 

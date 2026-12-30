@@ -1,6 +1,8 @@
 // rows.js — die Zeilen eines Space: Eingaben, Lesen, Markieren. EINE Definition für eigene Vorschläge (spaces.js) und Einsendungen (external.js).
 
 import { candidateMap, addressPinButton } from './candidate-map.js';
+import { countryCode, citiesOfPostcode } from '../js/overlay/address-lookup.js';
+import { linkTextOf } from '../js/shared/submission-check.js';
 import { WORKSHOP_TYPES } from '../js/data/workshop-types.js';
 import { COUNTRIES, SPACE_STYLES, TIMES } from '../js/shared/space-fields.js';
 import { withScheme } from '../js/shared/submission-check.js';
@@ -11,7 +13,9 @@ import { isImportantEmpty } from './spaces-lib.js';
 const URL_KEYS = new Set(['calendar', 'spaceapi', 'website']);
 
 // „kein weekly“ (wöchentliches Treffen entfernen) steht zuerst; „–“ = keine Info (nichts ändern) bleibt die Vorauswahl
-export const WEEKDAYS = [['none', 'kein weekly'], ['', '–'], ...WEEKDAY_CHOICES];
+export const WEEKDAYS = [['none', 'kein weekly'], ['', 'Wochentag'], ...WEEKDAY_CHOICES];   // '' = Platzhalter, keine gültige Angabe
+/** Koordinaten immer mit derselben Stellenzahl (7 ≈ 1 cm); Leeres und Unlesbares bleibt, wie es ist */
+export const degrees = v => { const n = Number(String(v ?? '').trim().replace(',', '.') || NaN); return Number.isFinite(n) ? n.toFixed(7) : v; };
 export const dayName = d => WEEKDAYS.find(([v]) => v === d)?.[1] ?? '–';
 export function currentText(key, v) {
   if (key === 'workshops') return v.length ? v.join(', ') : '';
@@ -31,7 +35,7 @@ function wrapUrl(t) {
   resized?.observe(t);
 }
 
-export function buildInputs(key, value, options = null) {
+export function buildInputs(key, value, options = null, title = '') {
   const wrap = document.createElement('div');
   if (key === 'workshops') {
     wrap.className = 'ws-checks';
@@ -48,7 +52,7 @@ export function buildInputs(key, value, options = null) {
     sel.value = value.day;
     // Auswahlliste statt <input type="time">: iOS und Android ignorieren `step` im Zeit-Picker (Minutenrad), eine Liste erzwingt das Raster überall
     const time = document.createElement('select'); time.dataset.f = 'time'; time.ariaLabel = 'Uhrzeit (30-Minuten-Raster)'; time.title = 'Nur volle und halbe Stunden (:00 / :30)';
-    time.append(new Option('– Uhrzeit', ''));
+    time.append(new Option('Uhrzeit', ''));
     for (const t of TIMES) time.append(new Option(t));
     if (value.time && ![...time.options].some(o => o.value === value.time)) time.append(new Option(`${value.time} (außerhalb des Rasters)`, value.time));   // vorhandener Wert bleibt sichtbar; „übernehmen“ verlangt eine Korrektur
     time.value = value.time;
@@ -67,13 +71,15 @@ export function buildInputs(key, value, options = null) {
     wrap.append(group);
   } else if (options) {   // feste Auswahl (Land, Art); ein unbekannter Wert bleibt sichtbar
     const select = document.createElement('select');
-    for (const o of new Set([...options, value])) select.append(new Option(o, o));
+    for (const o of new Set([...options, value].filter(Boolean))) select.append(new Option(o, o));
+    if (!value) select.prepend(Object.assign(new Option(title, ''), { disabled: true }));   // Platzhalter: nennt das Feld, lässt sich nicht wählen
     select.value = value;
     wrap.append(select);
   } else {
     const url = URL_KEYS.has(key);
     const input = url ? Object.assign(document.createElement('textarea'), { rows: 1, className: 'url', value }) : Object.assign(document.createElement('input'), { type: 'text', value });
-    input.autocomplete = 'off'; input.spellcheck = false;
+    input.autocomplete = 'off'; input.spellcheck = false; input.placeholder = title.replace('\u00AD', '');
+    if (key === 'lat' || key === 'long') input.addEventListener('change', () => { input.value = degrees(input.value); input.dispatchEvent(new Event('input', { bubbles: true })); });
     if (url) {
       wrapUrl(input);
       input.inputMode = 'url';
@@ -140,9 +146,9 @@ export const BASE = [
   ['street', 'Street', 'Straße', s => s.loc?.street?.name],
   ['number', 'Street number', 'Nr.', s => s.loc?.street?.number],
   ['ext', 'Address addition', 'Adress\u00ADzusatz', s => s.loc?.street?.ext],
-  ['lat', 'Latitude', 'Breite', s => s.loc?.lat],
-  ['long', 'Longitude', 'Länge', s => s.loc?.long],
-  ['style', 'Style', 'Art', s => s.style, SPACE_STYLES],
+  ['lat', 'Latitude', 'Breite', s => degrees(s.loc?.lat)],
+  ['long', 'Longitude', 'Länge', s => degrees(s.loc?.long)],
+  ['style', 'Style', 'Stil', s => s.style, SPACE_STYLES],
 ];
 export const ADDRESS = new Set(['street', 'number', 'plz', 'city', 'country']);
 
@@ -194,7 +200,7 @@ export function withMap(trs, { before = null, toast } = {}) {
     show(); changed();
   }, toast);
   for (const i of [lat, long]) i.closest('tr').addEventListener('input', show);
-  const row = el('tr', { className: trs[at].classList.contains('extern') ? 'extern sp-map' : 'sp-map' }, el('td', { colSpan: 4 }, box, fromAddress));
+  const row = el('tr', { className: trs[at].classList.contains('extern') ? 'extern sp-map' : 'sp-map' }, el('td', { colSpan: 4 }, fromAddress, box));
   if (trs[at].dataset.off) row.dataset.off = trs[at].dataset.off;
   return [...trs.slice(0, at + 1), row, ...trs.slice(at + 1)];
 }
@@ -204,6 +210,29 @@ export function headRow(item, isNew, ...more) {
   return el('tr', { className: 'extern extern-head' }, el('td', { colSpan: 4 },
     senderOf(item) ? el('strong', { className: 'sender', textContent: senderOf(item) }) : '', isNew ? ' Neuer Space ' : ' Änderungsvorschlag ',
     openLink(item.html_url || item.url, `#${item.number}`), ...more));
+}
+
+/** „aus … übernehmen“: ein Feld aus einem anderen ableiten (Ort aus der PLZ, Linktext aus der URL), in jeder Ansicht gleich */
+export function withDerived(trs, { toast }) {
+  const row = key => trs.find(tr => tr.dataset.key === key), field = key => row(key)?.querySelector('.inp :is(input, textarea, select)');
+  const offer = (key, label, find) => {
+    const target = field(key);
+    if (!target || row(key).querySelector('.derive')) return;
+    const button = el('button', { type: 'button', className: 'derive', textContent: label });
+    button.addEventListener('click', async () => {
+      const [value, ...more] = await find();
+      if (!button.isConnected || target.disabled) return;   // schon beim nächsten bzw. Feld gesperrt
+      if (!value) { toast(`${label}: nichts gefunden`, 'warn'); return; }
+      target.value = value; target.dispatchEvent(new Event('input', { bubbles: true }));
+      if (more.length) toast(`Zur PLZ gehören auch: ${more.join(', ')}`, 'warn');
+    });
+    row(key).querySelector('.inp').append(button);
+  };
+  offer('city', 'aus PLZ übernehmen', async () => {
+    const plz = field('plz')?.value.trim();
+    return plz ? citiesOfPostcode(plz, countryCode(field('country')?.value)) : [];
+  });
+  offer('linkText', 'aus URL übernehmen', async () => [linkTextOf(field('website')?.value.trim() ?? '')].filter(Boolean));
 }
 
 /** Leere Eigenschaften, die sonst meist gefüllt sind, hervorheben (in jeder Ansicht gleich) */
@@ -239,7 +268,7 @@ export function editRow({ key, title, options = null, today, value = today, spac
   Object.assign(tr.dataset, { proposal: sent ? '1' : '0', off: 'false' });
   if (space) cur.append(el('small', { className: 'cur-label', textContent: 'Bisher' }), curValue(key, today, currentText(key, today), title));
   const note = el('small', { className: 'row-hint' });
-  inp.append(buildInputs(key, value, options), note);   // die Eingabe ist immer die erste Zeile (auf Höhe der Überschrift)
+  inp.append(buildInputs(key, value, options, title), note);   // die Eingabe ist immer die erste Zeile (auf Höhe der Überschrift)
   const include = el('input', { type: 'checkbox', checked: true, ariaLabel: `${title} übernehmen` }), word = el('span'), box = el('label', {}, include, word);
   if (check && key !== 'disabled') inc.append(box);   // „aktiv“ ist selbst die Entscheidung; „übernehmen“ daneben widerspräche ihm
   linkHeading(tr, key);

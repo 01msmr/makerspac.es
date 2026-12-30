@@ -6,7 +6,7 @@ import { WORKSHOP_TYPES } from '../js/data/workshop-types.js';
 import { WEEKDAY_NAMES } from '../js/data/date-utils.js';
 import { timeText } from '../js/shared/space-fields.js';
 import { FIELD, currentValue } from './spaces-lib.js';
-import { WEEKDAYS as DAY_CHOICES, ADDRESS, BASE, el, editRow, activeFirst, headRow } from './rows.js';
+import { WEEKDAYS as DAY_CHOICES, ADDRESS, BASE, el, editRow, activeFirst, headRow, degrees } from './rows.js';
 import { pairIncomplete, submissionProblems, withScheme, isoDate } from '../js/shared/submission-check.js';
 import { formBoxes, formEdits, rewriteFormBody, PROBLEM_LABEL } from './admin-lib.js';
 
@@ -31,7 +31,7 @@ function submittedValue(key, labels, edits, boxes, today) {
     if (edits.has(day) && !code) return { day: 'none', time: '' };
     return { day: edits.has(day) ? code : today.day, time: edits.has(time) ? timeText(text(time)) : today.time };
   }
-  return text(labels[0]);
+  return key === 'lat' || key === 'long' ? degrees(text(labels[0])) : text(labels[0]);
 }
 
 /** Zeilenwert → [Feld im Issue, Wert] */
@@ -64,6 +64,7 @@ function collect(fields, { isNew }) {
   const changed = key => (used.has(key) ? result(key) : '') || undefined;
   const missing = result('disabled') && !isNew ? [] : BASE.filter(([key]) => ADDRESS.has(key) && !String(result(key)).trim()).map(([, , title]) => title);
   if (missing.length) return { values, error: `Adresse unvollständig: ${missing.join(', ')}` };
+  if (isNew && !result('style')) return { values, error: 'Stil fehlt' };   // der Platzhalter ist keine Angabe
   const week = result('weekly');
   if (used.has('weekly') && week.day !== 'none' && pairIncomplete(week.day, week.time)) return { values, error: 'Treffen: Wochentag und Uhrzeit nur zusammen' };
   if ((used.has('website') || used.has('linkText') || isNew) && pairIncomplete(result('website'), result('linkText'))) return { values, error: 'Website und Anzeigetext nur zusammen' };

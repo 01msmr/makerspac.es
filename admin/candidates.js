@@ -2,7 +2,7 @@
 // Pflicht: Name, Website, Adresse (Straße, PLZ, Ort) und Koordinaten (Pin auf der Karte); fehlt davon etwas, wird sie aus den Koordinaten vorgeschlagen (Photon/OpenStreetMap).
 // Schreibt NUR Issues (Text + Label „ok“, oder schließen); die ID vergibt erst tools/apply-newspace-issues.js beim Übernehmen.
 import { isoDate } from '../js/shared/submission-check.js';
-import { BASE, el, openLink, editRow, activeFirst, headRow } from './rows.js';
+import { BASE, el, openLink, editRow, activeFirst, headRow, degrees } from './rows.js';
 import { FIELD, fillRates } from './spaces-lib.js';
 import { actionBar, actionForKey } from './actions.js';
 import { swap } from './swap.js';
@@ -35,7 +35,7 @@ function values() {
 function candidateRows(d) {
   const hint = key => (d.found.includes(key) ? 'Automatisch gefunden' : '');
   const row = (key, title, value, options, found = key) => editRow({ key, title, options, value, today: value, space: false, check: false, hint: hint(found) });
-  const number = n => (Number.isNaN(n) ? '' : String(n));
+  const number = n => (Number.isNaN(n) ? '' : degrees(n));
   return [
     row('disabled', FIELD.disabled.label, d.disabled === true),
     ...BASE.map(([key, , title, , options]) => row(key, title, typeof d[key] === 'number' ? number(d[key]) : String(d[key] ?? ''), options)),

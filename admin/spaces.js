@@ -312,7 +312,7 @@ function buildRow(f, sp, restore) {
   const ct = currentText(f.key, sp.current[f.key]);
   cur.append(curValue(f.key, sp.current[f.key], ct, f.label));
   const initial = restore?.[f.key]?.value ?? (p ? withoutWeak(f.key, displayValue(f.key, p), sp) : sp.current[f.key]);
-  const inputs = buildInputs(f.key, initial);
+  const inputs = buildInputs(f.key, initial, null, f.label);
   if (p) {
     const hint = document.createElement('small'); hint.className = 'row-hint';
     const a = Object.assign(document.createElement('a'), { href: p.url, target: '_blank', rel: 'noopener noreferrer', textContent: `#${p.number}`, className: 'ext-open' });

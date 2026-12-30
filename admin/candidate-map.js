@@ -27,7 +27,7 @@ export async function coordsOfAddress(text) {
  * @param {(position: [number, number]) => void} place
  */
 export function addressPinButton(address, place, toast) {
-  const button = Object.assign(document.createElement('button'), { type: 'button', textContent: 'Pin aus Adresse' });
+  const button = Object.assign(document.createElement('button'), { type: 'button', textContent: 'Pin aus Adresse übernehmen' });
   button.addEventListener('click', async () => {
     const v = address(), position = await coordsOfAddress([`${v.street} ${v.number}`, `${v.plz} ${v.city}`, v.country].join(', '));
     if (!button.isConnected) return;   // schon beim nächsten

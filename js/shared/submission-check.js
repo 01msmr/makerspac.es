@@ -25,6 +25,11 @@ const isPastDate = text => { const d = new Date(`${isoDate(text)}T00:00:00Z`); r
 /** Feld-Paare, nur zusammen: Wochentag + Uhrzeit · Website + Anzeigetext */
 export const pairIncomplete = (/** @type {string} */ a, /** @type {string} */ b) => !a !== !b;
 
+/** Anzeigetext, wie ihn die Daten führen: die Domain ohne „www.“ (leer, solange die Adresse noch keine ist) */
+export const linkTextOf = (/** @type {string} */ url) => {
+  try { const host = new URL(url).hostname.replace(/^www\./, ''); return host.includes('.') ? host : ''; } catch { return ''; }
+};
+
 const isUrl = text => /^https?:\/\/[^\s<>"]+\.[^\s<>"]+$/.test(text);
 const inRange = (text, min, max) => { const n = Number(String(text).replace(',', '.')); return Number.isFinite(n) && n >= min && n <= max; };
 
