@@ -47,7 +47,6 @@ export class StaticSpaceAPI {
 
           if (spaceData) {
             location.isOpen = spaceData.status;
-            location.statusMessage = spaceData.message || null;
             updated.push(location);
           } else {
             // Endpoint nicht in Status-Daten gefunden

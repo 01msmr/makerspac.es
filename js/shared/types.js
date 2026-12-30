@@ -37,7 +37,6 @@ export {};
  * @property {true}             [disabled]      - Im Admin deaktiviert: fehlt in allen data/*.json (nur in locations.json)
  * @property {boolean|null}     [isOpen]        - Zur Laufzeit aus status.json gesetzt
  * @property {string[]}         [cityAlt]       - Andere Schreibweisen des Orts für die Suche (tools/build-spaces.js)
- * @property {string}           [statusMessage] - Hinweis eines Spaces bei unbekanntem Status; fremder Text, bei der Ausgabe maskieren
  */
 
 // ─── Laufzeit-Status (status.json) ───────────────────────────────────────────
