@@ -3,6 +3,7 @@
 
 import { t } from './overlay-texts.js';
 import { WORKSHOPS } from './space-form-view.js';
+import { submissionProblems } from '../shared/submission-check.js';
 import { POSTCODE_FORMATS, isHouseNumber, isPostcode, normalizePostcode } from '../shared/place.js';
 
 /** @typedef {{ space: { ID: number } | null, workshopsAvailable: boolean, snapshot: Record<string, string> | null }} EditState space-editor.js; space = null → neuer Space */
@@ -103,11 +104,24 @@ function addressComplaint(form) {
   return null;
 }
 
+/** Geprüfter Wert → Feld im Formular */
+const CHECKED = { lat: 'lat', long: 'long', url: 'url', spaceapi: 'spaceapi', events: 'events_url', time: 'weekly_time', founded: 'founded' };
+
+/** Würde die Übernahme etwas abweisen? (PLZ und Hausnummer meldet addressComplaint genauer) → Hinweistext, sonst null */
+function valueComplaint(form) {
+  const values = Object.fromEntries(Object.entries(CHECKED).map(([key, name]) => [key, form.elements[name]?.value.trim()]));
+  const names = submissionProblems(values).map(key => CHECKED[key]);
+  if (!names.length) return null;
+  form.elements[names[0]].focus();
+  const labels = names.map(name => form.querySelector(`label[for="space-${name}"]`)?.firstChild?.textContent.trim() || name);
+  return t('statusInvalid', 'Please check: {fields}').replace('{fields}', labels.join(', '));
+}
+
 /** Fehlt etwas? → Hinweistext, sonst null */
 function complaint(form, isUpdate, openedAt) {
   if (!isUpdate && Date.now() - openedAt < MIN_FILL_MS) return t('statusTooFast', 'Please take a moment to fill in the form completely.');
-  const missing = ['name', 'lat', 'long', 'url', ...(isUpdate ? [] : ['style'])].filter(name => !form.elements[name].value.trim());
-  if (!missing.length) return addressComplaint(form);
+  const missing = ['name', 'lat', 'long', 'url', ...(isUpdate ? [] : ['city']), ...(isUpdate ? [] : ['style'])].filter(name => !form.elements[name].value.trim());
+  if (!missing.length) return addressComplaint(form) ?? valueComplaint(form);
   if (missing.join() === 'style') form.elements.style.focus();   // nur der Stil fehlt (startet bewusst ohne Vorauswahl)
   return t('statusRequired', 'Please fill in all required fields.');
 }

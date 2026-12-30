@@ -1,0 +1,34 @@
+# Nichts fällt still durch: Schlägt die Übernahme fehl, verliert die Einsendung ihre Freigabe, bekommt „problem“ und den Grund
+# als Kommentar („❌ Nicht übernommen: …“) — so liegt sie wieder im Admin Review, in derselben Liste, mit Fehlergrund.
+name: "Reject submission"
+description: "Freigabe zurücknehmen und den Grund am Issue vermerken"
+
+inputs:
+  label:
+    description: "add-space oder update-space"
+    required: true
+  reason:
+    description: "Grund aus dem Verarbeitungsschritt (leer: aus dem Prüf-Log)"
+    required: false
+  log:
+    description: "Pfad zum Prüf-Log von validate-data"
+    required: false
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        ISSUE: ${{ github.event.issue.number }}
+        LABEL: ${{ inputs.label }}
+        REASON: ${{ inputs.reason }}
+        LOG: ${{ inputs.log }}
+      run: |
+        reason="$REASON"
+        if [ -z "$reason" ] && [ -f "$LOG" ]; then reason=$(grep -E '^\s*(•|✖|not ok)' "$LOG" | sed 's/^\s*//' | head -n 8); fi
+        [ -n "$reason" ] || reason="Der Ablauf ist abgebrochen (siehe Reiter „Probleme“)."
+        printf '❌ Nicht übernommen:\n\n%s\n' "$reason" > "$RUNNER_TEMP/reject.md"
+        gh issue comment "$ISSUE" --body-file "$RUNNER_TEMP/reject.md" --repo "$GITHUB_REPOSITORY"
+        gh label create problem --color B60205 --repo "$GITHUB_REPOSITORY" 2>/dev/null || true
+        gh issue edit "$ISSUE" --add-label problem --remove-label "$LABEL" --repo "$GITHUB_REPOSITORY"

@@ -144,4 +144,5 @@ tr.extern-actions > td { border-bottom: 4px solid var(--space-unknown); padding-
 .ext-table { border-collapse: collapse; width: 100%; margin-top: .4rem; }
 .ext-table :is(th, td) { text-align: left; vertical-align: top; padding: .3rem .5rem; }
 .ext-table td.cur:empty, .ext-table input[type="checkbox"] + span:empty { display: none; }
+.ext-problem { margin: .35rem 0 0; color: var(--space-closed); font-weight: 600; white-space: pre-line; }
 }

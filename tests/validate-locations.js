@@ -6,6 +6,7 @@
 // Oder als Teil von: npm run validate
 
 import { POSTCODE_FORMATS, isHouseNumber, isPostcode } from '../js/shared/place.js';
+import { BOUNDS } from '../js/shared/submission-check.js';
 import { readFileSync } from 'fs';
 import { fileURLToPath, pathToFileURL } from 'url';
 import path from 'path';
@@ -36,9 +37,8 @@ export function isValidDate(n) {
   return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
 }
 
-// Grobe Bounding Box für Europa + Ukraine
-const LAT_MIN = 34, LAT_MAX = 72;
-const LONG_MIN = -11, LONG_MAX = 45;
+// Grobe Bounding Box für Europa + Ukraine (dieselbe prüft schon das Formular)
+const { latMin: LAT_MIN, latMax: LAT_MAX, longMin: LONG_MIN, longMax: LONG_MAX } = BOUNDS;
 
 // ─── Validator ────────────────────────────────────────────────────────────
 

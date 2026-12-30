@@ -103,7 +103,7 @@ async function loadIssues() {
   for (const issue of await listIssues('')) {
     const id = externalUpdate(issue);
     // GitHubs Liste hinkt manchmal nach: eben Entschiedenes nicht wieder anzeigen
-    if (id == null || !state.locations.has(id) || state.decidedExtern.has(issue.number)) continue;
+    if (id == null || !state.locations.has(id) || (state.decidedExtern.has(issue.number) && !issue.labels?.some(l => l.name === 'problem'))) continue;
     const g = state.groups.get(id) ?? { spaceId: id, proposals: {} };
     (g.extern ??= []).push(issue);
     state.groups.set(id, g);

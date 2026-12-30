@@ -3,7 +3,8 @@
 // vorhandene Workflow. Nichts Fremdes wird selbsttätig geladen; Links öffnen nur auf Klick in einem neuen Tab. Nur textContent.
 
 import { actionBar } from './actions.js';
-import { formBoxes, formEdits, rewriteFormBody, senderOf } from './admin-lib.js';
+import { submissionProblems } from '../js/shared/submission-check.js';
+import { formBoxes, formEdits, rewriteFormBody, senderOf, PROBLEM_LABEL } from './admin-lib.js';
 
 const REPO = '01msmr/makerspac.es';
 const WEEKDAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -35,6 +36,7 @@ const FIELDS = [
 const ALWAYS = new Set(['Website (URL)', 'SpaceAPI Endpoint', 'Event calendar URL']);
 
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const CHECK_TITLES = { plz: 'PLZ', number: 'Hausnummer', lat: 'Breite', long: 'Länge', url: 'Website', spaceapi: 'SpaceAPI', events: 'Kalender', time: 'Uhrzeit', founded: 'Gründungsjahr' };
 const isHttp = u => /^https?:\/\/\S+$/.test(u || '');
 const openLink = (url, text = 'öffnen ↗︎') => el('a', { href: url, target: '_blank', rel: 'noopener noreferrer', textContent: text, className: 'ext-open' });
 const mapUrl = q => `https://www.openstreetmap.org/search?query=${encodeURIComponent(q)}`;
@@ -51,6 +53,15 @@ export function externalRows(item, space, ctx) {
     el('strong', { className: 'sender', textContent: senderOf(item) || 'Eigene Einsendung' }), space ? ' Änderungsvorschlag ' : ' Neuer Space ',
     openLink(item.html_url, `#${item.number} ↗︎`), ' · ungeprüft – Links erst ansehen, dann öffnen'));
   const rows = [], readers = [];
+  // Wiedervorlage: die Übernahme ist gescheitert → Grund direkt an der Einsendung
+  const failed = (item.labels || []).some(l => (l?.name ?? l) === PROBLEM_LABEL);
+  if (failed) {
+    const why = el('p', { className: 'ext-problem', textContent: '❌ Nicht übernommen – Grund wird geladen …' });
+    full.firstChild.append(why);
+    ctx.gh(`/repos/${REPO}/issues/${item.number}/comments?per_page=100`)
+      .then(list => { why.textContent = list.map(c => c.body).filter(b => b.startsWith('❌')).pop() ?? '❌ Nicht übernommen (ohne Angabe eines Grunds)'; })
+      .catch(err => { why.textContent = `❌ Nicht übernommen – Grund nicht lesbar: ${err.message}`; });
+  }
   for (const [label, title, kind, currentOf] of FIELDS) {
     const edit = edits.get(label), current = space ? String(currentOf(space) ?? '') : '';
     if (!edit && !(space && ALWAYS.has(label) && current)) continue;
@@ -108,7 +119,14 @@ export function externalRows(item, space, ctx) {
       values.set(r.label, v);
     }
     if (![...values.values()].some(v => v !== null)) { message.textContent = 'Nichts ausgewählt.'; return; }
+    // dieselbe Prüfung wie im Formular: lieber hier anhalten als später abgewiesen werden
+    const changed = label => (values.get(label) ?? undefined) || undefined;
+    const bad = submissionProblems({ country: valueOf('Country'), plz: changed('Postal code'), number: changed('Street number'), lat: changed('Latitude'),
+      long: changed('Longitude'), url: changed('Website (URL)'), spaceapi: changed('SpaceAPI Endpoint'), events: changed('Event calendar URL'),
+      time: changed('Weekly open time'), founded: changed('Founded') });
+    if (bad.length) { message.textContent = `Bitte prüfen: ${bad.map(k => CHECK_TITLES[k]).join(', ')}`; return; }
     run('ok', async () => {
+      if (failed) await ctx.gh(`/repos/${REPO}/issues/${item.number}/labels/${PROBLEM_LABEL}`, { method: 'DELETE' });
       await ctx.gh(`/repos/${REPO}/issues/${item.number}`, { method: 'PATCH', body: { body: rewriteFormBody(item.body, values) } });
       await ctx.gh(`/repos/${REPO}/issues/${item.number}/labels`, { method: 'POST', body: { labels: [space ? 'update-space' : 'add-space'] } });
     });

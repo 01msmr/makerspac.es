@@ -103,14 +103,14 @@ jobs:
 
             function getInt(label) {
               const v = getField(label, "");
-              const n = parseInt(v, 10);
+              const n = parseInt(v.replace(':', ''), 10);   // „19:00“ ist 19:00, nicht 00:19
               return isNaN(n) ? null : n;
             }
 
             // ── Validate Existing ID ──
             const existingId = getInt("Existing ID");
             if (!existingId) {
-              core.setFailed("Missing or invalid Existing ID in issue body.");
+              { const reason = "Missing or invalid Existing ID in issue body."; core.setOutput("error", reason); core.setFailed(reason); }
               return;
             }
 
@@ -118,7 +118,7 @@ jobs:
             let locations = JSON.parse(fs.readFileSync('locations.json', 'utf8'));
             const idx = locations.findIndex(l => l.ID === existingId);
             if (idx === -1) {
-              core.setFailed(`Space with ID ${existingId} not found in locations.json.`);
+              { const reason = `Space with ID ${existingId} not found in locations.json.`; core.setOutput("error", reason); core.setFailed(reason); }
               return;
             }
 
@@ -293,20 +293,14 @@ jobs:
             --repo ${{ github.repository }}
           gh issue close ${{ github.event.issue.number }} --reason completed --repo ${{ github.repository }}
 
-      - name: Validierungsfehler melden
-        if: steps.validate.outputs.ok != 'true'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          {
-            echo "❌ Die Änderung wurde **nicht** übernommen: die Daten bestehen die automatische Prüfung nicht."
-            echo
-            echo '```'
-            tail -n 40 "${{ steps.validate.outputs.log }}"
-            echo '```'
-          } > "$RUNNER_TEMP/feedback.md"
-          gh issue comment ${{ github.event.issue.number }} --body-file "$RUNNER_TEMP/feedback.md" --repo ${{ github.repository }}
-
-      - name: Job als fehlgeschlagen markieren
+      - name: Ungültige Daten = Fehlschlag
         if: steps.validate.outputs.ok != 'true'
         run: exit 1
+
+      - name: Zurück in den Admin Review (mit Grund)
+        if: failure()
+        uses: ./.github/actions/reject-submission
+        with:
+          label: update-space
+          reason: ${{ steps.update_script.outputs.error }}
+          log: ${{ steps.validate.outputs.log }}

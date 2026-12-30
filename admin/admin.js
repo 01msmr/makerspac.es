@@ -223,7 +223,7 @@ const el = (tag, className, kids) => { const e = Object.assign(document.createEl
 
 async function refreshNew(restored) {
   await loadInbox();
-  state.inboxItems = state.inboxItems.filter(i => !state.decidedNew.has(i.number));
+  state.inboxItems = state.inboxItems.filter(i => !state.decidedNew.has(i.number) || i.labels?.some(l => l.name === 'problem'));
   if (restored && !state.inboxItems.some(i => i.number === restored.number)) state.inboxItems.push(restored);   // GitHubs Liste hinkt manchmal nach
   updateBar();
   if (state.list === 'add') renderList('add'); else showList('add');

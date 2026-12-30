@@ -118,7 +118,7 @@ jobs:
             }
 
             function getInt(label, fallback = 0) {
-              const value = getField(label, "");
+              const value = getField(label, "").replace(':', '');
               if (!value) return fallback;
               const num = parseInt(value, 10);
               return isNaN(num) ? fallback : num;
@@ -132,19 +132,19 @@ jobs:
             const long = getNumber("Longitude");
 
             if (!name) {
-              core.setFailed("Fehler: Name des Makerspaces fehlt!");
+              { const reason = "Fehler: Name des Makerspaces fehlt!"; core.setOutput("error", reason); core.setFailed(reason); }
               return;
             }
             if (!country) {
-              core.setFailed("Fehler: Land fehlt!");
+              { const reason = "Fehler: Land fehlt!"; core.setOutput("error", reason); core.setFailed(reason); }
               return;
             }
             if (!city) {
-              core.setFailed("Fehler: Stadt fehlt!");
+              { const reason = "Fehler: Stadt fehlt!"; core.setOutput("error", reason); core.setFailed(reason); }
               return;
             }
             if (lat === 0 || long === 0) {
-              core.setFailed("Fehler: Koordinaten fehlen oder sind ungültig! (lat=" + lat + ", long=" + long + ")");
+              { const reason = "Fehler: Koordinaten fehlen oder sind ungültig! (lat=" + lat + ", long=" + long + ")"; core.setOutput("error", reason); core.setFailed(reason); }
               return;
             }
 
@@ -341,20 +341,14 @@ jobs:
             --repo ${{ github.repository }}
           gh issue close ${{ github.event.issue.number }} --reason completed --repo ${{ github.repository }}
 
-      - name: Validierungsfehler melden
-        if: steps.validate.outputs.ok != 'true'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          {
-            echo "❌ Die Änderung wurde **nicht** übernommen: die Daten bestehen die automatische Prüfung nicht."
-            echo
-            echo '```'
-            tail -n 40 "${{ steps.validate.outputs.log }}"
-            echo '```'
-          } > "$RUNNER_TEMP/feedback.md"
-          gh issue comment ${{ github.event.issue.number }} --body-file "$RUNNER_TEMP/feedback.md" --repo ${{ github.repository }}
-
-      - name: Job als fehlgeschlagen markieren
+      - name: Ungültige Daten = Fehlschlag
         if: steps.validate.outputs.ok != 'true'
         run: exit 1
+
+      - name: Zurück in den Admin Review (mit Grund)
+        if: failure()
+        uses: ./.github/actions/reject-submission
+        with:
+          label: add-space
+          reason: ${{ steps.update_script.outputs.error }}
+          log: ${{ steps.validate.outputs.log }}
