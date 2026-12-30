@@ -340,4 +340,7 @@
   :is(#sp-rows, .sp-rows) tr[data-key].differs:not([data-key="workshops"]) td.inc { grid-area: 3 / 1; }
   :is(#sp-rows, .sp-rows) tr:is([data-key="number"], [data-key="city"], [data-key="long"])[data-key].differs td.inc { grid-area: 3 / 1 / 4 / -1; }
 }
+/* Inaktiver Space (Häkchen „aktiv“ weg): die ganze Seite wird dunkler; die Karte bleibt, Grau heißt weiter „unverändert“ */
+body:has(#spaces-view:not([hidden]) #sp-card:not([hidden]) .off-check input:not(:checked)) { background: color-mix(in srgb, var(--dropdown-alt-bg) 62%, black); }
+body:has(#spaces-view:not([hidden]) #sp-card:not([hidden]) .off-check input:not(:checked)) :is(#bar, #sp-modebar) { background: color-mix(in srgb, var(--dropdown-bg) 74%, black); }
 }

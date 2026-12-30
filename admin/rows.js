@@ -133,7 +133,7 @@ export const ADDRESS = new Set(['street', 'number', 'plz', 'city', 'country']);
 export const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 export const isHttp = u => /^https?:\/\/\S+$/.test(u || '');
 export const openLink = (url, text = '') => el('a', { href: url, target: '_blank', rel: 'noopener noreferrer', textContent: text, className: 'ext-open' });
-const isRemoval = (key, v) => (key === 'workshops' ? !v.length : key === 'weekly' ? v.day === 'none' : key === 'disabled' ? v === true : v === '');
+export const isRemoval = (key, v) => (key === 'workshops' ? !v.length : key === 'weekly' ? v.day === 'none' : key === 'disabled' ? v === true : v === '');
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 /** Dieselbe Seite im Seitenfenster; steht hinter dem eigentlichen Link (ohne Seitenfenster blendet CSS ihn aus) */

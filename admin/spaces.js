@@ -3,7 +3,7 @@
 // Daten schreibt ausschließlich der Apply-Workflow (adr/006).
 import { actionBar, actionForKey } from './actions.js';
 import { externalRows, ownBaseRows } from './external.js';
-import { WEEKDAYS, dayName, currentText, buildInputs, syncWeeklyTime, readValue, writeValue, markChanged, rowShell, el, isHttp, curValue, linkHeading } from './rows.js';
+import { WEEKDAYS, dayName, currentText, buildInputs, syncWeeklyTime, readValue, writeValue, markChanged, rowShell, el, isHttp, curValue, linkHeading, isRemoval } from './rows.js';
 import { externalUpdate } from './admin-lib.js';
 import { applyEnrichment } from '../js/data/enrichment-merge.js';
 import { swap } from './swap.js';
@@ -287,6 +287,9 @@ function updateRow(tr, sp) {
     label.classList.toggle('rej', removing);
     tr.classList.toggle('gap', !diff && isImportantEmpty(key, value, state.rates));
   }
+  tr.classList.toggle('removed', tr.classList.contains('differs') && isRemoval(key, value));
+  if (key === 'disabled') tr.querySelector('.row-hint')?.remove();
+  if (key === 'disabled' && tr.classList.contains('removed')) tr.querySelector('.inp').append(el('small', { className: 'row-hint', textContent: 'Wird deaktiviert' }));
   tr.classList.toggle('same', !tr.classList.contains('differs') && !tr.classList.contains('gap'));   // Unverändertes tritt zurück, wie in jeder Space-Ansicht
 }
 
@@ -311,9 +314,9 @@ function buildRow(f, sp, restore) {
     const hint = document.createElement('small'); hint.className = 'row-hint';
     const a = Object.assign(document.createElement('a'), { href: p.url, target: '_blank', rel: 'noopener noreferrer', textContent: `#${p.number}`, className: 'ext-open' });
     hint.append(el('strong', { textContent: PROPOSED }), ' · Vorschlag ', a, p.confidence ? ` · ${p.confidence}` : '');
-    cur.prepend(el('small', { className: 'cur-label', textContent: NOW }));
     inp.append(hint);
   }
+  cur.prepend(el('small', { className: 'cur-label', textContent: NOW }));
   inp.prepend(inputs);   // Eingabe zuerst (Höhe der Überschrift), darunter „Neu · Vorschlag“
   linkHeading(tr, f.key, f.key === 'weekly' ? p?.website : '');   // beim Treffen: die Fundstelle
   inp.append(...evidenceFor(f.key, sp));   // Belege direkt unter dem jeweiligen Vorschlag
