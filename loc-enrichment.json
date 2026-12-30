@@ -613,26 +613,53 @@
     "weekly": {
       "weekday": 4,
       "time": 900
-    }
+    },
+    "workshops": [
+      "3d",
+      "laser",
+      "metal",
+      "textile"
+    ]
   },
   "51": {
     "weekly": {
       "weekday": 4,
       "time": 1100
-    }
+    },
+    "workshops": [
+      "3d",
+      "cnc",
+      "laser"
+    ]
   },
   "52": {
     "weekly": {
       "weekday": 1,
       "time": 2000
-    }
+    },
+    "workshops": [
+      "3d",
+      "cnc",
+      "electronics",
+      "wood"
+    ]
   },
   "53": {
     "events": "https://www.diz.digital/kurse-events",
     "weekly": {
       "weekday": 3,
       "time": 1700
-    }
+    },
+    "workshops": [
+      "3d",
+      "laser",
+      "cnc",
+      "electronics",
+      "vr",
+      "wood",
+      "repair",
+      "textile"
+    ]
   },
   "54": {
     "spaceapi": {
