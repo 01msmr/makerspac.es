@@ -16,11 +16,12 @@ export const ISSUE_FIELDS = [
   ['Address addition', 'street_ext'], ['Latitude', 'lat'], ['Longitude', 'long'], ['Style', 'style'],
   ['Website (URL)', 'url'], ['Link display text', 'url_text'], ['Weekly open day (optional)', 'weekly_weekday'], ['Weekly open time (optional)', 'weekly_time'],
   ['SpaceAPI Endpoint (optional)', 'spaceapi'], ['Event calendar URL (optional)', 'events_url'],
+  ['Founded (optional)', 'founded'], ['Space closed (optional)', 'closed'],
 ];
 
 /** Formularinhalt: bei einer Änderung mit altem Stand (`old`); `workshops` = null, wenn unverändert oder nicht ladbar */
 function collect(form, { space, workshopsAvailable, snapshot }) {
-  const g = name => (form.elements[name]?.value || '').trim();
+  const g = name => { const el = form.elements[name]; return el?.type === 'checkbox' && !el.checked ? '' : (el?.value || '').trim(); };
   const checked = [...form.querySelectorAll('input[name="workshop"]:checked')].map(el => el.value);
   const isCorrection = !!space && !!snapshot;
   const changed = workshopsAvailable && (!isCorrection || [...checked].sort().join(',') !== snapshot?._workshops);
@@ -138,7 +139,9 @@ export async function submitSpace(form, edit, openedAt) {
     try {
       const issue = await createIssueWithToken(token, title, body);
       const link = Object.assign(document.createElement('a'), { href: issue.html_url, target: '_blank', rel: 'noopener', textContent: `#${issue.number} ↗` });
-      status.replaceChildren(`✅ ${done} — Issue `, link);
+      // Abkürzung in den Admin: dort dieselbe Karte mit „übernehmen“ wie bei Einsendungen von außen
+      const apply = Object.assign(document.createElement('a'), { href: isUpdate ? `admin/?space=${edit.space.ID}` : 'admin/?list=add', target: '_blank', rel: 'noopener', textContent: t('applyNow', 'Apply now') });
+      status.replaceChildren(`✅ ${done} — Issue `, link, ' · ', apply);
       return;
     } catch (err) {
       console.warn('Issue per Token nicht angelegt — Fallback auf GitHub-Tab:', err.message);   // z. B. Token abgelaufen/ohne Issues-Recht

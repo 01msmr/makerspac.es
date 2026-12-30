@@ -138,6 +138,11 @@ jobs:
             const today = parseInt(new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }).format(new Date()).replace(/-/g, ''), 10);
             space.dates = { ...space.dates, 'space.edited.latest': today };
 
+            // Gründungsjahr und „gibt es nicht mehr“ (deaktivieren, nicht löschen)
+            const founded = getChanged('Founded (optional)');
+            if (/^(19|20)\d\d$/.test(founded || '')) space.dates['space.init'] = Number(founded) * 10000 + 101;
+            if (getChanged('Space closed (optional)') === 'yes') space.disabled = true;
+
             locations[idx] = space;
             fs.writeFileSync('locations.json', JSON.stringify(locations, null, 2));
             console.log(`✅ locations.json: ID ${existingId} patched`);

@@ -152,3 +152,9 @@ body:
       label: Event calendar URL (optional)
       description: "URL of your public event calendar (e.g. your events page or iCal feed)."
       placeholder: "https://yourspace.org/events/"
+  - type: input
+    id: founded
+    attributes:
+      label: Founded (optional)
+      description: "Year the space was founded."
+      placeholder: "2015"

@@ -27,6 +27,8 @@ const FIELDS = [
   ['Weekly open time', 'Treffen: Zeit', 'text', s => (s.weekly?.time ? String(s.weekly.time).padStart(4, '0') : '')],
   ['SpaceAPI Endpoint', 'SpaceAPI', 'url', s => s.spaceapi?.endpoint],
   ['Event calendar URL', 'Kalender', 'url', s => s.events],
+  ['Founded', 'Gründungsjahr', 'text', s => (s.dates?.['space.init'] && s.dates['space.init'] !== 20010000 ? String(s.dates['space.init']).slice(0, 4) : '')],
+  ['Space closed', 'Gibt es nicht mehr', ['', 'yes'], () => ''],
   ['Workshops', 'Workshops', 'boxes', s => (s.workshops || []).join(', ')],
 ];
 /** Immer zeigen (auch unverändert), damit man sie öffnen und vergleichen kann */
@@ -46,7 +48,7 @@ export function externalRows(item, space, ctx) {
   const edits = new Map(formEdits(item.body).map(e => [e.label, e]));
   const boxes = formBoxes(item.body);
   const full = el('tr', { className: 'extern extern-head' }, el('td', { colSpan: 4 },
-    el('strong', { className: 'sender', textContent: senderOf(item) || 'Von außen' }), space ? ' Änderungsvorschlag ' : ' Neuer Space ',
+    el('strong', { className: 'sender', textContent: senderOf(item) || 'Eigene Einsendung' }), space ? ' Änderungsvorschlag ' : ' Neuer Space ',
     openLink(item.html_url, `#${item.number} ↗︎`), ' · ungeprüft – Links erst ansehen, dann öffnen'));
   const rows = [], readers = [];
   for (const [label, title, kind, currentOf] of FIELDS) {
@@ -61,7 +63,7 @@ export function externalRows(item, space, ctx) {
       read = () => new Set([...input.querySelectorAll('input:checked')].map(c => c.value));
     } else if (Array.isArray(kind)) {
       const options = [...new Set([...kind, value])];
-      input = el('select', { ariaLabel: title }, ...options.map(o => new Option(WEEKDAY_DE[o] ?? o, o)));
+      input = el('select', { ariaLabel: title }, ...options.map(o => new Option(o === 'yes' ? 'ja – deaktivieren' : WEEKDAY_DE[o] ?? o, o)));
       input.value = value;
       read = () => input.value;
     } else {

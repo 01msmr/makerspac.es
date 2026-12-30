@@ -167,7 +167,7 @@ jobs:
             // „space.edited.latest“ noch einmal auf das Merge-Datum.
             const today = parseInt(new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }).format(new Date()).replace(/-/g, ''), 10);
             newEntry.dates = {
-              "space.init": 20010000,
+              "space.init": /^(19|20)\d\d$/.test(getField("Founded (optional)")) ? Number(getField("Founded (optional)")) * 10000 + 101 : 20010000,
               "space.edited.latest": today
             };
 

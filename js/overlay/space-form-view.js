@@ -60,6 +60,12 @@ const location = () => `
   </div>
   <div class="addspace-map-preview"></div>`;
 
+/** Nur im „edit“ (space-editor.js blendet es ein): melden, dass es den Space nicht mehr gibt */
+const closed = () => `
+  <div class="addspace-closed" hidden>
+    <label class="addspace-checkbox-label"><input type="checkbox" name="closed" value="yes"> ${t('labelClosed', 'This space no longer exists')}</label>
+  </div>`;
+
 const workshops = () => `
   ${heading(ti('filter.workshops', 'Workshops'), optional())}
   <p class="addspace-enrich-warning" hidden>${t('workshopLoadError', '⚠ Workshop data could not be loaded — please check all workshops that apply manually.')}</p>
@@ -88,7 +94,9 @@ const online = () => `
   ${label(t('labelSpaceAPI', 'SpaceAPI Endpoint'), '', 'spaceapi')}
   <input type="url" id="space-spaceapi" name="spaceapi" class="addspace-input" placeholder="https://">
   ${label(t('labelEventsUrl', 'Event calendar URL'), '', 'events_url')}
-  <input type="url" id="space-events_url" name="events_url" class="addspace-input" placeholder="https://">`;
+  <input type="url" id="space-events_url" name="events_url" class="addspace-input" placeholder="https://">
+  ${label(t('labelFounded', 'Founding year'), optional(), 'founded')}
+  <input type="text" inputmode="numeric" maxlength="4" id="space-founded" name="founded" class="addspace-input">`;
 
 /** Bereich für beide Reiter: Suchfeld (nur „edit“) und Formular; das Verhalten liegt in space-editor.js */
 export const spacePanel = () => `
@@ -112,6 +120,7 @@ export const spacePanel = () => `
       ${workshops()}
       ${meeting()}
       ${online()}
+      ${closed()}
       <div class="addspace-submit-row">
         <button type="submit" class="addspace-submit-btn">${t('submitBtn', 'Send suggestion')}</button>
         <span class="addspace-status"></span>

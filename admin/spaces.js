@@ -165,7 +165,7 @@ function setMode(mode) {
 function fillFinder() {
   $('sp-find-list').replaceChildren(...[...state.locations.values()].filter(l => l.name !== 'TEMPLATE').map(l => Object.assign(document.createElement('option'), { value: spaceLabel(l) })));
 }
-function openSpace(text) {
+export function openSpace(text) {
   if (!text.trim() || state.busy || !state.loaded) return;
   const id = findSpaceId(text, [...state.locations.values()]);
   if (id == null) { toast('Kein eindeutiger Space — Name aus der Liste wählen oder ID eingeben', 'warn'); return; }

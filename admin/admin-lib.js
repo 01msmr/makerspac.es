@@ -532,9 +532,12 @@ export function senderOf(item) {
   return from && !INSIDERS.includes(from) && item.user?.type !== 'Bot' ? `Fremd: ${item.user?.login ?? '?'}` : null;
 }
 
-/** Noch nicht angenommene Änderung von außen an einem vorhandenen Space → Space-ID, sonst null */
+/** Einsendung über das Formular (auch eine eigene) */
+export const isFormIssue = item => hasLabel(item, ANON_LABEL) || FORM_TITLE.test(item?.title || '');
+
+/** Noch nicht angenommene Formular-Änderung an einem vorhandenen Space → Space-ID, sonst null */
 export function externalUpdate(item) {
-  if (item.pull_request || !senderOf(item) || hasLabel(item, 'update-space')) return null;
+  if (item.pull_request || hasLabel(item, 'update-space')) return null;
   const m = /^update makerspace:.*\(ID (\d+)\)$/i.exec(item.title || '');
   return m ? Number(m[1]) : null;
 }
@@ -584,7 +587,7 @@ export function classifyItem(item) {
   if (item.pull_request) return 'pr';
   // vor allen Titel-Regeln: Fremdes landet nie bei den eigenen Vorschlägen. Offene Änderungen stehen beim Space (Reiter „Spaces“)
   if (externalUpdate(item)) return null;
-  if (hasLabel(item, ANON_LABEL) || (senderOf(item) && FORM_TITLE.test(title))) return hasLabel(item, 'update-space') ? 'update' : 'add';
+  if (isFormIssue(item)) return hasLabel(item, 'update-space') ? 'update' : 'add';
   if (title.startsWith('SpaceAPI:') || title.startsWith('[Workshop-Daten]')) return null;
   if (title.startsWith(NEW_PREFIX)) {   // nur mit Label (setzen kann es nur, wer Schreibrechte hat)
     const p = parseNewSpaceIssue(item);

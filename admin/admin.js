@@ -6,12 +6,11 @@ import {
   REPO, AUTO_APPLY_COUNT, autoApplyDelay,
   parseIssue, parseWorkshopIssue, parseCalendarIssue, parseWeeklyIssue, parseDisabledIssue, parseNewSpaceIssue, NEW_LABEL,
   itemPage,
-  INBOX_GROUPS, groupInbox, senderOf, roleFromPermissions, auditComment, failedRuns, stuckOk,
-} from './admin-lib.js';
+  INBOX_GROUPS, groupInbox, senderOf, roleFromPermissions, auditComment, failedRuns, stuckOk, isFormIssue } from './admin-lib.js';
 import { applyCssColours } from '../js/shared/colours.js';
 import { renderCandidates } from './candidates.js';
 import { paneEnabled, loadPane, clearPane, movePane, pageLink } from './pane.js';
-import { initSpaces, activate as spacesActivate, deactivate as spacesDeactivate, openCount as spacesOpenCount, reload as spacesReload } from './spaces.js';
+import { initSpaces, activate as spacesActivate, deactivate as spacesDeactivate, openCount as spacesOpenCount, openSpace, reload as spacesReload } from './spaces.js';
 
 // Status-Farben (--space-open/-closed/-unknown) aus colours.js (SSOT), reagiert auf Dark Mode
 applyCssColours();
@@ -165,6 +164,14 @@ setInterval(() => { if (!document.hidden && staleMs() > 110000) refreshData(); }
 $('refresh').addEventListener('click', () => refreshData(true));
 
 // ─── Laden ───────────────────────────────────────────────────────────────
+/** „Gleich übernehmen“ aus dem Formular: ?list=add bzw. ?space=<ID> */
+function openWanted() {
+  const wanted = new URLSearchParams(location.search), list = wanted.get('list') === 'add', space = wanted.get('space');
+  if (list) showList('add');
+  else if (space) showSpaces().then(() => openSpace(space));
+  return list || !!space;
+}
+
 async function start() {
   $('login').hidden = true;
   for (const id of ['logout', 'logout2', 'tabs', 'refresh']) $(id).hidden = false;
@@ -177,6 +184,7 @@ async function start() {
     $('done').textContent = `Fehler: ${err.message}`;
     return;
   }
+  if (openWanted()) return;
   showSpaces();
 }
 
@@ -289,7 +297,7 @@ function renderList(key) {
       first ??= [page, `#${it.number}`];
     }
     // Fremder neuer Space: dieselben änderbaren Zeilen wie im Reiter „Spaces“
-    if (sender && key === 'add') {
+    if (key === 'add' && isFormIssue(it)) {
       li.className = 'card has-extern';
       li.replaceChildren(el('table', 'ext-table', externalRows(it, null, {
         gh, audit, later: () => ul.append(li), undo: undoNew, canUndo: !!state.rejectedNew.length,

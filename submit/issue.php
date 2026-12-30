@@ -23,7 +23,7 @@ const PER_DAY         = 40;
 const ALLOWED_ORIGINS = ['https://makerspac.es', 'https://www.makerspac.es'];
 const LABELS = ['Name', 'Country', 'City', 'Postal code', 'Street', 'Street number', 'Address addition', 'Latitude', 'Longitude',
     'Style', 'Website (URL)', 'Link display text', 'Weekly open day (optional)', 'Weekly open time (optional)',
-    'SpaceAPI Endpoint (optional)', 'Event calendar URL (optional)'];
+    'SpaceAPI Endpoint (optional)', 'Event calendar URL (optional)', 'Founded (optional)', 'Space closed (optional)'];
 
 function reply(int $status, array $body) {
     http_response_code($status);

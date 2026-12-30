@@ -91,7 +91,9 @@ function prefillLinkText(form) {
   });
 }
 
-function fillFromSpace(form, { name, style, loc, link }) {
+function fillFromSpace(form, { name, style, loc, link, dates }) {
+  const init = dates?.['space.init'];   // 20010000 = unbekannt
+  if (init && init !== 20010000) form.elements.founded.value = String(init).slice(0, 4);
   setFields(form, {
     name, style, city: loc?.city, plz: plzText(loc), country: loc?.country,
     street_name: loc?.street?.name, street_number: loc?.street?.number, street_ext: loc?.street?.ext,
@@ -108,9 +110,10 @@ function fillFromEnrichment(form, { workshops = [], weekly, spaceapi, events }) 
 
 /** Alle vorbelegten Werte, damit nur Geändertes abgeschickt wird (space-submit.js) */
 function takeSnapshot(form) {
-  const names = ['name', 'city', 'plz', 'street_name', 'street_number', 'street_ext', 'lat', 'long', 'url', 'url_text', 'style', 'country', 'weekly_weekday', 'weekly_time', 'spaceapi', 'events_url'];
+  const names = ['name', 'city', 'plz', 'street_name', 'street_number', 'street_ext', 'lat', 'long', 'url', 'url_text', 'style', 'country', 'weekly_weekday', 'weekly_time', 'spaceapi', 'events_url', 'founded'];
   return {
     ...Object.fromEntries(names.map(name => [name, form.elements[name].value.trim()])),
+    closed: '',
     _workshops: [...form.querySelectorAll('input[name="workshop"]:checked')].map(box => box.value).sort().join(','),
   };
 }
@@ -175,6 +178,7 @@ export function initSpaceEditor(panel) {
       ? t('editIntro', 'If you’ve found a mistake or information is missing, you can suggest a change.<br>We’ll check it and put it on the map.')
       : t('tabIntro', 'Submit your makerspace to makerspac.es. We’ll review and publish it.'));
     lookup.hidden = !on;
+    find('.addspace-closed').hidden = !on;
     if (on) {
       showEmptyForm(true);
       if (focus) requestAnimationFrame(() => lookupInput.focus());
