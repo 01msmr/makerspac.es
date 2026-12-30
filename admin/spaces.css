@@ -303,8 +303,9 @@
   #bar.phone-head ~ #spaces-view #sp-modebar { display: none; }
 }
 /* Schlank (zwei Tabs nebeneinander am Laptop); nur kurze Paare stehen nebeneinander und brechen bei Platzmangel um */
-:is(#sp-rows, .sp-rows), :is(#sp-rows, .sp-rows) tbody { display: flex; flex-wrap: wrap; align-content: flex-start; column-gap: 1rem; max-width: 36rem; }
+:is(#sp-rows, .sp-rows), :is(#sp-rows, .sp-rows) tbody { display: flex; flex-wrap: wrap; align-content: flex-start; max-width: 36rem; }
 :is(#sp-rows, .sp-rows) tr { flex: 1 1 100%; min-width: 0; }
+:is(#sp-rows, .sp-rows) tr:is([data-key="street"], [data-key="plz"], [data-key="lat"]) { padding-right: 1rem; }   /* Abstand innen: die Trennlinie läuft durch */
 :is(#sp-rows, .sp-rows) tr[data-key="street"] { flex: 3 1 18rem; }
 :is(#sp-rows, .sp-rows) tr[data-key="city"] { flex: 2 1 15rem; }
 :is(#sp-rows, .sp-rows) tr:is([data-key="number"], [data-key="plz"]) { flex: 1 1 11rem; }
