@@ -76,6 +76,21 @@ function setFields(form, values) {
   for (const [name, value] of Object.entries(values)) if (value != null && value !== '') form.elements[name].value = value;
 }
 
+/** Anzeigetext, wie ihn die Daten führen: die Domain ohne „www.“ (leer, solange die Adresse noch keine ist) */
+const linkText = url => {
+  try { const host = new URL(url).hostname.replace(/^www\./, ''); return host.includes('.') ? host : ''; } catch { return ''; }
+};
+
+/** Der Anzeigetext folgt der Website, bis ihn jemand selbst ändert */
+function prefillLinkText(form) {
+  const { url, url_text: text } = form.elements;
+  let auto = '';
+  url.addEventListener('input', () => {
+    if (text.value && text.value !== auto) return;
+    text.value = auto = linkText(url.value);
+  });
+}
+
 function fillFromSpace(form, { name, style, loc, link }) {
   setFields(form, {
     name, style, city: loc?.city, plz: plzText(loc), country: loc?.country,
@@ -201,6 +216,7 @@ export function initSpaceEditor(panel) {
     }
   });
 
+  prefillLinkText(form);
   form.addEventListener('submit', e => { e.preventDefault(); submitSpace(form, edit, openedAt); });
   return { setEditMode, chooseSpace };
 }
