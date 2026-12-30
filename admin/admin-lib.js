@@ -508,6 +508,7 @@ export function replaceWeekly(body, text) {
 
 /** [Schlüssel, Reiter-Name, Überschrift] */
 export const INBOX_GROUPS = [
+  ['foreign', 'Von außen', 'Einsendungen von außen – ungeprüft'],
   ['candidate', 'Kandidaten', 'Neue Spaces prüfen'],
   ['pr', 'PRs', 'Pull Requests'],
   ['add', 'Neu', 'Neuer Space (Formular)'],
@@ -519,10 +520,41 @@ export const INBOX_GROUPS = [
 
 const hasLabel = (item, name) => (item.labels || []).some(l => (typeof l === 'string' ? l : l?.name) === name);
 
+// ─── Fremde Absender: nie mit eigenen Vorschlägen verwechseln ───
+
+export const ANON_LABEL = 'anonym';   // setzt submit/issue.php (Einsendung ohne GitHub-Konto; Autor ist dann formal der Schlüssel-Inhaber)
+const INSIDERS = ['OWNER', 'MEMBER', 'COLLABORATOR'];
+const FORM_TITLE = /^(neuer Makerspace|update makerspace):/i;
+
+/** Kommt das von außen? → Kennzeichen für die Anzeige, sonst null */
+export function senderOf(item) {
+  if (hasLabel(item, ANON_LABEL)) return 'Fremd: ohne Konto';
+  const from = item.author_association;
+  return from && !INSIDERS.includes(from) && item.user?.type !== 'Bot' ? `Fremd: ${item.user?.login ?? '?'}` : null;
+}
+
+/** Angaben aus dem Text einer Formular-Einsendung; `old` = null bei einem neuen Space @returns {{label:string, old:string|null, value:string}[]} */
+export function formEdits(body) {
+  return String(body ?? '').split(/^### /m).slice(1).flatMap(part => {
+    const [head, ...rest] = part.split('\n');
+    const label = head.trim().replace(/ \(optional\)$/, ''), text = rest.join('\n').trim();
+    if (!text || text === '_No response_' || label === 'Existing ID' || label === 'Workshops submitted') return [];
+    if (label === 'Workshop types') {
+      const on = [...text.matchAll(/^- \[x\] (.+)$/gim)].map(m => m[1].trim());
+      return [{ label: 'Workshops', old: null, value: on.join(', ') || '(keine)' }];
+    }
+    const diff = text.match(/^~~([\s\S]*?)~~ → \*\*([\s\S]*?)\*\*$/);
+    const plain = v => (v === '_empty_' ? '(leer)' : v);
+    return [diff ? { label, old: plain(diff[1]), value: plain(diff[2]) } : { label, old: null, value: text }];
+  });
+}
+
 /** Gruppe eines offenen Issues/PRs; null = hat einen eigenen Review-Reiter (SpaceAPI / Workshops / Kalender). */
 export function classifyItem(item) {
   const title = item?.title || '';
   if (item.pull_request) return 'pr';
+  // vor allen Titel-Regeln: Fremdes landet nie in einem Reiter für eigene Vorschläge
+  if (hasLabel(item, ANON_LABEL) || (senderOf(item) && FORM_TITLE.test(title))) return 'foreign';
   if (title.startsWith('SpaceAPI:') || title.startsWith('[Workshop-Daten]')) return null;
   if (title.startsWith(NEW_PREFIX)) {   // nur mit Label (setzen kann es nur, wer Schreibrechte hat)
     const p = parseNewSpaceIssue(item);

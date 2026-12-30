@@ -127,4 +127,14 @@ tr.warn th::after { content: " ⚠"; color: var(--space-unknown); }
 
 /* Wechsel zum nächsten Eintrag (swap.js): kurz leer; die Höhe bleibt, damit nichts springt */
 body.swap :is(#spaces-view, #in-layout, #sp-title) { visibility: hidden; }
+
+/* Von außen (ohne Konto oder fremdes GitHub-Konto): oranger Balken, Schild und die geänderten Angaben direkt darunter */
+#tab-list-foreign { border: 2px solid var(--space-unknown); font-weight: 700; }
+#inbox li.foreign { margin: .5rem 0; padding: .4rem .6rem; border-left: 6px solid var(--space-unknown); list-style: none; }
+#inbox .sender { background: var(--space-unknown); color: #000; border-radius: 4px; padding: 0 .4em; white-space: nowrap; }
+#inbox .edits { border-collapse: collapse; margin-top: .3rem; }
+#inbox .edits th { text-align: left; font-weight: 400; color: var(--hover-text-color); padding: .1rem .8rem .1rem 0; vertical-align: top; }
+#inbox .edits td { padding: .1rem 0; overflow-wrap: anywhere; }
+#inbox .edits del { color: var(--hover-text-color); }
+#inbox .edits ins { text-decoration: none; font-weight: 700; }
 }

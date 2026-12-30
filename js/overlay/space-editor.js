@@ -8,7 +8,7 @@ import { initAddressFields } from './address-fields.js';
 import { initLocationMap } from './location-map.js';
 import { t } from './overlay-texts.js';
 import { WORKSHOPS } from './space-form-view.js';
-import { submitSpace } from './space-submit.js';
+import { anonymousAvailable, submitSpace } from './space-submit.js';
 
 // ─── Space suchen ─────────────────────────────────────────────────────────────
 
@@ -217,6 +217,11 @@ export function initSpaceEditor(panel) {
   });
 
   prefillLinkText(form);
+  // Geht Einsenden ohne Konto, sagt der Hinweis das (statt „du brauchst GitHub“)
+  anonymousAvailable().then(ok => {
+    const note = form.closest('.embed-tab-panel')?.querySelector('.addspace-note');
+    if (ok && note) note.textContent = `${t('anonymousHint', 'No account needed: your suggestion goes straight to us.')} ${t('allRequired', 'All fields not marked “optional” are required.')}`;
+  });
   form.addEventListener('submit', e => { e.preventDefault(); submitSpace(form, edit, openedAt); });
   return { setEditMode, chooseSpace };
 }

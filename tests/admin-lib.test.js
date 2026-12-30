@@ -412,3 +412,31 @@ test('weakEvidence: Vortragsliste oder alter Einzeltermin ist kein Werkstatt-Bel
   assert.deepEqual(sourceLinks('homepage, /a?id=b:c, wiki.x.de/y', 'https://x.de/z').map(l => l.url), ['https://x.de/z', 'https://x.de/a?id=b:c', 'https://wiki.x.de/y']);
   assert.deepEqual(sourceLinks('/a', ''), []);
 });
+
+import { senderOf, formEdits, INBOX_GROUPS } from '../admin/admin-lib.js';
+import { buildIssueBody } from '../js/overlay/space-submit.js';
+
+test('Von außen: anonym und fremde Konten stehen in einem eigenen Reiter ganz vorn, nie unter den eigenen Vorschlägen', () => {
+  const gh = o => ({ number: 1, html_url: 'https://github.com/o/r/issues/1', labels: [], ...o });
+  const anon = gh({ title: 'SpaceAPI: getarnt', labels: [{ name: 'anonym' }], author_association: 'OWNER' });
+  const stranger = gh({ title: 'update makerspace: X (ID 1)', author_association: 'NONE', user: { login: 'jemand' } });
+  assert.equal(INBOX_GROUPS[0][0], 'foreign');
+  assert.equal(classifyItem(anon), 'foreign');
+  assert.equal(classifyItem(stranger), 'foreign');
+  assert.equal(senderOf(anon), 'Fremd: ohne Konto');
+  assert.equal(senderOf(stranger), 'Fremd: jemand');
+  assert.equal(senderOf(gh({ title: 'x', author_association: 'OWNER' })), null);
+  assert.equal(senderOf(gh({ title: 'x', author_association: 'NONE', user: { type: 'Bot' } })), null);
+});
+
+test('formEdits liest, was das Formular schreibt: alt → neu, neue Angaben, angehakte Werkstätten', () => {
+  const body = buildIssueBody({ id: 7, workshopsSubmitted: true, workshops: [{ name: 'Laser', checked: true }, { name: 'Wood', checked: false }],
+    fields: [{ label: 'Name', value: 'Neu', old: 'Alt' }, { label: 'City', value: 'Wien', old: 'Wien' }, { label: 'SpaceAPI Endpoint (optional)', value: '', old: 'https://a.de' }] });
+  assert.deepEqual(formEdits(body), [
+    { label: 'Name', old: 'Alt', value: 'Neu' },
+    { label: 'SpaceAPI Endpoint', old: 'https://a.de', value: '(leer)' },
+    { label: 'Workshops', old: null, value: 'Laser' },
+  ]);
+  assert.deepEqual(formEdits(buildIssueBody({ id: null, workshops: null, workshopsSubmitted: false, fields: [{ label: 'Name', value: 'A' }, { label: 'City', value: '' }] })),
+    [{ label: 'Name', old: null, value: 'A' }]);
+});

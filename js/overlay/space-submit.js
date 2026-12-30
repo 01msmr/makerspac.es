@@ -10,55 +10,64 @@ import { POSTCODE_FORMATS, isHouseNumber, isPostcode, normalizePostcode } from '
 const GITHUB_REPO = '01msmr/makerspac.es';
 const MIN_FILL_MS = 3000;   // schneller füllt kein Mensch das Formular aus
 
-/** Text des Issues im Aufbau der Issue-Vorlage. Neuer Space: alle Felder; Änderung: nur, was sich unterscheidet */
-function buildIssueBody(form, { space, workshopsAvailable, snapshot }) {
+/** Feldnamen im Issue (Aufbau der Issue-Vorlage) → Feld im Formular; submit/issue.php kennt dieselbe Liste */
+export const ISSUE_FIELDS = [
+  ['Name', 'name'], ['Country', 'country'], ['City', 'city'], ['Postal code', 'plz'], ['Street', 'street_name'], ['Street number', 'street_number'],
+  ['Address addition', 'street_ext'], ['Latitude', 'lat'], ['Longitude', 'long'], ['Style', 'style'],
+  ['Website (URL)', 'url'], ['Link display text', 'url_text'], ['Weekly open day (optional)', 'weekly_weekday'], ['Weekly open time (optional)', 'weekly_time'],
+  ['SpaceAPI Endpoint (optional)', 'spaceapi'], ['Event calendar URL (optional)', 'events_url'],
+];
+
+/** Formularinhalt: bei einer Änderung mit altem Stand (`old`); `workshops` = null, wenn unverändert oder nicht ladbar */
+function collect(form, { space, workshopsAvailable, snapshot }) {
   const g = name => (form.elements[name]?.value || '').trim();
   const checked = [...form.querySelectorAll('input[name="workshop"]:checked')].map(el => el.value);
   const isCorrection = !!space && !!snapshot;
-
-  const field = (label, name) => {
-    const val = g(name);
-    if (isCorrection) {
-      const orig = snapshot[name] ?? '';
-      if (val === orig) return null;
-      return `### ${label}\n\n~~${orig || '_empty_'}~~ → **${val || '_empty_'}**`;
-    }
-    return `### ${label}\n\n${val || '_No response_'}`;
+  const changed = workshopsAvailable && (!isCorrection || [...checked].sort().join(',') !== snapshot?._workshops);
+  return {
+    id: space ? space.ID : null,
+    name: g('name'),
+    fields: ISSUE_FIELDS.map(([label, name]) => ({ label, value: g(name), ...(isCorrection ? { old: String(snapshot[name] ?? '') } : {}) })),
+    workshops: changed ? WORKSHOPS.map(([name]) => ({ name, checked: checked.includes(name) })) : null,
+    workshopsSubmitted: workshopsAvailable,
   };
+}
 
-  let workshops = null;
-  if (workshopsAvailable) {
-    const changed = checked.sort().join(',') !== snapshot?._workshops;
-    if (!isCorrection || changed) workshops = WORKSHOPS.map(([label]) => `- [${checked.includes(label) ? 'x' : ' '}] ${label}`).join('\n');
-  } else if (!isCorrection) {
-    workshops = '_No response_';
-  }
-
+/** Text des Issues im Aufbau der Issue-Vorlage. Neuer Space: alle Felder; Änderung: nur, was sich unterscheidet */
+export function buildIssueBody({ id, fields, workshops, workshopsSubmitted }) {
+  const isCorrection = !!id && fields.some(f => f.old !== undefined);
+  const list = fields.map(({ label, value, old }) => {
+    if (!isCorrection) return `### ${label}\n\n${value || '_No response_'}`;
+    return value === old ? null : `### ${label}\n\n~~${old || '_empty_'}~~ → **${value || '_empty_'}**`;
+  });
+  const boxes = workshops ? workshops.map(w => `- [${w.checked ? 'x' : ' '}] ${w.name}`).join('\n') : (!isCorrection && !workshopsSubmitted ? '_No response_' : null);
   const lines = [
-    space ? `### Existing ID\n\n${space.ID}` : null,
-    field('Name', 'name'),
-    field('Country', 'country'),
-    field('City', 'city'),
-    field('Postal code', 'plz'),
-    field('Street', 'street_name'),
-    field('Street number', 'street_number'),
-    field('Address addition', 'street_ext'),
-    field('Latitude', 'lat'),
-    field('Longitude', 'long'),
-    field('Style', 'style'),
-    workshops && `### Workshop types (optional)\n\n${workshops}`,
-    isCorrection ? null : `### Workshops submitted\n\n${workshopsAvailable ? 'yes' : 'no'}`,
-    field('Website (URL)', 'url'),
-    field('Link display text', 'url_text'),
-    field('Weekly open day (optional)', 'weekly_weekday'),
-    field('Weekly open time (optional)', 'weekly_time'),
-    field('SpaceAPI Endpoint (optional)', 'spaceapi'),
-    field('Event calendar URL (optional)', 'events_url'),
+    id ? `### Existing ID\n\n${id}` : null,
+    ...list.slice(0, 10),
+    boxes && `### Workshop types (optional)\n\n${boxes}`,
+    isCorrection ? null : `### Workshops submitted\n\n${workshopsSubmitted ? 'yes' : 'no'}`,
+    ...list.slice(10),
   ].filter(Boolean);
 
   if (isCorrection && lines.length === 1) lines.push('_No changes detected._');   // nur die ID-Zeile
 
   return lines.join('\n\n');
+}
+
+// ─── Ohne GitHub-Konto (submit/issue.php) ─────────────────────────────────
+
+const SUBMIT_URL = 'submit/issue.php';
+let anonymousReady = null;
+
+/** Ist der Server dafür eingerichtet? Einmal gefragt; ohne PHP oder Schlüssel: nein (dann wie bisher über GitHub) */
+export function anonymousAvailable() {
+  anonymousReady ??= fetch(SUBMIT_URL).then(r => (r.ok ? r.json() : null)).then(j => j?.ready === true).catch(() => false);
+  return anonymousReady;
+}
+
+async function sendAnonymously(data) {
+  const res = await fetch(SUBMIT_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+  if (!res.ok) throw new Error(`submit ${res.status}`);
 }
 
 // ─── Direkt-Submit mit Admin-Token ─────────────────────────────────────────
@@ -117,7 +126,8 @@ export async function submitSpace(form, edit, openedAt) {
 
   const name = form.elements['name'].value.trim();
   const title = isUpdate ? `update makerspace: ${name} (ID ${edit.space.ID})` : `neuer Makerspace: ${name}`;
-  const body = buildIssueBody(form, edit);
+  const data = collect(form, edit);
+  const body = buildIssueBody(data);
   const done = isUpdate ? t('statusCorrectionSuccess', 'Correction submitted') : t('statusSuccess', 'Submitted');
 
   // Mit Admin-Token (FGT/PAT aus /admin/, gleicher Browser): Issue direkt anlegen — kein GitHub-Login/-Tab nötig.
@@ -132,6 +142,19 @@ export async function submitSpace(form, edit, openedAt) {
       return;
     } catch (err) {
       console.warn('Issue per Token nicht angelegt — Fallback auf GitHub-Tab:', err.message);   // z. B. Token abgelaufen/ohne Issues-Recht
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  if (await anonymousAvailable()) {
+    button.disabled = true;
+    try {
+      await sendAnonymously({ ...data, elapsed: Date.now() - openedAt, hp: form.elements['hp_url'].value });
+      status.textContent = `✅ ${done} — ${t('statusAnonymous', 'Thank you! We’ll check it.')}`;
+      return;
+    } catch (err) {
+      console.warn('Einsendung ohne Konto fehlgeschlagen — Fallback auf GitHub:', err.message);
     } finally {
       button.disabled = false;
     }

@@ -219,6 +219,8 @@ self.addEventListener('fetch', event => {
 
   // Admin-Review (/admin/) nie cachen — immer frisch vom Netz
   if (path.startsWith('/admin/')) return;
+  // submit/issue.php: „ist Einsenden ohne Konto möglich?“ immer frisch beim Server
+  if (path.startsWith('/submit/')) return;
 
   // Erzeugte Seiten (ADR-017): direkt vom Netz, der Browser fragt selbst nach — sonst sammelte der App-Cache Hunderte Seiten an
   if (/^\/(de|en)\//.test(path)) return;

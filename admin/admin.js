@@ -4,7 +4,7 @@ import {
   REPO, AUTO_APPLY_COUNT, autoApplyDelay,
   parseIssue, parseWorkshopIssue, parseCalendarIssue, parseWeeklyIssue, parseDisabledIssue, parseNewSpaceIssue, NEW_LABEL,
   itemPage,
-  INBOX_GROUPS, groupInbox, roleFromPermissions, auditComment, failedRuns, stuckOk,
+  INBOX_GROUPS, groupInbox, senderOf, formEdits, roleFromPermissions, auditComment, failedRuns, stuckOk,
 } from './admin-lib.js';
 import { applyCssColours } from '../js/shared/colours.js';
 import { renderCandidates } from './candidates.js';
@@ -209,6 +209,20 @@ async function loadInbox() {
   state.ok = { count: ok.length, last: Math.max(ok.length ? state.ok.last : 0, ...ok.map(p => p.updated)) };
 }
 
+/** Die Angaben eines Fremden: je Zeile Feld, bisher (durchgestrichen) und neu; nur textContent, nie HTML */
+function editTable(edits) {
+  const table = document.createElement('table');
+  table.className = 'edits';
+  for (const { label, old, value } of edits) {
+    const tr = table.insertRow();
+    tr.append(Object.assign(document.createElement('th'), { textContent: label }));
+    const cell = tr.insertCell();
+    if (old !== null) cell.append(Object.assign(document.createElement('del'), { textContent: old }), ' → ');
+    cell.append(Object.assign(document.createElement('ins'), { textContent: value }));
+  }
+  return table;
+}
+
 function renderList(key) {
   const box = $('inbox');
   if (key === 'candidate') {
@@ -238,11 +252,18 @@ function renderList(key) {
     meta.className = 'meta';
     meta.textContent = ` · ${it.user?.login ?? '?'} · ${(it.updated_at || '').slice(0, 10)}`;
     li.append(a, meta);
-    const page = itemPage(it, state.locations);
+    const sender = senderOf(it);
+    if (sender) {
+      li.className = 'foreign';
+      li.prepend(Object.assign(document.createElement('strong'), { className: 'sender', textContent: sender }), ' ');
+    }
+    // Fremdes: keine Webseite aus dem Text verlinken oder gar selbsttätig ins Seitenfenster laden
+    const page = sender ? null : itemPage(it, state.locations);
     if (page) {
       li.append(' · ', pageLink(`${page.replace(/^https?:\/\/(www\.)?/, '').split('/')[0]} ↗`, page, `#${it.number}`));
       first ??= [page, `#${it.number}`];
     }
+    if (sender) li.append(editTable(formEdits(it.body)));
     ul.append(li);
   }
   box.append(ul);
