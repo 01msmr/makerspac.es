@@ -1,5 +1,6 @@
 // overlay-panels.js — Reiterleiste und die Bereiche „embed“, „über“ und „news“ im „+“-Fenster (nur HTML; das Formular liegt in space-form-view.js)
 
+import { isPhone } from '../shared/layout-mode.js';
 import { appContext } from '../shared/app-context.js';
 import AppConfig from '../shared/config.js';
 import { changesText } from './changes-panel.js';
@@ -27,9 +28,13 @@ export const newsPanel = () => `
     <div class="changes-list"></div>
   </div>`;
 
+/** Die Marke im sichtbaren Text hervorheben (nicht in Tags/Attributen und nicht in den Kopiervorlagen) */
+export const brand = (html) => html.split(/(<pre[\s\S]*?<\/pre>)/)
+  .map((part, i) => (i % 2 ? part : part.replace(/makerspac\.es(?![^<>]*>)/g, '<span class="brand">makerspac.es</span>'))).join('');
+
 export function aboutPanel() {
   const a = { feat: [], ...aboutText() };
-  return `
+  return brand(`
     <div class="embed-tab-panel" data-tab="about" hidden>
       <p class="embed-tab-intro">${a.lead}</p>
       <h3 class="embed-h3">${a.featH}</h3>
@@ -39,7 +44,7 @@ export function aboutPanel() {
       <h3 class="embed-h3">${a.hackH}</h3><p>${a.hackP}</p>
       <h3 class="embed-h3">${a.diffH}</h3><p>${a.diffP}</p>
       <p style="margin-top:24px;"><a href="/" class="embed-cta-link">${a.cta}</a> <a href="/${appContext.i18n?.currentLang === 'de' ? 'de' : 'en'}/" class="embed-cta-link">${a.list}</a></p>
-    </div>`;
+    </div>`);
 }
 
 // ─── embed: Vorschau, Vorlagen zum Kopieren, Parameter ───────────────────────
@@ -61,58 +66,53 @@ const snippet640 = `<iframe
 /** Reihenfolge wie die Kopier-Knöpfe im Bereich */
 export const snippets = [snippet440, snippet640];
 
+/** Am Handy ein Bild statt der laufenden Einbettung: sie ist dort zu schmal zum Ansehen und bedienen lässt sie sich im Fenster nicht */
+function preview(height, query, alt) {
+  const body = isPhone()
+    ? `<img src="images/embed-${height}.webp" alt="${alt}" loading="lazy">`
+    : `<iframe src="embed.html?${query}" title="${alt}" width="100%" height="100%" frameborder="0" loading="lazy"></iframe>`;
+  return `<div class="embed-preview embed-preview-${height}">${body}</div>`;
+}
+
 export function embedPanel() {
   const e = embedText();
   const lang = appContext.i18n?.currentLang || 'en';   // Vorschau in der eingestellten Sprache
-  return `
+  const param = (name, desc, ex, required = false) => `
+              <tr>
+                <td><code>${name}</code> <span class="embed-pill${required ? ' embed-pill-required' : ''}">${required ? e.required : e.optional}</span></td>
+                <td>${desc}</td>
+                <td><code>${ex}</code></td>
+              </tr>`;
+  const code = (snippet) => `
+          <div class="embed-code-block">
+            <pre class="embed-snippet">${AppConfig.escapeHtml(snippet)}</pre>
+            <button class="embed-copy-btn">${e.copy}</button>
+          </div>`;
+  return brand(`
         <div class="embed-tab-panel" data-tab="embed" hidden>
           <p class="embed-tab-intro">${e.lead}</p>
+          <h3 class="embed-h3">${e.featH}</h3>
+          <ul class="about-features">${(e.feat || []).map(f => `<li>${f}</li>`).join('')}</ul>
+
           <h3 class="embed-h3">${e.previewH}</h3>
 
           <h4 class="embed-h4">${e.m440}</h4>
-          <div class="embed-preview embed-preview-440">
-            <iframe src="embed.html?id=1&friends=73,187,45,67&noscroll=1&lang=${lang}" width="100%" height="100%" frameborder="0" loading="lazy"></iframe>
-          </div>
+          ${preview(440, `id=1&friends=73,187,45,67&noscroll=1&lang=${lang}`, e.shotAlt)}
 
           <h4 class="embed-h4">${e.m640}</h4>
-          <div class="embed-preview embed-preview-640">
-            <iframe src="embed.html?id=1&friends=2,45,67&noscroll=1&minimap&lang=${lang}" width="100%" height="100%" frameborder="0" loading="lazy"></iframe>
-          </div>
+          ${preview(640, `id=1&friends=2,45,67&noscroll=1&minimap&lang=${lang}`, e.shotAlt)}
 
           <h3 class="embed-h3">${e.iframeH}</h3>
           <p>${e.iframeP}</p>
 
-          <h4 class="embed-h4">${e.m440}</h4>
-          <div class="embed-code-block">
-            <pre class="embed-snippet">${AppConfig.escapeHtml(snippet440)}</pre>
-            <button class="embed-copy-btn">${e.copy}</button>
-          </div>
+          <h4 class="embed-h4">${e.m440}</h4>${code(snippet440)}
 
-          <h4 class="embed-h4">${e.m640}</h4>
-          <div class="embed-code-block">
-            <pre class="embed-snippet">${AppConfig.escapeHtml(snippet640)}</pre>
-            <button class="embed-copy-btn">${e.copy}</button>
-          </div>
+          <h4 class="embed-h4">${e.m640}</h4>${code(snippet640)}
 
           <h4 class="embed-h4">${e.paramH}</h4>
           <table class="embed-param-table">
             <thead><tr><th>${e.thParam}</th><th>${e.thDesc}</th><th>${e.thEx}</th></tr></thead>
-            <tbody>
-              <tr>
-                <td><code>id</code> <span class="embed-pill embed-pill-required">${e.required}</span></td>
-                <td>${e.idDesc}</td>
-                <td><code>id=1</code></td>
-              </tr>
-              <tr>
-                <td><code>friends</code> <span class="embed-pill">${e.optional}</span></td>
-                <td>${e.friendsDesc}</td>
-                <td><code>friends=12,34,56</code></td>
-              </tr>
-              <tr>
-                <td><code>lang</code> <span class="embed-pill">${e.optional}</span></td>
-                <td>${e.langDesc}</td>
-                <td><code>lang=fr</code></td>
-              </tr>
+            <tbody>${param('id', e.idDesc, 'id=1', true)}${param('friends', e.friendsDesc, 'friends=12,34,56')}${param('lang', e.langDesc, 'lang=fr')}${param('minimap', e.minimapDesc, 'minimap')}${param('noscroll', e.noscrollDesc, 'noscroll=1')}${param('friendsrows', e.rowsDesc, 'friendsrows=4')}
             </tbody>
           </table>
 
@@ -123,5 +123,5 @@ export function embedPanel() {
             ${e.a2}</p>
           <p><strong>${e.q3}</strong><br>
             ${e.a3}</p>
-        </div><!-- /embed panel -->`;
+        </div><!-- /embed panel -->`);
 }

@@ -8,7 +8,7 @@ globalThis.document ??= { documentElement: { style: { setProperty: noop } }, que
 
 const panels = await import('../js/overlay/overlay-panels.js');
 export const { spacePanel, WORKSHOPS } = await import('../js/overlay/space-form-view.js');
-export const { tabBar, embedPanel, aboutPanel, newsPanel, snippets } = panels;
+export const { tabBar, embedPanel, aboutPanel, newsPanel, snippets, brand } = panels;
 
 /** @param {string} lang @param {() => string} view */
 export const inLang = (lang, view) => { installI18n(lang); try { return view(); } finally { installI18n('de'); } };

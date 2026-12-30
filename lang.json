@@ -3020,7 +3020,7 @@
   },
   "embedGuide": {
     "de": {
-      "lead": "Zeige auf Deiner Webseite Deine <b>Position</b>, den <b>Status</b> Deines Makerspace (offen/geschlossen) und verbinde Dich mit <b>befreundeten Spaces</b>.",
+      "lead": "Zeige mit makerspac.es auf Deiner Webseite Deine <b>Position</b>, den <b>Status</b> Deines Makerspace (offen/geschlossen) und verbinde Dich mit <b>befreundeten Spaces</b>.",
       "previewH": "1. Live-Vorschau",
       "m440": "a) 440 px — ohne Minikarte",
       "m640": "b) 640 px — mit Minikarte",
@@ -3043,10 +3043,22 @@
       "q3": "Was passiert, wenn mein Space geschlossen ist?",
       "a3": "Wenn Du die SpaceAPI nutzt, wird der Pin rot und die Seitenleiste zeigt „geschlossen“.",
       "copy": "kopieren",
-      "copied": "kopiert!"
+      "copied": "kopiert!",
+      "featH": "Was zeigt die eingebettete Karte?",
+      "feat": [
+        "<b>Dein Space</b> Hervorgehoben, mit Adresse und Öffnungsstatus (offen/geschlossen).",
+        "<b>Befreundete Spaces</b> Als Liste neben der Karte. Ein Klick zeigt den Ort mit Pin und Popup.",
+        "<b>Treffen heute</b> Findet heute das offene Treffen statt, steht die Uhrzeit direkt am Eintrag.",
+        "<b>Minikarte</b> Auf Wunsch alle gewählten Spaces im Überblick.",
+        "<b>Passt sich an</b> Hell oder dunkel wie das Gerät, in acht Sprachen."
+      ],
+      "minimapDesc": "Zeigt zusätzlich eine kleine Übersichtskarte (dafür 640 px Höhe).",
+      "noscrollDesc": "Das Mausrad zoomt die Karte nicht, die Seite scrollt normal weiter.",
+      "rowsDesc": "Feste Zahl sichtbarer Zeilen in der Liste.",
+      "shotAlt": "Bild der eingebetteten Karte"
     },
     "en": {
-      "lead": "Show your <b>position</b>, your makerspace-<b>status</b> (open/closed) and connect with <b>friendly spaces of yours</b> – on your website.",
+      "lead": "Use makerspac.es to show your <b>location</b> and your makerspace’s <b>status</b> (open/closed) on your website, and connect with <b>friendly spaces</b>.",
       "previewH": "1. Live Preview",
       "m440": "a) 440 px — without minimap",
       "m640": "b) 640 px — with minimap",
@@ -3069,10 +3081,22 @@
       "q3": "What happens when my space is closed?",
       "a3": "When you use the SpaceAPI, the marker turns red and the sidebar displays \"closed.\"",
       "copy": "copy",
-      "copied": "copied!"
+      "copied": "copied!",
+      "featH": "What does the embedded map show?",
+      "feat": [
+        "<b>Your space</b> Highlighted, with address and opening status (open/closed).",
+        "<b>Friendly spaces</b> Listed next to the map. A click shows the place with pin and popup.",
+        "<b>Today’s meetup</b> If the open meetup is today, its time appears right on the entry.",
+        "<b>Minimap</b> Optionally all chosen spaces at a glance.",
+        "<b>Adapts</b> Light or dark like the device, in eight languages."
+      ],
+      "minimapDesc": "Adds a small overview map (needs 640 px height).",
+      "noscrollDesc": "The mouse wheel doesn’t zoom the map; your page keeps scrolling.",
+      "rowsDesc": "Fixed number of visible rows in the list.",
+      "shotAlt": "Picture of the embedded map"
     },
     "fr": {
-      "lead": "Montre sur ton site ta <b>position</b>, le <b>statut</b> de ton makerspace (ouvert/fermé) et connecte-toi avec des <b>espaces amis</b>.",
+      "lead": "Avec makerspac.es, affichez sur votre site votre <b>position</b> et le <b>statut</b> de votre makerspace (ouvert/fermé), et reliez-vous à des <b>espaces amis</b>.",
       "previewH": "1. Aperçu en direct",
       "m440": "a) 440 px — sans minicarte",
       "m640": "b) 640 px — avec minicarte",
@@ -3095,10 +3119,22 @@
       "q3": "Que se passe-t-il quand mon space est fermé ?",
       "a3": "Avec la SpaceAPI, le pin devient rouge et la barre latérale affiche « fermé ».",
       "copy": "copier",
-      "copied": "copié !"
+      "copied": "copié !",
+      "featH": "Que montre la carte intégrée ?",
+      "feat": [
+        "<b>Votre espace</b> Mis en avant, avec adresse et statut (ouvert/fermé).",
+        "<b>Espaces amis</b> En liste à côté de la carte. Un clic montre le lieu avec repère et fiche.",
+        "<b>Rencontre du jour</b> Si la rencontre ouverte a lieu aujourd’hui, l’heure figure sur l’entrée.",
+        "<b>Mini-carte</b> Au choix, tous les espaces choisis en un coup d’œil.",
+        "<b>S’adapte</b> Clair ou sombre comme l’appareil, en huit langues."
+      ],
+      "minimapDesc": "Ajoute une petite carte d’ensemble (hauteur de 640 px).",
+      "noscrollDesc": "La molette ne zoome pas la carte, votre page continue de défiler.",
+      "rowsDesc": "Nombre fixe de lignes visibles dans la liste.",
+      "shotAlt": "Image de la carte intégrée"
     },
     "it": {
-      "lead": "Mostra sul tuo sito la tua <b>posizione</b>, lo <b>stato</b> del tuo makerspace (aperto/chiuso) e collegati con <b>spazi amici</b>.",
+      "lead": "Con makerspac.es mostra sul tuo sito la tua <b>posizione</b> e lo <b>stato</b> del tuo makerspace (aperto/chiuso) e collegati a <b>space amici</b>.",
       "previewH": "1. Anteprima dal vivo",
       "m440": "a) 440 px — senza minimappa",
       "m640": "b) 640 px — con minimappa",
@@ -3121,10 +3157,22 @@
       "q3": "Cosa succede quando il mio space è chiuso?",
       "a3": "Con la SpaceAPI il pin diventa rosso e la barra laterale mostra «chiuso».",
       "copy": "copia",
-      "copied": "copiato!"
+      "copied": "copiato!",
+      "featH": "Cosa mostra la mappa incorporata?",
+      "feat": [
+        "<b>Il tuo space</b> In evidenza, con indirizzo e stato (aperto/chiuso).",
+        "<b>Space amici</b> In elenco accanto alla mappa. Un clic mostra il luogo con segnaposto e scheda.",
+        "<b>Incontro di oggi</b> Se l’incontro aperto è oggi, l’ora compare sulla voce.",
+        "<b>Minimappa</b> Se vuoi, tutti gli space scelti a colpo d’occhio.",
+        "<b>Si adatta</b> Chiaro o scuro come il dispositivo, in otto lingue."
+      ],
+      "minimapDesc": "Aggiunge una piccola mappa d’insieme (serve un’altezza di 640 px).",
+      "noscrollDesc": "La rotella non zooma la mappa, la pagina continua a scorrere.",
+      "rowsDesc": "Numero fisso di righe visibili nell’elenco.",
+      "shotAlt": "Immagine della mappa incorporata"
     },
     "nl": {
-      "lead": "Toon op je website je <b>positie</b>, de <b>status</b> van je makerspace (open/gesloten) en verbind met <b>bevriende spaces</b>.",
+      "lead": "Laat met makerspac.es op je website je <b>locatie</b> en de <b>status</b> van je makerspace (open/gesloten) zien en verbind je met <b>bevriende spaces</b>.",
       "previewH": "1. Live voorbeeld",
       "m440": "a) 440 px — zonder minikaart",
       "m640": "b) 640 px — met minikaart",
@@ -3147,10 +3195,22 @@
       "q3": "Wat gebeurt er als mijn space gesloten is?",
       "a3": "Met de SpaceAPI wordt de pin rood en toont de zijbalk „gesloten”.",
       "copy": "kopiëren",
-      "copied": "gekopieerd!"
+      "copied": "gekopieerd!",
+      "featH": "Wat laat de ingebedde kaart zien?",
+      "feat": [
+        "<b>Jouw space</b> Uitgelicht, met adres en status (open/gesloten).",
+        "<b>Bevriende spaces</b> Als lijst naast de kaart. Een klik toont de plek met pin en venster.",
+        "<b>Avond van vandaag</b> Is de open avond vandaag, dan staat de tijd bij de regel.",
+        "<b>Minikaart</b> Desgewenst alle gekozen spaces in één oogopslag.",
+        "<b>Past zich aan</b> Licht of donker zoals het apparaat, in acht talen."
+      ],
+      "minimapDesc": "Voegt een kleine overzichtskaart toe (hoogte 640 px nodig).",
+      "noscrollDesc": "Het muiswiel zoomt de kaart niet, je pagina scrolt gewoon door.",
+      "rowsDesc": "Vast aantal zichtbare regels in de lijst.",
+      "shotAlt": "Afbeelding van de ingebedde kaart"
     },
     "da": {
-      "lead": "Vis på din hjemmeside din <b>position</b>, dit makerspaces <b>status</b> (åben/lukket) og forbind dig med <b>venlige spaces</b>.",
+      "lead": "Vis med makerspac.es din <b>placering</b> og dit makerspaces <b>status</b> (åbent/lukket) på din hjemmeside, og forbind dig med <b>venskabsspaces</b>.",
       "previewH": "1. Live-forhåndsvisning",
       "m440": "a) 440 px — uden minikort",
       "m640": "b) 640 px — med minikort",
@@ -3173,10 +3233,22 @@
       "q3": "Hvad sker der, når mit space er lukket?",
       "a3": "Bruger du SpaceAPI, bliver pinnen rød, og sidebjælken viser „lukket“.",
       "copy": "kopiér",
-      "copied": "kopieret!"
+      "copied": "kopieret!",
+      "featH": "Hvad viser det indlejrede kort?",
+      "feat": [
+        "<b>Dit space</b> Fremhævet, med adresse og status (åbent/lukket).",
+        "<b>Venskabsspaces</b> Som liste ved siden af kortet. Et klik viser stedet med nål og boks.",
+        "<b>Dagens møde</b> Er der åbent møde i dag, står klokkeslættet ved posten.",
+        "<b>Minikort</b> Hvis du vil, alle valgte spaces på ét blik.",
+        "<b>Tilpasser sig</b> Lys eller mørk som enheden, på otte sprog."
+      ],
+      "minimapDesc": "Tilføjer et lille oversigtskort (kræver 640 px højde).",
+      "noscrollDesc": "Musehjulet zoomer ikke kortet, siden ruller videre.",
+      "rowsDesc": "Fast antal synlige rækker i listen.",
+      "shotAlt": "Billede af det indlejrede kort"
     },
     "uk": {
-      "lead": "Покажіть на своєму сайті свою <b>позицію</b>, <b>статус</b> свого makerspace (відкрито/закрито) і з'єднайтеся з <b>дружніми spaces</b>.",
+      "lead": "Покажіть на своєму сайті через makerspac.es <b>розташування</b> та <b>стан</b> вашого мейкерспейсу (відчинено/зачинено) і зв’яжіться з <b>дружніми просторами</b>.",
       "previewH": "1. Попередній перегляд",
       "m440": "a) 440 px — без мінікарти",
       "m640": "b) 640 px — з мінікартою",
@@ -3199,10 +3271,22 @@
       "q3": "Що буде, коли мій space закритий?",
       "a3": "З SpaceAPI пін стає червоним, а бічна панель показує «закрито».",
       "copy": "копіювати",
-      "copied": "скопійовано!"
+      "copied": "скопійовано!",
+      "featH": "Що показує вбудована карта?",
+      "feat": [
+        "<b>Ваш простір</b> Виділений, з адресою та станом (відчинено/зачинено).",
+        "<b>Дружні простори</b> Списком поруч із картою. Клац показує місце з міткою та вікном.",
+        "<b>Зустріч сьогодні</b> Якщо відкрита зустріч сьогодні, час видно біля запису.",
+        "<b>Мінікарта</b> За бажанням усі вибрані простори одним поглядом.",
+        "<b>Підлаштовується</b> Світла чи темна, як на пристрої, вісьма мовами."
+      ],
+      "minimapDesc": "Додає маленьку оглядову карту (потрібна висота 640 px).",
+      "noscrollDesc": "Коліщатко миші не масштабує карту, сторінка гортається далі.",
+      "rowsDesc": "Фіксована кількість видимих рядків у списку.",
+      "shotAlt": "Зображення вбудованої карти"
     },
     "pl": {
-      "lead": "Pokaż na swojej stronie <b>położenie</b> i <b>status</b> swojego makerspace (otwarte/zamknięte) oraz połącz się z <b>zaprzyjaźnionymi miejscami</b>.",
+      "lead": "Pokaż na swojej stronie dzięki makerspac.es <b>lokalizację</b> i <b>status</b> swojego makerspace (otwarte/zamknięte) i połącz się z <b>zaprzyjaźnionymi miejscami</b>.",
       "previewH": "1. Podgląd na żywo",
       "m440": "a) 440 px — bez minimapy",
       "m640": "b) 640 px — z minimapą",
@@ -3225,7 +3309,19 @@
       "q3": "Co się dzieje, gdy moje miejsce jest zamknięte?",
       "a3": "Jeśli korzystasz ze SpaceAPI, pinezka robi się czerwona, a pasek boczny pokazuje „zamknięte”.",
       "copy": "kopiuj",
-      "copied": "skopiowano!"
+      "copied": "skopiowano!",
+      "featH": "Co pokazuje osadzona mapa?",
+      "feat": [
+        "<b>Twoje miejsce</b> Wyróżnione, z adresem i statusem (otwarte/zamknięte).",
+        "<b>Zaprzyjaźnione miejsca</b> Jako lista obok mapy. Kliknięcie pokazuje miejsce z pinezką i oknem.",
+        "<b>Dzisiejsze spotkanie</b> Jeśli otwarte spotkanie jest dziś, godzina widnieje przy wpisie.",
+        "<b>Minimapa</b> Opcjonalnie wszystkie wybrane miejsca na raz.",
+        "<b>Dopasowuje się</b> Jasna lub ciemna jak urządzenie, w ośmiu językach."
+      ],
+      "minimapDesc": "Dodaje małą mapę przeglądową (wymaga wysokości 640 px).",
+      "noscrollDesc": "Kółko myszy nie przybliża mapy, strona przewija się dalej.",
+      "rowsDesc": "Stała liczba widocznych wierszy na liście.",
+      "shotAlt": "Obraz osadzonej mapy"
     }
   },
   "embedMap": {

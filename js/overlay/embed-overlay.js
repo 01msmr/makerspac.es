@@ -2,7 +2,7 @@
 
 import { appContext } from '../shared/app-context.js';
 import { renderChanges } from './changes-panel.js';
-import { aboutPanel, embedPanel, newsPanel, snippets, tabBar } from './overlay-panels.js';
+import { aboutPanel, embedPanel, newsPanel, snippets, tabBar, brand } from './overlay-panels.js';
 import { embedText, ts } from './overlay-texts.js';
 import { initSpaceEditor } from './space-editor.js';
 import { spacePanel } from './space-form-view.js';
@@ -51,7 +51,7 @@ function showOverlay(tab, editId) {
     <div class="embed-modal">
       <div class="embed-modal-header">
         <div class="embed-modal-header-text">
-          <h2>${ts('moreTitle', 'more on makerspac.es')}</h2>
+          <h2>${brand(ts('moreTitle', 'more on makerspac.es'))}</h2>
           ${tabBar()}
         </div>
         ${closeButtonHtml(ts('close', 'close'), 'embed-close-btn')}

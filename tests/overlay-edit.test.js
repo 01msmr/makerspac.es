@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { LANG } from './_i18n.js';
-import { aboutPanel, embedPanel, inLang } from './_overlay.js';
+import { aboutPanel, embedPanel, inLang, brand } from './_overlay.js';
 import { SUPPORTED_LANGS } from '../js/shared/i18n.js';
 
 const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
@@ -31,15 +31,15 @@ test('Über-Reiter: Abschnitt „Was kann die Karte?“ in allen Sprachen mit 9 
     assert.ok(a.feat[1].includes('5') && a.feat[1].includes('100'), `${lang}: Umkreis 5–100 km`);
   }
   const panel = aboutPanel(), a = LANG.about.de;
-  assert.ok(panel.indexOf(a.lead) < panel.indexOf(a.featH) && panel.indexOf(a.featH) < panel.indexOf(a.makerH), 'Reihenfolge: Einleitung, Funktionen, Makerspace …');
+  assert.ok(panel.indexOf('embed-tab-intro') < panel.indexOf(a.featH) && panel.indexOf(a.featH) < panel.indexOf(a.makerH), 'Reihenfolge: Einleitung, Funktionen, Makerspace …');
 });
 
 test('Embed-Reiter vollständig übersetzt: embedGuide in allen Sprachen mit identischen Schlüsseln, Markup ohne fest eingebauten englischen Text, Kopier-Knopf übersetzt; Texte kommen aus lang.json (Bundle overlay)', () => {
   assert.deepEqual(Object.keys(LANG.embedGuide).sort(), [...ORDER].sort());
   const enKeys = Object.keys(LANG.embedGuide.en);
   for (const lang of ORDER) assert.deepEqual(Object.keys(LANG.embedGuide[lang]), enKeys, `${lang}: gleiche Schlüssel wie en`);
-  assert.equal(enKeys.length, 24);
-  for (const lang of ORDER) for (const [k, text] of Object.entries(LANG.embedGuide[lang])) if (k !== 'copied') assert.ok(inLang(lang, embedPanel).includes(text), `${lang}.${k} steht im Reiter`);
-  assert.ok(JSON.stringify(LANG.embedGuide.de).includes('Zeige auf Deiner Webseite Deine <b>Position</b>, den <b>Status</b> Deines Makerspace (offen/geschlossen)'));
+  assert.equal(enKeys.length, 30);
+  for (const lang of ORDER) for (const [k, text] of Object.entries(LANG.embedGuide[lang])) if (k !== 'copied') for (const t of [text].flat()) assert.ok(inLang(lang, embedPanel).includes(brand(t)), `${lang}.${k} steht im Reiter`);
+  assert.ok(JSON.stringify(LANG.embedGuide.de).includes('Zeige mit makerspac.es auf Deiner Webseite Deine <b>Position</b>, den <b>Status</b> Deines Makerspace (offen/geschlossen)'));
   assert.match(read('js/overlay/overlay-loader.js'), /loadBundle\?\.\('overlay'\)/);
 });
