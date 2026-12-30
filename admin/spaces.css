@@ -340,7 +340,7 @@
 /* aktiv/inaktiv: erste Zeile, ohne Bezeichner und „Bisher“ (der gewählte Knopf ist der Stand) */
 :is(#sp-rows, .sp-rows) tr[data-key="disabled"][data-key] { display: block; }
 :is(#sp-rows, .sp-rows) tr[data-key="disabled"] > :is(th, td.cur, td.inc), :is(#sp-rows, .sp-rows) tr[data-key="disabled"] .row-hint { display: none; }
-:is(#sp-rows, .sp-rows) tr[data-key="disabled"] td.inp { background: none !important; box-shadow: none !important; opacity: 1 !important; }
+:is(#sp-rows, .sp-rows) tr[data-key="disabled"] td.inp { background: none; box-shadow: none !important; opacity: 1 !important; }
 .off-check { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; }
 .off-check label { display: inline-flex; align-items: center; gap: .3rem; font-weight: 700; cursor: pointer; }
 .off-check input { margin: 0; }
@@ -348,6 +348,12 @@
 .off-check input[value="inaktiv"] { accent-color: var(--space-closed) !important; }
 /* Inaktiv: roter Kartenrahmen, alles andere entfärbt (ein Drittel Farbe bleibt), bedienbar */
 .card:has(.off-check input[value="inaktiv"]:checked) { border: 3px solid var(--space-closed); }
-.card:has(.off-check input[value="inaktiv"]:checked) :is(#sp-rows, .sp-rows) tr:not([data-key="disabled"]), .card:has(.off-check input[value="inaktiv"]:checked) #sp-free { filter: grayscale(.67); }
+.card:has(.off-check input[value="inaktiv"]:checked) :is(#sp-rows, .sp-rows) tr:not([data-key="disabled"], .differs), .card:has(.off-check input[value="inaktiv"]:checked) #sp-free { filter: grayscale(.67); }
 body:has(#spaces-view:not([hidden]) #sp-card:not([hidden]) .off-check input[value="inaktiv"]:checked) #sp-title a[href] { filter: grayscale(.67); }
+/* Geändert: die ganze Zeile kräftig hinterlegt (grün = neu, rot = fällt weg), auch beim Umschalter aktiv/inaktiv */
+:is(#sp-rows, .sp-rows) tr[data-key].differs { --chg-bg: var(--space-open); background: color-mix(in srgb, var(--chg-bg) 24%, transparent); box-shadow: inset 6px 0 0 var(--chg-bg); }
+:is(#sp-rows, .sp-rows) tr[data-key].differs.removed { --chg-bg: var(--space-closed); }
+:is(#sp-rows, .sp-rows) tr[data-key].differs > :is(th, td.cur, td.inp, td.inc) { background: none; box-shadow: none; }
+:is(#sp-rows, .sp-rows) tr[data-key] { padding-inline: .75rem; }   /* immer, damit beim Hinterlegen nichts springt und der Streifen nichts verdeckt */
+@media (max-width: 599px), (max-width: 767px) and (pointer: fine) { :is(#sp-rows, .sp-rows) tr[data-key] { padding-inline: .5rem 0; } :is(#sp-rows, .sp-rows) td.inp input:is([type="text"], [type="url"]) { padding-inline: .6rem; } }   /* Handy: sonst sind Breite und Länge abgeschnitten */
 }
