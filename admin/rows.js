@@ -226,7 +226,7 @@ export function editRow({ key, title, options = null, today, value = today, spac
       markChanged(tr, { current: { [key]: today } });
       for (const [name, on] of [['differs', diff], ['removed', removed], ['same', !diff]]) tr.classList.toggle(name, on);
     }
-    note.textContent = removed ? (key === 'disabled' ? 'Wird deaktiviert' : 'Wird entfernt') : sent ? 'Neu' : hint;
+    note.textContent = removed ? (key === 'disabled' ? 'Wird deaktiviert' : 'Wird entfernt') : hint;
     box.hidden = !sent && !diff;
     word.textContent = 'übernehmen';
   };
