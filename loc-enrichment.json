@@ -181,6 +181,15 @@
     "events": "https://kraut.space/krautspace.ics",
     "spaceapi": {
       "endpoint": "https://status.kraut.space/api"
+    },
+    "workshops": [
+      "coding",
+      "electronics",
+      "vr"
+    ],
+    "weekly": {
+      "weekday": 2,
+      "time": 2000
     }
   },
   "15": {
@@ -223,7 +232,16 @@
     }
   },
   "18": {
-    "events": "https://www.cadus.org/aktuelles/veranstaltungen/"
+    "events": "https://www.cadus.org/aktuelles/veranstaltungen/",
+    "workshops": [
+      "3d",
+      "laser",
+      "cnc"
+    ],
+    "weekly": {
+      "weekday": 2,
+      "time": 1700
+    }
   },
   "19": {
     "spaceapi": {
@@ -239,7 +257,12 @@
     "weekly": {
       "weekday": 5,
       "time": 1800
-    }
+    },
+    "workshops": [
+      "3d",
+      "coding",
+      "textile"
+    ]
   },
   "21": {
     "workshops": [
@@ -305,7 +328,14 @@
     ]
   },
   "27": {
-    "events": "https://www.fluktus-werkstaetten.de/calendar"
+    "events": "https://www.fluktus-werkstaetten.de/calendar",
+    "workshops": [
+      "3d",
+      "electronics",
+      "laser",
+      "metal",
+      "textile"
+    ]
   },
   "28": {
     "events": "https://tjp-ev.de/kalender",
