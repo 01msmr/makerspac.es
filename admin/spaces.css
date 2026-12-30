@@ -413,4 +413,7 @@ th > .inline-open:not([href]) { display: none; }
   :is(#sp-rows, .sp-rows) tr[data-key="plz"] { flex: 0 0 54%; }
   :is(#sp-rows, .sp-rows) tr:is([data-key="lat"], [data-key="long"]) { flex-basis: 100%; padding-right: 0; grid-template-columns: 5.9rem minmax(0, 1fr); }
 }
+/* Auswahllisten: der umgestaltbare Standard (base-select) hält auch beim Pfeil den Innenabstand ein; die Liste selbst bleibt die des Systems.
+   Browser ohne ihn zeigen den gewohnten Pfeil, die Funktion ist dieselbe. */
+:is(#sp-rows, .sp-rows) select:not([multiple]) { appearance: base-select; padding-right: 1rem; align-items: center; gap: .6rem; }
 }
