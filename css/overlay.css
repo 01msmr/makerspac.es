@@ -288,10 +288,10 @@
 
 @media (max-width: 599px), (max-width: 767px) and (pointer: fine) {
   .embed-preview-440, .embed-preview-640 { height: auto; }
-  .embed-param-table thead { display: none; }
-  .embed-param-table :is(tbody, tr, td) { display: block; }
-  .embed-param-table tr { padding: 8px 0; border-bottom: 1px solid var(--border-color); }
-  .embed-param-table td { padding: 2px 0; border: 0; }
+  .embed-tab-panel .embed-param-table thead { display: none; }
+  .embed-tab-panel .embed-param-table :is(tbody, tr, td) { display: block; }
+  .embed-tab-panel .embed-param-table tr { padding: 8px 0; border-bottom: 1px solid var(--border-color); }
+  .embed-tab-panel .embed-param-table td { padding: 2px 0; border: 0; }
 }
 
 /* Code blocks */
