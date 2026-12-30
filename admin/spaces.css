@@ -39,7 +39,7 @@
 .sp-actions button[data-tone="no"] kbd { color: var(--space-closed); }
 .sp-actions button[data-tone="neutral"] kbd { color: var(--hover-text-color); }
 #sp-done { margin: .75rem 0; padding: 1rem; background: var(--dropdown-bg); border: 1px solid var(--dropdown-border); border-radius: 8px; }
-#sp-mode { min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: .15rem .6rem; margin: 0; padding: .1rem .6rem .25rem; border: 1px solid var(--dropdown-border); border-radius: 8px; }
+#sp-mode { min-width: 0; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .15rem .35rem; margin: 0; padding: .1rem .6rem .25rem; border: 1px solid var(--dropdown-border); border-radius: 8px; }
 /* Bearbeiten-Auswahl + Zähler/Prüfer/Stand/↻ bleiben beim Scrollen unter der Kopfzeile stehen (Offsets per JS: --bar-h, --sp-top) */
 #sp-modebar { position: sticky; top: var(--bar-h, 3.4rem); z-index: 9; margin: 0; padding: .5rem .75rem .4rem; background: var(--dropdown-alt-bg); display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1rem; }
 #sp-find { flex: 0 1 18rem; min-width: 0; font: inherit; color: var(--text-color); background: var(--dropdown-bg); border: 1px solid var(--dropdown-border); border-radius: 6px; padding: .3rem .5rem; }
@@ -51,7 +51,7 @@
   #sp-meta-slot #counter { display: inline; }   /* „1 / 104“ bleibt; Datenstand steht (wie bisher auf Phone) im Tooltip von ↻ */
 }
 #sp-mode legend { padding: 0 .3rem; font-size: .8em; color: var(--hover-text-color); }
-#sp-mode label { display: inline-flex; align-items: center; gap: .25rem; cursor: pointer; white-space: nowrap; }
+#sp-mode label { display: inline-flex; align-items: center; gap: .15rem; cursor: pointer; white-space: nowrap; }
 #sp-mode input { margin: 0; accent-color: var(--focus-color); }
 
 .card { margin: .75rem 0 .75rem; padding: 1rem; max-width: 80rem; background: var(--dropdown-bg); border: 1px solid var(--dropdown-border); border-radius: 8px; }
@@ -218,10 +218,10 @@
 #sp-card.only-extern .extern-actions .sp-actions { display: none; }
 /* Handy dicht: nichts eingeklappt, aber was in eine Zeile passt, steht in einer Zeile */
 @media (max-width: 767px) {
-  #bar { padding: .25rem .4rem; row-gap: .25rem; }
+  #bar { padding: .25rem .4rem; gap: .25rem; }
   #bar #tabs button, #bar #refresh { min-height: 36px; }
   #sp-title { font-size: 1.05rem; }
-  #sp-mode { flex: 1 1 100%; border: 0; padding: 0; gap: .1rem .7rem; font-size: .9rem; }
+  #sp-mode { flex: 1 1 100%; flex-wrap: nowrap; border: 0; padding: 0; gap: .2rem; font-size: .9rem; }   /* eine Zeile: kleinste Abstände, Rest gleichmäßig verteilt */
   #sp-mode legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   #sp-mode input { width: 1rem; height: 1rem; }
   #sp-modebar { flex-direction: row; flex-wrap: nowrap; align-items: center; padding: .25rem .4rem; }
