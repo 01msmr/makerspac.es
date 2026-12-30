@@ -8,6 +8,7 @@
 [hidden] { display: none !important; }
 
 html, body { height: 100%; overflow: auto; }
+:root body { --dropdown-bg: var(--adm-bg); --dropdown-alt-bg: var(--adm-alt-bg); --bg-color: var(--adm-alt-bg); }
 body { display: flex; flex-direction: column; font-size: 15px; background: var(--dropdown-alt-bg); }
 
 /* ── Kopfzeile + Reiter ───────────────────────────────────────────── */

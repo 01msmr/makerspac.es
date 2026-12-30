@@ -54,6 +54,8 @@
   --popup-muted: rgba(0, 0, 0, .75);         /* Werkstätten */
   --popup-field: rgba(255, 255, 255, .3);   /* Feld für Termin und Adresse: liegt auf --popup-bg, deckt zusammen rund 79 % (dunkel ebenso) */
   --dropdown-bg: white;
+  --adm-bg: white;   /* Admin: dunkel deutlich dunkler als die Karte-App (admin.css) */
+  --adm-alt-bg: #f6f6f6;
   --dropdown-alt-bg: #f6f6f6;
   --dropdown-border: #bbb;
   --dropdown-alt-border: #ccc;
@@ -127,6 +129,8 @@
     --popup-muted: rgba(255, 255, 255, .9);
     --popup-field: rgba(0, 0, 0, .25);   /* dunkler statt heller: Text und Symbole heben sich besser ab */
     --dropdown-bg: #2a2a2a;
+    --adm-bg: #191919;   /* Admin: dunkel deutlich dunkler als die Karte-App (admin.css) */
+    --adm-alt-bg: #101010;
     --dropdown-border: #555;
     --dropdown-alt-bg: #333;
     --dropdown-alt-border: #444;
@@ -177,6 +181,8 @@
   --popup-muted: rgba(255, 255, 255, .9);
   --popup-field: rgba(0, 0, 0, .25);   /* dunkler statt heller: Text und Symbole heben sich besser ab */
   --dropdown-bg: #2a2a2a;
+  --adm-bg: #191919;   /* Admin: dunkel deutlich dunkler als die Karte-App (admin.css) */
+  --adm-alt-bg: #101010;
   --dropdown-border: #555;
   --dropdown-alt-bg: #333;
   --dropdown-alt-border: #444;
