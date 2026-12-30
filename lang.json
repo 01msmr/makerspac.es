@@ -765,14 +765,14 @@
       "pl": "osadź na stronie"
     },
     "tabIntro": {
-      "de": "Trage deinen Makerspace in die Karte ein. Ein Maintainer prüft und veröffentlicht ihn.",
-      "en": "Submit your makerspace to the map. A maintainer will review and publish it.",
-      "fr": "Soumettez votre makerspace à la carte. Un mainteneur le vérifiera et le publiera.",
-      "it": "Invia il tuo makerspace alla mappa. Un maintainer lo esaminerà e lo pubblicherà.",
-      "nl": "Dien jouw makerspace in voor de kaart. Een beheerder beoordeelt en publiceert het.",
-      "da": "Indsend din makerspace til kortet. En vedligeholder vil gennemgå og udgive det.",
-      "uk": "Додайте свій мейкерспейс на карту. Адміністратор перевірить і опублікує його.",
-      "pl": "Dodaj swój makerspace do mapy. Opiekun projektu sprawdzi go i opublikuje."
+      "de": "Trage deinen Makerspace auf makerspac.es ein. Ein Maintainer prüft und veröffentlicht ihn.",
+      "en": "Submit your makerspace to makerspac.es. A maintainer will review and publish it.",
+      "fr": "Soumettez votre makerspace à makerspac.es. Un mainteneur le vérifiera et le publiera.",
+      "it": "Invia il tuo makerspace a makerspac.es. Un maintainer lo esaminerà e lo pubblicherà.",
+      "nl": "Dien jouw makerspace in voor makerspac.es. Een beheerder beoordeelt en publiceert het.",
+      "da": "Indsend din makerspace til makerspac.es. En vedligeholder vil gennemgå og udgive det.",
+      "uk": "Додайте свій мейкерспейс на makerspac.es. Адміністратор перевірить і опублікує його.",
+      "pl": "Dodaj swój makerspace na makerspac.es. Opiekun projektu sprawdzi go i opublikuje."
     },
     "githubHint": {
       "de": "Zum Absenden öffnet sich GitHub in einem neuen Tab. Dafür brauchst du ein kostenloses GitHub-Konto.",
@@ -853,16 +853,6 @@
       "da": "Space-info",
       "uk": "Інфо про простір",
       "pl": "Informacje o miejscu"
-    },
-    "required": {
-      "de": "Pflichtfeld",
-      "en": "required",
-      "fr": "obligatoire",
-      "it": "obbligatorio",
-      "nl": "verplicht",
-      "da": "påkrævet",
-      "uk": "обов'язково",
-      "pl": "pole wymagane"
     },
     "optional": {
       "de": "optional",
@@ -1295,14 +1285,14 @@
       "pl": "Edytuj makerspace"
     },
     "editIntro": {
-      "de": "Wähle einen bestehenden Makerspace und ändere seine Angaben. Ein Maintainer prüft die Änderung und veröffentlicht sie.",
-      "en": "Pick an existing makerspace and change its details. A maintainer will review and publish the change.",
-      "fr": "Choisis un makerspace existant et modifie ses informations. Un mainteneur vérifie et publie la modification.",
-      "it": "Scegli un makerspace esistente e modifica i suoi dati. Un maintainer verifica e pubblica la modifica.",
-      "nl": "Kies een bestaande makerspace en wijzig de gegevens. Een maintainer controleert en publiceert de wijziging.",
-      "da": "Vælg et eksisterende makerspace og ret dets oplysninger. En maintainer gennemgår og udgiver ændringen.",
-      "uk": "Обери наявний makerspace і зміни його дані. Мейнтейнер перевірить і опублікує зміну.",
-      "pl": "Wybierz istniejący makerspace i zmień jego dane. Opiekun projektu sprawdzi zmianę i ją opublikuje."
+      "de": "Wähle einen bestehenden Makerspace auf makerspac.es und ändere seine Angaben. Ein Maintainer prüft die Änderung und veröffentlicht sie.",
+      "en": "Pick an existing makerspace on makerspac.es and change its details. A maintainer will review and publish the change.",
+      "fr": "Choisis un makerspace existant sur makerspac.es et modifie ses informations. Un mainteneur vérifie et publie la modification.",
+      "it": "Scegli un makerspace esistente su makerspac.es e modifica i suoi dati. Un maintainer verifica e pubblica la modifica.",
+      "nl": "Kies een bestaande makerspace op makerspac.es en wijzig de gegevens. Een maintainer controleert en publiceert de wijziging.",
+      "da": "Vælg et eksisterende makerspace på makerspac.es og ret dets oplysninger. En maintainer gennemgår og udgiver ændringen.",
+      "uk": "Обери наявний makerspace на makerspac.es і зміни його дані. Мейнтейнер перевірить і опублікує зміну.",
+      "pl": "Wybierz istniejący makerspace na makerspac.es i zmień jego dane. Opiekun projektu sprawdzi zmianę i ją opublikuje."
     },
     "statusPostcode": {
       "de": "Postleitzahl bitte im Format {example}.",
@@ -1323,6 +1313,16 @@
       "da": "Husnummer: kun tal. Bogstaver og intervaller hører til i adressetilføjelsen.",
       "uk": "Номер будинку: лише цифри. Літери та діапазони — у доповнення адреси.",
       "pl": "Numer domu: tylko cyfry. Litery i zakresy wpisz w dodatku do adresu."
+    },
+    "allRequired": {
+      "de": "Alle Felder ohne „optional“ sind Pflicht.",
+      "en": "All fields not marked “optional” are required.",
+      "fr": "Tous les champs sans « facultatif » sont obligatoires.",
+      "it": "Tutti i campi senza «facoltativo» sono obbligatori.",
+      "nl": "Alle velden zonder ‘optioneel’ zijn verplicht.",
+      "da": "Alle felter uden „valgfrit“ skal udfyldes.",
+      "uk": "Усі поля без позначки «необов'язково» є обов’язковими.",
+      "pl": "Wszystkie pola bez oznaczenia „opcjonalnie” są wymagane."
     }
   },
   "searchPlaceholder": {
@@ -2388,11 +2388,15 @@
       "lead": "makerspac.es ist die interaktive Karte aller Makerspaces, FabLabs und Hackerspaces in Europa – mit Öffnungsstatus, vorhandenen Werkstätten und dem Link zum Event-Kalender des jeweiligen Ortes.<br>Favorisiere Deine Lieblingsorte, um Benachrichtigungen zu deren nächsten regelmäßigen Treffen zu erhalten – aktivierbar in den Einstellungen.",
       "featH": "Was kann die Karte?",
       "feat": [
-        "<b>In der Nähe suchen:</b> Rechtsklick (am Handy: langes Tippen) auf die Karte zeigt alle Spaces im Umkreis von 5 bis 100 km – auch mit den Pfeiltasten einstellbar.",
-        "<b>Filtern:</b> nach Werkstatt-Typ, Land, Status und Wochentag.",
-        "<b>Heute:</b> Du siehst sofort, welche Spaces heute ein Treffen haben – mit Uhrzeit.",
-        "<b>Farben:</b> Grün heißt jetzt offen, Rot geschlossen. Orange: Der Space meldet seinen Status normalerweise, gerade aber nicht. Alle anderen (Pin grau, Eintrag blau) haben keinen Live-Status.",
-        "<b>Mitmachen:</b> Fehlt ein Ort oder stimmt etwas nicht? Trag ihn ein („Makerspace hinzufügen“) oder korrigiere ihn („Makerspace bearbeiten“)."
+        "<b>Suchen</b> Nach Name, Stadt, PLZ, Straße oder Space-Nummer. Akzente sind egal, und andere Ortsnamen wie „Munich“ oder „Danzig“ treffen auch.",
+        "<b>In der Nähe</b> Ort oder PLZ wählen, den eigenen Standort nutzen oder auf die Karte rechtsklicken (am Handy: lange tippen). Du siehst alle Spaces im Umkreis von 5 bis 100 km und stellst die Größe selbst ein.",
+        "<b>Filtern</b> Nach Werkstatt (auch mehrere zugleich), Zielgruppe, Status, Treffen-Tag, Land und Favoriten. Ein Klick auf eine Gruppe von Pins zeigt nur diese Spaces.",
+        "<b>Farben</b> Grün heißt jetzt offen, Rot geschlossen. Orange: Der Space meldet seinen Status normalerweise, gerade aber nicht. Alle anderen (Pin grau, Eintrag blau) haben keinen Live-Status.",
+        "<b>Treffen und Termine</b> Wochentag und Uhrzeit der offenen Treffen, heutige sofort erkennbar, dazu der Link zum Veranstaltungskalender.",
+        "<b>Hinkommen</b> Ein Tipp auf die Adresse öffnet die Route in Deinem Kartendienst.",
+        "<b>Favoriten</b> Merke Dir Orte und lass Dich melden, wenn einer in 3 Stunden öffnet (in den Einstellungen; am iPhone nur in der installierten App). Per Link oder QR-Code ziehen Favoriten und Einstellungen auf ein anderes Gerät um.",
+        "<b>Anpassen und teilen</b> Acht Sprachen, hell, dunkel oder automatisch, mit Tastatur und Vorlese-Programm bedienbar. Die Adresszeile merkt sich Ansicht und Filter – einfach weitergeben.",
+        "<b>Mitmachen</b> Fehlt ein Ort oder stimmt etwas nicht? Trag ihn ein („Makerspace hinzufügen“) oder korrigiere ihn („Makerspace bearbeiten“). Die Karte lässt sich auch in Deine Website einbetten."
       ],
       "makerH": "Was ist ein Makerspace?",
       "makerP": "Ein Makerspace ist eine offene Werkstatt, in der Menschen gemeinsam an Projekten arbeiten, Ideen verwirklichen und voneinander lernen. Typische Ausstattung: 3D-Drucker, Lasercutter, CNC-Fräsen, Elektronikwerkzeug, Nähmaschinen. Oft als Verein organisiert und der Öffentlichkeit zugänglich.",
@@ -2409,11 +2413,15 @@
       "lead": "makerspac.es is the interactive map of all makerspaces, FabLabs and hackerspaces in Europe – with opening status, available workshops and a link to each place's event calendar.<br>Favourite your places to get notified about their next regular meetings – switch it on in Settings.",
       "featH": "What can the map do?",
       "feat": [
-        "<b>Search nearby:</b> right-click (on a phone: long press) on the map to see all spaces within 5 to 100 km – adjustable with the arrow keys, too.",
-        "<b>Filter:</b> by workshop type, country, status and weekday.",
-        "<b>Today:</b> see at a glance which spaces have a meetup today – with the time.",
-        "<b>Colours:</b> green means open now, red closed. Orange: the space normally reports its status, but not at the moment. All others (grey pin, blue entry) have no live status.",
-        "<b>Contribute:</b> a place missing or something wrong? Add it (“add makerspace”) or correct it (“edit makerspace”)."
+        "<b>Search</b> By name, city, postal code, street or space number. Accents don’t matter, and other place names such as “Munich” or “Danzig” work too.",
+        "<b>Nearby</b> Pick a town or postal code, use your location, or right-click the map (long-press on phones). You see all spaces within 5 to 100 km and set the size yourself.",
+        "<b>Filter</b> By workshop (several at once), audience, status, meetup day, country and favourites. Clicking a group of pins lists just those spaces.",
+        "<b>Colours</b> Green means open now, red closed. Orange: the space usually reports its status but currently doesn’t. All others (grey pin, blue entry) have no live status.",
+        "<b>Meetups and events</b> Weekday and time of open meetups, today’s at a glance, plus a link to the event calendar.",
+        "<b>Getting there</b> Tap the address to open the route in your map service.",
+        "<b>Favourites</b> Save places and get notified when one opens in 3 hours (in settings; on iPhone only in the installed app). A link or QR code moves favourites and settings to another device.",
+        "<b>Adjust and share</b> Eight languages, light, dark or automatic, usable with keyboard and screen reader. The address bar keeps view and filters – just pass it on.",
+        "<b>Contribute</b> Missing a place or something wrong? Add it (“Add makerspace”) or correct it (“Edit makerspace”). You can also embed the map in your website."
       ],
       "makerH": "What is a Makerspace?",
       "makerP": "A makerspace is an open workshop where people collaborate on projects, bring ideas to life and learn from each other. Typical equipment: 3D printers, laser cutters, CNC routers, electronics tools, sewing machines. Often run as non-profits and open to the public.",
@@ -2430,11 +2438,15 @@
       "lead": "makerspac.es est la carte interactive de tous les makerspaces, FabLabs et hackerspaces en Europe – avec le statut d'ouverture, les ateliers disponibles et le lien vers l'agenda des événements de chaque lieu.<br>Mets tes lieux préférés en favoris pour être notifié de leurs prochaines réunions régulières – à activer dans les réglages.",
       "featH": "Que peut faire la carte ?",
       "feat": [
-        "<b>Chercher à proximité :</b> clic droit (sur mobile : appui long) sur la carte pour voir tous les espaces dans un rayon de 5 à 100 km – réglable aussi avec les flèches du clavier.",
-        "<b>Filtrer :</b> par type d'atelier, pays, statut et jour de la semaine.",
-        "<b>Aujourd'hui :</b> voyez d'un coup d'œil quels espaces ont une rencontre aujourd'hui – avec l'heure.",
-        "<b>Couleurs :</b> vert = ouvert, rouge = fermé. Orange : l'espace communique normalement son statut, mais pas en ce moment. Tous les autres (repère gris, entrée bleue) n'ont pas de statut en direct.",
-        "<b>Participer :</b> un lieu manque ou une info est fausse ? Ajoutez-le (« ajouter un makerspace ») ou corrigez-le (« modifier un makerspace »)."
+        "<b>Chercher</b> Par nom, ville, code postal, rue ou numéro d’espace. Les accents ne comptent pas, et d’autres noms de ville comme « Munich » ou « Danzig » fonctionnent aussi.",
+        "<b>À proximité</b> Choisissez une ville ou un code postal, utilisez votre position ou faites un clic droit sur la carte (appui long sur mobile). Tous les espaces dans un rayon de 5 à 100 km s’affichent, taille au choix.",
+        "<b>Filtrer</b> Par atelier (plusieurs à la fois), public, statut, jour de rencontre, pays et favoris. Un clic sur un groupe de repères n’affiche que ces espaces.",
+        "<b>Couleurs</b> Vert : ouvert maintenant, rouge : fermé. Orange : l’espace indique d’habitude son statut, mais pas en ce moment. Les autres (repère gris, entrée bleue) n’ont pas de statut en direct.",
+        "<b>Rencontres et agenda</b> Jour et heure des rencontres ouvertes, celles du jour en un coup d’œil, et le lien vers l’agenda.",
+        "<b>S’y rendre</b> Touchez l’adresse pour ouvrir l’itinéraire dans votre service de cartes.",
+        "<b>Favoris</b> Enregistrez des lieux et soyez prévenu quand l’un d’eux ouvre dans 3 heures (dans les réglages ; sur iPhone, seulement dans l’application installée). Un lien ou un code QR transfère favoris et réglages vers un autre appareil.",
+        "<b>Adapter et partager</b> Huit langues, clair, sombre ou automatique, utilisable au clavier et avec un lecteur d’écran. La barre d’adresse garde la vue et les filtres : il suffit de la transmettre.",
+        "<b>Participer</b> Il manque un lieu ou quelque chose est faux ? Ajoutez-le (« Ajouter un makerspace ») ou corrigez-le (« Modifier un makerspace »). La carte s’intègre aussi à votre site."
       ],
       "makerH": "Qu'est-ce qu'un Makerspace ?",
       "makerP": "Un makerspace est un atelier ouvert où les gens travaillent ensemble sur des projets et apprennent les uns des autres. Équipement typique : imprimantes 3D, découpeuses laser, fraiseuses CNC, outils électroniques, machines à coudre.",
@@ -2451,11 +2463,15 @@
       "lead": "makerspac.es è la mappa interattiva di tutti i makerspace, FabLab e hackerspace in Europa – con stato di apertura, laboratori disponibili e link al calendario eventi di ogni luogo.<br>Salva i tuoi luoghi del cuore tra i preferiti per ricevere notifiche sui loro prossimi incontri regolari – da attivare nelle impostazioni.",
       "featH": "Cosa può fare la mappa?",
       "feat": [
-        "<b>Cercare nei dintorni:</b> clic destro (su telefono: pressione prolungata) sulla mappa mostra tutti gli spazi entro 5–100 km – regolabile anche con i tasti freccia.",
-        "<b>Filtrare:</b> per tipo di laboratorio, paese, stato e giorno della settimana.",
-        "<b>Oggi:</b> vedi subito quali spazi hanno un incontro oggi – con l'orario.",
-        "<b>Colori:</b> verde = aperto ora, rosso = chiuso. Arancione: lo spazio di solito comunica il suo stato, ma non in questo momento. Tutti gli altri (segnaposto grigio, voce blu) non hanno uno stato live.",
-        "<b>Partecipare:</b> manca un luogo o qualcosa non torna? Aggiungilo («aggiungi makerspace») o correggilo («modifica makerspace»)."
+        "<b>Cerca</b> Per nome, città, CAP, via o numero dello space. Gli accenti non contano e funzionano anche altri nomi di città come «Munich» o «Danzig».",
+        "<b>Nelle vicinanze</b> Scegli un luogo o un CAP, usa la tua posizione o fai clic destro sulla mappa (sul telefono: tocco lungo). Vedi tutti gli space da 5 a 100 km e scegli tu il raggio.",
+        "<b>Filtra</b> Per laboratorio (anche più insieme), destinatari, stato, giorno d’incontro, paese e preferiti. Un clic su un gruppo di segnaposto mostra solo quegli space.",
+        "<b>Colori</b> Verde significa aperto ora, rosso chiuso. Arancione: lo space di solito comunica il suo stato, ma ora no. Tutti gli altri (segnaposto grigio, voce blu) non hanno uno stato in tempo reale.",
+        "<b>Incontri ed eventi</b> Giorno e ora degli incontri aperti, quelli di oggi subito visibili, più il link al calendario degli eventi.",
+        "<b>Arrivarci</b> Tocca l’indirizzo per aprire il percorso nel tuo servizio di mappe.",
+        "<b>Preferiti</b> Salva i luoghi e ricevi un avviso quando uno apre tra 3 ore (nelle impostazioni; su iPhone solo nell’app installata). Con un link o un codice QR porti preferiti e impostazioni su un altro dispositivo.",
+        "<b>Adatta e condividi</b> Otto lingue, chiaro, scuro o automatico, utilizzabile con tastiera e lettore di schermo. La barra degli indirizzi conserva vista e filtri: basta inoltrarla.",
+        "<b>Partecipa</b> Manca un luogo o qualcosa non va? Aggiungilo («Aggiungi makerspace») o correggilo («Modifica makerspace»). La mappa si può anche incorporare nel tuo sito."
       ],
       "makerH": "Cos'è un Makerspace?",
       "makerP": "Un makerspace è un'officina aperta dove le persone lavorano insieme su progetti e imparano le une dalle altre. Attrezzatura tipica: stampanti 3D, tagliatrici laser, fresatrici CNC, strumenti elettronici, macchine da cucire.",
@@ -2472,11 +2488,15 @@
       "lead": "makerspac.es is de interactieve kaart van alle makerspaces, FabLabs en hackerspaces in Europa – met openingsstatus, beschikbare werkplaatsen en een link naar de evenementenkalender van de betreffende plek.<br>Zet je favoriete plekken in je favorieten om meldingen te krijgen over hun volgende reguliere bijeenkomsten – in te schakelen bij Instellingen.",
       "featH": "Wat kan de kaart?",
       "feat": [
-        "<b>In de buurt zoeken:</b> rechtsklik (op de telefoon: lang indrukken) op de kaart toont alle spaces binnen 5 tot 100 km – ook instelbaar met de pijltoetsen.",
-        "<b>Filteren:</b> op type werkplaats, land, status en weekdag.",
-        "<b>Vandaag:</b> zie direct welke spaces vandaag een meetup hebben – met tijd.",
-        "<b>Kleuren:</b> groen is nu open, rood gesloten. Oranje: de space meldt normaal zijn status, maar nu even niet. Alle andere (grijze pin, blauwe regel) hebben geen live-status.",
-        "<b>Meedoen:</b> ontbreekt een plek of klopt er iets niet? Voeg hem toe (“makerspace toevoegen”) of corrigeer hem (“makerspace bewerken”)."
+        "<b>Zoeken</b> Op naam, stad, postcode, straat of spacenummer. Accenten maken niet uit en andere plaatsnamen zoals ‘Munich’ of ‘Danzig’ werken ook.",
+        "<b>In de buurt</b> Kies een plaats of postcode, gebruik je locatie of klik met rechts op de kaart (op de telefoon: lang drukken). Je ziet alle spaces binnen 5 tot 100 km en stelt de afstand zelf in.",
+        "<b>Filteren</b> Op werkplaats (ook meerdere tegelijk), doelgroep, status, avond, land en favorieten. Een klik op een groep pinnen toont alleen die spaces.",
+        "<b>Kleuren</b> Groen betekent nu open, rood gesloten. Oranje: de space meldt zijn status normaal wel, maar nu niet. Alle andere (grijze pin, blauwe regel) hebben geen live status.",
+        "<b>Avonden en agenda</b> Dag en tijd van de open avonden, die van vandaag direct zichtbaar, plus de link naar de agenda.",
+        "<b>Er komen</b> Tik op het adres om de route in jouw kaartdienst te openen.",
+        "<b>Favorieten</b> Bewaar plekken en krijg een melding als er een over 3 uur opengaat (in de instellingen; op de iPhone alleen in de geïnstalleerde app). Met een link of QR-code verhuizen favorieten en instellingen naar een ander apparaat.",
+        "<b>Aanpassen en delen</b> Acht talen, licht, donker of automatisch, te bedienen met toetsenbord en schermlezer. De adresbalk onthoudt beeld en filters – gewoon doorsturen.",
+        "<b>Meedoen</b> Ontbreekt er een plek of klopt iets niet? Voeg hem toe (‘Makerspace toevoegen’) of verbeter hem (‘Makerspace bewerken’). Je kunt de kaart ook in je website zetten."
       ],
       "makerH": "Wat is een Makerspace?",
       "makerP": "Een makerspace is een open werkplaats waar mensen samenwerken aan projecten en van elkaar leren. Typisch uitrusting: 3D-printers, lasersnijders, CNC-freesmachines, elektronicatools, naaimachines.",
@@ -2493,11 +2513,15 @@
       "lead": "makerspac.es er det interaktive kort over alle makerspaces, FabLabs og hackerspaces i Europa – med åbningsstatus, tilgængelige værksteder og link til stedets begivenhedskalender.<br>Gem dine yndlingssteder som favoritter for at få besked om deres næste faste møder – slås til i indstillingerne.",
       "featH": "Hvad kan kortet?",
       "feat": [
-        "<b>Søg i nærheden:</b> højreklik (på mobil: langt tryk) på kortet viser alle spaces inden for 5 til 100 km – kan også justeres med piletasterne.",
-        "<b>Filtrér:</b> efter værkstedstype, land, status og ugedag.",
-        "<b>I dag:</b> se med det samme, hvilke spaces har møde i dag – med klokkeslæt.",
-        "<b>Farver:</b> grøn betyder åben nu, rød lukket. Orange: spacet melder normalt sin status, men ikke lige nu. Alle andre (grå nål, blå linje) har ingen livestatus.",
-        "<b>Vær med:</b> mangler et sted, eller er noget forkert? Tilføj det (“tilføj makerspace”) eller ret det (“rediger makerspace”)."
+        "<b>Søg</b> Efter navn, by, postnummer, gade eller space-nummer. Accenter er lige meget, og andre bynavne som „Munich“ eller „Danzig“ virker også.",
+        "<b>I nærheden</b> Vælg by eller postnummer, brug din placering eller højreklik på kortet (på mobil: tryk længe). Du ser alle spaces inden for 5 til 100 km og vælger selv afstanden.",
+        "<b>Filtrér</b> Efter værksted (også flere på én gang), målgruppe, status, mødedag, land og favoritter. Et klik på en gruppe nåle viser kun de spaces.",
+        "<b>Farver</b> Grøn betyder åbent nu, rød lukket. Orange: stedet melder normalt sin status, men ikke lige nu. Alle andre (grå nål, blå post) har ingen livestatus.",
+        "<b>Møder og arrangementer</b> Ugedag og tidspunkt for åbne møder, dagens ses med det samme, plus link til kalenderen.",
+        "<b>Sådan kommer du derhen</b> Tryk på adressen for at åbne ruten i din korttjeneste.",
+        "<b>Favoritter</b> Gem steder og få besked, når et af dem åbner om 3 timer (i indstillingerne; på iPhone kun i den installerede app). Med et link eller en QR-kode flytter favoritter og indstillinger til en anden enhed.",
+        "<b>Tilpas og del</b> Otte sprog, lys, mørk eller automatisk, kan betjenes med tastatur og skærmlæser. Adresselinjen husker visning og filtre – send den bare videre.",
+        "<b>Vær med</b> Mangler der et sted, eller er noget forkert? Tilføj det („Tilføj makerspace“) eller ret det („Redigér makerspace“). Du kan også indlejre kortet på din hjemmeside."
       ],
       "makerH": "Hvad er et Makerspace?",
       "makerP": "Et makerspace er et åbent værksted, hvor mennesker samarbejder om projekter og lærer af hinanden. Typisk udstyr: 3D-printere, lasersnittere, CNC-fræsere, elektronikværktøj, symaskiner.",
@@ -2514,11 +2538,15 @@
       "lead": "makerspac.es — інтерактивна карта всіх makerspace, FabLab та hackerspace в Європі — зі статусом відкрито/закрито, наявними майстернями та посиланням на календар подій кожного місця.<br>Додавайте улюблені місця в закладки, щоб отримувати сповіщення про їхні найближчі регулярні зустрічі — вмикається в налаштуваннях.",
       "featH": "Що вміє карта?",
       "feat": [
-        "<b>Пошук поруч:</b> клік правою кнопкою (на телефоні — довге натискання) на карті показує всі spaces у радіусі від 5 до 100 км — налаштовується й стрілками на клавіатурі.",
-        "<b>Фільтри:</b> за типом майстерні, країною, статусом і днем тижня.",
-        "<b>Сьогодні:</b> одразу видно, у яких spaces сьогодні зустріч — із часом.",
-        "<b>Кольори:</b> зелений — зараз відкрито, червоний — закрито. Помаранчевий: простір зазвичай повідомляє статус, але не зараз. Усі інші (сірий маркер, синій запис) не мають живого статусу.",
-        "<b>Долучайтеся:</b> бракує місця чи щось не так? Додайте його («додати makerspace») або виправте («редагувати makerspace»)."
+        "<b>Пошук</b> За назвою, містом, індексом, вулицею або номером простору. Діакритичні знаки не важливі, а інші назви міст, як-от «Munich» чи «Danzig», теж працюють.",
+        "<b>Поруч</b> Виберіть місто чи індекс, скористайтеся своїм місцем або клацніть по карті правою кнопкою (на телефоні — довгий дотик). Видно всі простори в радіусі від 5 до 100 км, радіус обираєте самі.",
+        "<b>Фільтри</b> За майстернею (можна кілька), аудиторією, станом, днем зустрічі, країною та улюбленими. Клац по групі міток показує лише ці простори.",
+        "<b>Кольори</b> Зелений — зараз відчинено, червоний — зачинено. Помаранчевий: простір зазвичай повідомляє стан, але не зараз. Решта (сіра мітка, синій запис) не мають стану наживо.",
+        "<b>Зустрічі та події</b> День і час відкритих зустрічей, сьогоднішні видно одразу, а також посилання на календар подій.",
+        "<b>Як дістатися</b> Торкніться адреси, щоб відкрити маршрут у вашому картографічному сервісі.",
+        "<b>Улюблені</b> Зберігайте місця й отримуйте сповіщення, коли одне з них відчиняється за 3 години (у налаштуваннях; на iPhone лише у встановленому застосунку). Посилання або QR-код перенесе улюблені та налаштування на інший пристрій.",
+        "<b>Налаштування та поширення</b> Вісім мов, світлий, темний або автоматичний режим, керування клавіатурою та читачем екрана. Адресний рядок пам’ятає вигляд і фільтри — просто передайте його.",
+        "<b>Долучайтеся</b> Бракує місця чи щось не так? Додайте його («Додати мейкерспейс») або виправте («Редагувати мейкерспейс»). Карту також можна вбудувати у ваш сайт."
       ],
       "makerH": "Що таке Makerspace?",
       "makerP": "Makerspace — відкрита майстерня, де люди спільно працюють над проектами та навчаються одне від одного. Типове обладнання: 3D-принтери, лазерні різаки, фрезери з ЧПУ, інструменти для електроніки, швейні машини.",
@@ -2535,11 +2563,15 @@
       "lead": "makerspac.es to interaktywna mapa wszystkich makerspace’ów, FabLabów i hackerspace’ów w Europie – ze statusem otwarcia, dostępnymi pracowniami i linkiem do kalendarza wydarzeń każdego miejsca.<br>Dodaj ulubione miejsca, aby dostawać powiadomienia o ich najbliższych regularnych spotkaniach – włączysz je w ustawieniach.",
       "featH": "Co potrafi mapa?",
       "feat": [
-        "<b>Szukaj w pobliżu:</b> kliknięcie prawym przyciskiem (na telefonie: przytrzymanie) mapy pokazuje wszystkie miejsca w promieniu od 5 do 100 km – promień można też zmieniać strzałkami.",
-        "<b>Filtruj:</b> według rodzaju pracowni, kraju, statusu i dnia tygodnia.",
-        "<b>Dzisiaj:</b> od razu widzisz, które miejsca mają dziś spotkanie – wraz z godziną.",
-        "<b>Kolory:</b> zielony oznacza teraz otwarte, czerwony zamknięte. Pomarańczowy: miejsce zwykle podaje status, ale akurat nie. Wszystkie pozostałe (szara pinezka, niebieski wpis) nie mają statusu na żywo.",
-        "<b>Weź udział:</b> brakuje miejsca albo coś się nie zgadza? Dodaj je („Dodaj makerspace”) lub popraw („Edytuj makerspace”)."
+        "<b>Szukaj</b> Po nazwie, mieście, kodzie, ulicy lub numerze miejsca. Akcenty nie mają znaczenia, działają też inne nazwy miast, np. „Munich” czy „Danzig”.",
+        "<b>W pobliżu</b> Wybierz miejscowość lub kod, użyj swojej lokalizacji albo kliknij mapę prawym przyciskiem (na telefonie: przytrzymaj). Zobaczysz wszystkie miejsca w promieniu od 5 do 100 km, promień ustawiasz samodzielnie.",
+        "<b>Filtruj</b> Według pracowni (także kilku naraz), dla kogo, statusu, dnia spotkań, kraju i ulubionych. Kliknięcie grupy pinezek pokazuje tylko te miejsca.",
+        "<b>Kolory</b> Zielony oznacza teraz otwarte, czerwony zamknięte. Pomarańczowy: miejsce zwykle podaje status, ale akurat nie. Wszystkie pozostałe (szara pinezka, niebieski wpis) nie mają statusu na żywo.",
+        "<b>Spotkania i wydarzenia</b> Dzień i godzina otwartych spotkań, dzisiejsze widać od razu, do tego link do kalendarza wydarzeń.",
+        "<b>Dojazd</b> Dotknij adresu, aby otworzyć trasę w swoim serwisie map.",
+        "<b>Ulubione</b> Zapisuj miejsca i dostawaj powiadomienie, gdy któreś otwiera się za 3 godziny (w ustawieniach; na iPhonie tylko w zainstalowanej aplikacji). Linkiem lub kodem QR przeniesiesz ulubione i ustawienia na inne urządzenie.",
+        "<b>Dopasuj i udostępnij</b> Osiem języków, tryb jasny, ciemny lub automatyczny, obsługa klawiaturą i czytnikiem ekranu. Pasek adresu pamięta widok i filtry – wystarczy go przesłać.",
+        "<b>Współtwórz</b> Brakuje miejsca albo coś się nie zgadza? Dodaj je („Dodaj makerspace”) lub popraw („Edytuj makerspace”). Mapę można też osadzić na swojej stronie."
       ],
       "makerH": "Czym jest makerspace?",
       "makerP": "Makerspace to otwarta pracownia, w której ludzie wspólnie pracują nad projektami, realizują pomysły i uczą się od siebie. Typowe wyposażenie: drukarki 3D, wycinarki laserowe, frezarki CNC, narzędzia elektroniczne, maszyny do szycia. Często działa jako stowarzyszenie i jest dostępny dla wszystkich.",
@@ -2705,7 +2737,7 @@
     "de": {
       "and": "und",
       "tab": "news",
-      "intro": "Neueste Änderungen",
+      "intro": "Neues auf makerspac.es",
       "empty": "Noch keine Änderungen verzeichnet.",
       "workshopForms": {
         "one": "Werkstatt",
@@ -2734,7 +2766,7 @@
     "en": {
       "and": "and",
       "tab": "news",
-      "intro": "Latest changes",
+      "intro": "New on makerspac.es",
       "empty": "No changes recorded yet.",
       "workshopForms": {
         "one": "workshop",
@@ -2763,7 +2795,7 @@
     "fr": {
       "and": "et",
       "tab": "actus",
-      "intro": "Dernières modifications",
+      "intro": "Nouveautés sur makerspac.es",
       "empty": "Aucune modification enregistrée.",
       "workshopForms": {
         "one": "atelier",
@@ -2815,7 +2847,7 @@
     "it": {
       "and": "e",
       "tab": "novità",
-      "intro": "Ultime modifiche",
+      "intro": "Novità su makerspac.es",
       "empty": "Nessuna modifica registrata.",
       "workshopForms": {
         "one": "laboratorio",
@@ -2864,7 +2896,7 @@
     "nl": {
       "and": "en",
       "tab": "nieuws",
-      "intro": "Laatste wijzigingen",
+      "intro": "Nieuw op makerspac.es",
       "empty": "Nog geen wijzigingen vastgelegd.",
       "workshopForms": {
         "one": "werkplaats",
@@ -2893,7 +2925,7 @@
     "da": {
       "and": "og",
       "tab": "nyheder",
-      "intro": "Seneste ændringer",
+      "intro": "Nyt på makerspac.es",
       "empty": "Ingen ændringer registreret endnu.",
       "workshopForms": {
         "one": "værksted",
@@ -2922,7 +2954,7 @@
     "uk": {
       "and": "і",
       "tab": "новини",
-      "intro": "Останні зміни",
+      "intro": "Нове на makerspac.es",
       "empty": "Змін ще не зафіксовано.",
       "workshopForms": {
         "one": "майстерня",
@@ -2957,7 +2989,7 @@
     "pl": {
       "and": "i",
       "tab": "nowości",
-      "intro": "Ostatnie zmiany",
+      "intro": "Nowości na makerspac.es",
       "empty": "Nie zapisano jeszcze żadnych zmian.",
       "workshopForms": {
         "one": "pracownia",
@@ -2988,7 +3020,7 @@
   },
   "embedGuide": {
     "de": {
-      "lead": "Zeige auf Deiner Webseite Deine <b>Position</b>, den <b>Status</b> Deines Makerspace (offen/geschlossen) und verbinde Dich mit <b>befreundeten Spaces</b>.",
+      "lead": "Zeige mit makerspac.es auf Deiner Webseite Deine <b>Position</b>, den <b>Status</b> Deines Makerspace (offen/geschlossen) und verbinde Dich mit <b>befreundeten Spaces</b>.",
       "previewH": "1. Live-Vorschau",
       "m440": "a) 440 px — ohne Minikarte",
       "m640": "b) 640 px — mit Minikarte",
@@ -3003,7 +3035,7 @@
       "idDesc": "Die ID Deines Makerspace (fahre im Pin-Popup mit der Maus über den Link).",
       "friendsDesc": "IDs befreundeter Makerspaces, durch Komma getrennt.",
       "langDesc": "Sprache der Karte: <code>de</code>, <code>en</code>, <code>fr</code>, <code>it</code>, <code>nl</code>, <code>da</code>, <code>uk</code> oder <code>pl</code>. Ohne Angabe gilt die Sprache des Landes, in dem Dein Makerspace liegt.",
-      "faqH": "3. FAQ",
+      "faqH": "4. FAQ",
       "q1": "Wie finde ich meine ID?",
       "a1": "Suche Deinen Makerspace und klicke auf den Pin. Fahre im Popup mit der Maus über den farbigen Link.",
       "q2": "Was bedeutet „friends“?",
@@ -3011,10 +3043,24 @@
       "q3": "Was passiert, wenn mein Space geschlossen ist?",
       "a3": "Wenn Du die SpaceAPI nutzt, wird der Pin rot und die Seitenleiste zeigt „geschlossen“.",
       "copy": "kopieren",
-      "copied": "kopiert!"
+      "copied": "kopiert!",
+      "featH": "Was zeigt die eingebettete Karte?",
+      "feat": [
+        "<b>Dein Space</b> Hervorgehoben, mit Adresse und Öffnungsstatus (offen/geschlossen).",
+        "<b>Befreundete Spaces</b> Als Liste neben der Karte. Ein Klick zeigt den Ort mit Pin und Popup.",
+        "<b>Treffen heute</b> Findet heute das offene Treffen statt, steht die Uhrzeit direkt am Eintrag.",
+        "<b>Minikarte</b> Auf Wunsch alle gewählten Spaces im Überblick.",
+        "<b>Passt sich an</b> Hell oder dunkel wie das Gerät, in acht Sprachen."
+      ],
+      "minimapDesc": "Zeigt zusätzlich eine kleine Übersichtskarte (dafür 640 px Höhe).",
+      "noscrollDesc": "Das Mausrad zoomt die Karte nicht, die Seite scrollt normal weiter.",
+      "rowsDesc": "Feste Zahl sichtbarer Zeilen in der Liste.",
+      "shotAlt": "Bild der eingebetteten Karte",
+      "scriptH": "3. Einbinden per Skript",
+      "scriptP": "Eine Zeile an der Stelle, an der die Karte erscheinen soll. Weitere Angaben: <code>data-friends</code>, <code>data-lang</code>, <code>data-height</code>."
     },
     "en": {
-      "lead": "Show your <b>position</b>, your makerspace-<b>status</b> (open/closed) and connect with <b>friendly spaces of yours</b> – on your website.",
+      "lead": "Use makerspac.es to show your <b>location</b> and your makerspace’s <b>status</b> (open/closed) on your website, and connect with <b>friendly spaces</b>.",
       "previewH": "1. Live Preview",
       "m440": "a) 440 px — without minimap",
       "m640": "b) 640 px — with minimap",
@@ -3029,7 +3075,7 @@
       "idDesc": "The ID of your makerspace (hover the link in the marker popup).",
       "friendsDesc": "IDs of friendly makerspaces, comma-separated.",
       "langDesc": "Language of the map: <code>de</code>, <code>en</code>, <code>fr</code>, <code>it</code>, <code>nl</code>, <code>da</code>, <code>uk</code> or <code>pl</code>. If omitted, the language of the country your makerspace is in.",
-      "faqH": "3. FAQ",
+      "faqH": "4. FAQ",
       "q1": "How do I find my ID?",
       "a1": "Search for your makerspace and click on the pin. Hover the coloured link in the popup.",
       "q2": "What are those friends?",
@@ -3037,10 +3083,24 @@
       "q3": "What happens when my space is closed?",
       "a3": "When you use the SpaceAPI, the marker turns red and the sidebar displays \"closed.\"",
       "copy": "copy",
-      "copied": "copied!"
+      "copied": "copied!",
+      "featH": "What does the embedded map show?",
+      "feat": [
+        "<b>Your space</b> Highlighted, with address and opening status (open/closed).",
+        "<b>Friendly spaces</b> Listed next to the map. A click shows the place with pin and popup.",
+        "<b>Today’s meetup</b> If the open meetup is today, its time appears right on the entry.",
+        "<b>Minimap</b> Optionally all chosen spaces at a glance.",
+        "<b>Adapts</b> Light or dark like the device, in eight languages."
+      ],
+      "minimapDesc": "Adds a small overview map (needs 640 px height).",
+      "noscrollDesc": "The mouse wheel doesn’t zoom the map; your page keeps scrolling.",
+      "rowsDesc": "Fixed number of visible rows in the list.",
+      "shotAlt": "Picture of the embedded map",
+      "scriptH": "3. Embed with a script",
+      "scriptP": "One line where the map should appear. More options: <code>data-friends</code>, <code>data-lang</code>, <code>data-height</code>."
     },
     "fr": {
-      "lead": "Montre sur ton site ta <b>position</b>, le <b>statut</b> de ton makerspace (ouvert/fermé) et connecte-toi avec des <b>espaces amis</b>.",
+      "lead": "Avec makerspac.es, affichez sur votre site votre <b>position</b> et le <b>statut</b> de votre makerspace (ouvert/fermé), et reliez-vous à des <b>espaces amis</b>.",
       "previewH": "1. Aperçu en direct",
       "m440": "a) 440 px — sans minicarte",
       "m640": "b) 640 px — avec minicarte",
@@ -3055,7 +3115,7 @@
       "idDesc": "L'ID de ton makerspace (survole le lien dans la fenêtre du pin).",
       "friendsDesc": "IDs des makerspaces amis, séparés par des virgules.",
       "langDesc": "Langue de la carte : <code>de</code>, <code>en</code>, <code>fr</code>, <code>it</code>, <code>nl</code>, <code>da</code>, <code>uk</code> ou <code>pl</code>. Sans indication, la langue du pays où se trouve ton makerspace.",
-      "faqH": "3. FAQ",
+      "faqH": "4. FAQ",
       "q1": "Comment trouver mon ID ?",
       "a1": "Cherche ton makerspace et clique sur le pin. Survole le lien coloré dans la fenêtre.",
       "q2": "Que sont ces amis ?",
@@ -3063,10 +3123,24 @@
       "q3": "Que se passe-t-il quand mon space est fermé ?",
       "a3": "Avec la SpaceAPI, le pin devient rouge et la barre latérale affiche « fermé ».",
       "copy": "copier",
-      "copied": "copié !"
+      "copied": "copié !",
+      "featH": "Que montre la carte intégrée ?",
+      "feat": [
+        "<b>Votre espace</b> Mis en avant, avec adresse et statut (ouvert/fermé).",
+        "<b>Espaces amis</b> En liste à côté de la carte. Un clic montre le lieu avec repère et fiche.",
+        "<b>Rencontre du jour</b> Si la rencontre ouverte a lieu aujourd’hui, l’heure figure sur l’entrée.",
+        "<b>Mini-carte</b> Au choix, tous les espaces choisis en un coup d’œil.",
+        "<b>S’adapte</b> Clair ou sombre comme l’appareil, en huit langues."
+      ],
+      "minimapDesc": "Ajoute une petite carte d’ensemble (hauteur de 640 px).",
+      "noscrollDesc": "La molette ne zoome pas la carte, votre page continue de défiler.",
+      "rowsDesc": "Nombre fixe de lignes visibles dans la liste.",
+      "shotAlt": "Image de la carte intégrée",
+      "scriptH": "3. Intégrer avec un script",
+      "scriptP": "Une ligne à l’endroit où la carte doit apparaître. Autres options : <code>data-friends</code>, <code>data-lang</code>, <code>data-height</code>."
     },
     "it": {
-      "lead": "Mostra sul tuo sito la tua <b>posizione</b>, lo <b>stato</b> del tuo makerspace (aperto/chiuso) e collegati con <b>spazi amici</b>.",
+      "lead": "Con makerspac.es mostra sul tuo sito la tua <b>posizione</b> e lo <b>stato</b> del tuo makerspace (aperto/chiuso) e collegati a <b>space amici</b>.",
       "previewH": "1. Anteprima dal vivo",
       "m440": "a) 440 px — senza minimappa",
       "m640": "b) 640 px — con minimappa",
@@ -3081,7 +3155,7 @@
       "idDesc": "L'ID del tuo makerspace (passa il mouse sul link nel popup del pin).",
       "friendsDesc": "ID dei makerspace amici, separati da virgola.",
       "langDesc": "Lingua della mappa: <code>de</code>, <code>en</code>, <code>fr</code>, <code>it</code>, <code>nl</code>, <code>da</code>, <code>uk</code> o <code>pl</code>. Se manca, vale la lingua del paese in cui si trova il tuo makerspace.",
-      "faqH": "3. FAQ",
+      "faqH": "4. FAQ",
       "q1": "Come trovo il mio ID?",
       "a1": "Cerca il tuo makerspace e clicca sul pin. Passa il mouse sul link colorato nel popup.",
       "q2": "Cosa sono questi amici?",
@@ -3089,10 +3163,24 @@
       "q3": "Cosa succede quando il mio space è chiuso?",
       "a3": "Con la SpaceAPI il pin diventa rosso e la barra laterale mostra «chiuso».",
       "copy": "copia",
-      "copied": "copiato!"
+      "copied": "copiato!",
+      "featH": "Cosa mostra la mappa incorporata?",
+      "feat": [
+        "<b>Il tuo space</b> In evidenza, con indirizzo e stato (aperto/chiuso).",
+        "<b>Space amici</b> In elenco accanto alla mappa. Un clic mostra il luogo con segnaposto e scheda.",
+        "<b>Incontro di oggi</b> Se l’incontro aperto è oggi, l’ora compare sulla voce.",
+        "<b>Minimappa</b> Se vuoi, tutti gli space scelti a colpo d’occhio.",
+        "<b>Si adatta</b> Chiaro o scuro come il dispositivo, in otto lingue."
+      ],
+      "minimapDesc": "Aggiunge una piccola mappa d’insieme (serve un’altezza di 640 px).",
+      "noscrollDesc": "La rotella non zooma la mappa, la pagina continua a scorrere.",
+      "rowsDesc": "Numero fisso di righe visibili nell’elenco.",
+      "shotAlt": "Immagine della mappa incorporata",
+      "scriptH": "3. Incorpora con uno script",
+      "scriptP": "Una riga nel punto in cui deve apparire la mappa. Altre opzioni: <code>data-friends</code>, <code>data-lang</code>, <code>data-height</code>."
     },
     "nl": {
-      "lead": "Toon op je website je <b>positie</b>, de <b>status</b> van je makerspace (open/gesloten) en verbind met <b>bevriende spaces</b>.",
+      "lead": "Laat met makerspac.es op je website je <b>locatie</b> en de <b>status</b> van je makerspace (open/gesloten) zien en verbind je met <b>bevriende spaces</b>.",
       "previewH": "1. Live voorbeeld",
       "m440": "a) 440 px — zonder minikaart",
       "m640": "b) 640 px — met minikaart",
@@ -3107,7 +3195,7 @@
       "idDesc": "De ID van je makerspace (beweeg in de pin-popup over de link).",
       "friendsDesc": "ID's van bevriende makerspaces, gescheiden door komma's.",
       "langDesc": "Taal van de kaart: <code>de</code>, <code>en</code>, <code>fr</code>, <code>it</code>, <code>nl</code>, <code>da</code>, <code>uk</code> of <code>pl</code>. Zonder opgave geldt de taal van het land waar je makerspace staat.",
-      "faqH": "3. FAQ",
+      "faqH": "4. FAQ",
       "q1": "Hoe vind ik mijn ID?",
       "a1": "Zoek je makerspace en klik op de pin. Beweeg in de popup over de gekleurde link.",
       "q2": "Wat zijn die vrienden?",
@@ -3115,10 +3203,24 @@
       "q3": "Wat gebeurt er als mijn space gesloten is?",
       "a3": "Met de SpaceAPI wordt de pin rood en toont de zijbalk „gesloten”.",
       "copy": "kopiëren",
-      "copied": "gekopieerd!"
+      "copied": "gekopieerd!",
+      "featH": "Wat laat de ingebedde kaart zien?",
+      "feat": [
+        "<b>Jouw space</b> Uitgelicht, met adres en status (open/gesloten).",
+        "<b>Bevriende spaces</b> Als lijst naast de kaart. Een klik toont de plek met pin en venster.",
+        "<b>Avond van vandaag</b> Is de open avond vandaag, dan staat de tijd bij de regel.",
+        "<b>Minikaart</b> Desgewenst alle gekozen spaces in één oogopslag.",
+        "<b>Past zich aan</b> Licht of donker zoals het apparaat, in acht talen."
+      ],
+      "minimapDesc": "Voegt een kleine overzichtskaart toe (hoogte 640 px nodig).",
+      "noscrollDesc": "Het muiswiel zoomt de kaart niet, je pagina scrolt gewoon door.",
+      "rowsDesc": "Vast aantal zichtbare regels in de lijst.",
+      "shotAlt": "Afbeelding van de ingebedde kaart",
+      "scriptH": "3. Insluiten met een script",
+      "scriptP": "Eén regel op de plek waar de kaart moet komen. Meer opties: <code>data-friends</code>, <code>data-lang</code>, <code>data-height</code>."
     },
     "da": {
-      "lead": "Vis på din hjemmeside din <b>position</b>, dit makerspaces <b>status</b> (åben/lukket) og forbind dig med <b>venlige spaces</b>.",
+      "lead": "Vis med makerspac.es din <b>placering</b> og dit makerspaces <b>status</b> (åbent/lukket) på din hjemmeside, og forbind dig med <b>venskabsspaces</b>.",
       "previewH": "1. Live-forhåndsvisning",
       "m440": "a) 440 px — uden minikort",
       "m640": "b) 640 px — med minikort",
@@ -3133,7 +3235,7 @@
       "idDesc": "ID'et på dit makerspace (hold musen over linket i pin-popup'en).",
       "friendsDesc": "ID'er på venlige makerspaces, adskilt med komma.",
       "langDesc": "Kortets sprog: <code>de</code>, <code>en</code>, <code>fr</code>, <code>it</code>, <code>nl</code>, <code>da</code>, <code>uk</code> eller <code>pl</code>. Uden angivelse bruges sproget i det land, hvor dit makerspace ligger.",
-      "faqH": "3. FAQ",
+      "faqH": "4. FAQ",
       "q1": "Hvordan finder jeg mit ID?",
       "a1": "Søg efter dit makerspace og klik på pinnen. Hold musen over det farvede link i popup'en.",
       "q2": "Hvad er de venner?",
@@ -3141,10 +3243,24 @@
       "q3": "Hvad sker der, når mit space er lukket?",
       "a3": "Bruger du SpaceAPI, bliver pinnen rød, og sidebjælken viser „lukket“.",
       "copy": "kopiér",
-      "copied": "kopieret!"
+      "copied": "kopieret!",
+      "featH": "Hvad viser det indlejrede kort?",
+      "feat": [
+        "<b>Dit space</b> Fremhævet, med adresse og status (åbent/lukket).",
+        "<b>Venskabsspaces</b> Som liste ved siden af kortet. Et klik viser stedet med nål og boks.",
+        "<b>Dagens møde</b> Er der åbent møde i dag, står klokkeslættet ved posten.",
+        "<b>Minikort</b> Hvis du vil, alle valgte spaces på ét blik.",
+        "<b>Tilpasser sig</b> Lys eller mørk som enheden, på otte sprog."
+      ],
+      "minimapDesc": "Tilføjer et lille oversigtskort (kræver 640 px højde).",
+      "noscrollDesc": "Musehjulet zoomer ikke kortet, siden ruller videre.",
+      "rowsDesc": "Fast antal synlige rækker i listen.",
+      "shotAlt": "Billede af det indlejrede kort",
+      "scriptH": "3. Indlejr med et script",
+      "scriptP": "Én linje dér, hvor kortet skal vises. Flere valg: <code>data-friends</code>, <code>data-lang</code>, <code>data-height</code>."
     },
     "uk": {
-      "lead": "Покажіть на своєму сайті свою <b>позицію</b>, <b>статус</b> свого makerspace (відкрито/закрито) і з'єднайтеся з <b>дружніми spaces</b>.",
+      "lead": "Покажіть на своєму сайті через makerspac.es <b>розташування</b> та <b>стан</b> вашого мейкерспейсу (відчинено/зачинено) і зв’яжіться з <b>дружніми просторами</b>.",
       "previewH": "1. Попередній перегляд",
       "m440": "a) 440 px — без мінікарти",
       "m640": "b) 640 px — з мінікартою",
@@ -3159,7 +3275,7 @@
       "idDesc": "ID вашого makerspace (наведіть курсор на посилання у спливному вікні піна).",
       "friendsDesc": "ID дружніх makerspace через кому.",
       "langDesc": "Мова карти: <code>de</code>, <code>en</code>, <code>fr</code>, <code>it</code>, <code>nl</code>, <code>da</code>, <code>uk</code> або <code>pl</code>. Якщо не вказано — мова країни, де розташований ваш makerspace.",
-      "faqH": "3. FAQ",
+      "faqH": "4. FAQ",
       "q1": "Як знайти мій ID?",
       "a1": "Знайдіть свій makerspace і натисніть на пін. Наведіть курсор на кольорове посилання у спливному вікні.",
       "q2": "Що таке «друзі»?",
@@ -3167,10 +3283,24 @@
       "q3": "Що буде, коли мій space закритий?",
       "a3": "З SpaceAPI пін стає червоним, а бічна панель показує «закрито».",
       "copy": "копіювати",
-      "copied": "скопійовано!"
+      "copied": "скопійовано!",
+      "featH": "Що показує вбудована карта?",
+      "feat": [
+        "<b>Ваш простір</b> Виділений, з адресою та станом (відчинено/зачинено).",
+        "<b>Дружні простори</b> Списком поруч із картою. Клац показує місце з міткою та вікном.",
+        "<b>Зустріч сьогодні</b> Якщо відкрита зустріч сьогодні, час видно біля запису.",
+        "<b>Мінікарта</b> За бажанням усі вибрані простори одним поглядом.",
+        "<b>Підлаштовується</b> Світла чи темна, як на пристрої, вісьма мовами."
+      ],
+      "minimapDesc": "Додає маленьку оглядову карту (потрібна висота 640 px).",
+      "noscrollDesc": "Коліщатко миші не масштабує карту, сторінка гортається далі.",
+      "rowsDesc": "Фіксована кількість видимих рядків у списку.",
+      "shotAlt": "Зображення вбудованої карти",
+      "scriptH": "3. Вбудування скриптом",
+      "scriptP": "Один рядок там, де має з’явитися карта. Інші параметри: <code>data-friends</code>, <code>data-lang</code>, <code>data-height</code>."
     },
     "pl": {
-      "lead": "Pokaż na swojej stronie <b>położenie</b> i <b>status</b> swojego makerspace (otwarte/zamknięte) oraz połącz się z <b>zaprzyjaźnionymi miejscami</b>.",
+      "lead": "Pokaż na swojej stronie dzięki makerspac.es <b>lokalizację</b> i <b>status</b> swojego makerspace (otwarte/zamknięte) i połącz się z <b>zaprzyjaźnionymi miejscami</b>.",
       "previewH": "1. Podgląd na żywo",
       "m440": "a) 440 px — bez minimapy",
       "m640": "b) 640 px — z minimapą",
@@ -3185,7 +3315,7 @@
       "idDesc": "ID twojego makerspace (w okienku pinezki najedź myszą na link).",
       "friendsDesc": "ID zaprzyjaźnionych makerspace’ów, oddzielone przecinkami.",
       "langDesc": "Język mapy: <code>de</code>, <code>en</code>, <code>fr</code>, <code>it</code>, <code>nl</code>, <code>da</code>, <code>uk</code> lub <code>pl</code>. Bez podania obowiązuje język kraju, w którym znajduje się twój makerspace.",
-      "faqH": "3. FAQ",
+      "faqH": "4. FAQ",
       "q1": "Jak znaleźć moje ID?",
       "a1": "Wyszukaj swój makerspace i kliknij pinezkę. W okienku najedź myszą na kolorowy link.",
       "q2": "Co oznacza „friends”?",
@@ -3193,7 +3323,21 @@
       "q3": "Co się dzieje, gdy moje miejsce jest zamknięte?",
       "a3": "Jeśli korzystasz ze SpaceAPI, pinezka robi się czerwona, a pasek boczny pokazuje „zamknięte”.",
       "copy": "kopiuj",
-      "copied": "skopiowano!"
+      "copied": "skopiowano!",
+      "featH": "Co pokazuje osadzona mapa?",
+      "feat": [
+        "<b>Twoje miejsce</b> Wyróżnione, z adresem i statusem (otwarte/zamknięte).",
+        "<b>Zaprzyjaźnione miejsca</b> Jako lista obok mapy. Kliknięcie pokazuje miejsce z pinezką i oknem.",
+        "<b>Dzisiejsze spotkanie</b> Jeśli otwarte spotkanie jest dziś, godzina widnieje przy wpisie.",
+        "<b>Minimapa</b> Opcjonalnie wszystkie wybrane miejsca na raz.",
+        "<b>Dopasowuje się</b> Jasna lub ciemna jak urządzenie, w ośmiu językach."
+      ],
+      "minimapDesc": "Dodaje małą mapę przeglądową (wymaga wysokości 640 px).",
+      "noscrollDesc": "Kółko myszy nie przybliża mapy, strona przewija się dalej.",
+      "rowsDesc": "Stała liczba widocznych wierszy na liście.",
+      "shotAlt": "Obraz osadzonej mapy",
+      "scriptH": "3. Osadzanie skryptem",
+      "scriptP": "Jedna linia w miejscu, gdzie ma się pojawić mapa. Inne opcje: <code>data-friends</code>, <code>data-lang</code>, <code>data-height</code>."
     }
   },
   "embedMap": {
