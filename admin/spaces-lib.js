@@ -5,6 +5,7 @@
 // weekly = { day: ''|'0'..'6'|'none', time: ''|'HH:MM' } · init (Gründung) = ''|'YYYY-MM-DD'
 // weekly und init sind getrennte Eigenschaften mit je eigenem Issue (`weekly` bzw. `space.init`; alte kombinierte Issues werden beiden zugeordnet).
 
+import { submissionProblems } from '../js/shared/submission-check.js';
 import { TIME_STEP_MINUTES } from '../js/shared/space-fields.js';
 import {
   parseIssue, parseWorkshopIssue, parseCalendarIssue, parseWeeklyIssue, parseDisabledIssue, replaceDisabled,
@@ -87,7 +88,7 @@ export function sameValue(key, a, b) {
 /** @returns {string|null} Fehlertext oder null */
 export function validateValue(key, v, today = new Date().toISOString().slice(0, 10)) {
   if (key === 'workshops') return v.every(w => w in WORKSHOP_TYPES) ? null : 'Unbekannter Workshop-Typ';
-  if (key === 'calendar' || key === 'spaceapi') return !v || (/^https?:\/\/\S+$/.test(v) && !v.includes('"')) ? null : 'Ungültige URL (http/https)';
+  if (key === 'calendar' || key === 'spaceapi') return !v || !submissionProblems({ url: v }).length ? null : 'Ungültige URL (http/https)';
   if (key === 'weekly') {
     if (v.day === 'none') return null;   // „kein weekly“: keine Uhrzeit nötig
     if (!!v.day !== !!v.time) return 'Wochentag und Uhrzeit nur zusammen';

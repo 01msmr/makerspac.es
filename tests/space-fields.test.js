@@ -10,6 +10,7 @@ const options = id => [...template.match(new RegExp(`id: ${id}\\n[\\s\\S]*?optio
 test('GitHub-Vorlage: Länder, Art und Wochentage wie im Code', () => {
   assert.deepEqual(options('country'), [...COUNTRIES, 'other']);
   assert.deepEqual(options('style'), SPACE_STYLES);
+  assert.deepEqual(options('weekly_time'), TIMES);
   assert.deepEqual(options('weekly_weekday').filter(d => WEEKDAYS.includes(d)), WEEKDAYS);
 });
 

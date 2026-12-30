@@ -1,6 +1,7 @@
 // admin/spaces.js — Reiter „Spaces“ der Review-Seite: ein Space = eine Karte mit allen Eigenschaften (adr/009).
 // Läuft IM Admin (admin.js: Login/Token, Daten, Toasts, Übernehmen). Schreibt NUR Issues (Label/Body/Status/neu anlegen);
 // Daten schreibt ausschließlich der Apply-Workflow (adr/006).
+import { withScheme } from '../js/shared/submission-check.js';
 import { TIMES } from '../js/shared/space-fields.js';
 import { WEEKDAY_CHOICES } from './admin-lib.js';
 import { actionBar, actionForKey } from './actions.js';
@@ -340,6 +341,7 @@ function buildInputs(key, value) {
   } else {
     const input = Object.assign(document.createElement('input'), { type: 'text', value });
     input.inputMode = 'url'; input.autocomplete = 'off'; input.spellcheck = false;
+    input.addEventListener('change', () => { input.value = withScheme(input.value); input.dispatchEvent(new Event('input', { bubbles: true })); });
     wrap.append(input);
   }
   return wrap;

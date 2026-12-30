@@ -129,15 +129,22 @@ export function newSpaceNeighbours(data, locations) {
   return [...locations].filter(l => isNear(d, l)).map(l => `#${l.ID} ${l.name}`);
 }
 
+/** „30a“ im Nummernfeld → Nummer 30, Zusatz a */
+function splitNumber(text) {
+  const house = /^(\d+)\s*(\D.*)$/.exec(text);
+  return house ? { number: house[1], ext: house[2] } : { number: text, ext: '' };
+}
+
 /** @returns {string[]} warum dieser Space so nicht übernommen werden kann ([] = in Ordnung) */
 export function newSpaceErrors(data, locations) {
   const d = cleanSpaceData(data), errors = [];
   // Pflicht: Name, Website und eine klare Adresse (Hausnummer nicht: manche Orte haben keine). Koordinaten bringt der Vorschlag mit.
   for (const [k, label] of [['name', 'Name'], ['website', 'Website'], ['street', 'Straße'], ['plz', 'PLZ'], ['city', 'Ort'], ['country', 'Land']]) if (!d[k]) errors.push(`${label} fehlt`);
   if (!SPACE_STYLES.includes(d.style)) errors.push(`Art „${d.style}“ gibt es nicht`);
-  // dieselbe Vorprüfung wie im Formular (Hausnummer hier nicht: „30a“ wird beim Übernehmen geteilt)
+  // dieselbe Vorprüfung wie im Formular („30a“ teilt sich beim Übernehmen in Nummer und Zusatz, geprüft wird die Nummer)
   const bad = submissionProblems({ country: d.country, plz: normalizePostcode(d.plz, d.country), lat: d.lat ? String(d.lat) : '', long: d.long ? String(d.long) : '',
-    url: d.website, events: d.events, spaceapi: d.spaceapi });
+    url: d.website, events: d.events, spaceapi: d.spaceapi, number: splitNumber(d.number).number });
+  if (bad.includes('number')) errors.push('Hausnummer: nur Ziffern, Buchstaben in den Zusatz');
   if (!d.lat || !d.long || bad.includes('lat') || bad.includes('long')) errors.push('Koordinaten fehlen oder liegen außerhalb Europas');
   if (bad.includes('plz')) errors.push(`PLZ passt nicht zu ${d.country}`);
   for (const [k, label] of [['url', 'Website'], ['events', 'Kalender-URL'], ['spaceapi', 'SpaceAPI-URL']]) if (bad.includes(k)) errors.push(`${label} ist keine Adresse mit http:// oder https://`);
@@ -172,8 +179,8 @@ export function newSpaceEnrichment(data) {
 export function newSpaceEntry(data, id, today) {
   const d = cleanSpaceData(data);
   d.plz = normalizePostcode(d.plz, d.country);
-  const house = /^(\d+)\s*(\D.*)$/.exec(d.number);   // „30a“ im Nummernfeld → Nummer 30, Zusatz a
-  if (house) Object.assign(d, { number: house[1], ext: house[2] + d.ext });
+  const house = splitNumber(d.number);
+  Object.assign(d, { number: house.number, ext: house.ext + d.ext });
   return {
     name: d.name, ID: id,
     loc: { lat: d.lat, long: d.long, plz: d.plz, city: d.city, street: { name: d.street, number: d.number, ext: d.ext }, country: d.country },
