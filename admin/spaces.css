@@ -64,7 +64,7 @@
 
 /* Quell-Icons: gefüllt = vorhanden · gestrichelt = nur vermutet (aus Vorschlag) */
 #sp-sources { display: flex; flex-wrap: wrap; gap: .5rem; margin: .25rem 0 .75rem; }
-.src { display: inline-flex; align-items: center; justify-content: center; width: 2.1rem; height: 2.1rem; border: 1px solid var(--dropdown-border); border-radius: 8px; color: var(--text-color); text-decoration: none; font-weight: 700; }
+.src { display: inline-flex; align-items: center; justify-content: center; gap: .3rem; min-width: 2.1rem; padding-inline: .5rem; height: 2.1rem; border: 1px solid var(--dropdown-border); border-radius: 8px; color: var(--text-color); text-decoration: none; font-weight: 700; }
 .src:hover { background: var(--dropdown-alt-bg); }
 .src.guess { border-style: dashed; opacity: .85; }
 .src svg { width: 1.1rem; height: 1.1rem; fill: none; stroke: currentColor; stroke-width: 1.6; }
@@ -127,7 +127,7 @@
   #sp-keys { display: none; }
 }
 @media (pointer: coarse) {
-  .src { width: 2.75rem; height: 2.75rem; }
+  .src { min-width: 2.75rem; height: 2.75rem; }
   #sp-rows input[type="checkbox"] { width: 1.3rem; height: 1.3rem; }
 }
 
@@ -227,7 +227,7 @@
   #sp-meta { display: inline; font-size: .85em; margin-right: .5rem; }
   #sp-free, #sp-rows { clear: both; }
   #sp-sources { display: inline-flex; vertical-align: middle; margin: 0 0 .25rem; gap: .35rem; }   /* passt die Symbolgruppe nicht neben den Ort, rückt sie als Ganzes darunter */
-  .src { width: 2.2rem; height: 2.2rem; }
+  .src { min-width: 2.2rem; height: 2.2rem; }
   /* eine Angabe: Name | Inhalt | Häkchen; ohne Vorschlag genau eine Zeile (der heutige Wert steht schon im Feld) */
   #sp-rows tr[data-key] { display: grid; grid-template-columns: 5.9rem minmax(0, 1fr); align-items: center; column-gap: .3rem; padding: .2rem 0; }
   #sp-rows tr[data-key] > * { padding: 0; min-width: 0; }

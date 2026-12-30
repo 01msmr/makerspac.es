@@ -201,16 +201,18 @@ function pageLink(content, url, title, className, guess = false) {
 
 function renderSources(sp) {
   const box = $('sp-sources'); box.replaceChildren();
-  const add = (content, url, title, guess) => {
+  const add = (content, url, title, guess, short) => {
     if (!isHttp(url)) return;
-    box.append(pageLink(content, url, title, `src${guess ? ' guess' : ''}`, guess));
+    const a = pageLink(content, url, title, `src${guess ? ' guess' : ''}`, guess);
+    if (short) a.append(Object.assign(document.createElement('span'), { textContent: short }));
+    box.append(a);
   };
-  add(svgGlobe(), sp.loc.link?.url, 'Website', false);
+  add(svgGlobe(), sp.loc.link?.url, 'Website', false, 'Web');
   const cal = document.createElement('i'); cal.className = 'fas fa-calendar-day';
-  add(cal, sp.current.calendar || sp.proposals.calendar?.events, 'Kalender', !sp.current.calendar);
+  add(cal, sp.current.calendar || sp.proposals.calendar?.events, 'Kalender', !sp.current.calendar, 'Cal');
   add('W', sp.proposals.weekly?.website, 'Wöchentliches Treffen (Quelle)', true);
   const door = document.createElement('i'); door.className = 'fas fa-door-open';
-  add(door, sp.current.spaceapi || sp.proposals.spaceapi?.endpoint, 'SpaceAPI', !sp.current.spaceapi);
+  add(door, sp.current.spaceapi || sp.proposals.spaceapi?.endpoint, 'SpaceAPI', !sp.current.spaceapi, 'API');
 }
 
 // ─── Belege & Prüfhinweise (je Eigenschaft, unter deren Zeile) ───────────
