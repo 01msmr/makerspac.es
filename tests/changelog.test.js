@@ -67,3 +67,10 @@ test('Werkstätten: Anzahl der ergänzten/entfernten Typen (n), Reihenfolge egal
   const two = buildEntries([{ date: '2026-11-22', prev: snap([loc(1)]), next: a }, { date: '2026-11-22', prev: a, next: b }], new Set([1]));
   assert.deepEqual(two.filter(e => e.k === 'workshops').map(e => `${e.o}:${e.n}:${e.more ?? '-'}`), ['add:3:-'], 'erst Werkstätten, dann weitere am selben Tag → insgesamt erstmals ergänzt');
 });
+
+test('Nur anders geschrieben ist keine Adressänderung (Ortsname, PLZ/Hausnummer als Text)', () => {
+  const at = (city, plz, number, street = 'Weg') => ({ locations: [{ ID: 1, name: 'X', loc: { lat: 1, long: 2, plz, city, street: { name: street, number, ext: '' }, country: 'Poland' } }] });
+  assert.deepEqual(diffSpaces(at('Danzig', '80-268', 41), at('Gdańsk', '80-268', '41')), []);
+  assert.deepEqual(diffSpaces(at('Danzig', '80-268', 41), at('Gdańsk', '80-268', '41', 'Neu')).map(e => e.k), ['address']);
+  assert.deepEqual(diffSpaces(at('Sopot', '80-268', 41), at('Gdańsk', '80-268', 41)).map(e => e.k), ['address']);
+});

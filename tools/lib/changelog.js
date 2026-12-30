@@ -7,6 +7,21 @@
 //   o: 'add' | 'change' | 'remove' (bei k = 'added' nicht gesetzt)
 // Reine Datumsstempel (`dates`) zählen nicht. Massenänderungen (Migrationen/Aufräumen) werden ausgelassen.
 
+import { readFileSync } from 'node:fs';
+import { COUNTRY_CODES, foldText, zfill } from '../../js/shared/place.js';
+import { cityAltOf } from './city-alt.js';
+
+/** Andere Schreibweisen der Orte (Ortstabelle) */
+const { alias } = JSON.parse(readFileSync(new URL('../../data/plz.json', import.meta.url), 'utf8'));
+
+/** Nur anders geschrieben („Danzig“ → „Gdańsk“, PLZ 1010 → „1010“, Hausnummer 6 → „6“) = keine neue Adresse */
+function sameAddress(a, b) {
+  const code = COUNTRY_CODES[b.loc?.country]?.toUpperCase() ?? '';
+  const rest = l => [l.loc?.street?.name, String(l.loc?.street?.number || ''), l.loc?.street?.ext, zfill(l.loc?.plz, l.loc?.country), l.loc?.country];
+  const [was, is] = [a.loc?.city ?? '', b.loc?.city ?? ''];
+  return same(rest(a), rest(b)) && (was === is || cityAltOf(alias, code, is).some(other => foldText(other) === foldText(was)));
+}
+
 export const ENRICHMENT_KINDS = ['weekly', 'workshops', 'events', 'spaceapi'];
 /** Grundangaben: Art → Auszug, der verglichen wird (genauer als „Angaben“: der Eintrag nennt, WAS sich geändert hat) */
 export const INFO_KINDS = {
@@ -34,7 +49,10 @@ export function diffSpaces(prev, next) {
   for (const loc of next.locations) {
     const old = before.get(loc.ID);
     if (!old) { out.push({ id: loc.ID, k: 'added' }); continue; }
-    for (const [kind, pick] of Object.entries(INFO_KINDS)) if (!same(pick(old), pick(loc))) out.push({ id: loc.ID, k: kind, o: 'change' });
+    for (const [kind, pick] of Object.entries(INFO_KINDS)) {
+      if (same(pick(old), pick(loc)) || (kind === 'address' && sameAddress(old, loc))) continue;
+      out.push({ id: loc.ID, k: kind, o: 'change' });
+    }
     for (const kind of ENRICHMENT_KINDS) {
       const a = norm(kind, prev.enrichment?.[String(loc.ID)]?.[kind]);
       const b = norm(kind, next.enrichment?.[String(loc.ID)]?.[kind]);
