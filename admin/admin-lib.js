@@ -6,9 +6,10 @@ import { WORKSHOP_TYPES } from '../js/data/workshop-types.js';
 import { WEEKDAY_NAMES } from '../js/data/date-utils.js';
 import { detectTypesLoose } from '../js/data/workshop-keywords.js';
 import { calculateDistance, normalizePostcode, houseNumber } from '../js/shared/place.js';
+import { RE_ID, RE_JSON, RE_WORKSHOPS, RE_EVENTS, RE_WEBSITE, RE_APPROVED, RE_REPLACE, RE_CONFIDENCE, OK_LABEL, PROBLEM_LABEL, SPACEAPI_PREFIX, hasLabel } from '../js/shared/issue-patterns.js';
+export { OK_LABEL, PROBLEM_LABEL };
 
 export const REPO = '01msmr/makerspac.es';
-export const OK_LABEL = 'ok';
 
 /** YYYYMMDD (Zahl) → „YYYY-MM-DD“, sonst „–“ */
 export function formatEditDate(n) {
@@ -19,15 +20,11 @@ const editedRow = loc => ({ label: 'Zuletzt bearbeitet', ours: formatEditDate(lo
 /** Logins der zugewiesenen Prüfer eines Issues (REST-Objekt) */
 export const assigneesOf = issue => (issue?.assignees || []).map(a => a?.login).filter(Boolean);
 
-export const PROBLEM_LABEL = 'problem'; // gesetzt von den Apply-Skripten, wenn ein Vorschlag nicht übernommen werden konnte
 
-// Gleiche Regexe wie parseIssue() in tools/apply-spaceapi-issues.js
-const RE_ID = /\*\*ID:\*\*\s*(\d+)/;
-const RE_JSON = /```json\s*(\{[\s\S]*?\})\s*```/;
 
 /** @returns {{ number:number, title:string, spaceId:number, endpoint:string, ok:boolean, url:string } | null} */
 export function parseIssue(issue) {
-  if (!issue?.title?.startsWith('SpaceAPI:') || issue.pull_request) return null;
+  if (!issue?.title?.startsWith(SPACEAPI_PREFIX) || issue.pull_request) return null;
   const body = issue.body || '';
   const id = body.match(RE_ID);
   const js = body.match(RE_JSON);
@@ -37,8 +34,8 @@ export function parseIssue(issue) {
   if (typeof endpoint !== 'string' || !endpoint.startsWith('http')) return null;
   return {
     number: issue.number, title: issue.title, spaceId: parseInt(id[1], 10), endpoint,
-    ok: (issue.labels || []).some(l => (typeof l === 'string' ? l : l?.name) === OK_LABEL),
-    problem: (issue.labels || []).some(l => (typeof l === 'string' ? l : l?.name) === PROBLEM_LABEL),
+    ok: hasLabel(issue, OK_LABEL),
+    problem: hasLabel(issue, PROBLEM_LABEL),
     url: issue.html_url, assignees: assigneesOf(issue),
     updated: Date.parse(issue.updated_at) || 0,
   };
@@ -52,7 +49,7 @@ const switchParser = (prefix, field, valid) => issue => {
   let value;
   try { value = JSON.parse(js[1])[field]; } catch { return null; }
   if (!valid(value)) return null;
-  const has = n => (issue.labels || []).some(l => (typeof l === 'string' ? l : l?.name) === n);
+  const has = n => hasLabel(issue, n);
   return {
     number: issue.number, title: issue.title, spaceId: parseInt(id[1], 10), [field]: value, reason: (issue.body.match(/^\*\*Grund:\*\* (.+)$/m) || [])[1] || '',
     ok: has(OK_LABEL), problem: has(PROBLEM_LABEL), url: issue.html_url, assignees: assigneesOf(issue), updated: Date.parse(issue.updated_at) || 0,
@@ -81,7 +78,7 @@ export function parseNewSpaceIssue(issue) {
   let data;
   try { data = JSON.parse(js[1]); } catch { return null; }
   if (!data || typeof data.name !== 'string') return null;
-  const has = n => (issue.labels || []).some(l => (typeof l === 'string' ? l : l?.name) === n);
+  const has = n => hasLabel(issue, n);
   return {
     number: issue.number, title: issue.title, data, labelled: has(NEW_LABEL),
     ok: has(OK_LABEL), problem: has(PROBLEM_LABEL), url: issue.html_url, assignees: assigneesOf(issue), updated: Date.parse(issue.updated_at) || 0,
@@ -292,10 +289,6 @@ export function liveCompareRows(loc, current, data, endpoint) {
 
 // ─── Workshop-Daten ([Workshop-Daten]-Issues, Label workshop-data) ───────────
 
-const RE_WORKSHOPS = /```json\s*"workshops":\s*(\[[^\]]*\])\s*```/s;
-const RE_APPROVED = /- \[x\] Freigegeben/i;
-const RE_REPLACE = /\*\*Modus:\*\*\s*ersetzen/i; // vom Admin geschrieben: bestehende Workshops ersetzen/entfernen (siehe tools/apply-workshop-issues.js)
-const RE_WEBSITE = /\*\*Website:\*\*\s*(\S+)/;
 const RE_ROW = /^\|\s*`([^`]+)`\s*\|\s*(.*?)\s*\|\s*\*\*(\w+)\*\*\s*\|\s*(.*?)\s*\|\s*$/;
 
 const RE_EVENT_PAGE = /vortr[aä]e?g|talks?\b|termin|event|veranstalt|kalender|calendar|blog|news|aktuell|archiv/i;
@@ -350,8 +343,8 @@ export function parseWorkshopIssue(issue) {
   const ev = body.match(/### Evidenz\s*([\s\S]*?)(?=\n### |\n```|$)/);
   return {
     number: issue.number, title: issue.title, spaceId: parseInt(id[1], 10), workshops, replace,
-    ok: RE_APPROVED.test(body) || (issue.labels || []).some(l => (typeof l === 'string' ? l : l?.name) === OK_LABEL),
-    problem: (issue.labels || []).some(l => (typeof l === 'string' ? l : l?.name) === PROBLEM_LABEL),
+    ok: RE_APPROVED.test(body) || hasLabel(issue, OK_LABEL),
+    problem: hasLabel(issue, PROBLEM_LABEL),
     url: issue.html_url, assignees: assigneesOf(issue), updated: Date.parse(issue.updated_at) || 0,
     website: body.match(RE_WEBSITE)?.[1] ?? '', rows, evidence: ev ? ev[1].trim() : '',
   };
@@ -418,8 +411,6 @@ export function parseScanComment(body, scanId) {
 
 // ─── Kalenderlink ("Kalenderlink:"-Issues, Label data-update) ───────────────
 
-const RE_EVENTS = /```json\s*\{\s*"events":\s*"([^"]*)"\s*\}\s*```/s;
-const RE_CONFIDENCE = /\|\s*(high|medium|low)\s*\|/i;
 
 /** @returns {{number:number,title:string,spaceId:number,events:string,ok:boolean,url:string,updated:number,website:string,confidence:string}|null} */
 export function parseCalendarIssue(issue) {
@@ -432,8 +423,8 @@ export function parseCalendarIssue(issue) {
   if (!id || !ev || (ev[1] === '' ? !replace : !/^https?:\/\//.test(ev[1]))) return null;
   return {
     number: issue.number, title: issue.title, spaceId: parseInt(id[1], 10), events: ev[1], replace,
-    ok: (issue.labels || []).some(l => (typeof l === 'string' ? l : l?.name) === OK_LABEL),
-    problem: (issue.labels || []).some(l => (typeof l === 'string' ? l : l?.name) === PROBLEM_LABEL),
+    ok: hasLabel(issue, OK_LABEL),
+    problem: hasLabel(issue, PROBLEM_LABEL),
     url: issue.html_url, assignees: assigneesOf(issue), updated: Date.parse(issue.updated_at) || 0,
     website: body.match(RE_WEBSITE)?.[1] ?? '', confidence: body.match(RE_CONFIDENCE)?.[1]?.toLowerCase() ?? '',
   };
@@ -453,7 +444,6 @@ export function replaceEvents(body, url, replace = false) {
 // ─── Treffen (Weekly + Gründung) ─────────────────────────────────────────
 
 const WEEKDAY_SHORT = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];   // Index = Wochentag (0 = Sonntag, wie date-utils.js)
-const RE_WEEKLY_BLOCK = /```json\s*(\{[\s\S]*?\})\s*```/;
 
 /** 1900 → "19:00" */
 export const formatTime = t => String(t).padStart(4, '0').replace(/(\d\d)(\d\d)/, '$1:$2');
@@ -467,7 +457,7 @@ export function formatWeekly(w) {
 export function parseWeeklyIssue(issue) {
   if (!issue?.title?.startsWith('Treffen-Daten:') || issue.pull_request) return null;
   const body = issue.body || '';
-  const id = body.match(RE_ID), js = body.match(RE_WEEKLY_BLOCK);
+  const id = body.match(RE_ID), js = body.match(RE_JSON);
   if (!id || !js) return null;
   let v;
   try { v = JSON.parse(js[1]); } catch { return null; }
@@ -477,8 +467,8 @@ export function parseWeeklyIssue(issue) {
   if (weekly === undefined && init === undefined) return null;
   return {
     number: issue.number, title: issue.title, spaceId: parseInt(id[1], 10), weekly, init,
-    ok: (issue.labels || []).some(l => (typeof l === 'string' ? l : l?.name) === OK_LABEL),
-    problem: (issue.labels || []).some(l => (typeof l === 'string' ? l : l?.name) === PROBLEM_LABEL),
+    ok: hasLabel(issue, OK_LABEL),
+    problem: hasLabel(issue, PROBLEM_LABEL),
     url: issue.html_url, assignees: assigneesOf(issue), updated: Date.parse(issue.updated_at) || 0, website: body.match(RE_WEBSITE)?.[1] ?? '',
     evidence: weeklyEvidence(body),
   };
@@ -519,11 +509,11 @@ export function parseWeeklyInput(text) {
 /** Ersetzt den JSON-Block durch den geparsten Text; null bei ungültiger Eingabe / fehlendem Block. */
 export function replaceWeekly(body, text) {
   const v = parseWeeklyInput(text);
-  if (!v || !RE_WEEKLY_BLOCK.test(body)) return null;
+  if (!v || !RE_JSON.test(body)) return null;
   const block = {};
   if (v.weekly !== undefined) block.weekly = v.weekly;   // null = Treffen entfernen
   if (v.init !== undefined) block['space.init'] = v.init;
-  return body.replace(RE_WEEKLY_BLOCK, () => '```json\n' + JSON.stringify(block, null, 2) + '\n```');
+  return body.replace(RE_JSON, () => '```json\n' + JSON.stringify(block, null, 2) + '\n```');
 }
 
 // ─── Listen-Reiter (alles ohne eigenen Review-Ablauf; nur Anzeige + Link zu GitHub) ─
@@ -539,7 +529,6 @@ export const INBOX_GROUPS = [
   ['other', 'Sonstige', 'Sonstige Issues'],
 ];
 
-const hasLabel = (item, name) => (item.labels || []).some(l => (typeof l === 'string' ? l : l?.name) === name);
 
 // ─── Fremde Absender: nie mit eigenen Vorschlägen verwechseln ───
 
@@ -619,7 +608,7 @@ export function classifyItem(item) {
   // vor allen Titel-Regeln: Fremdes landet nie bei den eigenen Vorschlägen. Offene Änderungen stehen beim Space (Reiter „Spaces“)
   if (externalUpdate(item)) return null;
   if (isFormIssue(item)) return hasLabel(item, 'update-space') ? 'update' : 'add';
-  if (title.startsWith('SpaceAPI:') || title.startsWith('[Workshop-Daten]')) return null;
+  if (title.startsWith(SPACEAPI_PREFIX) || title.startsWith('[Workshop-Daten]')) return null;
   if (title.startsWith(NEW_PREFIX)) {   // nur mit Label (setzen kann es nur, wer Schreibrechte hat)
     const p = parseNewSpaceIssue(item);
     return !p ? 'data' : !p.labelled ? 'other' : p.ok ? null : 'candidate';

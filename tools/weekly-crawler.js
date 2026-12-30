@@ -17,13 +17,14 @@ import { fileURLToPath, pathToFileURL } from 'url';
 import { loadMergedLocations, loadSpaceIssues, decideProposal, closeSuperseded, proposalFromIssue } from './lib/crawl-selection.js';
 import { extractWeeklyCandidates, pickWeekly, extractInit, weeklyDelta, deltaKey, isWeeklyPlaceholder, isInitPlaceholder } from './lib/weekly-extract.js';
 import { WEEKDAY_NAMES } from '../js/data/date-utils.js';
+import { WEEKLY_PREFIX } from '../js/shared/issue-patterns.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const TIMEOUT_MS = 15000;
 const DELAY_MS = 600;
 const MAX_TEXT = 30000;
 export const ISSUE_LABEL = 'weekly-data';
-export const TITLE_PREFIX = 'Treffen-Daten:';
+export { WEEKLY_PREFIX as TITLE_PREFIX };
 // Unterseiten, auf denen Treffen/Gründung häufig stehen
 const PATHS = ['/', '/treffen', '/termine', '/kontakt', '/contact', '/about', '/ueber-uns', '/ueber', '/mitmachen', '/verein', '/offener-abend', '/open-lab'];
 
@@ -88,7 +89,7 @@ export function buildIssue(space, found, delta, supersedes = []) {
   if (delta['space.init']) body += `| Gründung | ${delta['space.init']} | ${found.init.confidence} | ${found.init.source.replace(/\|/g, '/')} |\n`;
   body += `\n### Vorgeschlagener Wert\n\`\`\`json\n${JSON.stringify(delta, null, 2)}\n\`\`\`\n`;
   body += '\n---\n*Automatisch generiert von tools/weekly-crawler.js — bitte manuell prüfen*';
-  return { title: `${TITLE_PREFIX} ${space.name}${delta.weekly || !delta['space.init'] ? '' : ' (Gründung)'}`, body };
+  return { title: `${WEEKLY_PREFIX} ${space.name}${delta.weekly || !delta['space.init'] ? '' : ' (Gründung)'}`, body };
 }
 
 function createIssue(title, body) {
@@ -116,7 +117,7 @@ async function main() {
   // Standard: nur Spaces mit Platzhalter bei Weekly oder Gründung
   else if (!force) spaces = spaces.filter(s => isWeeklyPlaceholder(s.weekly) || isInitPlaceholder(s.dates?.['space.init']));
   if (limit) spaces = spaces.slice(0, limit);
-  const issuesBySpace = loadSpaceIssues({ label: ISSUE_LABEL, prefix: TITLE_PREFIX, required: createIssues, root: ROOT });
+  const issuesBySpace = loadSpaceIssues({ label: ISSUE_LABEL, prefix: WEEKLY_PREFIX, required: createIssues, root: ROOT });
   console.log(`${spaces.length} Spaces zu verarbeiten\n`);
 
   const stats = { total: spaces.length, found: 0, unchanged: 0, issues: 0, weak: 0, none: 0 };

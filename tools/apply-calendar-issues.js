@@ -16,6 +16,7 @@ import { execFileSync } from 'child_process';
 import { validateProposal, rejectionComment } from '../tests/validate-enrichment.js';
 import { stampLocationsFile } from './lib/edit-stamp.js';
 import { closeOrDefer } from './lib/issue-close.js';
+import { RE_ID, RE_EVENTS, RE_WEBSITE, RE_REPLACE, RE_CONFIDENCE } from '../js/shared/issue-patterns.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -42,13 +43,8 @@ function fetchIssues() {
 
 // === Issue-Body parsen ===
 
-const RE_ID          = /\*\*ID:\*\*\s*(\d+)/;
-const RE_WEBSITE     = /\*\*Website:\*\*\s*(https?:\/\/\S+)/;
-const RE_EVENTS      = /```json\s*\{\s*"events":\s*"([^"]*)"\s*\}\s*```/s;
 // Explizit gewählter Modus (vom Admin geschrieben): vorhandenen Kalenderlink ERSETZEN bzw. bei leerer URL ENTFERNEN.
 // Ohne diese Zeile wird ein vorhandener Link nie überschrieben (nur Lücken füllen).
-const RE_REPLACE     = /\*\*Modus:\*\*\s*ersetzen/i;
-const RE_CONFIDENCE  = /\|\s*(high|medium|low)\s*\|/i;
 const RE_ALTERNATIVES = /### (?:Weitere gefundene Links|Kein eigener Kalender.*)\n\|[^\n]+\n\|[^\n]+\n([\s\S]*?)(?:\n###|\n---|\n$)/;
 
 export function parseIssue(issue) {

@@ -16,20 +16,20 @@ import { fileURLToPath, pathToFileURL } from 'url';
 import { validateProposal, rejectionComment } from '../tests/validate-enrichment.js';
 import { stampLocationsFile } from './lib/edit-stamp.js';
 import { closeOrDefer } from './lib/issue-close.js';
+import { RE_ID, RE_JSON, OK_LABEL, hasLabel } from '../js/shared/issue-patterns.js';
+export { OK_LABEL };
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(__dirname, '..');
 
 // === Issue-Body parsen (pure) ===
 
-const RE_ID       = /\*\*ID:\*\*\s*(\d+)/;
-const RE_ENDPOINT = /```json\s*(\{[\s\S]*?\})\s*```/;
 
 /** @returns {{ issueNumber: number, spaceId: number, endpoint: string } | null} */
 export function parseIssue(issue) {
   if (!issue.title.startsWith('SpaceAPI:')) return null;
   const idMatch = issue.body.match(RE_ID);
-  const jsonMatch = issue.body.match(RE_ENDPOINT);
+  const jsonMatch = issue.body.match(RE_JSON);
   if (!idMatch || !jsonMatch) return null;
   let endpoint;
   try { endpoint = JSON.parse(jsonMatch[1]).spaceapi?.endpoint; } catch { return null; }
@@ -46,11 +46,10 @@ export function applyProposal(enrichment, id, endpoint) {
 
 // === Review-Label + Live-Check (pure / injizierbar) ===
 
-export const OK_LABEL = 'ok';
 
 /** Nur Issues, die das Label "ok" tragen (gh liefert labels als [{name}]). */
 export function filterOk(issues) {
-  return issues.filter(i => (i.labels || []).some(l => (typeof l === 'string' ? l : l?.name) === OK_LABEL));
+  return issues.filter(i => hasLabel(i, OK_LABEL));
 }
 
 /** @returns {boolean} true wenn das JSON wie ein SpaceAPI-Dokument aussieht (space ist nicht-leerer String) */

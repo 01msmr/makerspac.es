@@ -14,13 +14,10 @@ import { execFileSync } from 'child_process';
 import { applyEnrichment, isActive, normalizeUrl } from '../../js/data/enrichment-merge.js';
 import { deltaKey } from './weekly-extract.js';
 import { originalOf } from './crawl-original.js';
+import { RE_ID, RE_JSON, RE_WORKSHOPS, RE_EVENTS } from '../../js/shared/issue-patterns.js';
 export { normalizeUrl }; // Re-Export: Single Source of Truth liegt in enrichment-merge.js
 
-const RE_BODY_ID = /\*\*ID:\*\*\s*(\d+)/;
 const RE_TITLE_ID = /\(#(\d+)\)\s*$|\(ID:?\s*(\d+)\)/;
-const RE_WORKSHOPS = /```json\s*"workshops":\s*(\[[^\]]*\])\s*```/s;
-const RE_WEEKLY = /```json\s*(\{[\s\S]*?\})\s*```/;
-const RE_EVENTS = /```json\s*\{\s*"events":\s*"([^"]+)"\s*\}\s*```/s;
 
 /** locations.json mit angewendetem Enrichment (== Karten-Daten; ohne deaktivierte Spaces) */
 export function loadMergedLocations(root) {
@@ -32,7 +29,7 @@ export function loadMergedLocations(root) {
 
 /** Space-ID eines Bot-Issues (Body „**ID:** N“ oder Titel „… (#N)“ / „… (ID N)“) */
 export function issueSpaceId(issue) {
-  const m = (issue.body || '').match(RE_BODY_ID) || (issue.title || '').match(RE_TITLE_ID);
+  const m = (issue.body || '').match(RE_ID) || (issue.title || '').match(RE_TITLE_ID);
   const id = m && (m[1] ?? m[2]);
   return id ? parseInt(id, 10) : null;
 }
@@ -56,17 +53,17 @@ export function proposalFromIssue(issue, kind) {
     try { const v = JSON.parse(m[1]); return Array.isArray(v) ? v : null; } catch { return null; }
   }
   if (kind === 'weekly') {
-    const m = body.match(RE_WEEKLY);
+    const m = body.match(RE_JSON);
     if (!m) return null;
     try { const v = JSON.parse(m[1]); return v.weekly ? deltaKey({ weekly: v.weekly }) : null; } catch { return null; }   // nur der Weekly-Teil
   }
   if (kind === 'init') {
-    const m = body.match(RE_WEEKLY);
+    const m = body.match(RE_JSON);
     if (!m) return null;
     try { const v = JSON.parse(m[1]); return v['space.init'] != null ? deltaKey({ 'space.init': v['space.init'] }) : null; } catch { return null; }   // nur der Gründungs-Teil
   }
   if (kind === 'disabled') {
-    try { return JSON.parse(body.match(RE_WEEKLY)?.[1] ?? '{}').disabled ?? null; } catch { return null; }
+    try { return JSON.parse(body.match(RE_JSON)?.[1] ?? '{}').disabled ?? null; } catch { return null; }
   }
   const m = body.match(RE_EVENTS);
   return m ? normalizeUrl(m[1]) : null;

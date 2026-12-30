@@ -16,15 +16,14 @@ import { validateProposal, rejectionComment } from '../tests/validate-enrichment
 import { isValidDate } from '../tests/validate-locations.js';
 import { stampLocationsFile } from './lib/edit-stamp.js';
 import { closeOrDefer } from './lib/issue-close.js';
+import { RE_ID, RE_JSON, WEEKLY_PREFIX } from '../js/shared/issue-patterns.js';
+export { WEEKLY_PREFIX as TITLE_PREFIX };
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const RE_ID = /\*\*ID:\*\*\s*(\d+)/;
-const RE_JSON = /```json\s*(\{[\s\S]*?\})\s*```/;
-export const TITLE_PREFIX = 'Treffen-Daten:';
 
 /** @returns {{issueNumber:number, spaceId:number, weekly?:{weekday:number,time:number}, init?:number}|null} */
 export function parseIssue(issue) {
-  if (!(issue.title || '').startsWith(TITLE_PREFIX)) return null;
+  if (!(issue.title || '').startsWith(WEEKLY_PREFIX)) return null;
   const id = (issue.body || '').match(RE_ID), js = (issue.body || '').match(RE_JSON);
   if (!id || !js) return null;
   let v;

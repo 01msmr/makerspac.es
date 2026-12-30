@@ -15,6 +15,7 @@ import { execFileSync } from 'child_process';
 import { validateProposal, rejectionComment } from '../tests/validate-enrichment.js';
 import { stampLocationsFile } from './lib/edit-stamp.js';
 import { closeOrDefer } from './lib/issue-close.js';
+import { RE_ID, RE_WORKSHOPS, RE_APPROVED, RE_REPLACE } from '../js/shared/issue-patterns.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(__dirname, '..');
@@ -36,12 +37,8 @@ function fetchIssues() {
 
 // === Issue-Body parsen ===
 
-const RE_ID        = /\*\*ID:\*\*\s*(\d+)/;
-const RE_WORKSHOPS = /```json\s*"workshops":\s*(\[[^\]]*\])\s*```/s;
-const RE_APPROVED  = /- \[x\] Freigegeben/i;
 // Explizit gewählter Modus (vom Admin geschrieben): bestehende Workshops ERSETZEN bzw. bei leerer Liste ENTFERNEN.
 // Ohne diese Zeile werden vorhandene Workshops nie überschrieben (nur Lücken füllen).
-const RE_REPLACE   = /\*\*Modus:\*\*\s*ersetzen/i;
 
 /** Freigegeben = Checkbox angehakt ODER Label "ok" (gesetzt von /admin/) */
 export function isApproved(issue) {
