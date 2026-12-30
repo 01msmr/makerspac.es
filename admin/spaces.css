@@ -350,10 +350,14 @@
 .card:has(.off-check input[value="inaktiv"]:checked) { border: 3px solid var(--space-closed); }
 .card:has(.off-check input[value="inaktiv"]:checked) :is(#sp-rows, .sp-rows) tr:not([data-key="disabled"], .differs), .card:has(.off-check input[value="inaktiv"]:checked) #sp-free { filter: grayscale(.67); }
 body:has(#spaces-view:not([hidden]) #sp-card:not([hidden]) .off-check input[value="inaktiv"]:checked) #sp-title a[href] { filter: grayscale(.67); }
-/* Geändert: die ganze Zeile kräftig hinterlegt (grün = neu, rot = fällt weg), auch beim Umschalter aktiv/inaktiv */
-:is(#sp-rows, .sp-rows) tr[data-key].differs { --chg-bg: var(--space-open); background: color-mix(in srgb, var(--chg-bg) 24%, transparent); box-shadow: inset 6px 0 0 var(--chg-bg); }
-:is(#sp-rows, .sp-rows) tr[data-key].differs.removed { --chg-bg: var(--space-closed); }
-:is(#sp-rows, .sp-rows) tr[data-key].differs > :is(th, td.cur, td.inp, td.inc) { background: none; box-shadow: none; }
-:is(#sp-rows, .sp-rows) tr[data-key] { padding-inline: .75rem; }   /* immer, damit beim Hinterlegen nichts springt und der Streifen nichts verdeckt */
-@media (max-width: 599px), (max-width: 767px) and (pointer: fine) { :is(#sp-rows, .sp-rows) tr[data-key] { padding-inline: .5rem 0; } :is(#sp-rows, .sp-rows) td.inp input:is([type="text"], [type="url"]) { padding-inline: .6rem; } }   /* Handy: sonst sind Breite und Länge abgeschnitten */
+/* Pillen: jede Wahlmöglichkeit (Radiobutton, Häkchen) und jedes Feld; gewählt bzw. geändert = farbig gefüllt, grün = neu, rot = fällt weg */
+#sp-mode label, .off-check label, :is(#sp-rows, .sp-rows) .ws-checks label { padding: .25rem .7rem; border: 1px solid var(--dropdown-border); border-radius: 999px; }
+#sp-mode label:has(input:checked) { border-color: var(--focus-color); background: color-mix(in srgb, var(--focus-color) 28%, transparent); }
+.off-check label:has(input[value="aktiv"]:checked) { border-color: var(--space-open); background: color-mix(in srgb, var(--space-open) 28%, transparent); }
+.off-check label:has(input[value="inaktiv"]:checked) { border-color: var(--space-closed); background: color-mix(in srgb, var(--space-closed) 28%, transparent); }
+:is(#sp-rows, .sp-rows) tr[data-key] :is(input, select).chg, :is(#sp-rows, .sp-rows) tr[data-key] .ws-checks label.chg { border-color: var(--space-open); background-color: color-mix(in srgb, var(--space-open) 28%, var(--dropdown-bg)); }
+:is(#sp-rows, .sp-rows) tr[data-key].removed :is(input, select).chg, :is(#sp-rows, .sp-rows) tr[data-key] .ws-checks label.chg:not(.add) { border-color: var(--space-closed); background-color: color-mix(in srgb, var(--space-closed) 28%, var(--dropdown-bg)); }
+@media (max-width: 599px), (max-width: 767px) and (pointer: fine) { #sp-mode label { padding: .2rem .3rem .2rem .2rem; gap: .1rem; font-size: .85rem; } #bar.phone-head > #sp-mode { gap: .15rem; } #sp-mode input { width: .9rem; height: .9rem; } }   /* Handy: sechs Pillen in einer Zeile */
+:is(#sp-rows, .sp-rows) tr[data-key].differs > td.inp, :is(#sp-rows, .sp-rows) tr[data-key].differs.removed > td.inp { background: none; box-shadow: none; }   /* die Pille zeigt die Änderung, keine zweite Farbe dahinter */
+@media (max-width: 599px), (max-width: 767px) and (pointer: fine) { :is(#sp-rows, .sp-rows) tr[data-key="weekly"] td.inp :is(div, span):has(> select) { flex-wrap: wrap; } :is(#sp-rows, .sp-rows) tr[data-key="weekly"] td.inp select { min-width: 0; max-width: 100%; padding-inline: .6rem; } }
 }
