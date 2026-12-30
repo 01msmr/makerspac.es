@@ -1,21 +1,13 @@
 // settings-view.js - HTML des Einstellungs-Menüs (nur Markup, kein Verhalten; lazy über settings-menu.js)
 import { closeButtonHtml } from '../shared/close-button.js';
+import { LANGUAGES } from '../shared/i18n.js';
 //
 // Beschriftungen tragen ihren Schlüssel im Markup: data-label (Text) und data-aria (Tooltip/Vorlesename), jeweils settings.<key> aus lang.json.
 // settings-menu.js refresh() setzt sie beim Sprachwechsel neu — eine neue Zeile braucht deshalb nur hier einen Eintrag.
 
 /** @typedef {(key: string) => string} Translate */
 
-export const LANGUAGES = [
-  { code: 'de', flag: 'de', name: 'Deutsch' },
-  { code: 'en', flag: 'gb', name: 'English' },
-  { code: 'fr', flag: 'fr', name: 'Français' },
-  { code: 'nl', flag: 'nl', name: 'Nederlands' },
-  { code: 'it', flag: 'it', name: 'Italiano' },
-  { code: 'da', flag: 'dk', name: 'Dansk' },
-  { code: 'uk', flag: 'ua', name: 'Українська' },
-  { code: 'pl', flag: 'pl', name: 'Polski' }
-];
+export { LANGUAGES };
 
 /** „Mehr zu makerspac.es“: Reiter des „+“-Fensters. Texte in lang.json (Schreibweise: außer Deutsch klein) */
 const MORE_LINKS = [

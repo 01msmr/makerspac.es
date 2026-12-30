@@ -1,7 +1,7 @@
 // embed.js - Präzise Zentrierung mit Sidebar-Offset
 
 import { appContext } from './shared/app-context.js';
-import { I18n, SUPPORTED_LANGS } from './shared/i18n.js';
+import { I18n, LANGUAGES, SUPPORTED_LANGS } from './shared/i18n.js';
 import AppConfig, { PIN_PATH, createLeafletIcon, POPUP_OFFSET, useEvenPopupWidth } from './shared/config.js';
 import { buildPopupHTML } from './map/popup-builder.js';
 import { getTileMode, loadMaplibreIfNeeded, loadTrimmedStyle, MAPLIBRE_STYLE_URL } from './map/tile-loader.js';
@@ -329,16 +329,7 @@ class EmbedMapExtended {
   }
 
   createLanguageSwitcher() {
-    this.languages = [
-      { code: 'de', flag: 'de' },
-      { code: 'en', flag: 'gb' },
-      { code: 'fr', flag: 'fr' },
-      { code: 'nl', flag: 'nl' },
-      { code: 'it', flag: 'it' },
-      { code: 'da', flag: 'dk' },
-      { code: 'uk', flag: 'ua' },
-      { code: 'pl', flag: 'pl' }
-    ];
+    this.languages = LANGUAGES;
 
     const startLang = this.currentLang;
 

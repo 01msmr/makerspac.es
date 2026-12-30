@@ -8,6 +8,18 @@
 import { appContext, STORE } from './app-context.js';
 import { fetchEarly, withTexts } from '../data/data-preload.js';
 
+/** Sprachen in der Reihenfolge der Flaggen (Einstellungen, Einbettung) */
+export const LANGUAGES = [
+  { code: 'de', flag: 'de', name: 'Deutsch' },
+  { code: 'en', flag: 'gb', name: 'English' },
+  { code: 'fr', flag: 'fr', name: 'Français' },
+  { code: 'nl', flag: 'nl', name: 'Nederlands' },
+  { code: 'it', flag: 'it', name: 'Italiano' },
+  { code: 'da', flag: 'dk', name: 'Dansk' },
+  { code: 'uk', flag: 'ua', name: 'Українська' },
+  { code: 'pl', flag: 'pl', name: 'Polski' }
+];
+/** dieselben Sprachen in der Reihenfolge der Spalten-Tabellen (Tests, lang-split); Gleichheit prüft tests/settings-more.test.js */
 export const SUPPORTED_LANGS = ['de', 'en', 'fr', 'it', 'nl', 'da', 'uk', 'pl'];
 
 /** Sprachdatei einer Sprache (relativ zur Seite) */
