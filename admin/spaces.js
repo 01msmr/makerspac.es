@@ -91,6 +91,12 @@ function syncBar() {
   if (!bar) return;
   const g = state.groups.get(state.current), open = !!g && (Object.keys(g.proposals).length > 0 || !!g.extern?.length);
   bar.enable('later', open); bar.enable('reject', open); bar.enable('undo', canUndo());
+  syncOk();
+}
+/** „übernehmen“ (y) erst, wenn sich etwas ändert: Vorschlag, Einsendung oder eigene Eingabe. Gilt für beide Leisten (unten und in der Einsendung) */
+function syncOk() {
+  const differs = !!$('sp-rows').querySelector('tr[data-key].differs');
+  for (const b of document.querySelectorAll('#sp-card .sp-actions button[data-act="ok"]')) b.disabled = !differs;
 }
 
 // ─── Laden ───────────────────────────────────────────────────────────────
@@ -550,6 +556,8 @@ async function execute(a) {
 
 async function decide(kind) {
   if (state.busy || state.current == null) return;
+  syncOk();
+  if (kind === 'ok' && bar.button.ok.disabled) return;
   const sp = spaceModel();
   // Liegt eine Einsendung vor, ist sie die Seite: die gewohnten Tasten und Knöpfe gelten ihr
   if (state.groups.get(state.current)?.extern?.length) {
@@ -707,6 +715,8 @@ function trackStickyOffsets() {
 export function initSpaces(context) {
   ctx = context;
   bar = actionBar({ ok: () => decide('ok'), reject: () => decide('reject'), later, undo });
+  // jede Zeile meldet „geändert“ über ihre Klasse (rows.js, updateRow) — ein Beobachter für alle Ansichten
+  new MutationObserver(syncOk).observe($('sp-rows'), { subtree: true, childList: true, attributeFilter: ['class'] });
   $('sp-bar').replaceWith(bar.el);
   $('sp-find').addEventListener('change', e => openSpace(e.target.value));
   document.addEventListener('keydown', onKey);
