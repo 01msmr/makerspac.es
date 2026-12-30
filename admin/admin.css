@@ -73,19 +73,17 @@ tr.warn th::after { content: " ⚠"; color: var(--space-unknown); }
 @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .toast { animation: none; } }
 
-#foot { display: none; }
+#foot { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .5rem 1rem; margin-top: auto; padding: 1.5rem 0; font-size: .85rem; }   /* Nebensächliches am Seitenende, auf allen Geräten */
 /* Touch (Smartphone + Tablet): keine Tastenbezeichnungen, größere Knöpfe, Abmelden am Seitenende */
 @media (pointer: coarse), (max-width: 767px) {
-  #tabs button, #logout, #refresh { min-height: 44px; }
+  #tabs button, #refresh { min-height: 44px; }
   #tabs { gap: .25rem; }
   #bar { padding: .5rem .4rem; column-gap: .4rem; }
-  #logout { display: none; }                  /* Abmelden steht am Seitenende (#foot) */
-  #foot { display: flex; justify-content: center; margin-top: auto; padding: 1.5rem 0; }
   #foot button { min-height: 44px; }
   #counter, #data-stand { display: none; }   /* Detailzeile („1 / 2 · offen“, „Daten: …“) entfällt; Stand steht im Tooltip von ↻ */
   #tabs { order: 1; flex: 1 1 calc(100% - 44px - .4rem); min-width: 0; }
   #refresh { order: 2; flex: 0 0 44px; padding: 0; }          /* ↻ in der Reiter-Zeile */
-  #apply, #logout, .grow { order: 3; }
+  #apply, .grow { order: 3; }
   input, textarea { font-size: 16px; }         /* verhindert den iOS-Zoom beim Fokussieren */
 }
 
@@ -104,10 +102,8 @@ tr.warn th::after { content: " ⚠"; color: var(--space-unknown); }
 #data-stand { color: var(--hover-text-color); font-size: .85em; }
 #refresh { padding: .15rem .5rem; }
 
-/* „App zurücksetzen“ (reset.html): Kopfzeile am Desktop, Fuß auf Touch */
-#reset-app, #reset-app-foot, .aux-link { color: var(--hover-text-color); font-size: .9em; text-decoration: underline dotted; text-underline-offset: 3px; }
-#reset-app-foot, #foot .aux-link { margin-right: 1rem; align-self: center; }
-@media (pointer: coarse), (max-width: 767px) { #reset-app, .aux-header { display: none; } }
+/* „App zurücksetzen“ (reset.html) und die anderen Links am Seitenende */
+#reset-app, .aux-link { color: var(--hover-text-color); font-size: .9em; text-decoration: underline dotted; text-underline-offset: 3px; }
 
 /* Reiter „Kandidaten“ (candidates.js): dieselben Zeilen wie jede Space-Seite, dazu die Karte */
 #cand { margin: .5rem 0; }

@@ -553,15 +553,12 @@ export function deactivate() { state.active = false; release(); $('spaces-view')
 export const openCount = () => buildQueue(state.groups, [], 'all').length;
 export { reload };
 
-/** Höhe der festen Kopfzeile + Bearbeiten-Leiste als CSS-Variablen (Leiste und Seitenfenster kleben darunter) */
+/** Höhe der festen Kopfzeile als CSS-Variable (Seitenfenster und Sprungziele richten sich danach) */
 function trackStickyOffsets() {
-  const root = document.documentElement.style, bar = $('bar'), mode = $('sp-modebar');
-  const update = () => {
-    const b = bar.offsetHeight, m = getComputedStyle(mode).position === 'sticky' ? mode.offsetHeight : 0;
-    root.setProperty('--bar-h', `${b}px`); root.setProperty('--sp-top', `${b + m}px`);
-  };
+  const root = document.documentElement.style, bar = $('bar');
+  const update = () => { root.setProperty('--bar-h', `${bar.offsetHeight}px`); root.setProperty('--sp-top', `${bar.offsetHeight}px`); };
   update();
-  if (typeof ResizeObserver === 'function') { const ro = new ResizeObserver(update); ro.observe(bar); ro.observe(mode); }
+  if (typeof ResizeObserver === 'function') new ResizeObserver(update).observe(bar);
   window.addEventListener('resize', update);
 }
 

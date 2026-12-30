@@ -42,17 +42,12 @@
 #sp-done { margin: .75rem 0; padding: 1rem; background: var(--dropdown-bg); border: 1px solid var(--dropdown-border); border-radius: 8px; }
 #sp-mode { min-width: 0; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .15rem .35rem; margin: 0; padding: .1rem .6rem .25rem; border: 1px solid var(--dropdown-border); border-radius: 8px; }
 /* Bearbeiten-Auswahl + Zähler/Prüfer/Stand/↻ bleiben beim Scrollen unter der Kopfzeile stehen (Offsets per JS: --bar-h, --sp-top) */
-#sp-modebar { position: sticky; top: var(--bar-h, 3.4rem); z-index: 9; margin: 0; padding: .5rem .75rem .4rem; background: var(--dropdown-alt-bg); display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1rem; }
 /* Suche ganz rechts, Lupe im Feld */
 #sp-find-box { order: 1; position: relative; display: flex; flex: 0 1 18rem; min-width: 0; margin-left: auto; }
 #sp-find-box i { position: absolute; left: .6rem; top: 50%; transform: translateY(-50%); color: var(--hover-text-color); pointer-events: none; }
 #sp-find { flex: 1 1 0; min-width: 0; padding-left: 2rem !important; font: inherit; color: var(--text-color); background: var(--dropdown-bg); border: 1px solid var(--dropdown-border); border-radius: 6px; padding: .3rem .5rem; }
-#sp-meta-slot { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .75rem; }
 @media (max-width: 767px) {
-  #sp-modebar { position: static; flex-direction: column; align-items: stretch; }   /* Phone: scrollt mit (Kopfzeile ist dort auch nicht fixiert, sonst frisst die Leiste den Platz) */   /* Phone: Bearbeiten-Auswahl, darunter Zähler/Prüfer/Stand */
-  #sp-meta-slot { margin-left: 0; }
   #sp-find { min-height: 44px; font-size: 16px; }   /* ab 16 px zoomt iOS beim Tippen nicht */
-  #sp-meta-slot #counter { display: inline; }   /* „1 / 104“ bleibt; Datenstand steht (wie bisher auf Phone) im Tooltip von ↻ */
 }
 
 .card { margin: .75rem 0 .75rem; padding: 1rem; max-width: 80rem; background: var(--dropdown-bg); border: 1px solid var(--dropdown-border); border-radius: 8px; }
@@ -222,15 +217,9 @@
   #bar { padding: .25rem .4rem; gap: .25rem; }
   #bar #tabs button, #bar #refresh { min-height: 36px; }
   .sp-title { font-size: 1.05rem; }
-  #sp-mode { flex: 1 1 100%; flex-wrap: nowrap; border: 0; padding: 0; gap: .2rem; font-size: .9rem; }   /* eine Zeile: kleinste Abstände, Rest gleichmäßig verteilt */
-  #sp-mode legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   #sp-mode input { width: 1rem; height: 1rem; }
-  #sp-modebar { flex-direction: row; flex-wrap: nowrap; align-items: center; padding: .25rem .4rem; }
   #sp-find { min-height: 36px; }
   #sp-find-box { flex: 1 1 0; }
-  #sp-meta-slot { flex-wrap: nowrap; gap: .4rem; }
-  #sp-meta-slot #me { display: none; }
-  #sp-meta-slot #refresh { min-height: 36px; flex-basis: 36px; }
   .card { margin: .25rem 0; padding: .4rem; }
   .sp-free, :is(#sp-rows, .sp-rows) { clear: both; }
   /* eine Angabe: Name | Inhalt | Häkchen; ohne Vorschlag genau eine Zeile (der heutige Wert steht schon im Feld) */
@@ -268,17 +257,6 @@
   #foot { flex-wrap: wrap; gap: .5rem .8rem; align-items: center; font-size: .85rem; }
   #foot > * { white-space: nowrap; }
   .sp-actions { margin: .4rem -.4rem -.4rem; padding: .35rem .4rem; }
-}
-/* Handy, Reiter „Spaces“: Name | Suche Zähler ↻ · Auswahlzeile · Reiter (admin.js placeMeta) */
-@media (max-width: 767px) {
-  #bar.phone-head > * { order: 6; }
-  #bar.phone-head > #sp-find-box { order: 1; flex: 1 1 7.5rem; max-width: none; }
-  #bar.phone-head > #counter { order: 2; display: inline; }
-  #bar.phone-head > #refresh { order: 3; flex: 0 0 36px; }
-  #bar.phone-head > #sp-mode { order: 4; flex: 1 1 100%; }
-  #bar.phone-head > #tabs { order: 5; flex: 0 1 auto; }
-  #bar.phone-head > .grow { display: none; }   /* sonst nimmt der Füller den Platz und die Suche steht nicht rechts */
-  #bar.phone-head ~ #spaces-view #sp-modebar { display: none; }
 }
 /* Schlank (zwei Tabs nebeneinander am Laptop); nur kurze Paare stehen nebeneinander und brechen bei Platzmangel um */
 :is(#sp-rows, .sp-rows), :is(#sp-rows, .sp-rows) tbody { display: flex; flex-wrap: wrap; align-content: flex-start; max-width: var(--content-w); }
@@ -335,7 +313,7 @@
 .off-check label:has(input[value="inaktiv"]:checked) { border-color: var(--space-closed); background: color-mix(in srgb, var(--space-closed) 28%, transparent); }
 :is(#sp-rows, .sp-rows) tr[data-key] :is(input, select).chg, :is(#sp-rows, .sp-rows) tr[data-key] .ws-checks label.chg { border-color: var(--space-open); }
 :is(#sp-rows, .sp-rows) tr[data-key].removed :is(input, select).chg, :is(#sp-rows, .sp-rows) tr[data-key] .ws-checks label.chg:not(.add) { border-color: var(--space-closed); }
-@media (max-width: 599px), (max-width: 767px) and (pointer: fine) { #sp-mode label { padding: .2rem .3rem .2rem .2rem; gap: .1rem; font-size: .85rem; } #bar.phone-head > #sp-mode { gap: .15rem; } #sp-mode input { width: .9rem; height: .9rem; } }   /* Handy: sechs Pillen in einer Zeile */
+@media (max-width: 599px), (max-width: 767px) and (pointer: fine) { #sp-mode label { padding: .2rem .3rem .2rem .2rem; gap: .1rem; font-size: .85rem; } #bar > #sp-mode { gap: .15rem; } #sp-mode input { width: .9rem; height: .9rem; } }   /* Handy: sechs Pillen in einer Zeile */
 :is(#sp-rows, .sp-rows) tr[data-key].differs > td.inp, :is(#sp-rows, .sp-rows) tr[data-key].differs.removed > td.inp { background: none; box-shadow: none; }   /* die Pille zeigt die Änderung, keine zweite Farbe dahinter */
 @media (max-width: 599px), (max-width: 767px) and (pointer: fine) { :is(#sp-rows, .sp-rows) tr[data-key="weekly"] td.inp :is(div, span):has(> select) { flex-wrap: wrap; } :is(#sp-rows, .sp-rows) tr[data-key="weekly"] td.inp select { min-width: 0; max-width: 100%; padding-inline: .6rem; } }
 :root { --content-w: 36rem; }
@@ -344,9 +322,6 @@
 #sp-card, .card:has(.sp-rows) { max-width: var(--content-w); }
 :is(#sp-rows, .sp-rows) tr[data-key][data-key] > td.inp { padding-right: 0; }
 @media (min-width: 768px) {
-  #sp-modebar { box-sizing: border-box; max-width: calc(var(--card-w) + .7rem); padding-inline: calc(.35rem + var(--card-pad) + 1px); }
-  #sp-modebar #sp-find-box { flex: 1 1 10rem; max-width: 18rem; }   /* bleibt in derselben Zeile wie der Datenstand */
-  #bar:not(.phone-head) { padding-right: max(1rem, 100% - var(--card-w) - .75rem); }
 }
 @media (pointer: fine) and (min-width: 1100px) {   /* Seitenfenster in voller Höhe; der Trenner bleibt ziehbar. Die Seite hält ihm den Platz frei */
   :root { --pane-w: var(--sp-pane-w, calc(100vw - var(--card-w) - 3.5rem)); }
@@ -358,14 +333,12 @@
 }
 /* Kartenkopf: Name links, Ort und Stand rechts */
 .sp-head { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1rem; margin: 0 0 .5rem; }
-#bar > #sp-mode { flex: 1 1 100%; }
 /* Zeilen ohne Trennstriche, jede zweite Sichtzeile hellgrau (Paare wie Straße/Hausnr. zählen als eine). Der Schatten verbreitert den Streifen, ohne Felder zu verschieben */
 :is(#sp-rows, .sp-rows) :is(tr, th, td) { border-bottom: 0; }
 :is(#sp-rows, .sp-rows) tr:nth-child(even of tr[data-key]:not([data-key="number"], [data-key="city"], [data-key="long"])),
 :is(#sp-rows, .sp-rows) tr:nth-child(even of tr[data-key]:not([data-key="number"], [data-key="city"], [data-key="long"])) + tr:is([data-key="number"], [data-key="city"], [data-key="long"]) {
   --zebra: color-mix(in srgb, var(--text-color) 6%, var(--dropdown-bg)); background: var(--zebra); box-shadow: -.5rem 0 0 var(--zebra), .5rem 0 0 var(--zebra); }
 /* „abmelden“ als Link neben „App zurücksetzen“ */
-#bar > #logout { border: 0; background: none; padding: 0; min-height: 0; color: var(--hover-text-color); font-size: .9em; text-decoration: underline dotted; text-underline-offset: 3px; }
 /* Spalten: schmal untereinander; mit genug Platz (body.sp-wide, pane.js) Grunddaten links, Eigenschaften rechts in ihrer kleinsten Breite */
 :is(#sp-rows, .sp-rows) > tbody { flex: 0 0 100%; align-content: flex-start; }
 body.sp-wide { --content-w: 64rem; --card-w: calc(var(--content-w) + 2 * var(--card-pad) + 2px); }
@@ -384,7 +357,6 @@ body.sp-wide :is(#sp-rows, .sp-rows) > tbody.col-b { flex: 0 0 33rem; box-sizing
 th > .inline-open { display: block; width: fit-content; margin: .55rem 0 0 .2rem; }
 th > .inline-open:not([href]) { display: none; }
 /* Kopfzeile mit Zähler und Suche: ein Strich grenzt sie ab (Hintergrundfarben tragen schon die Zeilen) */
-#sp-modebar { border-bottom: 1px solid var(--dropdown-border); }
 @media (max-width: 599px), (max-width: 767px) and (pointer: fine) {
   :is(#sp-rows, .sp-rows) tr[data-key="street"] { flex-basis: 76%; }
   :is(#sp-rows, .sp-rows) tr[data-key="number"] { flex-basis: 24%; }
@@ -420,4 +392,20 @@ body.sp-wide :is(#sp-rows, .sp-rows) > tbody.col-b > tr.sp-section > th { margin
 :is(#sp-rows, .sp-rows) tr[data-key="plz"][data-key] td.inp input { width: calc(7ch + 1.6rem + 2px); }   /* feste Mindestlänge: so lang wie die längste PLZ der Daten („1234 AB“) */
 @media (max-width: 767px) { :is(#sp-rows, .sp-rows) tr[data-key="plz"][data-key] { grid-template-columns: 5.9rem auto; } }   /* Bezeichnerspalte wie die übrigen Zeilen */
 :is(#sp-rows, .sp-rows) tr[data-key="city"][data-key] { flex: 1 1 6.5rem; min-width: 0; }
+/* Kopfzeile „Spaces“, alle Breiten: Auswahl links eng beieinander; Zähler, Prüfer, Stand, ↻ und Suche daneben, soweit Platz ist */
+#sp-modebar { display: none; }   /* nur Warteplatz für Auswahl und Suche, solange ein anderer Reiter offen ist */
+#bar.spaces-head > #sp-mode { flex: 0 1 auto; display: flex; flex-wrap: nowrap; justify-content: flex-start; gap: .25rem; margin: 0; border: 0; padding: 0; min-width: 0; }
+#bar.spaces-head > #sp-mode legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#bar.spaces-head > #sp-find-box { order: 1; flex: 1 1 8rem; max-width: 18rem; margin-left: auto; }
+#bar.spaces-head > .grow { display: none; }
+#bar.spaces-head > #tabs:empty { display: none; }
+@media (max-width: 767px) {   /* Handy: erste Zeile Suche · Zähler · ↻, darunter die Auswahl */
+  #bar.spaces-head > * { order: 6; }
+  #bar.spaces-head > #sp-find-box { order: 1; flex: 1 1 7.5rem; max-width: none; margin-left: 0; }
+  #bar.spaces-head > #counter { order: 2; display: inline; }
+  #bar.spaces-head > #refresh { order: 3; flex: 0 0 36px; min-height: 36px; }
+  #bar.spaces-head > #sp-mode { order: 4; flex: 1 1 100%; font-size: .9rem; }
+  #bar.spaces-head > #tabs { order: 5; flex: 0 1 auto; }
+  #bar.spaces-head > #me { display: none; }
+}
 }

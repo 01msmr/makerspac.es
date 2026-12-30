@@ -73,14 +73,13 @@ function logout() {
   try { localStorage.removeItem('admin-pat'); } catch { /* ignore */ }
   spacesDeactivate();
   state.me = null; $('me').hidden = true;
-  for (const id of ['done', 'inbox', 'apply', 'logout', 'logout2', 'tabs', 'refresh']) $(id).hidden = true;
+  for (const id of ['done', 'inbox', 'apply', 'logout', 'tabs', 'refresh']) $(id).hidden = true;
   $('data-stand').textContent = '';
   state.dataAt = 0;
   $('counter').textContent = '';
   $('login').hidden = false;
 }
 $('logout').addEventListener('click', logout);
-$('logout2').addEventListener('click', logout);   // Touch: Abmelden steht am Seitenende (spart Platz oben)
 $('login-form').addEventListener('submit', e => {
   e.preventDefault();
   token = $('token').value.trim();
@@ -176,7 +175,7 @@ function openWanted() {
 
 async function start() {
   $('login').hidden = true;
-  for (const id of ['logout', 'logout2', 'tabs', 'refresh']) $(id).hidden = false;
+  for (const id of ['logout', 'tabs', 'refresh']) $(id).hidden = false;
   await loadMe();
   try {
     await Promise.all([loadInbox(), loadData()]);
@@ -444,27 +443,13 @@ function updateBar() {
   btn.title = `Übernimmt alle ok-Vorschläge in einem Lauf. Automatisch bei ${AUTO_APPLY_COUNT} Vorschlägen oder 1 h ohne neuen ok-Vorschlag`;
 }
 
-/** Zähler, Prüfer, Datenstand und ↻ stehen im Spaces-Reiter rechts in der zweiten Zeile (hinter „Bearbeiten“), sonst in der Kopfzeile */
+/** Eine flache Kopfzeile für alle Breiten: im Reiter „Spaces“ stehen Auswahl und Suche mit darin, sonst warten sie in der (verborgenen) Spaces-Leiste */
 function placeMeta(inSpaces) {
-  const slot = $('sp-meta-slot'), bar = $('bar');
-  // „Bearbeiten“: im Spaces-Reiter erste Zeile der Kopfzeile, sonst zurück in die (verborgene) Spaces-Leiste
-  const mode = $('sp-mode');
-  if (inSpaces && mode.parentElement !== bar) bar.prepend(mode);
-  else if (!inSpaces && mode.parentElement === bar) $('sp-modebar').prepend(mode);
-  // Handy: keine eigene Such-Zeile — Suche, Zähler und ↻ stehen in der Kopfzeile
-  const phone = inSpaces && phoneHead.matches, find = $('sp-find-box');
-  bar.classList.toggle('phone-head', phone);
-  $('sp-find').placeholder = phone ? 'Name/ID' : 'Name oder ID';
-  if (phone && find.parentElement !== bar) bar.insertBefore(find, bar.querySelector('.grow'));
-  else if (!phone && find.parentElement === bar) $('sp-modebar').insertBefore(find, $('sp-find-list'));
-  for (const id of ['counter', 'me', 'data-stand', 'refresh']) {
-    const e = $(id), toSlot = inSpaces && !(phone && (id === 'counter' || id === 'refresh'));
-    if (toSlot && e.parentElement !== slot) slot.append(e);
-    else if (!toSlot && e.parentElement !== bar) bar.insertBefore(e, bar.querySelector('.grow'));
-  }
+  const bar = $('bar'), park = $('sp-modebar'), mode = $('sp-mode'), find = $('sp-find-box');
+  bar.classList.toggle('spaces-head', inSpaces);
+  if (inSpaces && mode.parentElement !== bar) { bar.prepend(mode); bar.insertBefore(find, bar.querySelector('.grow')); }
+  else if (!inSpaces && mode.parentElement === bar) park.prepend(mode, find);
 }
-const phoneHead = window.matchMedia('(max-width: 767px)');
-phoneHead.addEventListener('change', () => placeMeta(state.list === 'spaces'));
 
 // ─── Übernehmen ──────────────────────────────────────────────────────────
 function scheduleAutoApply() {
