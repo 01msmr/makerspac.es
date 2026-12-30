@@ -10,6 +10,7 @@ header { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; align-items: center;
 .logo { font-weight: 700; font-size: 1.4rem; text-decoration: none; background: #6eeaa6; border: 3px dashed #dffbeb; border-radius: 14px; padding: .2rem .7rem; color: #00f; }
 .logo span { background: #00f; color: #fff; border-radius: .25em; padding: 0 .1em 0 .8em; }
 a { color: var(--link); }
+.brand { color: var(--link); font-weight: 600; white-space: nowrap; }
 h1 { font-size: 1.8rem; line-height: 1.2; margin: .5rem 0 1rem; }
 h2 { font-size: 1.25rem; margin: 2.25rem 0 .75rem; }
 ul { list-style: none; margin: 0; padding: 0; }

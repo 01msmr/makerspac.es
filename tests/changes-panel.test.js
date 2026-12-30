@@ -136,7 +136,7 @@ test('statusOf: aktueller Status wie im Popover (offen/geschlossen/unbekannt/ohn
 });
 
 test('Überschrift des Reiters: kurz („Neueste Änderungen“), in allen Sprachen vorhanden und ohne Schlusspunkt', () => {
-  assert.equal(changesText('de').intro, 'Neueste Änderungen');
-  assert.equal(changesText('en').intro, 'Latest changes');
+  assert.equal(changesText('de').intro, 'Neues auf makerspac.es');
+  assert.equal(changesText('en').intro, 'New on makerspac.es');
   for (const [lang, tx] of Object.entries(CHANGES_TEXT)) assert.ok(tx.intro && !tx.intro.endsWith('.') && tx.intro.length < 30, lang);
 });

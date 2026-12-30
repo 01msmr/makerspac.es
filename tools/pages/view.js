@@ -1,7 +1,7 @@
 // tools/pages/view.js — HTML der erzeugten Seiten (nur Darstellung; Gruppen und Adressen kommen aus tools/build-pages.js)
 import { readFileSync } from 'node:fs';
 import { STATUS_COLOURS } from '../../js/shared/colours.js';
-import { escapeHtml as esc } from '../../js/shared/place.js';
+import { brand, escapeHtml as esc } from '../../js/shared/place.js';
 import { TEXTS } from './texts.js';
 
 const file = f => readFileSync(new URL(f, import.meta.url), 'utf8');
@@ -44,9 +44,9 @@ ${Object.entries(paths).map(([l, p]) => `<link rel="alternate" hreflang="${l}" h
 <nav>${Object.keys(paths).filter(l => l !== lang).map(l => `<a href="${paths[l]}" hreflang="${l}" lang="${l}">${t.other}</a>`).join(' ')}</nav></header>
 <main id="main">
 <nav aria-label="Breadcrumb"><ol class="crumbs" style="margin:0;padding:0">${crumbs.map(([name, item], i) => `<li>${i === crumbs.length - 1 ? `<span aria-current="page">${esc(name)}</span>` : link(item, name)} </li>`).join('')}</ol></nav>
-${body}
+${brand(body)}
 </main>
-<footer><p>${t.foot} ${link('/', t.map)} · ${link(t.base, t.overview)}</p></footer>
+<footer><p>${brand(t.foot)} ${link('/', t.map)} · ${link(t.base, t.overview)}</p></footer>
 <script>var T=${json({ open: t.open, closed: t.closed, today: t.today })};
 ${js}</script>
 </body>

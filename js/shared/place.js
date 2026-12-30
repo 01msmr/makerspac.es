@@ -152,3 +152,7 @@ export function groupLabel(spaces, count, t, escape = city => city, onMap = []) 
   const text = t(total > count ? 'filter.circleInOf' : isWhole ? 'filter.circleIn' : city ? 'filter.circleAround' : 'filter.circleArea') || city;
   return `${count} ${text.replace('{total}', String(total)).replace('{city}', escape(city))}`;
 }
+
+/** Die Marke im sichtbaren HTML hervorheben (.brand; nicht in Tags/Attributen und nicht in <pre>) */
+export const brand = (html) => html.split(/(<pre[\s\S]*?<\/pre>)/)
+  .map((part, i) => (i % 2 ? part : part.replace(/makerspac\.es(?![^<>]*>)/g, '<span class="brand">makerspac.es</span>'))).join('');

@@ -1,6 +1,7 @@
 // overlay-panels.js — Reiterleiste und die Bereiche „embed“, „über“ und „news“ im „+“-Fenster (nur HTML; das Formular liegt in space-form-view.js)
 
 import { isPhone } from '../shared/layout-mode.js';
+import { brand } from '../shared/place.js';
 import { appContext } from '../shared/app-context.js';
 import AppConfig from '../shared/config.js';
 import { changesText } from './changes-panel.js';
@@ -24,13 +25,9 @@ export const tabBar = () => `
 
 export const newsPanel = () => `
   <div class="embed-tab-panel" data-tab="changes" hidden>
-    <p class="embed-tab-intro">${newsText().intro}</p>
+    <p class="embed-tab-intro">${brand(newsText().intro)}</p>
     <div class="changes-list"></div>
   </div>`;
-
-/** Die Marke im sichtbaren Text hervorheben (nicht in Tags/Attributen und nicht in den Kopiervorlagen) */
-export const brand = (html) => html.split(/(<pre[\s\S]*?<\/pre>)/)
-  .map((part, i) => (i % 2 ? part : part.replace(/makerspac\.es(?![^<>]*>)/g, '<span class="brand">makerspac.es</span>'))).join('');
 
 export function aboutPanel() {
   const a = { feat: [], ...aboutText() };
@@ -131,3 +128,5 @@ export function embedPanel() {
             ${e.a3}</p>
         </div><!-- /embed panel -->`);
 }
+
+export { brand };
