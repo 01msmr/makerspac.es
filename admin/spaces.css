@@ -286,7 +286,7 @@
   #bar.phone-head > #refresh { order: 2; flex: 0 0 36px; }
   #bar.phone-head > #sp-mode { order: 3; }
   #bar.phone-head > #tabs { order: 4; flex: 0 1 auto; }
-  #bar.phone-head > #sp-find-box { order: 5; flex: 0 1 10rem; margin-left: auto; }
+  #bar.phone-head > #sp-find-box { order: 5; flex: 0 1 7.5rem; margin-left: auto; }   /* kurz und ganz rechts: Luft nach den Reitern */
   #bar.phone-head > .grow { display: none; }   /* sonst nimmt der Füller den Platz und die Suche steht nicht rechts */
   #bar.phone-head ~ #spaces-view #sp-modebar { display: none; }
 }
