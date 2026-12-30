@@ -76,3 +76,14 @@ test('Nur anders geschrieben ist keine Adressänderung (Ortsname, PLZ/Hausnummer
   assert.deepEqual(diffSpaces(nl('PG Leiden', 2312, 1), nl('Leiden', '2312 PG', '1')), []);
   assert.deepEqual(diffSpaces(at('Sopot', '80-268', 41), at('Gdańsk', '80-268', 41)).map(e => e.k), ['address']);
 });
+
+test('buildEntries: innerhalb eines Tages steht die letzte Änderung unten, auch wenn ihre ID kleiner ist', () => {
+  const a = snap([loc(1), loc(2)]);
+  const b = snap([loc(1), loc(2)], { 2: { events: 'https://e.de' } });
+  const c = snap([loc(1), loc(2)], { 2: { events: 'https://e.de' }, 1: { events: 'https://f.de' } });
+  const d = snap([loc(1), loc(2)], { 2: { events: 'https://e.de', workshops: ['3d'] }, 1: { events: 'https://f.de' } });
+  const day = (prev, next) => ({ date: '2026-11-22', prev, next });
+  const ids = steps => buildEntries(steps).map(e => e.id);
+  assert.deepEqual(ids([day(a, b), day(b, c)]), [2, 1]);
+  assert.deepEqual(ids([day(a, b), day(b, c), day(c, d)]), [1, 2, 2], 'erneut geändert → rückt nach unten');
+});

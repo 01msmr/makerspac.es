@@ -77,14 +77,17 @@ export function diffSpaces(prev, next) {
  * Baut die Eintragsliste aus Schnappschüssen (älteste zuerst).
  * @param {{date:string, prev:object, next:object}[]} steps
  * @param {Set<number>} [knownIds] nur Spaces, die es noch gibt
- * @returns {{d:string,id:number,k:string,o?:string}[]} neueste zuerst
+ * @returns {{d:string,id:number,k:string,o?:string}[]} neuester Tag zuerst; innerhalb eines Tages in der Reihenfolge der Änderungen (letzte unten)
  */
 export function buildEntries(steps, knownIds) {
   const byKey = new Map();
+  const last = new Map();   // Tag + Space → wann zuletzt geändert (Platz in der Tagesliste)
+  let turn = 0;
   for (const { date, prev, next } of steps) {
     const diff = diffSpaces(prev, next);
     if (new Set(diff.filter(e => e.k !== 'added').map(e => e.id)).size > BULK_LIMIT) continue;   // Massenänderung
     for (const e of diff) {
+      last.set(`${date}|${e.id}`, turn++);
       // Werkstätten: Ergänzen und Entfernen am selben Tag sind getrennte Angaben; Anzahlen am selben Tag addieren sich
       const key = `${date}|${e.id}|${e.k}${e.k === 'workshops' ? `|${e.o}` : ''}`;
       const old = byKey.get(key);
@@ -97,6 +100,7 @@ export function buildEntries(steps, knownIds) {
   const added = new Set(entries.filter(e => e.k === 'added').map(e => `${e.d}|${e.id}`));
   entries = entries.filter(e => e.k === 'added' || !added.has(`${e.d}|${e.id}`));
   if (knownIds) entries = entries.filter(e => knownIds.has(e.id));
-  entries.sort((a, b) => b.d.localeCompare(a.d) || a.id - b.id || a.k.localeCompare(b.k));
+  const at = e => last.get(`${e.d}|${e.id}`);
+  entries.sort((a, b) => b.d.localeCompare(a.d) || at(a) - at(b) || a.k.localeCompare(b.k));
   return entries.slice(0, MAX_ENTRIES);
 }

@@ -98,7 +98,7 @@ export function dayLabel(d, lang) {
 
 /**
  * Einträge (neueste zuerst) → Monate → Tage → Zeilen. Mehrere Einträge desselben Spaces am selben Tag werden EINE Zeile
- * (`items` nach KIND_ORDER); die Zeilen eines Tages behalten die Reihenfolge der Einträge (nach Space-ID).
+ * (`items` nach KIND_ORDER); die Zeilen eines Tages behalten die Reihenfolge der Einträge (Zeitpunkt der letzten Änderung).
  * `features` ({ d, f: Text }) stehen an ihrem Tag (`day.features`), auch wenn sich dort kein Space geändert hat.
  * @returns {{ ym:string, days:{ d:string, features?:string[], rows:{ id:number, items:any[] }[] }[] }[]}
  */
