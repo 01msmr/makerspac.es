@@ -414,4 +414,8 @@ th > .inline-open:not([href]) { display: none; }
 @media (max-width: 767px) { :is(#sp-rows, .sp-rows) .ws-checks { grid-template-columns: repeat(auto-fill, minmax(6.4rem, 1fr)); } }   /* Handy: so viele, wie das längste Wort zulässt */
 :is(#sp-rows, .sp-rows) tr[data-key][data-key].differs > td.cur { padding-left: .5rem; }   /* Abstand zum roten Strich */
 :is(#sp-rows, .sp-rows) tr.sp-free-row > td { display: block; width: 100%; box-sizing: border-box; border: 0; padding: 0; }
+:is(#sp-rows, .sp-rows) tr.sp-section > th { display: block; width: 100%; box-sizing: border-box; border: 0; padding: .2rem .25rem; text-align: left; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--hover-text-color); }
+:is(#sp-rows, .sp-rows) > tbody.col-b > tr.sp-section > th { margin-top: .6rem; border-top: 1px solid var(--dropdown-border); padding-top: .6rem; }   /* einspaltig: Trennstrich; zweispaltig trennt die Linie daneben */
+body.sp-wide :is(#sp-rows, .sp-rows) > tbody.col-b > tr.sp-section > th { margin-top: 0; border-top: 0; padding-top: .2rem; }
+:is(#sp-rows, .sp-rows) > tbody:not(:has(> tr[data-key]:not([data-off="true"]))) > tr.sp-section { display: none; }   /* „Bearbeiten“ nur eine Eigenschaft: keine leere Überschrift */
 }
