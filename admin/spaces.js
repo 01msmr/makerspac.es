@@ -3,7 +3,7 @@
 // Daten schreibt ausschließlich der Apply-Workflow (adr/006).
 import { actionBar, actionForKey } from './actions.js';
 import { externalRows, ownBaseRows } from './external.js';
-import { WEEKDAYS, dayName, currentText, buildInputs, syncWeeklyTime, readValue, writeValue, markChanged, rowShell, el, isHttp, curValue, linkHeading, isRemoval } from './rows.js';
+import { WEEKDAYS, dayName, currentText, buildInputs, syncWeeklyTime, readValue, writeValue, markChanged, rowShell, el, isHttp, curValue, linkHeading, isRemoval, activeFirst } from './rows.js';
 import { externalUpdate } from './admin-lib.js';
 import { applyEnrichment } from '../js/data/enrichment-merge.js';
 import { swap } from './swap.js';
@@ -348,7 +348,7 @@ function show(restore = null) {
   $('sp-done').hidden = true; $('sp-card').hidden = false; $('sp-title').hidden = false;
   if (state.claimed && state.claimed.id !== id) release();
   const sp = spaceModel(id);
-  const a = $('sp-link'); a.textContent = `#${id} ${sp.name}${sp.current.disabled ? ' (deaktiviert)' : ''}`;
+  const a = $('sp-link'); a.textContent = `#${id} ${sp.name}`;   // „Inaktiv“ zeigt das Schild daneben (spaces.css)
   if (isHttp(sp.website)) a.href = sp.website; else a.removeAttribute('href');
   const l = sp.loc;
   $('sp-meta').textContent = [l.loc?.city, l.loc?.country, `Stand ${formatEditDate(l.dates?.['space.edited.latest'])}`].filter(Boolean).join(' · ');
@@ -367,7 +367,7 @@ function show(restore = null) {
   state.base = item ? null : ownBaseRows(applyEnrichment(state.locations.get(id), state.enrichment[String(id)]));
   const baseRows = state.base?.rows.map(r => r.tr) ?? [];
   if (state.mode !== 'all') for (const tr of baseRows) tr.dataset.off = 'true';
-  $('sp-rows').replaceChildren(...(item ? outside : [...baseRows, ...trs]));
+  $('sp-rows').replaceChildren(...(item ? outside : activeFirst([...baseRows, ...trs])));
   $('sp-card').classList.toggle('has-extern', !!item);
   $('sp-card').classList.toggle('only-extern', !!item);   // dann gilt nur die Leiste unten der Einsendung
   syncBar();

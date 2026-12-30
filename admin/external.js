@@ -7,7 +7,7 @@ import { WEEKDAY_NAMES } from '../js/data/date-utils.js';
 import { timeText } from '../js/shared/space-fields.js';
 import { actionBar } from './actions.js';
 import { FIELD, currentValue } from './spaces-lib.js';
-import { WEEKDAYS as DAY_CHOICES, ADDRESS, BASE, el, openLink, editRow } from './rows.js';
+import { WEEKDAYS as DAY_CHOICES, ADDRESS, BASE, el, openLink, editRow, activeFirst } from './rows.js';
 import { pairIncomplete, submissionProblems, withScheme, isoDate } from '../js/shared/submission-check.js';
 import { formBoxes, formEdits, rewriteFormBody, senderOf, PROBLEM_LABEL } from './admin-lib.js';
 
@@ -153,5 +153,5 @@ export function externalRows(item, space, ctx) {
   };
   const reject = () => run('reject', () => ctx.gh(`/repos/${REPO}/issues/${item.number}`, { method: 'PATCH', body: { state: 'closed', state_reason: 'not_planned' } }));
   const actions = el('tr', { className: 'extern extern-actions' }, el('td', { colSpan: 4 }, map, ' ', message, bar.el));
-  return [full, ...rows, actions];
+  return [full, ...activeFirst(rows), actions];
 }

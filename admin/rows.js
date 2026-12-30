@@ -159,6 +159,9 @@ export function linkHeading(tr, key, source = '') {
   tr.addEventListener('input', sync); tr.addEventListener('change', sync); sync();
 }
 
+/** „Aktiv“ entscheidet über alles darunter: erste Zeile jeder Space-Seite */
+export const activeFirst = trs => [...trs].sort((a, b) => (b.dataset.key === 'disabled') - (a.dataset.key === 'disabled'));
+
 /** Gerüst jeder Zeile: Name · bisher · Eingabe · Häkchen */
 export function rowShell(key, title) {
   const tr = el('tr'), cur = el('td', { className: 'cur' }), inp = el('td', { className: 'inp' }), inc = el('td', { className: 'inc' });
