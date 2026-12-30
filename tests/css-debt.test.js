@@ -19,6 +19,8 @@ const BASELINE = {
   'css/nearest-mode.css': { important: 0, hex: 0 },
   'css/place-picker.css': { important: 0, hex: 0 },
   'css/overlay.css': { important: 0, hex: 0 },
+  'css/space-form-view.css': { important: 0, hex: 0 },
+  'css/changes-panel.css': { important: 0, hex: 0 },
   'css/popup.css': { important: 2, hex: 0 },
   'css/result-list.css': { important: 0, hex: 0 },
   'css/search.css': { important: 0, hex: 0 },

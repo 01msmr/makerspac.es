@@ -23,6 +23,8 @@ const STATIC_ASSETS = [
   '/css/greeting.css',
   '/css/settings.css',     // lazy (overlay-loader.js ensureCss)
   '/css/overlay.css',      // lazy (overlay-loader.js ensureCss)
+  '/css/space-form-view.css',
+  '/css/changes-panel.css',
   '/css/main-responsive.css',
   '/css/listing-core.css',
   '/css/search.css',

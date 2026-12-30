@@ -8,7 +8,7 @@ const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const sel = css => [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/(?:^|\})\s*([^{}@]+)\{/g)].map(m => m[1].trim());
 
 test('1: Kern/Settings/Overlay enthalten je ihre Klassen und nicht die der anderen', () => {
-  const core = read('css/main-components.css'), settings = read('css/settings.css'), overlay = read('css/overlay.css');
+  const core = read('css/main-components.css'), settings = read('css/settings.css'), overlay = read('css/overlay.css') + read('css/space-form-view.css') + read('css/changes-panel.css');
   assert.ok(/\.settings-hash-toast/.test(core) && /\.marker-cluster/.test(core), 'Kern: Toast, Gruppen');
   assert.ok(/\.leaflet-popup-content-wrapper/.test(read('css/popup.css')) && /\.greeting-card/.test(read('css/greeting.css')));
   assert.ok(!/\.leaflet-popup|\.greeting-/.test(core), 'Popup und Begrüßung haben eigene Dateien');
@@ -29,14 +29,14 @@ test('3: Lazy-Stylesheets: ensureCss fügt das <link> VOR main-responsive.css ei
   assert.match(loader, /export function ensureCss\(href\)/);
   assert.match(loader, /anchor\.before\(link\)/);
   assert.match(loader, /link\.onload = link\.onerror = \(\) => resolve\(\)/, 'nie hängen bleiben');
-  assert.match(loader, /ensureCss\('css\/overlay\.css'\)/);
+  for (const css of ['overlay', 'space-form-view', 'changes-panel']) assert.ok(loader.includes(`ensureCss('css/${css}.css')`), css);
   assert.match(read('js/settings/data-store.js'), /await Promise\.all\(\[import\('\.\/settings-menu\.js'\), ensureCss\('css\/settings\.css'\)\]\)/);
   assert.match(read('js/settings/settings-dialogs.js'), /async function showQrDialog\(url\) \{\s*await ensureCss\('css\/settings\.css'\)/);
   assert.match(read('js/map.js'), /whenIdle\(\(\) => preloadStyles\(\)/);
 });
 
 test('4: settings.css und overlay.css stehen nicht als <link> in index.html/embed.html (lazy), aber im SW-Precache', () => {
-  for (const f of ['index.html', 'embed.html']) for (const css of ['css/settings.css', 'css/overlay.css']) assert.ok(!read(f).includes(`href="${css}"`), `${f}: ${css}`);
+  for (const f of ['index.html', 'embed.html']) for (const css of ['css/settings.css', 'css/overlay.css', 'css/space-form-view.css', 'css/changes-panel.css']) assert.ok(!read(f).includes(`href="${css}"`), `${f}: ${css}`);
   assert.match(read('sw.js'), /'\/css\/settings\.css'/);
   assert.match(read('sw.js'), /'\/css\/overlay\.css'/);
   assert.ok(existsSync(new URL('../css/settings.css', import.meta.url)) && existsSync(new URL('../css/overlay.css', import.meta.url)));

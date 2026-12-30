@@ -26,7 +26,7 @@ test('Kein Bauteil hat eigene Regeln für den Dunkelmodus (sie würden die Einst
 });
 
 test('„+“-Fenster und Filter-Fenster: Flächen und Schrift nur über Variablen (feste Farben blieben im Dunkeln weiß)', () => {
-  for (const f of ['css/overlay.css', 'css/mobile-filter.css']) {
+  for (const f of ['css/overlay.css', 'css/space-form-view.css', 'css/changes-panel.css', 'css/mobile-filter.css']) {
     const css = read(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/\.mobile-active-filters\s*{[^}]*}/, '');   // Chip-Leiste: schwarze Fläche in Hell und Dunkel
     assert.deepEqual(css.match(/\bbackground: (white|black|blue)\b|[^-]\bcolor: (black|blue)\b/g) ?? [], [], f);
   }

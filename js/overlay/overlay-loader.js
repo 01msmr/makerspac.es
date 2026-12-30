@@ -22,13 +22,15 @@ export function ensureCss(href) {
   }
   return cssLoads.get(href);
 }
-/** Beide Lazy-Stylesheets nach dem Start im Leerlauf laden (map.js) — vor dem ersten Gebrauch wartet ensureCss ohnehin darauf */
-export const preloadStyles = () => Promise.all([ensureCss('css/settings.css'), ensureCss('css/overlay.css')]);
+/** Stylesheets des „+“-Overlays, Reihenfolge = Kaskade */
+const loadOverlayCss = () => Promise.all([ensureCss('css/overlay.css'), ensureCss('css/space-form-view.css'), ensureCss('css/changes-panel.css')]);
+/** Alle Lazy-Stylesheets nach dem Start im Leerlauf laden (map.js) — vor dem ersten Gebrauch wartet ensureCss ohnehin darauf */
+export const preloadStyles = () => Promise.all([ensureCss('css/settings.css'), loadOverlayCss()]);
 
 let overlayModule = null;
 const loadOverlay = async () => {
   // Modul + Stylesheet + Texte des Overlays (Bundle „overlay“: about, embedGuide, changes) parallel
-  const [mod] = await Promise.all([(overlayModule ??= import('./embed-overlay.js')), ensureCss('css/overlay.css'), appContext.i18n?.loadBundle?.('overlay')]);
+  const [mod] = await Promise.all([(overlayModule ??= import('./embed-overlay.js')), loadOverlayCss(), appContext.i18n?.loadBundle?.('overlay')]);
   return mod;
 };
 

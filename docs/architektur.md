@@ -231,6 +231,7 @@ Adressen, die es nicht mehr gibt, führen über `404.html` zur Karte. Die Starts
 | `greeting.css` | Meldung: Karte, Stapelkanten, Kreis (`favorite-greeting.js`) | Nein |
 | `settings.css` | Einstellungs-Menü, „Mehr zu makerspac.es“, Sync-/QR-Dialoge — **lazy** (`overlay-loader.js ensureCss`: nach dem ersten Pin im Leerlauf, sonst vor dem ersten Öffnen; im DOM vor `main-responsive.css`, SW-Precache) | lazy |
 | `overlay.css` | „+“-Overlay (add/edit/embed/about/news) — **lazy** (`ensureCss` beim Öffnen bzw. im Leerlauf) | lazy |
+| `space-form-view.css` · `changes-panel.css` | Formular „add/edit“ · Reiter „news“ — zusammen mit `overlay.css` geladen (`loadOverlayCss`, Reihenfolge = Kaskade) | lazy |
 | `main-responsive.css` | Responsive Overrides (`@media`) | Nein |
 | `search.css` | Eingabezeile, Treffer-Zähler, Anzeige + Knopf in der Karte (Handy) | Nein |
 | `result-list.css` | Trefferliste `#suggestions-dropdown` (`result-list.js`, `dropdown-pager.js`): Länder-Überschriften, Raster, Blätter-Knöpfe — blockierend, weil sie das Startbild formt | Nein |

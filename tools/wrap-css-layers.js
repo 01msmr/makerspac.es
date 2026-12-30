@@ -17,6 +17,8 @@ export const LAYER_OF = {
   'css/greeting.css': 'app',
   'css/settings.css': 'app',
   'css/overlay.css': 'app',
+  'css/space-form-view.css': 'app',
+  'css/changes-panel.css': 'app',
   'css/main-responsive.css': 'app',
   'css/listing-core.css': 'app',
   'css/search.css': 'app',
