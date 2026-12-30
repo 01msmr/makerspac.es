@@ -26,6 +26,7 @@ body { display: flex; flex-direction: column; font-size: 15px; background: var(-
 #tabs button[aria-pressed="true"] { border-color: var(--focus-color); font-weight: 700; box-shadow: inset 0 0 0 1px var(--focus-color); }
 
 button, input { font: inherit; color: var(--text-color); background: var(--dropdown-bg); border: 1px solid var(--dropdown-border); border-radius: 6px; padding: .3rem .75rem; }
+input[type="radio"], input[type="checkbox"] { padding: 0; }   /* iOS rechnet den Innenabstand auch hier und rückt den Text ab */
 button { cursor: pointer; }
 button:hover:not(:disabled) { background: var(--dropdown-alt-bg); }
 button:disabled { opacity: .5; cursor: default; }
