@@ -60,16 +60,16 @@
 #sp-mode legend { padding: 0 .3rem; font-size: .8em; color: var(--hover-text-color); }
 #sp-mode label { display: inline-flex; align-items: center; gap: .15rem; cursor: pointer; white-space: nowrap; }
 #sp-mode input { margin: 0; accent-color: var(--focus-color); }
-#sp-title { margin: 0; font-size: 1.2rem; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem; }
-#sp-title[hidden] { display: none; }
+.sp-title { margin: 0; font-size: 1.2rem; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem; }
+.sp-title[hidden] { display: none; }
 /* Name und Links zur Prüfung in Textfarbe (hell wie dunkel gut lesbar); der Unterstrich zeigt den Link */
 .extern a { color: var(--text-color); text-underline-offset: 3px; }
 /* Name = Link zur Webseite: gefüllt wie ein Knopf, hell wie dunkel */
-:is(#sp-title a, a.ext-open)[href] { display: inline-block; padding: .15em .7em; border-radius: .9em; background: var(--focus-color); color: #fff; text-decoration: none; overflow-wrap: anywhere; }
-:is(#sp-title a, a.ext-open)[href]::after { content: "\f08e"; margin-left: .45em; font-family: "Font Awesome 7 Free"; font-weight: 900; font-size: .75em; vertical-align: .25em; }   /* externer Link: Pfeil rechts oben (Icon-Subset) */
-:is(#sp-title a, a.ext-open)[href]:hover { filter: brightness(1.12); }
-#sp-title a[href] { padding: .3rem .8rem; }
-#sp-meta { margin: 0 0 0 auto; color: var(--hover-text-color); }
+:is(.sp-title a, a.ext-open[href]) { display: inline-block; padding: .15em .7em; border-radius: .9em; background: var(--focus-color); color: #fff; text-decoration: none; overflow-wrap: anywhere; }
+:is(.sp-title a, a.ext-open)[href]::after { content: "\f08e"; margin-left: .45em; font-family: "Font Awesome 7 Free"; font-weight: 900; font-size: .75em; vertical-align: .25em; }   /* externer Link: Pfeil rechts oben (Icon-Subset) */
+:is(.sp-title a, a.ext-open)[href]:hover { filter: brightness(1.12); }
+.sp-title a[href] { padding: .3rem .8rem; }
+.sp-meta { margin: 0 0 0 auto; color: var(--hover-text-color); }
 
 /* Quell-Icons: gefüllt = vorhanden · gestrichelt = nur vermutet (aus Vorschlag) */
 
@@ -105,8 +105,8 @@
 :is(#sp-rows, .sp-rows) td.inp { min-width: 0; }
 :is(#sp-rows, .sp-rows) td.inc label { display: inline-flex; align-items: center; gap: .35rem; white-space: nowrap; }
 :is(#sp-rows, .sp-rows) td.inc label.rej { color: var(--space-closed); font-weight: 600; }
-#sp-msg:not(:empty) { padding: .4rem .6rem; border-radius: 6px; background: color-mix(in srgb, var(--space-unknown) 16%, transparent); }
-#sp-keys { color: var(--hover-text-color); font-size: .9em; }
+.sp-msg:not(:empty) { white-space: pre-line; padding: .4rem .6rem; border-radius: 6px; background: color-mix(in srgb, var(--space-unknown) 16%, transparent); }
+.sp-keys { color: var(--hover-text-color); font-size: .9em; }
 
 @media (max-width: 767px) {
   #bar { padding: .5rem .4rem; }
@@ -127,7 +127,7 @@
   .weekly-in { gap: .3rem; }
   .sp-actions { gap: .4rem; }
   .sp-actions button { flex: 1 1 0; min-width: 0; padding-inline: .1rem; min-height: 44px; font-size: 1rem; white-space: nowrap; }
-  #sp-keys { display: none; }
+  .sp-keys { display: none; }
 }
 @media (pointer: coarse) {
   :is(#sp-rows, .sp-rows) input[type="checkbox"] { width: 1.3rem; height: 1.3rem; }
@@ -207,8 +207,6 @@
   .sp-actions { position: sticky; bottom: 0; z-index: 5; margin: .75rem calc(-1 * var(--card-pad)) calc(-1 * var(--card-pad)); padding: .5rem var(--card-pad); background: var(--dropdown-bg); border-top: 1px solid var(--dropdown-border); border-radius: 0 0 8px 8px; }
   .sp-actions button kbd { position: absolute; left: .4rem; top: 50%; transform: translateY(-50%); margin: 0; font-size: .85rem; padding: .05rem .35rem; }
 }
-.extern-actions .sp-actions { position: static; margin: .5rem 0 0; padding: 0; border: 0; background: none; }
-#sp-card.only-extern .extern-actions .sp-actions { display: none; }
 /* Gelöschtes genauso deutlich wie Geändertes, in Rot: Spalte, Rahmen und durchgestrichener alter Wert */
 :is(#sp-rows, .sp-rows) tr.differs.removed td:nth-child(3) { background: color-mix(in srgb, var(--space-closed) 16%, transparent); box-shadow: inset 3px 0 0 var(--space-closed); }
 :is(#sp-rows, .sp-rows) tr.removed .chg { box-shadow: 0 0 0 2px var(--space-closed); }
@@ -223,7 +221,7 @@
 @media (max-width: 767px) {
   #bar { padding: .25rem .4rem; gap: .25rem; }
   #bar #tabs button, #bar #refresh { min-height: 36px; }
-  #sp-title { font-size: 1.05rem; }
+  .sp-title { font-size: 1.05rem; }
   #sp-mode { flex: 1 1 100%; flex-wrap: nowrap; border: 0; padding: 0; gap: .2rem; font-size: .9rem; }   /* eine Zeile: kleinste Abstände, Rest gleichmäßig verteilt */
   #sp-mode legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   #sp-mode input { width: 1rem; height: 1rem; }
@@ -234,7 +232,7 @@
   #sp-meta-slot #me { display: none; }
   #sp-meta-slot #refresh { min-height: 36px; flex-basis: 36px; }
   .card { margin: .25rem 0; padding: .4rem; }
-  #sp-free, :is(#sp-rows, .sp-rows) { clear: both; }
+  .sp-free, :is(#sp-rows, .sp-rows) { clear: both; }
   /* eine Angabe: Name | Inhalt | Häkchen; ohne Vorschlag genau eine Zeile (der heutige Wert steht schon im Feld) */
   :is(#sp-rows, .sp-rows) tr[data-key] { display: grid; grid-template-columns: 5.9rem minmax(0, 1fr); align-items: center; column-gap: .3rem; padding: .2rem 0; }
   :is(#sp-rows, .sp-rows) tr[data-key] > * { padding: 0; min-width: 0; }
@@ -270,7 +268,7 @@
   .free-btns { flex-direction: row; gap: .3rem; }
   .free-foot { display: none; }
   .ws-detected[data-state="idle"] { display: none; }
-  #sp-msg:empty { display: none; }
+  .sp-msg:empty { display: none; }
   #foot { flex-wrap: wrap; gap: .5rem .8rem; align-items: center; font-size: .85rem; }
   #foot > * { white-space: nowrap; }
   .sp-actions { margin: .4rem -.4rem -.4rem; padding: .35rem .4rem; }
@@ -346,8 +344,8 @@
 .off-check input[value="inaktiv"] { accent-color: var(--space-closed) !important; }
 /* Inaktiv: roter Kartenrahmen, alles andere entfärbt (ein Drittel Farbe bleibt), bedienbar */
 .card:has(.off-check input[value="inaktiv"]:checked) { border: 3px solid var(--space-closed); }
-.card:has(.off-check input[value="inaktiv"]:checked) :is(#sp-rows, .sp-rows) tr:not([data-key="disabled"], .differs), .card:has(.off-check input[value="inaktiv"]:checked) #sp-free { filter: grayscale(.67); }
-body:has(#spaces-view:not([hidden]) #sp-card:not([hidden]) .off-check input[value="inaktiv"]:checked) #sp-title a[href] { filter: grayscale(.67); }
+.card:has(.off-check input[value="inaktiv"]:checked) :is(#sp-rows, .sp-rows) tr:not([data-key="disabled"], .differs), .card:has(.off-check input[value="inaktiv"]:checked) .sp-free { filter: grayscale(.67); }
+.card:has(.off-check input[value="inaktiv"]:checked) .sp-title a[href] { filter: grayscale(.67); }
 /* Pillen: jede Wahlmöglichkeit (Radiobutton, Häkchen) und jedes Feld; gewählt bzw. geändert = farbig gefüllt, grün = neu, rot = fällt weg */
 #sp-mode label, .off-check label, :is(#sp-rows, .sp-rows) .ws-checks label { padding: .25rem .7rem; border: 1px solid var(--dropdown-border); border-radius: 999px; }
 #sp-mode label:has(input:checked) { border-color: var(--focus-color); background: color-mix(in srgb, var(--focus-color) 28%, transparent); }
@@ -377,7 +375,7 @@ body:has(#spaces-view:not([hidden]) #sp-card:not([hidden]) .off-check input[valu
   #sp-pane { position: fixed; z-index: 10; top: .5rem; bottom: .5rem; right: .5rem; width: var(--pane-w); height: auto; max-width: none; }
 }
 /* Kartenkopf: Name links, Ort und Stand rechts */
-#sp-head { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1rem; margin: 0 0 .5rem; }
+.sp-head { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1rem; margin: 0 0 .5rem; }
 #bar > #sp-mode { flex: 1 1 100%; }
 /* Zeilen ohne Trennstriche, jede zweite Sichtzeile hellgrau (Paare wie Straße/Hausnr. zählen als eine). Der Schatten verbreitert den Streifen, ohne Felder zu verschieben */
 :is(#sp-rows, .sp-rows) :is(tr, th, td) { border-bottom: 0; }

@@ -2,13 +2,12 @@
 // Pflicht: Name, Website, Adresse (Straße, PLZ, Ort) und Koordinaten (Pin auf der Karte); fehlt davon etwas, wird sie aus den Koordinaten vorgeschlagen (Photon/OpenStreetMap).
 // Schreibt NUR Issues (Text + Label „ok“, oder schließen); die ID vergibt erst tools/apply-newspace-issues.js beim Übernehmen.
 import { isoDate } from '../js/shared/submission-check.js';
-import { BASE, el, isHttp, rowShell, editRow, columns } from './rows.js';
-import { FIELD } from './spaces-lib.js';
-import { candidateMap, addressPinButton } from './candidate-map.js';
+import { BASE, el, openLink, editRow, activeFirst, headRow } from './rows.js';
+import { FIELD, fillRates } from './spaces-lib.js';
 import { actionBar, actionForKey } from './actions.js';
 import { swap } from './swap.js';
-import { freeText } from './free-text.js';
-import { paneEnabled, loadPane, clearPane, pageLink } from './pane.js';
+import { spacePage } from './space-page.js';
+import { paneEnabled, loadPane, clearPane } from './pane.js';
 import { REPO, parseNewSpaceIssue, cleanSpaceData, newSpaceBody, newSpaceErrors, newSpaceNeighbours, addressFromPhoton, OK_LABEL } from './admin-lib.js';
 
 const found = new Map();   // Issue-Nummer → Anschrift aus den Koordinaten (je Seitenaufruf nur eine Abfrage)
@@ -19,7 +18,6 @@ const later = new Set();   // „später“: ans Ende, bis die Seite neu geladen
 const history = [];   // eigene Entscheidungen für „zurück“: Issue-Nummer, Art, Stand davor
 let view = null;           // { box, ctx, item, rows, busy }
 
-const webLink = (url, text) => (isHttp(url) ? el('a', { href: url, target: '_blank', rel: 'noopener noreferrer', textContent: text, className: 'ext-open' }) : '');
 
 export function renderCandidates(box, ctx) {
   view = { box, ctx, item: null, rows: {}, busy: false };
@@ -54,56 +52,44 @@ function show() {
   if (!ctx.items()) return;   // inzwischen ein anderer Reiter
   const list = ctx.items().map(parseNewSpaceIssue).filter(p => !(Date.now() - decided.get(p.number) < HOLD_MS)).sort((a, b) => later.has(a.number) - later.has(b.number) || a.number - b.number);
   view.item = list[0] || null;
-  box.replaceChildren(el('h2', { textContent: `Neue Spaces prüfen (${list.length})` }));
+  ctx.count(list.length);
+  box.replaceChildren();
   if (!view.item) {
     const empty = actionBar({ undo });
     empty.enable('undo', history.length > 0);
     box.append(el('div', { className: 'card' }, el('p', { textContent: 'Nichts offen.' }), empty.el));
     clearPane(); return;
   }
-  const d = cleanSpaceData(view.item.data), errors = el('p', { id: 'cand-errors', role: 'status' }), links = el('p', { id: 'cand-links' });
+  const d = cleanSpaceData(view.item.data), card = el('div', { className: 'card' });
   const rows = candidateRows(d);
   view.rows = Object.fromEntries(rows.map(r => [r.key, r]));
-  const input = key => view.rows[key].tr.querySelector('.inp :is(input, textarea)');
-  const hint = el('p', { className: 'hint' }), neighbours = el('p', { className: 'hint' });
-  // Der Pin ist die Eingabe zu Breite/Länge: eigene Zeile direkt darunter, sonst gleicher Aufbau
-  const map = rowShell('pin', 'Pin'), mapBox = el('div', { id: 'cand-map' });
-  const fromAddress = addressPinButton(() => values(), position => {
-    position.forEach((n, i) => view.rows[i ? 'long' : 'lat'].set(String(n)));
-    check();
-  }, ctx.toast);
-  map.tr.dataset.proposal = '0';
-  map.inp.append(el('small', { className: 'row-hint', textContent: 'ziehen, klicken oder ' }, fromAddress), mapBox);
-  const trs = rows.map(r => r.tr);
-  trs.splice(rows.findIndex(r => r.key === 'long') + 1, 0, map.tr);
-  const form = el('form', { id: 'cand' }, el('table', { className: 'sp-rows' }, ...columns(trs)), el('button', { type: 'submit', hidden: true }));
+  const page = spacePage(card, HANDLERS);   // dieselbe Seite wie überall
+  box.append(card);
+  const notes = { found: '', near: '', errors: '' };
+  const tell = () => page.msg([notes.found, notes.near, notes.errors].filter(Boolean).join('\n'));
   const check = () => {
-    movePin();
     const v = values();
-    errors.textContent = newSpaceErrors(v, ctx.locations()).join(' · ');
+    notes.errors = newSpaceErrors(v, ctx.locations()).join(' · ');
     const near = newSpaceNeighbours(v, ctx.locations());
-    neighbours.textContent = near.length ? `Schon an dieser Adresse: ${near.join(', ')} — nur übernehmen, wenn es ein anderer Space ist.` : '';
-    const inPane = (url, text, title) => (/^https?:\/\//.test(url) ? pageLink(text, url, title, 'pane-link ext-open') : '');
-    links.replaceChildren(inPane(v.website, 'Website', 'Webseite'), ' ', inPane(v.events, 'Kalender', 'Kalender'), ' ', webLink(v.spaceapi, 'SpaceAPI'), ' ', webLink(v.osm, 'OpenStreetMap'), ' ',
-      webLink(`https://www.openstreetmap.org/?mlat=${v.lat}&mlon=${v.long}#map=18/${v.lat}/${v.long}`, 'Pin'), ' ', webLink(view.item.url, `#${view.item.number}`));
+    notes.near = near.length ? `Schon an dieser Adresse: ${near.join(', ')} — nur übernehmen, wenn es ein anderer Space ist.` : '';
+    tell();
   };
-  const movePin = candidateMap(mapBox, input('lat'), input('long'), () => check());
-  form.addEventListener('input', check);
-  form.addEventListener('change', check);
+  const osm = /^https:\/\/www\.openstreetmap\.org\//.test(d.osm || '') ? [' · Quelle ', openLink(d.osm, 'OpenStreetMap')] : [];
+  page.show({ name: d.name, url: d.website, sub: [d.city, d.country].filter(Boolean).join(' · '), trs: [headRow(view.item, true, ...osm), ...activeFirst(rows.map(r => r.tr))],
+    rates: fillRates([...ctx.locations()], ctx.enrichment()), freeId: view.item.number, gh: ctx.gh, toast: ctx.toast });
+  page.rows.addEventListener('input', check);
+  page.rows.addEventListener('change', check);
+  page.rows.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input')) { e.preventDefault(); decide('ok'); } });
   const showSite = url => { if (!paneEnabled()) return; if (/^https?:\/\/\S+$/.test(url)) loadPane(url, 'Webseite'); else clearPane('Keine Website eingetragen'); };
   view.rows.website.tr.addEventListener('change', () => { showSite(values().website); check(); });
-  form.addEventListener('submit', e => { e.preventDefault(); decide('ok'); });
-  const bar = actionBar(HANDLERS);
-  bar.enable('later', list.length > 1); bar.enable('undo', history.length > 0);
-  const free = freeText({ rowEl: key => view.rows[key]?.tr, id: view.item.number, website: d.website, gh: ctx.gh, toast: ctx.toast });
-  box.append(el('div', { className: 'card' }, links, form, hint, neighbours, errors, free, bar.el));
+  page.bar.enable('later', list.length > 1); page.bar.enable('undo', history.length > 0);
   showSite(d.website);
   check();
-  complete(view.item, hint, check);
+  complete(view.item, text => { notes.found = text; tell(); }, check);
 }
 
 /** Leere Felder der Anschrift aus den Koordinaten ergänzen (Eingetipptes bleibt) */
-async function complete(item, hint, check) {
+async function complete(item, report, check) {
   const d = cleanSpaceData(item.data);
   if ((d.city && d.street && d.number && d.plz) || Number.isNaN(d.lat) || Number.isNaN(d.long)) return;
   if (!found.has(item.number)) {
@@ -116,7 +102,7 @@ async function complete(item, hint, check) {
   if (view.rows.street.value() && address.street !== view.rows.street.value()) delete address.number;
   const filled = Object.entries(address).filter(([key]) => view.rows[key] && !view.rows[key].value());
   for (const [key, value] of filled) view.rows[key].set(value);
-  if (filled.length) hint.textContent = `Aus den Koordinaten ergänzt: ${filled.map(([key]) => BASE.find(f => f[0] === key)[2]).join(', ')} — bitte kurz prüfen.`;
+  if (filled.length) report(`Aus den Koordinaten ergänzt: ${filled.map(([key]) => BASE.find(f => f[0] === key)[2]).join(', ')} — bitte kurz prüfen.`);
   check();
 }
 

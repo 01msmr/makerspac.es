@@ -38,3 +38,11 @@ export function actionBar(handlers) {
   }
   return { el, button, enable: (act, on) => { button[act].disabled = !on || !handlers[act]; } };
 }
+
+/** Die Tasten unter der Leiste, überall dieselben; `extra` = was nur dieser Reiter zusätzlich kann */
+export function keysHint(extra = '') {
+  const p = Object.assign(document.createElement('p'), { className: 'sp-keys' }), kbd = text => Object.assign(document.createElement('kbd'), { textContent: text });
+  p.append(kbd('y'), ' übernehmen · ', kbd('n'), ' ', trashIcon(), ' · ', kbd('ä'), ' später · ', kbd('z'), ' zurück');
+  if (extra === 'modes') p.append(' · ', kbd('←'), ' ', kbd('→'), ' Bearbeiten-Auswahl');
+  return p;
+}

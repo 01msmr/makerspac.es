@@ -4,8 +4,9 @@ import { candidateMap, addressPinButton } from './candidate-map.js';
 import { WORKSHOP_TYPES } from '../js/data/workshop-types.js';
 import { COUNTRIES, SPACE_STYLES, TIMES } from '../js/shared/space-fields.js';
 import { withScheme } from '../js/shared/submission-check.js';
-import { WEEKDAY_CHOICES } from './admin-lib.js';
+import { WEEKDAY_CHOICES, senderOf } from './admin-lib.js';
 import { pageLink } from './pane.js';
+import { isImportantEmpty } from './spaces-lib.js';
 
 const URL_KEYS = new Set(['calendar', 'spaceapi', 'website']);
 
@@ -198,6 +199,23 @@ export function withMap(trs, { before = null, toast } = {}) {
   return [...trs.slice(0, at + 1), row, ...trs.slice(at + 1)];
 }
 
+/** Kopfzeile eines Eintrags von außen: Absender, was es ist, Issue */
+export function headRow(item, isNew, ...more) {
+  return el('tr', { className: 'extern extern-head' }, el('td', { colSpan: 4 },
+    senderOf(item) ? el('strong', { className: 'sender', textContent: senderOf(item) }) : '', isNew ? ' Neuer Space ' : ' Änderungsvorschlag ',
+    openLink(item.html_url || item.url, `#${item.number}`), ...more));
+}
+
+/** Leere Eigenschaften, die sonst meist gefüllt sind, hervorheben (in jeder Ansicht gleich) */
+export function markGaps(trs, rates) {
+  for (const tr of trs) {
+    if (!tr.dataset.key) continue;
+    const gap = !tr.classList.contains('differs') && isImportantEmpty(tr.dataset.key, readValue(tr), rates);
+    tr.classList.toggle('gap', gap);
+    if (gap) tr.classList.remove('same');
+  }
+}
+
 /** Zeilen in Spaltengruppen: Kopf über beide, Grunddaten links, Eigenschaften rechts, Entscheider-Zeile unten. Schmal stehen sie untereinander */
 export function columns(trs) {
   const part = tr => (tr.classList.contains('sp-map') ? 'col-a' : tr.dataset.key ? (PROPS.has(tr.dataset.key) ? 'col-b' : 'col-a') : tr.classList.contains('extern-actions') ? 'col-full col-end' : 'col-full');
@@ -240,6 +258,6 @@ export function editRow({ key, title, options = null, today, value = today, spac
   tr.addEventListener('input', paint); tr.addEventListener('change', paint);
   paint();
   /** Nach dem Setzen von außen (Ausfüllen aus den Koordinaten) */
-  return { key, tr, sent, include, changed, paint, value: () => readValue(tr), set: v => { writeValue(tr, v); paint(); } };
+  return { key, tr, sent, include, changed, paint, value: () => readValue(tr), set: v => { writeValue(tr, v); paint(); tr.dispatchEvent(new Event('input', { bubbles: true })); } };   // Karte und Prüfung ziehen nach
 }
 

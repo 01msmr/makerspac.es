@@ -61,7 +61,7 @@ tr.warn th::after { content: " ⚠"; color: var(--space-unknown); }
 #inbox ul { margin: 0; padding-left: 1.2rem; }
 #inbox li { margin: .25rem 0; }
 #inbox .meta { color: var(--hover-text-color); }
-#inbox a { color: var(--focus-color); }
+#inbox li:not(.card) a { color: var(--focus-color); }   /* nur die Listen; Karten sehen aus wie überall */
 
 /* ── Toasts: grün = ok · rot = abgelehnt/Fehler · gelb = angepasst/später ── */
 #toasts { position: fixed; right: 1rem; bottom: 1rem; z-index: 100; display: flex; flex-direction: column; gap: .5rem; max-width: min(26rem, calc(100vw - 2rem)); }
@@ -111,12 +111,9 @@ tr.warn th::after { content: " ⚠"; color: var(--space-unknown); }
 
 /* Reiter „Kandidaten“ (candidates.js): dieselben Zeilen wie jede Space-Seite, dazu die Karte */
 #cand { margin: .5rem 0; }
-#cand-map { height: 18rem; margin-top: .3rem; border-radius: 8px; z-index: 0; }
-#cand-links a { margin-right: 1rem; }
-#cand-errors { color: var(--space-closed); font-weight: 700; min-height: 1.2em; margin: .3rem 0; }
 
 /* Wechsel zum nächsten Eintrag (swap.js): kurz leer; die Höhe bleibt, damit nichts springt */
-body.swap :is(#spaces-view, #in-layout, #sp-title) { visibility: hidden; }
+body.swap :is(#spaces-view, #in-layout, .sp-title) { visibility: hidden; }
 
 /* Von außen (ohne Konto oder fremdes GitHub-Konto): orange hinterlegte, änderbare Zeilen (external.js) */
 #inbox ul:has(> li.card) { padding-left: 0; }

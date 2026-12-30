@@ -5,18 +5,16 @@
 import { WORKSHOP_TYPES } from '../js/data/workshop-types.js';
 import { WEEKDAY_NAMES } from '../js/data/date-utils.js';
 import { timeText } from '../js/shared/space-fields.js';
-import { actionBar } from './actions.js';
 import { FIELD, currentValue } from './spaces-lib.js';
-import { WEEKDAYS as DAY_CHOICES, ADDRESS, BASE, el, openLink, editRow, activeFirst } from './rows.js';
+import { WEEKDAYS as DAY_CHOICES, ADDRESS, BASE, el, editRow, activeFirst, headRow } from './rows.js';
 import { pairIncomplete, submissionProblems, withScheme, isoDate } from '../js/shared/submission-check.js';
-import { formBoxes, formEdits, rewriteFormBody, senderOf, PROBLEM_LABEL } from './admin-lib.js';
+import { formBoxes, formEdits, rewriteFormBody, PROBLEM_LABEL } from './admin-lib.js';
 
 const REPO = '01msmr/makerspac.es';
 
 /** Beschriftung im Formular („laser cutting“) → Schlüssel in den Daten („laser“) */
 const workshopKey = name => Object.keys(WORKSHOP_TYPES).find(key => WORKSHOP_TYPES[key].label.toLowerCase() === name.trim().toLowerCase()) ?? name;
 const CHECK_TITLES = { plz: 'PLZ', number: 'Hausnummer', lat: 'Breite', long: 'Länge', url: 'Website', spaceapi: 'SpaceAPI', events: 'Kalender', time: 'Uhrzeit', founded: 'Gründung' };
-const mapUrl = q => `https://www.openstreetmap.org/search?query=${encodeURIComponent(q)}`;
 
 /** Dieselben Zeilen wie die eigene Seite (spaces.js) → ihre Felder im Issue */
 const PAGE = { workshops: ['Workshops'], calendar: ['Event calendar URL'], spaceapi: ['SpaceAPI Endpoint'], weekly: ['Weekly open day', 'Weekly open time'], init: ['Founded'], disabled: ['Space closed'] };
@@ -97,15 +95,13 @@ export function ownBaseRows(space) {
 /**
  * Eine Einsendung als Seite des Space: alt links, neu in der Eingabe, Änderungen wie bei eigenen Vorschlägen markiert, Unverändertes blass.
  * @param {object} item das Issue · @param {object|null} space heutiger, verschmolzener Stand (null = neuer Space)
- * @param {{ gh: Function, toast: Function, audit?: Function, done: Function }} ctx
- * @returns {HTMLTableRowElement[]} Kopfzeile, eine Zeile je Angabe, Zeile mit den Knöpfen
+ * @param {{ gh: Function, toast: Function, msg: Function, busy: Function, audit?: Function, done: Function }} ctx
+ * @returns {{ trs: HTMLTableRowElement[], accept: Function, reject: Function }} Kopfzeile + eine Zeile je Angabe; die Knöpfe stellt die Seite (space-page.js)
  */
 export function externalRows(item, space, ctx) {
   const edits = new Map(formEdits(item.body).map(e => [e.label, e]));
   const boxes = formBoxes(item.body);
-  const full = el('tr', { className: 'extern extern-head' }, el('td', { colSpan: 4 },
-    senderOf(item) ? el('strong', { className: 'sender', textContent: senderOf(item) }) : '', space ? ' Änderungsvorschlag ' : ' Neuer Space ',
-    openLink(item.html_url, `#${item.number}`)));
+  const full = headRow(item, !space);
   // Wiedervorlage: die Übernahme ist gescheitert → Grund direkt an der Einsendung
   const failed = (item.labels || []).some(l => (l?.name ?? l) === PROBLEM_LABEL);
   if (failed) {
@@ -119,31 +115,22 @@ export function externalRows(item, space, ctx) {
   const fields = rowFields(space);
   for (const f of fields) {
     const sent = f.key === 'workshops' ? edits.has('Workshops') : f.labels.some(l => edits.has(l));
-    f.row = editRow({ ...f, space: !!space, sent, value: sent ? submittedValue(f.key, f.labels, edits, boxes, f.today) : f.today,
+    f.row = editRow({ ...f, space: !!space, check: !!space, sent,   // neuer Space: nichts abzuwählen, wie bei den Kandidaten
+      value: sent ? submittedValue(f.key, f.labels, edits, boxes, f.today) : f.today,
       hint: space && ADDRESS.has(f.key) && !f.today ? 'Fehlt' : '' });
     f.row.tr.classList.add('extern');
   }
   const rows = fields.filter(f => f.row).map(f => f.row.tr);
   const result = resultOf(fields);
 
-  const map = openLink('', 'Adresse auf der Karte');
-  const syncMap = () => { map.href = mapUrl([`${result('street')} ${result('number')}`.trim(), `${result('plz')} ${result('city')}`.trim(), result('country')].filter(Boolean).join(', ')); };
-  for (const tr of rows) tr.addEventListener('input', syncMap);
-  syncMap();
-
-  const message = el('span', { className: 'ext-msg' });
-  // dieselbe Leiste wie überall
-  const bar = actionBar({ ok: () => accept(), reject: () => reject(), later: ctx.later, undo: ctx.undo });
-  bar.enable('undo', !!ctx.canUndo);
-  const busy = on => { bar.button.ok.disabled = bar.button.reject.disabled = on; };
   const run = async (kind, work) => {
-    busy(true);
+    ctx.busy(true);
     try { await work(); ctx.audit?.(item.number, kind); ctx.toast(`#${item.number} ${kind === 'ok' ? 'übernommen – der Workflow läuft' : 'abgelehnt'}`, kind === 'ok' ? 'ok' : 'no'); await ctx.done(item, kind); }
-    catch (err) { message.textContent = `Fehler: ${err.message}`; busy(false); }
+    catch (err) { ctx.msg(`Fehler: ${err.message}`); ctx.busy(false); }
   };
   const accept = () => {
     const { values, error } = collect(fields, { isNew: !space });
-    if (error) { message.textContent = error; return; }
+    if (error) { ctx.msg(error); return; }
     run('ok', async () => {
       if (failed) await ctx.gh(`/repos/${REPO}/issues/${item.number}/labels/${PROBLEM_LABEL}`, { method: 'DELETE' });
       await ctx.gh(`/repos/${REPO}/issues/${item.number}`, { method: 'PATCH', body: { body: rewriteFormBody(item.body, values) } });
@@ -151,6 +138,5 @@ export function externalRows(item, space, ctx) {
     });
   };
   const reject = () => run('reject', () => ctx.gh(`/repos/${REPO}/issues/${item.number}`, { method: 'PATCH', body: { state: 'closed', state_reason: 'not_planned' } }));
-  const actions = el('tr', { className: 'extern extern-actions' }, el('td', { colSpan: 4 }, map, ' ', message, bar.el));
-  return [full, ...activeFirst(rows), actions];
+  return { trs: [full, ...activeFirst(rows)], accept, reject };
 }

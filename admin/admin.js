@@ -2,8 +2,8 @@
 // Geprüft wird im Reiter „Spaces“ (spaces.js). Die Seite schreibt NUR Issues und löst den Apply-Workflow aus; Daten schreibt ausschließlich GitHub (adr/006).
 import { actionBar, actionForKey } from './actions.js';
 import { externalRows } from './external.js';
-import { withMap } from './rows.js';
-import { freeText } from './free-text.js';
+import { spacePage } from './space-page.js';
+import { fillRates } from './spaces-lib.js';
 import {
   REPO, AUTO_APPLY_COUNT, autoApplyDelay,
   parseIssue, parseWorkshopIssue, parseCalendarIssue, parseWeeklyIssue, parseDisabledIssue, parseNewSpaceIssue, NEW_LABEL,
@@ -247,18 +247,51 @@ async function undoNew() {
 document.addEventListener('keydown', e => {
   const action = state.list === 'add' && actionForKey(e);
   if (action === 'undo') { e.preventDefault(); undoNew(); return; }
-  const button = action && $('inbox').querySelector(`.extern-actions button[data-act="${action}"]`);
+  const button = action && $('inbox').querySelector(`.sp-actions button[data-act="${action}"]:not(:disabled)`);
   if (!button) return;
   e.preventDefault();
   button.click();
 });
 
+const laterNew = [];   // „später“ unter „Neu“: ans Ende, bis die Seite neu geladen wird
+
+/** Ein neuer Space aus dem Formular: dieselbe Seite wie überall (space-page.js), immer genau einer */
+function renderNewSpace(box, forms) {
+  const item = [...forms].sort((a, b) => laterNew.indexOf(a.number) - laterNew.indexOf(b.number))[0];
+  const card = Object.assign(document.createElement('div'), { className: 'card has-extern' });
+  let entry = null;
+  const page = spacePage(card, {
+    ok: () => entry.accept(), reject: () => entry.reject(), undo: undoNew,
+    later: () => { laterNew.splice(0, laterNew.length, ...laterNew.filter(n => n !== item.number), item.number); renderList('add'); },
+  });
+  entry = externalRows(item, null, {
+    gh, audit, msg: page.msg, busy: on => { page.bar.enable('ok', !on); page.bar.enable('reject', !on); },
+    toast: (text, tone) => toast(text, tone, tone === 'no' ? { withUndo: true, onUndo: undoNew } : {}),
+    done: async (done, kind) => {
+      // Übernommenes läuft schon im Workflow: davor geht es nicht zurück
+      if (kind === 'reject') state.rejectedNew.push(done); else state.rejectedNew.length = 0;
+      state.decidedNew.add(done.number); await refreshNew();
+    },
+  });
+  box.append(card);
+  $('counter').textContent = `1 /${forms.length}`;   // wie unter „Spaces“
+  const value = key => entry.trs.find(tr => tr.dataset.key === key)?.querySelector('.inp :is(input, textarea, select)')?.value.trim() ?? '';
+  page.show({ name: value('name') || item.title, url: value('website'), sub: [value('city'), value('country')].filter(Boolean).join(' · '), trs: entry.trs,
+    rates: fillRates([...state.locations.values()], state.enrichment), freeId: item.number, gh, toast });
+  page.bar.enable('later', forms.length > 1); page.bar.enable('undo', !!state.rejectedNew.length);
+  if (value('website') && !senderOf(item) && paneEnabled()) loadPane(value('website'), 'Webseite');   // Fremdes nie selbsttätig laden
+  else clearPane(senderOf(item) ? 'Fremde Einsendung: die Webseite erst auf Wunsch öffnen' : 'Keine Website eingetragen');
+}
+
 function renderList(key) {
   const box = $('inbox');
+  $('counter').textContent = '';   // die Seite darunter setzt ihn neu
   if (key === 'candidate') {
     renderCandidates(box, {
       items: () => (state.list === 'candidate' ? groupInbox(state.inboxItems).candidate || [] : null),
       locations: () => state.locations.values(),
+      enrichment: () => state.enrichment,
+      count: n => { $('counter').textContent = n ? `1 /${n}` : ''; },
       gh, toast, audit,
       undone: () => { state.ok = { ...state.ok, count: Math.max(0, state.ok.count - 1) }; updateBar(); },
       decided: ok => { if (ok) state.ok = { count: state.ok.count + 1, last: Date.now() }; updateBar(); },
@@ -268,6 +301,8 @@ function renderList(key) {
   box.replaceChildren();
   const [, label, heading] = INBOX_GROUPS.find(g => g[0] === key);
   const list = groupInbox(state.inboxItems)[key] || [];
+  const forms = key === 'add' ? list.filter(isFormIssue) : [];
+  if (forms.length) { renderNewSpace(box, forms); return; }
   const h = document.createElement('h2');
   h.textContent = `${heading} (${list.length})`;
   box.append(h);
@@ -297,21 +332,6 @@ function renderList(key) {
     if (page) {
       li.append(' · ', pageLink(page.replace(/^https?:\/\/(www\.)?/, '').split('/')[0], page, `#${it.number}`, 'pane-link ext-open'));
       first ??= [page, `#${it.number}`];
-    }
-    // Fremder neuer Space: dieselben änderbaren Zeilen wie im Reiter „Spaces“
-    if (key === 'add' && isFormIssue(it)) {
-      li.className = 'card has-extern';
-      const rows = withMap(externalRows(it, null, {
-        gh, audit, later: () => ul.append(li), undo: undoNew, canUndo: !!state.rejectedNew.length,
-        toast: (text, tone) => toast(text, tone, tone === 'no' ? { withUndo: true, onUndo: undoNew } : {}),
-        done: async (done, kind) => {
-          // Übernommenes läuft schon im Workflow: davor geht es nicht zurück
-          if (kind === 'reject') state.rejectedNew.push(done); else state.rejectedNew.length = 0;
-          state.decidedNew.add(done.number); await refreshNew();
-        },
-      }), { toast });
-      li.replaceChildren(el('table', 'sp-rows', rows));
-      li.querySelector('.extern-actions .sp-actions').before(freeText({ rowEl: key => rows.find(tr => tr.dataset.key === key), id: it.number, gh, toast }));   // wie überall: hinter den Angaben, vor den Knöpfen
     }
     ul.append(li);
   }
@@ -417,7 +437,6 @@ function updateBar() {
   $('tab-problems').hidden = !canApply() || (np === 0 && state.list !== 'problems'); // leer → ausgeblendet; Reviewer sehen Läufe/Workflows nicht
   setTab($('tab-problems'), 'Probleme', np);
   $('tab-problems').setAttribute('aria-pressed', String(state.list === 'problems'));
-  if (state.list !== 'spaces') $('counter').textContent = '';
   const btn = $('apply');
   const total = state.ok.count;
   btn.hidden = !canApply() || total === 0 || !['spaces', 'candidate'].includes(state.list);

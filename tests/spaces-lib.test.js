@@ -200,7 +200,8 @@ test('23: Seitenfenster — Links öffnen dort statt im Tab; ID + Name sind EIN 
   assert.equal(clampPaneWidth(450, 1400), 450); assert.equal(clampPaneWidth(NaN, 1000), 450);
   const js = readFileSync(new URL('../admin/spaces.js', import.meta.url), 'utf8'), css = readFileSync(new URL('../admin/spaces.css', import.meta.url), 'utf8'), html = readFileSync(new URL('../admin/index.html', import.meta.url), 'utf8');
   assert.match(readFileSync(new URL('../admin/pane.js', import.meta.url), 'utf8'), /if \(paneEnabled\(\)\) \{ e\.preventDefault\(\); loadPane\(a\.href, title\); \}/);
-  assert.match(js, /\$\('sp-link'\)[\s\S]*?#\$\{id\} \$\{sp\.name\}/);
+  assert.match(js, /name: `#\$\{id\} \$\{sp\.name\}`/);   // ein Text in EINEM Link (space-page.js)
+  assert.match(readFileSync(new URL('../admin/space-page.js', import.meta.url), 'utf8'), /className: 'sp-title' \}, link\)/);
   assert.ok(!/id="sp-id"|id="sp-name"/.test(html));
   assert.match(html, /id="sp-split"[^>]*role="separator"[^>]*tabindex="0"/);
   assert.match(css, /#sp-split \{ flex: 0 0 18px;/);          // breiter Griff-Bereich

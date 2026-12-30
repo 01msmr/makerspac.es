@@ -1,13 +1,13 @@
 // admin/spaces.js — Reiter „Spaces“ der Review-Seite: ein Space = eine Karte mit allen Eigenschaften (adr/009).
 // Läuft IM Admin (admin.js: Login/Token, Daten, Toasts, Übernehmen). Schreibt NUR Issues (Label/Body/Status/neu anlegen);
 // Daten schreibt ausschließlich der Apply-Workflow (adr/006).
-import { actionBar, actionForKey } from './actions.js';
+import { actionForKey } from './actions.js';
 import { externalRows, ownBaseRows } from './external.js';
-import { WEEKDAYS, currentText, buildInputs, syncWeeklyTime, readValue, writeValue, markChanged, rowShell, el, isHttp, curValue, linkHeading, isRemoval, activeFirst, columns, withMap } from './rows.js';
+import { WEEKDAYS, currentText, buildInputs, syncWeeklyTime, readValue, writeValue, markChanged, rowShell, el, isHttp, curValue, linkHeading, isRemoval, activeFirst } from './rows.js';
 import { externalUpdate } from './admin-lib.js';
 import { applyEnrichment } from '../js/data/enrichment-merge.js';
 import { swap } from './swap.js';
-import { freeText } from './free-text.js';
+import { spacePage } from './space-page.js';
 import { paneEnabled, loadPane, clearPane, movePane, initPane, pageLink } from './pane.js';
 import { REPO, formatEditDate, detectFromText, problemReason, liveCompareRows, evidenceByType, weakEvidence, sourceLinks } from './admin-lib.js';
 import { WORKSHOP_TYPES } from '../js/data/workshop-types.js';
@@ -49,7 +49,8 @@ async function listIssues(label) {
   }
   return all;
 }
-const msg = text => { $('sp-msg').textContent = text || ''; };
+let page = null;   // die Seite (space-page.js), einmal gebaut
+const msg = text => page.msg(text);
 
 // ─── In Bearbeitung (Zuweisung) ───────────────────────────────────────────
 // Wer einen Space öffnet, wird den offenen Vorschlägen als Bearbeiter zugewiesen; andere Prüfer sehen „in Bearbeitung von @x“
@@ -94,11 +95,8 @@ function syncBar() {
   bar.enable('later', open); bar.enable('reject', open); bar.enable('undo', canUndo());
   syncOk();
 }
-/** „übernehmen“ (y) erst, wenn sich etwas ändert: Vorschlag, Einsendung oder eigene Eingabe. Gilt für beide Leisten (unten und in der Einsendung) */
-function syncOk() {
-  const differs = !!$('sp-rows').querySelector('tr[data-key].differs');
-  for (const b of document.querySelectorAll('#sp-card .sp-actions button[data-act="ok"]')) b.disabled = !differs;
-}
+/** „übernehmen“ (y) erst, wenn sich etwas ändert: Vorschlag, Einsendung oder eigene Eingabe */
+function syncOk() { bar.enable('ok', !!page.rows.querySelector('tr[data-key].differs')); }
 
 // ─── Laden ───────────────────────────────────────────────────────────────
 async function loadIssues() {
@@ -346,39 +344,39 @@ function show(restore = null) {
   const pos = state.queue.indexOf(id);
   $('counter').textContent = id == null ? '' : `${pos + 1} /${state.queue.length}`;
   if (id == null) {
-    $('sp-card').hidden = true; $('sp-title').hidden = true; $('sp-done').hidden = false;
+    $('sp-card').hidden = true; $('sp-done').hidden = false;
     $('sp-done').textContent = state.mode === 'all' ? 'Alles geprüft — keine offenen Vorschläge.' : `Keine offenen Vorschläge für „${FIELDS.find(f => f.key === state.mode)?.label}“.`;
     return;
   }
-  $('sp-done').hidden = true; $('sp-card').hidden = false; $('sp-title').hidden = false;
+  $('sp-done').hidden = true; $('sp-card').hidden = false;
   if (state.claimed && state.claimed.id !== id) release();
   const sp = spaceModel(id);
-  const a = $('sp-link'); a.textContent = `#${id} ${sp.name}`;   // „Inaktiv“ zeigt das Schild daneben (spaces.css)
-  if (isHttp(sp.website)) a.href = sp.website; else a.removeAttribute('href');
   const l = sp.loc;
-  $('sp-meta').textContent = [l.loc?.city, l.loc?.country, `Stand ${formatEditDate(l.dates?.['space.edited.latest'])}`].filter(Boolean).join(' · ');
   if (paneEnabled() && isHttp(sp.website)) loadPane(sp.website, 'Webseite');   // Standard: Webseite des Space im Seitenfenster
   // Zeilen beim Aufbau MERKEN (statt später per DOM-Abfrage suchen): immun gegen verschachtelte <tr> (Beleg-Tabellen) u. Ä.
   const trs = FIELDS.map(f => buildRow(f, sp, restore));
   state.rows = new Map(FIELDS.map((f, i) => [f.key, { tr: trs[i], number: sp.proposals[f.key]?.number ?? null }]));
   // Eine Einsendung ist DIESELBE Seite, mit den eingesendeten Werten vorbelegt; eigene Vorschläge folgen nach der Entscheidung
   const item = state.groups.get(id)?.extern?.[0];
-  const outside = item ? externalRows(item, applyEnrichment(state.locations.get(id), state.enrichment[String(id)]), {
-    gh, audit, later, undo, canUndo: canUndo(),
+  state.extern = item ? externalRows(item, applyEnrichment(state.locations.get(id), state.enrichment[String(id)]), {
+    gh, audit, msg, busy: on => { bar.enable('ok', !on); bar.enable('reject', !on); },
     toast: (text, tone) => { if (tone !== 'no') toast(text, tone); },   // Verworfenes meldet finishExtern selbst, mit „Rückgängig“
     done: finishExtern(id),
-  }) : [];
+  }) : null;
   // Dieselbe Reihenfolge wie in einer Einsendung: Grunddaten, dann die Eigenschaften
   state.base = item ? null : ownBaseRows(applyEnrichment(state.locations.get(id), state.enrichment[String(id)]));
   const baseRows = state.base?.rows.map(r => r.tr) ?? [];
   if (state.mode !== 'all') for (const tr of baseRows) tr.dataset.off = 'true';
   const loc = state.locations.get(id)?.loc, stored = loc?.lat && loc?.long ? [Number(loc.lat), Number(loc.long)] : null;
-  $('sp-rows').replaceChildren(...columns(withMap(item ? outside : activeFirst([...baseRows, ...trs]), { before: stored, toast })));
+  page.show({
+    name: `#${id} ${sp.name}`,   // „Inaktiv“ zeigt das Schild daneben (spaces.css)
+    url: sp.website,
+    sub: [l.loc?.city, l.loc?.country, `Stand ${formatEditDate(l.dates?.['space.edited.latest'])}`].filter(Boolean).join(' · '),
+    trs: state.extern?.trs ?? activeFirst([...baseRows, ...trs]),
+    stored, rates: state.rates, freeId: sp.id, issue: sp.proposals.workshops?.number, alive: () => state.current === id, gh, toast,
+  });
   $('sp-card').classList.toggle('has-extern', !!item);
-  $('sp-card').classList.toggle('only-extern', !!item);   // dann gilt nur die Leiste unten der Einsendung
   syncBar();
-  const shown = item ? new Map(outside.filter(tr => tr.dataset.key).map(tr => [tr.dataset.key, tr])) : new Map([...state.rows].map(([key, r]) => [key, r.tr]));
-  $('sp-free').replaceChildren(freeText({ rowEl: key => shown.get(key), id: sp.id, website: sp.website, issue: sp.proposals.workshops?.number, alive: () => state.current === id, gh, toast }));
   msg('');
   const lock = spaceLock(state.groups.get(id), me()?.login);
   if (lock) msg(`⚠ @${lock.by} bearbeitet diesen Space gerade (seit ${lock.minutes} min) — abstimmen oder „später“ nehmen.`);
@@ -418,10 +416,7 @@ async function decide(kind) {
   if (kind === 'ok' && bar.button.ok.disabled) return;
   const sp = spaceModel();
   // Liegt eine Einsendung vor, ist sie die Seite: die gewohnten Tasten und Knöpfe gelten ihr
-  if (state.groups.get(state.current)?.extern?.length) {
-    const button = $('sp-rows').querySelector(`.extern-actions button[data-act="${kind === 'reject' ? 'reject' : 'ok'}"]`);
-    if (button) { button.click(); return; }
-  }
+  if (state.extern) { if (!bar.button[kind].disabled) await state.extern[kind === 'reject' ? 'reject' : 'accept'](); return; }
   const stale = [...state.rows].some(([key, r]) => r.number !== (sp.proposals[key]?.number ?? null));   // Vorschlags-Nummern beim Aufbau ↔ jetzt
   if (stale) { msg('Die Vorschläge zu diesem Space haben sich inzwischen geändert — bitte mit ↻ neu laden (Eingaben gehen dabei verloren).'); return; }
   let rows = readRows();
@@ -549,7 +544,7 @@ export async function activate() {
   $('spaces-view').hidden = false;
   clearPane(); movePane($('sp-layout'));   // das Seitenfenster war vielleicht in einem anderen Reiter
   buildModeBar();
-  if (!state.loaded) { $('sp-done').hidden = false; $('sp-done').textContent = 'Lade …'; $('sp-card').hidden = true; $('sp-title').hidden = true; await reload({ quiet: true }); }
+  if (!state.loaded) { $('sp-done').hidden = false; $('sp-done').textContent = 'Lade …'; $('sp-card').hidden = true; await reload({ quiet: true }); }
   else { rebuild(); show(); reload({ quiet: true, rerender: false }); }   // still nachladen: Formular bleibt, Pläne nutzen frische Bodys
   ctx.onChange?.();
 }
@@ -572,10 +567,10 @@ function trackStickyOffsets() {
 
 export function initSpaces(context) {
   ctx = context;
-  bar = actionBar({ ok: () => decide('ok'), reject: () => decide('reject'), later, undo });
-  // jede Zeile meldet „geändert“ über ihre Klasse (rows.js, updateRow) — ein Beobachter für alle Ansichten
-  new MutationObserver(syncOk).observe($('sp-rows'), { subtree: true, childList: true, attributeFilter: ['class'] });
-  $('sp-bar').replaceWith(bar.el);
+  page = spacePage($('sp-card'), { ok: () => decide('ok'), reject: () => decide('reject'), later, undo }, { ids: true, keys: 'modes' });
+  bar = page.bar;
+  // jede Zeile meldet „geändert“ über ihre Klasse (rows.js, updateRow)
+  new MutationObserver(syncOk).observe(page.rows, { subtree: true, childList: true, attributeFilter: ['class'] });
   $('sp-find').addEventListener('change', e => openSpace(e.target.value));
   document.addEventListener('keydown', onKey);
   initPane();
