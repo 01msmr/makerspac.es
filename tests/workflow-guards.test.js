@@ -113,3 +113,13 @@ test('Von außen bestimmte Werte (Issue, PR, Kommentar) stehen nie in einer Befe
     }
   }
 });
+
+test('Formular-Einsendungen gehen nur nach Freigabe durch Schreibrechte nach main', () => {
+  const read = f => readFileSync(new URL(`../.github/${f}`, import.meta.url), 'utf8');
+  assert.doesNotMatch(read('ISSUE_TEMPLATE/add-makerspace.yml'), /(add|update)-space/, 'die Vorlage darf die Freigabe nicht selbst setzen');
+  for (const f of ['workflows/add-makerspace-pr.yml', 'workflows/update-makerspace-pr.yml']) {
+    const text = read(f);
+    assert.match(text, /collaborators\/\$SENDER\/permission/, f);
+    assert.match(text, /needs: gate\n {4}if: needs\.gate\.outputs\.ok == 'true'/, f);
+  }
+});

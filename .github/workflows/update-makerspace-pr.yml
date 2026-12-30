@@ -13,8 +13,24 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  update-pr:
+  # Freigabe nur durch Schreibrechte: diese Abläufe committen nach main. Ein Label aus Vorlage oder Link zählt nicht.
+  gate:
     if: github.event.label.name == 'update-space'
+    runs-on: ubuntu-latest
+    outputs:
+      ok: ${{ steps.perm.outputs.ok }}
+    steps:
+      - id: perm
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SENDER: ${{ github.event.sender.login }}
+        run: |
+          role=$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$SENDER/permission" --jq .permission || echo none)
+          case "$role" in admin|write) echo "ok=true" ;; *) echo "ok=false" ;; esac >> "$GITHUB_OUTPUT"
+
+  update-pr:
+    needs: gate
+    if: needs.gate.outputs.ok == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: write
