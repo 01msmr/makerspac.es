@@ -24,7 +24,8 @@ const styleTranslationMap = {
  */
 export function buildPopupHTML(location, opts = {}) {
   const spaces = spaceAndMates(location, opts.all ?? appContext.locationById.values());
-  return spaces.map((space, i) => spaceBlock(space, opts, spaces.slice(0, i).filter(other => sharesRooms(space, other)))).join('');   // der Hinweis nur einmal: beim unteren
+  const shared = spaces.some(a => spaces.some(b => a !== b && sharesRooms(a, b)));   // nur, wenn im Admin angehakt
+  return (shared ? `<div class="popup-shared"><b>${appContext.i18n?.t('popup.sharedRooms') ?? ''}</b></div>` : '') + spaces.map(space => spaceBlock(space, opts)).join('');
 }
 
 /**
@@ -35,7 +36,7 @@ export function buildPopupHTML(location, opts = {}) {
  *   editable: Stift „Eintrag bearbeiten“ in der Titelzeile, hinter dem Namen (nur Hauptkarte; der Embed hat kein Overlay)
  * @returns {string}
  */
-function spaceBlock(location, opts = {}, sharing = []) {
+function spaceBlock(location, opts = {}) {
   const { bookmarkManager = null, editable = false } = opts;
   const t = (key) => appContext.i18n ? appContext.i18n.t(key) : '';
 
@@ -123,7 +124,6 @@ function spaceBlock(location, opts = {}, sharing = []) {
         </div>
         ${workshopsHtml}
       </div>
-      ${sharing.length ? `<div class="popup-shared">${t('popup.sharedRooms').replace('{name}', sharing.map(s => AppConfig.escapeHtml(s.name)).join(', '))}</div>` : ''}
       <div class="popup-visit">
         ${weeklyHtml}
         <a href="#" class="popup-visit-row popup-street-line navigation-icon" data-service="${navService}" aria-label="Route zu ${location.name || ''}" role="tooltip" data-microtip-position="bottom">

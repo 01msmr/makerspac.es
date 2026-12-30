@@ -538,5 +538,7 @@ a.popup-visit-row:active > i { color: white; }
 .leaflet-popup-content .popup-space:not(:last-child) a#url { margin-bottom: 0; border-radius: 0; }
 .popup-space:not(:first-child) { margin: 6px -17px 0; padding: 9px 17px 0; border-top: 1px solid var(--outline-color); }   /* Trenner: dieselbe Linie wie der Rand, über die volle Breite */
 .popup-space:not(:first-child) .popup-body-grid { margin-top: 0; }
-.popup-shared { margin-bottom: 4px; font-size: .85em; opacity: .75; }
+.popup-shared { margin: -13px -17px 7px; padding: 3px 17px 4px; border-radius: calc(var(--radius-panel) - 3px) calc(var(--radius-panel) - 3px) 0 0; color: var(--bg-color); background: var(--popup-text); }   /* wie die Website-Zeile unten unter der Maus, immer; ohne Link */
+/* … und steht das Popup unter dem Pin, färbt sich die Spitze oben mit */
+.leaflet-popup.popup-flipped:has(.popup-shared) .leaflet-popup-tip { background-color: var(--popup-text); }
 }
