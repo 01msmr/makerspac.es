@@ -28,7 +28,7 @@ export const FIELDS = [
   { key: 'weekly', label: 'Wöchentliches Treffen', parse: parseWeeklyIssue, title: 'Treffen-Daten:', labels: ['weekly-data'], query: 'weekly-data' },
   { key: 'init', label: 'Gründung', parse: parseWeeklyIssue, title: 'Treffen-Daten:', suffix: ' (Gründung)', labels: ['weekly-data'], query: 'weekly-data' },   // eigenes Issue mit nur `space.init`
   { key: 'disabled', label: 'Aktiv', parse: parseDisabledIssue, title: 'Deaktiviert:', labels: ['data-update'], query: 'data-update', noMode: true },   // Häkchen je Space; keine eigene Bearbeiten-Auswahl
-  { key: 'sharesWith', label: 'Teilt Räume', parse: parseSharesIssue, title: 'Teilt Räume:', labels: ['data-update'], query: 'data-update', noMode: true },   // nur bei gleichem Pin angeboten
+  { key: 'sharesWith', label: 'teilt Räume', parse: parseSharesIssue, title: 'Teilt Räume:', labels: ['data-update'], query: 'data-update', noMode: true },   // nur bei gleichem Pin angeboten
 ];
 /** Eigenschaften, deren vorhandener Wert im Admin entfernt werden darf (Weekly: eigener Wert „kein weekly“) */
 const REMOVABLE = new Set(['workshops', 'calendar', 'disabled', 'sharesWith']);
