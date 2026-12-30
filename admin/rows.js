@@ -210,7 +210,10 @@ export function withMap(trs, { before = null, toast } = {}) {
   for (const i of [lat, long]) i.closest('tr').addEventListener('input', show);
   const row = el('tr', { className: trs[at].classList.contains('extern') ? 'extern sp-map' : 'sp-map' }, el('td', { colSpan: 4 }, fromAddress, box));
   if (trs[at].dataset.off) row.dataset.off = trs[at].dataset.off;
-  return [...trs.slice(0, at + 1), row, ...trs.slice(at + 1)];
+  const out = [...trs.slice(0, at + 1), row, ...trs.slice(at + 1)];
+  const rooms = out.find(tr => tr.dataset.key === 'sharesWith');   // hängt am Pin: steht unter der Karte
+  if (rooms) { out.splice(out.indexOf(rooms), 1); out.splice(out.indexOf(row) + 1, 0, rooms); }
+  return out;
 }
 
 /** Kopfzeile eines Eintrags von außen: Absender, was es ist, Issue */
