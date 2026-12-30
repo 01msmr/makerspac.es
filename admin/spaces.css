@@ -69,8 +69,7 @@
 :is(#sp-title a, a.ext-open)[href]::after { content: "\f08e"; margin-left: .45em; font-family: "Font Awesome 7 Free"; font-weight: 900; font-size: .75em; vertical-align: .25em; }   /* externer Link: Pfeil rechts oben (Icon-Subset) */
 :is(#sp-title a, a.ext-open)[href]:hover { filter: brightness(1.12); }
 #sp-title a[href] { padding: .3rem .8rem; }
-#bar > #sp-title { flex: 0 1 auto; }
-#sp-meta { margin: 0 0 .5rem; color: var(--hover-text-color); }
+#sp-meta { margin: 0 0 0 auto; color: var(--hover-text-color); }
 
 /* Quell-Icons: gefüllt = vorhanden · gestrichelt = nur vermutet (aus Vorschlag) */
 
@@ -121,7 +120,7 @@
   .sp-actions button:is([data-tone="no"], [data-tone="neutral"]) :is(i, .glyph) { display: inline; }
   .sp-actions button:is([data-tone="no"], [data-tone="neutral"]) span { display: none; }
   :is(#sp-rows, .sp-rows), :is(#sp-rows, .sp-rows) tbody, :is(#sp-rows, .sp-rows) tr, :is(#sp-rows, .sp-rows) th, :is(#sp-rows, .sp-rows) td { display: block; width: auto; }
-  :is(#sp-rows, .sp-rows) tr { padding: .4rem 0; border-bottom: 1px solid var(--dropdown-alt-border); }
+  :is(#sp-rows, .sp-rows) tr { padding: .4rem 0; }
   :is(#sp-rows, .sp-rows) th, :is(#sp-rows, .sp-rows) td { border: 0; padding: .15rem .25rem; }
   :is(#sp-rows, .sp-rows) th { width: auto; }
   :is(#sp-rows, .sp-rows) input[type="text"] { width: 100%; max-width: 100%; box-sizing: border-box; }
@@ -167,7 +166,7 @@
 /* [data-key]: nur Eigenschaftszeilen — die Zeilen der eingebetteten Beleg-Tabellen bleiben normale Tabellenzeilen */
 /* Desktop: links eine schmale Spalte mit Eigenschaft, „Aktuell“ und „übernehmen“ untereinander; Eingaben und Belege bekommen den ganzen Rest */
 @media (min-width: 768px) {
-  :is(#sp-rows, .sp-rows) tr[data-key] { display: grid; grid-template-columns: 5.6rem minmax(0, 1fr); grid-template-rows: auto auto 1fr; column-gap: .5rem; padding: .3rem 0; border-bottom: 1px solid var(--dropdown-alt-border); }
+  :is(#sp-rows, .sp-rows) tr[data-key] { display: grid; grid-template-columns: 5.6rem minmax(0, 1fr); grid-template-rows: auto auto 1fr; column-gap: .5rem; padding: .3rem 0; }
   :is(#sp-rows, .sp-rows) th, :is(#sp-rows, .sp-rows) td { border: 0; width: auto; min-width: 0; }
   :is(#sp-rows, .sp-rows) th { grid-column: 1; grid-row: 1; padding: .2rem 0 .2rem .25rem; font-size: .78rem; white-space: normal; }
   :is(#sp-rows, .sp-rows) td.cur { grid-column: 1; grid-row: 2; align-self: start; padding: .15rem .3rem; font-size: .8rem; word-break: break-word; }
@@ -280,9 +279,7 @@
 /* Handy, Reiter „Spaces“: Name | Suche Zähler ↻ · Auswahlzeile · Reiter (admin.js placeMeta) */
 @media (max-width: 767px) {
   #bar.phone-head > * { order: 6; }
-  #bar.phone-head > #sp-title { order: 0; flex: 0 1 auto; min-width: 0; }
-  #bar.phone-head > #sp-find-box { order: 1; flex: 0 1 7.5rem; margin-left: auto; }
-  #bar.phone-head > #sp-find-box:focus-within { flex: 1 1 0; }   /* betreten: nimmt den freien Platz */
+  #bar.phone-head > #sp-find-box { order: 1; flex: 1 1 7.5rem; max-width: none; }
   #bar.phone-head > #counter { order: 2; display: inline; }
   #bar.phone-head > #refresh { order: 3; flex: 0 0 36px; }
   #bar.phone-head > #sp-mode { order: 4; flex: 1 1 100%; }
@@ -374,4 +371,14 @@ body:has(#spaces-view:not([hidden]) #sp-card:not([hidden]) .off-check input[valu
   #sp-main { flex: 0 1 var(--card-w); min-width: 0; }
   #sp-pane { flex: 1 1 var(--sp-pane-w, 45%); max-width: none; }
 }
+/* Kartenkopf: Name links, Ort und Stand rechts */
+#sp-head { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1rem; margin: 0 0 .5rem; }
+#bar > #sp-mode { flex: 1 1 100%; }
+/* Zeilen ohne Trennstriche, jede zweite Sichtzeile hellgrau (Paare wie Straße/Hausnr. zählen als eine). Der Schatten verbreitert den Streifen, ohne Felder zu verschieben */
+:is(#sp-rows, .sp-rows) :is(tr, th, td) { border-bottom: 0; }
+:is(#sp-rows, .sp-rows) tr:nth-child(even of tr[data-key]:not([data-key="number"], [data-key="city"], [data-key="long"])),
+:is(#sp-rows, .sp-rows) tr:nth-child(even of tr[data-key]:not([data-key="number"], [data-key="city"], [data-key="long"])) + tr:is([data-key="number"], [data-key="city"], [data-key="long"]) {
+  --zebra: color-mix(in srgb, var(--text-color) 6%, var(--dropdown-bg)); background: var(--zebra); box-shadow: -.5rem 0 0 var(--zebra), .5rem 0 0 var(--zebra); }
+/* „abmelden“ als Link neben „App zurücksetzen“ */
+#bar > #logout { border: 0; background: none; padding: 0; min-height: 0; color: var(--hover-text-color); font-size: .9em; text-decoration: underline dotted; text-underline-offset: 3px; }
 }

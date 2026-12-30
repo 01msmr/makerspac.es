@@ -46,8 +46,7 @@
 
   <section id="spaces-view" hidden>
     <div id="sp-modebar">
-      <h2 id="sp-title" hidden><a id="sp-link" target="_blank" rel="noopener noreferrer" title="Webseite des Space öffnen"></a></h2>
-      <fieldset id="sp-mode" title="Bearbeitung auf eine Eigenschaft begrenzen (Pfeiltasten ← →)">   <!-- links, direkt hinter dem Space-Namen -->
+      <fieldset id="sp-mode" title="Bearbeitung auf eine Eigenschaft begrenzen (Pfeiltasten ← →)">   <!-- steht in der Kopfzeile (admin.js placeMeta) -->
         <legend>Bearbeiten</legend>
       </fieldset>
       <span id="sp-find-box"><i class="fas fa-magnifying-glass" aria-hidden="true"></i><input id="sp-find" type="search" list="sp-find-list" placeholder="Name oder ID" aria-label="Space öffnen: Name oder ID" autocomplete="off" title="Öffnet jeden Space, auch ohne offenen Vorschlag"></span>
@@ -57,7 +56,10 @@
     <div id="sp-layout" class="sp-layout">
       <div id="sp-main">
         <main id="sp-card" class="card" hidden>
-          <p id="sp-meta"></p>
+          <div id="sp-head">
+            <h2 id="sp-title" hidden><a id="sp-link" target="_blank" rel="noopener noreferrer" title="Webseite des Space öffnen"></a></h2>
+            <p id="sp-meta"></p>
+          </div>
           <div id="sp-free"></div>
           <table id="sp-rows"></table>
           <p id="sp-msg" role="status"></p>
