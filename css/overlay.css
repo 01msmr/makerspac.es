@@ -722,7 +722,7 @@
 /* Nur das Tagesdatum bleibt beim Scrollen unter der Reiterleiste stehen (sticky im Scroll-Bereich des Overlays);
    die Monatsüberschrift scrollt normal. Nicht beide gleichzeitig. */
 
-.changes-month-title { margin-top: 1.6em; }
+.changes-month-title { margin-top: 1.6em; font-size: 1.8em; }
 
 /* direkt unter der Infozeile (embed, über, news): kein großer Abstand mehr */
 
@@ -736,7 +736,7 @@
   display: block;
   margin: 0;
   padding: .55em 0 .3em;
-  font-size: 1.7em;
+  font-size: 1.45em;
   font-weight: 800;
   background: var(--bg-color);   /* deckt die darunter scrollenden Einträge ab */
 }
