@@ -41,7 +41,6 @@ export function aboutPanel() {
       <h3 class="embed-h3">${a.hackH}</h3><p>${a.hackP}</p>
       <h3 class="embed-h3">${a.diffH}</h3><p>${a.diffP}</p>
       <p style="margin-top:24px;"><a href="/" class="embed-cta-link">${a.cta}</a></p>
-      <p class="embed-cta-more"><a href="/${appContext.i18n?.currentLang === 'de' ? 'de' : 'en'}/">${a.list}</a></p>
     </div>`);
 }
 
