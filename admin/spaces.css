@@ -291,7 +291,7 @@
   #bar.phone-head ~ #spaces-view #sp-modebar { display: none; }
 }
 /* Schlank (zwei Tabs nebeneinander am Laptop); nur kurze Paare stehen nebeneinander und brechen bei Platzmangel um */
-:is(#sp-rows, .sp-rows), :is(#sp-rows, .sp-rows) tbody { display: flex; flex-wrap: wrap; align-content: flex-start; max-width: 36rem; }
+:is(#sp-rows, .sp-rows), :is(#sp-rows, .sp-rows) tbody { display: flex; flex-wrap: wrap; align-content: flex-start; max-width: var(--content-w); }
 :is(#sp-rows, .sp-rows) tr { flex: 1 1 100%; min-width: 0; }
 :is(#sp-rows, .sp-rows) tr:is([data-key="street"], [data-key="number"], [data-key="plz"], [data-key="city"], [data-key="lat"], [data-key="long"]) { flex: 0 0 50%; box-sizing: border-box; }
 :is(#sp-rows, .sp-rows) tr[data-key="street"] { flex-basis: 66%; }
@@ -360,4 +360,6 @@ body:has(#spaces-view:not([hidden]) #sp-card:not([hidden]) .off-check input[valu
 @media (max-width: 599px), (max-width: 767px) and (pointer: fine) { #sp-mode label { padding: .2rem .3rem .2rem .2rem; gap: .1rem; font-size: .85rem; } #bar.phone-head > #sp-mode { gap: .15rem; } #sp-mode input { width: .9rem; height: .9rem; } }   /* Handy: sechs Pillen in einer Zeile */
 :is(#sp-rows, .sp-rows) tr[data-key].differs > td.inp, :is(#sp-rows, .sp-rows) tr[data-key].differs.removed > td.inp { background: none; box-shadow: none; }   /* die Pille zeigt die Änderung, keine zweite Farbe dahinter */
 @media (max-width: 599px), (max-width: 767px) and (pointer: fine) { :is(#sp-rows, .sp-rows) tr[data-key="weekly"] td.inp :is(div, span):has(> select) { flex-wrap: wrap; } :is(#sp-rows, .sp-rows) tr[data-key="weekly"] td.inp select { min-width: 0; max-width: 100%; padding-inline: .6rem; } }
+:root { --content-w: 36rem; }
+#sp-card .sp-actions > :last-child { margin-right: max(0px, 100% - var(--content-w) + .5rem); }   /* Knöpfe höchstens so breit wie die Felder */
 }
