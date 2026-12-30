@@ -416,4 +416,5 @@ th > .inline-open:not([href]) { display: none; }
 /* Auswahllisten: der umgestaltbare Standard (base-select) hält auch beim Pfeil den Innenabstand ein; die Liste selbst bleibt die des Systems.
    Browser ohne ihn zeigen den gewohnten Pfeil, die Funktion ist dieselbe. */
 :is(#sp-rows, .sp-rows) select:not([multiple]) { appearance: base-select; padding-right: 1rem; align-items: center; gap: .6rem; }
+:is(#sp-rows, .sp-rows) select::picker-icon { content: "\f107"; font-family: "Font Awesome 7 Free"; font-weight: 900; font-size: 1.15em; line-height: 1; }   /* der klassische Winkel (Icon-Subset, fa-angle-down) */
 }
