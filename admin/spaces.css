@@ -287,6 +287,9 @@
   #bar.phone-head > #sp-mode { order: 3; }
   #bar.phone-head > #tabs { order: 4; flex: 0 1 auto; }
   #bar.phone-head > #sp-find-box { order: 5; flex: 0 1 7.5rem; margin-left: auto; }   /* kurz und ganz rechts: Luft nach den Reitern */
+  /* betreten: an Ort und Stelle auf die ganze Zeile, die Reiter weichen so lange */
+  #bar.phone-head:has(#sp-find:focus) > #tabs { display: none; }
+  #bar.phone-head > #sp-find-box:focus-within { flex: 1 1 0; }
   #bar.phone-head > .grow { display: none; }   /* sonst nimmt der Füller den Platz und die Suche steht nicht rechts */
   #bar.phone-head ~ #spaces-view #sp-modebar { display: none; }
 }
