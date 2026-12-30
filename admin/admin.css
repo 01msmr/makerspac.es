@@ -108,21 +108,9 @@ tr.warn th::after { content: " ⚠"; color: var(--space-unknown); }
 #reset-app-foot, #foot .aux-link { margin-right: 1rem; align-self: center; }
 @media (pointer: coarse), (max-width: 767px) { #reset-app, .aux-header { display: none; } }
 
-/* Reiter „Kandidaten“ (candidates.js): Felder nebeneinander, so viele wie passen */
-#cand { margin: .5rem 0; max-width: 60rem; }
-#cand summary { cursor: pointer; margin: .75rem 0 .5rem; color: var(--hover-text-color); }
-#cand fieldset { margin: .75rem 0 0; padding: .5rem .75rem .75rem; border: 1px solid var(--dropdown-border); border-radius: 8px; }
-#cand legend { font-weight: 700; padding: 0 .3rem; }
-#cand-map { height: 18rem; margin-top: .6rem; border-radius: 8px; z-index: 0; }
-#inbox .pane-link[aria-pressed="true"] { font-weight: 700; }
-.cand-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: .6rem 1rem; }
-#cand label { display: flex; flex-direction: column; gap: .2rem; min-width: 0; color: var(--hover-text-color); }
-#cand details > .hint { margin: .9rem 0 .35rem; }
-.cand-workshops { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: .3rem 1rem; }
-#cand .cand-workshops label { flex-direction: row; align-items: center; color: var(--text-color); }
-#cand .cand-workshops input { width: auto; }
-#cand label button { font: inherit; padding: .4rem .5rem; border-radius: 8px; }
-#cand input, #cand select { font: inherit; width: 100%; box-sizing: border-box; padding: .4rem .5rem; color: var(--text-color); background: var(--bg-color); border: 1px solid var(--dropdown-border); border-radius: 8px; }
+/* Reiter „Kandidaten“ (candidates.js): dieselben Zeilen wie jede Space-Seite, dazu die Karte */
+#cand { margin: .5rem 0; }
+#cand-map { height: 18rem; margin-top: .3rem; border-radius: 8px; z-index: 0; }
 #cand-links a { margin-right: 1rem; }
 #cand-errors { color: var(--space-closed); font-weight: 700; min-height: 1.2em; margin: .3rem 0; }
 
@@ -138,8 +126,8 @@ body.swap :is(#spaces-view, #in-layout, #sp-title) { visibility: hidden; }
 .card.has-extern { border: 3px solid var(--space-unknown); }
 tr.extern-actions > td { border-bottom: 4px solid var(--space-unknown); padding-bottom: .6rem; }
 .ext-open { margin-left: .5rem; white-space: nowrap; }
-.ext-table { border-collapse: collapse; width: 100%; margin-top: .4rem; }
-.ext-table :is(th, td) { text-align: left; vertical-align: top; padding: .3rem .5rem; }
-.ext-table td.cur:empty, .ext-table input[type="checkbox"] + span:empty { display: none; }
+.sp-rows { border-collapse: collapse; width: 100%; margin-top: .4rem; }
+.sp-rows :is(th, td) { text-align: left; vertical-align: top; padding: .3rem .5rem; }
+.sp-rows td.cur:empty, .sp-rows input[type="checkbox"] + span:empty { display: none; }
 .ext-problem { margin: .35rem 0 0; color: var(--space-closed); font-weight: 600; white-space: pre-line; }
 }

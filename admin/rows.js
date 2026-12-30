@@ -1,7 +1,7 @@
 // rows.js — die Zeilen eines Space: Eingaben, Lesen, Markieren. EINE Definition für eigene Vorschläge (spaces.js) und Einsendungen (external.js).
 
 import { WORKSHOP_TYPES } from '../js/data/workshop-types.js';
-import { TIMES } from '../js/shared/space-fields.js';
+import { COUNTRIES, SPACE_STYLES, TIMES } from '../js/shared/space-fields.js';
 import { withScheme } from '../js/shared/submission-check.js';
 import { WEEKDAY_CHOICES } from './admin-lib.js';
 
@@ -110,3 +110,76 @@ export function markChanged(tr, sp) {
     mark(tr.querySelector('.inp select, input[type="text"]'), v !== cur);
   }
 }
+
+// ─── Die Seite eines Space: eine Reihenfolge, ein Aufbau ─────────────────
+/** Grunddaten: [Zeile, Feld im Issue, Beschriftung, heutiger Wert, Auswahl]. Danach folgen die Eigenschaften (spaces-lib FIELDS). */
+export const BASE = [
+  ['name', 'Name', 'Name', s => s.name],
+  ['website', 'Website (URL)', 'Website', s => s.link?.url],
+  ['linkText', 'Link display text', 'Linktext', s => s.link?.text],
+  ['street', 'Street', 'Straße', s => s.loc?.street?.name],
+  ['number', 'Street number', 'Hausnr.', s => s.loc?.street?.number],
+  ['ext', 'Address addition', 'Zusatz', s => s.loc?.street?.ext],
+  ['plz', 'Postal code', 'PLZ', s => s.loc?.plz],
+  ['city', 'City', 'Ort', s => s.loc?.city],
+  ['country', 'Country', 'Land', s => s.loc?.country, [...COUNTRIES, 'other']],
+  ['lat', 'Latitude', 'Breite', s => s.loc?.lat],
+  ['long', 'Longitude', 'Länge', s => s.loc?.long],
+  ['style', 'Style', 'Art', s => s.style, SPACE_STYLES],
+];
+export const ADDRESS = new Set(['street', 'number', 'plz', 'city', 'country']);
+
+export const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+export const isHttp = u => /^https?:\/\/\S+$/.test(u || '');
+export const openLink = (url, text = 'öffnen ↗︎') => el('a', { href: url, target: '_blank', rel: 'noopener noreferrer', textContent: text, className: 'ext-open' });
+const isRemoval = (key, v) => (key === 'workshops' ? !v.length : key === 'weekly' ? v.day === 'none' : key === 'disabled' ? v === true : v === '');
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+/** Gerüst jeder Zeile: Name · bisher · Eingabe · Häkchen */
+export function rowShell(key, title) {
+  const tr = el('tr'), cur = el('td', { className: 'cur' }), inp = el('td', { className: 'inp' }), inc = el('td', { className: 'inc' });
+  tr.dataset.key = key;
+  tr.append(el('th', { textContent: title }), cur, inp, inc);
+  return { tr, cur, inp, inc };
+}
+
+/**
+ * Eine änderbare Zeile: alt links, neu in der Eingabe; Änderung grün/alt rot, Löschung ganz rot, Unverändertes blass.
+ * `space: false` = neuer Space (nichts zu vergleichen). `sent` = kommt aus einer Einsendung („Neu“, immer mit Häkchen).
+ */
+export function editRow({ key, title, options = null, today, value = today, space = true, sent = false, hint = '', check = true }) {
+  const { tr, cur, inp, inc } = rowShell(key, title);
+  Object.assign(tr.dataset, { proposal: sent ? '1' : '0', off: 'false' });
+  const isUrl = URL_KEYS.has(key);
+  if (space) {
+    const shown = currentText(key, today);
+    cur.append(el('small', { className: 'cur-label', textContent: 'Bisher' }), shown || el('span', { className: 'none', textContent: '–' }));
+    if (isUrl && isHttp(today)) cur.append(' ', openLink(today));
+  }
+  const note = el('small', { className: 'row-hint' });
+  inp.append(note, buildInputs(key, value, options));
+  const include = el('input', { type: 'checkbox', checked: true, ariaLabel: `${title} übernehmen` }), word = el('span'), box = el('label', {}, include, word);
+  if (check) inc.append(box);
+  if (isUrl) {
+    const link = openLink('');
+    const sync = () => { const u = readValue(tr); link.hidden = !isHttp(u); if (!link.hidden) link.href = u; };
+    tr.addEventListener('input', sync); inp.append(link); sync();
+  }
+  const changed = () => !same(readValue(tr), today);
+  const paint = () => {
+    if (key === 'weekly') syncWeeklyTime(tr);
+    const diff = changed(), removed = diff && space && isRemoval(key, readValue(tr));
+    if (space) {
+      markChanged(tr, { current: { [key]: today } });
+      for (const [name, on] of [['differs', diff], ['removed', removed], ['same', !diff]]) tr.classList.toggle(name, on);
+    }
+    note.textContent = removed ? (key === 'disabled' ? 'Wird deaktiviert' : 'Wird entfernt') : sent ? 'Neu' : hint;
+    box.hidden = !sent && !diff;
+    word.textContent = include.checked ? 'übernehmen' : 'verwerfen';
+  };
+  tr.addEventListener('input', paint); tr.addEventListener('change', paint);
+  paint();
+  /** Nach dem Setzen von außen (Ausfüllen aus den Koordinaten) */
+  return { key, tr, sent, include, changed, paint, value: () => readValue(tr), set: v => { writeValue(tr, v); paint(); } };
+}
+

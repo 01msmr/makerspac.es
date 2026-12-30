@@ -2,8 +2,8 @@
 // Läuft IM Admin (admin.js: Login/Token, Daten, Toasts, Übernehmen). Schreibt NUR Issues (Label/Body/Status/neu anlegen);
 // Daten schreibt ausschließlich der Apply-Workflow (adr/006).
 import { actionBar, actionForKey } from './actions.js';
-import { externalRows } from './external.js';
-import { WEEKDAYS, dayName, currentText, buildInputs, syncWeeklyTime, readValue, writeValue, markChanged } from './rows.js';
+import { externalRows, ownBaseRows } from './external.js';
+import { WEEKDAYS, dayName, currentText, buildInputs, syncWeeklyTime, readValue, writeValue, markChanged, rowShell, el, isHttp } from './rows.js';
 import { externalUpdate } from './admin-lib.js';
 import { applyEnrichment } from '../js/data/enrichment-merge.js';
 import { swap } from './swap.js';
@@ -184,7 +184,6 @@ const svgGlobe = () => {
   }
   return s;
 };
-const isHttp = u => /^https?:\/\/\S+$/.test(u || '');
 
 function spaceModel(id = state.current) {
   const loc = state.locations.get(id) ?? { ID: id, name: `ID ${id}` };
@@ -222,7 +221,6 @@ function renderSources(sp) {
 // ─── Belege & Prüfhinweise (je Eigenschaft, unter deren Zeile) ───────────
 // Zeigt, WARUM ein Wert vorgeschlagen wurde (Fundstellen), warum ein Vorschlag zuvor nicht übernommen wurde (Bot-Kommentar)
 // und den Live-Vergleich des SpaceAPI-Endpoints mit unseren Daten. Nur textContent; async-Teile prüfen, ob der Space noch aktuell ist.
-const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 const evBox = (title, ...kids) => { const d = el('details', { open: true }, el('summary', { textContent: title })); d.append(...kids); return d; };
 
 /** Einheitliche Begriffe für „heutiger Stand“ und „neuer Wert“ in allen Zeilen */
@@ -322,6 +320,7 @@ function updateRow(tr, sp) {
     label.classList.toggle('rej', removing);
     tr.classList.toggle('gap', !diff && isImportantEmpty(key, value, state.rates));
   }
+  tr.classList.toggle('same', !tr.classList.contains('differs') && !tr.classList.contains('gap'));   // Unverändertes tritt zurück, wie in jeder Space-Ansicht
 }
 
 /** Vorauswahl ohne schwach belegte Workshop-Typen (bereits eingetragene bleiben) */
@@ -333,16 +332,12 @@ function withoutWeak(key, value, sp) {
 }
 
 function buildRow(f, sp, restore) {
-  const tr = document.createElement('tr');
-  tr.dataset.key = f.key;
   const p = sp.proposals[f.key];
+  const { tr, cur, inp, inc } = rowShell(f.key, f.label.replace('Wöchentliches', 'Wöchent\u00ADliches'));
   tr.dataset.proposal = p ? '1' : '0';
   tr.dataset.number = p ? String(p.number) : '';
-  const th = Object.assign(document.createElement('th'), { textContent: f.label.replace('Wöchentliches', 'Wöchent\u00ADliches') });
-  const cur = document.createElement('td'); cur.className = 'cur';
   const ct = currentText(f.key, sp.current[f.key]);
   if (ct) cur.textContent = ct; else cur.append(Object.assign(document.createElement('span'), { className: 'none', textContent: '–' }));
-  const inp = document.createElement('td'); inp.className = 'inp';
   const initial = restore?.[f.key]?.value ?? (p ? withoutWeak(f.key, displayValue(f.key, p), sp) : sp.current[f.key]);
   const inputs = buildInputs(f.key, initial);
   if (p) {
@@ -354,12 +349,10 @@ function buildRow(f, sp, restore) {
   }
   inp.append(inputs);
   inp.append(...evidenceFor(f.key, sp));   // Belege direkt unter dem jeweiligen Vorschlag
-  const inc = document.createElement('td'); inc.className = 'inc';
   const label = document.createElement('label');
   const cb = Object.assign(document.createElement('input'), { type: 'checkbox', checked: restore?.[f.key] ? restore[f.key].include : !!p });
   label.append(cb, Object.assign(document.createElement('span'), { textContent: '' }));
   inc.append(label);
-  tr.append(th, cur, inp, inc);
   const off = state.mode !== 'all' && state.mode !== f.key;
   tr.dataset.off = String(off);
   tr.querySelectorAll('input, select, textarea, button').forEach(el => { el.disabled = off; });
@@ -400,7 +393,11 @@ function show(restore = null) {
     toast: (text, tone) => { if (tone !== 'no') toast(text, tone); },   // Verworfenes meldet finishExtern selbst, mit „Rückgängig“
     done: finishExtern(id),
   }) : [];
-  $('sp-rows').replaceChildren(...(item ? outside : trs));
+  // Dieselbe Reihenfolge wie in einer Einsendung: Grunddaten, dann die Eigenschaften
+  state.base = item ? null : ownBaseRows(applyEnrichment(state.locations.get(id), state.enrichment[String(id)]));
+  const baseRows = state.base?.rows.map(r => r.tr) ?? [];
+  if (state.mode !== 'all') for (const tr of baseRows) tr.dataset.off = 'true';
+  $('sp-rows').replaceChildren(...(item ? outside : [...baseRows, ...trs]));
   $('sp-card').classList.toggle('has-extern', !!item);
   $('sp-card').classList.toggle('only-extern', !!item);   // dann gilt nur die Leiste unten der Einsendung
   syncBar();
@@ -597,6 +594,10 @@ async function decide(kind) {
   if (kind === 'reject') rows = rows.map(r => ({ ...r, include: false }));
   const { actions, errors } = planDecision(sp, rows, state.bodies);
   if (errors.length) { msg(errors.join(' · ')); toast(errors[0], 'warn'); return; }
+  // Selbst geänderte Grunddaten gehen als Änderungs-Issue in denselben Ablauf wie eine Einsendung
+  const base = kind === 'reject' || state.mode !== 'all' ? null : state.base?.issueBody();
+  if (base?.error) { msg(base.error); toast(base.error, 'warn'); return; }
+  if (base) actions.push({ type: 'create', key: 'Grunddaten', title: `update makerspace: ${sp.name} (ID ${sp.id})`, body: base.body, labels: ['update-space'] });
   if (!actions.length) { msg('Nichts zu entscheiden — „später“ nutzen oder die Bearbeiten-Auswahl ändern.'); return; }
   state.busy = true;
   const snap = snapshot(), done = [];
@@ -613,7 +614,7 @@ async function decide(kind) {
   if (state.undo.length > 12) state.undo.shift();
   const g = state.groups.get(sp.id);
   for (const a of done) if (g && a.number) for (const k of Object.keys(g.proposals)) if (g.proposals[k].number === a.number) delete g.proposals[k];   // (altes kombiniertes Issue hängt an Weekly UND Gründung)
-  ctx.bumpOk(done.filter(a => a.type !== 'reject').length);
+  ctx.bumpOk(done.filter(a => a.type !== 'reject' && a.key !== 'Grunddaten').length);
   const count = t => done.filter(a => a.type === t).length;
   const next = state.queue[state.queue.indexOf(sp.id) + 1];
   state.pinned = null;
@@ -640,6 +641,7 @@ async function revert(rec) {
   const issue = await gh(`/repos/${REPO}/issues/${n}`);
   audit(n, 'undo');
   if (rec.type === 'create') {
+    if (issue.state_reason === 'completed') return `#${n} wurde schon übernommen`;
     if (issue.state === 'open') await gh(`/repos/${REPO}/issues/${n}`, { method: 'PATCH', body: { state: 'closed', state_reason: 'not_planned' } });
     return null;
   }
@@ -685,7 +687,7 @@ async function undo() {
     toast(`Rückgängig fehlgeschlagen: ${err.message}`, 'no'); return;
   }
   state.busy = false;
-  ctx.bumpOk(-entry.records.filter(a => a.type !== 'reject').length);
+  ctx.bumpOk(-entry.records.filter(a => a.type !== 'reject' && a.key !== 'Grunddaten').length);
   state.mode = 'all'; store.set('spaces-mode', 'all'); buildModeBar();
   state.queue = buildQueue(state.groups, state.later, 'all');
   if (!state.queue.includes(entry.spaceId)) state.queue.unshift(entry.spaceId);

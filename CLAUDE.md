@@ -51,6 +51,11 @@ oder nachbauen. Beispiel Schließen-×: `closeButtonHtml()` (`shared/close-butto
 
 **Funktion nie uneinheitlich** (Stufen, Schwellen, Zoom-Regeln, Startwerte): eine Definition für alle Geräte; eine Abweichung je Gerät nur nach Rückfrage.
 
+### Erst das Gemeinsame, dann die Unterschiede
+Zeigt oder tut eine neue Anforderung etwas, das es ähnlich schon gibt (Ansicht, Formular, Ablauf): **vor** der ersten Änderung alle Stellen suchen, die dasselbe tun, den gemeinsamen Baustein
+festlegen und nur die Unterschiede als Parameter ergänzen; die abgelöste Technik im selben Schritt entfernen. Nicht eine Ansicht nach der anderen nachbessern.
+Mit Maß: gilt für wirklich Gleiches, nicht für zufällig Ähnliches; eine kleine Korrektur an einer Stelle braucht keinen Umbau. Wäre der Umbau deutlich größer als der Wunsch, vorher in einem Satz sagen.
+
 ### Farben
 Nie Hex-Farben in JS (`AppConfig.colours.*`) und nicht in CSS, wenn eine Variable passt. **Hell und Dunkel immer gespiegelt ändern.** Alles Weitere: `.claude/rules/farben-css.md`.
 

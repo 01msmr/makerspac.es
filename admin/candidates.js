@@ -2,41 +2,49 @@
 // Pflicht: Name, Website, Adresse (Straße, PLZ, Ort) und Koordinaten (Pin auf der Karte); fehlt davon etwas, wird sie aus den Koordinaten vorgeschlagen (Photon/OpenStreetMap).
 // Schreibt NUR Issues (Text + Label „ok“, oder schließen); die ID vergibt erst tools/apply-newspace-issues.js beim Übernehmen.
 import { isoDate } from '../js/shared/submission-check.js';
+import { BASE, el, isHttp, rowShell, editRow } from './rows.js';
+import { FIELD } from './spaces-lib.js';
 import { candidateMap, coordsOfAddress } from './candidate-map.js';
 import { actionBar, actionForKey } from './actions.js';
 import { swap } from './swap.js';
 import { paneEnabled, loadPane, clearPane, pageLink } from './pane.js';
-import { WORKSHOP_TYPES } from '../js/data/workshop-types.js';
-import { REPO, SPACE_STYLES, parseNewSpaceIssue, cleanSpaceData, newSpaceBody, newSpaceErrors, newSpaceNeighbours, addressFromPhoton, OK_LABEL, WEEKDAY_CHOICES } from './admin-lib.js';
-import { TIMES, selectValue } from '../js/shared/space-fields.js';
+import { REPO, parseNewSpaceIssue, cleanSpaceData, newSpaceBody, newSpaceErrors, newSpaceNeighbours, addressFromPhoton, OK_LABEL } from './admin-lib.js';
 
-/** [Feld, Beschriftung]: oben, was zum Bestätigen zu prüfen ist (wer und wo), der Rest eingeklappt */
-const REQUIRED = [['name', 'Name'], ['website', 'Website']];
-const ADDRESS = [['street', 'Straße'], ['number', 'Hausnummer'], ['ext', 'Zusatz'], ['plz', 'PLZ'], ['city', 'Ort'], ['country', 'Land']];
-const PIN = [['lat', 'Breite'], ['long', 'Länge']];
-const OPTIONAL = [['style', 'Art'], ['linkText', 'Link-Text'], ['init', 'Gründung'], ['weekday', 'Wöchentliches Treffen'], ['time', 'Uhrzeit'],
-  ['events', 'Kalender-URL'], ['spaceapi', 'SpaceAPI-URL']];
-const CHOICES = { style: SPACE_STYLES.map(s => [s, s]), weekday: [['', '–'], ...WEEKDAY_CHOICES], time: [['', '–'], ...TIMES.map(t => [t, t])] };
 const found = new Map();   // Issue-Nummer → Anschrift aus den Koordinaten (je Seitenaufruf nur eine Abfrage)
-let restOpen = false;
 
 const HOLD_MS = 10 * 60e3;   // so lange gilt die eigene Entscheidung mehr als ein neu geladener Stand: ein Neuladen, das dabei noch lief, ist älter
 const decided = new Map();   // Issue-Nummer → Zeitpunkt
 const later = new Set();   // „später“: ans Ende, bis die Seite neu geladen wird
 const history = [];   // eigene Entscheidungen für „zurück“: Issue-Nummer, Art, Stand davor
-let view = null;           // { box, ctx, item, inputs, busy }
+let view = null;           // { box, ctx, item, rows, busy }
 
-const el = (tag, props = {}, ...children) => { const e = Object.assign(document.createElement(tag), props); e.append(...children); return e; };
-const webLink = (url, text) => (/^https?:\/\//.test(url) ? el('a', { href: url, target: '_blank', rel: 'noopener noreferrer', textContent: `${text} ↗︎` }) : '');
+const webLink = (url, text) => (isHttp(url) ? el('a', { href: url, target: '_blank', rel: 'noopener noreferrer', textContent: `${text} ↗︎` }) : '');
 
 export function renderCandidates(box, ctx) {
-  view = { box, ctx, item: null, inputs: {}, busy: false };
+  view = { box, ctx, item: null, rows: {}, busy: false };
   show();
 }
 
+/** Die Zeilen als Datensatz des Kandidaten */
 function values() {
-  const workshops = [...view.box.querySelectorAll('#cand input[name=ws]:checked')].map(i => i.value);
-  return cleanSpaceData({ ...view.item.data, ...Object.fromEntries(Object.entries(view.inputs).map(([k, i]) => [k, i.value])), workshops });
+  const v = Object.fromEntries(Object.entries(view.rows).map(([key, row]) => [key, row.value()]));
+  const { day, time } = v.weekly;
+  return cleanSpaceData({ ...view.item.data, ...v, events: v.calendar, weekday: day === 'none' ? '' : day, time: day === 'none' ? '' : time });
+}
+
+/** Zeilen in derselben Reihenfolge wie auf jeder Space-Seite: Grunddaten, dann die Eigenschaften (spaces-lib) */
+function candidateRows(d) {
+  const hint = key => (d.found.includes(key) ? 'Automatisch gefunden' : '');
+  const row = (key, title, value, options, found = key) => editRow({ key, title, options, value, today: value, space: false, check: false, hint: hint(found) });
+  const number = n => (Number.isNaN(n) ? '' : String(n));
+  return [
+    ...BASE.map(([key, , title, , options]) => row(key, title, typeof d[key] === 'number' ? number(d[key]) : String(d[key] ?? ''), options)),
+    row('workshops', FIELD.workshops.label, d.workshops),
+    row('calendar', FIELD.calendar.label, d.events, undefined, 'events'),
+    row('spaceapi', FIELD.spaceapi.label, d.spaceapi),
+    row('weekly', FIELD.weekly.label, { day: d.weekday || '', time: d.time || '' }, undefined, 'weekday'),
+    row('init', FIELD.init.label, isoDate(String(d.init || ''))),
+  ];
 }
 
 function show() {
@@ -52,30 +60,18 @@ function show() {
     clearPane(); return;
   }
   const d = cleanSpaceData(view.item.data), errors = el('p', { id: 'cand-errors', role: 'status' }), links = el('p', { id: 'cand-links' });
-  view.inputs = {};
-  const field = ([key, label]) => {
-    const input = CHOICES[key] ? el('select', {}, ...CHOICES[key].map(([value, textContent]) => el('option', { value, textContent })))
-      : el('input', { autocomplete: 'off', spellcheck: false, type: key === 'init' ? 'date' : 'text' });
-    const value = Number.isNaN(d[key]) ? '' : key === 'init' ? isoDate(String(d[key])) : String(d[key]);
-    if (CHOICES[key]) selectValue(input, value); else input.value = value;
-    input.name = key;
-    view.inputs[key] = input;
-    return el('label', {}, el('span', { textContent: label }), input);
-  };
-  const workshops = el('div', { className: 'cand-workshops' }, ...Object.entries(WORKSHOP_TYPES).map(([value, { label }]) =>
-    el('label', {}, el('input', { type: 'checkbox', name: 'ws', value, checked: d.workshops.includes(value) }), ` ${label}`)));
-  const rest = el('details', { open: restOpen || d.found.length > 0 },
-    el('summary', { textContent: `Weitere Eigenschaften (auch später)${d.found.length ? ` — automatisch gefunden, bitte prüfen: ${d.found.join(', ')}` : ''}` }),
-    el('div', { className: 'cand-grid' }, ...OPTIONAL.map(field)), el('p', { className: 'hint', textContent: 'Werkstätten' }), workshops);
-  rest.querySelector('summary').addEventListener('click', () => { restOpen = !rest.open; });
-  const hint = el('p', { className: 'hint' });
-  const mapBox = el('div', { id: 'cand-map' });
+  const rows = candidateRows(d);
+  view.rows = Object.fromEntries(rows.map(r => [r.key, r]));
+  const input = key => view.rows[key].tr.querySelector('.inp input');
+  const hint = el('p', { className: 'hint' }), neighbours = el('p', { className: 'hint' });
+  // Der Pin ist die Eingabe zu Breite/Länge: eigene Zeile direkt darunter, sonst gleicher Aufbau
+  const map = rowShell('pin', 'Pin'), mapBox = el('div', { id: 'cand-map' });
   const fromAddress = el('button', { type: 'button', textContent: 'Pin aus Adresse' });
-  const pin = el('fieldset', {}, el('legend', { textContent: 'Pin auf der Karte' }),
-    el('div', { className: 'cand-grid' }, ...PIN.map(field), el('label', {}, el('span', { textContent: 'ziehen, klicken oder' }), fromAddress)), mapBox);
-  const neighbours = el('p', { className: 'hint' });
-  const form = el('form', { id: 'cand' }, el('div', { className: 'cand-grid' }, ...REQUIRED.map(field)),
-    el('fieldset', {}, el('legend', { textContent: 'Adresse' }), el('div', { className: 'cand-grid' }, ...ADDRESS.map(field))), pin, rest, el('button', { type: 'submit', hidden: true }));
+  map.tr.dataset.proposal = '0';
+  map.inp.append(el('small', { className: 'row-hint', textContent: 'ziehen, klicken oder ' }, fromAddress), mapBox);
+  const trs = rows.map(r => r.tr);
+  trs.splice(rows.findIndex(r => r.key === 'long') + 1, 0, map.tr);
+  const form = el('form', { id: 'cand' }, el('table', { className: 'sp-rows' }, ...trs), el('button', { type: 'submit', hidden: true }));
   const check = () => {
     movePin();
     const v = values();
@@ -86,17 +82,18 @@ function show() {
     links.replaceChildren(inPane(v.website, 'Website ↗︎', 'Webseite'), ' ', inPane(v.events, 'Kalender ↗︎', 'Kalender'), ' ', webLink(v.spaceapi, 'SpaceAPI'), ' ', webLink(v.osm, 'OpenStreetMap'), ' ',
       webLink(`https://www.openstreetmap.org/?mlat=${v.lat}&mlon=${v.long}#map=18/${v.lat}/${v.long}`, 'Pin'), ' ', webLink(view.item.url, `#${view.item.number}`));
   };
-  const movePin = candidateMap(mapBox, view.inputs.lat, view.inputs.long, () => check());
+  const movePin = candidateMap(mapBox, input('lat'), input('long'), () => check());
   fromAddress.addEventListener('click', async () => {
     const v = values(), position = await coordsOfAddress([`${v.street} ${v.number}`, `${v.plz} ${v.city}`, v.country].join(', '));
     if (!mapBox.isConnected) return;
     if (!position) { ctx.toast('Adresse nicht gefunden', 'warn'); return; }
-    [view.inputs.lat.value, view.inputs.long.value] = position.map(String);
+    position.forEach((n, i) => view.rows[i ? 'long' : 'lat'].set(String(n)));
     check();
   });
   form.addEventListener('input', check);
+  form.addEventListener('change', check);
   const showSite = url => { if (!paneEnabled()) return; if (/^https?:\/\/\S+$/.test(url)) loadPane(url, 'Webseite'); else clearPane('Keine Website eingetragen'); };
-  view.inputs.website.addEventListener('change', () => { showSite(values().website); check(); });
+  view.rows.website.tr.addEventListener('change', () => { showSite(values().website); check(); });
   form.addEventListener('submit', e => { e.preventDefault(); decide('ok'); });
   const bar = actionBar(HANDLERS);
   bar.enable('later', list.length > 1); bar.enable('undo', history.length > 0);
@@ -117,10 +114,10 @@ async function complete(item, hint, check) {
   const address = await found.get(item.number);
   if (view.item !== item) return;   // schon beim nächsten
   // Hausnummer nur zur selben Straße: die Umkehrsuche trifft auch mal das Nachbarhaus
-  if (view.inputs.street.value && address.street !== view.inputs.street.value) delete address.number;
-  const filled = Object.entries(address).filter(([key]) => view.inputs[key] && !view.inputs[key].value);
-  for (const [key, value] of filled) view.inputs[key].value = value;
-  if (filled.length) hint.textContent = `Aus den Koordinaten ergänzt: ${filled.map(([key]) => ADDRESS.find(f => f[0] === key)[1]).join(', ')} — bitte kurz prüfen.`;
+  if (view.rows.street.value() && address.street !== view.rows.street.value()) delete address.number;
+  const filled = Object.entries(address).filter(([key]) => view.rows[key] && !view.rows[key].value());
+  for (const [key, value] of filled) view.rows[key].set(value);
+  if (filled.length) hint.textContent = `Aus den Koordinaten ergänzt: ${filled.map(([key]) => BASE.find(f => f[0] === key)[2]).join(', ')} — bitte kurz prüfen.`;
   check();
 }
 

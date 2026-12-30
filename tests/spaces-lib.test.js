@@ -331,6 +331,6 @@ test('evidenceByType: Textstelle je Workshop-Typ aus dem Evidenz-Block (Fundstel
 
 test('Beleg-Tabellen in den Eigenschaftszeilen: das Zeilen-Raster gilt nur für tr[data-key]', () => {
   const css = read('admin/spaces.css');
-  assert.match(css, /#sp-rows tr\[data-key\] \{ display: grid;/);
-  assert.ok(!/#sp-rows tr \{ display: grid;/.test(css));
+  assert.match(css, /:is\(#sp-rows, \.sp-rows\) tr\[data-key\] \{ display: grid;/);
+  assert.ok(!/(#sp-rows|\.sp-rows\)) tr \{ display: grid;/.test(css));
 });

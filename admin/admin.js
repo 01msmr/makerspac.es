@@ -299,7 +299,7 @@ function renderList(key) {
     // Fremder neuer Space: dieselben änderbaren Zeilen wie im Reiter „Spaces“
     if (key === 'add' && isFormIssue(it)) {
       li.className = 'card has-extern';
-      li.replaceChildren(el('table', 'ext-table', externalRows(it, null, {
+      li.replaceChildren(el('table', 'sp-rows', externalRows(it, null, {
         gh, audit, later: () => ul.append(li), undo: undoNew, canUndo: !!state.rejectedNew.length,
         toast: (text, tone) => toast(text, tone, tone === 'no' ? { withUndo: true, onUndo: undoNew } : {}),
         done: async (done, kind) => {
