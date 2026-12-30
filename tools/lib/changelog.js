@@ -17,9 +17,10 @@ const { alias } = JSON.parse(readFileSync(new URL('../../data/plz.json', import.
 /** Nur anders geschrieben („Danzig“ → „Gdańsk“, PLZ 1010 → „1010“, Hausnummer 6 → „6“) = keine neue Adresse */
 function sameAddress(a, b) {
   const code = COUNTRY_CODES[b.loc?.country]?.toUpperCase() ?? '';
-  const rest = l => [l.loc?.street?.name, String(l.loc?.street?.number || ''), l.loc?.street?.ext, zfill(l.loc?.plz, l.loc?.country), l.loc?.country];
-  const [was, is] = [a.loc?.city ?? '', b.loc?.city ?? ''];
-  return same(rest(a), rest(b)) && (was === is || cityAltOf(alias, code, is).some(other => foldText(other) === foldText(was)));
+  const rest = l => [l.loc?.street?.name, String(l.loc?.street?.number || ''), l.loc?.street?.ext, l.loc?.country];
+  const plz = l => zfill(l.loc?.plz, l.loc?.country), [was, is] = [a.loc?.city ?? '', b.loc?.city ?? ''];
+  const town = l => `${plz(l)}${l.loc?.city ?? ''}`.replaceAll(' ', '');   // „2312“ + „PG Leiden“ = „2312 PG“ + „Leiden“
+  return same(rest(a), rest(b)) && (town(a) === town(b) || plz(a) === plz(b) && cityAltOf(alias, code, is).some(other => foldText(other) === foldText(was)));
 }
 
 export const ENRICHMENT_KINDS = ['weekly', 'workshops', 'events', 'spaceapi'];
