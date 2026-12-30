@@ -212,9 +212,18 @@
 
 /* Section headings */
 
-.about-features { margin: 8px 0 0; padding-left: 1.3em; }
-
-.about-features li { margin: 6px 0; line-height: 1.45; }
+/* Leichter Fließtext nur für „Über“: eigener Name, sonst würden auch alle Stellen mit Stärke 400 dünner (die Seite hat sonst nur SemiBold).
+   Dateien unverändert aus @fontsource/roboto 5; geladen erst, wenn der Reiter offen ist */
+@font-face { font-family: 'Roboto Text'; src: url('../fonts/Roboto-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212; }
+@font-face { font-family: 'Roboto Text'; src: url('../fonts/Roboto-Regular-ext.woff2') format('woff2'); font-weight: 400; font-display: swap; unicode-range: U+0100-02BA, U+1E00-1E9F; }
+@font-face { font-family: 'Roboto Text'; src: url('../fonts/Roboto-Regular-cyrillic.woff2') format('woff2'); font-weight: 400; font-display: swap; unicode-range: U+0400-045F, U+0490-0491; }
+/* „Über“: leichter Fließtext, je Funktion eine Zeile Stichwort und darunter der Text; bei genug Breite zweispaltig */
+.embed-tab-panel[data-tab="about"] { font-family: 'Roboto Text', var(--font-family); font-weight: 400; line-height: 1.6; }
+.embed-tab-panel[data-tab="about"] :is(h3, b, a) { font-family: var(--font-family); font-weight: 600; }
+.embed-tab-panel[data-tab="about"] p { margin: .6em 0 0; }
+.about-features { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); column-gap: 28px; margin: 0; padding: 0; list-style: none; }
+.about-features li { padding: .8em 0; border-bottom: 1px solid var(--overlay-sep); }
+.about-features b { display: block; }
 
 .embed-h3 {
   font-size: 1.1em;
