@@ -1,5 +1,6 @@
 // space-editor.js — Verhalten des Formulars: „add“ (leer) oder „edit“ (Space suchen, auswählen, vorbelegt ändern)
 
+import { selectValue, timeText } from '../shared/space-fields.js';
 import { brand } from '../shared/place.js';
 import { appContext } from '../shared/app-context.js';
 import AppConfig from '../shared/config.js';
@@ -74,7 +75,11 @@ async function loadEnrichment() {
 
 /** Leere Angaben lassen das Feld, wie es ist */
 function setFields(form, values) {
-  for (const [name, value] of Object.entries(values)) if (value != null && value !== '') form.elements[name].value = value;
+  for (const [name, value] of Object.entries(values)) {
+    if (value == null || value === '') continue;
+    const field = form.elements[name];
+    if (field instanceof HTMLSelectElement) selectValue(field, String(value)); else field.value = value;
+  }
 }
 
 /** Anzeigetext, wie ihn die Daten führen: die Domain ohne „www.“ (leer, solange die Adresse noch keine ist) */
@@ -106,7 +111,7 @@ function fillFromSpace(form, { name, style, loc, link, dates }) {
 function fillFromEnrichment(form, { workshops = [], weekly, spaceapi, events }) {
   const labels = new Set(WORKSHOPS.filter(([, key]) => workshops.includes(key)).map(([label]) => label));
   form.querySelectorAll('input[name="workshop"]').forEach(box => { box.checked = labels.has(box.value); });
-  setFields(form, { weekly_weekday: WEEKDAY_NAMES[weekly?.weekday], weekly_time: weekly?.time, spaceapi: spaceapi?.endpoint, events_url: events });
+  setFields(form, { weekly_weekday: WEEKDAY_NAMES[weekly?.weekday], weekly_time: weekly?.time ? timeText(weekly.time) : '', spaceapi: spaceapi?.endpoint, events_url: events });
 }
 
 /** Alle vorbelegten Werte, damit nur Geändertes abgeschickt wird (space-submit.js) */

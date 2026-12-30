@@ -1,6 +1,8 @@
 // admin/spaces.js — Reiter „Spaces“ der Review-Seite: ein Space = eine Karte mit allen Eigenschaften (adr/009).
 // Läuft IM Admin (admin.js: Login/Token, Daten, Toasts, Übernehmen). Schreibt NUR Issues (Label/Body/Status/neu anlegen);
 // Daten schreibt ausschließlich der Apply-Workflow (adr/006).
+import { TIMES } from '../js/shared/space-fields.js';
+import { WEEKDAY_CHOICES } from './admin-lib.js';
 import { actionBar, actionForKey } from './actions.js';
 import { externalRows } from './external.js';
 import { externalUpdate } from './admin-lib.js';
@@ -11,7 +13,7 @@ import { REPO, formatEditDate, detectFromText, looksLikeUrl, parseScanComment, p
 import { WORKSHOP_TYPES } from '../js/data/workshop-types.js';
 import {
   FIELDS, currentValue, proposalValue, displayValue, isEmptyValue, sameValue, isImportantEmpty, fillRates,
-  groupBySpace, buildQueue, planDecision, lockedSpaces, spaceLock, analyzeFreeText, TIME_STEP_MINUTES, spaceLabel, findSpaceId,
+  groupBySpace, buildQueue, planDecision, lockedSpaces, spaceLock, analyzeFreeText, spaceLabel, findSpaceId,
 } from './spaces-lib.js';
 
 const $ = id => document.getElementById(id);
@@ -295,7 +297,7 @@ function evidenceFor(key, sp) {
 }
 
 // „kein weekly“ (wöchentliches Treffen entfernen) steht zuerst; „–“ = keine Info (nichts ändern) bleibt die Vorauswahl
-const WEEKDAYS = [['none', 'kein weekly'], ['', '–'], ['1', 'Montag'], ['2', 'Dienstag'], ['3', 'Mittwoch'], ['4', 'Donnerstag'], ['5', 'Freitag'], ['6', 'Samstag'], ['0', 'Sonntag']];
+const WEEKDAYS = [['none', 'kein weekly'], ['', '–'], ...WEEKDAY_CHOICES];
 const dayName = d => WEEKDAYS.find(([v]) => v === d)?.[1] ?? '–';
 function currentText(key, v) {
   if (key === 'workshops') return v.length ? v.join(', ') : '';
@@ -322,7 +324,7 @@ function buildInputs(key, value) {
     // Auswahlliste statt <input type="time">: iOS und Android ignorieren `step` im Zeit-Picker (Minutenrad), eine Liste erzwingt das Raster überall
     const time = document.createElement('select'); time.dataset.f = 'time'; time.ariaLabel = 'Uhrzeit (30-Minuten-Raster)'; time.title = 'Nur volle und halbe Stunden (:00 / :30)';
     time.append(new Option('– Uhrzeit', ''));
-    for (let m = 0; m < 24 * 60; m += TIME_STEP_MINUTES) time.append(new Option(`${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`));
+    for (const t of TIMES) time.append(new Option(t));
     if (value.time && ![...time.options].some(o => o.value === value.time)) time.append(new Option(`${value.time} (außerhalb des Rasters)`, value.time));   // vorhandener Wert bleibt sichtbar; „übernehmen“ verlangt eine Korrektur
     time.value = value.time;
     const line1 = document.createElement('div'); line1.className = 'line'; line1.append(sel, time);

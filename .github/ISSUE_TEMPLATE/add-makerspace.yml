@@ -22,10 +22,16 @@ body:
         - "Germany"
         - "Austria"
         - "Switzerland"
-        - "Netherlands"
         - "Belgium"
+        - "Luxembourg"
         - "Denmark"
+        - "Netherlands"
+        - "France"
+        - "Italy"
+        - "Spain"
+        - "Poland"
         - "Ukraine"
+        - "Czechia"
         - "other"
     validations:
       required: true
@@ -52,7 +58,7 @@ body:
     attributes:
       label: Street number
     validations:
-      required: true
+      required: false
   - type: input
     id: street_ext
     attributes:
@@ -118,7 +124,7 @@ body:
       label: Link display text
       placeholder: "short form of url - e.g. toolbox-bodensee.de"
     validations:
-      required: true
+      required: false
   - type: dropdown
     id: weekly_weekday
     attributes:

@@ -18,6 +18,11 @@ const COUNTRIES = {
   be: { name: 'Belgium',     center: [50.5,  4.5] },
   dk: { name: 'Denmark',     center: [56.0, 10.0] },
   ua: { name: 'Ukraine',     center: [49.0, 32.0] },
+  lu: { name: 'Luxembourg',  center: [49.8,  6.1] },
+  it: { name: 'Italy',       center: [42.8, 12.6] },
+  es: { name: 'Spain',       center: [40.2, -3.6] },
+  pl: { name: 'Poland',      center: [52.1, 19.4] },
+  cz: { name: 'Czechia',     center: [49.8, 15.5] },
 };
 const OPENPLZ_COUNTRIES = ['de', 'at', 'ch'];
 const OPENPLZ_MAX_PAGES = 5;

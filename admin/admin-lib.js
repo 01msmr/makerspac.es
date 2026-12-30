@@ -1,6 +1,7 @@
 // admin/admin-lib.js — pure Funktionen der Review-Seite (kein DOM, kein fetch → testbar)
 
-import { withScheme } from '../js/shared/submission-check.js';
+import { submissionProblems, withScheme } from '../js/shared/submission-check.js';
+import { SPACE_STYLES } from '../js/shared/space-fields.js';
 import { WORKSHOP_TYPES } from '../js/data/workshop-types.js';
 import { WEEKDAY_NAMES } from '../js/data/date-utils.js';
 import { detectTypesLoose } from '../js/data/workshop-keywords.js';
@@ -63,7 +64,9 @@ export const replaceDisabled = (body, value) => (RE_JSON.test(body) ? body.repla
 // ─── Neue Spaces („Neuer Space:“-Issues, Label new-space) — Reiter „Kandidaten“, übernommen von tools/apply-newspace-issues.js ───
 export const NEW_PREFIX = 'Neuer Space:';
 export const NEW_LABEL = 'new-space';
-export const SPACE_STYLES = ['for all', 'for youth', 'for students', 'commercial'];
+export { SPACE_STYLES };
+/** [Wert in loc-enrichment, deutsch]: Montag zuerst, Sonntag = 0 */
+export const WEEKDAY_CHOICES = [['1', 'Montag'], ['2', 'Dienstag'], ['3', 'Mittwoch'], ['4', 'Donnerstag'], ['5', 'Freitag'], ['6', 'Samstag'], ['0', 'Sonntag']];
 const NEAR_M = 50;   // näher als das: dasselbe Haus — derselbe Space nur, wenn auch die Website (oder der Name) passt
 
 /** „Neuer Space:“-Issue: JSON-Block mit den Angaben (flach). Eine ID gibt es erst beim Übernehmen. */
@@ -132,8 +135,12 @@ export function newSpaceErrors(data, locations) {
   // Pflicht: Name, Website und eine klare Adresse (Hausnummer nicht: manche Orte haben keine). Koordinaten bringt der Vorschlag mit.
   for (const [k, label] of [['name', 'Name'], ['website', 'Website'], ['street', 'Straße'], ['plz', 'PLZ'], ['city', 'Ort'], ['country', 'Land']]) if (!d[k]) errors.push(`${label} fehlt`);
   if (!SPACE_STYLES.includes(d.style)) errors.push(`Art „${d.style}“ gibt es nicht`);
-  if (!(d.lat >= 34 && d.lat <= 72) || !(d.long >= -11 && d.long <= 45)) errors.push('Koordinaten fehlen oder liegen außerhalb Europas');
-  for (const [k, label] of [['website', 'Website'], ['events', 'Kalender-URL'], ['spaceapi', 'SpaceAPI-URL']]) if (d[k] && !/^https?:\/\/[^\s<>]+$/.test(d[k])) errors.push(`${label} muss mit http:// oder https:// beginnen`);
+  // dieselbe Vorprüfung wie im Formular (Hausnummer hier nicht: „30a“ wird beim Übernehmen geteilt)
+  const bad = submissionProblems({ country: d.country, plz: normalizePostcode(d.plz, d.country), lat: d.lat ? String(d.lat) : '', long: d.long ? String(d.long) : '',
+    url: d.website, events: d.events, spaceapi: d.spaceapi });
+  if (!d.lat || !d.long || bad.includes('lat') || bad.includes('long')) errors.push('Koordinaten fehlen oder liegen außerhalb Europas');
+  if (bad.includes('plz')) errors.push(`PLZ passt nicht zu ${d.country}`);
+  for (const [k, label] of [['url', 'Website'], ['events', 'Kalender-URL'], ['spaceapi', 'SpaceAPI-URL']]) if (bad.includes(k)) errors.push(`${label} ist keine Adresse mit http:// oder https://`);
   if (d.init && !initNumber(d.init)) errors.push('Gründung: Jahr („2015“) oder Datum („2015-03-01“)');
   if ((d.weekday !== '') !== (d.time !== '')) errors.push('Treffen: Wochentag und Uhrzeit gehören zusammen');
   else if (d.time && (!/^[0-6]$/.test(d.weekday) || !/^([01]?\d|2[0-3]):[0-5]\d$/.test(d.time))) errors.push('Treffen: Uhrzeit als „19:00“');

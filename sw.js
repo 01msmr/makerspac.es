@@ -135,6 +135,7 @@ const STATIC_ASSETS = [
   '/js/settings/push-notify.js',   // lazy (Einstellungen → Benachrichtigungen)
   '/js/extras/favorite-greeting.js',   // lazy (Begrüßungskarten + Glocke, map.js)
   '/js/shared/submission-check.js',   // lazy (Formular)
+  '/js/shared/space-fields.js',       // lazy (Formular)
   '/js/data/push-due.js',           // Regel „fällige Favoriten“ (Browser + Server)
   // Fonts
   '/fonts/Roboto-SemiBold.woff2',

@@ -7,7 +7,8 @@ import { actionBar, actionForKey } from './actions.js';
 import { swap } from './swap.js';
 import { paneEnabled, loadPane, clearPane, pageLink } from './pane.js';
 import { WORKSHOP_TYPES } from '../js/data/workshop-types.js';
-import { REPO, SPACE_STYLES, parseNewSpaceIssue, cleanSpaceData, newSpaceBody, newSpaceErrors, newSpaceNeighbours, addressFromPhoton, OK_LABEL } from './admin-lib.js';
+import { REPO, SPACE_STYLES, parseNewSpaceIssue, cleanSpaceData, newSpaceBody, newSpaceErrors, newSpaceNeighbours, addressFromPhoton, OK_LABEL, WEEKDAY_CHOICES } from './admin-lib.js';
+import { TIMES, selectValue } from '../js/shared/space-fields.js';
 
 /** [Feld, Beschriftung]: oben, was zum Bestätigen zu prüfen ist (wer und wo), der Rest eingeklappt */
 const REQUIRED = [['name', 'Name'], ['website', 'Website']];
@@ -15,7 +16,7 @@ const ADDRESS = [['street', 'Straße'], ['number', 'Hausnummer'], ['ext', 'Zusat
 const PIN = [['lat', 'Breite'], ['long', 'Länge']];
 const OPTIONAL = [['style', 'Art'], ['linkText', 'Link-Text'], ['init', 'Gründung'], ['weekday', 'Wöchentliches Treffen'], ['time', 'Uhrzeit'],
   ['events', 'Kalender-URL'], ['spaceapi', 'SpaceAPI-URL']];
-const CHOICES = { style: SPACE_STYLES.map(s => [s, s]), weekday: [['', '–'], ['1', 'Montag'], ['2', 'Dienstag'], ['3', 'Mittwoch'], ['4', 'Donnerstag'], ['5', 'Freitag'], ['6', 'Samstag'], ['0', 'Sonntag']] };
+const CHOICES = { style: SPACE_STYLES.map(s => [s, s]), weekday: [['', '–'], ...WEEKDAY_CHOICES], time: [['', '–'], ...TIMES.map(t => [t, t])] };
 const found = new Map();   // Issue-Nummer → Anschrift aus den Koordinaten (je Seitenaufruf nur eine Abfrage)
 let restOpen = false;
 
@@ -54,8 +55,9 @@ function show() {
   view.inputs = {};
   const field = ([key, label]) => {
     const input = CHOICES[key] ? el('select', {}, ...CHOICES[key].map(([value, textContent]) => el('option', { value, textContent })))
-      : el('input', { autocomplete: 'off', spellcheck: false, type: key === 'time' ? 'time' : key === 'init' ? 'date' : 'text' });
-    input.value = Number.isNaN(d[key]) ? '' : key === 'init' ? isoDate(String(d[key])) : String(d[key]);
+      : el('input', { autocomplete: 'off', spellcheck: false, type: key === 'init' ? 'date' : 'text' });
+    const value = Number.isNaN(d[key]) ? '' : key === 'init' ? isoDate(String(d[key])) : String(d[key]);
+    if (CHOICES[key]) selectValue(input, value); else input.value = value;
     input.name = key;
     view.inputs[key] = input;
     return el('label', {}, el('span', { textContent: label }), input);

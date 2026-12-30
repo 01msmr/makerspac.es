@@ -5,6 +5,7 @@
 // weekly = { day: ''|'0'..'6'|'none', time: ''|'HH:MM' } · init (Gründung) = ''|'YYYY-MM-DD'
 // weekly und init sind getrennte Eigenschaften mit je eigenem Issue (`weekly` bzw. `space.init`; alte kombinierte Issues werden beiden zugeordnet).
 
+import { TIME_STEP_MINUTES } from '../js/shared/space-fields.js';
 import {
   parseIssue, parseWorkshopIssue, parseCalendarIssue, parseWeeklyIssue, parseDisabledIssue, replaceDisabled,
   replaceEndpoint, replaceWorkshops, replaceEvents, replaceWeekly,
@@ -276,7 +277,7 @@ export function undoStep(a) {
 
 // ─── Freitext → alle Eigenschaften ────────────────────────────────────────
 
-export const TIME_STEP_MINUTES = 30;   // Treffen-Uhrzeit nur im 30-Minuten-Raster
+export { TIME_STEP_MINUTES };
 
 /** „19:15“ → nächstes Raster („19:00“); bei Gleichstand der frühere Wert („19:45“ → „19:30“). */
 export function snapTime(hhmm) {

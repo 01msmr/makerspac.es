@@ -6,6 +6,7 @@
 // Oder als Teil von: npm run validate
 
 import { POSTCODE_FORMATS, isHouseNumber, isPostcode } from '../js/shared/place.js';
+import { SPACE_STYLES } from '../js/shared/space-fields.js';
 import { BOUNDS } from '../js/shared/submission-check.js';
 import { readFileSync } from 'fs';
 import { fileURLToPath, pathToFileURL } from 'url';
@@ -17,7 +18,7 @@ const locationsPath = path.join(__dirname, '..', 'locations.json');
 // ─── Erlaubte Werte ───────────────────────────────────────────────────────
 
 const VALID_STYLES = new Set([
-  'for all', 'for youth', 'for students', 'commercial',
+  ...SPACE_STYLES,
   // Übergangs-Werte (akzeptiert, aber deprecated)
   'for students & youth', 'for students // commercial', 'unknown',
 ]);

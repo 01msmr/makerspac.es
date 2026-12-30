@@ -1,5 +1,6 @@
 // space-form-view.js — Aufbau des Formulars „add space“ / „edit space“ (nur HTML, kein Verhalten)
 
+import { COUNTRIES, SPACE_STYLES, TIMES, WEEKDAYS } from '../shared/space-fields.js';
 import { brand } from '../shared/place.js';
 import { WORKSHOP_TYPES } from '../data/workshop-types.js';
 import { t, ti } from './overlay-texts.js';
@@ -7,9 +8,8 @@ import { t, ti } from './overlay-texts.js';
 /** [englisches Label, Schlüssel] — aus workshop-types.js (SSOT), Reihenfolge wie dort */
 export const WORKSHOPS = Object.entries(WORKSHOP_TYPES).map(([key, { label }]) => [label, key]);
 
-const COUNTRIES = ['Germany', 'Austria', 'Switzerland', 'Netherlands', 'Belgium', 'Denmark', 'Ukraine'];
-const STYLES = { 'for all': 'forAll', 'for youth': 'forYouth', 'for students': 'forStudents', commercial: 'commercial' };
-const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+/** Art → Schlüssel in lang.json (`for all` → `forAll`) */
+const styleKey = style => style.replace(/ (\w)/g, (_, c) => c.toUpperCase());
 
 // ─── Bausteine ────────────────────────────────────────────────────────────────
 
@@ -31,7 +31,7 @@ const spaceInfo = () => `
   ${requiredText('name', t('labelName', 'Name'), `placeholder="${t('namePlaceholder', 'Your Makerspace Name')}"`)}
   ${label(ti('filter.style', 'Style'), '', 'style')}
   <select id="space-style" name="style" class="addspace-input" required><option value="" disabled selected hidden>${t('stylePlaceholder', '— please choose —')}</option>${
-    options(Object.entries(STYLES).map(([style, key]) => [style, ti(`style.${key}`, style)]))}</select>
+    options(SPACE_STYLES.map(style => [style, ti(`style.${styleKey(style)}`, style)]))}</select>
   ${label(t('labelWebsite', 'Website'), '', 'url')}
   <input type="url" id="space-url" name="url" class="addspace-input" required placeholder="https://">
   ${requiredText('url_text', t('labelLinkText', 'Link display text'))}`;
@@ -48,7 +48,10 @@ const location = () => `
   </div>
   <div class="addspace-row">
     <div class="addspace-street-wrap">${requiredText('street_name', t('labelStreet', 'Street'), 'autocomplete="off"')}</div>
-    <div class="addspace-col-narrow">${requiredText('street_number', t('labelStreetNo', 'Street no.'), 'autocomplete="off"')}</div>
+    <div class="addspace-col-narrow">
+      ${label(t('labelStreetNo', 'Street no.'), optional(), 'street_number')}
+      <input type="text" id="space-street_number" name="street_number" class="addspace-input" autocomplete="off">
+    </div>
     <div>
       ${label(t('labelAddressAddition', 'Address addition'), optional(), 'street_ext')}
       <input type="text" id="space-street_ext" name="street_ext" class="addspace-input" autocomplete="off">
@@ -85,7 +88,7 @@ const meeting = () => `
     </div>
     <div>
       ${label(t('labelTime', 'Time'), '', 'weekly_time')}
-      <input type="text" id="space-weekly_time" name="weekly_time" class="addspace-input">
+      <select id="space-weekly_time" name="weekly_time" class="addspace-input">${options(['', ...TIMES].map(time => [time, time || '–']))}</select>
     </div>
   </div>`;
 

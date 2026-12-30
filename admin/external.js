@@ -2,13 +2,14 @@
 // „Übernehmen“ schreibt die (geprüften, ggf. korrigierten) Werte in das Issue und setzt add-space/update-space: den Rest macht der
 // vorhandene Workflow. Nichts Fremdes wird selbsttätig geladen; Links öffnen nur auf Klick in einem neuen Tab. Nur textContent.
 
+import { WEEKDAY_NAMES } from '../js/data/date-utils.js';
+import { COUNTRIES, SPACE_STYLES, TIMES, WEEKDAYS, timeText } from '../js/shared/space-fields.js';
 import { actionBar } from './actions.js';
 import { submissionProblems, withScheme, isoDate } from '../js/shared/submission-check.js';
-import { formBoxes, formEdits, rewriteFormBody, senderOf, PROBLEM_LABEL } from './admin-lib.js';
+import { WEEKDAY_CHOICES, formBoxes, formEdits, rewriteFormBody, senderOf, PROBLEM_LABEL } from './admin-lib.js';
 
 const REPO = '01msmr/makerspac.es';
-const WEEKDAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-const WEEKDAY_DE = { Monday: 'Montag', Tuesday: 'Dienstag', Wednesday: 'Mittwoch', Thursday: 'Donnerstag', Friday: 'Freitag', Saturday: 'Samstag', Sunday: 'Sonntag', '— none —': 'kein weekly' };
+const WEEKDAY_DE = { ...Object.fromEntries(WEEKDAY_CHOICES.map(([code, name]) => [WEEKDAY_NAMES[code], name])), '— none —': '— keins —' };
 
 /** Feld im Issue → Beschriftung, Art, heutiger Wert aus unseren Daten */
 const FIELDS = [
@@ -20,12 +21,12 @@ const FIELDS = [
   ['Address addition', 'Zusatz', 'text', s => s.loc?.street?.ext],
   ['Postal code', 'PLZ', 'text', s => s.loc?.plz],
   ['City', 'Ort', 'text', s => s.loc?.city],
-  ['Country', 'Land', ['Germany', 'Austria', 'Switzerland', 'Netherlands', 'Belgium', 'Denmark', 'Ukraine', 'other'], s => s.loc?.country],
+  ['Country', 'Land', [...COUNTRIES, 'other'], s => s.loc?.country],
   ['Latitude', 'Breite', 'text', s => s.loc?.lat],
   ['Longitude', 'Länge', 'text', s => s.loc?.long],
-  ['Style', 'Art', ['for all', 'for youth', 'for students', 'commercial'], s => s.style],
-  ['Weekly open day', 'Treffen: Tag', ['— none —', ...WEEKDAY_NAMES.slice(1), 'Sunday'], s => (s.weekly?.time ? WEEKDAY_NAMES[s.weekly.weekday] : '')],
-  ['Weekly open time', 'Treffen: Zeit', 'text', s => (s.weekly?.time ? String(s.weekly.time).padStart(4, '0') : '')],
+  ['Style', 'Art', SPACE_STYLES, s => s.style],
+  ['Weekly open day', 'Treffen: Tag', ['— none —', ...WEEKDAYS], s => (s.weekly?.time ? WEEKDAY_NAMES[s.weekly.weekday] : '')],
+  ['Weekly open time', 'Treffen: Zeit', ['', ...TIMES], s => (s.weekly?.time ? timeText(s.weekly.time) : '')],
   ['SpaceAPI Endpoint', 'SpaceAPI', 'url', s => s.spaceapi?.endpoint],
   ['Event calendar URL', 'Kalender', 'url', s => s.events],
   ['Founded', 'Gründung', 'date', s => (s.dates?.['space.init'] && s.dates['space.init'] !== 20010000 ? isoDate(String(s.dates['space.init'])) : '')],
@@ -67,6 +68,7 @@ export function externalRows(item, space, ctx) {
     if (!edit && !(space && ALWAYS.has(label) && current)) continue;
     let value = edit ? (edit.value === '(leer)' ? '' : edit.value) : current;
     if (kind === 'url') value = withScheme(value);
+    if (label === 'Weekly open time') value = timeText(value);
     if (kind === 'date') value = isoDate(value);   // ältere Einsendungen nennen nur das Jahr
     const cur = el('td', { className: 'cur' }, space ? el('small', { className: 'cur-label', textContent: 'Bisher' }) : '', space ? (current || '–') : '');
     if (space && kind === 'url' && isHttp(current)) cur.append(' ', openLink(current));

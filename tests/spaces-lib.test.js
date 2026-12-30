@@ -1,5 +1,6 @@
 // tests/spaces-lib.test.js — Logik der Space-Review-Seite (ADR-009)
 // Läuft mit: node --test tests/spaces-lib.test.js
+import { WEEKDAY_CHOICES } from '../admin/admin-lib.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -185,8 +186,9 @@ test('14: Freitext — Übernahme erst beim Verlassen des Feldes; Zwischenablage
 
 test('22: Wochentag-Auswahl: „kein weekly“ zuerst, danach „–“ (keine Info, Standard), dann Mo…So', () => {
   const js = readFileSync(new URL('../admin/spaces.js', import.meta.url), 'utf8');
-  const m = js.match(/const WEEKDAYS = (\[\[[^;]*\]\]);/)[1];
-  const list = JSON.parse(m.replace(/'/g, '"'));
+  const m = js.match(/const WEEKDAYS = (\[[^;]*\]);/)[1];
+  assert.match(m, /\.\.\.WEEKDAY_CHOICES/);
+  const list = [...JSON.parse(m.replace(/, \.\.\.WEEKDAY_CHOICES/, '').replace(/'/g, '"')), ...WEEKDAY_CHOICES];
   assert.deepEqual(list.map(x => x[1]), ['kein weekly', '–', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag']);
   assert.equal(list[1][0], '');                                  // Standard (leer) = keine Info
 });
@@ -251,7 +253,7 @@ test('18: analyzeFreeText — Kurzform, nur URL, leer, mehrdeutig', () => {
 test('19: Uhrzeit ist eine Auswahlliste im 30-Minuten-Raster (iOS/Android-Picker ignorieren step)', () => {
   const js = readFileSync(new URL('../admin/spaces.js', import.meta.url), 'utf8');
   assert.match(js, /time = document\.createElement\('select'\)/);
-  assert.match(js, /m \+= TIME_STEP_MINUTES/);
+  assert.match(js, /for \(const t of TIMES\)/);
   assert.ok(!/type: 'time'/.test(js), 'kein <input type="time"> mehr');
 });
 
