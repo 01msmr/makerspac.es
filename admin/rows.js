@@ -135,6 +135,26 @@ export const openLink = (url, text = 'öffnen ↗︎') => el('a', { href: url, t
 const isRemoval = (key, v) => (key === 'workshops' ? !v.length : key === 'weekly' ? v.day === 'none' : key === 'disabled' ? v === true : v === '');
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
+/** Bisheriger Wert; eine Adresse ist selbst anklickbar */
+export const curValue = (key, today, shown) => (URL_KEYS.has(key) && isHttp(today) ? openLink(today, shown) : shown || el('span', { className: 'none', textContent: '–' }));
+
+/** Bei Adressfeldern ist die Überschrift der Öffnen-Link (zum Wert in der Eingabe) */
+export function linkHeading(tr, key) {
+  if (!URL_KEYS.has(key)) return;
+  const th = tr.querySelector('th'), title = th.textContent, link = openLink('', title);
+  th.replaceChildren(link);
+  const sync = () => {
+    const url = readValue(tr), ok = isHttp(url);
+    if (ok) link.href = url; else link.removeAttribute('href');
+    link.textContent = ok ? `${title} ↗︎` : title;
+  };
+  tr.addEventListener('input', sync); tr.addEventListener('change', sync); sync();
+}
+
+/** Zusammengehöriges steht nebeneinander (umbrechen macht CSS); vor jeder Gruppe ein Umbruch, damit sich Gruppen nicht mischen */
+const GROUP_STARTS = new Set(['website', 'street', 'plz', 'lat']);
+export const grouped = trs => trs.flatMap(tr => (GROUP_STARTS.has(tr.dataset.key) ? [el('tr', { className: 'brk' }), tr] : [tr]));
+
 /** Gerüst jeder Zeile: Name · bisher · Eingabe · Häkchen */
 export function rowShell(key, title) {
   const tr = el('tr'), cur = el('td', { className: 'cur' }), inp = el('td', { className: 'inp' }), inc = el('td', { className: 'inc' });
@@ -150,21 +170,12 @@ export function rowShell(key, title) {
 export function editRow({ key, title, options = null, today, value = today, space = true, sent = false, hint = '', check = true }) {
   const { tr, cur, inp, inc } = rowShell(key, title);
   Object.assign(tr.dataset, { proposal: sent ? '1' : '0', off: 'false' });
-  const isUrl = URL_KEYS.has(key);
-  if (space) {
-    const shown = currentText(key, today);
-    cur.append(el('small', { className: 'cur-label', textContent: 'Bisher' }), shown || el('span', { className: 'none', textContent: '–' }));
-    if (isUrl && isHttp(today)) cur.append(' ', openLink(today));
-  }
+  if (space) cur.append(el('small', { className: 'cur-label', textContent: 'Bisher' }), curValue(key, today, currentText(key, today)));
   const note = el('small', { className: 'row-hint' });
   inp.append(note, buildInputs(key, value, options));
   const include = el('input', { type: 'checkbox', checked: true, ariaLabel: `${title} übernehmen` }), word = el('span'), box = el('label', {}, include, word);
   if (check) inc.append(box);
-  if (isUrl) {
-    const link = openLink('');
-    const sync = () => { const u = readValue(tr); link.hidden = !isHttp(u); if (!link.hidden) link.href = u; };
-    tr.addEventListener('input', sync); inp.append(link); sync();
-  }
+  linkHeading(tr, key);
   const changed = () => !same(readValue(tr), today);
   const paint = () => {
     if (key === 'weekly') syncWeeklyTime(tr);

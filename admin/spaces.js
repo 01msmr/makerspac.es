@@ -3,7 +3,7 @@
 // Daten schreibt ausschließlich der Apply-Workflow (adr/006).
 import { actionBar, actionForKey } from './actions.js';
 import { externalRows, ownBaseRows } from './external.js';
-import { WEEKDAYS, dayName, currentText, buildInputs, syncWeeklyTime, readValue, writeValue, markChanged, rowShell, el, isHttp } from './rows.js';
+import { WEEKDAYS, dayName, currentText, buildInputs, syncWeeklyTime, readValue, writeValue, markChanged, rowShell, el, isHttp, grouped, curValue, linkHeading } from './rows.js';
 import { externalUpdate } from './admin-lib.js';
 import { applyEnrichment } from '../js/data/enrichment-merge.js';
 import { swap } from './swap.js';
@@ -337,7 +337,7 @@ function buildRow(f, sp, restore) {
   tr.dataset.proposal = p ? '1' : '0';
   tr.dataset.number = p ? String(p.number) : '';
   const ct = currentText(f.key, sp.current[f.key]);
-  if (ct) cur.textContent = ct; else cur.append(Object.assign(document.createElement('span'), { className: 'none', textContent: '–' }));
+  cur.append(curValue(f.key, sp.current[f.key], ct));
   const initial = restore?.[f.key]?.value ?? (p ? withoutWeak(f.key, displayValue(f.key, p), sp) : sp.current[f.key]);
   const inputs = buildInputs(f.key, initial);
   if (p) {
@@ -348,6 +348,7 @@ function buildRow(f, sp, restore) {
     cur.prepend(el('small', { className: 'cur-label', textContent: NOW }));
   }
   inp.append(inputs);
+  linkHeading(tr, f.key);
   inp.append(...evidenceFor(f.key, sp));   // Belege direkt unter dem jeweiligen Vorschlag
   const label = document.createElement('label');
   const cb = Object.assign(document.createElement('input'), { type: 'checkbox', checked: restore?.[f.key] ? restore[f.key].include : !!p });
@@ -397,7 +398,7 @@ function show(restore = null) {
   state.base = item ? null : ownBaseRows(applyEnrichment(state.locations.get(id), state.enrichment[String(id)]));
   const baseRows = state.base?.rows.map(r => r.tr) ?? [];
   if (state.mode !== 'all') for (const tr of baseRows) tr.dataset.off = 'true';
-  $('sp-rows').replaceChildren(...(item ? outside : [...baseRows, ...trs]));
+  $('sp-rows').replaceChildren(...(item ? outside : [...grouped(baseRows), ...trs]));
   $('sp-card').classList.toggle('has-extern', !!item);
   $('sp-card').classList.toggle('only-extern', !!item);   // dann gilt nur die Leiste unten der Einsendung
   syncBar();

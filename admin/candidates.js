@@ -2,7 +2,7 @@
 // Pflicht: Name, Website, Adresse (Straße, PLZ, Ort) und Koordinaten (Pin auf der Karte); fehlt davon etwas, wird sie aus den Koordinaten vorgeschlagen (Photon/OpenStreetMap).
 // Schreibt NUR Issues (Text + Label „ok“, oder schließen); die ID vergibt erst tools/apply-newspace-issues.js beim Übernehmen.
 import { isoDate } from '../js/shared/submission-check.js';
-import { BASE, el, isHttp, rowShell, editRow } from './rows.js';
+import { BASE, el, isHttp, rowShell, editRow, grouped } from './rows.js';
 import { FIELD } from './spaces-lib.js';
 import { candidateMap, coordsOfAddress } from './candidate-map.js';
 import { actionBar, actionForKey } from './actions.js';
@@ -71,7 +71,7 @@ function show() {
   map.inp.append(el('small', { className: 'row-hint', textContent: 'ziehen, klicken oder ' }, fromAddress), mapBox);
   const trs = rows.map(r => r.tr);
   trs.splice(rows.findIndex(r => r.key === 'long') + 1, 0, map.tr);
-  const form = el('form', { id: 'cand' }, el('table', { className: 'sp-rows' }, ...trs), el('button', { type: 'submit', hidden: true }));
+  const form = el('form', { id: 'cand' }, el('table', { className: 'sp-rows' }, ...grouped(trs)), el('button', { type: 'submit', hidden: true }));
   const check = () => {
     movePin();
     const v = values();
