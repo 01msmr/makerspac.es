@@ -21,6 +21,20 @@
   --radius-mini: 4px;     /* Knöpfchen, Häkchen, kleine Marken */
   --radius-pill: 999px;   /* rundum rund, gleich welche Höhe */
 
+  /* ── Schrift: zwei Grundgrößen je Bauteil, darauf fünf Stufen (em = relativ zur Grundgröße des Bauteils). Nichts dazwischen (Wächter tests/design-tokens.test.js) ── */
+  --fs-base: 16px;            /* Seite, Liste, Fenster */
+  --fs-base-compact: 13px;    /* Popup, Tooltip, enge Handy-Liste */
+  --fs-s: .75em;              /* Kleingedrucktes, Zähler */
+  --fs-m: .9em;               /* Nebentext */
+  --fs-l: 1.1em;              /* Namen, Hervorgehobenes */
+  --fs-xl: 1.4em;             /* Überschriften */
+  --fs-xxl: 1.8em;            /* große Überschrift */
+
+  /* ── Symbole: s = gehört zu einem Text oder sitzt in einer Pille, m = ist selbst der Knopf, l = große Knöpfe und Flaggen ── */
+  --icon-s: 14px;
+  --icon-m: 18px;
+  --icon-l: 22px;
+
   /* ── Schatten, die mehrfach vorkommen (Farbe wechselt mit Hell/Dunkel: main-layout.css) ── */
   --shadow-card: 0 4px 8px 1px var(--shadow-color);
   --shadow-low: 0 2px 8px 1px var(--shadow-color);

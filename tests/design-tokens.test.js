@@ -70,3 +70,17 @@ test('Jede benutzte Dauer ist in tokens.css festgelegt (ein unbekannter Name mac
   const known = new Set(tokens.match(/--dur-[a-z]+(?=:)/g));
   for (const f of appCss) assert.deepEqual((read(f).match(/(?<=var\()--dur-[a-z]+/g) ?? []).filter(name => !known.has(name)), [], f);
 });
+
+test('Schriftgrößen: nur die Stufen aus tokens.css, sonst 1em/inherit oder eine begründete Ausnahme', () => {
+  const dir = new URL('../css/', import.meta.url);
+  const bad = [];
+  for (const f of readdirSync(dir).filter(f => f.endsWith('.css') && f !== 'tokens.css')) {
+    for (const [i, line] of readFileSync(new URL(f, dir), 'utf8').split('\n').entries()) {
+      if (line.includes('Ausnahme:')) continue;
+      const sizes = [...line.matchAll(/font-size:\s*([^;}]+)/g)].map(m => m[1].replace('!important', '').trim());
+      const short = /\bfont:\s[^;]*\d(px|em)[ /]/.test(line);
+      if (short || sizes.some(v => !/^(var\(--(fs|icon|close|microtip)-|calc\(var\(|1em$|inherit$)/.test(v))) bad.push(`${f}:${i + 1}`);
+    }
+  }
+  assert.deepEqual(bad, []);
+});

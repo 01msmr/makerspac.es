@@ -54,8 +54,8 @@
   color: inherit;
   text-decoration: none;
 }
-.greeting-text strong { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.greeting-text span { font-size: 12px; font-weight: 600; white-space: nowrap; }
+.greeting-text strong { font-size: var(--fs-base-compact); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.greeting-text span { font-size: var(--fs-s); font-weight: 600; white-space: nowrap; }
 
 .greeting-more,
 .greeting-close {
@@ -69,7 +69,7 @@
   width: 38px;
   border-left: 2px solid color-mix(in srgb, var(--status-fill, var(--space-hover-fill)) 66%, transparent);   /* Trennlinie: Farbe der Karte, halb durchsichtig */
   background-clip: padding-box;
-  font: 700 14px/1 var(--font-family);
+  font: 700 var(--fs-base-compact)/1 var(--font-family);
 }
 
 /* Tippfläche über die volle Höhe, der Kreis darin um den Mittelpunkt der runden Ecke */
@@ -125,7 +125,7 @@
   border-radius: 50%;
   background: var(--space-closed-fill);
   color: white;
-  font: 700 10px/var(--greeting-circle) var(--font-family);
+  font: 700 10px/var(--greeting-circle) var(--font-family);   /* Ausnahme: Ziffer im Kreis */
   text-align: center;
 }
 

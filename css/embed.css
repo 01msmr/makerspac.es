@@ -175,7 +175,7 @@ a {
   display: inline-block;
   padding: 4px 10px;
   border-radius: var(--radius-card);
-  font-size: 0.75em;
+  font-size: var(--fs-s);
   font-weight: 600;
   margin-bottom: 6px;
   /* Zustandsfarbe steckt in --status-color (listing-core.js setzt sie je Eintrag: offen/geschlossen/unbekannt/Standard) → EINE Regel statt je Zustand.
@@ -272,7 +272,7 @@ a {
 }
 
 .loading {
-  font-size: 18px;
+  font-size: var(--fs-l);
 }
 
 .error {
@@ -282,7 +282,7 @@ a {
 
 .error-title {
   font-weight: 600;
-  font-size: 18px;
+  font-size: var(--fs-l);
   color: var(--error-text);
   margin-bottom: 8px;
 }

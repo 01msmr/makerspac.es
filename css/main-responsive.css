@@ -39,7 +39,7 @@
 
   /* Termin und Adresse im Popup: am Handy größer, unterwegs besser lesbar */
   .popup-visit {
-    font-size: 1.2em;
+    font-size: var(--fs-l);
   }
 
   /* Logo und Zahnrad: gleicher Abstand zum Rand, gleiche Oberkante und Höhe, Inhalt mittig — so liegen die Mitten gleich, egal wie hoch ein Gerät
@@ -67,7 +67,7 @@
 
   /* Home-Link: auf 140px verkleinert (proportional) */
   .title {
-    font-size: 0.945em;
+    font-size: 0.945em;   /* Ausnahme: Logo */
   }
 }
 

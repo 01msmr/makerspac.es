@@ -35,7 +35,7 @@
   background-color: var(--space-hover-fill);
   color: white;
   border-radius: var(--radius-pill);
-  font-size: 0.8em;
+  font-size: var(--fs-m);
   font-weight: 300;
   cursor: pointer;
   white-space: nowrap;
@@ -65,7 +65,7 @@
   justify-content: center;
   background: var(--space-closed-fill);
   color: white;
-  font-size: 0.72em;
+  font-size: var(--fs-s);
   opacity: 0;
   cursor: pointer;
   pointer-events: none;
@@ -121,12 +121,12 @@ body:has(> .filter-popover) .active-filters-section [role~="tooltip"]::after { o
 }
 
 .filter-pill-clear-all i {
-  font-size: 1.1em;
+  font-size: var(--icon-s);
   margin: 0;
 }
 
 .filter-pill i {
-  font-size: 0.9em;
+  font-size: var(--icon-s);
 }
 
 .filter-pill .flag-in-pill {   /* rund wie am Handy, füllt die linke Rundung; Mitte wie das × darüber */
@@ -166,7 +166,7 @@ body:has(> .filter-popover) .active-filters-section [role~="tooltip"]::after { o
   font-family: var(--font-family);
   padding: 4px 12px;
   cursor: pointer;
-  font-size: 0.9em;
+  font-size: var(--fs-m);
   border-bottom: 1px solid var(--dropdown-border);
   color: var(--text-color);
   background-color: var(--dropdown-bg);
@@ -188,7 +188,7 @@ body:has(> .filter-popover) .active-filters-section [role~="tooltip"]::after { o
 
 .country-total-count {
   color: var(--hover-text-color);
-  font-size: 0.85em;
+  font-size: var(--fs-m);
   margin-left: 4px;
 }
 

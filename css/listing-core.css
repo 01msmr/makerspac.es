@@ -89,7 +89,7 @@
 
 /* Detail-Zeile */
 .listing-item-details {
-  font-size: 0.8em;
+  font-size: var(--fs-s);
   color: var(--hover-text-color);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -108,7 +108,7 @@
 .listing-bookmark {
   flex-shrink: 0;
   cursor: pointer;
-  font-size: 1.1em;
+  font-size: var(--icon-m);
   transition: transform var(--dur-fast) ease;
   color: var(--status-color, var(--text-color));
 }
@@ -152,7 +152,7 @@
   margin-left: 8px;
   padding: 3px 6px;
   border-radius: 6px;
-  font-size: 0.9em;
+  font-size: var(--fs-m);
   background: var(--status-fill, var(--text-color));
   color: white;
   font-weight: bold;
@@ -173,7 +173,7 @@
   flex-shrink: 0;
   margin-left: auto;
   padding-right: 2px;
-  font-size: 1.1em;
+  font-size: var(--fs-l);
   font-weight: bold;
   color: var(--status-color, var(--text-color));
   white-space: nowrap;

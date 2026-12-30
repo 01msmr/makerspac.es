@@ -48,7 +48,7 @@
     box-shadow: var(--shadow-tip);
     padding: 3px 8px;
     border-radius: var(--radius-small);
-    font-size: 13px;
+    font-size: var(--fs-base-compact);
     font-weight: 600;
     white-space: nowrap;
   }
@@ -79,7 +79,7 @@
     align-items: center;
     justify-content: center;
     text-transform: uppercase;
-    font-size: 0.65em;
+    font-size: var(--fs-s);
     letter-spacing: 0.08em;
     color: white;
     font-weight: 600;
@@ -111,7 +111,7 @@
     cursor: pointer;
     background: var(--dropdown-bg);
     color: var(--text-color);
-    font-size: 0.82em;
+    font-size: var(--fs-m);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -157,16 +157,16 @@
     border: var(--control-border) solid white;
     --chip-pad: 6px;   /* Luft vor dem Symbol */
     padding: 0 0 0 var(--chip-pad);
-    font-size: 0.85em;
+    font-size: var(--fs-m);
   }
 
   /* Frei getippter Suchbegriff: umgekehrt zu den festen Filtern */
 
   /* „Mein Standort“: nur das Fadenkreuz, wie Pfeile und Lupe in derselben Säule */
-  .mf-chip-locate { box-sizing: border-box; width: var(--nav-col); justify-content: center; margin: 0 -3px 0 calc(-1 * var(--nav-col)); padding: 0; background: transparent; color: white; border: 0; font-size: 18px; }
+  .mf-chip-locate { box-sizing: border-box; width: var(--nav-col); justify-content: center; margin: 0 -3px 0 calc(-1 * var(--nav-col)); padding: 0; background: transparent; color: white; border: 0; font-size: var(--icon-m); }
 
   /* Orts-Pille des Umkreises: davor die Trefferzahl („3 bei“) */
-  .mf-chip-count { box-sizing: border-box; min-width: var(--nav-col); margin: 0 -3px 0 calc(-1 * var(--nav-col)); padding: 0 2px; text-align: center; color: white; font-size: 0.85em; white-space: nowrap; }   /* in der linken Säule, die Pille bündig mit der Liste */
+  .mf-chip-count { box-sizing: border-box; min-width: var(--nav-col); margin: 0 -3px 0 calc(-1 * var(--nav-col)); padding: 0 2px; text-align: center; color: white; font-size: var(--fs-m); white-space: nowrap; }   /* in der linken Säule, die Pille bündig mit der Liste */
   .mf-chip-go { display: inline-flex; align-items: center; gap: 4px; align-self: stretch; cursor: pointer; }
 
   .mf-chip-label {
@@ -212,7 +212,7 @@
     width: 16px;
     text-align: center;
     flex-shrink: 0;
-    font-size: 13px;
+    font-size: var(--icon-s);
   }
 
   .mf-chip-remove {
@@ -229,7 +229,7 @@
   .mf-chip-remove::after { content: ''; position: absolute; inset: -10px -8px; }   /* Tippfläche größer als das Zeichen */
 
   .mf-chip-remove i {
-    font-size: 14px;
+    font-size: var(--icon-s);
   }
 
   .mf-chip-remove:hover {
@@ -254,19 +254,19 @@
   }
 
   .mobile-active-filters .filter-pill-clear-all i {
-    font-size: 17px;
+    font-size: var(--icon-m);
   }
 }
 
 /* ── Tablet ── */
 @media (min-width: 600px) and (pointer: coarse) {
   /* Pillen so hoch wie der Umkreis-Regler (nearby.css) */
-  .mf-chip { font-size: 18px; gap: 6px; --chip-pad: 10px; }
-  .mf-chip-count { font-size: 15px; }
+  .mf-chip { font-size: var(--fs-l); gap: 6px; --chip-pad: 10px; }
+  .mf-chip-count { font-size: 1em; }
   .mf-chip-go { gap: 6px; }
   .mf-chip-remove { padding: 0 6px 0 3px; }
-  .mf-chip-remove i { font-size: 20px; }
-  .mf-chip-locate { padding: 0; font-size: 22px; }
+  .mf-chip-remove i { font-size: var(--icon-m); }
+  .mf-chip-locate { padding: 0; font-size: var(--icon-l); }
   .mobile-active-filters .filter-pill-clear-all { width: var(--control-height); height: var(--control-height); }
 
   /* Filter-Pane: 6-column grid (applied by JS), limit height, allow scroll */

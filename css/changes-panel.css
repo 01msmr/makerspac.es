@@ -7,7 +7,7 @@
 /* Nur das Tagesdatum bleibt beim Scrollen unter der Reiterleiste stehen (sticky im Scroll-Bereich des Overlays);
    die Monatsüberschrift scrollt normal. Nicht beide gleichzeitig. */
 
-.changes-month-title { margin-top: 1.6em; font-size: 1.8em; }
+.changes-month-title { margin-top: 1.6em; font-size: var(--fs-xxl); }
 
 /* direkt unter der Infozeile (embed, über, news): kein großer Abstand mehr */
 
@@ -21,7 +21,7 @@
   display: block;
   margin: 0 -20px;   /* volle Fensterbreite: über das Seiten-padding von .embed-modal-scroll hinaus */
   padding: .55em 20px .3em;
-  font-size: 1.45em;
+  font-size: var(--fs-xl);
   font-weight: 800;
   background: var(--bg-color);   /* deckt die darunter scrollenden Einträge ab */
 }
@@ -95,7 +95,7 @@
 
 /* „8 Werkstätten“ nicht trennen (statt des veralteten <nobr>) */
 
-.changes-what { grid-column: 2; color: var(--hover-text-color); font-size: .92em; }
+.changes-what { grid-column: 2; color: var(--hover-text-color); font-size: var(--fs-m); }
 
 .changes-empty { color: var(--hover-text-color); font-style: italic; }
 }

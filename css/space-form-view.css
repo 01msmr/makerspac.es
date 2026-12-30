@@ -18,7 +18,7 @@
 
 .addspace-label {
   display: block;
-  font-size: 0.85em;
+  font-size: var(--fs-m);
   font-weight: 600;
   margin: 12px 0 4px;
   color: var(--text-color);
@@ -32,7 +32,7 @@
   border-radius: var(--radius-small);
   background: var(--dropdown-bg);
   color: var(--text-color);
-  font-size: 0.9em;
+  font-size: var(--fs-m);
   font-family: var(--font-family);
 }
 
@@ -94,7 +94,7 @@
 .addspace-map-addr-text,
 .addspace-map-addr-btn {
   font-weight: bold;
-  font-size: 1.1em;
+  font-size: var(--fs-l);
   line-height: 1.4;
   padding: 4px 10px;
   border-radius: var(--radius-mini);
@@ -167,7 +167,7 @@
 .addspace-street-item {
   padding: 8px 12px;
   cursor: pointer;
-  font-size: 0.9em;
+  font-size: var(--fs-m);
   color: var(--text-color);
 }
 
@@ -191,7 +191,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 0.88em;
+  font-size: var(--fs-m);
   cursor: pointer;
 }
 
@@ -209,7 +209,7 @@
   border: none;
   padding: 10px 24px;
   border-radius: var(--radius-small);
-  font-size: 0.95em;
+  font-size: 1em;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
@@ -221,7 +221,7 @@
 .addspace-submit-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
 .addspace-status {
-  font-size: 0.88em;
+  font-size: var(--fs-m);
   color: var(--text-muted);
 }
 
@@ -238,7 +238,7 @@
 }
 
 .addspace-lookup-input {
-  font-size: 1.25em;
+  font-size: var(--fs-l);
   line-height: 1.4;
   border-radius: var(--radius-card);
 }
@@ -272,7 +272,7 @@
   border-bottom: 1px solid var(--dropdown-border);
   color: var(--space-hover);
   font-family: var(--font-family);
-  font-size: 1.25em;
+  font-size: var(--fs-l);
   line-height: 1.4;
   cursor: pointer;
   transition: background var(--dur-instant), color var(--dur-instant);
@@ -301,7 +301,7 @@
 /* ── Enrichment warning ── */
 
 .addspace-enrich-warning {
-  font-size: 0.83em;
+  font-size: var(--fs-m);
   color: var(--warn-text);
   margin: 4px 0 8px;
   padding: 6px 10px;

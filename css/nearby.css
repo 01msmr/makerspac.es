@@ -18,7 +18,7 @@
   padding: 0 5px 0 0;
   border-radius: var(--radius-panel);
   font-family: var(--font-family);
-  font-size: 0.75em;
+  font-size: var(--fs-s);
   display: flex;
   align-items: center;
   box-shadow: 0 2px 8px var(--shadow-color);
@@ -110,7 +110,7 @@
   border-radius: var(--radius-panel);
   background: white;
   color: var(--space-hover-fill);
-  font: 600 10px/13px var(--font-family);
+  font: 600 10px/13px var(--font-family);   /* Ausnahme: winzige Marke */
   text-align: center;
   box-shadow: 0 1px 3px var(--shadow-color);
 }
@@ -159,7 +159,7 @@
   justify-content: center;
   gap: 8px;
   width: 100%;
-  font-size: 1.1em;
+  font-size: var(--fs-l);
 }
 
 
@@ -186,7 +186,7 @@
   background: var(--space-hover-fill);
   color: white;
   border-radius: var(--radius-modal);
-  font-size: 0.7em;
+  font-size: var(--fs-s);
   font-weight: bold;
   cursor: grab;
   user-select: none;
@@ -239,7 +239,7 @@
 .nearby-radius-labels {
   position: absolute;
   inset: 0;   /* jede Beschriftung sitzt mit ihrer Mitte auf dem Pillenplatz (left aus nearby-radius.js) */
-  font-size: 0.8em;
+  font-size: var(--fs-s);
   font-weight: 600;
   color: var(--hover-text-color);
   user-select: none;
@@ -258,7 +258,7 @@
   border-radius: var(--radius-mini);
   pointer-events: auto;
   color: var(--text-color);
-  font-size: 0.875em;   /* × 0,8 der Zeile = 0,7em wie die Pille */
+  font-size: var(--fs-m);   /* × 0,8 der Zeile = 0,7em wie die Pille */
   font-weight: 600;
   line-height: 1;
   display: flex;
@@ -335,8 +335,8 @@
 @media (min-width: 600px) and (pointer: coarse) {
   .nearby-mobile-panel { --pill-edge: 40px; }
   .nearby-mobile-panel .nearby-radius-track { border-radius: var(--control-height); }
-  .nearby-mobile-panel .nearby-radius-label { font-size: 18px; }
-  .nearby-mobile-panel .nearby-radius-pill { width: 76px; min-width: 76px; border-radius: var(--control-height); font-size: 17px; }
+  .nearby-mobile-panel .nearby-radius-label { font-size: var(--fs-l); }
+  .nearby-mobile-panel .nearby-radius-pill { width: 76px; min-width: 76px; border-radius: var(--control-height); font-size: var(--fs-l); }
   .nearby-mobile-panel .nearby-radius-clickarea { width: 56px; }
   #suggestions-dropdown .listing-item .listing-bookmark { position: relative; }
   #suggestions-dropdown .listing-item .listing-bookmark::after { content: ''; position: absolute; inset: -14px -12px; }   /* Tippfläche 44 px, das Zeichen bleibt */

@@ -62,7 +62,7 @@
 
 .settings-header-notify { flex-wrap: wrap; }
 
-.settings-hint { flex-basis: 100%; margin: 6px 0 0; font-size: 0.8em; opacity: 0.75; }
+.settings-hint { flex-basis: 100%; margin: 6px 0 0; font-size: var(--fs-s); opacity: 0.75; }
 
 /* Hovered Tooltip-Section über Nachbar-Sections heben */
 
@@ -81,7 +81,7 @@
 }
 
 .settings-title-header .settings-header-content span {
-  font-size: 1.4em;
+  font-size: var(--fs-xl);
 }
 
 /* Überschriften ohne Funktion (kein aktives Element) leiser als die Zeilen: Titel, Zahnrad, „Mehr zu makerspac.es“ */
@@ -130,7 +130,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 0.9em;
+  font-size: var(--fs-m);
   font-weight: normal;
   color: var(--text-color);
   flex-shrink: 0;
@@ -169,7 +169,7 @@
   justify-content: center;
   cursor: pointer;
   color: var(--text-color);
-  font-size: 0.85em;
+  font-size: var(--icon-s);
   border-radius: var(--radius-mini);
   flex-shrink: 0;
   text-align: center;
@@ -179,7 +179,7 @@
 /* Flaggen: Größere Größe für sichtbare Flaggen */
 
 .settings-flag-btn {
-  font-size: 20px;
+  font-size: var(--icon-l);
   width: 28px;
   height: 21px;          /* 4 : 3 wie das Bild: der Flaggenrand liegt direkt an der Flagge */
   margin-block: 2.5px;   /* Zeile bleibt 28 px hoch */
@@ -264,7 +264,7 @@
 
 .sync-dialog h2 {
   margin: 0 0 20px 0;
-  font-size: 1.3em;
+  font-size: var(--fs-xl);
   color: var(--text-color);
 }
 
@@ -281,7 +281,7 @@
   border: none;
   border-radius: var(--radius-small);
   cursor: pointer;
-  font-size: 0.95em;
+  font-size: 1em;
   font-weight: 600;
   transition: all var(--dur-quick) ease;
   display: inline-flex;
@@ -335,7 +335,7 @@
 
 /* Trenner zwischen Überschrift und erstem Link (zugeklappt auf Touch: aus, s. .is-collapsed) */
 
-.settings-more-heading .settings-header-content span { font-size: 1.1em; }
+.settings-more-heading .settings-header-content span { font-size: var(--fs-l); }
 
 /* wie der Titel „Einstellungen“ (1.4em), nur kleiner */
 
@@ -372,7 +372,7 @@
 
 .settings-more-heading[role="button"] { cursor: pointer; }
 
-.settings-more-heading .settings-more-chevron { font-size: 0.9em; transition: transform var(--dur-fast); }
+.settings-more-heading .settings-more-chevron { font-size: var(--icon-s); transition: transform var(--dur-fast); }
 
 .settings-more-heading[aria-expanded="true"] .settings-more-chevron { transform: rotate(180deg); }
 

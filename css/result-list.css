@@ -105,7 +105,7 @@
 /* ═══ Länder-Überschriften ═══ */
 .country-group-header {
   font-family: var(--font-family);
-  font-size: 0.9em;
+  font-size: var(--fs-m);
   padding: 2px 16px;
   background-color: var(--dropdown-border);   /* Grenze, kein Inhalt: grauer Balken (hell hell-, dunkel dunkelgrau), deutlich vor den Einträgen */
   border-bottom: 2px solid var(--dropdown-border);
@@ -148,7 +148,7 @@
 }
 
 .country-filter-button .flag-in-header {
-  font-size: 20px;
+  font-size: var(--icon-l);
   line-height: 1;
   flex-shrink: 0;
 }
@@ -167,7 +167,7 @@
 .country-group-header .country-count {
   color: var(--text-color);
   font-weight: normal;
-  font-size: 0.8em;
+  font-size: var(--fs-s);
   flex-grow: 1;
   text-align: right;
   padding-right: 4px;
@@ -185,7 +185,7 @@
   cursor: pointer;
   color: var(--text-color);
   opacity: 0.6;
-  font-size: 1.1em;
+  font-size: var(--fs-l);
   transition: opacity var(--dur-quick), transform 0.1s;
 }
 
@@ -311,7 +311,7 @@
     right: 3px;
     min-width: var(--item-icon);
     text-align: center;
-    font-size: 0.7em;
+    font-size: var(--fs-s);
     font-style: italic;
     color: white;
     opacity: 0.66;
@@ -335,9 +335,10 @@
   }
 
 
+  #suggestions-dropdown .listing-item { font-size: var(--fs-base-compact); }
   #suggestions-dropdown .listing-item-name {
     padding-bottom: 3px;   /* Stadtzeile auf der Höhe der laufenden Nummer */
-    font-size: 12px;
+    font-size: var(--fs-s);
     gap: 0;
   }
 
@@ -349,7 +350,7 @@
   }
 
   #suggestions-dropdown .listing-item-address { gap: var(--item-gap); }
-  #suggestions-dropdown .listing-item-details { font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #suggestions-dropdown .listing-item-details { font-size: var(--fs-s); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   /* PLZ + Stadt: reicht der Platz nicht für beides, bricht die PLZ in eine (abgeschnittene) zweite Zeile um —
      row-reverse + order: Stadt wird zuerst gesetzt, PLZ steht visuell davor; justify-content hält links bündig */
@@ -367,9 +368,9 @@
 
   /* Icon-Spalten: alle gleich breit und mittig; `float` schluckt das Leerzeichen hinter dem Art-Icon → Name und Stadt beginnen auf derselben Linie */
   #suggestions-dropdown .style-icon { float: left; width: var(--item-icon); margin-right: var(--item-gap); text-align: center; line-height: inherit; }
-  #suggestions-dropdown .listing-status-icon { width: var(--item-icon); justify-content: center; font-size: 12px; }   /* so groß wie das Art-Icon (Name) */
+  #suggestions-dropdown .listing-status-icon { width: var(--item-icon); justify-content: center; font-size: var(--fs-s); }   /* so groß wie das Art-Icon (Name) */
   #suggestions-dropdown .listing-status-icon i { margin: 0; }   /* der Abstand der Desktop-Liste schöbe das Zeichen aus der Spaltenmitte */
-  #suggestions-dropdown .listing-bookmark { width: var(--item-icon); text-align: center; }
+  #suggestions-dropdown .listing-bookmark { width: var(--item-icon); text-align: center; font-size: var(--icon-s); }
   #suggestions-dropdown .listing-meeting-today { display: none; }
   #suggestions-dropdown .listing-workshops     { display: none; }
 
@@ -448,8 +449,10 @@
 @media (min-width: 600px) and (pointer: coarse) {
   /* 3 Spalten × 4 Zeilen Dropdown-Grid (Portrait) */
   #suggestions-dropdown .listing-item { height: 44px; padding: 6px 3px; }
-  #suggestions-dropdown :is(.listing-item-name, .listing-status-icon) { font-size: 14px; }
+  #suggestions-dropdown :is(.listing-item-name, .listing-status-icon) { font-size: var(--fs-m); }
 
+  #suggestions-dropdown .listing-item { font-size: var(--fs-base); }
+  #suggestions-dropdown .listing-item::after { font-size: var(--fs-s); }
   #suggestions-dropdown.is-active {
     grid-template-columns: repeat(3, 1fr);
     grid-auto-rows: 44px;

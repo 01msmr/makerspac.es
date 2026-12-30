@@ -30,7 +30,7 @@
   color: var(--chip-text);
   padding: 4px 8px;
   border-radius: var(--radius-card);
-  font-size: 0.75em;
+  font-size: var(--fs-s);
   font-weight: 500;
   display: inline-flex;
   align-items: center;
@@ -75,7 +75,7 @@
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%) scale(0); /* Standardmäßig in der Mitte, unsichtbar */
-  font-size: 1.2em;
+  font-size: var(--fs-l);
   font-weight: bold;
   opacity: 0;
   color: white;

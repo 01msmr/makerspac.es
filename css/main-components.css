@@ -19,7 +19,7 @@
 /* Microtip Farben (zentral ueberschrieben) */
 [aria-label][role~="tooltip"]::after {
   font-family: var(--font-family);
-    font-size: 13px;  /* Fixe Textgröße */
+    font-size: var(--fs-base-compact);  /* Fixe Textgröße */
     line-height: 16px;  /* Fixe Zeilenhöhe */
     font-weight: 600;  /* Einheitliche Dicke */
   color: var(--microtip-color);
@@ -192,7 +192,7 @@
   pointer-events: auto;
   cursor: default;
   color: var(--popup-text);
-  font: 600 13px/19px var(--font-family);
+  font: 600 var(--fs-base-compact)/19px var(--font-family);
   box-shadow: none;   /* s. ::after */
 }
 .cluster-names::after {   /* Schatten: beginnt schon unter dem Rand (3 px): an der Naht zum Kegel derselbe Ton */
@@ -292,15 +292,15 @@
 }
 
 .marker-cluster-small div {
-  font-size: 1.4em;
+  font-size: 1.4em;   /* Ausnahme: Zahl im Kreis, an die Kreisgröße gebunden */
 }
 
 .marker-cluster-medium div {
-  font-size: 1.7em;
+  font-size: 1.7em;   /* Ausnahme: Zahl im Kreis, an die Kreisgröße gebunden */
 }
 
 .marker-cluster-large div {
-  font-size: 2.3em;
+  font-size: 2.3em;   /* Ausnahme: Zahl im Kreis, an die Kreisgröße gebunden */
 }
 
 /* Jedes Element, dem JavaScript eine Statusfarbe gibt (--status-color: Schrift, Symbole), bekommt dazu die passende Fläche für weiße Schrift */
@@ -479,7 +479,7 @@
   align-items: center;
   justify-content: center;
   text-align: center;
-  font-size: 14px;
+  font-size: var(--fs-m);
   font-weight: bold;
   pointer-events: none;
   z-index: var(--z-hint);
