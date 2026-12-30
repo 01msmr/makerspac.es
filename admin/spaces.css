@@ -59,7 +59,11 @@
 #sp-title { margin: 0; font-size: 1.2rem; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem; }
 #sp-title[hidden] { display: none; }
 /* Name und Links zur Prüfung in Textfarbe (hell wie dunkel gut lesbar); der Unterstrich zeigt den Link */
-#sp-title a, .extern a { color: var(--text-color); text-underline-offset: 3px; }
+.extern a { color: var(--text-color); text-underline-offset: 3px; }
+/* Name = Link zur Webseite: gefüllt wie ein Knopf, hell wie dunkel */
+#sp-title a[href] { display: inline-block; padding: .3rem .8rem; border-radius: 999px; background: var(--focus-color); color: #fff; text-decoration: none; }
+#sp-title a[href]::after { content: " ↗"; }
+#sp-title a[href]:hover { filter: brightness(1.12); }
 #bar > #sp-title { flex: 0 1 auto; }
 #sp-meta { margin: 0 0 .5rem; color: var(--hover-text-color); }
 @media (min-width: 768px) { #sp-meta { float: left; margin: .3rem 1rem 0 0; line-height: 2.1rem; } #sp-free { clear: both; } }   /* Ort/Stand und Quell-Icons in einer Zeile */
