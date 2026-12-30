@@ -854,16 +854,6 @@
       "uk": "Інфо про простір",
       "pl": "Informacje o miejscu"
     },
-    "required": {
-      "de": "Pflichtfeld",
-      "en": "required",
-      "fr": "obligatoire",
-      "it": "obbligatorio",
-      "nl": "verplicht",
-      "da": "påkrævet",
-      "uk": "обов'язково",
-      "pl": "pole wymagane"
-    },
     "optional": {
       "de": "optional",
       "en": "optional",
@@ -1323,6 +1313,16 @@
       "da": "Husnummer: kun tal. Bogstaver og intervaller hører til i adressetilføjelsen.",
       "uk": "Номер будинку: лише цифри. Літери та діапазони — у доповнення адреси.",
       "pl": "Numer domu: tylko cyfry. Litery i zakresy wpisz w dodatku do adresu."
+    },
+    "allRequired": {
+      "de": "Alle Felder ohne „optional“ sind Pflicht.",
+      "en": "All fields not marked “optional” are required.",
+      "fr": "Tous les champs sans « facultatif » sont obligatoires.",
+      "it": "Tutti i campi senza «facoltativo» sono obbligatori.",
+      "nl": "Alle velden zonder ‘optioneel’ zijn verplicht.",
+      "da": "Alle felter uden „valgfrit“ skal udfyldes.",
+      "uk": "Усі поля без позначки «необов'язково» є обов’язковими.",
+      "pl": "Wszystkie pola bez oznaczenia „opcjonalnie” są wymagane."
     }
   },
   "searchPlaceholder": {
