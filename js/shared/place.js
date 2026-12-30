@@ -2,6 +2,17 @@
 // place.js — reine Regeln rund um Orte: Adress-Kürzel, Postleitzahl, Entfernung, HTML-Schutz (kein DOM, keine Importe).
 // Gemeinsam genutzt von der Karte (config.js, routing.js) und den erzeugten Seiten (tools/pages/): gleiche Regel = gleiche Adresse.
 
+/**
+ * Hausnummer mit Zusatz, für jede Anzeige: ein einzelner Buchstabe („3a“) und eine Folge mit Strich („15-17“, „12/1“) hängen direkt an,
+ * Klammern und „/ …“ folgen nach einem Leerzeichen, eigene Begriffe nach Komma („3, Etage 1“). Komma oder Leerraum am Anfang der Daten zählt nicht.
+ */
+export function houseNumber(/** @type {string|number} */ number = '', /** @type {string} */ ext = '') {
+  const base = String(number ?? '').trim(), add = String(ext ?? '').replace(/^[\s,]+/, '').trim();
+  if (!base || !add) return base || add;
+  if (/^\p{L}$|^[-–/]\S/u.test(add)) return base + add;
+  return `${base}${/^[(/]/.test(add) ? ' ' : ', '}${add}`;
+}
+
 /** Städte, deren Adresse englisch ist (#/germany/munich) */
 export const CITY_ENGLISH = {
   'München': 'Munich', 'Köln': 'Cologne', 'Nürnberg': 'Nuremberg', 'Wien': 'Vienna', 'Zürich': 'Zurich', 'Genf': 'Geneva',

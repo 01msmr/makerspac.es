@@ -11,7 +11,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { WORKSHOP_TYPES, getSortedWorkshops } from '../js/data/workshop-types.js';
-import { CITY_ENGLISH, calculateDistance, citySlug, escapeHtml as esc, slug, zfill } from '../js/shared/place.js';
+import { CITY_ENGLISH, calculateDistance, citySlug, escapeHtml as esc, houseNumber, slug, zfill } from '../js/shared/place.js';
 import { TEXTS } from './pages/texts.js';
 import { actions, definitions, door, heading, layout, link, linkRow, nowBoxes, section } from './pages/view.js';
 
@@ -23,7 +23,7 @@ const LANGS = Object.keys(TEXTS);
 
 const cityOf = s => s.loc.city;
 const postcode = s => zfill(s.loc.plz, s.loc.country);
-const street = s => `${s.loc.street.name.trim()} ${s.loc.street.number || ''}${s.loc.street.ext || ''}`.trim();
+const street = s => `${s.loc.street.name.trim()} ${houseNumber(s.loc.street.number, s.loc.street.ext)}`.trim();
 const cityName = (city, l) => l === 'en' && CITY_ENGLISH[city] || city;
 const kind = s => /fab\s?lab/i.test(s.name) ? 'FabLab' : /hack|chaos|\bccc\b/i.test(s.name) ? 'Hackerspace' : 'Makerspace';
 const time = n => `${String(Math.floor(n / 100)).padStart(2, '0')}:${String(n % 100).padStart(2, '0')}`;

@@ -157,6 +157,7 @@ async function loadNews(list) {
  */
 function openSpaceOnMap(location) {
   closeOverlay();
+  appContext.routingManager?.releaseCountryFor(location);
   appContext.searchHeader?.handleItemClick(location);
   const marker = appContext.markerById.get(location.ID);
   if (!marker) return;

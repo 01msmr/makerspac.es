@@ -4,7 +4,7 @@ import AppConfig from './config.js';
 import { showToast } from './toast.js';
 import { zfill } from '../map/marker-manager.js';
 import { isTouch } from './layout-mode.js';
-import { citySlug, slug } from './place.js';
+import { citySlug, houseNumber, slug } from './place.js';
 import { FILTER_LINKS, filtersFromLink } from '../search/filter-config.js';
 
 export class RoutingManager {
@@ -260,7 +260,7 @@ export class RoutingManager {
         document.head.appendChild(ldScript);
       }
       const cc = AppConfig.getCountryCode(loc.loc?.country)?.toUpperCase() || '';
-      const street = loc.loc?.street ? `${loc.loc.street.name || ''} ${loc.loc.street.number || ''}${loc.loc.street.ext || ''}`.trim() : '';
+      const street = loc.loc?.street ? `${loc.loc.street.name || ''} ${houseNumber(loc.loc.street.number, loc.loc.street.ext)}`.trim() : '';
       ldScript.textContent = JSON.stringify({
         '@context': 'https://schema.org',
         '@type': 'LocalBusiness',
@@ -315,6 +315,14 @@ export class RoutingManager {
       this.zoomToLocations([location]);
     }
     setTimeout(() => this.openLocationPopup(location), 500);
+  }
+
+  /** Ein gezielt gewählter Space aus einem anderen Land (Reiter „news“): der Länderfilter geht, sonst hätte er keinen Pin. */
+  releaseCountryFor(location) {
+    if (!this._activeCountryFilter || location.loc?.country === this._activeCountryFilter) return;
+    if (this.searchManager) this.searchManager._skipAutoZoom = true;   // nicht erst auf alle Länder zoomen
+    this.clearAllPillsAndFilters();
+    if (this.searchManager) this.searchManager._skipAutoZoom = false;
   }
 
   /** Zeigt die Liste gerade nur die Spaces eines solchen Links? Dann hebt das × an der Trefferzahl die Auswahl auf. */

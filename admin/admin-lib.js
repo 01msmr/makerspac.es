@@ -5,7 +5,7 @@ import { SPACE_STYLES } from '../js/shared/space-fields.js';
 import { WORKSHOP_TYPES } from '../js/data/workshop-types.js';
 import { WEEKDAY_NAMES } from '../js/data/date-utils.js';
 import { detectTypesLoose } from '../js/data/workshop-keywords.js';
-import { calculateDistance, normalizePostcode } from '../js/shared/place.js';
+import { calculateDistance, normalizePostcode, houseNumber } from '../js/shared/place.js';
 
 export const REPO = '01msmr/makerspac.es';
 export const OK_LABEL = 'ok';
@@ -115,7 +115,7 @@ export function newSpaceBody(data) {
   const d = cleanSpaceData(data);
   return [
     `**Neuer Space:** ${plainMarkdown(d.name)}`,
-    `**Adresse:** ${plainMarkdown(`${d.street} ${d.number}${d.ext}, ${d.plz} ${d.city}, ${d.country}`)}`,
+    `**Adresse:** ${plainMarkdown(`${d.street} ${houseNumber(d.number, d.ext)}, ${d.plz} ${d.city}, ${d.country}`)}`,
     /^https?:\/\/[^\s<>]+$/.test(d.website) ? `**Website:** <${d.website}>` : '**Website:** fehlt',
     /^https:\/\/www\.openstreetmap\.org\/[\w/]+$/.test(d.osm) ? `**Quelle:** [OpenStreetMap](${d.osm}), © OpenStreetMap-Mitwirkende (ODbL)` : '',
     d.found.length ? `**Automatisch gefunden (bitte prüfen):** ${plainMarkdown(d.found.join(', '))}` : '',

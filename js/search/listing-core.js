@@ -7,6 +7,7 @@ import { appContext } from '../shared/app-context.js';
 import { isWeeklyToday } from '../data/date-utils.js';
 import { isPhone, isTouch } from '../shared/layout-mode.js';
 import { announce } from '../shared/keyboard.js';
+import { houseNumber } from '../shared/place.js';
 import { connect, disconnect, glideRest } from '../map/connection-line.js';
 
 // listing-core.js - Gemeinsame Item-Darstellung, Navigation und Hover-Effekte
@@ -149,7 +150,7 @@ class ListingCore {
     // Zeile immer rendern (auch ohne Straße): Die Stadt steht in jedem Eintrag gleich, und das Phone-CSS blendet die erste Adresszeile aus —
     // ohne Straßenzeile wäre das die Stadt
     const street = /** @type {{ name?: string, number?: string, ext?: string }} */ (location.loc.street || {});
-    const streetText = [street.name, street.number, street.ext].map(v => AppConfig.escapeHtml(v || '')).join(' ').trim();
+    const streetText = AppConfig.escapeHtml(`${street.name || ''} ${houseNumber(street.number, street.ext)}`.trim());
     const streetHtml = showStreet ? `<div class="listing-item-details">${streetText || '&nbsp;'}</div>` : '';
 
     // Status icon placeholder (always rendered for consistent indentation)

@@ -8,6 +8,7 @@ import AppConfig from '../shared/config.js';
 import { getWorkshopNames, workshopColumns } from '../data/workshop-types.js';
 import { isWeeklyToday } from '../data/date-utils.js';
 import { spaceAndMates, sharesRooms } from '../data/same-spot.js';
+import { houseNumber } from '../shared/place.js';
 
 const styleTranslationMap = {
   'for all':              'style.forAll',
@@ -129,7 +130,7 @@ function spaceBlock(location, opts = {}) {
         <a href="#" class="popup-visit-row popup-street-line navigation-icon" data-service="${navService}" aria-label="Route zu ${location.name || ''}" role="tooltip" data-microtip-position="bottom">
           <i></i>
           <div class="popup-address-lines">
-            <div>${streetName} ${streetNumber}<span class="streetext">${streetExt}</span></div>
+            <div>${streetName} ${houseNumber(streetNumber, streetExt)}</div>
             <div><span class="fi fi-${AppConfig.getCountryCode(countryName)} popup-flag" role="img" aria-label="${translatedCtry}"></span> ${AppConfig.zfill(location.loc?.plz || '', countryName)} <b>${location.loc?.city || ''}</b></div>
           </div>
         </a>
