@@ -45,7 +45,7 @@
     background: var(--microtip-background-color);
     color: var(--microtip-color);
     border: 3px solid var(--microtip-border-color);
-    box-shadow: 3px 1px 10px 3px var(--microtip-shadow-color);
+    box-shadow: var(--shadow-tip);
     padding: 3px 8px;
     border-radius: var(--radius-small);
     font-size: 13px;

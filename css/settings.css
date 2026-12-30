@@ -170,7 +170,7 @@
   cursor: pointer;
   color: var(--text-color);
   font-size: 0.85em;
-  border-radius: 4px;
+  border-radius: var(--radius-mini);
   flex-shrink: 0;
   text-align: center;
   vertical-align: middle;
@@ -241,7 +241,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(0, 0, 0, 0.6);
+  background: var(--backdrop);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -295,7 +295,7 @@
 }
 
 .sync-btn-primary:hover {
-  background: #0099cc;
+  background: var(--sync-hover);
   transform: translateY(-1px);
 }
 

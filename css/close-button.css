@@ -5,7 +5,7 @@
   display: flex; align-items: center; justify-content: center; flex-shrink: 0;
   width: var(--close-d, 28px); height: var(--close-d, 28px); padding: 0; border: none; border-radius: 50%;
   background: none; box-shadow: none; cursor: pointer; font-size: inherit; color: var(--close-hover-bg);
-  transition: background-color 0.08s ease-in-out, color 0.08s ease-in-out;
+  transition: background-color var(--dur-instant) ease-in-out, color var(--dur-instant) ease-in-out;
 }
 .close-btn i { font-size: var(--close-icon, 14px); }
 .close-btn:hover { background: var(--close-hover-bg); color: var(--on-accent); }

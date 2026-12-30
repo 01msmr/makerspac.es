@@ -7,7 +7,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 
 const BASELINE = {
   'css/category-bar.css': { important: 0, hex: 0 },
-  'css/embed.css': { important: 1, hex: 1 },
+  'css/embed.css': { important: 1, hex: 0 },
   'css/greeting.css': { important: 0, hex: 0 },
   'css/listing-core.css': { important: 0, hex: 0 },
   'css/main-components.css': { important: 1, hex: 0 },
@@ -22,7 +22,7 @@ const BASELINE = {
   'css/popup.css': { important: 2, hex: 0 },
   'css/result-list.css': { important: 0, hex: 0 },
   'css/search.css': { important: 0, hex: 0 },
-  'css/settings.css': { important: 0, hex: 4 },
+  'css/settings.css': { important: 0, hex: 3 },
   'css/search-pills.css': { important: 0, hex: 0 },
 };
 // Variablen-Definitionen (`--x: #hex`) sind die Single Source und zählen nicht als Schuld

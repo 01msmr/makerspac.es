@@ -443,7 +443,7 @@ body {
   width: 1lh;
   text-align: center;
   box-sizing: content-box;
-  transition: background-color 0.08s ease-in, color 0.08s ease-in;
+  transition: background-color var(--dur-instant) ease-in, color var(--dur-instant) ease-in;
 }
 
 .tool-add:hover {
@@ -486,7 +486,7 @@ body {
   border-radius: 50%;
   background: var(--round-button-bg);
   border: 1px solid var(--border-color);
-  box-shadow: 0px 2px 8px 1px var(--shadow-color);
+  box-shadow: var(--shadow-low);
   cursor: pointer;
   display: flex;
   align-items: center;

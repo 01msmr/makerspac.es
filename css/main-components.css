@@ -25,7 +25,7 @@
   color: var(--microtip-color);
   background: var(--microtip-background-color);
   border: 3px solid var(--microtip-border-color);
-  box-shadow: 3px 1px 10px 3px var(--microtip-shadow-color);
+  box-shadow: var(--shadow-tip);
   padding: 3px 8px;
   border-radius: var(--radius-small);
   white-space: pre;
@@ -52,7 +52,7 @@
 /* Demo mode indicator — pill beside the title */
 .settings-gear-button-solo.demo-indicator {
   width: auto;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   padding: 0 .75em;
   gap: 6px;
   cursor: default;
@@ -249,13 +249,13 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 100px;
+  border-radius: var(--radius-pill);
 }
 
 .marker-cluster div {
   width: 100%;
   height: 100%;
-  border-radius: 200px;
+  border-radius: var(--radius-pill);
 
   display: flex;
   align-items: center;
@@ -450,7 +450,7 @@
   margin-top: 0;
   padding: 2px 16px;
   border: 2px solid var(--microtip-color);
-  border-radius: 4px;
+  border-radius: var(--radius-mini);
   background: transparent;
   color: var(--microtip-color);
   font-family: var(--font-family);
@@ -473,7 +473,7 @@
   height: 26px;
   padding: 0 6px;
   box-sizing: border-box;
-  background: rgba(0, 0, 0, 0.6);
+  background: var(--backdrop);
   color: white;
   border-radius: 13px;                 /* Kreis bei ganzen Stufen, Pille bei „14.6“ */
   align-items: center;

@@ -527,7 +527,7 @@ a.popup-visit-row:active > i { color: white; }
 .leaflet-container .popup-events-link:hover {
   background: var(--status-fill, var(--space-hover-fill));
   color: white;
-  border-radius: 4px;
+  border-radius: var(--radius-mini);
   padding: 2px 4px;
   margin: -2px -4px;
 }

@@ -37,6 +37,15 @@ test('4: transition/animation-Dauern .15/.2/.3/.5 s stehen nur in tokens.css (so
   }
 });
 
+test('Radien 4 px und „Pille“ sowie die mehrfach genutzten Schatten stehen nur in tokens.css', () => {
+  for (const f of appCss) {
+    const css = stripComments(read(f));
+    assert.doesNotMatch(css, /border-radius:\s*(4|100|200|999)px;/, `${f}: var(--radius-mini) bzw. var(--radius-pill)`);
+    assert.doesNotMatch(css, /box-shadow:\s*(0(px)? [24]px 8px 1px var\(--shadow-color\)|3px 1px 10px 3px var\(--microtip-shadow-color\));/, `${f}: var(--shadow-…)`);
+    assert.doesNotMatch(css, /(?:transition|animation)[^;{}]*(?<![\d.\w-])0?\.08s/, `${f}: var(--dur-instant)`);
+  }
+});
+
 test('5: tokens.css ist das erste App-Stylesheet (blockierend) in index.html und embed.html und steht im SW-Precache', () => {
   for (const f of ['index.html', 'embed.html']) {
     const html = read(f);

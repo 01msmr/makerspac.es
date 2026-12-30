@@ -18,7 +18,7 @@
   border: 1px solid var(--outline-color);
   border-bottom: 1px solid var(--dropdown-border);
   border-radius: var(--radius-panel) var(--radius-panel) 0 0;
-  box-shadow: 0px 4px 8px 1px var(--shadow-color);
+  box-shadow: var(--shadow-card);
 }
 
 .active-filters-section:has(+ #suggestions-dropdown.is-active) {
@@ -34,7 +34,7 @@
   padding: 5px 10px 5px 8px;
   background-color: var(--space-hover-fill);
   color: white;
-  border-radius: 100px;
+  border-radius: var(--radius-pill);
   font-size: 0.8em;
   font-weight: 300;
   cursor: pointer;

@@ -18,6 +18,13 @@
   --radius-modal: 30px;   /* Overlay („+“-Dialog) */
   --radius-card: 12px;    /* Pillen, Karten (Autocomplete, Begrüßung, Tabs), Formularfelder */
   --radius-small: 8px;    /* Toasts, kleine Flächen */
+  --radius-mini: 4px;     /* Knöpfchen, Häkchen, kleine Marken */
+  --radius-pill: 999px;   /* rundum rund, gleich welche Höhe */
+
+  /* ── Schatten, die mehrfach vorkommen (Farbe wechselt mit Hell/Dunkel: main-layout.css) ── */
+  --shadow-card: 0 4px 8px 1px var(--shadow-color);
+  --shadow-low: 0 2px 8px 1px var(--shadow-color);
+  --shadow-tip: 3px 1px 10px 3px var(--microtip-shadow-color);
 
   /* ── Ebenen (z-index): Leaflet-Panes (400–700) bleiben Leaflet; App-eigene Leiter von unten nach oben ── */
   --z-local-menu: 200;        /* Menüs INNERHALB eines Overlays (Straßen-Vorschläge) */
@@ -51,9 +58,13 @@
   --grey-93: #eee;
   --danger: #dd4444;      /* Entfernen (Pille unter der Maus) */
   --tool-chip: #1f4d7a;   /* Werkzeug-Chips „/zoom“ */
+  --backdrop: rgba(0, 0, 0, 0.6);   /* Abdunklung hinter Dialogen */
+  --error-text: #d32f2f;            /* Fehlermeldung der Einbettung */
+  --sync-hover: #0099cc;            /* Sync-Knopf unter der Maus */
   --map-water: #aad3df;   /* Karte vor dem Laden der Kacheln (Handy/Tablet) */
 
   /* ── Dauern (transition/animation) ──────────────────── */
+  --dur-instant: .08s;   /* Farbwechsel unter der Maus */
   --dur-fast: .15s;
   --dur-quick: .2s;
   --dur-base: .3s;
