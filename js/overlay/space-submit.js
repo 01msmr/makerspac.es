@@ -6,6 +6,7 @@ import { WORKSHOPS } from './space-form-view.js';
 import { pairIncomplete, submissionProblems, withScheme } from '../shared/submission-check.js';
 import { POSTCODE_FORMATS, isHouseNumber, isPostcode, normalizePostcode } from '../shared/place.js';
 import { REPO } from '../shared/issue-patterns.js';
+import { STORE } from '../shared/app-context.js';
 
 /** @typedef {{ space: { ID: number } | null, workshopsAvailable: boolean, snapshot: Record<string, string> | null }} EditState space-editor.js; space = null → neuer Space */
 
@@ -76,7 +77,7 @@ async function sendAnonymously(data) {
 
 /** Fine-grained PAT aus /admin/ (gleicher Ursprung, localStorage); nur der Schlüssel wird hier gelesen, nie angezeigt/gesendet außer an api.github.com */
 export function adminToken() {
-  try { return localStorage.getItem('admin-pat') || ''; } catch { return ''; }
+  try { return localStorage.getItem(STORE.adminPat) || ''; } catch { return ''; }
 }
 
 /** Legt das Issue per REST an (Issues: Write genügt). @returns {Promise<{number:number, html_url:string}>} */

@@ -7,6 +7,15 @@
 //   appContext.map  // Leaflet Map
 //   appContext.waitFor('app').then(() => { ... })
 
+/** Namen der Einträge in localStorage, die mehr als ein Modul liest oder schreibt (push-notify.js ist eigenständig und schreibt sie selbst) */
+export const STORE = Object.freeze({
+  language:  'preferred_language',
+  scheme:    'color-scheme',
+  bookmarks: 'makerspace_bookmarks',
+  push:      'pushEnabled',
+  adminPat:  'admin-pat',
+});
+
 /** @typedef {import('./types.js').MakerSpace} MakerSpace */
 /** @typedef {import('./types.js').MakerSpaceAddress} MakerSpaceAddress */
 /** @typedef {import('./types.js').MarkerState} MarkerState */

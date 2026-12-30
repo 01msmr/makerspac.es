@@ -33,7 +33,7 @@ const VIEWS = [
   ['desktop-einbetten', DESKTOP, {}, overlayTab('embed')],
   ['desktop-info', DESKTOP, {}, overlayTab('about')],
   ['desktop-news', DESKTOP, {}, overlayTab('changes')],
-  ['phone-filter', PHONE, dark, p => p.tap('#search-open-btn')],
+  ['phone-filter', PHONE, dark, p => p.tap('#filter-toggle-btn')],
   ['phone-hinzufuegen', PHONE, {}, overlayTab('addspace')],
   ['tablet-filter', TABLET, {}, p => p.tap('#filter-toggle-btn')],
   ['embed', { viewport: { width: 800, height: 500 } }, { hash: 'embed.html?id=1&friends=2,45,67&minimap', embed: true }],

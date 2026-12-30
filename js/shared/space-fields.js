@@ -3,12 +3,13 @@
 // Die GitHub-Vorlage kann nicht importieren; tests/space-fields.test.js hält sie gleich.
 
 import { POSTCODE_FORMATS } from './place.js';
+import { WEEKDAY_NAMES } from '../data/date-utils.js';
 
 /** Länder = alle, für die es ein PLZ-Muster gibt (dazu im Formular „other“) */
 export const COUNTRIES = Object.keys(POSTCODE_FORMATS);
 export const SPACE_STYLES = ['for all', 'for youth', 'for students', 'commercial'];
 /** Werte im Issue, Montag zuerst */
-export const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+export const WEEKDAYS = [...WEEKDAY_NAMES.slice(1), WEEKDAY_NAMES[0]];
 
 export const TIME_STEP_MINUTES = 30;   // Treffen-Uhrzeit nur im 30-Minuten-Raster (Auswahlliste: iOS/Android-Zeitwähler ignorieren `step`)
 export const TIMES = Array.from({ length: 24 * 60 / TIME_STEP_MINUTES }, (_, i) => {

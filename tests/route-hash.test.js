@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { STORE } from '../js/shared/app-context.js';
 
 const src = readFileSync(new URL('../js/settings/data-store.js', import.meta.url), 'utf8');
 const method = name => { const a = src.search(new RegExp(`^  ${name}\\(.*\\) \\{$`, 'm')); assert.ok(a > 0, name); return src.slice(a, src.indexOf('\n  }\n', a)); };
@@ -46,8 +47,8 @@ const openLink = (hash, start = {}, search = '') => {
   const store = { ...start };
   let address = '/' + search + hash;
   const fn = sync.slice(sync.indexOf('(function applySettingsLink'), sync.indexOf('})();') + 5);
-  new Function('location', 'localStorage', 'history', 'REMOVED_KEY', fn)({ hash, search, pathname: '/' },
-    { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = v; } }, { replaceState: (_a, _b, url) => { address = url; } }, 'makerspace_bookmarks_removed');
+  new Function('location', 'localStorage', 'history', 'REMOVED_KEY', 'STORE', fn)({ hash, search, pathname: '/' },
+    { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = v; } }, { replaceState: (_a, _b, url) => { address = url; } }, 'makerspace_bookmarks_removed', STORE);
   return { store, address };
 };
 

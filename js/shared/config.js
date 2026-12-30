@@ -163,6 +163,8 @@ const G = POPUP_GEOMETRY;
 // Spitze des gedrehten Quadrats unter der Oberkante des Pfeil-Containers: Quadrat-Oberkante + halbe Kante (= Mitte) + halbe Diagonale
 const TIP_VERTEX_BELOW_TOP = G.TIP_MARGIN_TOP + G.TIP_BOX / 2 + (G.TIP_BOX / 2) * Math.SQRT2;   // 12,935
 /** Pin im 25 × 41-Raster (createLeafletIcon): Pfad y = 1 … 39 (Spitze bei 39), Außenkontur 1,5 (3-px-Weiß-Unterlage). */
+/** Umriss des Pins im Feld 25 × 41 */
+export const PIN_PATH = 'M12.5,1 C6.16,1 1,6.16 1,12.5 C1,20.88 12.5,39 12.5,39 C12.5,39 24,20.88 24,12.5 C24,6.16 18.84,1 12.5,1 Z';
 export const PIN_GEOMETRY = Object.freeze({ VIEW_H: 41, TOP_Y: 1, TIP_Y: 39, OUTLINE: 1.5, TIP_X: 12.5 });
 /** Pinbreite auf dem Bildschirm: näher berühren sich zwei Pins (Bündeln, geknäulter Umkreis) */
 export const PIN_WIDTH = 2 * PIN_GEOMETRY.TIP_X;
@@ -232,14 +234,13 @@ export const popupPinMargin = () => popupSideGap() + 20 + POPUP_TIP_HALF + 1;
 export function createLeafletIcon(color, scale = 1.0, pinOpacity = 1) {
   const w = 2 * Math.round((25 * scale - 1) / 2) + 1;   // ungerade (25, 31 …): Pin-Mitte auf einer Pixelmitte, s. iconAnchor
   const h = Math.round(41 * scale);
-  const PIN = 'M12.5,1 C6.16,1 1,6.16 1,12.5 C1,20.88 12.5,39 12.5,39 C12.5,39 24,20.88 24,12.5 C24,6.16 18.84,1 12.5,1 Z';
   // Pin: 1 px weißer Rand (direkt im Symbol, außerhalb des schwarzen 1-px-Rands) → löst den Pin von dunklen/bunten Kartenflächen
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 25 41" width="${w}" height="${h}" style="overflow:visible;display:block">` +
     // Gruppe `pin-body`: Weiß-Unterlage, Füllung, Rand und Punkt blenden gemeinsam durch und werden bei Hover/offenem Popup um die Spitze
     // vergrößert (CSS .pin-big, main-layout.css). Der Schein um den Pin ist ein eigenes Element (map/pin-halo.js)
     `<g class="pin-body"${pinOpacity < 1 ? ` opacity="${pinOpacity}"` : ''}>` +
-    `<path fill="#fff" stroke="#fff" stroke-width="3" stroke-linejoin="round" d="${PIN}"/>` +
-    `<path class="pin-fill" fill="${color}" stroke="#000" stroke-width="1" d="${PIN}"/>` +
+    `<path fill="#fff" stroke="#fff" stroke-width="3" stroke-linejoin="round" d="${PIN_PATH}"/>` +
+    `<path class="pin-fill" fill="${color}" stroke="#000" stroke-width="1" d="${PIN_PATH}"/>` +
     `<circle fill="#fff" cx="12.5" cy="12.5" r="3"/>` +
     `</g></svg>`;
   return L.divIcon({

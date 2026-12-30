@@ -1,9 +1,8 @@
 // map-gestures.js — Klick/Rechtsklick ins Leere schließt das Popup (Touch: ein Tipp erst, wenn kein zweiter folgt, das Popup schrumpft solange schon; meldet `singletap`); Touch: Doppeltippen zoomt (1 Finger hinein, 2 Finger heraus),
 // Doppeltippen und gedrückt ziehen zoomt stufenlos (ein Daumen: runter hinein, hoch heraus)
 
-import { isTouch } from '../shared/layout-mode.js';
+import { isTouch, DOUBLE_TAP_MS } from '../shared/layout-mode.js';
 import { clearStickyPopup, getLastMarkerTapTime, stickyPopup } from './marker-manager.js';
-const DOUBLE_TAP_MS = 300;   // wie in long-press.js (nachgeladen: kein Import von dort)
 /** Zoom-Schritt je Doppeltippen: 2/3 Stufe (Faktor ≈ 1,59) — feiner dosierbar, dreimal = genau 2 Kachelstufen, also wieder scharfe Raster-Kacheln */
 const ZOOM_STEP = 2 / 3;
 const DRAG_PX_PER_LEVEL = 128;   // wie MapLibre

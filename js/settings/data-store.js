@@ -1,7 +1,7 @@
 // data-store.js - Einstellungen: Zustand (Sprache, Farbschema), Knöpfe oben rechts, Umzugslink.
 // Das Menü selbst (viel DOM) liegt in settings-menu.js und wird erst beim ersten Öffnen geladen.
 
-import { appContext } from '../shared/app-context.js';
+import { appContext, STORE } from '../shared/app-context.js';
 import { consent } from './datasync.js';
 import { ensureCss } from '../overlay/overlay-loader.js';
 import { showToast } from '../shared/toast.js';
@@ -23,7 +23,7 @@ class DataStore {
     if (!noUI) this.createSettingsButton();
     this.loadColorScheme();
     // Aktive Push-Meldungen: Favoriten-Änderungen nachmelden (Modul nur laden, wenn es das Abo gibt)
-    try { if (localStorage.getItem('pushEnabled') === '1') import('./push-notify.js').then(m => m.initSync()).catch(() => {}); } catch { /* kein localStorage */ }
+    try { if (localStorage.getItem(STORE.push) === '1') import('./push-notify.js').then(m => m.initSync()).catch(() => {}); } catch { /* kein localStorage */ }
   }
 
   // ✅ Hole Übersetzungen aus i18n (lang.json)
@@ -107,8 +107,8 @@ class DataStore {
   /** „Alle löschen“: Favoriten weg, Sprache und Farbschema auf Standard */
   resetAll() {
     appContext.bookmarks?.clearAllBookmarks();
-    localStorage.removeItem('color-scheme');
-    localStorage.removeItem('preferred_language');
+    localStorage.removeItem(STORE.scheme);
+    localStorage.removeItem(STORE.language);
     this.setColorScheme('auto');
     this.changeLanguage('de');
   }

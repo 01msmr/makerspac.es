@@ -2,11 +2,11 @@
 
 import { appContext } from './shared/app-context.js';
 import { I18n, SUPPORTED_LANGS } from './shared/i18n.js';
-import AppConfig, { createLeafletIcon, POPUP_OFFSET, useEvenPopupWidth } from './shared/config.js';
+import AppConfig, { PIN_PATH, createLeafletIcon, POPUP_OFFSET, useEvenPopupWidth } from './shared/config.js';
 import { buildPopupHTML } from './map/popup-builder.js';
 import { getTileMode, loadMaplibreIfNeeded, loadTrimmedStyle, MAPLIBRE_STYLE_URL } from './map/tile-loader.js';
 import { isWeeklyToday } from './data/date-utils.js';
-import { COUNTRY } from './shared/place.js';
+import { COUNTRY, houseNumber } from './shared/place.js';
 import { spaceState, statusColorVar, STATUS_ICONS } from './shared/colours.js';
 
 /** Text aus lang.json → embedMap.<key> */
@@ -260,7 +260,7 @@ class EmbedMapExtended {
     item.dataset.spaceId = space.ID;
     const country = appContext.i18n.get(`countries.${space.loc?.country}`) || space.loc?.country || '';
     const addressLines = (isTarget && this.friendIds.length === 0) ? `
-      <div class="listing-item-details">${space.loc?.street?.name || ''} ${space.loc?.street?.number || ''}</div>
+      <div class="listing-item-details">${space.loc?.street?.name || ''} ${houseNumber(space.loc?.street?.number, space.loc?.street?.ext)}</div>
       <div class="listing-item-details">${AppConfig.zfill(space.loc?.plz, space.loc?.country)} <b>${space.loc?.city || ''}</b></div>
       <div class="listing-item-details"><span class="fi fi-${AppConfig.getCountryCode(space.loc?.country)}"></span> ${country}</div>` : `
       <div class="listing-item-details"><b>${space.loc?.city || ''}</b>, ${country}</div>`;
@@ -457,7 +457,7 @@ class EmbedMapExtended {
     const coords = [];
     [this.targetSpace, ...this.friendSpaces].forEach(space => {
       const color = AppConfig.getDynamicSpaceColor(space);
-      const icon = L.divIcon({ className: 'minimap-marker', html: `<svg viewBox="0 0 25 41" width="12" height="20"><path fill="${color}" stroke="#000" d="M12.5,1 C6,1 1,6 1,12.5 C1,21 12.5,39 12.5,39 C12.5,39 24,21 24,12.5 C24,6 19,1 12.5,1 Z"/><circle fill="#fff" cx="12.5" cy="12.5" r="3"/></svg>`, iconSize: [12, 20], iconAnchor: [6, 20] });
+      const icon = L.divIcon({ className: 'minimap-marker', html: `<svg viewBox="0 0 25 41" width="12" height="20"><path fill="${color}" stroke="#000" d="${PIN_PATH}"/><circle fill="#fff" cx="12.5" cy="12.5" r="3"/></svg>`, iconSize: [12, 20], iconAnchor: [6, 20] });
       const m = L.marker([space.loc.lat, space.loc.long], { icon, title: space.name }).addTo(minimap);  // ✅ title hinzugefügt
       m.on('click', () => this.selectSpace(space.ID));
       this.minimapMarkersBySpaceId.set(space.ID, { marker: m });

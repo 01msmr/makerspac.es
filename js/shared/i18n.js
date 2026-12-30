@@ -5,7 +5,7 @@
 // Wechsel nachgeladen und in dasselbe translations-Objekt gemischt (this.translations bleibt dieselbe Referenz). Rückfall: die vollständige
 // lang.json (alter Server-Stand ohne Sprachdateien). load('./lang.json') lädt wie früher alles (Embed).
 // EIN Mechanismus für alle Texte: t(pfad) für Texte, get(pfad[, sprache]) für strukturierte Werte (Listen/Objekte: about, changes, greeting, updateNotice …).
-import { appContext } from './app-context.js';
+import { appContext, STORE } from './app-context.js';
 import { fetchEarly, withTexts } from '../data/data-preload.js';
 
 export const SUPPORTED_LANGS = ['de', 'en', 'fr', 'it', 'nl', 'da', 'uk', 'pl'];
@@ -56,7 +56,7 @@ export class I18n {
       this._bundles = new Set();
 
       // ✅ ZUERST: Prüfe gespeicherte Sprache
-      const savedLang = localStorage.getItem('preferred_language');
+      const savedLang = localStorage.getItem(STORE.language);
       const browserLangs = navigator.languages?.length ? navigator.languages : [navigator.language || ''];
       this.currentLang = resolveLanguage(savedLang, browserLangs);
       document.documentElement.lang = this.currentLang;

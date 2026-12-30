@@ -1,3 +1,4 @@
+import { STORE } from '../shared/app-context.js';
 // ConsentManager - Alle Daten sind funktional notwendig (Sprache, Theme, Favoriten,
 // Kartendienst) — kein Tracking. Daher immer direkt in localStorage speichern.
 class ConsentManager {
@@ -20,13 +21,13 @@ export const REMOVED_KEY = 'makerspace_bookmarks_removed';
   const [settings, favorites] = old ? ['', old] : location.hash.slice(3).split('-');
   if (settings.length >= 3) {
     const cs = ['auto', 'light', 'dark'][parseInt(settings[0])];
-    if (cs) localStorage.setItem('color-scheme', cs);
-    localStorage.setItem('preferred_language', settings.slice(1, 3));
+    if (cs) localStorage.setItem(STORE.scheme, cs);
+    localStorage.setItem(STORE.language, settings.slice(1, 3));
   }
   const stored = key => { try { const v = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(v) ? v.map(Number) : []; } catch { return []; } };
   const removed = stored(REMOVED_KEY);
   const ids = (favorites || '').split(/[.,]/).map(Number).filter(n => n > 0 && !removed.includes(n));
-  if (ids.length) localStorage.setItem('makerspace_bookmarks', JSON.stringify([...new Set([...stored('makerspace_bookmarks'), ...ids])]));
+  if (ids.length) localStorage.setItem(STORE.bookmarks, JSON.stringify([...new Set([...stored(STORE.bookmarks), ...ids])]));
   history.replaceState(null, '', location.pathname + (old ? '' : location.search) + (old ? location.hash : ''));
 })();
 

@@ -13,6 +13,7 @@ import { applyCssColours } from '../js/shared/colours.js';
 import { renderCandidates } from './candidates.js';
 import { paneEnabled, loadPane, clearPane, movePane, pageLink } from './pane.js';
 import { initSpaces, activate as spacesActivate, deactivate as spacesDeactivate, openCount as spacesOpenCount, openSpace, reload as spacesReload } from './spaces.js';
+import { STORE } from '../js/shared/app-context.js';
 
 // Status-Farben (--space-open/-closed/-unknown) aus colours.js (SSOT), reagiert auf Dark Mode
 applyCssColours();
@@ -30,7 +31,7 @@ const LAST_APPLY_KEY = 'admin-last-apply';
 let lastStart = 0;   // letzter Start der Übernahme aus diesem Tab
 
 let token = '';
-try { token = localStorage.getItem('admin-pat') || ''; } catch { /* privater Modus */ }
+try { token = localStorage.getItem(STORE.adminPat) || ''; } catch { /* privater Modus */ }
 
 /** ok = freigegebene, noch nicht übernommene Vorschläge (alle Arten): Anzahl + Zeitpunkt des jüngsten · list = offener Reiter: 'spaces', 'problems' oder eine Listen-Gruppe */
 const state = { decidedNew: new Set(), rejectedNew: [], ok: { count: 0, last: 0 }, dataSha: '', dataAt: 0, problems: { runs: [], stuck: [] }, me: null, list: null, inboxItems: [], locations: new Map(), enrichment: {}, busy: false };
@@ -70,7 +71,7 @@ function toast(message, tone = 'info', { withUndo = false, onUndo = null } = {})
 function logout() {
   token = '';
   clearTimeout(autoTimer);
-  try { localStorage.removeItem('admin-pat'); } catch { /* ignore */ }
+  try { localStorage.removeItem(STORE.adminPat); } catch { /* ignore */ }
   spacesDeactivate();
   state.me = null; $('me').hidden = true;
   for (const id of ['done', 'inbox', 'apply', 'logout', 'tabs', 'refresh']) $(id).hidden = true;
@@ -86,7 +87,7 @@ $('login-form').addEventListener('submit', e => {
   // Feld erst später leeren: Der Passwort-Manager liest den Wert beim Absenden/Ausblenden des Formulars
   setTimeout(() => { $('token').value = ''; }, 2000);
   if (!token) return;
-  try { localStorage.setItem('admin-pat', token); } catch { /* ignore */ }
+  try { localStorage.setItem(STORE.adminPat, token); } catch { /* ignore */ }
   start();
 });
 
