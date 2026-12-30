@@ -24,7 +24,7 @@ const VALID_STYLES = new Set([
 ]);
 
 // Erlaubte Top-Level-Felder (alles andere gehört ins Enrichment bzw. ist unbekannt)
-const ALLOWED_FIELDS = new Set(['name', 'ID', 'loc', 'style', 'link', 'dates', 'disabled']);
+const ALLOWED_FIELDS = new Set(['name', 'ID', 'loc', 'style', 'link', 'dates', 'disabled', 'sharesWith']);
 const ENRICHMENT_FIELDS = new Set(['workshops', 'events', 'spaceapi', 'weekly']);
 // dates: space.init (Gründung, optional, 20010000 = unbekannt) · space.edited.latest (zuletzt bearbeitet, Pflicht), beide YYYYMMDD
 const PLACEHOLDER_INIT = 20010000;
@@ -157,6 +157,10 @@ export function validateLocations(locations) {
   }
   // Jedes Entry validieren
   for (let i = 0; i < locations.length; i++) allErrors.push(...validateEntry(locations[i], i));
+  // sharesWith (optional): IDs, mit denen der Eintrag Räume teilt
+  for (const [i, { ID, sharesWith: s }] of locations.entries()) {
+    if (s !== undefined && !(Array.isArray(s) && s.length && s.every(id => id !== ID && idMap.has(id)))) allErrors.push(`[${i}] "sharesWith" braucht vorhandene andere IDs`);
+  }
   return allErrors;
 }
 

@@ -320,7 +320,7 @@ test('23: Ändern eines Vorschlags merkt den ursprünglichen Crawler-Fund im Iss
 test('24: Eigenschaftszeilen werden beim Aufbau gemerkt (state.rows) — keine DOM-Abfrage nach <tr> (Beleg-Tabellen haben eigene <tr>)', () => {
   const js = read('admin/spaces.js');
   assert.ok(!/querySelectorAll\('tr(\[data-key\])?'\)/.test(js), 'readRows/Stale-Check dürfen nicht per DOM nach <tr> suchen');
-  assert.match(js, /state\.rows = new Map\(FIELDS\.map/);
+  assert.match(js, /state\.rows = new Map\(fields\.map/);
   assert.match(js, /\[\.\.\.state\.rows\]\.some\(\(\[key, r\]\) => r\.number !== /);
 });
 

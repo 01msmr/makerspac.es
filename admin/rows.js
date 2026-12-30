@@ -21,6 +21,7 @@ export function currentText(key, v) {
   if (key === 'workshops') return v.length ? v.join(', ') : '';
   if (key === 'weekly') return v.day !== '' && v.time ? `${dayName(v.day)} ${v.time}` : '';
   if (key === 'disabled') return v ? 'nein' : 'ja';   // Zeile „Aktiv“
+  if (key === 'sharesWith') return v.map(id => `#${id}`).join(', ');
   return v;
 }
 
@@ -69,6 +70,9 @@ export function buildInputs(key, value, options = null, title = '') {
       group.append(el('label', { title }, el('input', { type: 'radio', name, value: state, checked: value === off }), state));
     }
     wrap.append(group);
+  } else if (key === 'sharesWith') {   // je Eintrag am selben Pin ein Häkchen; options = [[ID, Beschriftung]]
+    wrap.className = 'off-check';
+    for (const [id, label] of options ?? []) wrap.append(el('label', {}, el('input', { type: 'checkbox', value: String(id), checked: value.includes(id) }), label));
   } else if (options) {   // feste Auswahl (Land, Art); ein unbekannter Wert bleibt sichtbar
     const select = document.createElement('select');
     for (const o of new Set([...options, value].filter(Boolean))) select.append(new Option(o, o));
@@ -103,6 +107,7 @@ export function readValue(tr) {
   if (key === 'weekly') return { day: tr.querySelector('[data-f="day"]').value, time: tr.querySelector('[data-f="time"]').value };
   if (key === 'init') return tr.querySelector('[data-f="init"]').value;
   if (key === 'disabled') return tr.querySelector('.off-check input[value="inaktiv"]').checked;
+  if (key === 'sharesWith') return [...tr.querySelectorAll('.off-check input:checked')].map(b => Number(b.value));
   return tr.querySelector('.inp select, .inp textarea, input[type="text"]').value.trim();
 }
 export function writeValue(tr, v) {
@@ -110,6 +115,7 @@ export function writeValue(tr, v) {
   if (key === 'workshops') tr.querySelectorAll('.ws-checks input').forEach(b => { b.checked = v.includes(b.value); });
   else if (key === 'weekly') { tr.querySelector('[data-f="day"]').value = v.day; tr.querySelector('[data-f="time"]').value = v.time; }
   else if (key === 'init') tr.querySelector('[data-f="init"]').value = v;
+  else if (key === 'sharesWith') tr.querySelectorAll('.off-check input').forEach(b => { b.checked = v.includes(Number(b.value)); });
   else if (key === 'disabled') tr.querySelector(`.off-check input[value="${v ? 'inaktiv' : 'aktiv'}"]`).checked = true;
   else { const field = tr.querySelector('.inp select, .inp textarea, input[type="text"]'); field.value = v; if (field.matches('textarea')) grow(field); }
 }
@@ -122,9 +128,9 @@ export function markChanged(tr, sp) {
     for (const f of ['day', 'time']) mark(tr.querySelector(`[data-f="${f}"]`), v[f] !== cur[f]);
   } else if (key === 'init') {
     mark(tr.querySelector('[data-f="init"]'), v !== cur);
-  } else if (key === 'workshops') {
-    tr.querySelectorAll('.ws-checks label').forEach(l => {
-      const box = l.querySelector('input'), was = cur.includes(box.value);
+  } else if (key === 'workshops' || key === 'sharesWith') {
+    tr.querySelectorAll('.ws-checks label, .off-check label').forEach(l => {
+      const box = l.querySelector('input'), was = cur.includes(key === 'sharesWith' ? Number(box.value) : box.value);
       mark(l, box.checked !== was);
       l.classList.toggle('add', box.checked && !was);    // neu hinzugefügt → grün
       l.classList.toggle('del', !box.checked && was);    // entfernt → rot
@@ -155,7 +161,9 @@ export const ADDRESS = new Set(['street', 'number', 'plz', 'city', 'country']);
 export const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 export const isHttp = u => /^https?:\/\/\S+$/.test(u || '');
 export const openLink = (url, text = '') => el('a', { href: url, target: '_blank', rel: 'noopener noreferrer', textContent: text, className: 'ext-open' });
-export const isRemoval = (key, v) => (key === 'workshops' ? !v.length : key === 'weekly' ? v.day === 'none' : key === 'disabled' ? v === true : v === '');
+/** Häkchen, die selbst die Entscheidung sind: ohne „übernehmen“ daneben */
+export const isSwitch = key => key === 'disabled' || key === 'sharesWith';
+export const isRemoval = (key, v) => (key === 'workshops' || key === 'sharesWith' ? !v.length : key === 'weekly' ? v.day === 'none' : key === 'disabled' ? v === true : v === '');
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 /** Dieselbe Seite im Seitenfenster; steht hinter dem eigentlichen Link (ohne Seitenfenster blendet CSS ihn aus) */
@@ -270,7 +278,7 @@ export function editRow({ key, title, options = null, today, value = today, spac
   const note = el('small', { className: 'row-hint' });
   inp.append(buildInputs(key, value, options, title), note);   // die Eingabe ist immer die erste Zeile (auf Höhe der Überschrift)
   const include = el('input', { type: 'checkbox', checked: true, ariaLabel: `${title} übernehmen` }), word = el('span'), box = el('label', {}, include, word);
-  if (check && key !== 'disabled') inc.append(box);   // „aktiv“ ist selbst die Entscheidung; „übernehmen“ daneben widerspräche ihm
+  if (check && !isSwitch(key)) inc.append(box);   // „aktiv“ ist selbst die Entscheidung; „übernehmen“ daneben widerspräche ihm
   linkHeading(tr, key);
   const changed = () => !same(readValue(tr), today);
   const paint = () => {

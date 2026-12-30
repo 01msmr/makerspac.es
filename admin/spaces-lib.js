@@ -1,14 +1,14 @@
 // admin/spaces-lib.js — reine Logik der Space-Review-Seite (ADR-009); kein DOM, kein Netz → testbar mit node --test
 //
 // Formwerte je Eigenschaft: workshops = string[] · calendar/spaceapi = string (leer = keine) ·
-// disabled = boolean (Space ausgeblendet) ·
+// disabled = boolean (Space ausgeblendet) · sharesWith = number[] (IDs am selben Pin, mit denen er Räume teilt) ·
 // weekly = { day: ''|'0'..'6'|'none', time: ''|'HH:MM' } · init (Gründung) = ''|'YYYY-MM-DD'
 // weekly und init sind getrennte Eigenschaften mit je eigenem Issue (`weekly` bzw. `space.init`; alte kombinierte Issues werden beiden zugeordnet).
 
 import { submissionProblems } from '../js/shared/submission-check.js';
 import { TIME_STEP_MINUTES } from '../js/shared/space-fields.js';
 import {
-  parseIssue, parseWorkshopIssue, parseCalendarIssue, parseWeeklyIssue, parseDisabledIssue, replaceDisabled,
+  parseIssue, parseWorkshopIssue, parseCalendarIssue, parseWeeklyIssue, parseDisabledIssue, replaceDisabled, parseSharesIssue, replaceShares,
   replaceEndpoint, replaceWorkshops, replaceEvents, replaceWeekly,
   formatWeekly, formatTime, formatEditDate, lockOf, detectFromText, parseWeeklyInput, looksLikeUrl,
 } from './admin-lib.js';
@@ -28,9 +28,10 @@ export const FIELDS = [
   { key: 'weekly', label: 'Wöchentliches Treffen', parse: parseWeeklyIssue, title: 'Treffen-Daten:', labels: ['weekly-data'], query: 'weekly-data' },
   { key: 'init', label: 'Gründung', parse: parseWeeklyIssue, title: 'Treffen-Daten:', suffix: ' (Gründung)', labels: ['weekly-data'], query: 'weekly-data' },   // eigenes Issue mit nur `space.init`
   { key: 'disabled', label: 'Aktiv', parse: parseDisabledIssue, title: 'Deaktiviert:', labels: ['data-update'], query: 'data-update', noMode: true },   // Häkchen je Space; keine eigene Bearbeiten-Auswahl
+  { key: 'sharesWith', label: 'Teilt Räume', parse: parseSharesIssue, title: 'Teilt Räume:', labels: ['data-update'], query: 'data-update', noMode: true },   // nur bei gleichem Pin angeboten
 ];
 /** Eigenschaften, deren vorhandener Wert im Admin entfernt werden darf (Weekly: eigener Wert „kein weekly“) */
-const REMOVABLE = new Set(['workshops', 'calendar', 'disabled']);
+const REMOVABLE = new Set(['workshops', 'calendar', 'disabled', 'sharesWith']);
 export const FIELD = Object.fromEntries(FIELDS.map(f => [f.key, f]));
 
 const ymd = n => (n && n !== PLACEHOLDER_INIT ? formatEditDate(n) : '');
@@ -48,6 +49,7 @@ export function currentValue(key, loc, enr) {
     };
     case 'init': return ymd(loc?.dates?.['space.init']);
     case 'disabled': return loc?.disabled === true;
+    case 'sharesWith': return [...(loc?.sharesWith ?? [])];
     default: return null;
   }
 }
@@ -64,6 +66,7 @@ export function proposalValue(key, p) {
     };
     case 'init': return p.init !== undefined ? ymd(p.init) : '';
     case 'disabled': return p.disabled;
+    case 'sharesWith': return [...p.sharesWith];
     default: return null;
   }
 }
@@ -77,10 +80,11 @@ export function removesExisting(key, value, current) {
   return !isEmptyValue(key, current) && isEmptyValue(key, value);
 }
 
-export const isEmptyValue = (key, v) => key === 'workshops' ? !v.length : key === 'weekly' ? !v.day && !v.time : !v;
+const isList = key => key === 'workshops' || key === 'sharesWith';
+export const isEmptyValue = (key, v) => isList(key) ? !v.length : key === 'weekly' ? !v.day && !v.time : !v;
 
 export function sameValue(key, a, b) {
-  if (key === 'workshops') return a.length === b.length && a.every(w => b.includes(w));
+  if (isList(key)) return a.length === b.length && a.every(w => b.includes(w));
   if (key === 'weekly') return a.day === b.day && a.time === b.time;
   return a === b;
 }
@@ -200,6 +204,7 @@ export function newIssueBody(key, space, value, replace) {
   if (key === 'weekly') return replaceWeekly(head + block('{}'), weeklyTextOf(value));
   if (key === 'init') return replaceWeekly(head + block('{}'), value);
   if (key === 'disabled') return replaceDisabled(head + block('{}'), value);
+  if (key === 'sharesWith') return replaceShares(head + block('{}'), value);
   return null;
 }
 
@@ -211,6 +216,7 @@ export function editedBody(key, body, value, replace) {
   if (key === 'weekly') return replaceWeekly(body, weeklyTextOf(value));
   if (key === 'init') return replaceWeekly(body, value);
   if (key === 'disabled') return replaceDisabled(body, value);
+  if (key === 'sharesWith') return replaceShares(body, value);
   return null;
 }
 

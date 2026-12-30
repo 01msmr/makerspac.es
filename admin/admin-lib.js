@@ -44,22 +44,26 @@ export function parseIssue(issue) {
   };
 }
 
-/** „Deaktiviert:“-Issue (Admin, Häkchen je Space): JSON-Block {"disabled": true|false}. SSOT, auch für tools/apply-disabled-issues.js */
-export function parseDisabledIssue(issue) {
-  if (!issue?.title?.startsWith('Deaktiviert:') || issue.pull_request) return null;
+/** Schalter je Space (Häkchen im Admin): Issue mit JSON-Block {feld: wert}. SSOT, auch für tools/apply-disabled-issues.js */
+const switchParser = (prefix, field, valid) => issue => {
+  if (!issue?.title?.startsWith(prefix) || issue.pull_request) return null;
   const id = (issue.body || '').match(RE_ID), js = (issue.body || '').match(RE_JSON);
   if (!id || !js) return null;
-  let disabled;
-  try { ({ disabled } = JSON.parse(js[1])); } catch { return null; }
-  if (typeof disabled !== 'boolean') return null;
+  let value;
+  try { value = JSON.parse(js[1])[field]; } catch { return null; }
+  if (!valid(value)) return null;
   const has = n => (issue.labels || []).some(l => (typeof l === 'string' ? l : l?.name) === n);
   return {
-    number: issue.number, title: issue.title, spaceId: parseInt(id[1], 10), disabled, reason: (issue.body.match(/^\*\*Grund:\*\* (.+)$/m) || [])[1] || '',
+    number: issue.number, title: issue.title, spaceId: parseInt(id[1], 10), [field]: value, reason: (issue.body.match(/^\*\*Grund:\*\* (.+)$/m) || [])[1] || '',
     ok: has(OK_LABEL), problem: has(PROBLEM_LABEL), url: issue.html_url, assignees: assigneesOf(issue), updated: Date.parse(issue.updated_at) || 0,
   };
-}
+};
+export const parseDisabledIssue = switchParser('Deaktiviert:', 'disabled', v => typeof v === 'boolean');
+export const parseSharesIssue = switchParser('Teilt Räume:', 'sharesWith', v => Array.isArray(v) && v.every(Number.isInteger));
 /** Setzt den Wert im JSON-Block; null = kein Block */
-export const replaceDisabled = (body, value) => (RE_JSON.test(body) ? body.replace(RE_JSON, () => '```json\n' + JSON.stringify({ disabled: value }) + '\n```') : null);
+const replaceSwitch = field => (body, value) => (RE_JSON.test(body) ? body.replace(RE_JSON, () => '```json\n' + JSON.stringify({ [field]: value }) + '\n```') : null);
+export const replaceDisabled = replaceSwitch('disabled');
+export const replaceShares = replaceSwitch('sharesWith');
 
 // ─── Neue Spaces („Neuer Space:“-Issues, Label new-space) — Reiter „Kandidaten“, übernommen von tools/apply-newspace-issues.js ───
 export const NEW_PREFIX = 'Neuer Space:';

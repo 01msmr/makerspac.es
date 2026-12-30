@@ -3,7 +3,8 @@
 // Daten schreibt ausschließlich der Apply-Workflow (adr/006).
 import { actionForKey } from './actions.js';
 import { externalRows, ownBaseRows } from './external.js';
-import { WEEKDAYS, currentText, buildInputs, syncWeeklyTime, readValue, writeValue, markChanged, rowShell, el, isHttp, curValue, linkHeading, isRemoval, activeFirst } from './rows.js';
+import { WEEKDAYS, currentText, buildInputs, syncWeeklyTime, readValue, writeValue, markChanged, rowShell, el, isHttp, curValue, linkHeading, isRemoval, activeFirst, isSwitch } from './rows.js';
+import { spaceAndMates } from '../js/data/same-spot.js';
 import { externalUpdate } from './admin-lib.js';
 import { applyEnrichment } from '../js/data/enrichment-merge.js';
 import { swap } from './swap.js';
@@ -280,7 +281,7 @@ function updateRow(tr, sp) {
     const removing = key === 'weekly' && value.day === 'none';
     txt.textContent = removing ? 'Weekly wird entfernt' : (key === 'workshops' && !value.length ? 'nichts über\u00ADnehmen' : 'über\u00ADnehmen');   // \u00AD = Trennstelle für die schmale linke Spalte
     label.classList.toggle('rej', !cb.checked || removing);
-  } else if (key === 'disabled') {   // das Häkchen ist selbst die Eingabe → kein zweites „übernehmen“-Häkchen
+  } else if (isSwitch(key)) {   // das Häkchen ist selbst die Eingabe → kein zweites „übernehmen“-Häkchen
     label.hidden = true; cb.checked = changed;
   } else {
     const diff = !sameValue(key, value, sp.current[key]);
@@ -304,6 +305,8 @@ function withoutWeak(key, value, sp) {
   return value.filter(t => !weak.has(t) || sp.current.workshops.includes(t));
 }
 
+const matesOf = loc => spaceAndMates(loc, state.locations.values()).filter(l => l.ID !== loc.ID);
+
 function buildRow(f, sp, restore) {
   const p = sp.proposals[f.key];
   const { tr, cur, inp, inc } = rowShell(f.key, f.label.replace('Wöchentliches', 'Wöchent\u00ADliches'));
@@ -312,7 +315,7 @@ function buildRow(f, sp, restore) {
   const ct = currentText(f.key, sp.current[f.key]);
   cur.append(curValue(f.key, sp.current[f.key], ct, f.label));
   const initial = restore?.[f.key]?.value ?? (p ? withoutWeak(f.key, displayValue(f.key, p), sp) : sp.current[f.key]);
-  const inputs = buildInputs(f.key, initial, null, f.label);
+  const inputs = buildInputs(f.key, initial, f.key === 'sharesWith' ? matesOf(sp.loc).map(l => [l.ID, `mit #${l.ID} ${l.name}`]) : null, f.label);
   if (p) {
     const hint = document.createElement('small'); hint.className = 'row-hint';
     const a = Object.assign(document.createElement('a'), { href: p.url, target: '_blank', rel: 'noopener noreferrer', textContent: `#${p.number}`, className: 'ext-open' });
@@ -354,8 +357,9 @@ function show(restore = null) {
   const l = sp.loc;
   if (paneEnabled() && isHttp(sp.website)) loadPane(sp.website, 'Webseite');   // Standard: Webseite des Space im Seitenfenster
   // Zeilen beim Aufbau MERKEN (statt später per DOM-Abfrage suchen): immun gegen verschachtelte <tr> (Beleg-Tabellen) u. Ä.
-  const trs = FIELDS.map(f => buildRow(f, sp, restore));
-  state.rows = new Map(FIELDS.map((f, i) => [f.key, { tr: trs[i], number: sp.proposals[f.key]?.number ?? null }]));
+  const fields = FIELDS.filter(f => f.key !== 'sharesWith' || matesOf(sp.loc).length);   // „Teilt Räume“ nur bei gleichem Pin
+  const trs = fields.map(f => buildRow(f, sp, restore));
+  state.rows = new Map(fields.map((f, i) => [f.key, { tr: trs[i], number: sp.proposals[f.key]?.number ?? null }]));
   // Eine Einsendung ist DIESELBE Seite, mit den eingesendeten Werten vorbelegt; eigene Vorschläge folgen nach der Entscheidung
   const item = state.groups.get(id)?.extern?.[0];
   state.extern = item ? externalRows(item, applyEnrichment(state.locations.get(id), state.enrichment[String(id)]), {
@@ -388,7 +392,7 @@ function show(restore = null) {
 function readRows() {
   return [...state.rows].map(([key, { tr }]) => ({
     key, enabled: tr.dataset.off !== 'true',
-    include: tr.querySelector('.inc input').checked && !(key !== 'disabled' && tr.dataset.proposal !== '1' && tr.querySelector('.inc label').hidden),
+    include: tr.querySelector('.inc input').checked && !(!isSwitch(key) && tr.dataset.proposal !== '1' && tr.querySelector('.inc label').hidden),
     value: readValue(tr),
   }));
 }

@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { FIELDS, currentValue, planDecision, groupBySpace, findSpaceId, spaceLabel } from '../admin/spaces-lib.js';
-import { parseDisabledIssue, replaceDisabled } from '../admin/admin-lib.js';
+import { parseDisabledIssue, replaceDisabled, parseSharesIssue } from '../admin/admin-lib.js';
 import { collectDisabled } from '../tools/apply-disabled-issues.js';
 import { stampLocationsFile } from '../tools/lib/edit-stamp.js';
 import { loadMergedLocations } from '../tools/lib/crawl-selection.js';
@@ -71,4 +71,22 @@ test('Cron zählt „Deaktiviert“ mit; Karten-Daten und Status lassen deaktivi
   const read = f => fs.readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
   assert.match(read('tools/build-spaces.js'), /rawLocations\.filter\(isActive\)/);
   assert.match(read('tools/fetch-spaceapi-status.js'), /!loc\.disabled/);
+});
+
+test('Teilt Räume: Häkchen → Issue → locations.json auf beiden Seiten, abwählen löst beide', () => {
+  const value = [6];
+  const { actions } = planDecision(model(loc(5)), [{ key: 'sharesWith', enabled: true, include: true, value }]);
+  assert.equal(actions.length, 1);
+  const found = collectDisabled([{ ...issue(9, 5, actions[0].body), title: actions[0].title }], new Set([5, 6]), parseSharesIssue, 'sharesWith');
+  assert.deepEqual([...found.changes], [[5, value]]);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'shares-')), file = path.join(dir, 'locations.json');
+  const read = () => JSON.parse(fs.readFileSync(file, 'utf8'));
+  try {
+    fs.writeFileSync(file, JSON.stringify([loc(5), loc(6)], null, 2));
+    stampLocationsFile(file, [], 20260202, { shares: found.changes });
+    assert.deepEqual(read().map(l => l.sharesWith), [[6], [5]]);
+    assert.deepEqual(validateLocations(read()), []);
+    stampLocationsFile(file, [], 20260202, { shares: new Map([[6, []]]) });
+    assert.ok(read().every(l => !('sharesWith' in l)));
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
