@@ -42,7 +42,7 @@ const setWidth = px => {
 };
 
 // Zwei Spalten, sobald links Platz dafür ist (auch live beim Ziehen); Kopfzeile und Suche gehen über body.sp-wide mit
-const TWO_COLUMNS = 860;
+const TWO_COLUMNS = 910;
 function watchColumns() {
   const areas = [$('sp-main'), $('inbox')];
   const watch = new ResizeObserver(() => document.body.classList.toggle('sp-wide', areas.some(a => a.clientWidth >= TWO_COLUMNS)));

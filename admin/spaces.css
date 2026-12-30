@@ -371,7 +371,7 @@
 body.sp-wide { --content-w: 64rem; --card-w: calc(var(--content-w) + 2 * var(--card-pad) + 2px); }
 body.sp-wide :is(#sp-rows, .sp-rows) { align-items: flex-start; column-gap: 0; }
 body.sp-wide :is(#sp-rows, .sp-rows) > tbody.col-a { flex: 1 1 0; min-width: 0; padding-right: 1.1rem; }
-body.sp-wide :is(#sp-rows, .sp-rows) > tbody.col-b { flex: 0 0 30rem; box-sizing: border-box; padding-left: 1.1rem; align-self: stretch; border-left: 1px solid var(--dropdown-border); }
+body.sp-wide :is(#sp-rows, .sp-rows) > tbody.col-b { flex: 0 0 33rem; box-sizing: border-box; padding-left: 1.1rem; align-self: stretch; border-left: 1px solid var(--dropdown-border); }
 :is(#sp-rows, .sp-rows) textarea.url { display: block; width: 100%; box-sizing: border-box; resize: none; overflow: hidden; font: inherit; line-height: 1.35; min-height: var(--field-h); padding-block: calc((var(--field-h) - 1.35em) / 2 - 1px); border-radius: calc(var(--field-h) / 2); overflow-wrap: anywhere; word-break: break-all; color: var(--text-color); background: var(--dropdown-bg); border: 1px solid var(--dropdown-border); }
 /* Knappe Außenränder: ein Innenmaß für die Karte (auch die Leiste unten rechnet damit) */
 :root { --card-pad: .6rem; }
@@ -388,8 +388,6 @@ th > .inline-open:not([href]) { display: none; }
 @media (max-width: 599px), (max-width: 767px) and (pointer: fine) {
   :is(#sp-rows, .sp-rows) tr[data-key="street"] { flex-basis: 76%; }
   :is(#sp-rows, .sp-rows) tr[data-key="number"] { flex-basis: 24%; }
-  :is(#sp-rows, .sp-rows) tr[data-key="city"] { flex: 0 0 49%; }
-  :is(#sp-rows, .sp-rows) tr[data-key="plz"] { flex: 0 0 51%; }
   :is(#sp-rows, .sp-rows) tr:is([data-key="lat"], [data-key="long"]) { flex-basis: 100%; padding-right: 0; grid-template-columns: 5.9rem minmax(0, 1fr); }
 }
 /* Auswahllisten: der umgestaltbare Standard (base-select) hält auch beim Pfeil den Innenabstand ein; die Liste selbst bleibt die des Systems.
@@ -410,12 +408,16 @@ th > .inline-open:not([href]) { display: none; }
 :is(#sp-rows, .sp-rows) tr[data-key="workshops"][data-key][data-proposal][data-off] > :is(th, td) { grid-area: auto; }
 :is(#sp-rows, .sp-rows) tr[data-key="workshops"][data-key] > td.cur { order: -1; }
 :is(#sp-rows, .sp-rows) tr[data-key][data-key] { align-content: start; }   /* Paare (PLZ · Ort) stehen auf einer Höhe, auch wenn eines höher ist */
-:is(#sp-rows, .sp-rows) .ws-checks label { padding-inline: .25rem; font-size: .76rem; }   /* auch „screenprint“ passt in ein Fünftel */
+:is(#sp-rows, .sp-rows) .ws-checks label { padding-inline: .65rem .25rem; gap: .45rem; font-size: .76rem; }   /* auch „screenprint“ passt in ein Fünftel */
 @media (max-width: 767px) { :is(#sp-rows, .sp-rows) .ws-checks { grid-template-columns: repeat(auto-fill, minmax(6.4rem, 1fr)); } }   /* Handy: so viele, wie das längste Wort zulässt */
 :is(#sp-rows, .sp-rows) tr[data-key][data-key].differs > td.cur { padding-left: .5rem; }   /* Abstand zum roten Strich */
 :is(#sp-rows, .sp-rows) tr.sp-free-row > td { display: block; width: 100%; box-sizing: border-box; border: 0; padding: 0; }
-:is(#sp-rows, .sp-rows) tr.sp-section > th { display: block; width: 100%; box-sizing: border-box; border: 0; padding: .2rem .25rem; text-align: left; font-size: .8rem; color: var(--hover-text-color); }
-:is(#sp-rows, .sp-rows) > tbody.col-b > tr.sp-section > th { margin-top: .6rem; border-top: 1px solid var(--dropdown-border); padding-top: .6rem; }   /* einspaltig: Trennstrich; zweispaltig trennt die Linie daneben */
-body.sp-wide :is(#sp-rows, .sp-rows) > tbody.col-b > tr.sp-section > th { margin-top: 0; border-top: 0; padding-top: .2rem; }
+:is(#sp-rows, .sp-rows) tr.sp-section > th { display: block; width: 100%; box-sizing: border-box; border: 0; padding: .35rem .25rem; text-align: left; font-size: .95rem; font-weight: 700; color: var(--dropdown-bg); background: var(--text-color); box-shadow: -.5rem 0 0 var(--text-color), .5rem 0 0 var(--text-color); }   /* markanter Balken (dunkel gespiegelt) */
+:is(#sp-rows, .sp-rows) > tbody.col-b > tr.sp-section > th { margin-top: .6rem; }
+body.sp-wide :is(#sp-rows, .sp-rows) > tbody.col-b > tr.sp-section > th { margin-top: 0; }
 :is(#sp-rows, .sp-rows) > tbody:not(:has(> tr[data-key]:not([data-off="true"]))) > tr.sp-section { display: none; }   /* „Bearbeiten“ nur eine Eigenschaft: keine leere Überschrift */
+:is(#sp-rows, .sp-rows) tr[data-key="plz"][data-key] { flex: 0 0 auto; grid-template-columns: 5.6rem auto; }   /* PLZ überall gleich: so breit wie die längste PLZ, der Ort bekommt den Rest */
+:is(#sp-rows, .sp-rows) tr[data-key="plz"][data-key] td.inp input { width: calc(7ch + 1.6rem + 2px); }   /* feste Mindestlänge: so lang wie die längste PLZ der Daten („1234 AB“) */
+@media (max-width: 767px) { :is(#sp-rows, .sp-rows) tr[data-key="plz"][data-key] { grid-template-columns: 5.9rem auto; } }   /* Bezeichnerspalte wie die übrigen Zeilen */
+:is(#sp-rows, .sp-rows) tr[data-key="city"][data-key] { flex: 1 1 6.5rem; min-width: 0; }
 }
