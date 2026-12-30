@@ -308,4 +308,9 @@
 .inline-open { display: inline-block; margin-left: .35em; padding: .1em .6em; border: 1px solid var(--dropdown-border); border-radius: .9em; color: var(--text-color); text-decoration: none; font-weight: 400; }   /* öffnet im Seitenfenster */
 .inline-open:not([href]) { display: none; }
 .inline-open[aria-pressed="true"] { background: var(--dropdown-alt-bg); font-weight: 700; }
+/* Eine alte Adresse braucht die Breite: „Bisher“ steht über der Eingabe statt in der schmalen Bezeichner-Spalte */
+@media (min-width: 768px) {
+  :is(#sp-rows, .sp-rows) tr.differs:is([data-key="website"], [data-key="calendar"], [data-key="spaceapi"]) td.cur { grid-column: 2; grid-row: 1; }
+  :is(#sp-rows, .sp-rows) tr.differs:is([data-key="website"], [data-key="calendar"], [data-key="spaceapi"]) td.inp { grid-column: 2; grid-row: 2 / span 2; }
+}
 }
