@@ -344,7 +344,7 @@
 body.sp-wide { --content-w: 64rem; --card-w: calc(var(--content-w) + 2 * var(--card-pad) + 2px); }
 body.sp-wide :is(#sp-rows, .sp-rows) { align-items: flex-start; column-gap: 0; }
 body.sp-wide :is(#sp-rows, .sp-rows) > tbody.col-a { flex: 1 1 0; min-width: 0; padding-right: 1.1rem; }
-body.sp-wide :is(#sp-rows, .sp-rows) > tbody.col-b { flex: 0 0 33rem; box-sizing: border-box; padding-left: 1.1rem; align-self: stretch; border-left: 1px solid var(--dropdown-border); }
+body.sp-wide :is(#sp-rows, .sp-rows) > tbody.col-b { flex: 0 0 33rem; box-sizing: border-box; padding-left: 1.1rem; }   /* die Spalten trennt allein der Abstand */
 :is(#sp-rows, .sp-rows) textarea.url { display: block; width: 100%; box-sizing: border-box; resize: none; overflow: hidden; font: inherit; line-height: 1.35; min-height: var(--field-h); padding-block: calc((var(--field-h) - 1.35em) / 2 - 1px); border-radius: calc(var(--field-h) / 2); overflow-wrap: anywhere; word-break: break-all; color: var(--text-color); background: var(--dropdown-bg); border: 1px solid var(--dropdown-border); }
 /* Knappe Außenränder: ein Innenmaß für die Karte (auch die Leiste unten rechnet damit) */
 :root { --card-pad: .6rem; }
