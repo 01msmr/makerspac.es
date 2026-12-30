@@ -1323,6 +1323,26 @@
       "da": "Alle felter uden „valgfrit“ skal udfyldes.",
       "uk": "Усі поля без позначки «необов'язково» є обов’язковими.",
       "pl": "Wszystkie pola bez oznaczenia „opcjonalnie” są wymagane."
+    },
+    "anonymousHint": {
+      "de": "Du brauchst kein Konto: Dein Vorschlag geht direkt an uns.",
+      "en": "No account needed: your suggestion goes straight to us.",
+      "fr": "Aucun compte nécessaire : votre proposition nous parvient directement.",
+      "it": "Non serve un account: la proposta arriva direttamente a noi.",
+      "nl": "Je hebt geen account nodig: je voorstel komt direct bij ons.",
+      "da": "Du behøver ingen konto: dit forslag går direkte til os.",
+      "uk": "Обліковий запис не потрібен: ваша пропозиція надходить прямо до нас.",
+      "pl": "Nie potrzebujesz konta: Twoja propozycja trafia prosto do nas."
+    },
+    "statusAnonymous": {
+      "de": "Danke! Wir prüfen ihn.",
+      "en": "Thank you! We’ll check it.",
+      "fr": "Merci ! Nous la vérifions.",
+      "it": "Grazie! La verifichiamo.",
+      "nl": "Bedankt! We controleren het.",
+      "da": "Tak! Vi gennemgår det.",
+      "uk": "Дякуємо! Ми її перевіримо.",
+      "pl": "Dziękujemy! Sprawdzimy ją."
     }
   },
   "searchPlaceholder": {
@@ -2406,8 +2426,7 @@
       "hackP": "Hackerspaces sind community-betriebene Räume für Technikbegeisterte, Programmierer und Kreative. „Hacker\" meint konstruktiven Umgang mit Technik – nicht Kriminalität. Typische Themen: Elektronik, Open Source, 3D-Druck, digitale Kunst.",
       "diffH": "Was ist der Unterschied?",
       "diffP": "Die Begriffe überschneiden sich erheblich. In der Praxis sind alle drei Varianten desselben Gedankens: offener Raum, gemeinschaftliches Wissen, selbst machen.",
-      "list": "Alle Spaces als Liste →",
-      "cta": "Alle Spaces auf der Karte →"
+      "cta": "Zur Karte"
     },
     "en": {
       "lead": "makerspac.es is the interactive map of all makerspaces, FabLabs and hackerspaces in Europe – with opening status, available workshops and a link to each place's event calendar.<br>Favourite your places to get notified about their next regular meetings – switch it on in Settings.",
@@ -2431,8 +2450,7 @@
       "hackP": "Hackerspaces are community-run spaces for technology enthusiasts, programmers and creatives. \"Hacker\" means constructive engagement with technology – not crime. Typical topics: electronics, open source, 3D printing, digital art.",
       "diffH": "What is the difference?",
       "diffP": "The terms overlap considerably. In practice all three are variations of the same idea: open space, shared knowledge, do-it-yourself.",
-      "list": "All spaces as a list →",
-      "cta": "Find all spaces on the map →"
+      "cta": "Open the map"
     },
     "fr": {
       "lead": "makerspac.es est la carte interactive de tous les makerspaces, FabLabs et hackerspaces en Europe – avec le statut d'ouverture, les ateliers disponibles et le lien vers l'agenda des événements de chaque lieu.<br>Mets tes lieux préférés en favoris pour être notifié de leurs prochaines réunions régulières – à activer dans les réglages.",
@@ -2456,8 +2474,7 @@
       "hackP": "Les hackerspaces sont des espaces communautaires pour passionnés de technologie, programmeurs et créatifs. « Hacker » désigne un rapport constructif avec la technologie. Sujets typiques : électronique, logiciel libre, impression 3D.",
       "diffH": "Quelle est la différence ?",
       "diffP": "Les termes se recoupent considérablement. En pratique, les trois concepts sont des variations de la même idée : espace ouvert, savoir partagé, faire soi-même.",
-      "list": "Tous les espaces en liste →",
-      "cta": "Trouver tous les espaces sur la carte →"
+      "cta": "Voir la carte"
     },
     "it": {
       "lead": "makerspac.es è la mappa interattiva di tutti i makerspace, FabLab e hackerspace in Europa – con stato di apertura, laboratori disponibili e link al calendario eventi di ogni luogo.<br>Salva i tuoi luoghi del cuore tra i preferiti per ricevere notifiche sui loro prossimi incontri regolari – da attivare nelle impostazioni.",
@@ -2481,8 +2498,7 @@
       "hackP": "Gli hackerspace sono spazi comunitari per appassionati di tecnologia, programmatori e creativi. \"Hacker\" indica un approccio costruttivo alla tecnologia. Temi tipici: elettronica, open source, stampa 3D.",
       "diffH": "Qual è la differenza?",
       "diffP": "I termini si sovrappongono notevolmente. In pratica tutti e tre sono variazioni della stessa idea: spazio aperto, conoscenza condivisa, fare da sé.",
-      "list": "Tutti gli spazi in elenco →",
-      "cta": "Trova tutti gli spazi sulla mappa →"
+      "cta": "Vai alla mappa"
     },
     "nl": {
       "lead": "makerspac.es is de interactieve kaart van alle makerspaces, FabLabs en hackerspaces in Europa – met openingsstatus, beschikbare werkplaatsen en een link naar de evenementenkalender van de betreffende plek.<br>Zet je favoriete plekken in je favorieten om meldingen te krijgen over hun volgende reguliere bijeenkomsten – in te schakelen bij Instellingen.",
@@ -2506,8 +2522,7 @@
       "hackP": "Hackerspaces zijn gemeenschapsgeleide ruimtes voor techneuten, programmeurs en creatieven. \"Hacker\" betekent constructief omgaan met technologie. Typisch: elektronica, open source, 3D-printen.",
       "diffH": "Wat is het verschil?",
       "diffP": "De termen overlappen aanzienlijk. In de praktijk zijn alle drie concepten variaties van hetzelfde idee: open ruimte, gedeelde kennis, zelf doen.",
-      "list": "Alle spaces als lijst →",
-      "cta": "Alle spaces op de kaart vinden →"
+      "cta": "Naar de kaart"
     },
     "da": {
       "lead": "makerspac.es er det interaktive kort over alle makerspaces, FabLabs og hackerspaces i Europa – med åbningsstatus, tilgængelige værksteder og link til stedets begivenhedskalender.<br>Gem dine yndlingssteder som favoritter for at få besked om deres næste faste møder – slås til i indstillingerne.",
@@ -2531,8 +2546,7 @@
       "hackP": "Hackerspaces er fællesskabsdrevne rum for teknologiinteresserede, programmører og kreative. \"Hacker\" betyder konstruktiv omgang med teknologi. Typiske emner: elektronik, open source, 3D-print.",
       "diffH": "Hvad er forskellen?",
       "diffP": "Begreberne overlapper i høj grad. I praksis er alle tre variationer af den samme idé: åbent rum, delt viden, gør-det-selv.",
-      "list": "Alle spaces som liste →",
-      "cta": "Find alle spaces på kortet →"
+      "cta": "Til kortet"
     },
     "uk": {
       "lead": "makerspac.es — інтерактивна карта всіх makerspace, FabLab та hackerspace в Європі — зі статусом відкрито/закрито, наявними майстернями та посиланням на календар подій кожного місця.<br>Додавайте улюблені місця в закладки, щоб отримувати сповіщення про їхні найближчі регулярні зустрічі — вмикається в налаштуваннях.",
@@ -2556,8 +2570,7 @@
       "hackP": "Hackerspaceи — простори, якими керує спільнота, для ентузіастів технологій, програмістів та творчих людей. «Хакер» означає конструктивний підхід до технологій. Теми: електроніка, відкрите ПЗ, 3D-друк.",
       "diffH": "У чому різниця?",
       "diffP": "Поняття значно перетинаються. На практиці всі три концепції — варіації однієї ідеї: відкритий простір, спільні знання, зроби сам.",
-      "list": "Усі простори списком →",
-      "cta": "Знайти всі простори на карті →"
+      "cta": "До карти"
     },
     "pl": {
       "lead": "makerspac.es to interaktywna mapa wszystkich makerspace’ów, FabLabów i hackerspace’ów w Europie – ze statusem otwarcia, dostępnymi pracowniami i linkiem do kalendarza wydarzeń każdego miejsca.<br>Dodaj ulubione miejsca, aby dostawać powiadomienia o ich najbliższych regularnych spotkaniach – włączysz je w ustawieniach.",
@@ -2581,8 +2594,7 @@
       "hackP": "Hackerspace’y to prowadzone przez społeczność miejsca dla miłośników techniki, programistów i twórców. „Haker” oznacza tu twórcze podejście do techniki, a nie przestępczość. Typowe tematy: elektronika, open source, druk 3D, sztuka cyfrowa.",
       "diffH": "Jaka jest różnica?",
       "diffP": "Pojęcia w dużej mierze się pokrywają. W praktyce to trzy odmiany tej samej idei: otwarte miejsce, wspólna wiedza, robienie samemu.",
-      "list": "Wszystkie miejsca na liście →",
-      "cta": "Wszystkie miejsca na mapie →"
+      "cta": "Do mapy"
     }
   },
   "updateNotice": {
