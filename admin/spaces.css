@@ -291,8 +291,8 @@
 :is(#sp-rows, .sp-rows), :is(#sp-rows, .sp-rows) tbody { display: flex; flex-wrap: wrap; align-content: flex-start; max-width: var(--content-w); }
 :is(#sp-rows, .sp-rows) tr { flex: 1 1 100%; min-width: 0; }
 :is(#sp-rows, .sp-rows) tr:is([data-key="street"], [data-key="number"], [data-key="plz"], [data-key="city"], [data-key="lat"], [data-key="long"]) { flex: 0 0 50%; box-sizing: border-box; }
-:is(#sp-rows, .sp-rows) tr[data-key="street"] { flex-basis: 66%; }
-:is(#sp-rows, .sp-rows) tr[data-key="number"] { flex-basis: 34%; }
+:is(#sp-rows, .sp-rows) tr[data-key="street"] { flex-basis: 74%; }
+:is(#sp-rows, .sp-rows) tr[data-key="number"] { flex-basis: 26%; }
 :is(#sp-rows, .sp-rows) tr:is([data-key="street"], [data-key="plz"], [data-key="lat"]) { padding-right: .6rem; }
 :is(#sp-rows, .sp-rows) tr:is([data-key="number"], [data-key="city"], [data-key="long"]) { grid-template-columns: fit-content(6rem) minmax(0, 1fr); }
 @media (max-width: 767px) { :is(#sp-rows, .sp-rows) tr:is([data-key="number"], [data-key="city"], [data-key="long"])[data-key] td.inc { grid-area: 3 / 1 / 4 / -1; } }   /* „übernehmen“ darunter, sonst bliebe kein Platz */
