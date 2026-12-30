@@ -22,13 +22,13 @@ test('Über-Reiter: Einleitung in allen Sprachen nennt Öffnungsstatus, Werkstä
   assert.match(LANG.about.de.lead, /Öffnungsstatus, vorhandenen Werkstätten und dem Link zum Event-Kalender des jeweiligen Ortes\.<br>Favorisiere Deine Lieblingsorte, um Benachrichtigungen zu deren nächsten regelmäßigen Treffen zu /);
 });
 
-test('Über-Reiter: Abschnitt „Was kann die Karte?“ in allen Sprachen mit 5 Punkten (Umkreissuche, Filter, Heute, Farben, Mitmachen) direkt unter der Einleitung', () => {
+test('Über-Reiter: Abschnitt „Was kann die Karte?“ in allen Sprachen mit 9 Punkten (Suchen, Umkreis, Filter, Farben, Treffen, Weg, Favoriten, Anpassen, Mitmachen) direkt unter der Einleitung', () => {
   for (const lang of ORDER) {
     const a = LANG.about[lang];
     assert.ok(a.featH && Array.isArray(a.feat), lang);
-    assert.equal(a.feat.length, 5, `${lang}: fünf Punkte`);
+    assert.equal(a.feat.length, 9, `${lang}: neun Punkte`);
     assert.ok(a.feat.every(t => t.startsWith('<b>') && t.includes('</b>')), `${lang}: Stichwort fett`);
-    assert.ok(a.feat[0].includes('5') && a.feat[0].includes('100'), `${lang}: Umkreis 5–100 km`);
+    assert.ok(a.feat[1].includes('5') && a.feat[1].includes('100'), `${lang}: Umkreis 5–100 km`);
   }
   const panel = aboutPanel(), a = LANG.about.de;
   assert.ok(panel.indexOf(a.lead) < panel.indexOf(a.featH) && panel.indexOf(a.featH) < panel.indexOf(a.makerH), 'Reihenfolge: Einleitung, Funktionen, Makerspace …');
