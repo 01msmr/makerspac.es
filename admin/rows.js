@@ -48,7 +48,7 @@ export function buildInputs(key, value, options = null) {
     const init = Object.assign(document.createElement('input'), { type: 'date', value, min: '1900-01-01', max: new Date().toISOString().slice(0, 10) }); init.dataset.f = 'init'; init.ariaLabel = 'Vereinsgründung';
     wrap.append(init);
   } else if (key === 'disabled') {   // Umschalter aktiv/inaktiv; der Wert heißt wie in den Daten „disabled“
-    const group = Object.assign(document.createElement('div'), { className: 'off-check seg', role: 'radiogroup', ariaLabel: 'Aktiv' });
+    const group = Object.assign(document.createElement('div'), { className: 'off-check', role: 'radiogroup', ariaLabel: 'Aktiv' });
     const name = `aktiv-${switches++}`;
     for (const [state, off, title] of [['aktiv', false, 'auf der Karte und in der Liste'], ['inaktiv', true, 'ausgeblendet; die Daten bleiben gespeichert']]) {
       group.append(el('label', { title }, el('input', { type: 'radio', name, value: state, checked: value === off }), state));
