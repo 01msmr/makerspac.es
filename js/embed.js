@@ -6,6 +6,7 @@ import AppConfig, { createLeafletIcon, POPUP_OFFSET, useEvenPopupWidth } from '.
 import { buildPopupHTML } from './map/popup-builder.js';
 import { getTileMode, loadMaplibreIfNeeded, loadTrimmedStyle, MAPLIBRE_STYLE_URL } from './map/tile-loader.js';
 import { isWeeklyToday } from './data/date-utils.js';
+import { spaceState, statusColorVar, STATUS_ICONS } from './shared/colours.js';
 
 /** Text aus lang.json → embedMap.<key> */
 const text = (key) => appContext.i18n.t(`embedMap.${key}`);
@@ -247,19 +248,14 @@ class EmbedMapExtended {
   }
 
   createDropdownItem(space, isTarget) {
-    let statusIconHtml = '<i class="fas fa-question-circle door-icon-unknown" style="opacity:0"></i>';
-    let statusClass = 'space-default';
-    if (space.spaceapi?.endpoint) {
-      if (space.isOpen === true) { statusIconHtml = '<i class="fas fa-door-open door-icon-open"></i>'; statusClass = 'space-open'; }
-      else if (space.isOpen === false) { statusIconHtml = '<i class="fas fa-lock door-icon-closed"></i>'; statusClass = 'space-closed'; }
-      else { statusIconHtml = '<i class="fas fa-question-circle door-icon-unknown"></i>'; statusClass = 'space-unknown'; }
-    }
+    const state = spaceState(space);
+    const statusIconHtml = state === 'none' ? `<i class="${STATUS_ICONS.unknown} door-icon-unknown" style="opacity:0"></i>` : `<i class="${STATUS_ICONS[state]} door-icon-${state}"></i>`;
+    const statusClass = `space-${state.replace('none', 'default')}`;
     const styleClass2 = AppConfig.getStyleIcon(space.style?.toLowerCase() || '');
     const styleIconHtml = styleClass2 ? `<i class="${styleClass2} style-icon"></i> ` : '';
-    const statusColorMap = { 'space-open': 'var(--space-open)', 'space-closed': 'var(--space-closed)', 'space-unknown': 'var(--space-unknown)' };
     const item = document.createElement('div');
     item.className = `space-item listing-item ${statusClass} ${isTarget ? 'target' : ''}`;
-    item.style.setProperty('--status-color', statusColorMap[statusClass] || 'var(--space-hover)');
+    item.style.setProperty('--status-color', statusColorVar(space));
     item.dataset.spaceId = space.ID;
     const country = appContext.i18n.get(`countries.${space.loc?.country}`) || space.loc?.country || '';
     const addressLines = (isTarget && this.friendIds.length === 0) ? `

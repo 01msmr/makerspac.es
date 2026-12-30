@@ -51,34 +51,33 @@ export function getHoverColor() {
 }
 
 /**
- * @param {Pick<MakerSpace, 'spaceapi'|'isOpen'>} location
- * @returns {string} Hex-Farbcode
+ * Türstatus eines Spaces — einzige Stelle dieser Regel; Farbe, Symbol, Klasse und Pin leiten sich daraus ab.
+ * offen · geschlossen · SpaceAPI ohne Antwort · ohne SpaceAPI
+ * @param {Pick<MakerSpace, 'spaceapi'|'isOpen'>|undefined} location
+ * @returns {'open'|'closed'|'unknown'|'none'}
  */
-export function getDynamicSpaceColor(location) {
-  if (location?.spaceapi?.endpoint) {
-    if (location.isOpen === true)  return COLOURS.open;
-    if (location.isOpen === false) return COLOURS.closed;
-    return COLOURS.unknown;
-  }
-  return getHoverColor();
+export function spaceState(location) {
+  if (location?.isOpen === true)  return 'open';
+  if (location?.isOpen === false) return 'closed';
+  return location?.spaceapi?.endpoint ? 'unknown' : 'none';
 }
 
-/**
- * Status → Icon-Schlüssel im icons-Namespace (main.js). Einzige Stelle dieser Auswahl (früher 4 Kopien):
- * offen grün · geschlossen rot · SpaceAPI ohne Antwort orange · sonst Standard (dunkelgrau).
- * @param {Pick<MakerSpace, 'spaceapi'|'isOpen'>|undefined} location
- * @returns {'greenIcon'|'redIcon'|'unknownStatusIcon'|'defaultIcon'}
- */
+/** Symbol je Status (ohne SpaceAPI keines) */
+export const STATUS_ICONS = { open: 'fas fa-door-open', closed: 'fas fa-lock', unknown: 'fas fa-question-circle' };
+
+/** @param {Pick<MakerSpace, 'spaceapi'|'isOpen'>} location @returns {string} Hex-Farbcode (Karte) */
+export function getDynamicSpaceColor(location) {
+  const state = spaceState(location);
+  return state === 'none' ? getHoverColor() : COLOURS[state];
+}
+
+/** @param {Pick<MakerSpace, 'spaceapi'|'isOpen'>|undefined} location Status → Icon-Schlüssel im icons-Namespace (main.js); ohne SpaceAPI dunkelgrau */
 export function statusIconKey(location) {
-  if (location?.isOpen === true)    return 'greenIcon';
-  if (location?.isOpen === false)   return 'redIcon';
-  if (location?.spaceapi?.endpoint) return 'unknownStatusIcon';
-  return 'defaultIcon';
+  return /** @type {const} */ ({ open: 'greenIcon', closed: 'redIcon', unknown: 'unknownStatusIcon', none: 'defaultIcon' })[spaceState(location)];
 }
 
 /** Statusfarbe als CSS-Variable: folgt dem Farbschema von selbst @param {Pick<MakerSpace, 'spaceapi'|'isOpen'>|undefined} location */
-export const statusColorVar = location => location?.isOpen === true ? 'var(--space-open)' : location?.isOpen === false ? 'var(--space-closed)'
-  : location?.spaceapi?.endpoint ? 'var(--space-unknown)' : 'var(--space-hover)';
+export const statusColorVar = location => `var(--space-${spaceState(location).replace('none', 'hover')})`;
 
 /** Dieselbe Farbe als Fläche (im Dark Mode tiefer als die Schrift): markierter Listeneintrag samt Schweif und Linie zum Pin @param {Pick<MakerSpace, 'spaceapi'|'isOpen'>|undefined} location */
 export const statusFillVar = location => statusColorVar(location).replace(')', '-fill)');

@@ -9,6 +9,7 @@
 // `and` = Wort vor der letzten Angabe einer Aufzählung.
 
 import { appContext } from '../shared/app-context.js';
+import { spaceState, STATUS_ICONS } from '../shared/colours.js';
 
 /** Reihenfolge der Änderungen an einem Space innerhalb einer Zeile */
 export const KIND_ORDER = ['added', 'name', 'address', 'link', 'style', 'weekly', 'workshops', 'events', 'spaceapi'];
@@ -70,16 +71,13 @@ export function rowSegments(items, lang) {
 export const changeLabel = (entry, lang) => rowSegments([entry], lang).map(s => s.text).join('');
 
 /**
- * Aktueller Status eines Spaces für den Link — gleiche Regeln wie der Titel im Popover (popup-builder.js, dort mitpflegen):
- * geöffnet → grün + Tür, geschlossen → rot + Schloss, SpaceAPI ohne Antwort → gelb/orange + Fragezeichen, sonst Standardblau ohne Symbol.
+ * Aktueller Status eines Spaces für den Link: Klasse und Symbol wie im Popover; ohne SpaceAPI Standardblau ohne Symbol.
  * @param {{ isOpen?: boolean, spaceapi?: { endpoint?: string } }} loc
  * @returns {{ cls: string, icon: string }}
  */
 export function statusOf(loc) {
-  if (loc?.isOpen === true) return { cls: 'space-open', icon: 'fa-door-open' };
-  if (loc?.isOpen === false) return { cls: 'space-closed', icon: 'fa-lock' };
-  if (loc?.spaceapi?.endpoint) return { cls: 'space-unknown', icon: 'fa-question-circle' };
-  return { cls: '', icon: '' };
+  const state = spaceState(/** @type {any} */ (loc));
+  return state === 'none' ? { cls: '', icon: '' } : { cls: `space-${state}`, icon: STATUS_ICONS[state].replace('fas ', '') };
 }
 
 /** Monatsüberschrift „November 2026“ (Sprache des Nutzers) */

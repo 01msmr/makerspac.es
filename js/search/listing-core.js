@@ -1,5 +1,5 @@
 // @ts-check
-import { statusColorVar, statusFillVar } from '../shared/colours.js';
+import { statusColorVar, statusFillVar, spaceState, STATUS_ICONS } from '../shared/colours.js';
 import AppConfig from '../shared/config.js';
 import { workshopsTooltipVars } from '../data/workshop-types.js';
 import { bookmarkManager } from '../data/bookmark-manager.js';
@@ -228,13 +228,9 @@ class ListingCore {
     }
 
     const s = this._t();
-    if (location.isOpen === true) {
-      return `<span aria-label="${s.spaceOpen}" role="tooltip" data-microtip-position="right"><i class="${AppConfig.icons.status.open} door-icon-open"></i></span> `;
-    } else if (location.isOpen === false) {
-      return `<span aria-label="${s.spaceClosed}" role="tooltip" data-microtip-position="right"><i class="${AppConfig.icons.status.closed} door-icon-closed"></i></span> `;
-    } else {
-      return `<span aria-label="${s.spaceUnknown}" role="tooltip" data-microtip-position="right"><i class="${AppConfig.icons.status.unknown} door-icon-unknown"></i></span> `;
-    }
+    const state = /** @type {'open'|'closed'|'unknown'} */ (spaceState(location));
+    const label = { open: s.spaceOpen, closed: s.spaceClosed, unknown: s.spaceUnknown }[state];
+    return `<span aria-label="${label}" role="tooltip" data-microtip-position="right"><i class="${STATUS_ICONS[state]} door-icon-${state}"></i></span> `;
   }
 
   /**
@@ -243,12 +239,7 @@ class ListingCore {
    * @returns {'space-name-open'|'space-name-closed'|'space-name-unknown'|'space-name-default'}
    */
   getNameClass(location) {
-    if (!location.spaceapi || !location.spaceapi.endpoint) {
-      return 'space-name-default';
-    }
-    if (location.isOpen === true) return 'space-name-open';
-    if (location.isOpen === false) return 'space-name-closed';
-    return 'space-name-unknown';
+    return /** @type {'space-name-open'|'space-name-closed'|'space-name-unknown'|'space-name-default'} */ (`space-name-${spaceState(location).replace('none', 'default')}`);
   }
 
   /**

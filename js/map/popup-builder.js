@@ -9,6 +9,7 @@ import { getWorkshopNames, workshopColumns } from '../data/workshop-types.js';
 import { isWeeklyToday } from '../data/date-utils.js';
 import { spaceAndMates, sharesRooms } from '../data/same-spot.js';
 import { houseNumber } from '../shared/place.js';
+import { spaceState, statusColorVar, STATUS_ICONS } from '../shared/colours.js';
 
 const styleTranslationMap = {
   'for all':              'style.forAll',
@@ -41,23 +42,10 @@ function spaceBlock(location, opts = {}) {
   const { bookmarkManager = null, editable = false } = opts;
   const t = (key) => appContext.i18n ? appContext.i18n.t(key) : '';
 
-  let statusIconHtml = '';
-  let nameClass = '';
-  let statusColor = 'var(--space-hover)';
-
-  if (location.isOpen === true) {
-    statusColor = 'var(--space-open)';
-    statusIconHtml = `<span aria-label="${t('tooltips.spaceOpen')}" role="tooltip" data-microtip-position="bottom"><i class="fas fa-door-open"></i></span> `;
-    nameClass = 'space-open';
-  } else if (location.isOpen === false) {
-    statusColor = 'var(--space-closed)';
-    statusIconHtml = `<span aria-label="${t('tooltips.spaceClosed')}" role="tooltip" data-microtip-position="bottom"><i class="fas fa-lock"></i></span> `;
-    nameClass = 'space-closed';
-  } else if (location.spaceapi && location.spaceapi.endpoint) {
-    statusColor = 'var(--space-unknown)';
-    statusIconHtml = `<span aria-label="${t('tooltips.spaceUnknown')}" role="tooltip" data-microtip-position="bottom"><i class="fas fa-question-circle"></i></span> `;
-    nameClass = 'space-unknown';
-  }
+  const state = spaceState(location);
+  const statusColor = statusColorVar(location);
+  const nameClass = state === 'none' ? '' : `space-${state}`;
+  const statusIconHtml = state === 'none' ? '' : `<span aria-label="${t(`tooltips.space${state[0].toUpperCase()}${state.slice(1)}`)}" role="tooltip" data-microtip-position="bottom"><i class="${STATUS_ICONS[state]}"></i></span> `;
 
   const locationStyle  = location.style ? location.style.toLowerCase() : '';
   const styleIconClass = AppConfig.getStyleIcon(locationStyle);

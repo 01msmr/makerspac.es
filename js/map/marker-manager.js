@@ -27,6 +27,7 @@ import { adjustPopupPosition } from './popup-place.js';
 import { onRealHover } from '../shared/pointer.js';
 import { CLICK_GUARD_MS, growFromPeek, hidePeek, hidePeekSoon, isPeeked, showPeek, shrinkToPeek } from './popup-peek.js';
 import { isTouch } from '../shared/layout-mode.js';
+import { spaceState, statusColorVar } from '../shared/colours.js';
 import { openOverlayTab } from '../overlay/overlay-loader.js';
 
 // ─── Injizierte Abhängigkeiten (in initMarkerManager gesetzt) ───────────────
@@ -38,7 +39,7 @@ let icons;
 let allMarkers = [];
 const openPopupMarkers = new Set();
 const markerBySpot = new Map();   // ein Pin je Punkt (same-spot.js)
-const statusOf = marker => statusSpace(idsOf(marker).map(id => appContext.locationById.get(id)).filter(Boolean));
+const statusMember = marker => statusSpace(idsOf(marker).map(id => appContext.locationById.get(id)).filter(Boolean));
 const hovered = marker => idsOf(marker).some(id => markerStateManager.isAnyHoverActive(id));
 let currentStickyMarker = null;
 let isPopupSticky = false;
@@ -61,27 +62,14 @@ function updateNavigationIconAppearance(navLinkElement, location) {
 
   parentContainer.classList.remove('status-open', 'status-closed', 'status-unknown', 'status-default');
 
-  let statusClass = 'status-default';
-  if (location.isOpen === true) {
-    statusClass = 'status-open';
-  } else if (location.isOpen === false) {
-    statusClass = 'status-closed';
-  } else if (location.spaceapi && location.spaceapi.endpoint) {
-    statusClass = 'status-unknown';
-  }
+  const statusClass = `status-${spaceState(location).replace('none', 'default')}`;
 
   parentContainer.classList.add(statusClass);
   navLinkElement.setAttribute('data-status', statusClass.replace('status-', ''));
 
-  const colorMap = {
-    'status-open': 'var(--space-open)',
-    'status-closed': 'var(--space-closed)',
-    'status-unknown': 'var(--space-unknown)',
-    'status-default': 'var(--space-hover)'
-  };
   const popupRoot = navLinkElement.closest('.leaflet-popup-content')?.firstElementChild;
   if (popupRoot) {
-    popupRoot.style.setProperty('--status-color', colorMap[statusClass] || 'var(--space-hover)');
+    popupRoot.style.setProperty('--status-color', statusColorVar(location));
   }
 }
 
@@ -130,7 +118,7 @@ function syncPinBig(marker) {
   // Neues Element (z. B. Marker aus dem Cluster geholt): erst den Ausgangszustand „klein“ rendern, sonst springt der Pin ohne Animation
   if (!el._pinReady) { el._pinReady = true; if (big) el.querySelector('.pin-body')?.getBoundingClientRect(); }
   el.classList.toggle('pin-big', big);
-  const loc = statusOf(marker);
+  const loc = statusMember(marker);
   el.classList.toggle('pin-nostatus', !loc?.spaceapi?.endpoint);   // ohne SpaceAPI: Hover-Farbe (blau) statt Statusfarbe
   const lift = big ? 1000 : 0;   // vergrößerter Pin über den Nachbarn
   if (marker._pinLift !== lift) {
@@ -143,7 +131,7 @@ function syncPinBig(marker) {
 function updateMarkerIcon(marker, location) {
   if (hovered(marker)) return;
 
-  const statusIcon = icons[AppConfig.statusIconKey(statusOf(marker) ?? location)];
+  const statusIcon = icons[AppConfig.statusIconKey(statusMember(marker) ?? location)];
   if (currentStickyMarker === marker && isPopupSticky) {   // geöffneter (sticky) Pin bleibt farbig, auch wenn er nicht zum Filter passt
     marker.setIcon(statusIcon);
     return;
@@ -450,7 +438,7 @@ export function updateMarkerIconForLocation(location) {
   if (!marker) return;
 
   if (hovered(marker)) return;
-  marker.setIcon(icons[AppConfig.statusIconKey(statusOf(marker) ?? location)]);
+  marker.setIcon(icons[AppConfig.statusIconKey(statusMember(marker) ?? location)]);
   if (marker.isPopupOpen()) {
     const popup = marker.getPopup();   // nur den Inhalt erneuern: Schließen und Öffnen ließe das Popup flackern
     popup.update();

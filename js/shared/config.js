@@ -16,8 +16,7 @@ import {
   getHoverColor,
   getDynamicSpaceColor,
   statusIconKey,
-  applyCssColours,
-} from './colours.js';
+  applyCssColours, STATUS_ICONS } from './colours.js';
 
 import {
   WORKSHOP_TYPES,
@@ -47,11 +46,7 @@ const ICONS = {
     'for students & youth': 'fas fa-graduation-cap',
     'commercial':           'fas fa-money-bill-wave',
   },
-  status: {
-    open:    'fas fa-door-open',
-    closed:  'fas fa-lock',
-    unknown: 'fas fa-question-circle',
-  },
+  status: STATUS_ICONS,
   ui: {
     bookmarkFilled:  'fas fa-bookmark',
     bookmarkOutline: 'far fa-bookmark',
