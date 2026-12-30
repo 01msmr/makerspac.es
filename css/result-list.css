@@ -307,7 +307,7 @@
   #suggestions-dropdown .listing-item::after {
     content: counter(space);
     position: absolute;
-    bottom: 6px;
+    bottom: 5px;   /* Nummer auf der Grundlinie von PLZ und Stadt */
     right: 3px;
     min-width: var(--item-icon);
     text-align: center;
@@ -466,7 +466,7 @@
   .dropdown-nav .dropdown-nav-btn { flex: 0 0 88px; }
 
   /* Laufende Nummer in der Stadtzeile, am Zeilenende (statt in einer fast leeren dritten Zeile — die Einträge sind dafür 44 statt 58 px hoch) */
-  #suggestions-dropdown .listing-item::after { bottom: 5px; }
+  #suggestions-dropdown .listing-item::after { bottom: 7px; }
 }
 
 /* ── Nur Handy ── */
