@@ -179,10 +179,12 @@ jobs:
             };
 
             // Datum (Format: YYYYMMDD)
+            // „2015-03-01“ → 20150301, „2015“ → 20150101, sonst 0
+            const initNumber = text => { const d = text.replace(/-/g, ''); return /^(19|20)\d\d$/.test(d) ? Number(d) * 10000 + 101 : /^(19|20)\d{6}$/.test(d) ? Number(d) : 0; };
             // Datum in Berlin (YYYYMMDD); space.init 20010000 = Gründungsdatum unbekannt. Kein PR (seit „übernehmen“ im Admin genügt)
             const today = parseInt(new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }).format(new Date()).replace(/-/g, ''), 10);
             newEntry.dates = {
-              "space.init": /^(19|20)\d\d$/.test(getField("Founded (optional)")) ? Number(getField("Founded (optional)")) * 10000 + 101 : 20010000,
+              "space.init": initNumber(getField("Founded (optional)")) || 20010000,
               "space.edited.latest": today
             };
 

@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { submissionProblems, withScheme } from '../js/shared/submission-check.js';
+import { submissionProblems, withScheme, isoDate } from '../js/shared/submission-check.js';
 
 test('Vorprüfung: gültige Angaben gehen durch, leere werden nicht geprüft', () => {
-  assert.deepEqual(submissionProblems({ country: 'Netherlands', plz: '2312pg', number: '13', lat: '52,1', long: '4.5', url: 'https://a.de', time: '19:00', founded: '2015' }), []);
+  assert.deepEqual(submissionProblems({ country: 'Netherlands', plz: '2312pg', number: '13', lat: '52,1', long: '4.5', url: 'https://a.de', time: '19:00', founded: '2015-03-01' }), []);
   assert.deepEqual(submissionProblems({}), []);
 });
 
@@ -20,4 +20,12 @@ test('Adressen: fehlendes https:// wird ergänzt, ein vorhandenes Schema bleibt'
   assert.equal(withScheme(''), '');
   assert.equal(withScheme('kalender'), 'kalender');
   assert.equal(withScheme('javascript:alert(1)'), 'javascript:alert(1)');
+});
+
+test('Gründung: Jahr und Datumsformen werden zu JJJJ-MM-TT; Zukunft und unmögliche Tage fallen auf', () => {
+  assert.equal(isoDate('2015'), '2015-01-01');
+  assert.equal(isoDate('20170203'), '2017-02-03');
+  assert.equal(isoDate('früher'), 'früher');
+  assert.deepEqual(submissionProblems({ founded: '2017-02-30' }), ['founded']);
+  assert.deepEqual(submissionProblems({ founded: '2099-01-01' }), ['founded']);
 });

@@ -154,9 +154,9 @@ jobs:
             const today = parseInt(new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }).format(new Date()).replace(/-/g, ''), 10);
             space.dates = { ...space.dates, 'space.edited.latest': today };
 
-            // Gründungsjahr und „gibt es nicht mehr“ (deaktivieren, nicht löschen)
-            const founded = getChanged('Founded (optional)');
-            if (/^(19|20)\d\d$/.test(founded || '')) space.dates['space.init'] = Number(founded) * 10000 + 101;
+            // Gründung („2015-03-01“ oder nur „2015“) und „gibt es nicht mehr“ (deaktivieren, nicht löschen)
+            const founded = (getChanged('Founded (optional)') || '').replace(/-/g, '');
+            if (/^(19|20)\d\d(\d{4})?$/.test(founded)) space.dates['space.init'] = Number(founded.length === 4 ? founded + '0101' : founded);
             if (getChanged('Space closed (optional)') === 'yes') space.disabled = true;
 
             locations[idx] = space;

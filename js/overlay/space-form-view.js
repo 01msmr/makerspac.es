@@ -95,8 +95,8 @@ const online = () => `
   <input type="url" id="space-spaceapi" name="spaceapi" class="addspace-input" placeholder="https://">
   ${label(t('labelEventsUrl', 'Event calendar URL'), '', 'events_url')}
   <input type="url" id="space-events_url" name="events_url" class="addspace-input" placeholder="https://">
-  ${label(t('labelFounded', 'Founding year'), optional(), 'founded')}
-  <input type="text" inputmode="numeric" maxlength="4" id="space-founded" name="founded" class="addspace-input">`;
+  ${label(t('labelFounded', 'Founding date'), optional(), 'founded')}
+  <input type="date" min="1900-01-01" max="${new Date().toISOString().slice(0, 10)}" id="space-founded" name="founded" class="addspace-input">`;
 
 /** Bereich für beide Reiter: Suchfeld (nur „edit“) und Formular; das Verhalten liegt in space-editor.js */
 export const spacePanel = () => `

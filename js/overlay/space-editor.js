@@ -8,6 +8,7 @@ import { initAddressFields } from './address-fields.js';
 import { initLocationMap } from './location-map.js';
 import { t } from './overlay-texts.js';
 import { WORKSHOPS } from './space-form-view.js';
+import { isoDate } from '../shared/submission-check.js';
 import { anonymousAvailable, submitSpace, completeUrls } from './space-submit.js';
 
 // ─── Space suchen ─────────────────────────────────────────────────────────────
@@ -93,7 +94,7 @@ function prefillLinkText(form) {
 
 function fillFromSpace(form, { name, style, loc, link, dates }) {
   const init = dates?.['space.init'];   // 20010000 = unbekannt
-  if (init && init !== 20010000) form.elements.founded.value = String(init).slice(0, 4);
+  if (init && init !== 20010000) form.elements.founded.value = isoDate(String(init));
   setFields(form, {
     name, style, city: loc?.city, plz: plzText(loc), country: loc?.country,
     street_name: loc?.street?.name, street_number: loc?.street?.number, street_ext: loc?.street?.ext,

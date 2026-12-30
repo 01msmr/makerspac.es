@@ -13,6 +13,15 @@ export function withScheme(/** @type {string} */ text) {
   return /^(\/\/)?[\p{L}\p{N}-]+(\.[\p{L}\p{N}-]+)+(:\d+)?([/?#]|$)/u.test(t) ? `https://${t.replace(/^\/+/, '')}` : t;
 }
 
+/** „2015“, „20150301“ oder „2015-03-01“ → „2015-03-01“ (nur Jahr → 1. Januar); Unlesbares bleibt */
+export function isoDate(/** @type {string} */ text) {
+  const m = /^((?:19|20)\d\d)(?:-?(\d\d)-?(\d\d))?$/.exec(text.trim());
+  return m ? `${m[1]}-${m[2] ?? '01'}-${m[3] ?? '01'}` : text.trim();
+}
+
+/** echtes Datum, nicht in der Zukunft */
+const isPastDate = text => { const d = new Date(`${isoDate(text)}T00:00:00Z`); return /^\d{4}-\d\d-\d\d$/.test(isoDate(text)) && !Number.isNaN(d.getTime()) && d.toISOString().startsWith(isoDate(text)) && d.getTime() <= Date.now(); };
+
 const isUrl = text => /^https?:\/\/[^\s<>"]+\.[^\s<>"]+$/.test(text);
 const inRange = (text, min, max) => { const n = Number(String(text).replace(',', '.')); return Number.isFinite(n) && n >= min && n <= max; };
 
@@ -33,6 +42,6 @@ export function submissionProblems(v) {
   check('number', isHouseNumber);
   for (const field of ['url', 'spaceapi', 'events']) check(field, isUrl);
   check('time', isTime);
-  check('founded', t => /^(19|20)\d\d$/.test(t) && Number(t) <= new Date().getFullYear());
+  check('founded', isPastDate);
   return bad;
 }

@@ -1,6 +1,7 @@
 // admin/candidates.js — Reiter „Kandidaten“: neue Spaces nacheinander prüfen (y übernehmen · n verwerfen · ä später).
 // Pflicht: Name, Website, Adresse (Straße, PLZ, Ort) und Koordinaten (Pin auf der Karte); fehlt davon etwas, wird sie aus den Koordinaten vorgeschlagen (Photon/OpenStreetMap).
 // Schreibt NUR Issues (Text + Label „ok“, oder schließen); die ID vergibt erst tools/apply-newspace-issues.js beim Übernehmen.
+import { isoDate } from '../js/shared/submission-check.js';
 import { candidateMap, coordsOfAddress } from './candidate-map.js';
 import { actionBar, actionForKey } from './actions.js';
 import { swap } from './swap.js';
@@ -12,7 +13,7 @@ import { REPO, SPACE_STYLES, parseNewSpaceIssue, cleanSpaceData, newSpaceBody, n
 const REQUIRED = [['name', 'Name'], ['website', 'Website']];
 const ADDRESS = [['street', 'Straße'], ['number', 'Hausnummer'], ['ext', 'Zusatz'], ['plz', 'PLZ'], ['city', 'Ort'], ['country', 'Land']];
 const PIN = [['lat', 'Breite'], ['long', 'Länge']];
-const OPTIONAL = [['style', 'Art'], ['linkText', 'Link-Text'], ['init', 'Gründung (Jahr oder Datum)'], ['weekday', 'Wöchentliches Treffen'], ['time', 'Uhrzeit'],
+const OPTIONAL = [['style', 'Art'], ['linkText', 'Link-Text'], ['init', 'Gründung'], ['weekday', 'Wöchentliches Treffen'], ['time', 'Uhrzeit'],
   ['events', 'Kalender-URL'], ['spaceapi', 'SpaceAPI-URL']];
 const CHOICES = { style: SPACE_STYLES.map(s => [s, s]), weekday: [['', '–'], ['1', 'Montag'], ['2', 'Dienstag'], ['3', 'Mittwoch'], ['4', 'Donnerstag'], ['5', 'Freitag'], ['6', 'Samstag'], ['0', 'Sonntag']] };
 const found = new Map();   // Issue-Nummer → Anschrift aus den Koordinaten (je Seitenaufruf nur eine Abfrage)
@@ -53,8 +54,8 @@ function show() {
   view.inputs = {};
   const field = ([key, label]) => {
     const input = CHOICES[key] ? el('select', {}, ...CHOICES[key].map(([value, textContent]) => el('option', { value, textContent })))
-      : el('input', { autocomplete: 'off', spellcheck: false, type: key === 'time' ? 'time' : 'text' });
-    input.value = Number.isNaN(d[key]) ? '' : String(d[key]);
+      : el('input', { autocomplete: 'off', spellcheck: false, type: key === 'time' ? 'time' : key === 'init' ? 'date' : 'text' });
+    input.value = Number.isNaN(d[key]) ? '' : key === 'init' ? isoDate(String(d[key])) : String(d[key]);
     input.name = key;
     view.inputs[key] = input;
     return el('label', {}, el('span', { textContent: label }), input);

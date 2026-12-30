@@ -3,7 +3,7 @@
 // vorhandene Workflow. Nichts Fremdes wird selbsttätig geladen; Links öffnen nur auf Klick in einem neuen Tab. Nur textContent.
 
 import { actionBar } from './actions.js';
-import { submissionProblems, withScheme } from '../js/shared/submission-check.js';
+import { submissionProblems, withScheme, isoDate } from '../js/shared/submission-check.js';
 import { formBoxes, formEdits, rewriteFormBody, senderOf, PROBLEM_LABEL } from './admin-lib.js';
 
 const REPO = '01msmr/makerspac.es';
@@ -28,7 +28,7 @@ const FIELDS = [
   ['Weekly open time', 'Treffen: Zeit', 'text', s => (s.weekly?.time ? String(s.weekly.time).padStart(4, '0') : '')],
   ['SpaceAPI Endpoint', 'SpaceAPI', 'url', s => s.spaceapi?.endpoint],
   ['Event calendar URL', 'Kalender', 'url', s => s.events],
-  ['Founded', 'Gründungsjahr', 'text', s => (s.dates?.['space.init'] && s.dates['space.init'] !== 20010000 ? String(s.dates['space.init']).slice(0, 4) : '')],
+  ['Founded', 'Gründung', 'date', s => (s.dates?.['space.init'] && s.dates['space.init'] !== 20010000 ? isoDate(String(s.dates['space.init'])) : '')],
   ['Space closed', 'Gibt es nicht mehr', ['', 'yes'], () => ''],
   ['Workshops', 'Workshops', 'boxes', s => (s.workshops || []).join(', ')],
 ];
@@ -36,7 +36,7 @@ const FIELDS = [
 const ALWAYS = new Set(['Website (URL)', 'SpaceAPI Endpoint', 'Event calendar URL']);
 
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
-const CHECK_TITLES = { plz: 'PLZ', number: 'Hausnummer', lat: 'Breite', long: 'Länge', url: 'Website', spaceapi: 'SpaceAPI', events: 'Kalender', time: 'Uhrzeit', founded: 'Gründungsjahr' };
+const CHECK_TITLES = { plz: 'PLZ', number: 'Hausnummer', lat: 'Breite', long: 'Länge', url: 'Website', spaceapi: 'SpaceAPI', events: 'Kalender', time: 'Uhrzeit', founded: 'Gründung' };
 const isHttp = u => /^https?:\/\/\S+$/.test(u || '');
 const openLink = (url, text = 'öffnen ↗︎') => el('a', { href: url, target: '_blank', rel: 'noopener noreferrer', textContent: text, className: 'ext-open' });
 const mapUrl = q => `https://www.openstreetmap.org/search?query=${encodeURIComponent(q)}`;
@@ -67,6 +67,7 @@ export function externalRows(item, space, ctx) {
     if (!edit && !(space && ALWAYS.has(label) && current)) continue;
     let value = edit ? (edit.value === '(leer)' ? '' : edit.value) : current;
     if (kind === 'url') value = withScheme(value);
+    if (kind === 'date') value = isoDate(value);   // ältere Einsendungen nennen nur das Jahr
     const cur = el('td', { className: 'cur' }, space ? el('small', { className: 'cur-label', textContent: 'Bisher' }) : '', space ? (current || '–') : '');
     if (space && kind === 'url' && isHttp(current)) cur.append(' ', openLink(current));
     let input, read;
@@ -79,7 +80,7 @@ export function externalRows(item, space, ctx) {
       input.value = value;
       read = () => input.value;
     } else {
-      input = el('input', { type: 'text', value, ariaLabel: title, autocomplete: 'off', spellcheck: false });
+      input = el('input', { type: kind === 'date' ? 'date' : 'text', value, ariaLabel: title, autocomplete: 'off', spellcheck: false });
       read = () => input.value.trim();
     }
     const inp = el('td', { className: 'inp' }, edit ? el('small', { className: 'row-hint', textContent: 'Neu' }) : el('small', { className: 'row-hint', textContent: 'unverändert' }), input);
