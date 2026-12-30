@@ -413,4 +413,5 @@ th > .inline-open:not([href]) { display: none; }
 :is(#sp-rows, .sp-rows) .ws-checks label { padding-inline: .25rem; font-size: .76rem; }   /* auch „screenprint“ passt in ein Fünftel */
 @media (max-width: 767px) { :is(#sp-rows, .sp-rows) .ws-checks { grid-template-columns: repeat(auto-fill, minmax(6.4rem, 1fr)); } }   /* Handy: so viele, wie das längste Wort zulässt */
 :is(#sp-rows, .sp-rows) tr[data-key][data-key].differs > td.cur { padding-left: .5rem; }   /* Abstand zum roten Strich */
+:is(#sp-rows, .sp-rows) tr.sp-free-row > td { display: block; width: 100%; box-sizing: border-box; border: 0; padding: 0; }
 }
