@@ -110,6 +110,7 @@ const STATIC_ASSETS = [
   '/js/search/dropdown-pager.js',
   '/js/shared/layout-mode.js',
   '/js/map/popup-builder.js',
+  '/js/data/same-spot.js',
   '/js/map.js',
   '/js/map/map-buttons.js',
   '/js/map/map-clusters.js',

@@ -7,6 +7,7 @@ import { appContext } from '../shared/app-context.js';
 import AppConfig from '../shared/config.js';
 import { getWorkshopNames, workshopColumns } from '../data/workshop-types.js';
 import { isWeeklyToday } from '../data/date-utils.js';
+import { spaceAndMates, sharesRooms } from '../data/same-spot.js';
 
 const styleTranslationMap = {
   'for all':              'style.forAll',
@@ -17,6 +18,16 @@ const styleTranslationMap = {
 };
 
 /**
+ * Popup eines Pins: liegen mehrere Einträge darauf, stehen sie alphabetisch untereinander in EINEM Popup.
+ * @param {MakerSpace} location
+ * @param {Parameters<typeof spaceBlock>[1] & { all?: Iterable<any> }} [opts] `all`: alle Einträge (Embed); sonst die geladenen
+ */
+export function buildPopupHTML(location, opts = {}) {
+  const spaces = spaceAndMates(location, opts.all ?? appContext.locationById.values());
+  return spaces.map((space, i) => spaceBlock(space, opts, spaces.slice(0, i).filter(other => sharesRooms(space, other)))).join('');   // der Hinweis nur einmal: beim unteren
+}
+
+/**
  * Build the Leaflet popup HTML for a makerspace marker.
  * Aufbau: Was? = Name, darunter die Werkstätten · Wann/Wo? = weißes Feld mit zwei getrennten Links (Termin → Kalender, Adresse → Route) · Website.
  * @param {MakerSpace} location
@@ -24,7 +35,7 @@ const styleTranslationMap = {
  *   editable: Stift „Eintrag bearbeiten“ in der Titelzeile, hinter dem Namen (nur Hauptkarte; der Embed hat kein Overlay)
  * @returns {string}
  */
-export function buildPopupHTML(location, opts = {}) {
+function spaceBlock(location, opts = {}, sharing = []) {
   const { bookmarkManager = null, editable = false } = opts;
   const t = (key) => appContext.i18n ? appContext.i18n.t(key) : '';
 
@@ -98,7 +109,7 @@ export function buildPopupHTML(location, opts = {}) {
     : '';
 
   return `
-    <div style="--status-color: ${statusColor};">
+    <div class="popup-space" data-id="${location.ID}" style="--status-color: ${statusColor};">
       <div class="popup-body-grid">
         <div class="popup-style-cell">${styleIconHtml}</div>
         <div class="popup-title-row">
@@ -112,6 +123,7 @@ export function buildPopupHTML(location, opts = {}) {
         </div>
         ${workshopsHtml}
       </div>
+      ${sharing.length ? `<div class="popup-shared">${t('popup.sharedRooms').replace('{name}', sharing.map(s => AppConfig.escapeHtml(s.name)).join(', '))}</div>` : ''}
       <div class="popup-visit">
         ${weeklyHtml}
         <a href="#" class="popup-visit-row popup-street-line navigation-icon" data-service="${navService}" aria-label="Route zu ${location.name || ''}" role="tooltip" data-microtip-position="bottom">
@@ -123,5 +135,5 @@ export function buildPopupHTML(location, opts = {}) {
         </a>
       </div>
       <a id="url" href="${linkUrl}" target="_blank"><b>${linkText}</b></a>
-    `;
+    </div>`;
 }

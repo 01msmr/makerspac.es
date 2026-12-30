@@ -309,9 +309,10 @@ function _applyPopupOpenHandler(marker, location) {
         // Stift → Add/Edit-Overlay direkt im Bearbeiten-Modus. Delegiert: Leaflet baut den Inhalt bei popup.update() neu auf,
         // ein Listener am Button ginge dabei verloren.
         popupElement.addEventListener('click', (event) => {
-          if (!event.target.closest('.popup-edit')) return;
+          const edit = event.target.closest('.popup-edit');
+          if (!edit) return;
           event.preventDefault();
-          openOverlayTab('editspace', { editId: location.ID });
+          openOverlayTab('editspace', { editId: Number(edit.dataset.id) });
         });
         popupElement.addEventListener('mouseenter', handlePopupEnter);
         popupElement.dataset.msHandlersBound = '1';
@@ -334,10 +335,11 @@ function _applyPopupOpenHandler(marker, location) {
 
 /** Knöpfe im Inhalt verbinden: nach dem Öffnen und nach jedem Neuaufbau des Inhalts @param {any} popup @param {MakerSpace} location */
 function connectPopupContent(popup, location) {
-  const navLink = popup._container.querySelector('.navigation-icon');
-  if (navLink) {
-    updateNavigationIconAppearance(navLink, location);
-    navLink.addEventListener('click', (event) => { handleNavigationClick(event, location); });
+  for (const block of popup._container.querySelectorAll('.popup-space')) {   // je Eintrag auf dem Pin ein Abschnitt
+    const navLink = block.querySelector('.navigation-icon'), space = appContext.locationById.get(Number(block.dataset.id)) ?? location;
+    if (!navLink) continue;
+    updateNavigationIconAppearance(navLink, space);
+    navLink.addEventListener('click', (event) => { handleNavigationClick(event, space); });
   }
   bookmarkManager.initializeBookmarkListeners(popup._container);
 }

@@ -534,4 +534,8 @@ a.popup-visit-row:active > i { color: white; }
 
 /* Flagge vor der PLZ, ohne Rand so hoch wie ihre Ziffern; overflow + margin setzen sie auf die Grundlinie, der Rand steht darunter über */
 .popup-flag { font-size: 0.72em; overflow: hidden; margin-bottom: -1px; }
+/* Mehrere Einträge auf einem Pin: ein Popup, ohne inneren Abschluss; nur der letzte Abschnitt trägt die runde Unterkante */
+.leaflet-popup-content .popup-space:not(:last-child) a#url { margin-bottom: 8px; border-radius: 0; }
+.popup-space:not(:first-child) .popup-body-grid { margin-top: 0; }
+.popup-shared { margin-bottom: 4px; font-size: .85em; opacity: .75; }
 }
