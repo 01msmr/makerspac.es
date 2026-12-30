@@ -252,10 +252,6 @@
 }
 
 .embed-cta-link:hover { opacity: 0.85; }
-/* Zwei Knöpfe nebeneinander, gleich breit; reicht der Platz nicht, untereinander – immer mit Abstand */
-.embed-tab-panel p.embed-cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
-.embed-cta-row .embed-cta-link { flex: 1 1 10em; text-align: center; border: 2px solid var(--btn-primary); }
-.embed-cta-row .embed-cta-second { background: none; color: var(--text-color); }
 
 .embed-h4 {
   font-size: 0.95em;
