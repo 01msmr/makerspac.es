@@ -1,5 +1,6 @@
 // admin/admin-lib.js — pure Funktionen der Review-Seite (kein DOM, kein fetch → testbar)
 
+import { withScheme } from '../js/shared/submission-check.js';
 import { WORKSHOP_TYPES } from '../js/data/workshop-types.js';
 import { WEEKDAY_NAMES } from '../js/data/date-utils.js';
 import { detectTypesLoose } from '../js/data/workshop-keywords.js';
@@ -90,6 +91,7 @@ const RE_STREET_NUMBER = /^(.*[^\d\s])\s+(\d+)(\s?[a-zA-Z]?(?:\s?[-/]\s?\d+[a-zA
 export function cleanSpaceData(d) {
   const out = Object.fromEntries(['name', 'style', 'website', 'country', 'city', 'plz', 'street', 'number', 'ext', 'osm', ...EXTRA_TEXT].map(k => [k, oneLine(d?.[k])]));
   out.style ||= 'for all';
+  for (const k of ['website', 'events', 'spaceapi']) out[k] = withScheme(out[k]);
   const wanted = [d?.workshops ?? []].flat();
   out.workshops = Object.keys(WORKSHOP_TYPES).filter(k => wanted.includes(k));
   out.found = [d?.found ?? []].flat().map(oneLine).filter(Boolean);   // automatisch ausgefüllt (tools/enrich-newspace-issues.js)

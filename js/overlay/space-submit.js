@@ -3,7 +3,7 @@
 
 import { t } from './overlay-texts.js';
 import { WORKSHOPS } from './space-form-view.js';
-import { submissionProblems } from '../shared/submission-check.js';
+import { submissionProblems, withScheme } from '../shared/submission-check.js';
 import { POSTCODE_FORMATS, isHouseNumber, isPostcode, normalizePostcode } from '../shared/place.js';
 
 /** @typedef {{ space: { ID: number } | null, workshopsAvailable: boolean, snapshot: Record<string, string> | null }} EditState space-editor.js; space = null → neuer Space */
@@ -104,6 +104,16 @@ function addressComplaint(form) {
   return null;
 }
 
+/** Fehlendes „https://“ in den Adressfeldern ergänzen (beim Verlassen des Felds und vor dem Absenden) */
+export function completeUrls(form) {
+  for (const input of form.querySelectorAll('input[type="url"]')) {
+    const full = withScheme(input.value);
+    if (full === input.value) continue;
+    input.value = full;
+    input.dispatchEvent(new Event('input', { bubbles: true }));   // Anzeigetext und Vorschau folgen
+  }
+}
+
 /** Geprüfter Wert → Feld im Formular */
 const CHECKED = { lat: 'lat', long: 'long', url: 'url', spaceapi: 'spaceapi', events: 'events_url', time: 'weekly_time', founded: 'founded' };
 
@@ -136,6 +146,7 @@ export async function submitSpace(form, edit, openedAt) {
   const status = form.querySelector('.addspace-status');
   const button = /** @type {HTMLButtonElement} */ (form.querySelector('.addspace-submit-btn'));
   const isUpdate = !!edit.space;
+  completeUrls(form);
   const problem = complaint(form, isUpdate, openedAt);
   if (problem) { status.textContent = problem; return; }
 

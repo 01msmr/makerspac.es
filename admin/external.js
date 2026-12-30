@@ -3,7 +3,7 @@
 // vorhandene Workflow. Nichts Fremdes wird selbsttätig geladen; Links öffnen nur auf Klick in einem neuen Tab. Nur textContent.
 
 import { actionBar } from './actions.js';
-import { submissionProblems } from '../js/shared/submission-check.js';
+import { submissionProblems, withScheme } from '../js/shared/submission-check.js';
 import { formBoxes, formEdits, rewriteFormBody, senderOf, PROBLEM_LABEL } from './admin-lib.js';
 
 const REPO = '01msmr/makerspac.es';
@@ -65,7 +65,8 @@ export function externalRows(item, space, ctx) {
   for (const [label, title, kind, currentOf] of FIELDS) {
     const edit = edits.get(label), current = space ? String(currentOf(space) ?? '') : '';
     if (!edit && !(space && ALWAYS.has(label) && current)) continue;
-    const value = edit ? (edit.value === '(leer)' ? '' : edit.value) : current;
+    let value = edit ? (edit.value === '(leer)' ? '' : edit.value) : current;
+    if (kind === 'url') value = withScheme(value);
     const cur = el('td', { className: 'cur' }, space ? el('small', { className: 'cur-label', textContent: 'Bisher' }) : '', space ? (current || '–') : '');
     if (space && kind === 'url' && isHttp(current)) cur.append(' ', openLink(current));
     let input, read;
@@ -86,6 +87,7 @@ export function externalRows(item, space, ctx) {
       const link = openLink('');
       const sync = () => { const u = input.value.trim(); link.hidden = !isHttp(u); if (!link.hidden) link.href = u; };
       input.addEventListener('input', sync); sync();
+      input.addEventListener('change', () => { input.value = withScheme(input.value); sync(); });
       inp.append(link);
     }
     const include = el('input', { type: 'checkbox', checked: true, ariaLabel: `${title} übernehmen` });

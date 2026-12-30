@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { submissionProblems } from '../js/shared/submission-check.js';
+import { submissionProblems, withScheme } from '../js/shared/submission-check.js';
 
 test('Vorprüfung: gültige Angaben gehen durch, leere werden nicht geprüft', () => {
   assert.deepEqual(submissionProblems({ country: 'Netherlands', plz: '2312pg', number: '13', lat: '52,1', long: '4.5', url: 'https://a.de', time: '19:00', founded: '2015' }), []);
@@ -10,4 +10,14 @@ test('Vorprüfung: gültige Angaben gehen durch, leere werden nicht geprüft', (
 test('Vorprüfung: was der Ablauf abweisen oder verfälschen würde', () => {
   const bad = submissionProblems({ country: 'Germany', plz: '123', number: '13a', lat: '5', long: '120', url: 'www.a.de', events: 'https://a', time: '19 Uhr', founded: '15' });
   assert.deepEqual(bad, ['lat', 'long', 'plz', 'number', 'url', 'events', 'time', 'founded']);
+});
+
+test('Adressen: fehlendes https:// wird ergänzt, ein vorhandenes Schema bleibt', () => {
+  assert.equal(withScheme(' miy.ch '), 'https://miy.ch');
+  assert.equal(withScheme('//miy.ch/a'), 'https://miy.ch/a');
+  assert.equal(withScheme('http://miy.ch'), 'http://miy.ch');
+  assert.equal(withScheme('HTTPS://miy.ch'), 'HTTPS://miy.ch');
+  assert.equal(withScheme(''), '');
+  assert.equal(withScheme('kalender'), 'kalender');
+  assert.equal(withScheme('javascript:alert(1)'), 'javascript:alert(1)');
 });

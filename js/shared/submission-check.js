@@ -7,6 +7,12 @@ import { isHouseNumber, isPostcode, normalizePostcode } from './place.js';
 /** Europa + Ukraine */
 export const BOUNDS = { latMin: 34, latMax: 72, longMin: -11, longMax: 45 };
 
+/** „miy.ch“ → „https://miy.ch“. Nur was wie eine Adresse aussieht (Name.Endung …); ein eigenes http(s):// und Unlesbares bleiben, wie sie sind */
+export function withScheme(/** @type {string} */ text) {
+  const t = text.trim();
+  return /^(\/\/)?[\p{L}\p{N}-]+(\.[\p{L}\p{N}-]+)+(:\d+)?([/?#]|$)/u.test(t) ? `https://${t.replace(/^\/+/, '')}` : t;
+}
+
 const isUrl = text => /^https?:\/\/[^\s<>"]+\.[^\s<>"]+$/.test(text);
 const inRange = (text, min, max) => { const n = Number(String(text).replace(',', '.')); return Number.isFinite(n) && n >= min && n <= max; };
 
