@@ -34,6 +34,7 @@ const FIELDS = [
   ['Workshops', 'Workshops', 'boxes', s => (s.workshops || []).join(', ')],
 ];
 /** Immer zeigen (auch unverändert), damit man sie öffnen und vergleichen kann */
+const ADDRESS_PARTS = new Set(['Street', 'Street number', 'Postal code', 'City', 'Country']);
 const ALWAYS = new Set(['Website (URL)', 'SpaceAPI Endpoint', 'Event calendar URL']);
 
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
@@ -65,7 +66,8 @@ export function externalRows(item, space, ctx) {
   }
   for (const [label, title, kind, currentOf] of FIELDS) {
     const edit = edits.get(label), current = space ? String(currentOf(space) ?? '') : '';
-    if (!edit && !(space && ALWAYS.has(label) && current)) continue;
+    const absent = !!space && ADDRESS_PARTS.has(label) && !current;   // unvollständiger Eintrag: hier ergänzen
+    if (!edit && !absent && !(space && ALWAYS.has(label) && current)) continue;
     let value = edit ? (edit.value === '(leer)' ? '' : edit.value) : current;
     if (kind === 'url') value = withScheme(value);
     if (label === 'Weekly open time') value = timeText(value);
@@ -85,7 +87,7 @@ export function externalRows(item, space, ctx) {
       input = el('input', { type: kind === 'date' ? 'date' : 'text', value, ariaLabel: title, autocomplete: 'off', spellcheck: false });
       read = () => input.value.trim();
     }
-    const inp = el('td', { className: 'inp' }, edit ? el('small', { className: 'row-hint', textContent: 'Neu' }) : el('small', { className: 'row-hint', textContent: 'unverändert' }), input);
+    const inp = el('td', { className: 'inp' }, edit ? el('small', { className: 'row-hint', textContent: 'Neu' }) : el('small', { className: 'row-hint', textContent: absent ? 'Fehlt' : 'unverändert' }), input);
     if (kind === 'url') {
       const link = openLink('');
       const sync = () => { const u = input.value.trim(); link.hidden = !isHttp(u); if (!link.hidden) link.href = u; };
@@ -94,10 +96,10 @@ export function externalRows(item, space, ctx) {
       inp.append(link);
     }
     const include = el('input', { type: 'checkbox', checked: true, ariaLabel: `${title} übernehmen` });
-    const tr = el('tr', { className: `extern${edit ? ' changed' : ''}` }, el('th', { textContent: title }), cur, inp, el('td', { className: 'inc' }, edit ? el('label', {}, include) : ''));
+    const tr = el('tr', { className: `extern${edit ? ' changed' : ''}` }, el('th', { textContent: title }), cur, inp, el('td', { className: 'inc' }, edit || absent ? el('label', {}, include) : ''));
     tr.dataset.key = `x-${label}`;
     rows.push(tr);
-    if (edit) readers.push({ label, kind, include, read });
+    if (edit || absent) readers.push({ label, kind, include, read });
   }
 
   const valueOf = label => readers.find(r => r.label === label)?.read() ?? String(space ? FIELDS.find(f => f[0] === label)[3](space) ?? '' : edits.get(label)?.value ?? '');
@@ -129,7 +131,7 @@ export function externalRows(item, space, ctx) {
     const bad = submissionProblems({ country: valueOf('Country'), plz: changed('Postal code'), number: changed('Street number'), lat: changed('Latitude'),
       long: changed('Longitude'), url: changed('Website (URL)'), spaceapi: changed('SpaceAPI Endpoint'), events: changed('Event calendar URL'),
       time: changed('Weekly open time'), founded: changed('Founded') });
-    const missing = space ? [] : [['Street', 'Straße'], ['Street number', 'Hausnummer'], ['Postal code', 'PLZ'], ['City', 'Ort'], ['Country', 'Land']].filter(([l]) => !valueOf(l).trim()).map(([, title]) => title);
+    const missing = valueOf('Space closed') === 'yes' ? [] : [['Street', 'Straße'], ['Street number', 'Hausnummer'], ['Postal code', 'PLZ'], ['City', 'Ort'], ['Country', 'Land']].filter(([l]) => !valueOf(l).trim()).map(([, title]) => title);
     if (missing.length) { message.textContent = `Adresse unvollständig: ${missing.join(', ')}`; return; }
     if (bad.length) { message.textContent = `Bitte prüfen: ${bad.map(k => CHECK_TITLES[k]).join(', ')}`; return; }
     run('ok', async () => {

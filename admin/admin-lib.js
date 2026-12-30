@@ -569,9 +569,11 @@ export function rewriteFormBody(body, values) {
   const isNew = !/^### Existing ID$/m.test(body);
   const clean = v => String(v).replace(/[\r\n]+/g, ' ').replace(/~~|\*\*|→/g, '').trim();
   const [intro, ...parts] = String(body ?? '').split(/^(?=### )/m);
-  return intro + parts.map(part => {
+  const present = new Set();
+  const text = intro + parts.map(part => {
     const head = part.split('\n', 1)[0];
     const name = head.slice(4).trim().replace(/ \(optional\)$/, ''), label = name === 'Workshop types' ? 'Workshops' : name;
+    present.add(label);
     if (!values.has(label)) return part;
     const value = values.get(label), text = part.slice(head.length).trim();
     if (value === null) return isNew ? `${head}\n\n_No response_\n\n` : '';
@@ -579,6 +581,10 @@ export function rewriteFormBody(body, values) {
     const diff = text.match(/^~~[\s\S]*?~~ → /);
     return `${head}\n\n${diff ? `${diff[0]}**${clean(value) || '_empty_'}**` : clean(value) || '_No response_'}\n\n`;
   }).join('').trimEnd();
+  // Im Admin ergänzt (fehlende Adressteile eines Eintrags): Abschnitt anhängen
+  const added = [...values].filter(([label, value]) => !present.has(label) && typeof value === 'string' && clean(value))
+    .map(([label, value]) => `### ${label}\n\n${isNew ? clean(value) : `~~_empty_~~ → **${clean(value)}**`}`);
+  return [text, ...added].join('\n\n');
 }
 
 /** Angaben aus dem Text einer Formular-Einsendung; `old` = null bei einem neuen Space @returns {{label:string, old:string|null, value:string}[]} */

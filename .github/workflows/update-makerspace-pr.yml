@@ -159,6 +159,11 @@ jobs:
             if (/^(19|20)\d\d(\d{4})?$/.test(founded)) space.dates['space.init'] = Number(founded.length === 4 ? founded + '0101' : founded);
             if (getChanged('Space closed (optional)') === 'yes') space.disabled = true;
 
+            // Vollständige Adresse ist Pflicht (auch beim Bearbeiten; eine reine Schließungs-Meldung braucht keine)
+            const missing = [['Straße', space.loc.street.name], ['Hausnummer', space.loc.street.number], ['PLZ', space.loc.plz], ['Ort', space.loc.city], ['Land', space.loc.country]]
+              .filter(([, value]) => !value).map(([name]) => name);
+            if (missing.length && getChanged('Space closed (optional)') !== 'yes') { const reason = `Adresse unvollständig: ${missing.join(', ')}`; core.setOutput("error", reason); core.setFailed(reason); return; }
+
             locations[idx] = space;
             fs.writeFileSync('locations.json', JSON.stringify(locations, null, 2));
             console.log(`✅ locations.json: ID ${existingId} patched`);

@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { rewriteFormBody } from '../admin/admin-lib.js';
 import { submissionProblems, withScheme, isoDate } from '../js/shared/submission-check.js';
 
 test('Vorprüfung: gültige Angaben gehen durch, leere werden nicht geprüft', () => {
@@ -28,4 +29,11 @@ test('Gründung: Jahr und Datumsformen werden zu JJJJ-MM-TT; Zukunft und unmögl
   assert.equal(isoDate('früher'), 'früher');
   assert.deepEqual(submissionProblems({ founded: '2017-02-30' }), ['founded']);
   assert.deepEqual(submissionProblems({ founded: '2099-01-01' }), ['founded']);
+});
+
+test('Admin-Karte: ergänzte Adressteile werden an die Einsendung angehängt', () => {
+  const body = '### Existing ID\n\n7\n\n### Name\n\n~~A~~ → **B**';
+  const out = rewriteFormBody(body, new Map([['Name', 'B'], ['Street number', '12']]));
+  assert.ok(out.endsWith('### Street number\n\n~~_empty_~~ → **12**'), out);
+  assert.equal(rewriteFormBody(body, new Map([['Street number', null]])), body);
 });

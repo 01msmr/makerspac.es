@@ -130,7 +130,7 @@ function valueComplaint(form) {
 /** Fehlt etwas? → Hinweistext, sonst null */
 function complaint(form, isUpdate, openedAt) {
   if (!isUpdate && Date.now() - openedAt < MIN_FILL_MS) return t('statusTooFast', 'Please take a moment to fill in the form completely.');
-  const missing = ['name', 'lat', 'long', 'url', ...(isUpdate ? [] : ['street_name', 'street_number', 'plz', 'city']), ...(isUpdate ? [] : ['style'])].filter(name => !form.elements[name].value.trim());
+  const missing = ['name', 'lat', 'long', 'url', ...(form.elements.closed?.checked ? [] : ['street_name', 'street_number', 'plz', 'city']), ...(isUpdate ? [] : ['style'])].filter(name => !form.elements[name].value.trim());
   if (!missing.length) return addressComplaint(form) ?? valueComplaint(form);
   if (missing.join() === 'style') form.elements.style.focus();   // nur der Stil fehlt (startet bewusst ohne Vorauswahl)
   return t('statusRequired', 'Please fill in all required fields.');
