@@ -1,6 +1,9 @@
 // admin/spaces.js — Reiter „Spaces“ der Review-Seite: ein Space = eine Karte mit allen Eigenschaften (adr/009).
 // Läuft IM Admin (admin.js: Login/Token, Daten, Toasts, Übernehmen). Schreibt NUR Issues (Label/Body/Status/neu anlegen);
 // Daten schreibt ausschließlich der Apply-Workflow (adr/006).
+import { externalRows } from './external.js';
+import { externalUpdate } from './admin-lib.js';
+import { applyEnrichment } from '../js/data/enrichment-merge.js';
 import { swap } from './swap.js';
 import { paneEnabled, loadPane, clearPane, movePane, initPane } from './pane.js';
 import { REPO, formatEditDate, detectFromText, looksLikeUrl, parseScanComment, problemReason, liveCompareRows, evidenceByType, weakEvidence, sourceLinks } from './admin-lib.js';
@@ -37,7 +40,7 @@ Object.defineProperties(state, {
 async function listIssues(label) {
   const all = [];
   for (let page = 1; page <= 5; page++) {
-    const batch = await gh(`/repos/${REPO}/issues?labels=${label}&state=open&per_page=100&page=${page}`);
+    const batch = await gh(`/repos/${REPO}/issues?${label ? `labels=${label}&` : ''}state=open&per_page=100&page=${page}`);
     all.push(...batch);
     if (batch.length < 100) break;
   }
@@ -71,6 +74,14 @@ async function loadIssues() {
   state.bodies = {};
   for (const i of [...upd, ...wsd, ...wkd]) state.bodies[i.number] = i.body || '';
   state.groups = groupBySpace(byKind);
+  // Änderungen von außen (ohne Label, daher unter allen offenen Issues) stehen beim betroffenen Space, ganz vorn
+  for (const issue of await listIssues('')) {
+    const id = externalUpdate(issue);
+    if (id == null || !state.locations.has(id)) continue;
+    const g = state.groups.get(id) ?? { spaceId: id, proposals: {} };
+    (g.extern ??= []).push(issue);
+    state.groups.set(id, g);
+  }
 }
 
 function rebuild(keepId = state.current) {
@@ -443,7 +454,12 @@ function show(restore = null) {
   // Zeilen beim Aufbau MERKEN (statt später per DOM-Abfrage suchen): immun gegen verschachtelte <tr> (Beleg-Tabellen) u. Ä.
   const trs = FIELDS.map(f => buildRow(f, sp, restore));
   state.rows = new Map(FIELDS.map((f, i) => [f.key, { tr: trs[i], number: sp.proposals[f.key]?.number ?? null }]));
-  $('sp-rows').replaceChildren(...trs);
+  const outside = (state.groups.get(id)?.extern ?? []).flatMap(item => externalRows(item, applyEnrichment(state.locations.get(id), state.enrichment[String(id)]), {
+    gh, toast, audit,
+    done: async done => { const g = state.groups.get(id); g.extern = g.extern.filter(i => i.number !== done.number); state.pinned = id; rebuild(id); ctx.onChange?.(); show(); },
+  }));
+  $('sp-rows').replaceChildren(...outside, ...trs);
+  $('sp-card').classList.toggle('has-extern', outside.length > 0);
   $('sp-free').replaceChildren(buildFreeText(sp));
   msg('');
   const lock = spaceLock(state.groups.get(id), me()?.login);
@@ -624,6 +640,11 @@ async function execute(a) {
 async function decide(kind) {
   if (state.busy || state.current == null) return;
   const sp = spaceModel();
+  // Nur eine Änderung von außen offen: die gewohnten Tasten und Knöpfe gelten ihr
+  if (!Object.keys(sp.proposals).length) {
+    const button = $('sp-rows').querySelector(`.extern-actions button[data-kind="${kind === 'reject' ? 'reject' : 'ok'}"]`);
+    if (button) { button.click(); return; }
+  }
   const stale = [...state.rows].some(([key, r]) => r.number !== (sp.proposals[key]?.number ?? null));   // Vorschlags-Nummern beim Aufbau ↔ jetzt
   if (stale) { msg('Die Vorschläge zu diesem Space haben sich inzwischen geändert — bitte mit ↻ neu laden (Eingaben gehen dabei verloren).'); return; }
   let rows = readRows();

@@ -135,10 +135,10 @@ export function groupBySpace(issuesByKind) {
  * @param {Set<number>} [locked] spaceIds in Bearbeitung durch andere
  */
 export function buildQueue(groups, later = [], mode = 'all', locked = new Set()) {
-  const open = [...groups.values()].filter(g => (mode === 'all' ? Object.keys(g.proposals).length : g.proposals[mode]));
+  const open = [...groups.values()].filter(g => (mode === 'all' ? Object.keys(g.proposals).length || g.extern?.length : g.proposals[mode]));
   const rank = id => later.indexOf(id);
   const free = open.filter(g => !locked.has(g.spaceId));
-  const fresh = free.filter(g => rank(g.spaceId) < 0).sort((a, b) => Object.keys(b.proposals).length - Object.keys(a.proposals).length || a.spaceId - b.spaceId);
+  const fresh = free.filter(g => rank(g.spaceId) < 0).sort((a, b) => Number(!!b.extern?.length) - Number(!!a.extern?.length) || Object.keys(b.proposals).length - Object.keys(a.proposals).length || a.spaceId - b.spaceId);
   const late = free.filter(g => rank(g.spaceId) >= 0).sort((a, b) => rank(a.spaceId) - rank(b.spaceId));
   const busy = open.filter(g => locked.has(g.spaceId)).sort((a, b) => a.spaceId - b.spaceId);
   return [...fresh, ...late, ...busy].map(g => g.spaceId);

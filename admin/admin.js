@@ -1,10 +1,11 @@
 // admin/admin.js — Rahmen der Review-Seite: Anmeldung, Datenstand, Listen- und Probleme-Reiter, „Übernehmen“.
 // Geprüft wird im Reiter „Spaces“ (spaces.js). Die Seite schreibt NUR Issues und löst den Apply-Workflow aus; Daten schreibt ausschließlich GitHub (adr/006).
+import { externalRows } from './external.js';
 import {
   REPO, AUTO_APPLY_COUNT, autoApplyDelay,
   parseIssue, parseWorkshopIssue, parseCalendarIssue, parseWeeklyIssue, parseDisabledIssue, parseNewSpaceIssue, NEW_LABEL,
   itemPage,
-  INBOX_GROUPS, groupInbox, senderOf, formEdits, roleFromPermissions, auditComment, failedRuns, stuckOk,
+  INBOX_GROUPS, groupInbox, senderOf, roleFromPermissions, auditComment, failedRuns, stuckOk,
 } from './admin-lib.js';
 import { applyCssColours } from '../js/shared/colours.js';
 import { renderCandidates } from './candidates.js';
@@ -209,19 +210,7 @@ async function loadInbox() {
   state.ok = { count: ok.length, last: Math.max(ok.length ? state.ok.last : 0, ...ok.map(p => p.updated)) };
 }
 
-/** Die Angaben eines Fremden: je Zeile Feld, bisher (durchgestrichen) und neu; nur textContent, nie HTML */
-function editTable(edits) {
-  const table = document.createElement('table');
-  table.className = 'edits';
-  for (const { label, old, value } of edits) {
-    const tr = table.insertRow();
-    tr.append(Object.assign(document.createElement('th'), { textContent: label }));
-    const cell = tr.insertCell();
-    if (old !== null) cell.append(Object.assign(document.createElement('del'), { textContent: old }), ' → ');
-    cell.append(Object.assign(document.createElement('ins'), { textContent: value }));
-  }
-  return table;
-}
+const el = (tag, className, kids) => { const e = Object.assign(document.createElement(tag), { className }); e.append(...kids); return e; };
 
 function renderList(key) {
   const box = $('inbox');
@@ -263,7 +252,8 @@ function renderList(key) {
       li.append(' · ', pageLink(`${page.replace(/^https?:\/\/(www\.)?/, '').split('/')[0]} ↗`, page, `#${it.number}`));
       first ??= [page, `#${it.number}`];
     }
-    if (sender) li.append(editTable(formEdits(it.body)));
+    // Fremder neuer Space: dieselben änderbaren Zeilen wie im Reiter „Spaces“
+    if (sender && key === 'add') li.append(el('table', 'ext-table', externalRows(it, null, { gh, toast, audit, done: async () => { await loadInbox(); renderList(key); updateBar(); } })));
     ul.append(li);
   }
   box.append(ul);

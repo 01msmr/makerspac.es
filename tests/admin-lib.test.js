@@ -413,20 +413,31 @@ test('weakEvidence: Vortragsliste oder alter Einzeltermin ist kein Werkstatt-Bel
   assert.deepEqual(sourceLinks('/a', ''), []);
 });
 
-import { senderOf, formEdits, INBOX_GROUPS } from '../admin/admin-lib.js';
+import { senderOf, formEdits, externalUpdate, rewriteFormBody } from '../admin/admin-lib.js';
+import { buildQueue } from '../admin/spaces-lib.js';
 import { buildIssueBody } from '../js/overlay/space-submit.js';
 
-test('Von außen: anonym und fremde Konten stehen in einem eigenen Reiter ganz vorn, nie unter den eigenen Vorschlägen', () => {
+test('Von außen: Änderungen stehen beim Space, neue Spaces im Formular-Reiter, nie unter den eigenen Vorschlägen', () => {
   const gh = o => ({ number: 1, html_url: 'https://github.com/o/r/issues/1', labels: [], ...o });
   const anon = gh({ title: 'SpaceAPI: getarnt', labels: [{ name: 'anonym' }], author_association: 'OWNER' });
-  const stranger = gh({ title: 'update makerspace: X (ID 1)', author_association: 'NONE', user: { login: 'jemand' } });
-  assert.equal(INBOX_GROUPS[0][0], 'foreign');
-  assert.equal(classifyItem(anon), 'foreign');
-  assert.equal(classifyItem(stranger), 'foreign');
+  const stranger = gh({ title: 'update makerspace: X (ID 7)', author_association: 'NONE', user: { login: 'jemand' } });
+  assert.equal(classifyItem(anon), 'add');
+  assert.equal(classifyItem(stranger), null);
+  assert.equal(externalUpdate(stranger), 7);
+  assert.equal(externalUpdate({ ...stranger, labels: [{ name: 'update-space' }] }), null);
   assert.equal(senderOf(anon), 'Fremd: ohne Konto');
   assert.equal(senderOf(stranger), 'Fremd: jemand');
   assert.equal(senderOf(gh({ title: 'x', author_association: 'OWNER' })), null);
   assert.equal(senderOf(gh({ title: 'x', author_association: 'NONE', user: { type: 'Bot' } })), null);
+  assert.deepEqual(buildQueue(new Map([[2, { spaceId: 2, proposals: { calendar: {} } }], [7, { spaceId: 7, proposals: {}, extern: [stranger] }]])), [7, 2]);
+});
+
+test('rewriteFormBody: korrigierte Werte landen im Issue, abgewählte verschwinden', () => {
+  const body = buildIssueBody({ id: 7, workshopsSubmitted: true, workshops: [{ name: 'Laser', checked: true }, { name: 'Wood', checked: false }],
+    fields: [{ label: 'Name', value: 'Neu', old: 'Alt' }, { label: 'City', value: 'Wien', old: 'Graz' }] });
+  const out = rewriteFormBody(body, new Map([['Name', 'Besser **x**'], ['City', null], ['Workshops', new Set(['Wood'])]]));
+  assert.deepEqual(formEdits(out), [{ label: 'Name', old: 'Alt', value: 'Besser x' }, { label: 'Workshops', old: null, value: 'Wood' }]);
+  assert.match(out, /^### Existing ID\n\n7/);
 });
 
 test('formEdits liest, was das Formular schreibt: alt → neu, neue Angaben, angehakte Werkstätten', () => {

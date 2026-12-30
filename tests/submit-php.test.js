@@ -6,7 +6,7 @@ import { createServer } from 'node:http';
 import { mkdtempSync, mkdirSync, copyFileSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { classifyItem, formEdits } from '../admin/admin-lib.js';
+import { externalUpdate, formEdits } from '../admin/admin-lib.js';
 
 const hasPhp = spawnSync('php', ['-v']).status === 0;
 const PORT = 19000 + Math.floor(Math.random() * 1000);
@@ -47,7 +47,7 @@ test('mit Schlüssel: Issue nur mit Label „anonym“, Eingaben entschärft, im
   assert.deepEqual(issue.labels, ['anonym']);
   assert.equal(issue.title, 'update makerspace: X (ID 5)');
   assert.ok(!issue.body.includes('<b>') && !issue.body.includes('@jemand'));
-  assert.equal(classifyItem(issue), 'foreign');
+  assert.equal(externalUpdate(issue), 5);
   assert.equal(formEdits(issue.body)[0].old, 'X');
 });
 

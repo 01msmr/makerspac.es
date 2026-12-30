@@ -508,7 +508,6 @@ export function replaceWeekly(body, text) {
 
 /** [Schlüssel, Reiter-Name, Überschrift] */
 export const INBOX_GROUPS = [
-  ['foreign', 'Von außen', 'Einsendungen von außen – ungeprüft'],
   ['candidate', 'Kandidaten', 'Neue Spaces prüfen'],
   ['pr', 'PRs', 'Pull Requests'],
   ['add', 'Neu', 'Neuer Space (Formular)'],
@@ -533,6 +532,36 @@ export function senderOf(item) {
   return from && !INSIDERS.includes(from) && item.user?.type !== 'Bot' ? `Fremd: ${item.user?.login ?? '?'}` : null;
 }
 
+/** Noch nicht angenommene Änderung von außen an einem vorhandenen Space → Space-ID, sonst null */
+export function externalUpdate(item) {
+  if (item.pull_request || !senderOf(item) || hasLabel(item, 'update-space')) return null;
+  const m = /^update makerspace:.*\(ID (\d+)\)$/i.exec(item.title || '');
+  return m ? Number(m[1]) : null;
+}
+
+/** Die Werkstatt-Häkchen einer Einsendung (alle, angehakt oder nicht) */
+export const formBoxes = body => [...String(body ?? '').matchAll(/^- \[([ x])\] (.+)$/gim)].map(m => ({ name: m[2].trim(), checked: m[1] !== ' ' }));
+
+/**
+ * Geprüfte Werte in den Text zurückschreiben. `values`: Feld → Text, Set (Werkstätten) oder null (nicht übernehmen).
+ * Felder, die nicht vorkommen, bleiben unberührt.
+ */
+export function rewriteFormBody(body, values) {
+  const isNew = !/^### Existing ID$/m.test(body);
+  const clean = v => String(v).replace(/[\r\n]+/g, ' ').replace(/~~|\*\*|→/g, '').trim();
+  const [intro, ...parts] = String(body ?? '').split(/^(?=### )/m);
+  return intro + parts.map(part => {
+    const head = part.split('\n', 1)[0];
+    const name = head.slice(4).trim().replace(/ \(optional\)$/, ''), label = name === 'Workshop types' ? 'Workshops' : name;
+    if (!values.has(label)) return part;
+    const value = values.get(label), text = part.slice(head.length).trim();
+    if (value === null) return isNew ? `${head}\n\n_No response_\n\n` : '';
+    if (label === 'Workshops') return `${head}\n\n${formBoxes(text).map(b => `- [${value.has(b.name) ? 'x' : ' '}] ${b.name}`).join('\n')}\n\n`;
+    const diff = text.match(/^~~[\s\S]*?~~ → /);
+    return `${head}\n\n${diff ? `${diff[0]}**${clean(value) || '_empty_'}**` : clean(value) || '_No response_'}\n\n`;
+  }).join('').trimEnd();
+}
+
 /** Angaben aus dem Text einer Formular-Einsendung; `old` = null bei einem neuen Space @returns {{label:string, old:string|null, value:string}[]} */
 export function formEdits(body) {
   return String(body ?? '').split(/^### /m).slice(1).flatMap(part => {
@@ -553,8 +582,9 @@ export function formEdits(body) {
 export function classifyItem(item) {
   const title = item?.title || '';
   if (item.pull_request) return 'pr';
-  // vor allen Titel-Regeln: Fremdes landet nie in einem Reiter für eigene Vorschläge
-  if (hasLabel(item, ANON_LABEL) || (senderOf(item) && FORM_TITLE.test(title))) return 'foreign';
+  // vor allen Titel-Regeln: Fremdes landet nie bei den eigenen Vorschlägen. Offene Änderungen stehen beim Space (Reiter „Spaces“)
+  if (externalUpdate(item)) return null;
+  if (hasLabel(item, ANON_LABEL) || (senderOf(item) && FORM_TITLE.test(title))) return hasLabel(item, 'update-space') ? 'update' : 'add';
   if (title.startsWith('SpaceAPI:') || title.startsWith('[Workshop-Daten]')) return null;
   if (title.startsWith(NEW_PREFIX)) {   // nur mit Label (setzen kann es nur, wer Schreibrechte hat)
     const p = parseNewSpaceIssue(item);

@@ -1,0 +1,116 @@
+// external.js — Einsendungen von außen (ohne Konto oder fremdes GitHub-Konto) als änderbare Zeilen wie im Reiter „Spaces“.
+// „Übernehmen“ schreibt die (geprüften, ggf. korrigierten) Werte in das Issue und setzt add-space/update-space: den Rest macht der
+// vorhandene Workflow. Nichts Fremdes wird selbsttätig geladen; Links öffnen nur auf Klick in einem neuen Tab. Nur textContent.
+
+import { formBoxes, formEdits, rewriteFormBody, senderOf } from './admin-lib.js';
+
+const REPO = '01msmr/makerspac.es';
+const WEEKDAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const WEEKDAY_DE = { Monday: 'Montag', Tuesday: 'Dienstag', Wednesday: 'Mittwoch', Thursday: 'Donnerstag', Friday: 'Freitag', Saturday: 'Samstag', Sunday: 'Sonntag', '— none —': 'kein weekly' };
+
+/** Feld im Issue → Beschriftung, Art, heutiger Wert aus unseren Daten */
+const FIELDS = [
+  ['Name', 'Name', 'text', s => s.name],
+  ['Website (URL)', 'Website', 'url', s => s.link?.url],
+  ['Link display text', 'Linktext', 'text', s => s.link?.text],
+  ['Street', 'Straße', 'text', s => s.loc?.street?.name],
+  ['Street number', 'Hausnr.', 'text', s => s.loc?.street?.number],
+  ['Address addition', 'Zusatz', 'text', s => s.loc?.street?.ext],
+  ['Postal code', 'PLZ', 'text', s => s.loc?.plz],
+  ['City', 'Ort', 'text', s => s.loc?.city],
+  ['Country', 'Land', ['Germany', 'Austria', 'Switzerland', 'Netherlands', 'Belgium', 'Denmark', 'Ukraine', 'other'], s => s.loc?.country],
+  ['Latitude', 'Breite', 'text', s => s.loc?.lat],
+  ['Longitude', 'Länge', 'text', s => s.loc?.long],
+  ['Style', 'Art', ['for all', 'for youth', 'for students', 'commercial'], s => s.style],
+  ['Weekly open day', 'Treffen: Tag', ['— none —', ...WEEKDAY_NAMES.slice(1), 'Sunday'], s => (s.weekly?.time ? WEEKDAY_NAMES[s.weekly.weekday] : '')],
+  ['Weekly open time', 'Treffen: Zeit', 'text', s => (s.weekly?.time ? String(s.weekly.time).padStart(4, '0') : '')],
+  ['SpaceAPI Endpoint', 'SpaceAPI', 'url', s => s.spaceapi?.endpoint],
+  ['Event calendar URL', 'Kalender', 'url', s => s.events],
+  ['Workshops', 'Workshops', 'boxes', s => (s.workshops || []).join(', ')],
+];
+/** Immer zeigen (auch unverändert), damit man sie öffnen und vergleichen kann */
+const ALWAYS = new Set(['Website (URL)', 'SpaceAPI Endpoint', 'Event calendar URL']);
+
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const isHttp = u => /^https?:\/\/\S+$/.test(u || '');
+const openLink = (url, text = 'öffnen ↗') => el('a', { href: url, target: '_blank', rel: 'noopener noreferrer', textContent: text, className: 'ext-open' });
+const mapUrl = q => `https://www.openstreetmap.org/search?query=${encodeURIComponent(q)}`;
+
+/**
+ * @param {object} item das Issue · @param {object|null} space heutiger, verschmolzener Stand (null = neuer Space)
+ * @param {{ gh: Function, toast: Function, audit?: Function, done: Function }} ctx
+ * @returns {HTMLTableRowElement[]} Kopfzeile, eine Zeile je Angabe, Zeile mit den Knöpfen
+ */
+export function externalRows(item, space, ctx) {
+  const edits = new Map(formEdits(item.body).map(e => [e.label, e]));
+  const boxes = formBoxes(item.body);
+  const full = el('tr', { className: 'extern extern-head' }, el('td', { colSpan: 4 },
+    el('strong', { className: 'sender', textContent: senderOf(item) || 'Von außen' }), space ? ' Änderungsvorschlag ' : ' Neuer Space ',
+    openLink(item.html_url, `#${item.number} ↗`), ' · ungeprüft – Links erst ansehen, dann öffnen'));
+  const rows = [], readers = [];
+  for (const [label, title, kind, currentOf] of FIELDS) {
+    const edit = edits.get(label), current = space ? String(currentOf(space) ?? '') : '';
+    if (!edit && !(space && ALWAYS.has(label) && current)) continue;
+    const value = edit ? (edit.value === '(leer)' ? '' : edit.value) : current;
+    const cur = el('td', { className: 'cur' }, space ? el('small', { className: 'cur-label', textContent: 'Bisher' }) : '', space ? (current || '–') : '');
+    if (space && kind === 'url' && isHttp(current)) cur.append(' ', openLink(current));
+    let input, read;
+    if (kind === 'boxes') {
+      input = el('div', { className: 'ws-checks' }, ...boxes.map(b => el('label', {}, el('input', { type: 'checkbox', value: b.name, checked: b.checked }), b.name)));
+      read = () => new Set([...input.querySelectorAll('input:checked')].map(c => c.value));
+    } else if (Array.isArray(kind)) {
+      const options = [...new Set([...kind, value])];
+      input = el('select', { ariaLabel: title }, ...options.map(o => new Option(WEEKDAY_DE[o] ?? o, o)));
+      input.value = value;
+      read = () => input.value;
+    } else {
+      input = el('input', { type: 'text', value, ariaLabel: title, autocomplete: 'off', spellcheck: false });
+      read = () => input.value.trim();
+    }
+    const inp = el('td', { className: 'inp' }, edit ? el('small', { className: 'row-hint', textContent: 'Neu' }) : el('small', { className: 'row-hint', textContent: 'unverändert' }), input);
+    if (kind === 'url') {
+      const link = openLink('');
+      const sync = () => { const u = input.value.trim(); link.hidden = !isHttp(u); if (!link.hidden) link.href = u; };
+      input.addEventListener('input', sync); sync();
+      inp.append(link);
+    }
+    const include = el('input', { type: 'checkbox', checked: true, ariaLabel: `${title} übernehmen` });
+    const tr = el('tr', { className: `extern${edit ? ' changed' : ''}` }, el('th', { textContent: title }), cur, inp, el('td', { className: 'inc' }, edit ? el('label', {}, include) : ''));
+    tr.dataset.key = `x-${label}`;
+    rows.push(tr);
+    if (edit) readers.push({ label, kind, include, read });
+  }
+
+  const valueOf = label => readers.find(r => r.label === label)?.read() ?? String(space ? FIELDS.find(f => f[0] === label)[3](space) ?? '' : edits.get(label)?.value ?? '');
+  const map = openLink('', 'Adresse auf der Karte ↗');
+  const syncMap = () => { map.href = mapUrl([`${valueOf('Street')} ${valueOf('Street number')}`.trim(), `${valueOf('Postal code')} ${valueOf('City')}`.trim(), valueOf('Country')].filter(Boolean).join(', ')); };
+  for (const tr of rows) tr.addEventListener('input', syncMap);
+  syncMap();
+
+  const message = el('span', { className: 'ext-msg' });
+  const accept = el('button', { type: 'button', textContent: 'Von außen übernehmen' });
+  accept.dataset.kind = 'ok';
+  const reject = el('button', { type: 'button', textContent: 'Ablehnen' });
+  reject.dataset.kind = 'reject';
+  const run = async (kind, work) => {
+    accept.disabled = reject.disabled = true;
+    try { await work(); ctx.audit?.(item.number, kind); ctx.toast(`#${item.number} ${kind === 'ok' ? 'übernommen – der Workflow läuft' : 'abgelehnt'}`, kind === 'ok' ? 'ok' : 'no'); await ctx.done(item); }
+    catch (err) { message.textContent = `Fehler: ${err.message}`; accept.disabled = reject.disabled = false; }
+  };
+  accept.addEventListener('click', () => {
+    const values = new Map();
+    for (const r of readers) {
+      const v = r.include.checked ? r.read() : null;
+      if (typeof v === 'string' && r.kind === 'url' && v && !isHttp(v)) { message.textContent = `${r.label}: keine gültige Adresse`; return; }
+      values.set(r.label, v);
+    }
+    if (![...values.values()].some(v => v !== null)) { message.textContent = 'Nichts ausgewählt.'; return; }
+    run('ok', async () => {
+      await ctx.gh(`/repos/${REPO}/issues/${item.number}`, { method: 'PATCH', body: { body: rewriteFormBody(item.body, values) } });
+      await ctx.gh(`/repos/${REPO}/issues/${item.number}/labels`, { method: 'POST', body: { labels: [space ? 'update-space' : 'add-space'] } });
+    });
+  });
+  reject.addEventListener('click', () => run('reject', () => ctx.gh(`/repos/${REPO}/issues/${item.number}`, { method: 'PATCH', body: { state: 'closed', state_reason: 'not_planned' } })));
+  const actions = el('tr', { className: 'extern extern-actions' }, el('td', { colSpan: 4 }, accept, ' ', reject, ' ', map, ' ', message));
+  return [full, ...rows, actions];
+}
