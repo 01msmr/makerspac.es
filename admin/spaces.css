@@ -224,12 +224,12 @@
   #sp-meta-slot #me { display: none; }
   #sp-meta-slot #refresh { min-height: 36px; flex-basis: 36px; }
   .card { margin: .25rem 0; padding: .4rem; }
-  #sp-meta { float: left; font-size: .85em; margin: 0 .5rem 0 0; line-height: 2.2rem; }
+  #sp-meta { display: inline; font-size: .85em; margin-right: .5rem; }
   #sp-free, #sp-rows { clear: both; }
-  #sp-sources { margin: 0 0 .25rem; gap: .35rem; }
+  #sp-sources { display: inline-flex; vertical-align: middle; margin: 0 0 .25rem; gap: .35rem; }   /* passt die Symbolgruppe nicht neben den Ort, rückt sie als Ganzes darunter */
   .src { width: 2.2rem; height: 2.2rem; }
   /* eine Angabe: Name | Inhalt | Häkchen; ohne Vorschlag genau eine Zeile (der heutige Wert steht schon im Feld) */
-  #sp-rows tr[data-key] { display: grid; grid-template-columns: 5.2rem minmax(0, 1fr); align-items: center; column-gap: .3rem; padding: .2rem 0; }
+  #sp-rows tr[data-key] { display: grid; grid-template-columns: 5.9rem minmax(0, 1fr); align-items: center; column-gap: .3rem; padding: .2rem 0; }
   #sp-rows tr[data-key] > * { padding: 0; min-width: 0; }
   #sp-rows tr[data-key] th { grid-area: 1 / 1; font-size: .78rem; white-space: normal; overflow-wrap: anywhere; }
   #sp-rows tr[data-key] td.cur { grid-area: 1 / 2; font-size: .82rem; overflow-wrap: anywhere; }
@@ -252,6 +252,7 @@
   #sp-rows .inp .ev-change td { padding: .1rem .3rem; }
   #sp-rows .inp details { margin: .2rem 0; font-size: .85rem; }
   #sp-rows .off-check { font-size: .8rem; padding: 0; }
+  #sp-rows tr[data-key][data-wide="true"][data-proposal][data-off] td.inp { grid-area: 3 / 1 / 4 / -1; }
   #sp-rows tr[data-key] td.inc input { width: 1.05rem; height: 1.05rem; margin: 0; }
   #sp-rows tr[data-key] td.inc label { gap: .15rem; white-space: normal; }
   /* Freitext: eine Zeile Feld, darunter beide Knöpfe nebeneinander */
@@ -263,6 +264,8 @@
   .free-foot { display: none; }
   .ws-detected[data-state="idle"] { display: none; }
   #sp-msg:empty { display: none; }
+  #foot { flex-wrap: wrap; gap: .5rem .8rem; align-items: center; font-size: .85rem; }
+  #foot > * { white-space: nowrap; }
   .sp-actions { margin: .4rem -.4rem -.4rem; padding: .35rem .4rem; }
 }
 }

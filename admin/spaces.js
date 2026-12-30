@@ -391,6 +391,8 @@ function updateRow(tr, sp) {
   const value = readValue(tr), cb = tr.querySelector('.inc input'), label = tr.querySelector('.inc label'), txt = label.querySelector('span');
   const base = hasProposal ? displayValue(key, sp.proposals[key]) : sp.current[key];
   const changed = !sameValue(key, value, base);
+  // Handy: eine eingetragene Adresse bekommt die ganze Breite statt abgeschnitten neben dem Namen zu stehen
+  tr.dataset.wide = String((key === 'calendar' || key === 'spaceapi') && !!value);
   tr.classList.toggle('differs', changed || (hasProposal && !sameValue(key, displayValue(key, sp.proposals[key]), sp.current[key])));
   markChanged(tr, sp);
   if (hasProposal) {
