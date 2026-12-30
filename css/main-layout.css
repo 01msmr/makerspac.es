@@ -46,6 +46,7 @@
   --outline-color: black;   /* dünner Rand um Popup, Einstellungen, Dropdown (dunkel: gedämpft) */
   --border-color: #ccc;
   --shadow-color: rgba(0, 0, 0, 0.5);
+  --head-glow: var(--shadow-color);   /* unter einer stehenden Überschrift; dunkel: heller Schein */
   --zoom-veil: rgba(44, 44, 44, 0.4);
   --zoom-veil-line: transparent;
   --cluster-color: rgb(50, 50, 50);   /* Kreise: Fläche (60–80 % je Größe) */
@@ -121,6 +122,7 @@
     --search-outline-active: var(--outline-color);
     --border-color: #444;
     --shadow-color: rgba(0, 0, 0, 0.7);
+    --head-glow: rgba(255, 255, 255, 0.28);
     --zoom-veil: rgba(44, 44, 44, 0.4);
     --zoom-veil-line: rgba(192, 192, 192, 0.8);
     --cluster-color: #999;   /* mit 60–80 % Deckkraft etwa das Grau der Pins */
@@ -173,6 +175,7 @@
   --search-outline-active: var(--outline-color);
   --border-color: #444;
   --shadow-color: rgba(0, 0, 0, 0.7);
+  --head-glow: rgba(255, 255, 255, 0.28);
   --zoom-veil: rgba(44, 44, 44, 0.4);
   --zoom-veil-line: rgba(192, 192, 192, 0.8);
   --cluster-color: #999;   /* mit 60–80 % Deckkraft etwa das Grau der Pins */
