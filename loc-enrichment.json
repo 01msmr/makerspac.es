@@ -452,10 +452,23 @@
     "weekly": {
       "weekday": 2,
       "time": 1800
-    }
+    },
+    "workshops": [
+      "3d",
+      "vr"
+    ]
   },
   "39": {
-    "events": "https://project-bay.de/events"
+    "events": "https://project-bay.de/events",
+    "workshops": [
+      "3d",
+      "cnc",
+      "electronics",
+      "laser",
+      "metal",
+      "vr",
+      "wood"
+    ]
   },
   "40": {
     "events": "https://hacklabor.de/termine/",
@@ -479,7 +492,13 @@
     "weekly": {
       "weekday": 2,
       "time": 1800
-    }
+    },
+    "workshops": [
+      "3d",
+      "laser",
+      "cnc",
+      "electronics"
+    ]
   },
   "43": {
     "events": "https://www.fablab-hamburg.org/kalender/",
@@ -502,7 +521,14 @@
     ]
   },
   "44": {
-    "events": "https://www.tuhh.de/workinglab/termine-veranstaltungen"
+    "events": "https://www.tuhh.de/workinglab/termine-veranstaltungen",
+    "workshops": [
+      "3d",
+      "laser",
+      "electronics",
+      "wood",
+      "metal"
+    ]
   },
   "45": {
     "events": "https://stuebi-makerspace.de/anfahrt/",
