@@ -1,7 +1,7 @@
 // admin/spaces.js — Reiter „Spaces“ der Review-Seite: ein Space = eine Karte mit allen Eigenschaften (adr/009).
 // Läuft IM Admin (admin.js: Login/Token, Daten, Toasts, Übernehmen). Schreibt NUR Issues (Label/Body/Status/neu anlegen);
 // Daten schreibt ausschließlich der Apply-Workflow (adr/006).
-import { actionBar, actionForKey, trashIcon } from './actions.js';
+import { actionBar, actionForKey } from './actions.js';
 import { externalRows, ownBaseRows } from './external.js';
 import { WEEKDAYS, dayName, currentText, buildInputs, syncWeeklyTime, readValue, writeValue, markChanged, rowShell, el, isHttp, curValue, linkHeading } from './rows.js';
 import { externalUpdate } from './admin-lib.js';
@@ -273,7 +273,7 @@ function updateRow(tr, sp) {
   markChanged(tr, sp);
   if (hasProposal) {
     const removing = key === 'weekly' && value.day === 'none';
-    txt.replaceChildren(!cb.checked ? trashIcon() : removing ? 'Weekly wird entfernt' : (key === 'workshops' && !value.length ? 'nichts über\u00ADnehmen' : 'über\u00ADnehmen'));   // \u00AD = Trennstelle für die schmale linke Spalte
+    txt.textContent = removing ? 'Weekly wird entfernt' : (key === 'workshops' && !value.length ? 'nichts über\u00ADnehmen' : 'über\u00ADnehmen');   // \u00AD = Trennstelle für die schmale linke Spalte
     label.classList.toggle('rej', !cb.checked || removing);
   } else if (key === 'disabled') {   // das Häkchen ist selbst die Eingabe → kein zweites „übernehmen“-Häkchen
     label.hidden = true; cb.checked = changed;

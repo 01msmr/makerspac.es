@@ -5,7 +5,6 @@ import { COUNTRIES, SPACE_STYLES, TIMES } from '../js/shared/space-fields.js';
 import { withScheme } from '../js/shared/submission-check.js';
 import { WEEKDAY_CHOICES } from './admin-lib.js';
 import { pageLink } from './pane.js';
-import { trashIcon } from './actions.js';
 
 const URL_KEYS = new Set(['calendar', 'spaceapi', 'website']);
 
@@ -191,7 +190,7 @@ export function editRow({ key, title, options = null, today, value = today, spac
     }
     note.textContent = removed ? (key === 'disabled' ? 'Wird deaktiviert' : 'Wird entfernt') : sent ? 'Neu' : hint;
     box.hidden = !sent && !diff;
-    word.replaceChildren(include.checked ? 'übernehmen' : trashIcon());
+    word.textContent = 'übernehmen';
   };
   tr.addEventListener('input', paint); tr.addEventListener('change', paint);
   paint();

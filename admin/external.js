@@ -105,7 +105,7 @@ export function externalRows(item, space, ctx) {
   const boxes = formBoxes(item.body);
   const full = el('tr', { className: 'extern extern-head' }, el('td', { colSpan: 4 },
     el('strong', { className: 'sender', textContent: senderOf(item) || 'Eigene Einsendung' }), space ? ' Änderungsvorschlag ' : ' Neuer Space ',
-    openLink(item.html_url, `#${item.number}`), ' · ungeprüft – Links erst ansehen, dann öffnen'));
+    openLink(item.html_url, `#${item.number}`)));
   // Wiedervorlage: die Übernahme ist gescheitert → Grund direkt an der Einsendung
   const failed = (item.labels || []).some(l => (l?.name ?? l) === PROBLEM_LABEL);
   if (failed) {

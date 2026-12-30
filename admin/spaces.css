@@ -28,9 +28,9 @@
 .sp-actions button[data-tone="ok"] { background: var(--space-open); }
 .sp-actions button[data-tone="no"] { background: var(--space-closed); }
 .sp-actions button[data-tone="warn"] { background: var(--space-unknown); }
-.sp-actions button[data-tone="neutral"] { background: var(--hover-text-color); }
+.sp-actions button[data-tone="neutral"] { background: color-mix(in srgb, var(--hover-text-color) 70%, black); }
 .sp-actions button :is(i, .glyph) { display: none; }
-.sp-actions button[data-tone="no"] i { display: inline; }   /* Verwerfen ist überall der Papierkorb */
+.sp-actions button:is([data-tone="no"], [data-tone="neutral"]) :is(i, .glyph) { display: inline; }   /* Verwerfen und zurück: überall nur das Zeichen */
 .sp-actions button:disabled { filter: grayscale(1); opacity: .35; }
 .sp-actions button:hover:not(:disabled) { filter: brightness(1.12); }
 .sp-actions button kbd { font-size: 1.05rem; padding: .1rem .5rem; }
@@ -208,8 +208,6 @@
   .sp-actions button { position: relative; flex: 1 1 0; min-width: 0; padding: .7rem .25rem .7rem 2.1rem; font-size: .95rem; white-space: nowrap; display: flex; align-items: center; justify-content: center; text-align: center; }
   .sp-actions { position: sticky; bottom: 0; z-index: 5; margin: .75rem -1rem -1rem; padding: .6rem 1rem; background: var(--dropdown-bg); border-top: 1px solid var(--dropdown-border); border-radius: 0 0 8px 8px; }
   .sp-actions button kbd { position: absolute; left: .4rem; top: 50%; transform: translateY(-50%); margin: 0; font-size: .85rem; padding: .05rem .35rem; }
-  .sp-actions button[data-tone="no"] { flex: .75 1 0; }
-  .sp-actions button[data-tone="neutral"] { flex: .65 1 0; }
 }
 .extern-actions .sp-actions { position: static; margin: .5rem 0 0; padding: 0; border: 0; background: none; }
 #sp-card.only-extern .extern-actions .sp-actions { display: none; }
@@ -298,13 +296,12 @@
 /* Schlank (zwei Tabs nebeneinander am Laptop); nur kurze Paare stehen nebeneinander und brechen bei Platzmangel um */
 :is(#sp-rows, .sp-rows), :is(#sp-rows, .sp-rows) tbody { display: flex; flex-wrap: wrap; align-content: flex-start; max-width: 36rem; }
 :is(#sp-rows, .sp-rows) tr { flex: 1 1 100%; min-width: 0; }
-@media (min-width: 768px) { :is(#sp-rows, .sp-rows) tr:is([data-key="street"], [data-key="plz"], [data-key="lat"]) { padding-right: 1rem; } }   /* Abstand innen: die Trennlinie läuft durch */
-:is(#sp-rows, .sp-rows) tr[data-key="street"] { flex: 3 1 18rem; }
-:is(#sp-rows, .sp-rows) tr[data-key="city"] { flex: 2 1 15rem; }
-:is(#sp-rows, .sp-rows) tr:is([data-key="number"], [data-key="plz"]) { flex: 1 1 11rem; }
-:is(#sp-rows, .sp-rows) tr:is([data-key="lat"], [data-key="long"]) { flex: 1 1 15rem; }
-/* Im Paar steht der zweite Bezeichner direkt vor seinem Feld, nicht beim vorigen */
-@media (min-width: 768px) { :is(#sp-rows, .sp-rows) tr:is([data-key="number"], [data-key="city"], [data-key="long"]) { grid-template-columns: fit-content(6rem) minmax(0, 1fr); } }
+:is(#sp-rows, .sp-rows) tr:is([data-key="street"], [data-key="number"], [data-key="plz"], [data-key="city"], [data-key="lat"], [data-key="long"]) { flex: 0 0 50%; box-sizing: border-box; }
+:is(#sp-rows, .sp-rows) tr[data-key="street"] { flex-basis: 66%; }
+:is(#sp-rows, .sp-rows) tr[data-key="number"] { flex-basis: 34%; }
+:is(#sp-rows, .sp-rows) tr:is([data-key="street"], [data-key="plz"], [data-key="lat"]) { padding-right: .6rem; }
+:is(#sp-rows, .sp-rows) tr:is([data-key="number"], [data-key="city"], [data-key="long"]) { grid-template-columns: fit-content(6rem) minmax(0, 1fr); }
+@media (max-width: 767px) { :is(#sp-rows, .sp-rows) tr:is([data-key="number"], [data-key="city"], [data-key="long"])[data-key] td.inc { grid-area: 3 / 1 / 4 / -1; } }   /* „übernehmen“ darunter, sonst bliebe kein Platz */
 .inline-open { display: inline-block; margin-left: .35em; padding: .1em .6em; border: 1px solid var(--dropdown-border); border-radius: .9em; color: var(--text-color); text-decoration: none; font-weight: 400; }   /* öffnet im Seitenfenster */
 .inline-open:not([href]) { display: none; }
 .inline-open[aria-pressed="true"] { background: var(--dropdown-alt-bg); font-weight: 700; }
@@ -313,4 +310,16 @@
   :is(#sp-rows, .sp-rows) tr.differs:is([data-key="website"], [data-key="calendar"], [data-key="spaceapi"]) td.cur { grid-column: 2; grid-row: 1; }
   :is(#sp-rows, .sp-rows) tr.differs:is([data-key="website"], [data-key="calendar"], [data-key="spaceapi"]) td.inp { grid-column: 2; grid-row: 2 / span 2; }
 }
+.sp-actions button[data-tone="neutral"]:disabled { opacity: .55; }
+@media (min-width: 768px) { .sp-actions button:is([data-tone="no"], [data-tone="neutral"]) { flex: 0 0 4.4rem; padding-right: .5rem; } }
+/* Häkchen, die eine Änderung zum heutigen Stand bedeuten, tragen ihre Farbe; Unverändertes daneben tritt zurück */
+:is(#sp-rows, .sp-rows) :is(td.inc input, .ws-checks label.add input, .off-check.chg input) { accent-color: var(--space-open); }
+:is(#sp-rows, .sp-rows) tr.removed :is(td.inc input, .off-check input) { accent-color: var(--space-closed); }
+:is(#sp-rows, .sp-rows) tr.differs .ws-checks label:not(.chg) { opacity: .45; }
+/* Alle Formularfelder sind Pillen, ihre Markierungen folgen der Form */
+:is(#sp-rows, .sp-rows) :is(input[type="text"], input[type="url"], input[type="date"], select, .chg, .off-check, .ws-checks label),
+:is(#sp-rows, .sp-rows) tr.removed .chg, #sp-find { border-radius: 999px; }
+:is(#sp-rows, .sp-rows) :is(input[type="text"], input[type="url"], input[type="date"], select) { padding-inline: .8rem; }
+:is(#sp-rows, .sp-rows) tr:is([data-key="plz"], [data-key="lat"]) { flex-basis: 55%; }
+:is(#sp-rows, .sp-rows) tr:is([data-key="city"], [data-key="long"]) { flex-basis: 45%; }
 }

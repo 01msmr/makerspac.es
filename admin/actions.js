@@ -32,7 +32,7 @@ export function actionBar(handlers) {
     b.append(Object.assign(document.createElement('kbd'), { textContent: key }), ' ');
     if (act === 'reject') b.append(trashIcon());
     else if (icon) b.append(Object.assign(document.createElement(icon[0]), { className: icon[1], textContent: icon[2], ariaHidden: 'true' }));
-    if (act !== 'reject') b.append(Object.assign(document.createElement('span'), { textContent: text }));
+    if (!icon && act !== 'reject') b.append(Object.assign(document.createElement('span'), { textContent: text }));
     b.addEventListener('click', () => handlers[act]?.());
     button[act] = b; el.append(b);
   }
