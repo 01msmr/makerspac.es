@@ -109,10 +109,17 @@ function keepFocusInside(overlay, e) {
   (e.shiftKey ? last : first)?.focus();
 }
 
-/** Schatten unter dem Kopf, sobald der Inhalt gescrollt ist; Mausrad über dem Kopf scrollt den Inhalt */
+/** Schatten unter dem Kopf und der stehenden Tagesüberschrift („news“), sobald Inhalt darunterliegt; Mausrad über dem Kopf scrollt den Inhalt */
 function linkHeaderToScroll(overlay) {
   const header = overlay.querySelector('.embed-modal-header'), scroller = overlay.querySelector('.embed-modal-scroll');
-  scroller.addEventListener('scroll', () => header.classList.toggle('scrolled', scroller.scrollTop >= 100), { passive: true });
+  scroller.addEventListener('scroll', () => {
+    header.classList.toggle('scrolled', scroller.scrollTop >= 100);
+    const top = scroller.getBoundingClientRect().top;
+    for (const group of scroller.querySelectorAll('.changes-day-group')) {
+      // Die Gruppe beginnt über dem Rand: ihre Überschrift steht, die Einträge laufen darunter durch
+      group.firstElementChild?.classList.toggle('stuck', group.getBoundingClientRect().top < top - 1);
+    }
+  }, { passive: true });
   header.addEventListener('wheel', e => { scroller.scrollTop += e.deltaY; e.preventDefault(); }, { passive: false });
 }
 
