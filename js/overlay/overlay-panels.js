@@ -63,13 +63,16 @@ const snippet640 = `<iframe
   frameborder="0">
 </iframe>`;
 
+/* Die Zeile lädt js/embed-loader.js, das an ihrer Stelle den iframe einsetzt */
+const snippetScript = `<script src="https://makerspac.es/embed-loader.js" data-id="YOUR_ID" data-friends="ID1,ID2"><\/script>`;
+
 /** Reihenfolge wie die Kopier-Knöpfe im Bereich */
-export const snippets = [snippet440, snippet640];
+export const snippets = [snippet440, snippet640, snippetScript];
 
 /** Am Handy ein Bild statt der laufenden Einbettung: sie ist dort zu schmal zum Ansehen und bedienen lässt sie sich im Fenster nicht */
 function preview(height, query, alt) {
   const body = isPhone()
-    ? `<img src="images/embed-${height}.webp" alt="${alt}" loading="lazy">`
+    ? ['light', 'dark'].map(t => `<img class="embed-shot-${t}" src="images/embed-${height}-${t}.webp" alt="${alt}" loading="lazy">`).join('')
     : `<iframe src="embed.html?${query}" title="${alt}" width="100%" height="100%" frameborder="0" loading="lazy"></iframe>`;
   return `<div class="embed-preview embed-preview-${height}">${body}</div>`;
 }
@@ -108,6 +111,9 @@ export function embedPanel() {
           <h4 class="embed-h4">${e.m440}</h4>${code(snippet440)}
 
           <h4 class="embed-h4">${e.m640}</h4>${code(snippet640)}
+
+          <h3 class="embed-h3">${e.scriptH}</h3>
+          <p>${e.scriptP}</p>${code(snippetScript)}
 
           <h4 class="embed-h4">${e.paramH}</h4>
           <table class="embed-param-table">

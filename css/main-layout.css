@@ -72,6 +72,8 @@
   --text-muted: #888;         /* gedämpfter Text (Nearby, Overlay-Hinweise) */
   --text-faint: #aaa;         /* Scrollbar, Platzhalter */
   --btn-primary: #0000ff;     /* „+“-Overlay: Primärknopf, Links, Fokusring */
+  --brand-text: var(--btn-primary);                  /* die Marke im Fließtext, lesbar auf --bg-color */
+  --shot-light: block; --shot-dark: none;            /* welches Vorschaubild der Einbettung sichtbar ist (overlay.css) */
   --btn-primary-hover: #0000cc;
   --danger-strong: #cc0000;
   --neutral-btn: #888;
@@ -152,6 +154,7 @@
     --filter-grid: var(--grey-33); --filter-head-bg: var(--grey-27); --filter-head-bg-set: var(--grey-47);
     --attribution-bg: rgba(26, 26, 26, 0.8); --attribution-text: var(--grey-67); --attribution-link: var(--space-hover);
     --btn-primary: var(--space-hover-fill); --btn-primary-hover: #1866b5;
+    --brand-text: var(--space-hover); --shot-light: none; --shot-dark: block;
   }
 }
 
@@ -201,6 +204,7 @@
   --filter-grid: var(--grey-33); --filter-head-bg: var(--grey-27); --filter-head-bg-set: var(--grey-47);
   --attribution-bg: rgba(26, 26, 26, 0.8); --attribution-text: var(--grey-67); --attribution-link: var(--space-hover);
   --btn-primary: var(--space-hover-fill); --btn-primary-hover: #1866b5;
+  --brand-text: var(--space-hover); --shot-light: none; --shot-dark: block;
 }
 
 html,

@@ -42,7 +42,7 @@ test('Einbett-Skript auf fremden Seiten: alte Adresse /embed-loader.js wird inte
   assert.ok(existsSync(new URL('js/embed-loader.js', ROOT)));
 });
 
-test('Einbett-Anleitung: nur iframe-Vorlagen (embed.js braucht die eigene Adresse als Seite); je Vorlage ein Kopier-Knopf', () => {
-  assert.doesNotMatch(overlayHtml(), /makerspac\.es\/[a-z-]+\.(?:js|css)/);
+test('Einbett-Anleitung: iframe-Vorlagen und embed-loader.js, nie andere Skripte (embed.js braucht die eigene Adresse als Seite); je Vorlage ein Kopier-Knopf', () => {
+  assert.doesNotMatch(overlayHtml(), /makerspac\.es\/(?!embed-loader\.js)[a-z-]+\.(?:js|css)/);
   assert.equal(snippets.length, embedPanel().match(/class="embed-copy-btn"/g).length);
 });

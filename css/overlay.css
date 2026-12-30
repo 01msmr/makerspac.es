@@ -218,7 +218,7 @@
 @font-face { font-family: 'Roboto Text'; src: url('../fonts/Roboto-Regular-ext.woff2') format('woff2'); font-weight: 400; font-display: swap; unicode-range: U+0100-02BA, U+1E00-1E9F; }
 @font-face { font-family: 'Roboto Text'; src: url('../fonts/Roboto-Regular-cyrillic.woff2') format('woff2'); font-weight: 400; font-display: swap; unicode-range: U+0400-045F, U+0490-0491; }
 /* Die Marke im Text */
-.brand { color: var(--btn-primary); font-weight: 600; white-space: nowrap; }
+.brand { color: var(--brand-text); font-weight: 600; white-space: nowrap; }
 
 /* „Über“ und „Einbetten“: leichter Fließtext, je Funktion eine Zeile Stichwort und darunter der Text; bei genug Breite zweispaltig */
 .embed-tab-panel:is([data-tab="about"], [data-tab="embed"]) { font-family: 'Roboto Text', var(--font-family); font-weight: 400; line-height: 1.6; }
@@ -285,6 +285,9 @@
 
 /* Handy: statt der laufenden Einbettung ein Bild davon, in seinem eigenen Seitenverhältnis; Parameter untereinander statt in drei Spalten */
 .embed-preview img { display: block; width: 100%; height: auto; }
+/* Je ein Bild hell und dunkel, das Farbschema wählt (--shot-*, main-layout.css); das verdeckte wird nicht geladen */
+.embed-preview img.embed-shot-light { display: var(--shot-light); }
+.embed-preview img.embed-shot-dark { display: var(--shot-dark); }
 
 @media (max-width: 599px), (max-width: 767px) and (pointer: fine) {
   .embed-preview-440, .embed-preview-640 { height: auto; }
