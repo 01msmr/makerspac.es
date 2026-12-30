@@ -1,4 +1,4 @@
-name: "➕ Makerspace PR Generator"
+name: "➕ Makerspace übernehmen"
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
@@ -18,8 +18,8 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-      pull-requests: write
       issues: write
+      actions: write   # gh workflow run deploy.yml (Bot-Pushes lösen sonst keinen Deploy aus)
 
     steps:
       - name: Checkout Repository
@@ -163,8 +163,7 @@ jobs:
             };
 
             // Datum (Format: YYYYMMDD)
-            // Datum in Berlin (YYYYMMDD); space.init 20010000 = Gründungsdatum unbekannt. Beim Merge setzt stamp-edit-date.yml
-            // „space.edited.latest“ noch einmal auf das Merge-Datum.
+            // Datum in Berlin (YYYYMMDD); space.init 20010000 = Gründungsdatum unbekannt. Kein PR (seit „übernehmen“ im Admin genügt)
             const today = parseInt(new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }).format(new Date()).replace(/-/g, ''), 10);
             newEntry.dates = {
               "space.init": /^(19|20)\d\d$/.test(getField("Founded (optional)")) ? Number(getField("Founded (optional)")) * 10000 + 101 : 20010000,
@@ -267,39 +266,64 @@ jobs:
 
             console.log(`✅ Space "${name}" mit ID ${nextId} an Position ${insertIndex + 1} in locations.json eingefügt.`);
 
-      - name: Daten validieren (vor PR und Merge)
+      - name: Daten validieren (vor dem Commit)
         id: validate
         uses: ./.github/actions/validate-data
         with:
           fail-on-error: 'false'
 
-      - name: Create Pull Request
+      # Direkt auf main committen (wie die Apply-Workflows): Die Daten sind eben geprüft (validate-data), ein Bot-PR hätte
+      # nur einen sinnlosen zweiten Check ausgelöst (roter Haken ohne Jobs, ADR-007). Nachweis = Commit + Kommentar am Issue.
+      - name: Commit nach main
+        id: commit
         if: steps.validate.outputs.ok == 'true'
-        uses: peter-evans/create-pull-request@v6
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          commit-message: "Add makerspace: ${{ steps.update_script.outputs.space_name }} (ID ${{ steps.update_script.outputs.next_id }})"
-          title: "➕ Neuer Space: ${{ steps.update_script.outputs.space_name }} (ID: ${{ steps.update_script.outputs.next_id }})"
-          branch: "add-space-id-${{ steps.update_script.outputs.next_id }}"
-          base: main
-          delete-branch: true
-          body: |
-            Automatischer PR für den Makerspace: **${{ steps.update_script.outputs.space_name }}**
-            Zugewiesene ID: `${{ steps.update_script.outputs.next_id }}`
+        env:
+          SPACE_NAME: ${{ steps.update_script.outputs.space_name }}
+          SPACE_ID: ${{ steps.update_script.outputs.next_id }}
+          ISSUE: ${{ github.event.issue.number }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add locations.json loc-enrichment.json
+          if git diff --staged --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git commit -m "Add makerspace: $SPACE_NAME (ID $SPACE_ID) — Issue #$ISSUE"
+            git pull --rebase origin main
+            git push
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          fi
 
-            Basierend auf Issue #${{ github.event.issue.number }}
-          labels: automated-pr
+      # GITHUB_TOKEN-Pushes lösen keinen Deploy aus → Deploy hier explizit starten
+      - name: Trigger Deploy
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run deploy.yml --repo ${{ github.repository }}
 
-      - name: Feedback Comment
-        if: steps.validate.outputs.ok == 'true'
-        uses: peter-evans/create-or-update-comment@v4
-        with:
-          issue-number: ${{ github.event.issue.number }}
-          body: |
-            🚀 Ein Pull Request wurde erstellt!
+      - name: Feedback Comment + Close Issue
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Name stammt aus dem Issue: nur als Variable, nie in die Befehlszeile eingesetzt
+          SPACE_NAME: ${{ steps.update_script.outputs.space_name }}
+          SPACE_ID: ${{ steps.update_script.outputs.next_id }}
+        run: |
+          gh issue comment ${{ github.event.issue.number }} \
+            --body "✅ Neuer Space **$SPACE_NAME** (ID \`$SPACE_ID\`) wurde geprüft, nach main übernommen ([Commit ${{ steps.commit.outputs.sha }}](https://github.com/${{ github.repository }}/commit/${{ steps.commit.outputs.sha }})) und der Deploy wurde gestartet." \
+            --repo ${{ github.repository }}
+          gh issue close ${{ github.event.issue.number }} --reason completed --repo ${{ github.repository }}
 
-            **Space:** ${{ steps.update_script.outputs.space_name }}
-            **ID:** ${{ steps.update_script.outputs.next_id }}
+      - name: Keine Änderung nötig
+        if: steps.commit.outputs.changed == 'false'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh issue comment ${{ github.event.issue.number }} \
+            --body "ℹ️ Die Angaben entsprechen bereits dem Stand in main — es gab nichts zu übernehmen." \
+            --repo ${{ github.repository }}
+          gh issue close ${{ github.event.issue.number }} --reason completed --repo ${{ github.repository }}
 
       - name: Validierungsfehler melden
         if: steps.validate.outputs.ok != 'true'

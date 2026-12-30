@@ -1,5 +1,5 @@
 // tools/lib/edit-stamp.js — setzt dates['space.edited.latest'] (YYYYMMDD, Berliner Datum, ohne Zeit).
-// SSOT für Apply-Skripte und stamp-edit-date.yml (ADR-008).
+// SSOT für die Apply-Skripte (ADR-008).
 import fs from 'fs';
 
 /** Heutiges Datum in Berlin als YYYYMMDD (Zahl). */
