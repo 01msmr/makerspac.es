@@ -43,8 +43,8 @@ const location = () => `
       ${label(ti('filter.country', 'Country'), '', 'country')}
       <select id="space-country" name="country" class="addspace-input">${options([...COUNTRIES.map(c => [c, ti(`countries.${c}`, c)]), ['other', t('countryOther', 'other')]])}</select>
     </div>
-    <div>${requiredText('city', t('labelCity', 'City'), 'autocomplete="off"')}</div>
     <div class="addspace-col-narrow">${requiredText('plz', t('labelPostalCode', 'Postal code'), 'autocomplete="off"')}</div>
+    <div>${requiredText('city', t('labelCity', 'City'), 'autocomplete="off"')}</div>
   </div>
   <div class="addspace-row">
     <div class="addspace-street-wrap">${requiredText('street_name', t('labelStreet', 'Street'), 'autocomplete="off"')}</div>

@@ -13,7 +13,7 @@ const MIN_FILL_MS = 3000;   // schneller füllt kein Mensch das Formular aus
 
 /** Feldnamen im Issue (Aufbau der Issue-Vorlage) → Feld im Formular; submit/issue.php kennt dieselbe Liste */
 export const ISSUE_FIELDS = [
-  ['Name', 'name'], ['Country', 'country'], ['City', 'city'], ['Postal code', 'plz'], ['Street', 'street_name'], ['Street number', 'street_number'],
+  ['Name', 'name'], ['Country', 'country'], ['Postal code', 'plz'], ['City', 'city'], ['Street', 'street_name'], ['Street number', 'street_number'],
   ['Address addition', 'street_ext'], ['Latitude', 'lat'], ['Longitude', 'long'], ['Style', 'style'],
   ['Website (URL)', 'url'], ['Link display text', 'url_text'], ['Weekly open day (optional)', 'weekly_weekday'], ['Weekly open time (optional)', 'weekly_time'],
   ['SpaceAPI Endpoint (optional)', 'spaceapi'], ['Event calendar URL (optional)', 'events_url'],

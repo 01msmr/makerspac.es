@@ -293,9 +293,9 @@
 :is(#sp-rows, .sp-rows) tr:is([data-key="street"], [data-key="number"], [data-key="plz"], [data-key="city"], [data-key="lat"], [data-key="long"]) { flex: 0 0 50%; box-sizing: border-box; }
 :is(#sp-rows, .sp-rows) tr[data-key="street"] { flex-basis: 66%; }
 :is(#sp-rows, .sp-rows) tr[data-key="number"] { flex-basis: 34%; }
-:is(#sp-rows, .sp-rows) tr:is([data-key="street"], [data-key="city"], [data-key="lat"]) { padding-right: .6rem; }
-:is(#sp-rows, .sp-rows) tr:is([data-key="number"], [data-key="plz"], [data-key="long"]) { grid-template-columns: fit-content(6rem) minmax(0, 1fr); }
-@media (max-width: 767px) { :is(#sp-rows, .sp-rows) tr:is([data-key="number"], [data-key="plz"], [data-key="long"])[data-key] td.inc { grid-area: 3 / 1 / 4 / -1; } }   /* „übernehmen“ darunter, sonst bliebe kein Platz */
+:is(#sp-rows, .sp-rows) tr:is([data-key="street"], [data-key="plz"], [data-key="lat"]) { padding-right: .6rem; }
+:is(#sp-rows, .sp-rows) tr:is([data-key="number"], [data-key="city"], [data-key="long"]) { grid-template-columns: fit-content(6rem) minmax(0, 1fr); }
+@media (max-width: 767px) { :is(#sp-rows, .sp-rows) tr:is([data-key="number"], [data-key="city"], [data-key="long"])[data-key] td.inc { grid-area: 3 / 1 / 4 / -1; } }   /* „übernehmen“ darunter, sonst bliebe kein Platz */
 .inline-open { display: inline-block; margin-left: .35em; padding: .1em .6em; border: 1px solid var(--dropdown-border); border-radius: .9em; color: var(--text-color); text-decoration: none; font-weight: 400; }   /* öffnet im Seitenfenster */
 .inline-open:not([href]) { display: none; }
 .inline-open[aria-pressed="true"] { background: var(--dropdown-alt-bg); font-weight: 700; }
@@ -334,7 +334,7 @@
 @media (max-width: 767px) {
   :is(#sp-rows, .sp-rows) tr[data-key].differs:not([data-key="workshops"]) th { grid-area: 2 / 1; }
   :is(#sp-rows, .sp-rows) tr[data-key].differs:not([data-key="workshops"]) td.inc { grid-area: 3 / 1; }
-  :is(#sp-rows, .sp-rows) tr:is([data-key="number"], [data-key="plz"], [data-key="long"])[data-key].differs td.inc { grid-area: 3 / 1 / 4 / -1; }
+  :is(#sp-rows, .sp-rows) tr:is([data-key="number"], [data-key="city"], [data-key="long"])[data-key].differs td.inc { grid-area: 3 / 1 / 4 / -1; }
 }
 /* aktiv/inaktiv: erste Zeile, ohne Bezeichner und „Bisher“ (der gewählte Knopf ist der Stand) */
 :is(#sp-rows, .sp-rows) tr[data-key="disabled"][data-key] { display: block; }
@@ -382,8 +382,8 @@ body:has(#spaces-view:not([hidden]) #sp-card:not([hidden]) .off-check input[valu
 #bar > #sp-mode { flex: 1 1 100%; }
 /* Zeilen ohne Trennstriche, jede zweite Sichtzeile hellgrau (Paare wie Straße/Hausnr. zählen als eine). Der Schatten verbreitert den Streifen, ohne Felder zu verschieben */
 :is(#sp-rows, .sp-rows) :is(tr, th, td) { border-bottom: 0; }
-:is(#sp-rows, .sp-rows) tr:nth-child(even of tr[data-key]:not([data-key="number"], [data-key="plz"], [data-key="long"])),
-:is(#sp-rows, .sp-rows) tr:nth-child(even of tr[data-key]:not([data-key="number"], [data-key="plz"], [data-key="long"])) + tr:is([data-key="number"], [data-key="plz"], [data-key="long"]) {
+:is(#sp-rows, .sp-rows) tr:nth-child(even of tr[data-key]:not([data-key="number"], [data-key="city"], [data-key="long"])),
+:is(#sp-rows, .sp-rows) tr:nth-child(even of tr[data-key]:not([data-key="number"], [data-key="city"], [data-key="long"])) + tr:is([data-key="number"], [data-key="city"], [data-key="long"]) {
   --zebra: color-mix(in srgb, var(--text-color) 6%, var(--dropdown-bg)); background: var(--zebra); box-shadow: -.5rem 0 0 var(--zebra), .5rem 0 0 var(--zebra); }
 /* „abmelden“ als Link neben „App zurücksetzen“ */
 #bar > #logout { border: 0; background: none; padding: 0; min-height: 0; color: var(--hover-text-color); font-size: .9em; text-decoration: underline dotted; text-underline-offset: 3px; }
@@ -407,8 +407,8 @@ th > .inline-open:not([href]) { display: none; }
 /* Kopfzeile mit Zähler und Suche: ein Strich grenzt sie ab (Hintergrundfarben tragen schon die Zeilen) */
 #sp-modebar { border-bottom: 1px solid var(--dropdown-border); }
 @media (max-width: 599px), (max-width: 767px) and (pointer: fine) {
-  :is(#sp-rows, .sp-rows) tr[data-key="city"] { flex: 0 0 58%; }
-  :is(#sp-rows, .sp-rows) tr[data-key="plz"] { flex: 0 0 42%; }
+  :is(#sp-rows, .sp-rows) tr[data-key="city"] { flex: 0 0 46%; }
+  :is(#sp-rows, .sp-rows) tr[data-key="plz"] { flex: 0 0 54%; }
   :is(#sp-rows, .sp-rows) tr:is([data-key="lat"], [data-key="long"]) { flex-basis: 100%; padding-right: 0; grid-template-columns: 5.9rem minmax(0, 1fr); }
 }
 }
