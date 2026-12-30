@@ -199,7 +199,7 @@ test('23: Seitenfenster — Links öffnen dort statt im Tab; ID + Name sind EIN 
   assert.equal(clampPaneWidth(5000, 1500), 830); assert.equal(clampPaneWidth(900, 1200), 530);
   assert.equal(clampPaneWidth(NaN, 1000), 450);
   const js = readFileSync(new URL('../admin/spaces.js', import.meta.url), 'utf8'), css = readFileSync(new URL('../admin/spaces.css', import.meta.url), 'utf8'), html = readFileSync(new URL('../admin/index.html', import.meta.url), 'utf8');
-  assert.match(js, /if \(paneEnabled\(\)\) \{ e\.preventDefault\(\); loadPane\(url, title\); \}/);
+  assert.match(readFileSync(new URL('../admin/pane.js', import.meta.url), 'utf8'), /if \(paneEnabled\(\)\) \{ e\.preventDefault\(\); loadPane\(a\.href, title\); \}/);
   assert.match(js, /\$\('sp-link'\)[\s\S]*?#\$\{id\} \$\{sp\.name\}/);
   assert.ok(!/id="sp-id"|id="sp-name"/.test(html));
   assert.match(html, /id="sp-split"[^>]*role="separator"[^>]*tabindex="0"/);

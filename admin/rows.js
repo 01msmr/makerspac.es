@@ -4,6 +4,8 @@ import { WORKSHOP_TYPES } from '../js/data/workshop-types.js';
 import { COUNTRIES, SPACE_STYLES, TIMES } from '../js/shared/space-fields.js';
 import { withScheme } from '../js/shared/submission-check.js';
 import { WEEKDAY_CHOICES } from './admin-lib.js';
+import { pageLink } from './pane.js';
+import { trashIcon } from './actions.js';
 
 const URL_KEYS = new Set(['calendar', 'spaceapi', 'website']);
 
@@ -135,17 +137,25 @@ export const openLink = (url, text = '') => el('a', { href: url, target: '_blank
 const isRemoval = (key, v) => (key === 'workshops' ? !v.length : key === 'weekly' ? v.day === 'none' : key === 'disabled' ? v === true : v === '');
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
-/** Bisheriger Wert; eine Adresse ist selbst anklickbar */
-export const curValue = (key, today, shown) => (URL_KEYS.has(key) && isHttp(today) ? openLink(today, shown) : shown || el('span', { className: 'none', textContent: '–' }));
+/** Dieselbe Seite im Seitenfenster; steht hinter dem eigentlichen Link (ohne Seitenfenster blendet CSS ihn aus) */
+const inlineLink = (url, title) => pageLink('inline', url, title, 'pane-link inline-open');
 
-/** Bei Adressfeldern ist die Überschrift der Öffnen-Link (zum Wert in der Eingabe) */
-export function linkHeading(tr, key) {
-  if (!URL_KEYS.has(key)) return;
-  const th = tr.querySelector('th'), title = th.textContent, link = openLink('', title);
-  th.replaceChildren(link);
+/** Bisheriger Wert; eine Adresse ist selbst anklickbar */
+export function curValue(key, today, shown, title = '') {
+  if (!URL_KEYS.has(key) || !isHttp(today)) return shown || el('span', { className: 'none', textContent: '–' });
+  const both = document.createDocumentFragment();
+  both.append(openLink(today, shown), inlineLink(today, title));
+  return both;
+}
+
+/** Bei Adressen ist die Überschrift der Öffnen-Link, dahinter „inline“: zum Wert in der Eingabe, sonst zur festen Quelle */
+export function linkHeading(tr, key, source = '') {
+  if (!URL_KEYS.has(key) && !source) return;
+  const th = tr.querySelector('th'), title = th.textContent, link = openLink('', title), inline = inlineLink('', title);
+  th.replaceChildren(link, ' ', inline);
   const sync = () => {
-    const url = readValue(tr), ok = isHttp(url);
-    if (ok) link.href = url; else link.removeAttribute('href');
+    const url = source || readValue(tr), ok = isHttp(url);
+    for (const a of [link, inline]) if (ok) a.href = url; else a.removeAttribute('href');
   };
   tr.addEventListener('input', sync); tr.addEventListener('change', sync); sync();
 }
@@ -165,7 +175,7 @@ export function rowShell(key, title) {
 export function editRow({ key, title, options = null, today, value = today, space = true, sent = false, hint = '', check = true }) {
   const { tr, cur, inp, inc } = rowShell(key, title);
   Object.assign(tr.dataset, { proposal: sent ? '1' : '0', off: 'false' });
-  if (space) cur.append(el('small', { className: 'cur-label', textContent: 'Bisher' }), curValue(key, today, currentText(key, today)));
+  if (space) cur.append(el('small', { className: 'cur-label', textContent: 'Bisher' }), curValue(key, today, currentText(key, today), title));
   const note = el('small', { className: 'row-hint' });
   inp.append(note, buildInputs(key, value, options));
   const include = el('input', { type: 'checkbox', checked: true, ariaLabel: `${title} übernehmen` }), word = el('span'), box = el('label', {}, include, word);
@@ -181,7 +191,7 @@ export function editRow({ key, title, options = null, today, value = today, spac
     }
     note.textContent = removed ? (key === 'disabled' ? 'Wird deaktiviert' : 'Wird entfernt') : sent ? 'Neu' : hint;
     box.hidden = !sent && !diff;
-    word.textContent = include.checked ? 'übernehmen' : 'verwerfen';
+    word.replaceChildren(include.checked ? 'übernehmen' : trashIcon());
   };
   tr.addEventListener('input', paint); tr.addEventListener('change', paint);
   paint();

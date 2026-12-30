@@ -1,13 +1,13 @@
 // admin/spaces.js — Reiter „Spaces“ der Review-Seite: ein Space = eine Karte mit allen Eigenschaften (adr/009).
 // Läuft IM Admin (admin.js: Login/Token, Daten, Toasts, Übernehmen). Schreibt NUR Issues (Label/Body/Status/neu anlegen);
 // Daten schreibt ausschließlich der Apply-Workflow (adr/006).
-import { actionBar, actionForKey } from './actions.js';
+import { actionBar, actionForKey, trashIcon } from './actions.js';
 import { externalRows, ownBaseRows } from './external.js';
 import { WEEKDAYS, dayName, currentText, buildInputs, syncWeeklyTime, readValue, writeValue, markChanged, rowShell, el, isHttp, curValue, linkHeading } from './rows.js';
 import { externalUpdate } from './admin-lib.js';
 import { applyEnrichment } from '../js/data/enrichment-merge.js';
 import { swap } from './swap.js';
-import { paneEnabled, loadPane, clearPane, movePane, initPane } from './pane.js';
+import { paneEnabled, loadPane, clearPane, movePane, initPane, pageLink } from './pane.js';
 import { REPO, formatEditDate, detectFromText, looksLikeUrl, parseScanComment, problemReason, liveCompareRows, evidenceByType, weakEvidence, sourceLinks } from './admin-lib.js';
 import { WORKSHOP_TYPES } from '../js/data/workshop-types.js';
 import {
@@ -176,15 +176,6 @@ export function openSpace(text) {
 }
 
 // ─── Anzeige ─────────────────────────────────────────────────────────────
-const svgGlobe = () => {
-  const ns = 'http://www.w3.org/2000/svg';
-  const s = document.createElementNS(ns, 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true');
-  for (const [tag, attrs] of [['circle', { cx: 12, cy: 12, r: 9 }], ['path', { d: 'M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18' }]]) {
-    const e = document.createElementNS(ns, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); s.append(e);
-  }
-  return s;
-};
-
 function spaceModel(id = state.current) {
   const loc = state.locations.get(id) ?? { ID: id, name: `ID ${id}` };
   const enr = state.enrichment[String(id)];
@@ -192,30 +183,6 @@ function spaceModel(id = state.current) {
   const proposals = state.groups.get(id)?.proposals ?? {};
   const website = proposals.workshops?.website || proposals.calendar?.website || proposals.weekly?.website || loc.link?.url || '';
   return { id, loc, name: loc.name, website, proposals, current };
-}
-
-/** Link, der im Seitenfenster öffnet (ohne Seitenfenster: neuer Tab) */
-function pageLink(content, url, title, className, guess = false) {
-  const a = Object.assign(document.createElement('a'), { href: url, target: '_blank', rel: 'noopener noreferrer', title: `${title}${guess ? ' (vermutet)' : ''}: ${url} — im Seitenfenster öffnen`, className });
-  a.addEventListener('click', e => { if (paneEnabled()) { e.preventDefault(); loadPane(url, title); } });
-  a.append(content);
-  return a;
-}
-
-function renderSources(sp) {
-  const box = $('sp-sources'); box.replaceChildren();
-  const add = (content, url, title, guess, short) => {
-    if (!isHttp(url)) return;
-    const a = pageLink(content, url, title, `src${guess ? ' guess' : ''}`, guess);
-    if (short) a.append(Object.assign(document.createElement('span'), { textContent: short }));
-    box.append(a);
-  };
-  add(svgGlobe(), sp.loc.link?.url, 'Website', false, 'Web');
-  const cal = document.createElement('i'); cal.className = 'fas fa-calendar-day';
-  add(cal, sp.current.calendar || sp.proposals.calendar?.events, 'Kalender', !sp.current.calendar, 'Cal');
-  add('W', sp.proposals.weekly?.website, 'Wöchentliches Treffen (Quelle)', true);
-  const door = document.createElement('i'); door.className = 'fas fa-door-open';
-  add(door, sp.current.spaceapi || sp.proposals.spaceapi?.endpoint, 'SpaceAPI', !sp.current.spaceapi, 'API');
 }
 
 // ─── Belege & Prüfhinweise (je Eigenschaft, unter deren Zeile) ───────────
@@ -306,7 +273,7 @@ function updateRow(tr, sp) {
   markChanged(tr, sp);
   if (hasProposal) {
     const removing = key === 'weekly' && value.day === 'none';
-    txt.textContent = !cb.checked ? 'verwerfen' : removing ? 'Weekly wird entfernt' : (key === 'workshops' && !value.length ? 'nichts über\u00ADnehmen' : 'über\u00ADnehmen');   // \u00AD = Trennstelle für die schmale linke Spalte
+    txt.replaceChildren(!cb.checked ? trashIcon() : removing ? 'Weekly wird entfernt' : (key === 'workshops' && !value.length ? 'nichts über\u00ADnehmen' : 'über\u00ADnehmen'));   // \u00AD = Trennstelle für die schmale linke Spalte
     label.classList.toggle('rej', !cb.checked || removing);
   } else if (key === 'disabled') {   // das Häkchen ist selbst die Eingabe → kein zweites „übernehmen“-Häkchen
     label.hidden = true; cb.checked = changed;
@@ -337,7 +304,7 @@ function buildRow(f, sp, restore) {
   tr.dataset.proposal = p ? '1' : '0';
   tr.dataset.number = p ? String(p.number) : '';
   const ct = currentText(f.key, sp.current[f.key]);
-  cur.append(curValue(f.key, sp.current[f.key], ct));
+  cur.append(curValue(f.key, sp.current[f.key], ct, f.label));
   const initial = restore?.[f.key]?.value ?? (p ? withoutWeak(f.key, displayValue(f.key, p), sp) : sp.current[f.key]);
   const inputs = buildInputs(f.key, initial);
   if (p) {
@@ -348,7 +315,7 @@ function buildRow(f, sp, restore) {
     cur.prepend(el('small', { className: 'cur-label', textContent: NOW }));
   }
   inp.append(inputs);
-  linkHeading(tr, f.key);
+  linkHeading(tr, f.key, f.key === 'weekly' ? p?.website : '');   // beim Treffen: die Fundstelle
   inp.append(...evidenceFor(f.key, sp));   // Belege direkt unter dem jeweiligen Vorschlag
   const label = document.createElement('label');
   const cb = Object.assign(document.createElement('input'), { type: 'checkbox', checked: restore?.[f.key] ? restore[f.key].include : !!p });
@@ -382,7 +349,6 @@ function show(restore = null) {
   if (isHttp(sp.website)) a.href = sp.website; else a.removeAttribute('href');
   const l = sp.loc;
   $('sp-meta').textContent = [l.loc?.city, l.loc?.country, `Stand ${formatEditDate(l.dates?.['space.edited.latest'])}`].filter(Boolean).join(' · ');
-  renderSources(sp);
   if (paneEnabled() && isHttp(sp.website)) loadPane(sp.website, 'Webseite');   // Standard: Webseite des Space im Seitenfenster
   // Zeilen beim Aufbau MERKEN (statt später per DOM-Abfrage suchen): immun gegen verschachtelte <tr> (Beleg-Tabellen) u. Ä.
   const trs = FIELDS.map(f => buildRow(f, sp, restore));

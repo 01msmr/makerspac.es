@@ -1,11 +1,14 @@
 // actions.js — die EINE Entscheider-Leiste aller Admin-Reiter: y übernehmen · ä später · n verwerfen · z zurück.
 // Immer alle vier Knöpfe in derselben Anordnung; was es an einer Stelle nicht gibt, ist ausgegraut.
 
+/** „verwerfen“ steht nirgends als Wort: immer der Papierkorb, das Wort nur als Tooltip */
+export const trashIcon = () => Object.assign(document.createElement('i'), { className: 'fas fa-trash', title: 'verwerfen', role: 'img', ariaLabel: 'verwerfen' });
+
 /** [Aktion, Taste, Text, Farbe, Zeichen am Handy] */
 const ACTIONS = [
   ['ok', 'y', 'übernehmen', 'ok'],
   ['later', 'ä', 'später', 'warn'],
-  ['reject', 'n', 'verwerfen', 'no', ['i', 'fas fa-trash', '']],
+  ['reject', 'n', 'verwerfen', 'no'],
   ['undo', 'z', 'zurück', 'neutral', ['b', 'glyph', '↶']],
 ];
 
@@ -27,8 +30,9 @@ export function actionBar(handlers) {
     const b = Object.assign(document.createElement('button'), { type: 'button', title: text, ariaLabel: text, disabled: !handlers[act] });
     b.dataset.act = act; b.dataset.tone = tone;
     b.append(Object.assign(document.createElement('kbd'), { textContent: key }), ' ');
-    if (icon) b.append(Object.assign(document.createElement(icon[0]), { className: icon[1], textContent: icon[2], ariaHidden: 'true' }));
-    b.append(Object.assign(document.createElement('span'), { textContent: text }));
+    if (act === 'reject') b.append(trashIcon());
+    else if (icon) b.append(Object.assign(document.createElement(icon[0]), { className: icon[1], textContent: icon[2], ariaHidden: 'true' }));
+    if (act !== 'reject') b.append(Object.assign(document.createElement('span'), { textContent: text }));
     b.addEventListener('click', () => handlers[act]?.());
     button[act] = b; el.append(b);
   }

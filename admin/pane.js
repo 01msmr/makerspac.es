@@ -13,7 +13,7 @@ export function loadPane(url, title = '') {
   if (url !== paneUrl) $('sp-frame').src = url;
   paneUrl = url;
   $('sp-pane-title').textContent = `${title ? title + ': ' : ''}${url.replace(/^https?:\/\/(www\.)?/, '').slice(0, 60)}`;
-  document.querySelectorAll('.src, .pane-link').forEach(a => a.setAttribute('aria-pressed', String(a.href === url)));
+  document.querySelectorAll('.pane-link').forEach(a => a.setAttribute('aria-pressed', String(a.href === url)));
 }
 
 /** @param {string} [note] steht in der Kopfzeile des leeren Fensters */
@@ -26,7 +26,7 @@ export function clearPane(note = '') {
 /** Link, der im Seitenfenster öffnet (ohne Seitenfenster: neuer Tab) */
 export function pageLink(content, url, title, className = 'pane-link') {
   const a = Object.assign(document.createElement('a'), { href: url, target: '_blank', rel: 'noopener noreferrer', title: `${title}: ${url} — im Seitenfenster öffnen`, className });
-  a.addEventListener('click', e => { if (paneEnabled()) { e.preventDefault(); loadPane(url, title); } });
+  a.addEventListener('click', e => { if (paneEnabled()) { e.preventDefault(); loadPane(a.href, title); } });
   a.append(content);
   return a;
 }

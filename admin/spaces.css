@@ -21,7 +21,7 @@
 #sp-frame { flex: 1; width: 100%; border: 0; background: var(--bg-color); }
 .sp-layout.dragging #sp-frame { pointer-events: none; }
 #sp-pane-hint { margin: 0; padding: .3rem .6rem; font-size: .8em; color: var(--hover-text-color); border-top: 1px solid var(--dropdown-border); }
-@media (pointer: coarse), (max-width: 1099px) { #sp-split, #sp-pane { display: none; } #sp-main, #inbox { min-width: 0; } }   /* ohne Seitenfenster darf die Karte schmal sein (Phone/Tablet) */
+@media (pointer: coarse), (max-width: 1099px) { #sp-split, #sp-pane, .inline-open { display: none !important; } #sp-main, #inbox { min-width: 0; } }   /* ohne Seitenfenster darf die Karte schmal sein (Phone/Tablet) */
 .sp-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin: .75rem 0 .25rem; }
 /* Entscheiden-Buttons: Vollfarbe, weiße fette Schrift (Farbe leicht abgedunkelt → Kontrast auch bei Orange und im Dark Mode) */
 .sp-actions button { color: #fff; font-weight: 700; border-color: transparent; font-size: 1.2rem; padding: .65rem 1.4rem; border-radius: 8px; }
@@ -30,6 +30,7 @@
 .sp-actions button[data-tone="warn"] { background: var(--space-unknown); }
 .sp-actions button[data-tone="neutral"] { background: var(--hover-text-color); }
 .sp-actions button :is(i, .glyph) { display: none; }
+.sp-actions button[data-tone="no"] i { display: inline; }   /* Verwerfen ist überall der Papierkorb */
 .sp-actions button:disabled { filter: grayscale(1); opacity: .35; }
 .sp-actions button:hover:not(:disabled) { filter: brightness(1.12); }
 .sp-actions button kbd { font-size: 1.05rem; padding: .1rem .5rem; }
@@ -70,14 +71,8 @@
 #sp-title a[href] { padding: .3rem .8rem; }
 #bar > #sp-title { flex: 0 1 auto; }
 #sp-meta { margin: 0 0 .5rem; color: var(--hover-text-color); }
-@media (min-width: 768px) { #sp-meta { float: left; margin: .3rem 1rem 0 0; line-height: 2.1rem; } #sp-free { clear: both; } }   /* Ort/Stand und Quell-Icons in einer Zeile */
 
 /* Quell-Icons: gefüllt = vorhanden · gestrichelt = nur vermutet (aus Vorschlag) */
-#sp-sources { display: flex; flex-wrap: wrap; gap: .5rem; margin: .25rem 0 .75rem; }
-.src { display: inline-flex; align-items: center; justify-content: center; gap: .3rem; min-width: 2.1rem; padding-inline: .5rem; height: 2.1rem; border: 1px solid var(--dropdown-border); border-radius: 8px; color: var(--text-color); text-decoration: none; font-weight: 700; }
-.src:hover { background: var(--dropdown-alt-bg); }
-.src.guess { border-style: dashed; opacity: .85; }
-.src svg { width: 1.1rem; height: 1.1rem; fill: none; stroke: currentColor; stroke-width: 1.6; }
 
 :is(#sp-rows, .sp-rows) th { width: 6.5rem; }
 :is(#sp-rows, .sp-rows) td.cur { color: var(--hover-text-color); }
@@ -137,7 +132,6 @@
   #sp-keys { display: none; }
 }
 @media (pointer: coarse) {
-  .src { min-width: 2.75rem; height: 2.75rem; }
   :is(#sp-rows, .sp-rows) input[type="checkbox"] { width: 1.3rem; height: 1.3rem; }
 }
 
@@ -245,10 +239,7 @@
   #sp-meta-slot #me { display: none; }
   #sp-meta-slot #refresh { min-height: 36px; flex-basis: 36px; }
   .card { margin: .25rem 0; padding: .4rem; }
-  #sp-meta { display: inline; font-size: .85em; margin-right: .5rem; }
   #sp-free, :is(#sp-rows, .sp-rows) { clear: both; }
-  #sp-sources { display: inline-flex; vertical-align: middle; margin: 0 0 .25rem; gap: .35rem; }   /* passt die Symbolgruppe nicht neben den Ort, rückt sie als Ganzes darunter */
-  .src { min-width: 2.2rem; height: 2.2rem; }
   /* eine Angabe: Name | Inhalt | Häkchen; ohne Vorschlag genau eine Zeile (der heutige Wert steht schon im Feld) */
   :is(#sp-rows, .sp-rows) tr[data-key] { display: grid; grid-template-columns: 5.9rem minmax(0, 1fr); align-items: center; column-gap: .3rem; padding: .2rem 0; }
   :is(#sp-rows, .sp-rows) tr[data-key] > * { padding: 0; min-width: 0; }
@@ -314,4 +305,7 @@
 :is(#sp-rows, .sp-rows) tr:is([data-key="lat"], [data-key="long"]) { flex: 1 1 15rem; }
 /* Im Paar steht der zweite Bezeichner direkt vor seinem Feld, nicht beim vorigen */
 @media (min-width: 768px) { :is(#sp-rows, .sp-rows) tr:is([data-key="number"], [data-key="city"], [data-key="long"]) { grid-template-columns: fit-content(6rem) minmax(0, 1fr); } }
+.inline-open { display: inline-block; margin-left: .35em; padding: .1em .6em; border: 1px solid var(--dropdown-border); border-radius: .9em; color: var(--text-color); text-decoration: none; font-weight: 400; }   /* öffnet im Seitenfenster */
+.inline-open:not([href]) { display: none; }
+.inline-open[aria-pressed="true"] { background: var(--dropdown-alt-bg); font-weight: 700; }
 }
