@@ -6,6 +6,7 @@ import { isTouch } from '../shared/layout-mode.js';
 import { clearStickyPopup, getAllMarkers, getLastMarkerTapTime } from './marker-manager.js';
 import { MAX_NAMES, enterCircle, hideNames, leaveCircle } from './cluster-names.js';
 import { recordStep } from './map-buttons.js';
+import { idsOf } from '../data/same-spot.js';
 
 /** @type {any} */ let map;
 /** @type {any} */ let clusterGroup = null;
@@ -98,7 +99,7 @@ let faded = false;
 const members = (/** @type {any} */ layer) => (layer.getAllChildMarkers ? layer.getAllChildMarkers() : [layer]);
 function paintFocus() {
   for (const layer of clusterGroup._featureGroup.getLayers()) {
-    layer._icon?.classList.toggle('is-faded', faded && !members(layer).some((/** @type {any} */ m) => circle?.has(m.locationId)));
+    layer._icon?.classList.toggle('is-faded', faded && !members(layer).some((/** @type {any} */ m) => idsOf(m).some(id => circle?.has(id))));
   }
 }
 function followFocus() {
@@ -178,7 +179,7 @@ function openCluster(cluster) {
   const latlngs = markers.map(marker => marker.getLatLng()), bounds = cluster.getBounds();
   const { zoomManager } = appContext.searchHeader;
   recordStep(map, () => {
-    appContext.searchHeader.showCircle(markers.map(marker => marker.locationId));   // vor dem Messen: ändert die freie Kartenfläche
+    appContext.searchHeader.showCircle(markers.flatMap(idsOf));   // vor dem Messen: ändert die freie Kartenfläche
     const { center, zoom } = zoomManager.fitView(bounds, latlngs);
     const enough = Math.max(CITY_ZOOM, map.getZoom() + 1, separatingZoom(latlngs));   // näher als nötig verlöre man die Umgebung
     zoomManager.flyToArea(bounds, latlngs, center, Math.min(Math.max(zoom, map.getZoom() + 1), enough));
@@ -196,7 +197,7 @@ function separatingZoom(latlngs) {
 /** Maus auf einer Gruppe: Kreis hervorheben und die Namen zeigen, ein Klick darauf öffnet den Space */
 function nameOnHover() {
   clusterGroup.on('clustermouseover', (/** @type {any} */ e) => {
-    const spaces = e.layer.getAllChildMarkers().map((/** @type {any} */ marker) => appContext.locationById.get(marker.locationId)).filter(Boolean);
+    const spaces = e.layer.getAllChildMarkers().flatMap(idsOf).map((/** @type {number} */ id) => appContext.locationById.get(id)).filter(Boolean);
     enterCircle(map, { icon: e.layer._icon, latlng: e.layer.getLatLng(), spaces, onPick: space => appContext.searchHeader.handleItemClick(space) }, e.originalEvent);
   });
   clusterGroup.on('clustermouseout', (/** @type {any} */ e) => leaveCircle(e.layer._icon));

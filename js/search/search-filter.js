@@ -1,4 +1,5 @@
 // @ts-check
+import { idsOf, statusSpace } from '../data/same-spot.js';
 import AppConfig from '../shared/config.js';
 import { bookmarkManager } from '../data/bookmark-manager.js';
 import { appContext } from '../shared/app-context.js';
@@ -484,18 +485,19 @@ class SearchFilter {
     const toRemove = [];
 
     this.allMarkers.forEach(marker => {
-      const id = marker.locationId;
-      const wasVisible = this._visibleMarkerIds.has(id);
-      const isVisible  = newVisibleIds.has(id);
+      const ids = idsOf(marker);   // ein Pin kann für mehrere Einträge stehen: sichtbar, sobald einer passt
+      const wasVisible = ids.some(i => this._visibleMarkerIds.has(i));
+      const isVisible  = ids.some(i => newVisibleIds.has(i));
+      const space = statusSpace(ids.map(i => appContext.locationById.get(i)).filter(Boolean));
 
       if (wasVisible && !isVisible) {
         toRemove.push(marker);
       } else if (!wasVisible && isVisible) {
-        marker.setIcon(this._iconForLocation(appContext.locationById.get(id)));
+        marker.setIcon(this._iconForLocation(space));
         toAdd.push(marker);
       } else if (isVisible) {
         // Sichtbar geblieben — nur Icon aktualisieren wenn Status sich geändert hat
-        const newIcon = this._iconForLocation(appContext.locationById.get(id));
+        const newIcon = this._iconForLocation(space);
         if (marker.options.icon !== newIcon) {
           marker.setIcon(newIcon);
         }
@@ -506,7 +508,7 @@ class SearchFilter {
       // Andere Menge: ganz neu aufbauen, sonst hingen die Kreise am Verlauf der Filter
       if (toRemove.length || toAdd.length) {
         toRemove.forEach(m => map.removeLayer(m));   // einzeln dazugelegte (Popup im Kreis)
-        appContext.mapUtils.rebuildClusters(new Set(this.allMarkers.filter(marker => newVisibleIds.has(marker.locationId))));
+        appContext.mapUtils.rebuildClusters(new Set(this.allMarkers.filter(marker => idsOf(marker).some(i => newVisibleIds.has(i)))));
       }
     } else {
       toRemove.forEach(m => map.removeLayer(m));

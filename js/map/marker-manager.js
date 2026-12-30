@@ -20,6 +20,7 @@ import { bookmarkManager } from '../data/bookmark-manager.js';
 import { consent } from '../settings/datasync.js';
 import { markerStateManager } from './marker-state.js';
 import { buildPopupHTML } from './popup-builder.js';
+import { spotKey, idsOf, statusSpace } from '../data/same-spot.js';
 import { initPinHalo } from './pin-halo.js';
 import { initConnectionLine } from './connection-line.js';
 import { adjustPopupPosition } from './popup-place.js';
@@ -36,6 +37,9 @@ let icons;
 // ─── Modul-State (aus map.js verschoben) ────────────────────────────────────
 let allMarkers = [];
 const openPopupMarkers = new Set();
+const markerBySpot = new Map();   // ein Pin je Punkt (same-spot.js)
+const statusOf = marker => statusSpace(idsOf(marker).map(id => appContext.locationById.get(id)).filter(Boolean));
+const hovered = marker => idsOf(marker).some(id => markerStateManager.isAnyHoverActive(id));
 let currentStickyMarker = null;
 let isPopupSticky = false;
 let _lastMarkerTapTime = 0;       // verhindert clearStickyPopup durch map-click nach Marker-Tap
@@ -122,11 +126,11 @@ function clearMarkerDropdownHover(marker) {
 function syncPinBig(marker) {
   const el = marker?._icon;
   if (!el) return;
-  const big = !!(markerStateManager.isAnyHoverActive(marker.locationId) || marker._popupShown);
+  const big = !!(hovered(marker) || marker._popupShown);
   // Neues Element (z. B. Marker aus dem Cluster geholt): erst den Ausgangszustand „klein“ rendern, sonst springt der Pin ohne Animation
   if (!el._pinReady) { el._pinReady = true; if (big) el.querySelector('.pin-body')?.getBoundingClientRect(); }
   el.classList.toggle('pin-big', big);
-  const loc = appContext.locationById?.get(marker.locationId);
+  const loc = statusOf(marker);
   el.classList.toggle('pin-nostatus', !loc?.spaceapi?.endpoint);   // ohne SpaceAPI: Hover-Farbe (blau) statt Statusfarbe
   const lift = big ? 1000 : 0;   // vergrößerter Pin über den Nachbarn
   if (marker._pinLift !== lift) {
@@ -137,9 +141,9 @@ function syncPinBig(marker) {
 
 // Icon passend zu Status, Suche/Filter und Sticky-Zustand setzen (respektiert Hover: dort ändert sich nichts)
 function updateMarkerIcon(marker, location) {
-  if (markerStateManager.isAnyHoverActive(marker.locationId)) return;
+  if (hovered(marker)) return;
 
-  const statusIcon = icons[AppConfig.statusIconKey(location)];
+  const statusIcon = icons[AppConfig.statusIconKey(statusOf(marker) ?? location)];
   if (currentStickyMarker === marker && isPopupSticky) {   // geöffneter (sticky) Pin bleibt farbig, auch wenn er nicht zum Filter passt
     marker.setIcon(statusIcon);
     return;
@@ -147,7 +151,7 @@ function updateMarkerIcon(marker, location) {
 
   // Bei aktiver Suche/aktivem Filter: nicht passende Pins grau (Standard-Icon), passende in Statusfarbe
   const filtered = (/** @type {HTMLInputElement} */ (document.getElementById('search-bar'))).value.trim() || appContext.searchFilter?.hasActiveFilters();
-  const isMatch = appContext.searchFilter?.lastFilteredIds?.has(location.ID) ?? true;
+  const isMatch = idsOf(marker).some(id => appContext.searchFilter?.lastFilteredIds?.has(id) ?? true);
   marker.setIcon(filtered && !isMatch ? icons.defaultIcon : statusIcon);
 }
 
@@ -172,6 +176,10 @@ export function createMarkerForLocation(location) {
     return null;
   }
 
+  // Zweiter Eintrag auf demselben Punkt: kein zweiter Pin, derselbe steht für beide (ein Popup, alle Abschnitte)
+  const spot = spotKey(location), there = markerBySpot.get(spot);
+  if (there) { there.locationIds?.push(location.ID); appContext.markerById.set(location.ID, there); return there; }
+
   // Pin-Transparenz (settings.pinOpacity) steckt im SVG der Icons, nicht am Marker-Element: sonst würde der Schein mit abgedunkelt
   const marker = L.marker([lat, lng], { icon: icons.defaultIcon });
   // setIcon: gleiches Icon → nichts tun (kein Neuaufbau des Elements, laufende Animation bleibt); sonst danach Pin-Größe neu ableiten
@@ -182,10 +190,12 @@ export function createMarkerForLocation(location) {
     syncPinBig(marker);
     return r;
   };
-  marker.on('add', () => { syncPinBig(marker); marker.getElement()?.setAttribute('aria-label', location.name); });
+  marker.on('add', () => { syncPinBig(marker); marker.getElement()?.setAttribute('aria-label', idsOf(marker).map(id => appContext.locationById.get(id)?.name ?? location.name).join(', ')); });
   // Do NOT add to clusterGroup here — updateMarkers() controls visibility based on active filters.
   // Adding directly would bypass country/style filters that may already be active.
   marker.locationId = location.ID;
+  marker.locationIds = [location.ID];
+  markerBySpot.set(spot, marker);
   appContext.markerById.set(location.ID, marker);
 
   _applyMarkerClickHandler(marker);
@@ -256,10 +266,10 @@ function _applyPopupOpenHandler(marker, location) {
       setStickyPopup(marker);
       // Den Eintrag in der Liste markieren und herholen, falls er nicht zu sehen ist. Liegt der Pin außerhalb eines angeklickten Kreises, fällt der weg
       const search = appContext.searchHeader, circle = search?.searchFilter?.circle;
-      if (circle && !circle.has(location.ID)) search.restoreCircle(null);
+      if (circle && !idsOf(marker).some(id => circle.has(id))) search.restoreCircle(null);
       const dropdown = document.getElementById('suggestions-dropdown');
       dropdown?.querySelector('.listing-item.active')?.classList.remove('active');
-      const item = dropdown?.querySelector(`.listing-item[data-location-id="${location.ID}"]`);
+      const item = dropdown?.querySelector(`.listing-item[data-location-id="${marker.activeId ?? location.ID}"]`);
       item?.classList.add('active');
       item?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     }
@@ -365,6 +375,7 @@ function dimCovered() {
 function _applyPopupCloseHandler(marker) {
   marker.on('popupclose', () => {
     openPopupMarkers.delete(marker);
+    marker.activeId = undefined;
     marker._popupShown = false;
     syncPinBig(marker);
 
@@ -438,8 +449,8 @@ export function updateMarkerIconForLocation(location) {
   const marker = getMarkerByLocationId(location.ID);
   if (!marker) return;
 
-  if (markerStateManager.isAnyHoverActive(marker.locationId)) return;
-  marker.setIcon(icons[AppConfig.statusIconKey(location)]);
+  if (hovered(marker)) return;
+  marker.setIcon(icons[AppConfig.statusIconKey(statusOf(marker) ?? location)]);
   if (marker.isPopupOpen()) {
     const popup = marker.getPopup();   // nur den Inhalt erneuern: Schließen und Öffnen ließe das Popup flackern
     popup.update();
@@ -469,7 +480,7 @@ function setStickyPopup(marker) {
   }
   currentStickyMarker = marker;
   isPopupSticky = true;
-  requestAnimationFrame(() => { if (currentStickyMarker === marker) appContext.searchHeader?.listingCore.setSticky(marker.locationId); });   // nach dem Markieren und Rollen der Liste
+  requestAnimationFrame(() => { if (currentStickyMarker === marker) appContext.searchHeader?.listingCore.setSticky(marker.activeId ?? marker.locationId); });   // nach dem Markieren und Rollen der Liste
 }
 
 // ─── Init-Wrapper ───────────────────────────────────────────────────────────

@@ -469,6 +469,7 @@ export class SearchHeader {
     const isCompact = isPhone() || isTouch();   // auch das schmale Desktop-Fenster
     const marker = this._findMarker(location);
     if (marker) {
+      marker.activeId = location.ID;   // ein Pin für mehrere Einträge: markiert bleibt der angeklickte
       if (isCompact) this._bringMarkerIntoView(marker, () => this._openPopup(marker));
       else this._openPopup(marker);
     }

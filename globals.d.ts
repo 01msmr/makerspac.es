@@ -42,6 +42,8 @@ declare module 'leaflet' {
     _isTemporarilyUnclustered?:  boolean;
     _retainPopup?:               boolean;
     locationId?:                 number;
+    locationIds?:                number[];   // ein Pin je Punkt: alle Einträge darauf
+    activeId?:                   number;     // in der Liste angeklickter Eintrag dieses Pins
   }
   interface Popup   { _container?: HTMLElement }
   interface Path    { _path?: SVGPathElement }
