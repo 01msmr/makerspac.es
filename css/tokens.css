@@ -21,19 +21,16 @@
   --radius-mini: 4px;     /* Knöpfchen, Häkchen, kleine Marken */
   --radius-pill: 999px;   /* rundum rund, gleich welche Höhe */
 
-  /* ── Schrift: zwei Grundgrößen je Bauteil, darauf fünf Stufen (em = relativ zur Grundgröße des Bauteils). Nichts dazwischen (Wächter tests/design-tokens.test.js) ── */
-  --fs-base: 16px;            /* Seite, Liste, Fenster */
-  --fs-base-compact: 13px;    /* Popup, Tooltip, enge Handy-Liste */
-  --fs-s: .75em;              /* Kleingedrucktes, Zähler */
-  --fs-m: .9em;               /* Nebentext */
-  --fs-l: 1.1em;              /* Namen, Hervorgehobenes */
-  --fs-xl: 1.4em;             /* Überschriften */
-  --fs-xxl: 1.8em;            /* große Überschrift */
-
-  /* ── Symbole: s = gehört zu einem Text oder sitzt in einer Pille, m = ist selbst der Knopf, l = große Knöpfe und Flaggen ── */
-  --icon-s: 14px;
-  --icon-m: 18px;
-  --icon-l: 22px;
+  /* Schrift: fünf Stufen zur einen Basis (Browser-Einstellung, 16 px): 11 · 13 · 16 · 20 · 28 px; sonst nur 1em (Wächter design-tokens) */
+  --fs-xs: .6875rem;
+  --fs-s: .8125rem;
+  --fs-m: 1rem;
+  --fs-l: 1.25rem;
+  --fs-xl: 1.75rem;
+  /* Symbole 14 · 18 · 22 px: s = bei Text oder in Pille, m = selbst der Knopf, l = große Knöpfe, Flaggen */
+  --icon-s: .875rem;
+  --icon-m: 1.125rem;
+  --icon-l: 1.375rem;
 
   /* ── Schatten, die mehrfach vorkommen (Farbe wechselt mit Hell/Dunkel: main-layout.css) ── */
   --shadow-card: 0 4px 8px 1px var(--shadow-color);

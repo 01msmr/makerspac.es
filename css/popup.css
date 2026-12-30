@@ -148,7 +148,7 @@
   margin: 6px 14px;
   overflow: hidden;
   color: var(--popup-text);
-  font: 600 var(--fs-base-compact)/20px var(--font-family);
+  font: 600 var(--fs-s)/20px var(--font-family);
   text-align: center;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -243,7 +243,7 @@ hr {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: var(--fs-l);
+  font-size: var(--fs-s);
   color: var(--status-color);
 }
 
@@ -327,7 +327,7 @@ a#titleurl:hover h3.space-unknown .fas {
   margin: 6px 0 1px;
   padding: 0;
   list-style: none;
-  font-size: 1em;
+  font-size: var(--fs-s);
   line-height: 15px;
   white-space: nowrap;
   color: var(--popup-muted);
@@ -337,7 +337,7 @@ a#titleurl:hover h3.space-unknown .fas {
   width: 14px;
   margin-right: 4px;
   text-align: center;
-  font-size: var(--fs-m);
+  font-size: var(--fs-xs);
 }
 
 .listing-workshops[aria-label]::after {
@@ -392,7 +392,7 @@ a#titleurl:hover h3.space-unknown .fas {
   display: grid;
   gap: 2px;   /* durchsichtige Trennlinie: hier scheint das Popup durch */
   margin: 6px 0;
-  font-size: 1em;
+  font-size: var(--fs-s);
   line-height: 1.5;
 }
 
@@ -443,7 +443,7 @@ a.popup-visit-row:active > i { color: white; }
 /* Zu wenig Platz über UND unter dem Pin (viele Werkstätten, kleines Fenster): enger setzen (marker-manager.js adjustPopupPosition) */
 .popup-tight a#url { margin-bottom: -8px; }
 .popup-tight .leaflet-popup-content { margin-block: 7px; }   /* das größte Popup passt so auch in das kleine Fenster eines Handy-Browsers */
-.popup-tight .popup-workshops { row-gap: 0; margin: 4px 0; font-size: 1em; line-height: 13px; }
+.popup-tight .popup-workshops { row-gap: 0; margin: 4px 0; font-size: var(--fs-s); line-height: 13px; }
 .popup-tight .popup-visit { line-height: 1.35; }
 .leaflet-container .popup-tight .popup-visit-row { padding-block: 2px; }
 
@@ -533,7 +533,7 @@ a.popup-visit-row:active > i { color: white; }
 }
 
 /* Flagge vor der PLZ, ohne Rand so hoch wie ihre Ziffern; overflow + margin setzen sie auf die Grundlinie, der Rand steht darunter über */
-.popup-flag { font-size: var(--fs-s); overflow: hidden; margin-bottom: -1px; }
+.popup-flag { font-size: var(--fs-xs); overflow: hidden; margin-bottom: -1px; }
 /* Mehrere Einträge auf einem Pin: ein Popup, ohne inneren Abschluss; nur der letzte Abschnitt trägt die runde Unterkante */
 .leaflet-popup-content .popup-space:not(:last-child) a#url { margin-bottom: 0; border-radius: 0; }
 .popup-space ~ .popup-space { margin: 6px -17px 0; padding: 9px 17px 0; border-top: 1px solid var(--outline-color); }   /* Trenner: dieselbe Linie wie der Rand, über die volle Breite */

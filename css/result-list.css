@@ -105,7 +105,7 @@
 /* ═══ Länder-Überschriften ═══ */
 .country-group-header {
   font-family: var(--font-family);
-  font-size: var(--fs-m);
+  font-size: var(--fs-s);
   padding: 2px 16px;
   background-color: var(--dropdown-border);   /* Grenze, kein Inhalt: grauer Balken (hell hell-, dunkel dunkelgrau), deutlich vor den Einträgen */
   border-bottom: 2px solid var(--dropdown-border);
@@ -167,7 +167,7 @@
 .country-group-header .country-count {
   color: var(--text-color);
   font-weight: normal;
-  font-size: var(--fs-s);
+  font-size: var(--fs-xs);
   flex-grow: 1;
   text-align: right;
   padding-right: 4px;
@@ -185,7 +185,7 @@
   cursor: pointer;
   color: var(--text-color);
   opacity: 0.6;
-  font-size: var(--fs-l);
+  font-size: var(--fs-m);
   transition: opacity var(--dur-quick), transform 0.1s;
 }
 
@@ -311,7 +311,7 @@
     right: 3px;
     min-width: var(--item-icon);
     text-align: center;
-    font-size: var(--fs-s);
+    font-size: var(--fs-xs);
     font-style: italic;
     color: white;
     opacity: 0.66;
@@ -335,7 +335,6 @@
   }
 
 
-  #suggestions-dropdown .listing-item { font-size: var(--fs-base-compact); }
   #suggestions-dropdown .listing-item-name {
     padding-bottom: 3px;   /* Stadtzeile auf der Höhe der laufenden Nummer */
     font-size: var(--fs-s);
@@ -350,7 +349,7 @@
   }
 
   #suggestions-dropdown .listing-item-address { gap: var(--item-gap); }
-  #suggestions-dropdown .listing-item-details { font-size: var(--fs-s); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #suggestions-dropdown .listing-item-details { font-size: var(--fs-xs); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   /* PLZ + Stadt: reicht der Platz nicht für beides, bricht die PLZ in eine (abgeschnittene) zweite Zeile um —
      row-reverse + order: Stadt wird zuerst gesetzt, PLZ steht visuell davor; justify-content hält links bündig */
@@ -449,10 +448,8 @@
 @media (min-width: 600px) and (pointer: coarse) {
   /* 3 Spalten × 4 Zeilen Dropdown-Grid (Portrait) */
   #suggestions-dropdown .listing-item { height: 44px; padding: 6px 3px; }
-  #suggestions-dropdown :is(.listing-item-name, .listing-status-icon) { font-size: var(--fs-m); }
+  #suggestions-dropdown :is(.listing-item-name, .listing-status-icon) { font-size: var(--fs-s); }
 
-  #suggestions-dropdown .listing-item { font-size: var(--fs-base); }
-  #suggestions-dropdown .listing-item::after { font-size: var(--fs-s); }
   #suggestions-dropdown.is-active {
     grid-template-columns: repeat(3, 1fr);
     grid-auto-rows: 44px;

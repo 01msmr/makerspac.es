@@ -272,7 +272,7 @@ a {
 }
 
 .loading {
-  font-size: var(--fs-l);
+  font-size: var(--fs-m);
 }
 
 .error {
@@ -282,7 +282,7 @@ a {
 
 .error-title {
   font-weight: 600;
-  font-size: var(--fs-l);
+  font-size: var(--fs-m);
   color: var(--error-text);
   margin-bottom: 8px;
 }

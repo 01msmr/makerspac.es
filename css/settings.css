@@ -81,7 +81,7 @@
 }
 
 .settings-title-header .settings-header-content span {
-  font-size: var(--fs-xl);
+  font-size: var(--fs-l);
 }
 
 /* Überschriften ohne Funktion (kein aktives Element) leiser als die Zeilen: Titel, Zahnrad, „Mehr zu makerspac.es“ */
@@ -130,7 +130,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: var(--fs-m);
+  font-size: var(--fs-s);
   font-weight: normal;
   color: var(--text-color);
   flex-shrink: 0;
@@ -264,7 +264,7 @@
 
 .sync-dialog h2 {
   margin: 0 0 20px 0;
-  font-size: var(--fs-xl);
+  font-size: var(--fs-l);
   color: var(--text-color);
 }
 
@@ -281,7 +281,7 @@
   border: none;
   border-radius: var(--radius-small);
   cursor: pointer;
-  font-size: 1em;
+  font-size: var(--fs-m);
   font-weight: 600;
   transition: all var(--dur-quick) ease;
   display: inline-flex;
@@ -335,7 +335,7 @@
 
 /* Trenner zwischen Überschrift und erstem Link (zugeklappt auf Touch: aus, s. .is-collapsed) */
 
-.settings-more-heading .settings-header-content span { font-size: var(--fs-l); }
+.settings-more-heading .settings-header-content span { font-size: var(--fs-m); }
 
 /* wie der Titel „Einstellungen“ (1.4em), nur kleiner */
 

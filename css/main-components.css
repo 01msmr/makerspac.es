@@ -19,7 +19,7 @@
 /* Microtip Farben (zentral ueberschrieben) */
 [aria-label][role~="tooltip"]::after {
   font-family: var(--font-family);
-    font-size: var(--fs-base-compact);  /* Fixe Textgröße */
+    font-size: var(--fs-s);  /* Fixe Textgröße */
     line-height: 16px;  /* Fixe Zeilenhöhe */
     font-weight: 600;  /* Einheitliche Dicke */
   color: var(--microtip-color);
@@ -192,7 +192,7 @@
   pointer-events: auto;
   cursor: default;
   color: var(--popup-text);
-  font: 600 var(--fs-base-compact)/19px var(--font-family);
+  font: 600 var(--fs-s)/19px var(--font-family);
   box-shadow: none;   /* s. ::after */
 }
 .cluster-names::after {   /* Schatten: beginnt schon unter dem Rand (3 px): an der Naht zum Kegel derselbe Ton */
@@ -479,7 +479,7 @@
   align-items: center;
   justify-content: center;
   text-align: center;
-  font-size: var(--fs-m);
+  font-size: var(--fs-s);
   font-weight: bold;
   pointer-events: none;
   z-index: var(--z-hint);

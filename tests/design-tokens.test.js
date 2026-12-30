@@ -77,8 +77,8 @@ test('Schriftgrößen: nur die Stufen aus tokens.css, sonst 1em/inherit oder ein
   for (const f of readdirSync(dir).filter(f => f.endsWith('.css') && f !== 'tokens.css')) {
     for (const [i, line] of readFileSync(new URL(f, dir), 'utf8').split('\n').entries()) {
       if (line.includes('Ausnahme:')) continue;
-      const sizes = [...line.matchAll(/font-size:\s*([^;}]+)/g)].map(m => m[1].replace('!important', '').trim());
-      const short = /\bfont:\s[^;]*\d(px|em)[ /]/.test(line);
+      const sizes = [...line.matchAll(/(?<![-\w])font-size:\s*([^;}]+)/g)].map(m => m[1].replace('!important', '').trim());
+      const short = /(?<![-\w])font:\s+(?:[a-z0-9]+\s+)*[0-9.]+(px|em|rem)\b/.test(line);
       if (short || sizes.some(v => !/^(var\(--(fs|icon|close|microtip)-|calc\(var\(|1em$|inherit$)/.test(v))) bad.push(`${f}:${i + 1}`);
     }
   }

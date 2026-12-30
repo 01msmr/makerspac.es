@@ -18,7 +18,7 @@
 
 .addspace-label {
   display: block;
-  font-size: var(--fs-m);
+  font-size: var(--fs-s);
   font-weight: 600;
   margin: 12px 0 4px;
   color: var(--text-color);
@@ -94,7 +94,7 @@
 .addspace-map-addr-text,
 .addspace-map-addr-btn {
   font-weight: bold;
-  font-size: var(--fs-l);
+  font-size: var(--fs-m);
   line-height: 1.4;
   padding: 4px 10px;
   border-radius: var(--radius-mini);
@@ -167,7 +167,7 @@
 .addspace-street-item {
   padding: 8px 12px;
   cursor: pointer;
-  font-size: var(--fs-m);
+  font-size: var(--fs-s);
   color: var(--text-color);
 }
 
@@ -191,7 +191,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: var(--fs-m);
+  font-size: var(--fs-s);
   cursor: pointer;
 }
 
@@ -209,7 +209,7 @@
   border: none;
   padding: 10px 24px;
   border-radius: var(--radius-small);
-  font-size: 1em;
+  font-size: var(--fs-m);
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
@@ -221,7 +221,7 @@
 .addspace-submit-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
 .addspace-status {
-  font-size: var(--fs-m);
+  font-size: var(--fs-s);
   color: var(--text-muted);
 }
 
@@ -301,7 +301,7 @@
 /* ── Enrichment warning ── */
 
 .addspace-enrich-warning {
-  font-size: var(--fs-m);
+  font-size: var(--fs-s);
   color: var(--warn-text);
   margin: 4px 0 8px;
   padding: 6px 10px;

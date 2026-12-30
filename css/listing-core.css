@@ -152,7 +152,7 @@
   margin-left: 8px;
   padding: 3px 6px;
   border-radius: 6px;
-  font-size: var(--fs-m);
+  font-size: var(--fs-s);
   background: var(--status-fill, var(--text-color));
   color: white;
   font-weight: bold;
@@ -173,7 +173,7 @@
   flex-shrink: 0;
   margin-left: auto;
   padding-right: 2px;
-  font-size: var(--fs-l);
+  font-size: var(--fs-m);
   font-weight: bold;
   color: var(--status-color, var(--text-color));
   white-space: nowrap;

@@ -9,7 +9,7 @@
 .place-picker { position: fixed; z-index: var(--z-sheet-top); min-width: 260px; font-family: var(--font-family); padding: 4px 0; border: 1px solid var(--search-outline); border-radius: var(--radius-card); background: var(--dropdown-bg); color: var(--text-color); box-shadow: 0 4px 16px var(--shadow-color); }
 .place-picker-head { padding: 2px 10px 4px; font-size: var(--fs-s); opacity: 0.7; }
 .place-picker-list { overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y mandatory; }
-.place-picker-row { display: block; box-sizing: border-box; width: 100%; height: 34px; padding: 0 10px; border: 0; background: none; color: inherit; font: inherit; font-size: var(--fs-m); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+.place-picker-row { display: block; box-sizing: border-box; width: 100%; height: 34px; padding: 0 10px; border: 0; background: none; color: inherit; font: inherit; font-size: var(--fs-s); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
 .place-picker-row:hover, .place-picker-row:focus-visible { background: var(--space-hover-fill); color: white; }
 .place-picker-row.is-page { scroll-snap-align: start; scroll-snap-stop: always; }
 }

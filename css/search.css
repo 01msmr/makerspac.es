@@ -253,7 +253,7 @@
     color: var(--text-color);
     pointer-events: none;
     z-index: 3;
-    font-size: var(--fs-m);
+    font-size: var(--fs-s);
   }
 
   /* Mobile-UI: Such-Pille behält ihre bisherigen Ränder (kein Outline-Stil) */
@@ -374,7 +374,7 @@
     background: black;
     color: white;
     font-family: var(--font-family);
-    font-size: var(--fs-m);
+    font-size: var(--fs-s);
     font-weight: 500;
     white-space: nowrap;
     overflow: hidden;

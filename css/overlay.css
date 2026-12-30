@@ -112,7 +112,7 @@
   cursor: pointer;
   padding: 12px 14px 8px;
   border-radius: 16px 16px 0 0;
-  font-size: 1em;
+  font-size: var(--fs-m);
   font-weight: 600;
   display: flex;
   align-items: center;
@@ -176,7 +176,7 @@
 
 .embed-modal-header h2 {
   margin: 0;
-  font-size: var(--fs-xl);
+  font-size: var(--fs-l);
   line-height: 40px;
   color: var(--text-color);
 }
@@ -192,12 +192,12 @@
   padding: 8px 12px;
   border: 1px solid var(--outline-color);
   border-radius: var(--radius-card);
-  font-size: var(--fs-m);
+  font-size: var(--fs-s);
 }
 
 .embed-tab-intro {
   margin: 0;
-  font-size: 1em;
+  font-size: var(--fs-m);
   line-height: 1.5;
 }
 
@@ -233,7 +233,7 @@
 .about-features b { display: block; }
 
 .embed-h3 {
-  font-size: var(--fs-l);
+  font-size: var(--fs-m);
   margin: 2.5em 0 6px;
   color: var(--text-color);
   padding: 0 0 4px;
@@ -248,13 +248,13 @@
   border-radius: var(--radius-pill);
   text-decoration: none;
   font-weight: 700;
-  font-size: 1em;
+  font-size: var(--fs-m);
 }
 
 .embed-cta-link:hover { opacity: 0.85; }
 
 .embed-h4 {
-  font-size: 1em;
+  font-size: var(--fs-m);
   font-weight: 600;
   margin: 18px 0 8px;
   color: var(--text-color);
@@ -313,7 +313,7 @@
   color: var(--code-text);
   padding: 14px 60px 14px 14px;
   border-radius: var(--radius-small);
-  font-size: var(--fs-s);
+  font-size: var(--fs-xs);
   margin: 0;
   overflow-x: auto;
   white-space: pre-wrap;
@@ -343,7 +343,7 @@
   width: 100%;
   border-collapse: collapse;
   margin: 8px 0 24px;
-  font-size: var(--fs-m);
+  font-size: var(--fs-s);
 }
 
 .embed-param-table th,
@@ -362,7 +362,7 @@
   background: var(--dropdown-alt-bg);
   padding: 1px 5px;
   border-radius: 3px;
-  font-size: var(--fs-m);
+  font-size: var(--fs-xs);
 }
 
 /* Pills */
@@ -373,7 +373,7 @@
   color: white;
   background: var(--neutral-btn);
   border-radius: var(--radius-card);
-  font-size: var(--fs-s);
+  font-size: var(--fs-xs);
   font-weight: bold;
   vertical-align: middle;
 }
@@ -401,6 +401,6 @@
   background: var(--dropdown-alt-bg);
   padding: 1px 5px;
   border-radius: 3px;
-  font-size: var(--fs-m);
+  font-size: var(--fs-s);
 }
 }

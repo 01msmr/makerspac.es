@@ -101,7 +101,7 @@
   --microtip-transition-duration: 0.1s;
   --microtip-transition-delay: var(--dur-base);
   --microtip-transition-easing: ease-out;
-  --microtip-font-size: 12px;   /* Ausnahme: Grundgröße der Karte */
+  --microtip-font-size: var(--fs-s);
   --microtip-font-weight: 600;
   --microtip-background-color: rgba(255, 255, 32, .92);
   --microtip-color: black;
@@ -312,7 +312,7 @@ body {
 .cluster-name.cluster-more:hover { background: var(--dropdown-bg); }   /* nur der Kreis färbt sich, die Klickfläche bleibt die ganze Zeile */
 .cluster-more.is-up { top: 0; }
 .cluster-more.is-down { bottom: 0; }
-.cluster-name.cluster-more i { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; font-size: 11px; background: var(--status-fill); color: white; transition: none; }   /* Ausnahme: Zahl im Pin, an die Pin-Größe gebunden */
+.cluster-name.cluster-more i { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; font-size: 11px; background: var(--status-fill); color: white; transition: none; }   /* Ausnahme: Zeichen an die Pin-Größe gebunden */
 @media (prefers-reduced-motion: no-preference) {
   .cluster-names-view { scroll-behavior: smooth; }
   /* Sie wächst aus der Kreismitte, also unter dem Zeiger durch: sonst bliebe eine Zeile markiert, auf der er gar nicht steht */

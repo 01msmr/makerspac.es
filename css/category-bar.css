@@ -35,7 +35,7 @@
   background-color: var(--space-hover-fill);
   color: white;
   border-radius: var(--radius-pill);
-  font-size: var(--fs-m);
+  font-size: var(--fs-s);
   font-weight: 300;
   cursor: pointer;
   white-space: nowrap;
@@ -65,7 +65,7 @@
   justify-content: center;
   background: var(--space-closed-fill);
   color: white;
-  font-size: var(--fs-s);
+  font-size: var(--fs-xs);
   opacity: 0;
   cursor: pointer;
   pointer-events: none;
@@ -166,7 +166,7 @@ body:has(> .filter-popover) .active-filters-section [role~="tooltip"]::after { o
   font-family: var(--font-family);
   padding: 4px 12px;
   cursor: pointer;
-  font-size: var(--fs-m);
+  font-size: var(--fs-s);
   border-bottom: 1px solid var(--dropdown-border);
   color: var(--text-color);
   background-color: var(--dropdown-bg);
@@ -188,7 +188,7 @@ body:has(> .filter-popover) .active-filters-section [role~="tooltip"]::after { o
 
 .country-total-count {
   color: var(--hover-text-color);
-  font-size: var(--fs-m);
+  font-size: var(--fs-s);
   margin-left: 4px;
 }
 
