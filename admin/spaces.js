@@ -133,6 +133,9 @@ async function reload({ quiet = false, rerender = true } = {}) {
 }
 
 // ─── Bearbeiten-Auswahl (Radio) ──────────────────────────────────────────
+/** Kurzwörter der Auswahlzeile, damit sie in eine Zeile passt (der volle Name steht im Tooltip) */
+const MODE_SHORT = { all: 'All', workshops: 'shops', calendar: 'cal', spaceapi: 'API', weekly: 'meet', init: 'init' };
+
 function buildModeBar() {
   const bar = $('sp-mode');
   bar.querySelectorAll('label').forEach(l => l.remove());
@@ -140,8 +143,8 @@ function buildModeBar() {
     const label = document.createElement('label');
     const input = Object.assign(document.createElement('input'), { type: 'radio', name: 'sp-mode', value: f.key, checked: state.mode === f.key });
     input.addEventListener('change', () => setMode(f.key));
-    label.append(input, ` ${f.label}`);
-    label.title = 'Pfeiltasten ← →';
+    label.append(input, ` ${MODE_SHORT[f.key] ?? f.label}`);
+    label.title = `${f.label} — Pfeiltasten ← →`;
     bar.append(label);
   });
   bar.hidden = false;
