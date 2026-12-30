@@ -27,7 +27,7 @@ const NAV_STEP_MS      = () => 2000 + Math.random() * 1000;  // 2–3 s between 
 
 // ─── DemoMode-only constants ──────────────────────────────────────────────────
 
-const INACTIVITY_MS    = 3 * 60 * 1000;   // 3 min until auto-start
+const INACTIVITY_MS    = 3 * 60 * 1000;   // 3 min until restart (only after /demo, see _armed)
 const CITY_PAUSE_MS    = 2000;             // pause after results appear
 const NAV_STEP_PINNED  = 5000;             // ms between steps for pinned cities
 const CLEAR_PAUSE_MS   = 1500;             // gap before next city
@@ -353,6 +353,7 @@ export class DemoMode extends _DemoBase {
     /** @type {ReturnType<typeof setTimeout> | undefined} */ this._loopT = undefined;
     /** @type {ReturnType<typeof setTimeout> | undefined} */ this._inactT = undefined;
     this._runOnce = false;
+    this._armed = false;   // von selbst startet die Demo nie: erst nach „/demo“ (Messebetrieb) kommt sie nach Ruhe wieder
     this._initInactivity();
     this._initCommandTrigger();
   }
@@ -386,6 +387,7 @@ export class DemoMode extends _DemoBase {
     const reset = () => {
       if (_runningDemo) return;
       clearTimeout(this._inactT);
+      if (!this._armed) return;
       this._inactT = setTimeout(() => this.start(), INACTIVITY_MS);
     };
     ['pointermove', 'keydown', 'mousedown', 'touchstart', 'wheel']
@@ -408,6 +410,7 @@ export class DemoMode extends _DemoBase {
       if (bar.value.trim() === '/demo') {
         bar.value = '';
         bar.dispatchEvent(new Event('input', { bubbles: true }));
+        this._armed = true;
         this.start();
       }
     });

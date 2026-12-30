@@ -149,7 +149,7 @@
 | `popup-builder.js` | Gemeinsamer Popup-HTML-Builder (main map + embed); `editable: true` (nur Hauptkarte) rendert in der Titelzeile (`.popup-title-row`, direkt hinter dem Namen-Link, vor dem Lesezeichen) den Stift `.popup-edit`. Aufbau nach Bedeutung: Was? = Name + Werkstätten, Wann/Wo? = weißes Feld `.popup-visit` | `buildPopupHTML()` |
 | `popup-scale.js` | lazy: Popups wachsen aus der Pfeilspitze und schrumpfen dorthin (nur über `popupopen`/`popupclose`/`popupdismiss`/`popupstay`, ohne Bedienlogik; `.popup-leaving` fängt nichts ab) | `initPopupScale` |
 | `smooth-zoom.js` | Lazy: Mausrad/Trackpad zoomen stufenlos (setzt `zoomSnap` auf 0); nutzt interne Leaflet-Funktionen (`_move` u. a.) | `initSmoothZoom` |
-| `demo-mode.js` | Attract-/Kiosk-Demo (DemoMode, OpenDemoMode, TodayDemoMode); im Hintergrund enden Demo und Frist | `DemoMode`, `OpenDemoMode`, `TodayDemoMode` (export) |
+| `demo-mode.js` | Attract-/Kiosk-Demo (DemoMode, OpenDemoMode, TodayDemoMode); nie von selbst, erst nach `/demo` mit Neustart nach Ruhe; im Hintergrund enden Demo und Frist | `DemoMode`, `OpenDemoMode`, `TodayDemoMode` (export) |
 | `error-monitor.js` | Globales Error-Logging | `errorMonitor` (export) |
 | `error-overlay.js` | Fehler-Anzeige für die Entwicklung (nur localhost, nachgeladen) | `showErrors` |
 | `spaceapi-static.js` | SpaceAPI-Status-Verarbeitung | `StaticSpaceAPI` (export) |
