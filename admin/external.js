@@ -7,7 +7,7 @@ import { WEEKDAY_NAMES } from '../js/data/date-utils.js';
 import { timeText } from '../js/shared/space-fields.js';
 import { actionBar } from './actions.js';
 import { FIELD, currentValue } from './spaces-lib.js';
-import { WEEKDAYS as DAY_CHOICES, ADDRESS, BASE, el, openLink, editRow, grouped } from './rows.js';
+import { WEEKDAYS as DAY_CHOICES, ADDRESS, BASE, el, openLink, editRow } from './rows.js';
 import { pairIncomplete, submissionProblems, withScheme, isoDate } from '../js/shared/submission-check.js';
 import { formBoxes, formEdits, rewriteFormBody, senderOf, PROBLEM_LABEL } from './admin-lib.js';
 
@@ -105,7 +105,7 @@ export function externalRows(item, space, ctx) {
   const boxes = formBoxes(item.body);
   const full = el('tr', { className: 'extern extern-head' }, el('td', { colSpan: 4 },
     el('strong', { className: 'sender', textContent: senderOf(item) || 'Eigene Einsendung' }), space ? ' Änderungsvorschlag ' : ' Neuer Space ',
-    openLink(item.html_url, `#${item.number} ↗︎`), ' · ungeprüft – Links erst ansehen, dann öffnen'));
+    openLink(item.html_url, `#${item.number}`), ' · ungeprüft – Links erst ansehen, dann öffnen'));
   // Wiedervorlage: die Übernahme ist gescheitert → Grund direkt an der Einsendung
   const failed = (item.labels || []).some(l => (l?.name ?? l) === PROBLEM_LABEL);
   if (failed) {
@@ -127,7 +127,7 @@ export function externalRows(item, space, ctx) {
   const rows = fields.filter(f => f.row).map(f => f.row.tr);
   const result = resultOf(fields);
 
-  const map = openLink('', 'Adresse auf der Karte ↗︎');
+  const map = openLink('', 'Adresse auf der Karte');
   const syncMap = () => { map.href = mapUrl([`${result('street')} ${result('number')}`.trim(), `${result('plz')} ${result('city')}`.trim(), result('country')].filter(Boolean).join(', ')); };
   for (const tr of rows) tr.addEventListener('input', syncMap);
   syncMap();
@@ -153,5 +153,5 @@ export function externalRows(item, space, ctx) {
   };
   const reject = () => run('reject', () => ctx.gh(`/repos/${REPO}/issues/${item.number}`, { method: 'PATCH', body: { state: 'closed', state_reason: 'not_planned' } }));
   const actions = el('tr', { className: 'extern extern-actions' }, el('td', { colSpan: 4 }, map, ' ', message, bar.el));
-  return [full, ...grouped(rows), actions];
+  return [full, ...rows, actions];
 }

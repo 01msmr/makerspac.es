@@ -3,7 +3,7 @@
 // Daten schreibt ausschließlich der Apply-Workflow (adr/006).
 import { actionBar, actionForKey } from './actions.js';
 import { externalRows, ownBaseRows } from './external.js';
-import { WEEKDAYS, dayName, currentText, buildInputs, syncWeeklyTime, readValue, writeValue, markChanged, rowShell, el, isHttp, grouped, curValue, linkHeading } from './rows.js';
+import { WEEKDAYS, dayName, currentText, buildInputs, syncWeeklyTime, readValue, writeValue, markChanged, rowShell, el, isHttp, curValue, linkHeading } from './rows.js';
 import { externalUpdate } from './admin-lib.js';
 import { applyEnrichment } from '../js/data/enrichment-merge.js';
 import { swap } from './swap.js';
@@ -243,7 +243,7 @@ function evidenceFor(key, sp) {
         const why = weakEvidence(r, quotes[r.type]), cell = tr.insertCell();
         if (why) { tr.className = 'warn'; cell.append(el('strong', { className: 'ev-weak', textContent: `⚠ ${why} — bitte prüfen` })); }
         cell.append(quotes[r.type] ?? '');
-        for (const { label, url } of sourceLinks(r.sources, sp.website)) cell.append(pageLink(`${label} ↗︎`, url, 'Fundstelle', 'ev-src'));
+        for (const { label, url } of sourceLinks(r.sources, sp.website)) cell.append(pageLink(label, url, 'Fundstelle', 'ev-src ext-open'));
       }
       kids.push(t);
     }
@@ -342,7 +342,7 @@ function buildRow(f, sp, restore) {
   const inputs = buildInputs(f.key, initial);
   if (p) {
     const hint = document.createElement('small'); hint.className = 'row-hint';
-    const a = Object.assign(document.createElement('a'), { href: p.url, target: '_blank', rel: 'noopener noreferrer', textContent: `#${p.number} ↗︎` });
+    const a = Object.assign(document.createElement('a'), { href: p.url, target: '_blank', rel: 'noopener noreferrer', textContent: `#${p.number}`, className: 'ext-open' });
     hint.append(el('strong', { textContent: PROPOSED }), ' · Vorschlag ', a, p.confidence ? ` · ${p.confidence}` : '');
     inp.append(hint);   // Überschrift über dem neuen Wert; links steht „Bisher“
     cur.prepend(el('small', { className: 'cur-label', textContent: NOW }));
@@ -398,7 +398,7 @@ function show(restore = null) {
   state.base = item ? null : ownBaseRows(applyEnrichment(state.locations.get(id), state.enrichment[String(id)]));
   const baseRows = state.base?.rows.map(r => r.tr) ?? [];
   if (state.mode !== 'all') for (const tr of baseRows) tr.dataset.off = 'true';
-  $('sp-rows').replaceChildren(...(item ? outside : [...grouped(baseRows), ...trs]));
+  $('sp-rows').replaceChildren(...(item ? outside : [...baseRows, ...trs]));
   $('sp-card').classList.toggle('has-extern', !!item);
   $('sp-card').classList.toggle('only-extern', !!item);   // dann gilt nur die Leiste unten der Einsendung
   syncBar();

@@ -293,7 +293,7 @@ function renderList(key) {
     // Fremdes: keine Webseite aus dem Text verlinken oder gar selbsttätig ins Seitenfenster laden
     const page = sender ? null : itemPage(it, state.locations);
     if (page) {
-      li.append(' · ', pageLink(`${page.replace(/^https?:\/\/(www\.)?/, '').split('/')[0]} ↗︎`, page, `#${it.number}`));
+      li.append(' · ', pageLink(page.replace(/^https?:\/\/(www\.)?/, '').split('/')[0], page, `#${it.number}`, 'pane-link ext-open'));
       first ??= [page, `#${it.number}`];
     }
     // Fremder neuer Space: dieselben änderbaren Zeilen wie im Reiter „Spaces“

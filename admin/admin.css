@@ -125,7 +125,6 @@ body.swap :is(#spaces-view, #in-layout, #sp-title) { visibility: hidden; }
 .sender { background: var(--space-unknown); color: #000; border-radius: 4px; padding: 0 .4em; font-weight: 700; white-space: nowrap; }
 .card.has-extern { border: 3px solid var(--space-unknown); }
 tr.extern-actions > td { border-bottom: 4px solid var(--space-unknown); padding-bottom: .6rem; }
-.ext-open:not(th *, td.cur *) { margin-left: .5rem; white-space: nowrap; }
 .sp-rows { border-collapse: collapse; width: 100%; margin-top: .4rem; }
 .sp-rows :is(th, td) { text-align: left; vertical-align: top; padding: .3rem .5rem; }
 .sp-rows td.cur:empty, .sp-rows input[type="checkbox"] + span:empty { display: none; }

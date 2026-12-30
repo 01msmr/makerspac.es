@@ -64,9 +64,10 @@
 /* Name und Links zur Prüfung in Textfarbe (hell wie dunkel gut lesbar); der Unterstrich zeigt den Link */
 .extern a { color: var(--text-color); text-underline-offset: 3px; }
 /* Name = Link zur Webseite: gefüllt wie ein Knopf, hell wie dunkel */
-#sp-title a[href] { display: inline-block; padding: .3rem .8rem; border-radius: 999px; background: var(--focus-color); color: #fff; text-decoration: none; }
-#sp-title a[href]::after { content: "\f08e"; margin-left: .45em; font-family: "Font Awesome 7 Free"; font-weight: 900; font-size: .85em; }   /* Link-Zeichen aus dem Icon-Subset */
-#sp-title a[href]:hover { filter: brightness(1.12); }
+:is(#sp-title a, a.ext-open)[href] { display: inline-block; padding: .15em .7em; border-radius: .9em; background: var(--focus-color); color: #fff; text-decoration: none; overflow-wrap: anywhere; }
+:is(#sp-title a, a.ext-open)[href]::after { content: "\f08e"; margin-left: .45em; font-family: "Font Awesome 7 Free"; font-weight: 900; font-size: .75em; vertical-align: .25em; }   /* externer Link: Pfeil rechts oben (Icon-Subset) */
+:is(#sp-title a, a.ext-open)[href]:hover { filter: brightness(1.12); }
+#sp-title a[href] { padding: .3rem .8rem; }
 #bar > #sp-title { flex: 0 1 auto; }
 #sp-meta { margin: 0 0 .5rem; color: var(--hover-text-color); }
 @media (min-width: 768px) { #sp-meta { float: left; margin: .3rem 1rem 0 0; line-height: 2.1rem; } #sp-free { clear: both; } }   /* Ort/Stand und Quell-Icons in einer Zeile */
@@ -301,11 +302,11 @@
   #bar.phone-head > .grow { display: none; }   /* sonst nimmt der Füller den Platz und die Suche steht nicht rechts */
   #bar.phone-head ~ #spaces-view #sp-modebar { display: none; }
 }
-/* Zusammengehörige Zeilen nebeneinander; reicht der Platz nicht, brechen sie von selbst um */
-:is(#sp-rows, .sp-rows), :is(#sp-rows, .sp-rows) tbody { display: flex; flex-wrap: wrap; align-content: flex-start; column-gap: 1rem; }
+/* Schlank (zwei Tabs nebeneinander am Laptop); nur kurze Paare stehen nebeneinander und brechen bei Platzmangel um */
+:is(#sp-rows, .sp-rows), :is(#sp-rows, .sp-rows) tbody { display: flex; flex-wrap: wrap; align-content: flex-start; column-gap: 1rem; max-width: 36rem; }
 :is(#sp-rows, .sp-rows) tr { flex: 1 1 100%; min-width: 0; }
-:is(#sp-rows, .sp-rows) tr.brk { height: 0; padding: 0; border: 0; }
-:is(#sp-rows, .sp-rows) tr:is([data-key="website"], [data-key="street"]) { flex: 3 1 18rem; }
-:is(#sp-rows, .sp-rows) tr:is([data-key="linkText"], [data-key="city"], [data-key="ext"]) { flex: 2 1 13rem; }
-:is(#sp-rows, .sp-rows) tr:is([data-key="number"], [data-key="plz"], [data-key="country"], [data-key="lat"], [data-key="long"]) { flex: 1 1 11rem; }
+:is(#sp-rows, .sp-rows) tr[data-key="street"] { flex: 3 1 18rem; }
+:is(#sp-rows, .sp-rows) tr[data-key="city"] { flex: 2 1 15rem; }
+:is(#sp-rows, .sp-rows) tr:is([data-key="number"], [data-key="plz"]) { flex: 1 1 11rem; }
+:is(#sp-rows, .sp-rows) tr:is([data-key="lat"], [data-key="long"]) { flex: 1 1 15rem; }
 }

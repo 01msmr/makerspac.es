@@ -131,7 +131,7 @@ export const ADDRESS = new Set(['street', 'number', 'plz', 'city', 'country']);
 
 export const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 export const isHttp = u => /^https?:\/\/\S+$/.test(u || '');
-export const openLink = (url, text = 'öffnen ↗︎') => el('a', { href: url, target: '_blank', rel: 'noopener noreferrer', textContent: text, className: 'ext-open' });
+export const openLink = (url, text = '') => el('a', { href: url, target: '_blank', rel: 'noopener noreferrer', textContent: text, className: 'ext-open' });
 const isRemoval = (key, v) => (key === 'workshops' ? !v.length : key === 'weekly' ? v.day === 'none' : key === 'disabled' ? v === true : v === '');
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
@@ -146,14 +146,9 @@ export function linkHeading(tr, key) {
   const sync = () => {
     const url = readValue(tr), ok = isHttp(url);
     if (ok) link.href = url; else link.removeAttribute('href');
-    link.textContent = ok ? `${title} ↗︎` : title;
   };
   tr.addEventListener('input', sync); tr.addEventListener('change', sync); sync();
 }
-
-/** Zusammengehöriges steht nebeneinander (umbrechen macht CSS); vor jeder Gruppe ein Umbruch, damit sich Gruppen nicht mischen */
-const GROUP_STARTS = new Set(['website', 'street', 'plz', 'lat']);
-export const grouped = trs => trs.flatMap(tr => (GROUP_STARTS.has(tr.dataset.key) ? [el('tr', { className: 'brk' }), tr] : [tr]));
 
 /** Gerüst jeder Zeile: Name · bisher · Eingabe · Häkchen */
 export function rowShell(key, title) {

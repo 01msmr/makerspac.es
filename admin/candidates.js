@@ -2,7 +2,7 @@
 // Pflicht: Name, Website, Adresse (Straße, PLZ, Ort) und Koordinaten (Pin auf der Karte); fehlt davon etwas, wird sie aus den Koordinaten vorgeschlagen (Photon/OpenStreetMap).
 // Schreibt NUR Issues (Text + Label „ok“, oder schließen); die ID vergibt erst tools/apply-newspace-issues.js beim Übernehmen.
 import { isoDate } from '../js/shared/submission-check.js';
-import { BASE, el, isHttp, rowShell, editRow, grouped } from './rows.js';
+import { BASE, el, isHttp, rowShell, editRow } from './rows.js';
 import { FIELD } from './spaces-lib.js';
 import { candidateMap, coordsOfAddress } from './candidate-map.js';
 import { actionBar, actionForKey } from './actions.js';
@@ -18,7 +18,7 @@ const later = new Set();   // „später“: ans Ende, bis die Seite neu geladen
 const history = [];   // eigene Entscheidungen für „zurück“: Issue-Nummer, Art, Stand davor
 let view = null;           // { box, ctx, item, rows, busy }
 
-const webLink = (url, text) => (isHttp(url) ? el('a', { href: url, target: '_blank', rel: 'noopener noreferrer', textContent: `${text} ↗︎` }) : '');
+const webLink = (url, text) => (isHttp(url) ? el('a', { href: url, target: '_blank', rel: 'noopener noreferrer', textContent: text, className: 'ext-open' }) : '');
 
 export function renderCandidates(box, ctx) {
   view = { box, ctx, item: null, rows: {}, busy: false };
@@ -71,15 +71,15 @@ function show() {
   map.inp.append(el('small', { className: 'row-hint', textContent: 'ziehen, klicken oder ' }, fromAddress), mapBox);
   const trs = rows.map(r => r.tr);
   trs.splice(rows.findIndex(r => r.key === 'long') + 1, 0, map.tr);
-  const form = el('form', { id: 'cand' }, el('table', { className: 'sp-rows' }, ...grouped(trs)), el('button', { type: 'submit', hidden: true }));
+  const form = el('form', { id: 'cand' }, el('table', { className: 'sp-rows' }, ...trs), el('button', { type: 'submit', hidden: true }));
   const check = () => {
     movePin();
     const v = values();
     errors.textContent = newSpaceErrors(v, ctx.locations()).join(' · ');
     const near = newSpaceNeighbours(v, ctx.locations());
     neighbours.textContent = near.length ? `Schon an dieser Adresse: ${near.join(', ')} — nur übernehmen, wenn es ein anderer Space ist.` : '';
-    const inPane = (url, text, title) => (/^https?:\/\//.test(url) ? pageLink(text, url, title) : '');
-    links.replaceChildren(inPane(v.website, 'Website ↗︎', 'Webseite'), ' ', inPane(v.events, 'Kalender ↗︎', 'Kalender'), ' ', webLink(v.spaceapi, 'SpaceAPI'), ' ', webLink(v.osm, 'OpenStreetMap'), ' ',
+    const inPane = (url, text, title) => (/^https?:\/\//.test(url) ? pageLink(text, url, title, 'pane-link ext-open') : '');
+    links.replaceChildren(inPane(v.website, 'Website', 'Webseite'), ' ', inPane(v.events, 'Kalender', 'Kalender'), ' ', webLink(v.spaceapi, 'SpaceAPI'), ' ', webLink(v.osm, 'OpenStreetMap'), ' ',
       webLink(`https://www.openstreetmap.org/?mlat=${v.lat}&mlon=${v.long}#map=18/${v.lat}/${v.long}`, 'Pin'), ' ', webLink(view.item.url, `#${view.item.number}`));
   };
   const movePin = candidateMap(mapBox, input('lat'), input('long'), () => check());
