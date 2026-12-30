@@ -178,7 +178,7 @@ export function editRow({ key, title, options = null, today, value = today, spac
   const note = el('small', { className: 'row-hint' });
   inp.append(note, buildInputs(key, value, options));
   const include = el('input', { type: 'checkbox', checked: true, ariaLabel: `${title} übernehmen` }), word = el('span'), box = el('label', {}, include, word);
-  if (check) inc.append(box);
+  if (check && key !== 'disabled') inc.append(box);   // „deaktiviert“ ist selbst die Entscheidung; „übernehmen“ daneben widerspräche ihm
   linkHeading(tr, key);
   const changed = () => !same(readValue(tr), today);
   const paint = () => {
