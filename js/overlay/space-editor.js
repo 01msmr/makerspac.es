@@ -172,8 +172,8 @@ export function initSpaceEditor(panel) {
   /** Modus kommt vom Reiter: „edit“ zeigt erst die Suche, das Formular nach der Auswahl */
   function setEditMode(on, { focus = true } = {}) {
     intro.innerHTML = brand(on
-      ? t('editIntro', 'If you’ve found a mistake or information is missing, you can suggest a change.<br>Our editors will check it.')
-      : t('tabIntro', 'Submit your makerspace to makerspac.es. Our editors will review and publish it.'));
+      ? t('editIntro', 'If you’ve found a mistake or information is missing, you can suggest a change.<br>We’ll check it and put it on the map.')
+      : t('tabIntro', 'Submit your makerspace to makerspac.es. We’ll review and publish it.'));
     lookup.hidden = !on;
     if (on) {
       showEmptyForm(true);
@@ -184,7 +184,7 @@ export function initSpaceEditor(panel) {
     lookupInput.value = '';
     results.hide();
     enrichWarning.hidden = true;
-    submitBtn.textContent = t('submitBtn', 'Send to the editors');
+    submitBtn.textContent = t('submitBtn', 'Send suggestion');
     showEmptyForm();
   }
 
