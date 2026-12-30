@@ -367,9 +367,13 @@ body:has(#spaces-view:not([hidden]) #sp-card:not([hidden]) .off-check input[valu
   #sp-modebar #sp-find-box { flex: 1 1 10rem; max-width: 18rem; }   /* bleibt in derselben Zeile wie der Datenstand */
   #bar:not(.phone-head) { padding-right: max(1rem, 100% - var(--card-w) - .75rem); }
 }
-@media (pointer: fine) and (min-width: 1100px) {   /* mit Seitenfenster: es rückt an die Karte heran */
-  #sp-main { flex: 0 1 var(--card-w); min-width: 0; }
-  #sp-pane { flex: 1 1 var(--sp-pane-w, 45%); max-width: none; }
+@media (pointer: fine) and (min-width: 1100px) {   /* Seitenfenster in voller Höhe; der Trenner bleibt ziehbar. Die Seite hält ihm den Platz frei */
+  :root { --pane-w: var(--sp-pane-w, calc(100vw - var(--card-w) - 3.5rem)); }
+  body:has(#spaces-view:not([hidden]) #sp-pane, #in-layout:not([hidden]) #sp-pane) { padding-right: calc(var(--pane-w) + 18px + .5rem); }
+  #sp-main { flex: 1 1 0; min-width: 0; }
+  #sp-split { position: fixed; z-index: 10; top: .5rem; bottom: .5rem; right: calc(var(--pane-w) + .5rem); margin: 0; width: 18px; }
+  #sp-split .grip { position: relative; }
+  #sp-pane { position: fixed; z-index: 10; top: .5rem; bottom: .5rem; right: .5rem; width: var(--pane-w); height: auto; max-width: none; }
 }
 /* Kartenkopf: Name links, Ort und Stand rechts */
 #sp-head { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1rem; margin: 0 0 .5rem; }

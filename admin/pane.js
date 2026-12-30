@@ -35,8 +35,11 @@ export function movePane(layout) {
   if ($('sp-split').parentElement !== layout) layout.append($('sp-split'), $('sp-pane'));
 }
 
+// Ziehbar in beide Richtungen: die Karte darf dafür bis 460 px schmal werden
+const paneWidth = (px, total) => clampPaneWidth(px, total, 0.2, 0.6, 460);
+
 const setWidth = px => {
-  const w = clampPaneWidth(px, $('sp-split').parentElement.clientWidth);
+  const w = paneWidth(px, document.documentElement.clientWidth);   // Fenster steht in voller Höhe über der ganzen Seite
   document.documentElement.style.setProperty('--sp-pane-w', `${w}px`);
   try { localStorage.setItem(WIDTH_KEY, String(w)); } catch { /* privater Modus */ }
 };
@@ -44,13 +47,13 @@ const setWidth = px => {
 export function initPane() {
   let saved = 0;
   try { saved = Number(localStorage.getItem(WIDTH_KEY)) || 0; } catch { /* privater Modus */ }
-  if (saved) document.documentElement.style.setProperty('--sp-pane-w', `${clampPaneWidth(saved, window.innerWidth)}px`);
+  if (saved) document.documentElement.style.setProperty('--sp-pane-w', `${paneWidth(saved, window.innerWidth)}px`);
   const split = $('sp-split');
   split.addEventListener('pointerdown', e => {
     e.preventDefault(); split.setPointerCapture(e.pointerId);
     const layout = split.parentElement;
     layout.classList.add('dragging');
-    const move = ev => setWidth(layout.getBoundingClientRect().right - ev.clientX - split.offsetWidth / 2);
+    const move = ev => setWidth(document.documentElement.clientWidth - ev.clientX - split.offsetWidth / 2);
     const up = () => { layout.classList.remove('dragging'); split.removeEventListener('pointermove', move); split.removeEventListener('pointerup', up); split.removeEventListener('pointercancel', up); };
     split.addEventListener('pointermove', move); split.addEventListener('pointerup', up); split.addEventListener('pointercancel', up);
   });
