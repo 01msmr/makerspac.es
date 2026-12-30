@@ -195,9 +195,9 @@ test('22: Wochentag-Auswahl: „kein weekly“ zuerst, danach „–“ (keine I
 
 test('23: Seitenfenster — Links öffnen dort statt im Tab; ID + Name sind EIN Link; Trenner breit + dunkel; Breite begrenzt', async () => {
   const { clampPaneWidth } = await import('../admin/spaces-lib.js');
-  assert.equal(clampPaneWidth(10, 1000), 200); assert.equal(clampPaneWidth(5000, 2000), 1200); assert.equal(clampPaneWidth(450, 1000), 330);   // max 60 % bzw. Karte ≥ 640 px + Trenner
-  assert.equal(clampPaneWidth(5000, 1500), 830); assert.equal(clampPaneWidth(900, 1200), 530);
-  assert.equal(clampPaneWidth(NaN, 1000), 450);
+  assert.equal(clampPaneWidth(10, 1400), 280);                                     // links nie mehr als zwei Spalten (1120 px)
+  assert.equal(clampPaneWidth(10, 1100), 240); assert.equal(clampPaneWidth(5000, 1400), 920);   // Fenster ≥ 240 px, Karte ≥ 480 px
+  assert.equal(clampPaneWidth(450, 1400), 450); assert.equal(clampPaneWidth(NaN, 1000), 450);
   const js = readFileSync(new URL('../admin/spaces.js', import.meta.url), 'utf8'), css = readFileSync(new URL('../admin/spaces.css', import.meta.url), 'utf8'), html = readFileSync(new URL('../admin/index.html', import.meta.url), 'utf8');
   assert.match(readFileSync(new URL('../admin/pane.js', import.meta.url), 'utf8'), /if \(paneEnabled\(\)\) \{ e\.preventDefault\(\); loadPane\(a\.href, title\); \}/);
   assert.match(js, /\$\('sp-link'\)[\s\S]*?#\$\{id\} \$\{sp\.name\}/);

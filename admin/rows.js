@@ -20,6 +20,15 @@ export function currentText(key, v) {
 
 let switches = 0;   // je Umschalter ein eigener Name, sonst hingen sie zusammen
 
+// Adressen brechen um statt abgeschnitten zu werden: einzeiliges Textfeld, das in der Höhe mitwächst (Zeilenumbrüche bleiben draußen)
+const grow = t => { t.style.height = 'auto'; if (t.scrollHeight) t.style.height = `${t.scrollHeight + t.offsetHeight - t.clientHeight}px`; };
+const resized = typeof ResizeObserver === 'function' ? new ResizeObserver(list => list.forEach(e => { if (e.target._w !== e.contentRect.width) { e.target._w = e.contentRect.width; grow(e.target); } })) : null;
+function wrapUrl(t) {
+  t.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); t.blur(); } });
+  t.addEventListener('input', () => { t.value = t.value.replace(/[\r\n]+/g, ''); grow(t); });
+  resized?.observe(t);
+}
+
 export function buildInputs(key, value, options = null) {
   const wrap = document.createElement('div');
   if (key === 'workshops') {
@@ -60,9 +69,11 @@ export function buildInputs(key, value, options = null) {
     select.value = value;
     wrap.append(select);
   } else {
-    const input = Object.assign(document.createElement('input'), { type: 'text', value });
+    const url = URL_KEYS.has(key);
+    const input = url ? Object.assign(document.createElement('textarea'), { rows: 1, className: 'url', value }) : Object.assign(document.createElement('input'), { type: 'text', value });
     input.autocomplete = 'off'; input.spellcheck = false;
-    if (URL_KEYS.has(key)) {
+    if (url) {
+      wrapUrl(input);
       input.inputMode = 'url';
       input.addEventListener('change', () => { input.value = withScheme(input.value); input.dispatchEvent(new Event('input', { bubbles: true })); });
     }
@@ -84,7 +95,7 @@ export function readValue(tr) {
   if (key === 'weekly') return { day: tr.querySelector('[data-f="day"]').value, time: tr.querySelector('[data-f="time"]').value };
   if (key === 'init') return tr.querySelector('[data-f="init"]').value;
   if (key === 'disabled') return tr.querySelector('.off-check input[value="inaktiv"]').checked;
-  return tr.querySelector('.inp select, input[type="text"]').value.trim();
+  return tr.querySelector('.inp select, .inp textarea, input[type="text"]').value.trim();
 }
 export function writeValue(tr, v) {
   const key = tr.dataset.key;
@@ -92,7 +103,7 @@ export function writeValue(tr, v) {
   else if (key === 'weekly') { tr.querySelector('[data-f="day"]').value = v.day; tr.querySelector('[data-f="time"]').value = v.time; }
   else if (key === 'init') tr.querySelector('[data-f="init"]').value = v;
   else if (key === 'disabled') tr.querySelector(`.off-check input[value="${v ? 'inaktiv' : 'aktiv'}"]`).checked = true;
-  else tr.querySelector('.inp select, input[type="text"]').value = v;
+  else { const field = tr.querySelector('.inp select, .inp textarea, input[type="text"]'); field.value = v; if (field.matches('textarea')) grow(field); }
 }
 
 /** Eindeutige Optik: genau die Eingaben, die vom aktuellen Stand abweichen, bekommen einen grünen Rahmen (Wochentag/Uhrzeit einzeln) */
@@ -111,7 +122,7 @@ export function markChanged(tr, sp) {
       l.classList.toggle('del', !box.checked && was);    // entfernt → rot
     });
   } else {
-    mark(tr.querySelector('.inp select, input[type="text"]'), v !== cur);
+    mark(tr.querySelector('.inp select, .inp textarea, input[type="text"]'), v !== cur);
   }
 }
 
@@ -164,6 +175,13 @@ export function linkHeading(tr, key, source = '') {
 
 /** „Aktiv“ entscheidet über alles darunter: erste Zeile jeder Space-Seite */
 export const activeFirst = trs => [...trs].sort((a, b) => (b.dataset.key === 'disabled') - (a.dataset.key === 'disabled'));
+
+const PROPS = new Set(['workshops', 'calendar', 'spaceapi', 'weekly', 'init']);
+/** Zeilen in Spaltengruppen: Kopf über beide, Grunddaten links, Eigenschaften rechts, Entscheider-Zeile unten. Schmal stehen sie untereinander */
+export function columns(trs) {
+  const part = tr => (tr.dataset.key ? (PROPS.has(tr.dataset.key) ? 'col-b' : 'col-a') : tr.classList.contains('extern-actions') ? 'col-full col-end' : 'col-full');
+  return ['col-full', 'col-a', 'col-b', 'col-full col-end'].map(name => el('tbody', { className: name }, ...trs.filter(tr => part(tr) === name))).filter(b => b.childElementCount);
+}
 
 /** Gerüst jeder Zeile: Name · bisher · Eingabe · Häkchen */
 export function rowShell(key, title) {

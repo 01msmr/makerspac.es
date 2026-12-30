@@ -2,7 +2,7 @@
 // Pflicht: Name, Website, Adresse (Straße, PLZ, Ort) und Koordinaten (Pin auf der Karte); fehlt davon etwas, wird sie aus den Koordinaten vorgeschlagen (Photon/OpenStreetMap).
 // Schreibt NUR Issues (Text + Label „ok“, oder schließen); die ID vergibt erst tools/apply-newspace-issues.js beim Übernehmen.
 import { isoDate } from '../js/shared/submission-check.js';
-import { BASE, el, isHttp, rowShell, editRow } from './rows.js';
+import { BASE, el, isHttp, rowShell, editRow, columns } from './rows.js';
 import { FIELD } from './spaces-lib.js';
 import { candidateMap, coordsOfAddress } from './candidate-map.js';
 import { actionBar, actionForKey } from './actions.js';
@@ -63,7 +63,7 @@ function show() {
   const d = cleanSpaceData(view.item.data), errors = el('p', { id: 'cand-errors', role: 'status' }), links = el('p', { id: 'cand-links' });
   const rows = candidateRows(d);
   view.rows = Object.fromEntries(rows.map(r => [r.key, r]));
-  const input = key => view.rows[key].tr.querySelector('.inp input');
+  const input = key => view.rows[key].tr.querySelector('.inp :is(input, textarea)');
   const hint = el('p', { className: 'hint' }), neighbours = el('p', { className: 'hint' });
   // Der Pin ist die Eingabe zu Breite/Länge: eigene Zeile direkt darunter, sonst gleicher Aufbau
   const map = rowShell('pin', 'Pin'), mapBox = el('div', { id: 'cand-map' });
@@ -72,7 +72,7 @@ function show() {
   map.inp.append(el('small', { className: 'row-hint', textContent: 'ziehen, klicken oder ' }, fromAddress), mapBox);
   const trs = rows.map(r => r.tr);
   trs.splice(rows.findIndex(r => r.key === 'long') + 1, 0, map.tr);
-  const form = el('form', { id: 'cand' }, el('table', { className: 'sp-rows' }, ...trs), el('button', { type: 'submit', hidden: true }));
+  const form = el('form', { id: 'cand' }, el('table', { className: 'sp-rows' }, ...columns(trs)), el('button', { type: 'submit', hidden: true }));
   const check = () => {
     movePin();
     const v = values();

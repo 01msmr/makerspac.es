@@ -334,9 +334,9 @@ export function analyzeFreeText(text, now = new Date()) {
   return out;
 }
 
-/** Breite des Seitenfensters (px) klemmen: 20 % … 60 % der Gesamtbreite, die Karte links behält mindestens `minMain` px (+ Trenner) */
-export function clampPaneWidth(px, total, min = 0.2, max = 0.6, minMain = 640) {
+/** Breite des Seitenfensters (px) klemmen: links bleiben mindestens `keep` px für die Karte und höchstens `left` px — so viel füllen zwei Spalten, mehr stünde leer */
+export function clampPaneWidth(px, total, { min = 240, keep = 480, left = 1120 } = {}) {
   if (!Number.isFinite(px) || !Number.isFinite(total) || total <= 0) return Math.round((total || 1000) * 0.45);
-  const upper = Math.max(total * min, Math.min(total * max, total - minMain - 30));
-  return Math.round(Math.min(upper, Math.max(total * min, px)));
+  const lower = Math.max(min, total - left), upper = Math.max(lower, total - keep);
+  return Math.round(Math.min(upper, Math.max(lower, px)));
 }
