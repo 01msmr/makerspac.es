@@ -134,7 +134,7 @@ async function reload({ quiet = false, rerender = true } = {}) {
 
 // ─── Bearbeiten-Auswahl (Radio) ──────────────────────────────────────────
 /** Kurzwörter der Auswahlzeile, damit sie in eine Zeile passt (der volle Name steht im Tooltip) */
-const MODE_SHORT = { all: 'All', workshops: 'shops', calendar: 'cal', spaceapi: 'API', weekly: 'meet', init: 'init' };
+const MODE_SHORT = { all: 'all', workshops: 'shops', calendar: 'cal', spaceapi: 'API', weekly: 'meet', init: 'init' };
 
 function buildModeBar() {
   const bar = $('sp-mode');
