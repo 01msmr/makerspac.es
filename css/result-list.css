@@ -367,7 +367,7 @@
 
   /* Icon-Spalten: alle gleich breit und mittig; `float` schluckt das Leerzeichen hinter dem Art-Icon → Name und Stadt beginnen auf derselben Linie */
   #suggestions-dropdown .style-icon { float: left; width: var(--item-icon); margin-right: var(--item-gap); text-align: center; line-height: inherit; }
-  #suggestions-dropdown .listing-status-icon { width: var(--item-icon); justify-content: center; font-size: var(--fs-s); }   /* so groß wie das Art-Icon (Name) */
+  #suggestions-dropdown .listing-status-icon { width: var(--item-icon); justify-content: center; font-size: var(--fs-xs); }   /* so groß wie PLZ und Stadt (Adresszeile) */
   #suggestions-dropdown .listing-status-icon i { margin: 0; }   /* der Abstand der Desktop-Liste schöbe das Zeichen aus der Spaltenmitte */
   #suggestions-dropdown .listing-bookmark { width: var(--item-icon); text-align: center; font-size: var(--icon-s); }
   #suggestions-dropdown .listing-meeting-today { display: none; }
@@ -448,7 +448,7 @@
 @media (min-width: 600px) and (pointer: coarse) {
   /* 3 Spalten × 4 Zeilen Dropdown-Grid (Portrait) */
   #suggestions-dropdown .listing-item { height: 44px; padding: 6px 3px; }
-  #suggestions-dropdown :is(.listing-item-name, .listing-status-icon) { font-size: var(--fs-s); }
+  #suggestions-dropdown .listing-item-name { font-size: var(--fs-s); }
 
   #suggestions-dropdown.is-active {
     grid-template-columns: repeat(3, 1fr);

@@ -347,16 +347,16 @@ a#titleurl:hover h3.space-unknown .fas {
 }
 
 /* Pfeil mittig auf das Werkzeug-Symbol, nicht auf Zahl und Symbol zusammen; der Kasten rückt mit.
-   13 px = halbe Symbolbreite (22 px) + 2 px Innenabstand rechts (.listing-workshops in listing-core.css) */
+   12 px = halbe Symbolbreite (20 px) + 2 px Innenabstand rechts (.listing-workshops in listing-core.css) */
 .listing-workshops[aria-label]::before,
 .listing-workshops[aria-label]::after {
-  left: calc(100% - 13px);
+  left: calc(100% - 12px);
 }
 
 /* Tooltips der Listen-Badges liegen über der Liste: `fixed` entkommt ihrem Scroll-Rahmen, der Anker hält sie am Badge.
    `--tip-x` = Abstand der Pfeilmitte vom rechten Fensterrand; Richtung: initTooltipDirection (listing-core.js). Ohne Anker-Unterstützung bleiben sie in der Liste */
 @supports (anchor-name: --a) {
-  .listing-workshops { --tip-x: calc(anchor(right) + 13px); }
+  .listing-workshops { --tip-x: calc(anchor(right) + 12px); }
   :is(.listing-workshops, .listing-meeting-today [role="tooltip"]):is(:hover, :focus-visible) { anchor-name: --tip; }
   :is(.listing-workshops, .listing-meeting-today [role="tooltip"])[aria-label]:is(:hover, :focus-visible)::before,
   :is(.listing-workshops, .listing-meeting-today [role="tooltip"])[aria-label]:is(:hover, :focus-visible)::after {
@@ -417,8 +417,8 @@ a#titleurl:hover h3.space-unknown .fas {
 
 .popup-visit-row > i { flex: none; text-align: left; color: var(--visit-color); transition: color 160ms ease-in-out; }
 .popup-weekly { font-weight: bold; }
-/* Symbole linksbündig in einer gleich breiten Spalte (1,5 × Schrift), egal welche Karten-App: 1,2em × 1,25 hier, 1,5em × 1 beim Karten-Symbol. Beide Texte beginnen gleich */
-.popup-weekly > i { width: 1.25em; font-size: var(--icon-m); }
+/* Termin- und Karten-Symbol: gleich groß, linksbündig in gleich breiter Spalte, egal welche Karten-App; beide Texte beginnen gleich */
+.popup-weekly > i { width: var(--icon-l); font-size: var(--icon-m); }
 
 .popup-address-lines {
   flex: 1;
@@ -474,8 +474,8 @@ a.popup-visit-row:active > i { color: white; }
 
 .navigation-icon i {
   display: inline-block;
-  width: 1em;
-  font-size: var(--icon-l);
+  width: var(--icon-l);
+  font-size: var(--icon-m);
   font-style: normal;
   font-variant: normal;
   text-rendering: auto;
