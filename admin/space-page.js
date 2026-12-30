@@ -35,7 +35,7 @@ export function spacePage(card, handlers, { ids = false, keys = '' } = {}) {
       withDerived(trs, { toast });
       const groups = columns(withMap(trs, { before: stored, toast }));
       (groups.find(g => g.className === 'col-b') ?? groups.at(-1)).append(freeRow);   // Freitext: unter den Eigenschaften (schmal damit am Ende)
-      for (const [name, text] of [['col-a', 'Pflicht'], ['col-b', 'Optional']]) {
+      for (const [name, text] of [['col-a', 'Pflichtangaben'], ['col-b', 'optionale Angaben']]) {
         groups.find(g => g.className === name)?.prepend(el('tr', { className: 'sp-section' }, el('th', { colSpan: 4, textContent: text })));
       }
       rows.replaceChildren(...groups);
