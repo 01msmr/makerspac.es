@@ -48,7 +48,7 @@
   border-radius: var(--modal-radius);
   max-width: 860px;
   width: 100%;
-  max-height: calc(100vh - 80px);
+  max-height: 100%;   /* der sichtbare Bereich ohne das Polster; 100vh zählt am Handy die Browserleisten mit, unten war abgeschnitten */
   position: relative;
   display: flex;
   flex-direction: column;
