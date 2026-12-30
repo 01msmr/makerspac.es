@@ -1,5 +1,6 @@
 // space-editor.js — Verhalten des Formulars: „add“ (leer) oder „edit“ (Space suchen, auswählen, vorbelegt ändern)
 
+import { brand } from '../shared/place.js';
 import { appContext } from '../shared/app-context.js';
 import AppConfig from '../shared/config.js';
 import { WEEKDAY_NAMES } from '../data/date-utils.js';
@@ -155,9 +156,9 @@ export function initSpaceEditor(panel) {
 
   /** Modus kommt vom Reiter: „edit“ zeigt erst die Suche, das Formular nach der Auswahl */
   function setEditMode(on, { focus = true } = {}) {
-    intro.textContent = on
-      ? t('editIntro', 'Pick an existing makerspace and change its details. A maintainer will review and publish the change.')
-      : t('tabIntro', 'Submit your makerspace to the map. A maintainer will review and publish it.');
+    intro.innerHTML = brand(on
+      ? t('editIntro', 'Pick an existing makerspace on makerspac.es and change its details. A maintainer will review and publish the change.')
+      : t('tabIntro', 'Submit your makerspace to makerspac.es. A maintainer will review and publish it.'));
     lookup.hidden = !on;
     if (on) {
       showEmptyForm(true);

@@ -220,6 +220,10 @@
 /* Die Marke im Text */
 .brand { color: var(--brand-text); font-weight: 600; white-space: nowrap; }
 
+/* Einleitung und Hinweis in allen Reitern in derselben leichten Schrift */
+.embed-tab-intro, .addspace-note { font-family: 'Roboto Text', var(--font-family); font-weight: 400; }
+.embed-tab-intro b { font-family: var(--font-family); font-weight: 600; }
+
 /* „Über“ und „Einbetten“: leichter Fließtext, je Funktion eine Zeile Stichwort und darunter der Text; bei genug Breite zweispaltig */
 .embed-tab-panel:is([data-tab="about"], [data-tab="embed"]) { font-family: 'Roboto Text', var(--font-family); font-weight: 400; line-height: 1.6; }
 .embed-tab-panel:is([data-tab="about"], [data-tab="embed"]) :is(h3, h4, b, a, strong, th, button) { font-family: var(--font-family); font-weight: 600; }

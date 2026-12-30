@@ -1,5 +1,6 @@
 // space-form-view.js — Aufbau des Formulars „add space“ / „edit space“ (nur HTML, kein Verhalten)
 
+import { brand } from '../shared/place.js';
 import { WORKSHOP_TYPES } from '../data/workshop-types.js';
 import { t, ti } from './overlay-texts.js';
 
@@ -93,7 +94,7 @@ const online = () => `
 /** Bereich für beide Reiter: Suchfeld (nur „edit“) und Formular; das Verhalten liegt in space-editor.js */
 export const spacePanel = () => `
   <div class="embed-tab-panel" data-tab="addspace">
-    <p class="embed-tab-intro addspace-intro">${t('tabIntro', 'Submit your makerspace to the map. A maintainer will review and publish it.')}</p>
+    <p class="embed-tab-intro addspace-intro">${brand(t('tabIntro', 'Submit your makerspace to makerspac.es. A maintainer will review and publish it.'))}</p>
     <div class="addspace-top-area">
       <p class="addspace-note">${t('githubHint', 'To submit, GitHub opens in a new tab — you need a free GitHub account.')}</p>
       <div class="addspace-lookup" hidden>
