@@ -9,7 +9,7 @@ import { appContext } from '../shared/app-context.js';
 import { isAdminCommand, openAdminTab } from './admin-shortcut.js';
 import { CategoryBar } from './category-bar.js';
 import { CategoryFilters } from './category-filters.js';
-import { isMobileUI, isPhone, isTouch } from '../shared/layout-mode.js';
+import { isMobileUI, isPhone, isTouch, DOUBLE_TAP_MS } from '../shared/layout-mode.js';
 import { rollInStep } from '../map/connection-line.js';
 import { ResultList } from './result-list.js';
 import { SearchCounter } from './search-counter.js';
@@ -22,7 +22,6 @@ import { isZoomCommand, isZoomCommandPrefix } from '../map/zoom-manager.js';
 /** Wächst die sichtbare Höhe um mehr, ist die Tastatur zugegangen (Browser-Leisten sind kleiner) */
 const KEYBOARD_MIN_PX = 150;
 
-const DOUBLE_TAP_MS = 400;
 const ITEM_ZOOM = 13;               // Zoomstufe nach dem Klick auf einen Eintrag (Desktop)
 const NO_AUTO_ZOOM_MS = 1000;       // so lange nach dem Klick auf einen Eintrag bleibt die Karte dort
 

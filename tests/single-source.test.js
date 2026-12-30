@@ -16,7 +16,7 @@ const RULES = [
   ['Sprachen mit Flaggen (i18n.js → LANGUAGES)', /code: 'uk', flag: 'ua'/, ['js/shared/i18n.js']],
   ['HTML → Text (tools/lib/web.js)', /function htmlToText\b/, ['tools/lib/web.js']],
   ['gh-Aufruf (tools/lib/run.js)', /execFileSync\('gh', (a|args)\b/, ['tools/lib/run.js']],
-  ['Doppeltipp-Zeit (layout-mode.js)', /const DOUBLE_TAP_MS = 300\b/, ['js/shared/layout-mode.js']],
+  ['Doppeltipp-Zeit (layout-mode.js)', /const DOUBLE_TAP_MS\b/, ['js/shared/layout-mode.js']],
 ];
 
 for (const [what, pattern, allowed] of RULES) {
