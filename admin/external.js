@@ -64,7 +64,7 @@ function collect(fields, { isNew }) {
   if (!used.size) return { values, error: 'Nichts ausgewählt.' };
   // dieselbe Prüfung wie im Formular: lieber hier anhalten als später abgewiesen werden
   const changed = key => (used.has(key) ? result(key) : '') || undefined;
-  const missing = result('disabled') ? [] : BASE.filter(([key]) => ADDRESS.has(key) && !String(result(key)).trim()).map(([, , title]) => title);
+  const missing = result('disabled') && !isNew ? [] : BASE.filter(([key]) => ADDRESS.has(key) && !String(result(key)).trim()).map(([, , title]) => title);
   if (missing.length) return { values, error: `Adresse unvollständig: ${missing.join(', ')}` };
   const week = result('weekly');
   if (used.has('weekly') && week.day !== 'none' && pairIncomplete(week.day, week.time)) return { values, error: 'Treffen: Wochentag und Uhrzeit nur zusammen' };
@@ -119,7 +119,6 @@ export function externalRows(item, space, ctx) {
   const fields = rowFields(space);
   for (const f of fields) {
     const sent = f.key === 'workshops' ? edits.has('Workshops') : f.labels.some(l => edits.has(l));
-    if (!sent && f.key === 'disabled' && !space) continue;   // ein neuer Space ist nie „deaktiviert“
     f.row = editRow({ ...f, space: !!space, sent, value: sent ? submittedValue(f.key, f.labels, edits, boxes, f.today) : f.today,
       hint: space && ADDRESS.has(f.key) && !f.today ? 'Fehlt' : '' });
     f.row.tr.classList.add('extern');

@@ -99,6 +99,7 @@ export function cleanSpaceData(d) {
   out.workshops = Object.keys(WORKSHOP_TYPES).filter(k => wanted.includes(k));
   out.found = [d?.found ?? []].flat().map(oneLine).filter(Boolean);   // automatisch ausgefüllt (tools/enrich-newspace-issues.js)
   out.checked = oneLine(d?.checked);
+  if (d?.disabled === true) out.disabled = true;   // nur true oder Feld weglassen
   for (const k of ['lat', 'long']) out[k] = Number(String(d?.[k] ?? '').replace(',', '.') || NaN);
   const split = !out.number && RE_STREET_NUMBER.exec(out.street);   // „Zielona 30a“ → Straße, Hausnummer, Zusatz
   if (split) Object.assign(out, { street: split[1].replace(/,$/, ''), number: split[2], ext: split[3].trim() || out.ext });
@@ -185,6 +186,7 @@ export function newSpaceEntry(data, id, today) {
     name: d.name, ID: id,
     loc: { lat: d.lat, long: d.long, plz: d.plz, city: d.city, street: { name: d.street, number: d.number, ext: d.ext }, country: d.country },
     style: d.style,
+    ...(d.disabled ? { disabled: true } : {}),
     ...(d.website ? { link: { url: d.website, text: d.linkText || d.website.replace(/^https?:\/\/(www\.)?/, '').split('/')[0] } } : {}),
     dates: { 'space.init': initNumber(d.init) || 20010000, 'space.edited.latest': today },
   };

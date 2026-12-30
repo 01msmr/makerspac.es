@@ -288,8 +288,6 @@ function updateRow(tr, sp) {
     tr.classList.toggle('gap', !diff && isImportantEmpty(key, value, state.rates));
   }
   tr.classList.toggle('removed', tr.classList.contains('differs') && isRemoval(key, value));
-  if (key === 'disabled') tr.querySelector('.row-hint')?.remove();
-  if (key === 'disabled' && tr.classList.contains('removed')) tr.querySelector('.inp').append(el('small', { className: 'row-hint', textContent: 'Wird deaktiviert' }));
   tr.classList.toggle('same', !tr.classList.contains('differs') && !tr.classList.contains('gap'));   // Unverändertes tritt zurück, wie in jeder Space-Ansicht
 }
 

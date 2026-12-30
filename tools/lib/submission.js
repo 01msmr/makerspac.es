@@ -46,7 +46,7 @@ export function planAdd(body, locations, enrichment, { today }) {
     ext: get('Address addition'), lat: get('Latitude'), long: get('Longitude'), style: get('Style'), website: get('Website (URL)'),
     linkText: get('Link display text'), init: get('Founded') && isoDate(get('Founded')), weekday: weekdayCode(get('Weekly open day')),
     time: get('Weekly open time') && timeText(get('Weekly open time')), events: get('Event calendar URL'), spaceapi: get('SpaceAPI Endpoint'),
-    workshops: workshopKeys(get('Workshop types')),
+    workshops: workshopKeys(get('Workshop types')), disabled: get('Space closed') === 'yes',
   });
   data.plz = normalizePostcode(data.plz, data.country);
   const errors = newSpaceErrors(data, locations);

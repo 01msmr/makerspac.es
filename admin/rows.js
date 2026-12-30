@@ -18,6 +18,8 @@ export function currentText(key, v) {
   return v;
 }
 
+let switches = 0;   // je Umschalter ein eigener Name, sonst hingen sie zusammen
+
 export function buildInputs(key, value, options = null) {
   const wrap = document.createElement('div');
   if (key === 'workshops') {
@@ -45,10 +47,13 @@ export function buildInputs(key, value, options = null) {
     wrap.className = 'weekly-in';
     const init = Object.assign(document.createElement('input'), { type: 'date', value, min: '1900-01-01', max: new Date().toISOString().slice(0, 10) }); init.dataset.f = 'init'; init.ariaLabel = 'Vereinsgründung';
     wrap.append(init);
-  } else if (key === 'disabled') {
-    const label = document.createElement('label'); label.className = 'off-check'; label.title = 'Ohne Häkchen ausgeblendet; die Daten bleiben gespeichert';
-    label.append(Object.assign(document.createElement('input'), { type: 'checkbox', checked: !value }), 'auf Karte und Liste');
-    wrap.append(label);
+  } else if (key === 'disabled') {   // Umschalter aktiv/inaktiv; der Wert heißt wie in den Daten „disabled“
+    const group = Object.assign(document.createElement('div'), { className: 'off-check seg', role: 'radiogroup', ariaLabel: 'Aktiv' });
+    const name = `aktiv-${switches++}`;
+    for (const [state, off, title] of [['aktiv', false, 'auf der Karte und in der Liste'], ['inaktiv', true, 'ausgeblendet; die Daten bleiben gespeichert']]) {
+      group.append(el('label', { title }, el('input', { type: 'radio', name, value: state, checked: value === off }), state));
+    }
+    wrap.append(group);
   } else if (options) {   // feste Auswahl (Land, Art); ein unbekannter Wert bleibt sichtbar
     const select = document.createElement('select');
     for (const o of new Set([...options, value])) select.append(new Option(o, o));
@@ -78,7 +83,7 @@ export function readValue(tr) {
   if (key === 'workshops') return [...tr.querySelectorAll('.ws-checks input')].filter(b => b.checked).map(b => b.value);
   if (key === 'weekly') return { day: tr.querySelector('[data-f="day"]').value, time: tr.querySelector('[data-f="time"]').value };
   if (key === 'init') return tr.querySelector('[data-f="init"]').value;
-  if (key === 'disabled') return !tr.querySelector('.off-check input').checked;
+  if (key === 'disabled') return tr.querySelector('.off-check input[value="inaktiv"]').checked;
   return tr.querySelector('.inp select, input[type="text"]').value.trim();
 }
 export function writeValue(tr, v) {
@@ -86,7 +91,7 @@ export function writeValue(tr, v) {
   if (key === 'workshops') tr.querySelectorAll('.ws-checks input').forEach(b => { b.checked = v.includes(b.value); });
   else if (key === 'weekly') { tr.querySelector('[data-f="day"]').value = v.day; tr.querySelector('[data-f="time"]').value = v.time; }
   else if (key === 'init') tr.querySelector('[data-f="init"]').value = v;
-  else if (key === 'disabled') tr.querySelector('.off-check input').checked = !v;
+  else if (key === 'disabled') tr.querySelector(`.off-check input[value="${v ? 'inaktiv' : 'aktiv'}"]`).checked = true;
   else tr.querySelector('.inp select, input[type="text"]').value = v;
 }
 
@@ -98,8 +103,6 @@ export function markChanged(tr, sp) {
     for (const f of ['day', 'time']) mark(tr.querySelector(`[data-f="${f}"]`), v[f] !== cur[f]);
   } else if (key === 'init') {
     mark(tr.querySelector('[data-f="init"]'), v !== cur);
-  } else if (key === 'disabled') {
-    mark(tr.querySelector('.off-check'), v !== cur);
   } else if (key === 'workshops') {
     tr.querySelectorAll('.ws-checks label').forEach(l => {
       const box = l.querySelector('input'), was = cur.includes(box.value);

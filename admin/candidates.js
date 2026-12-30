@@ -38,6 +38,7 @@ function candidateRows(d) {
   const row = (key, title, value, options, found = key) => editRow({ key, title, options, value, today: value, space: false, check: false, hint: hint(found) });
   const number = n => (Number.isNaN(n) ? '' : String(n));
   return [
+    row('disabled', FIELD.disabled.label, d.disabled === true),
     ...BASE.map(([key, , title, , options]) => row(key, title, typeof d[key] === 'number' ? number(d[key]) : String(d[key] ?? ''), options)),
     row('workshops', FIELD.workshops.label, d.workshops),
     row('calendar', FIELD.calendar.label, d.events, undefined, 'events'),

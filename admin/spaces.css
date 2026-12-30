@@ -40,7 +40,12 @@
 .sp-actions button[data-tone="no"] kbd { color: var(--space-closed); }
 .sp-actions button[data-tone="neutral"] kbd { color: var(--hover-text-color); }
 #sp-done { margin: .75rem 0; padding: 1rem; background: var(--dropdown-bg); border: 1px solid var(--dropdown-border); border-radius: 8px; }
-#sp-mode { min-width: 0; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .15rem .35rem; margin: 0; padding: .1rem .6rem .25rem; border: 1px solid var(--dropdown-border); border-radius: 8px; }
+.seg { display: flex; min-width: 0; margin: 0; padding: 2px; gap: 2px; border: 1px solid var(--dropdown-border); border-radius: 999px; background: var(--dropdown-bg); }
+.seg legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.seg label { position: relative; flex: 1 1 auto; display: flex; justify-content: center; align-items: center; min-height: 2rem; padding: 0 .7rem; border-radius: 999px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.seg input { position: absolute; opacity: 0; pointer-events: none; }
+.seg label:has(input:checked) { background: var(--seg-on, var(--focus-color)); color: #fff; }
+.seg label:has(input:focus-visible) { outline: 2px solid var(--focus-color); outline-offset: 2px; }
 /* Bearbeiten-Auswahl + Zähler/Prüfer/Stand/↻ bleiben beim Scrollen unter der Kopfzeile stehen (Offsets per JS: --bar-h, --sp-top) */
 #sp-modebar { position: sticky; top: var(--bar-h, 3.4rem); z-index: 9; margin: 0; padding: .5rem .75rem .4rem; background: var(--dropdown-alt-bg); display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1rem; }
 /* Suche ganz rechts, Lupe im Feld */
@@ -54,9 +59,6 @@
   #sp-find { min-height: 44px; font-size: 16px; }   /* ab 16 px zoomt iOS beim Tippen nicht */
   #sp-meta-slot #counter { display: inline; }   /* „1 / 104“ bleibt; Datenstand steht (wie bisher auf Phone) im Tooltip von ↻ */
 }
-#sp-mode legend { padding: 0 .3rem; font-size: .8em; color: var(--hover-text-color); }
-#sp-mode label { display: inline-flex; align-items: center; gap: .15rem; cursor: pointer; white-space: nowrap; }
-#sp-mode input { margin: 0; accent-color: var(--focus-color); }
 
 .card { margin: .75rem 0 .75rem; padding: 1rem; max-width: 80rem; background: var(--dropdown-bg); border: 1px solid var(--dropdown-border); border-radius: 8px; }
 /* Titel („#73 Makerspace …“) steht links in der festen zweiten Leiste, rechts daneben Zähler/Prüfer/Stand */
@@ -80,7 +82,6 @@
 :is(#sp-rows, .sp-rows) tr[data-off="true"] { display: none !important; }   /* Auswahl ≠ „Alles“: nur die gewählte Eigenschaft zeigen */
 :is(#sp-rows, .sp-rows) input[type="text"], :is(#sp-rows, .sp-rows) input[type="url"], :is(#sp-rows, .sp-rows) input[type="time"], :is(#sp-rows, .sp-rows) input[type="date"], :is(#sp-rows, .sp-rows) select { width: 100%; max-width: 30rem; box-sizing: border-box; }
 :is(#sp-rows, .sp-rows) select { font: inherit; color: var(--text-color); background: var(--dropdown-bg); border: 1px solid var(--dropdown-border); border-radius: 6px; padding: .3rem .5rem; width: auto; }
-.off-check { display: inline-flex; align-items: center; gap: .4rem; padding: .1rem .3rem; cursor: pointer; }
 .weekly-in { display: flex; flex-direction: column; gap: .35rem; }
 .weekly-in .line { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
 .weekly-in input { width: auto !important; }
@@ -227,9 +228,6 @@
   #bar { padding: .25rem .4rem; gap: .25rem; }
   #bar #tabs button, #bar #refresh { min-height: 36px; }
   #sp-title { font-size: 1.05rem; }
-  #sp-mode { flex: 1 1 100%; flex-wrap: nowrap; border: 0; padding: 0; gap: .2rem; font-size: .9rem; }   /* eine Zeile: kleinste Abstände, Rest gleichmäßig verteilt */
-  #sp-mode legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  #sp-mode input { width: 1rem; height: 1rem; }
   #sp-modebar { flex-direction: row; flex-wrap: nowrap; align-items: center; padding: .25rem .4rem; }
   #sp-find { min-height: 36px; }
   #sp-find-box { flex: 1 1 0; }
@@ -278,18 +276,17 @@
   #foot > * { white-space: nowrap; }
   .sp-actions { margin: .4rem -.4rem -.4rem; padding: .35rem .4rem; }
 }
-/* Handy, Reiter „Spaces“: Name | Zähler ↻ · Auswahlzeile · Reiter | Suche (admin.js placeMeta) */
+/* Handy, Reiter „Spaces“: Name | Suche Zähler ↻ · Auswahlleiste · Reiter (admin.js placeMeta) */
 @media (max-width: 767px) {
   #bar.phone-head > * { order: 6; }
-  #bar.phone-head > #sp-title { order: 0; flex: 1 1 auto; min-width: 0; }
-  #bar.phone-head > #counter { order: 1; display: inline; }
-  #bar.phone-head > #refresh { order: 2; flex: 0 0 36px; }
-  #bar.phone-head > #sp-mode { order: 3; }
-  #bar.phone-head > #tabs { order: 4; flex: 0 1 auto; }
-  #bar.phone-head > #sp-find-box { order: 5; flex: 0 1 7.5rem; margin-left: auto; }   /* kurz und ganz rechts: Luft nach den Reitern */
-  /* betreten: an Ort und Stelle auf die ganze Zeile, die Reiter weichen so lange */
-  #bar.phone-head:has(#sp-find:focus) > #tabs { display: none; }
-  #bar.phone-head > #sp-find-box:focus-within { flex: 1 1 0; }
+  #bar.phone-head > #sp-title { order: 0; flex: 0 1 auto; min-width: 0; }
+  #bar.phone-head > #sp-find-box { order: 1; flex: 0 1 7.5rem; margin-left: auto; }
+  #bar.phone-head > #sp-find-box:focus-within { flex: 1 1 0; }   /* betreten: nimmt den freien Platz */
+  #bar.phone-head > #counter { order: 2; display: inline; }
+  #bar.phone-head > #refresh { order: 3; flex: 0 0 36px; }
+  #bar.phone-head > #sp-mode { order: 4; flex: 1 1 100%; font-size: .9rem; }
+  #bar.phone-head > #sp-mode label { padding: 0 .2rem; }
+  #bar.phone-head > #tabs { order: 5; flex: 0 1 auto; }
   #bar.phone-head > .grow { display: none; }   /* sonst nimmt der Füller den Platz und die Suche steht nicht rechts */
   #bar.phone-head ~ #spaces-view #sp-modebar { display: none; }
 }
@@ -313,11 +310,11 @@
 .sp-actions button[data-tone="neutral"]:disabled { opacity: .55; }
 @media (min-width: 768px) { .sp-actions button:is([data-tone="no"], [data-tone="neutral"]) { flex: 0 0 4.4rem; padding-right: .5rem; } }
 /* Häkchen, die eine Änderung zum heutigen Stand bedeuten, tragen ihre Farbe; Unverändertes daneben tritt zurück */
-:is(#sp-rows, .sp-rows) :is(td.inc input, .ws-checks label.add input, .off-check.chg input) { accent-color: var(--space-open); }
+:is(#sp-rows, .sp-rows) :is(td.inc input, .ws-checks label.add input) { accent-color: var(--space-open); }
 :is(#sp-rows, .sp-rows) tr.removed :is(td.inc input, .off-check input) { accent-color: var(--space-closed); }
 :is(#sp-rows, .sp-rows) tr.differs .ws-checks label:not(.chg) { opacity: .45; }
 /* Alle Formularfelder sind Pillen, ihre Markierungen folgen der Form */
-:is(#sp-rows, .sp-rows) :is(input[type="text"], input[type="url"], input[type="date"], select, .chg, .off-check, .ws-checks label),
+:is(#sp-rows, .sp-rows) :is(input[type="text"], input[type="url"], input[type="date"], select, .chg, .ws-checks label),
 :is(#sp-rows, .sp-rows) tr.removed .chg, #sp-find { border-radius: 999px; }
 :is(#sp-rows, .sp-rows) :is(input[type="text"], input[type="url"], input[type="date"], select) { padding-inline: .8rem; }
 :is(#sp-rows, .sp-rows) tr:is([data-key="plz"], [data-key="lat"]) { flex-basis: 55%; }
@@ -340,8 +337,16 @@
   :is(#sp-rows, .sp-rows) tr[data-key].differs:not([data-key="workshops"]) td.inc { grid-area: 3 / 1; }
   :is(#sp-rows, .sp-rows) tr:is([data-key="number"], [data-key="city"], [data-key="long"])[data-key].differs td.inc { grid-area: 3 / 1 / 4 / -1; }
 }
-/* Inaktiver Space (Häkchen „aktiv“ weg): die ganze Seite wird dunkler; die Karte bleibt, Grau heißt weiter „unverändert“ */
-body:has(#spaces-view:not([hidden]) #sp-card:not([hidden]) .off-check input:not(:checked)) { background: color-mix(in srgb, var(--dropdown-alt-bg) 62%, black); }
-body:has(#spaces-view:not([hidden]) #sp-card:not([hidden]) .off-check input:not(:checked)) :is(#bar, #sp-modebar) { background: color-mix(in srgb, var(--dropdown-bg) 74%, black); }
-body:has(#spaces-view:not([hidden]) #sp-card:not([hidden]) .off-check input:not(:checked)) #sp-title::after { content: "Inaktiv"; align-self: center; padding: .15em .7em; border-radius: 999px; background: var(--space-closed); color: #fff; font-size: .85rem; }
+/* Umschalter aktiv/inaktiv: erste Zeile, ohne Bezeichner und „Bisher“ (der gewählte Knopf ist der Stand) */
+:is(#sp-rows, .sp-rows) tr[data-key="disabled"][data-key] { display: block; }
+:is(#sp-rows, .sp-rows) tr[data-key="disabled"] > :is(th, td.cur, td.inc), :is(#sp-rows, .sp-rows) tr[data-key="disabled"] .row-hint { display: none; }
+:is(#sp-rows, .sp-rows) tr[data-key="disabled"] td.inp { background: none !important; box-shadow: none !important; opacity: 1 !important; }
+.off-check { width: max-content; }
+.off-check label { padding: 0 1.1rem; }
+.off-check label:has(input[value="aktiv"]) { --seg-on: var(--space-open); }
+.off-check label:has(input[value="inaktiv"]) { --seg-on: var(--space-closed); }
+/* Inaktiv: roter Kartenrahmen, alles andere entfärbt (ein Drittel Farbe bleibt), bedienbar */
+.card:has(.off-check input[value="inaktiv"]:checked) { border: 3px solid var(--space-closed); }
+.card:has(.off-check input[value="inaktiv"]:checked) :is(#sp-rows, .sp-rows) tr:not([data-key="disabled"]), .card:has(.off-check input[value="inaktiv"]:checked) #sp-free { filter: grayscale(.67); }
+body:has(#spaces-view:not([hidden]) #sp-card:not([hidden]) .off-check input[value="inaktiv"]:checked) #sp-title a[href] { filter: grayscale(.67); }
 }
