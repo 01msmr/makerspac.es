@@ -43,249 +43,16 @@ jobs:
         with:
           ref: main   # neuester Stand zum AUSFÜHRUNGSZEITPUNKT — ohne ref gilt der Stand beim Auslösen (nach Wartezeit in der Concurrency-Gruppe veraltet)
 
-      - name: Process Issue and Update JSON
-        id: update_script
-        uses: actions/github-script@v7
+      - uses: actions/setup-node@v4
         with:
-          script: |
-            const fs = require('fs');
+          node-version: '22'
 
-            const body = context.payload.issue.body || "";
-
-            // Debug: Log the entire body
-            console.log("=== ISSUE BODY START ===");
-            console.log(body);
-            console.log("=== ISSUE BODY END ===");
-
-            // Einfaches, zuverlässiges Parsing ohne Regex
-            // GitHub Issue Forms erzeugen: "### Label\n\nWert\n\n### Nächstes Label..."
-
-            function parseFormFields(body) {
-              const fields = {};
-              const lines = body.split('\n');
-
-              let currentLabel = null;
-              let currentValue = [];
-
-              for (const line of lines) {
-                // Neuer Header gefunden?
-                if (line.startsWith('### ')) {
-                  // Vorherigen Wert speichern
-                  if (currentLabel) {
-                    fields[currentLabel] = currentValue.join('\n').trim();
-                  }
-                  // Neuen Header starten
-                  currentLabel = line.substring(4).trim();
-                  currentValue = [];
-                } else if (currentLabel) {
-                  // Zeile zum aktuellen Wert hinzufügen
-                  currentValue.push(line);
-                }
-              }
-
-              // Letzten Wert speichern
-              if (currentLabel) {
-                fields[currentLabel] = currentValue.join('\n').trim();
-              }
-
-              return fields;
-            }
-
-            const fields = parseFormFields(body);
-
-            // Debug: Alle gefundenen Felder ausgeben
-            console.log("=== PARSED FIELDS ===");
-            for (const [key, value] of Object.entries(fields)) {
-              console.log(`[${key}] = "${value}"`);
-            }
-            console.log("=== END PARSED FIELDS ===");
-
-            // Felder direkt auslesen (exakte Label-Namen aus dem Formular)
-            function getField(label, fallback = "") {
-              const value = fields[label];
-              if (!value || value === "_No response_" || value === "None") {
-                return fallback;
-              }
-              return value;
-            }
-
-            function getNumber(label, fallback = 0) {
-              const value = getField(label, "");
-              if (!value) return fallback;
-              // Komma zu Punkt für deutsche Zahlenformate
-              const num = parseFloat(value.replace(',', '.'));
-              return isNaN(num) ? fallback : num;
-            }
-
-            function getInt(label, fallback = 0) {
-              const value = getField(label, "").replace(':', '');
-              if (!value) return fallback;
-              const num = parseInt(value, 10);
-              return isNaN(num) ? fallback : num;
-            }
-
-            // Pflichtfelder prüfen
-            const name = getField("Name");
-            const country = getField("Country");
-            const city = getField("City");
-            const lat = getNumber("Latitude");
-            const long = getNumber("Longitude");
-
-            if (!name) {
-              { const reason = "Fehler: Name des Makerspaces fehlt!"; core.setOutput("error", reason); core.setFailed(reason); }
-              return;
-            }
-            if (!country) {
-              { const reason = "Fehler: Land fehlt!"; core.setOutput("error", reason); core.setFailed(reason); }
-              return;
-            }
-            if (!city) {
-              { const reason = "Fehler: Stadt fehlt!"; core.setOutput("error", reason); core.setFailed(reason); }
-              return;
-            }
-            for (const [label, name] of [["Street", "Straße"], ["Street number", "Hausnummer"], ["Postal code", "PLZ"]]) {
-              if (!getField(label)) { const reason = `Fehler: ${name} fehlt!`; core.setOutput("error", reason); core.setFailed(reason); return; }
-            }
-            if (lat === 0 || long === 0) {
-              { const reason = "Fehler: Koordinaten fehlen oder sind ungültig! (lat=" + lat + ", long=" + long + ")"; core.setOutput("error", reason); core.setFailed(reason); }
-              return;
-            }
-
-            // locations.json laden
-            let locations = JSON.parse(fs.readFileSync('locations.json', 'utf8'));
-
-            // ID Management: höchste vorhandene ID + 1
-            const nextId = Math.max(...locations.map(l => parseInt(l.ID) || 0)) + 1;
-            core.setOutput('next_id', nextId);
-
-            // Neuen Eintrag erstellen
-            const newEntry = {
-              "name": name,
-              "ID": nextId,
-              "loc": {
-                "lat": lat,
-                "long": long,
-                "plz": getField("Postal code"),
-                "city": city,
-                "street": {
-                  "name": getField("Street"),
-                  "number": getField("Street number"),
-                  "ext": getField("Address addition")
-                },
-                "country": country
-              },
-              "style": getField("Style", "for all"),
-              "link": {
-                "url": getField("Website (URL)"),
-                "text": getField("Link display text")
-              }
-            };
-
-            // Datum (Format: YYYYMMDD)
-            // „2015-03-01“ → 20150301, „2015“ → 20150101, sonst 0
-            const initNumber = text => { const d = text.replace(/-/g, ''); return /^(19|20)\d\d$/.test(d) ? Number(d) * 10000 + 101 : /^(19|20)\d{6}$/.test(d) ? Number(d) : 0; };
-            // Datum in Berlin (YYYYMMDD); space.init 20010000 = Gründungsdatum unbekannt. Kein PR (seit „übernehmen“ im Admin genügt)
-            const today = parseInt(new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }).format(new Date()).replace(/-/g, ''), 10);
-            newEntry.dates = {
-              "space.init": initNumber(getField("Founded (optional)")) || 20010000,
-              "space.edited.latest": today
-            };
-
-            // Debug: Neuen Eintrag ausgeben
-            console.log("=== NEW ENTRY (locations.json) ===");
-            console.log(JSON.stringify(newEntry, null, 2));
-            console.log("=== END NEW ENTRY ===");
-
-            // === loc-enrichment.json: workshops, events, spaceapi, weekly ===
-
-            const enrichmentEntry = {};
-
-            // Workshops (Checkboxen parsen)
-            // Label → Schlüssel: aus workshop-types.js erzeugt (npm run sync:forms), nicht hier von Hand pflegen
-            const workshopLabelMap = JSON.parse(fs.readFileSync('.github/workshop-labels.json', 'utf8'));
-            const workshopsRaw = getField("Workshop types (optional)", "");
-            const workshops = [];
-            if (workshopsRaw) {
-              for (const [label, key] of Object.entries(workshopLabelMap)) {
-                if (workshopsRaw.toLowerCase().includes(`[x] ${label.toLowerCase()}`)) {   // ohne Groß-/Kleinschreibung: ältere Issues mit „Bike repair“ werden weiter erkannt
-                  workshops.push(key);
-                }
-              }
-            }
-            if (workshops.length) enrichmentEntry.workshops = workshops;
-
-            // Events URL
-            const eventsUrl = getField("Event calendar URL (optional)");
-            if (eventsUrl && eventsUrl.startsWith('http')) {
-              enrichmentEntry.events = eventsUrl;
-            }
-
-            // SpaceAPI
-            const spaceapi = getField("SpaceAPI Endpoint (optional)");
-            if (spaceapi && spaceapi.startsWith('http')) {
-              enrichmentEntry.spaceapi = { "endpoint": spaceapi };
-            }
-
-            // Weekly (offenes Treffen)
-            const weekdayMap = {
-              "Sunday": 0,
-              "Monday": 1,
-              "Tuesday": 2,
-              "Wednesday": 3,
-              "Thursday": 4,
-              "Friday": 5,
-              "Saturday": 6
-            };
-            const weekdayRaw = getField("Weekly open day (optional)");
-            const weekday = weekdayMap[weekdayRaw] ?? 9;
-            const weeklyTime = getInt("Weekly open time (optional)", 0);
-            if (weekday !== 9) {
-              enrichmentEntry.weekly = { "weekday": weekday, "time": weeklyTime };
-            }
-
-            // loc-enrichment.json schreiben (nur wenn es Daten gibt)
-            if (Object.keys(enrichmentEntry).length > 0) {
-              let enrichment = {};
-              if (fs.existsSync('loc-enrichment.json')) {
-                enrichment = JSON.parse(fs.readFileSync('loc-enrichment.json', 'utf8'));
-              }
-              enrichment[String(nextId)] = enrichmentEntry;
-              // Sortiert nach ID schreiben
-              const sorted = Object.fromEntries(
-                Object.entries(enrichment).sort((a, b) => Number(a[0]) - Number(b[0]))
-              );
-              fs.writeFileSync('loc-enrichment.json', JSON.stringify(sorted, null, 2) + '\n');
-              console.log(`✅ loc-enrichment.json: ID ${nextId} eingetragen (${Object.keys(enrichmentEntry).join(', ')})`);
-            }
-
-            // Einfügeposition finden (sortiert nach Land > PLZ > Name)
-            let insertIndex = locations.length;
-
-            for (let i = 0; i < locations.length; i++) {
-              const item = locations[i];
-
-              const cComp = (item.loc?.country || "").localeCompare(newEntry.loc.country);
-              if (cComp > 0) { insertIndex = i; break; }
-
-              if (cComp === 0) {
-                const pComp = String(item.loc?.plz || '').localeCompare(String(newEntry.loc.plz), undefined, { numeric: true });
-                if (pComp > 0) { insertIndex = i; break; }
-
-                if (pComp === 0) {
-                  const nComp = (item.name || "").localeCompare(newEntry.name);
-                  if (nComp > 0) { insertIndex = i; break; }
-                }
-              }
-            }
-
-            // Einfügen und speichern
-            locations.splice(insertIndex, 0, newEntry);
-            fs.writeFileSync('locations.json', JSON.stringify(locations, null, 2));
-
-            // Ausgabe für Titel
-            core.setOutput('space_name', name);
-
-            console.log(`✅ Space "${name}" mit ID ${nextId} an Position ${insertIndex + 1} in locations.json eingefügt.`);
+      # Logik: tools/apply-submission.js (getestet). Der Issue-Text geht nur als Umgebungsvariable hinein.
+      - name: Einsendung eintragen
+        id: update_script
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: node tools/apply-submission.js add
 
       - name: Daten validieren (vor dem Commit)
         id: validate
@@ -300,7 +67,7 @@ jobs:
         if: steps.validate.outputs.ok == 'true'
         env:
           SPACE_NAME: ${{ steps.update_script.outputs.space_name }}
-          SPACE_ID: ${{ steps.update_script.outputs.next_id }}
+          SPACE_ID: ${{ steps.update_script.outputs.space_id }}
           ISSUE: ${{ github.event.issue.number }}
         run: |
           git config user.name "github-actions[bot]"
@@ -329,7 +96,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # Name stammt aus dem Issue: nur als Variable, nie in die Befehlszeile eingesetzt
           SPACE_NAME: ${{ steps.update_script.outputs.space_name }}
-          SPACE_ID: ${{ steps.update_script.outputs.next_id }}
+          SPACE_ID: ${{ steps.update_script.outputs.space_id }}
         run: |
           gh issue comment ${{ github.event.issue.number }} \
             --body "✅ Neuer Space **$SPACE_NAME** (ID \`$SPACE_ID\`) wurde geprüft, nach main übernommen ([Commit ${{ steps.commit.outputs.sha }}](https://github.com/${{ github.repository }}/commit/${{ steps.commit.outputs.sha }})) und der Deploy wurde gestartet." \

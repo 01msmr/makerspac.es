@@ -3,7 +3,7 @@
 
 import { t } from './overlay-texts.js';
 import { WORKSHOPS } from './space-form-view.js';
-import { submissionProblems, withScheme } from '../shared/submission-check.js';
+import { pairIncomplete, submissionProblems, withScheme } from '../shared/submission-check.js';
 import { POSTCODE_FORMATS, isHouseNumber, isPostcode, normalizePostcode } from '../shared/place.js';
 
 /** @typedef {{ space: { ID: number } | null, workshopsAvailable: boolean, snapshot: Record<string, string> | null }} EditState space-editor.js; space = null → neuer Space */
@@ -119,6 +119,11 @@ const CHECKED = { lat: 'lat', long: 'long', url: 'url', spaceapi: 'spaceapi', ev
 
 /** Würde die Übernahme etwas abweisen? (PLZ und Hausnummer meldet addressComplaint genauer) → Hinweistext, sonst null */
 function valueComplaint(form) {
+  const { weekly_weekday: day, weekly_time: time } = form.elements;
+  if (day && time && pairIncomplete(day.value, time.value)) {
+    (day.value ? time : day).focus();
+    return t('statusMeetingPair', 'Regular meetup: please give weekday and time together.');
+  }
   const values = Object.fromEntries(Object.entries(CHECKED).map(([key, name]) => [key, form.elements[name]?.value.trim()]));
   const names = submissionProblems(values).map(key => CHECKED[key]);
   if (!names.length) return null;
@@ -130,7 +135,13 @@ function valueComplaint(form) {
 /** Fehlt etwas? → Hinweistext, sonst null */
 function complaint(form, isUpdate, openedAt) {
   if (!isUpdate && Date.now() - openedAt < MIN_FILL_MS) return t('statusTooFast', 'Please take a moment to fill in the form completely.');
-  const missing = ['name', 'lat', 'long', 'url', ...(form.elements.closed?.checked ? [] : ['street_name', 'street_number', 'plz', 'city']), ...(isUpdate ? [] : ['style'])].filter(name => !form.elements[name].value.trim());
+  // Website und Anzeigetext: beide Pflicht; fehlt nur eines, sagt der Hinweis, dass sie zusammengehören
+  const { url, url_text: text } = form.elements;
+  if (pairIncomplete(url.value.trim(), text.value.trim())) {
+    (url.value.trim() ? text : url).focus();
+    return t('statusLinkPair', 'Website and link display text belong together — both are required.');
+  }
+  const missing = ['name', 'lat', 'long', 'url', 'url_text', ...(form.elements.closed?.checked ? [] : ['street_name', 'street_number', 'plz', 'city']), ...(isUpdate ? [] : ['style'])].filter(name => !form.elements[name].value.trim());
   if (!missing.length) return addressComplaint(form) ?? valueComplaint(form);
   if (missing.join() === 'style') form.elements.style.focus();   // nur der Stil fehlt (startet bewusst ohne Vorauswahl)
   return t('statusRequired', 'Please fill in all required fields.');

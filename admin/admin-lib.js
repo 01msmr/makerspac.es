@@ -143,12 +143,12 @@ export function newSpaceErrors(data, locations) {
   if (!SPACE_STYLES.includes(d.style)) errors.push(`Art „${d.style}“ gibt es nicht`);
   // dieselbe Vorprüfung wie im Formular („30a“ teilt sich beim Übernehmen in Nummer und Zusatz, geprüft wird die Nummer)
   const bad = submissionProblems({ country: d.country, plz: normalizePostcode(d.plz, d.country), lat: d.lat ? String(d.lat) : '', long: d.long ? String(d.long) : '',
-    url: d.website, events: d.events, spaceapi: d.spaceapi, number: splitNumber(d.number).number });
+    url: d.website, events: d.events, spaceapi: d.spaceapi, number: splitNumber(d.number).number, founded: initNumber(d.init) ? String(initNumber(d.init)) : '' });
   if (bad.includes('number')) errors.push('Hausnummer: nur Ziffern, Buchstaben in den Zusatz');
   if (!d.lat || !d.long || bad.includes('lat') || bad.includes('long')) errors.push('Koordinaten fehlen oder liegen außerhalb Europas');
   if (bad.includes('plz')) errors.push(`PLZ passt nicht zu ${d.country}`);
   for (const [k, label] of [['url', 'Website'], ['events', 'Kalender-URL'], ['spaceapi', 'SpaceAPI-URL']]) if (bad.includes(k)) errors.push(`${label} ist keine Adresse mit http:// oder https://`);
-  if (d.init && !initNumber(d.init)) errors.push('Gründung: Jahr („2015“) oder Datum („2015-03-01“)');
+  if (d.init && (!initNumber(d.init) || bad.includes('founded'))) errors.push('Gründung: Jahr („2015“) oder Datum („2015-03-01“)');
   if ((d.weekday !== '') !== (d.time !== '')) errors.push('Treffen: Wochentag und Uhrzeit gehören zusammen');
   else if (d.time && (!/^[0-6]$/.test(d.weekday) || !/^([01]?\d|2[0-3]):[0-5]\d$/.test(d.time))) errors.push('Treffen: Uhrzeit als „19:00“');
   const twin = !errors.length && [...locations].find(l => (sameText(l.name, d.name) && (sameText(l.loc?.city, d.city) || isNear(d, l)))

@@ -12,14 +12,11 @@ import { fileURLToPath, pathToFileURL } from 'url';
 import { parseNewSpaceIssue, newSpaceErrors, newSpaceEntry, newSpaceEnrichment, NEW_LABEL } from '../admin/admin-lib.js';
 import { validateEntry } from '../tests/validate-locations.js';
 import { rejectionComment, validateEnrichment } from '../tests/validate-enrichment.js';
+import { locationOrder } from './lib/submission.js';
 import { closeOrDefer } from './lib/issue-close.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const gh = (...a) => execFileSync('gh', a, { cwd: ROOT, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] });
-
-/** Reihenfolge in locations.json: Land, PLZ, Name (wie add-makerspace-pr.yml) */
-const order = (a, b) => (a.loc?.country || '').localeCompare(b.loc?.country || '')
-  || String(a.loc?.plz ?? '').localeCompare(String(b.loc?.plz ?? ''), undefined, { numeric: true }) || (a.name || '').localeCompare(b.name || '');
 
 /** @param {string[]} refs z. B. „refs/heads/add-space-id-279“ → [279] */
 export const reservedIds = refs => refs.map(r => Number(/add-space-id-(\d+)$/.exec(r)?.[1])).filter(Boolean);
@@ -36,7 +33,7 @@ export function planNewSpaces(issues, locations, { today, reserved = [] }) {
     if (errors.length) { rejected.push({ number: p.number, errors }); continue; }
     id += 1;
     if (Object.keys(more).length) extra[id] = more;
-    const at = list.findIndex(l => order(l, entry) > 0);
+    const at = list.findIndex(l => locationOrder(l, entry) > 0);
     list.splice(at < 0 ? list.length : at, 0, entry);
     accepted.push({ number: p.number, id, name: entry.name });
   }

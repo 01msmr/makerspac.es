@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { rewriteFormBody } from '../admin/admin-lib.js';
-import { submissionProblems, withScheme, isoDate } from '../js/shared/submission-check.js';
+import { pairIncomplete, submissionProblems, withScheme, isoDate } from '../js/shared/submission-check.js';
 
 test('Vorprüfung: gültige Angaben gehen durch, leere werden nicht geprüft', () => {
   assert.deepEqual(submissionProblems({ country: 'Netherlands', plz: '2312pg', number: '13', lat: '52,1', long: '4.5', url: 'https://a.de', time: '19:00', founded: '2015-03-01' }), []);
@@ -36,4 +36,8 @@ test('Admin-Karte: ergänzte Adressteile werden an die Einsendung angehängt', (
   const out = rewriteFormBody(body, new Map([['Name', 'B'], ['Street number', '12']]));
   assert.ok(out.endsWith('### Street number\n\n~~_empty_~~ → **12**'), out);
   assert.equal(rewriteFormBody(body, new Map([['Street number', null]])), body);
+});
+
+test('Feld-Paare: nur zusammen', () => {
+  assert.deepEqual([['', ''], ['Monday', '19:00'], ['Monday', ''], ['', '19:00']].map(([d, t]) => pairIncomplete(d, t)), [false, false, true, true]);
 });

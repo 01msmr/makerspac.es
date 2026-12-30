@@ -124,7 +124,7 @@ body:
       label: Link display text
       placeholder: "short form of url - e.g. toolbox-bodensee.de"
     validations:
-      required: false
+      required: true
   - type: dropdown
     id: weekly_weekday
     attributes:

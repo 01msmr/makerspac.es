@@ -22,6 +22,9 @@ export function isoDate(/** @type {string} */ text) {
 /** echtes Datum, nicht in der Zukunft */
 const isPastDate = text => { const d = new Date(`${isoDate(text)}T00:00:00Z`); return /^\d{4}-\d\d-\d\d$/.test(isoDate(text)) && !Number.isNaN(d.getTime()) && d.toISOString().startsWith(isoDate(text)) && d.getTime() <= Date.now(); };
 
+/** Feld-Paare, nur zusammen: Wochentag + Uhrzeit · Website + Anzeigetext */
+export const pairIncomplete = (/** @type {string} */ a, /** @type {string} */ b) => !a !== !b;
+
 const isUrl = text => /^https?:\/\/[^\s<>"]+\.[^\s<>"]+$/.test(text);
 const inRange = (text, min, max) => { const n = Number(String(text).replace(',', '.')); return Number.isFinite(n) && n >= min && n <= max; };
 

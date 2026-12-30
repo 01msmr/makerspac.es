@@ -5,7 +5,7 @@
 import { WEEKDAY_NAMES } from '../js/data/date-utils.js';
 import { COUNTRIES, SPACE_STYLES, TIMES, WEEKDAYS, timeText } from '../js/shared/space-fields.js';
 import { actionBar } from './actions.js';
-import { submissionProblems, withScheme, isoDate } from '../js/shared/submission-check.js';
+import { pairIncomplete, submissionProblems, withScheme, isoDate } from '../js/shared/submission-check.js';
 import { WEEKDAY_CHOICES, formBoxes, formEdits, rewriteFormBody, senderOf, PROBLEM_LABEL } from './admin-lib.js';
 
 const REPO = '01msmr/makerspac.es';
@@ -133,6 +133,9 @@ export function externalRows(item, space, ctx) {
       time: changed('Weekly open time'), founded: changed('Founded') });
     const missing = valueOf('Space closed') === 'yes' ? [] : [['Street', 'Straße'], ['Street number', 'Hausnummer'], ['Postal code', 'PLZ'], ['City', 'Ort'], ['Country', 'Land']].filter(([l]) => !valueOf(l).trim()).map(([, title]) => title);
     if (missing.length) { message.textContent = `Adresse unvollständig: ${missing.join(', ')}`; return; }
+    const day = valueOf('Weekly open day').replace('— none —', '');
+    if ((values.get('Weekly open day') != null || values.get('Weekly open time') != null) && pairIncomplete(day, day ? valueOf('Weekly open time') : changed('Weekly open time') ?? '')) { message.textContent = 'Treffen: Wochentag und Uhrzeit nur zusammen'; return; }
+    if ((values.get('Website (URL)') != null || values.get('Link display text') != null || !space) && pairIncomplete(valueOf('Website (URL)').trim(), valueOf('Link display text').trim())) { message.textContent = 'Website und Anzeigetext nur zusammen'; return; }
     if (bad.length) { message.textContent = `Bitte prüfen: ${bad.map(k => CHECK_TITLES[k]).join(', ')}`; return; }
     run('ok', async () => {
       if (failed) await ctx.gh(`/repos/${REPO}/issues/${item.number}/labels/${PROBLEM_LABEL}`, { method: 'DELETE' });

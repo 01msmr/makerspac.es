@@ -1,5 +1,5 @@
 // Wächter: Quelle aller Workshop-Typen ist workshop-types.js (WORKSHOP_TYPES, inkl. englischem Formular-Label).
-// Daraus erzeugt `npm run sync:forms` .github/workshop-labels.json (gelesen von den PR-Workflows) und die Checkboxen der
+// Daraus erzeugt `npm run sync:forms` die Checkboxen der
 // Issue-Vorlage. Dieser Test schlägt an, wenn nach einer Ergänzung/Umbenennung nicht neu erzeugt wurde oder ein Typ an einer
 // der übrigen, von Hand gepflegten Stellen (lang.json, Stichwörter, Typedef) fehlt.
 import test from 'node:test';
@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { WORKSHOP_TYPES } from '../js/data/workshop-types.js';
 import { WORKSHOP_KEYWORDS } from '../js/data/workshop-keywords.js';
-import { renderLabelsJson, renderTemplate, LABELS_FILE, TEMPLATE_FILE } from '../tools/sync-workshop-forms.js';
+import { renderTemplate, TEMPLATE_FILE } from '../tools/sync-workshop-forms.js';
 import { SUPPORTED_LANGS } from '../js/shared/i18n.js';
 
 const read = f => readFileSync(new URL('../' + f, import.meta.url), 'utf-8');
@@ -36,17 +36,11 @@ test('jeder Typ hat ein eindeutiges englisches Formular-Label', () => {
   for (const a of labels) for (const b of labels) if (a !== b) assert.ok(!b.startsWith(a), `"${a}" ist Präfix von "${b}"`);
 });
 
-test('erzeugte Dateien sind aktuell: workshop-labels.json und Checkboxen der Issue-Vorlage', () => {
-  assert.equal(read(LABELS_FILE), renderLabelsJson(), `${LABELS_FILE} veraltet${HINT}`);
+test('erzeugte Checkboxen der Issue-Vorlage sind aktuell', () => {
   assert.equal(read(TEMPLATE_FILE), renderTemplate(read(TEMPLATE_FILE)), `${TEMPLATE_FILE} veraltet${HINT}`);
 });
 
-test('Workflows und Formular lesen die Typen aus der gemeinsamen Quelle (keine eigene Label-Liste)', () => {
-  for (const f of ['.github/workflows/add-makerspace-pr.yml', '.github/workflows/update-makerspace-pr.yml']) {
-    const text = read(f);
-    assert.match(text, /JSON\.parse\(fs\.readFileSync\('\.github\/workshop-labels\.json'/, `${f} liest workshop-labels.json`);
-    assert.ok(!/"Screen printing"\s*:/.test(text), `${f}: keine eingebaute Label-Liste mehr`);
-    assert.ok(text.includes('workshopsRaw.toLowerCase()'), `${f}: Label-Vergleich ohne Groß-/Kleinschreibung (ältere Issues)`);
-  }
+test('Übernahme und Formular lesen die Typen aus der gemeinsamen Quelle (keine eigene Label-Liste)', () => {
+  assert.match(read('tools/lib/submission.js'), /Object\.entries\(WORKSHOP_TYPES\)/);
   assert.match(read('js/overlay/space-form-view.js'), /Object\.entries\(WORKSHOP_TYPES\)/, 'space-form-view.js leitet die Liste aus WORKSHOP_TYPES ab');
 });

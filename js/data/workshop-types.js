@@ -6,8 +6,8 @@
 import { appContext } from '../shared/app-context.js';
 
 
-/** `label` = englischer Name in Add-/Update-Formular, GitHub-Issue-Vorlage und den PR-Workflows (Übersetzungen der Oberfläche: lang.json).
- *  Aus dieser Liste werden `.github/workshop-labels.json` und die Checkboxen in `.github/ISSUE_TEMPLATE/add-makerspace.yml`
+/** `label` = englischer Name in Add-/Update-Formular, GitHub-Issue-Vorlage und der Übernahme (tools/lib/submission.js) (Übersetzungen der Oberfläche: lang.json).
+ *  Aus dieser Liste werden die Checkboxen in `.github/ISSUE_TEMPLATE/add-makerspace.yml`
  *  erzeugt: nach jeder Änderung `npm run sync:forms` (der Test tests/workshop-types-sync.test.js schlägt sonst an).
  * @type {Record<string, { label: string, icon: string }>} */
 export const WORKSHOP_TYPES = {
