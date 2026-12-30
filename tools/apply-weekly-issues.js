@@ -10,16 +10,15 @@
 
 import fs from 'fs';
 import path from 'path';
-import { execFileSync } from 'child_process';
-import { fileURLToPath, pathToFileURL } from 'url';
+import { pathToFileURL } from 'url';
 import { validateProposal, rejectionComment } from '../tests/validate-enrichment.js';
 import { isValidDate } from '../tests/validate-locations.js';
 import { stampLocationsFile } from './lib/edit-stamp.js';
 import { closeOrDefer } from './lib/issue-close.js';
 import { RE_ID, RE_JSON, WEEKLY_PREFIX } from '../js/shared/issue-patterns.js';
+import { ROOT, gh } from './lib/run.js';
 export { WEEKLY_PREFIX as TITLE_PREFIX };
 
-const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 /** @returns {{issueNumber:number, spaceId:number, weekly?:{weekday:number,time:number}, init?:number}|null} */
 export function parseIssue(issue) {
@@ -55,7 +54,6 @@ export function validateWeekly(p, enrichment, knownIds) {
 }
 
 const hasOk = i => (i.labels || []).some(l => (typeof l === 'string' ? l : l?.name) === 'ok');
-const gh = (...a) => execFileSync('gh', a, { cwd: ROOT, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] });
 
 async function main() {
   const args = process.argv.slice(2);

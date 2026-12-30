@@ -11,16 +11,14 @@
 
 import fs from 'fs';
 import path from 'path';
-import { execFileSync } from 'child_process';
-import { fileURLToPath, pathToFileURL } from 'url';
+import { pathToFileURL } from 'url';
 import { validateProposal, rejectionComment } from '../tests/validate-enrichment.js';
 import { stampLocationsFile } from './lib/edit-stamp.js';
 import { closeOrDefer } from './lib/issue-close.js';
 import { RE_ID, RE_JSON, OK_LABEL, hasLabel } from '../js/shared/issue-patterns.js';
+import { ROOT, gh } from './lib/run.js';
 export { OK_LABEL };
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.join(__dirname, '..');
 
 // === Issue-Body parsen (pure) ===
 
@@ -72,7 +70,6 @@ export async function checkEndpoint(url, fetchImpl = fetch) {
 /** Label „problem“ setzen (REST legt es beim ersten Mal an) — /admin/ zeigt zurückgegebene Vorschläge damit markiert + mit Grund */
 const markProblem = n => gh('api', 'repos/{owner}/{repo}/issues/' + n + '/labels', '-X', 'POST', '-f', 'labels[]=problem');
 
-const gh = (...args) => execFileSync('gh', args, { cwd: ROOT, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] });
 
 // === Main ===
 

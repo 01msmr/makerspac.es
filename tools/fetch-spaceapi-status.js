@@ -1,13 +1,12 @@
 // tools/fetch-spaceapi-status.js — fragt die Türstatus-Endpunkte aus loc-enrichment.json ab und schreibt status.json (Repo-Wurzel)
 import fs from 'fs';
 import path from 'path';
-import { fileURLToPath } from 'url';
 import { adapterFor } from './lib/status-adapters.js';
 import { decideFreshness } from './lib/status-freshness.js';
 import { mapLimit, fetchText, errorText } from './lib/fetch-pool.js';
 import { afterQuery, isDue, shownStatus, plainHint } from './lib/status-plan.js';
 import { tzForCountry } from '../js/data/push-due.js';
-const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+import { ROOT } from './lib/run.js';
 
 // ✨ KEINE DOPPELTE PFLEGE MEHR!
 // SpaceAPI Endpoints werden aus loc-enrichment.json gelesen (spaceapi.endpoint, per ID), Namen aus locations.json

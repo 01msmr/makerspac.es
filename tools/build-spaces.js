@@ -4,13 +4,12 @@
 // Karte, Embed und Push-Plan lesen nur diese eine Datei (früher zusätzlich markers.json und Länder-Splits, ADR-005 Nachtrag 2026-12).
 
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'fs';
-import { fileURLToPath } from 'url';
 import path from 'path';
 import { applyEnrichment, isActive } from '../js/data/enrichment-merge.js';
 import { COUNTRY_CODES } from '../js/shared/place.js';
 import { cityAltOf } from './lib/city-alt.js';
+import { ROOT } from './lib/run.js';
 
-const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 // loc-enrichment.json einlesen (optional — Defaults für crawler-pflegbare Felder)
 // Hinweis: Schlüssel in loc-enrichment.json sind Strings (JSON-Pflicht), IDs in locations.json

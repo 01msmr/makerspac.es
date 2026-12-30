@@ -12,12 +12,11 @@
 import fs from 'fs';
 import path from 'path';
 import { Resolver } from 'dns/promises';
-import { execFileSync } from 'child_process';
-import { fileURLToPath, pathToFileURL } from 'url';
+import { pathToFileURL } from 'url';
 import { loadMergedLocations, loadSpaceIssues, decideProposal } from './lib/crawl-selection.js';
 import { errorText, mapLimit } from './lib/fetch-pool.js';
+import { ROOT, gh } from './lib/run.js';
 
-const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const TIMEOUT_MS = 20000;
 const PARALLEL = 8;
 const PAUSE_MS = 120000;   // zwischen erster und zweiter Prüfung
@@ -119,7 +118,6 @@ export function buildIssue(space, { state, detail }, days) {
 /** Eigene, noch nicht freigegebene Vorschläge, deren Website wieder antwortet */
 export const outdated = (issues, state) => (state === 'ok' ? issues.filter(i => i.state === 'OPEN' && i.body.includes(SIGNATURE) && !(i.labels || []).some(l => l.name === 'ok')) : []);
 
-const gh = (...args) => execFileSync('gh', args, { cwd: ROOT, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] });
 
 async function main() {
   const args = process.argv.slice(2), create = args.includes('--create-issues');

@@ -10,13 +10,13 @@
 
 import fs from 'fs';
 import path from 'path';
-import { execSync } from 'child_process';
 import { fileURLToPath, pathToFileURL } from 'url';
 import { execFileSync } from 'child_process';
 import { validateProposal, rejectionComment } from '../tests/validate-enrichment.js';
 import { stampLocationsFile } from './lib/edit-stamp.js';
 import { closeOrDefer } from './lib/issue-close.js';
 import { RE_ID, RE_EVENTS, RE_WEBSITE, RE_REPLACE, RE_CONFIDENCE } from '../js/shared/issue-patterns.js';
+import { openIssues } from './lib/run.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -33,13 +33,7 @@ const targetId = idIndex !== -1 ? parseInt(args[idIndex + 1], 10) : 0;
 
 // === GitHub Issues laden ===
 
-function fetchIssues() {
-  const raw = execSync(
-    'gh issue list --label data-update --state open --json number,title,body,labels --limit 200',
-    { cwd: path.join(__dirname, '..'), encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] }
-  );
-  return JSON.parse(raw);
-}
+const fetchIssues = () => openIssues('data-update', 200);
 
 // === Issue-Body parsen ===
 

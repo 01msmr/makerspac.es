@@ -5,10 +5,10 @@ import { t } from './overlay-texts.js';
 import { WORKSHOPS } from './space-form-view.js';
 import { pairIncomplete, submissionProblems, withScheme } from '../shared/submission-check.js';
 import { POSTCODE_FORMATS, isHouseNumber, isPostcode, normalizePostcode } from '../shared/place.js';
+import { REPO } from '../shared/issue-patterns.js';
 
 /** @typedef {{ space: { ID: number } | null, workshopsAvailable: boolean, snapshot: Record<string, string> | null }} EditState space-editor.js; space = null → neuer Space */
 
-const GITHUB_REPO = '01msmr/makerspac.es';
 const MIN_FILL_MS = 3000;   // schneller füllt kein Mensch das Formular aus
 
 /** Feldnamen im Issue (Aufbau der Issue-Vorlage) → Feld im Formular; submit/issue.php kennt dieselbe Liste */
@@ -81,7 +81,7 @@ export function adminToken() {
 
 /** Legt das Issue per REST an (Issues: Write genügt). @returns {Promise<{number:number, html_url:string}>} */
 export async function createIssueWithToken(token, title, body, fetchImpl = fetch) {
-  const res = await fetchImpl(`https://api.github.com/repos/${GITHUB_REPO}/issues`, {
+  const res = await fetchImpl(`https://api.github.com/repos/${REPO}/issues`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' },
     body: JSON.stringify({ title, body }),
@@ -199,7 +199,7 @@ export async function submitSpace(form, edit, openedAt) {
     }
   }
 
-  const url_gh = `https://github.com/${GITHUB_REPO}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+  const url_gh = `https://github.com/${REPO}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
   if (window.open(url_gh, '_blank', 'noopener')) {
     status.textContent = `✅ ${done} — ${t('statusGitHubOpened', 'GitHub opened in new tab')}.`;
   } else {   // Popup-Blocker: Link zum Anklicken

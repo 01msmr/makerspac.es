@@ -95,6 +95,9 @@ export function zfill(plz, country) {
   return plzStr.padStart(expectedLength, '0');
 }
 
+/** Entfernung in Metern */
+export const distanceMeters = (/** @type {number} */ lat1, /** @type {number} */ lon1, /** @type {number} */ lat2, /** @type {number} */ lon2) => calculateDistance(lat1, lon1, lat2, lon2) * 1000;
+
 /**
  * Berechnet die Entfernung zwischen zwei Koordinaten (Haversine)
  * @param {number} lat1

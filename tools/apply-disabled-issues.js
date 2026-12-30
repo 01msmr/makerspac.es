@@ -8,14 +8,12 @@
 
 import fs from 'fs';
 import path from 'path';
-import { execFileSync } from 'child_process';
-import { fileURLToPath, pathToFileURL } from 'url';
+import { pathToFileURL } from 'url';
 import { parseDisabledIssue, parseSharesIssue } from '../admin/admin-lib.js';
 import { stampLocationsFile } from './lib/edit-stamp.js';
 import { closeOrDefer } from './lib/issue-close.js';
+import { ROOT, gh } from './lib/run.js';
 
-const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const gh = (...a) => execFileSync('gh', a, { cwd: ROOT, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] });
 
 /** Freigegebene Issues → { changes: Map id → true|false (neuestes Issue gewinnt), numbers } ; unbekannte IDs werden gemeldet */
 export function collectDisabled(issues, knownIds, parse = parseDisabledIssue, field = 'disabled') {

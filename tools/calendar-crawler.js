@@ -13,6 +13,8 @@ import path from 'path';
 import { execSync } from 'child_process';
 import { fileURLToPath } from 'url';
 import { loadMergedLocations, loadSpaceIssues, decideProposal, closeSuperseded } from './lib/crawl-selection.js';
+import { fetchWithRetry, fetchWithTimeout, htmlToText } from './lib/web.js';
+import { sleep } from './lib/run.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -59,71 +61,11 @@ const targetId = idIndex !== -1 ? parseInt(args[idIndex + 1], 10) : 0;
 
 // === Helpers ===
 
-function sleep(ms) {
-  return new Promise(resolve => setTimeout(resolve, ms));
-}
+const fetchRetry = url => fetchWithRetry(url, { timeout: TIMEOUT_MS, retries: MAX_RETRIES, delay: RETRY_DELAY_MS });
 
-function fetchWithTimeout(url, timeout = TIMEOUT_MS, method = 'GET') {
-  return Promise.race([
-    fetch(url, {
-      method,
-      headers: {
-        'User-Agent': 'makerspaces-crawler/1.0 (https://makerspac.es; data enrichment)',
-        'Accept': 'text/html,application/xhtml+xml',
-      },
-    }),
-    new Promise((_, reject) =>
-      setTimeout(() => reject(new Error('Timeout')), timeout)
-    ),
-  ]);
-}
-
-async function fetchWithRetry(url, retries = MAX_RETRIES) {
-  for (let attempt = 1; attempt <= retries; attempt++) {
-    try {
-      const response = await fetchWithTimeout(url, TIMEOUT_MS);
-      return response;
-    } catch (error) {
-      if (attempt < retries) {
-        await sleep(RETRY_DELAY_MS);
-      } else {
-        throw error;
-      }
-    }
-  }
-}
-
-function htmlToText(html) {
-  let text = html;
-
-  text = text.replace(/<script[\s\S]*?<\/script>/gi, '');
-  text = text.replace(/<style[\s\S]*?<\/style>/gi, '');
-  text = text.replace(/<noscript[\s\S]*?<\/noscript>/gi, '');
-  text = text.replace(/<svg[\s\S]*?<\/svg>/gi, '');
-
-  text = text.replace(/<\/(p|div|h[1-6]|li|tr|br|hr|blockquote|section|article|header|main)[\s>]/gi, '\n');
-  text = text.replace(/<br\s*\/?>/gi, '\n');
-
-  text = text.replace(/<[^>]+>/g, ' ');
-
-  text = text.replace(/&amp;/g, '&');
-  text = text.replace(/&lt;/g, '<');
-  text = text.replace(/&gt;/g, '>');
-  text = text.replace(/&quot;/g, '"');
-  text = text.replace(/&#39;/g, "'");
-  text = text.replace(/&nbsp;/g, ' ');
-  text = text.replace(/&#\d+;/g, '');
-  text = text.replace(/&\w+;/g, '');
-
-  text = text.replace(/[ \t]+/g, ' ');
-  text = text.replace(/\n\s*\n/g, '\n');
-  text = text.trim();
-
-  if (text.length > MAX_TEXT_LENGTH) {
-    text = text.substring(0, MAX_TEXT_LENGTH) + '\n[...]';
-  }
-
-  return text;
+function cutPageText(html) {
+  const text = htmlToText(html);
+  return text.length > MAX_TEXT_LENGTH ? text.substring(0, MAX_TEXT_LENGTH) + '\n[...]' : text;
 }
 
 // === Link Extraction ===
@@ -218,7 +160,7 @@ async function probeCommonPaths(baseUrl) {
   for (const probePath of PROBE_PATHS) {
     const url = origin + probePath;
     try {
-      const response = await fetchWithTimeout(url, PROBE_TIMEOUT_MS, 'HEAD');
+      const response = await fetchWithTimeout(url, { timeout: PROBE_TIMEOUT_MS, method: 'HEAD' });
       if (response.ok) {
         found.push(url);
       }
@@ -412,7 +354,7 @@ async function main() {
     let html;
     let pageText;
     try {
-      const response = await fetchWithRetry(space.link.url);
+      const response = await fetchRetry(space.link.url);
       if (!response.ok) {
         console.log(`   SKIP: HTTP ${response.status}`);
         stats.errors++;
@@ -420,7 +362,7 @@ async function main() {
         continue;
       }
       html = await response.text();
-      pageText = htmlToText(html);
+      pageText = cutPageText(html);
       stats.fetched++;
       console.log(`   Fetched: ${html.length} Zeichen HTML`);
     } catch (error) {

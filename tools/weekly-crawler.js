@@ -13,13 +13,14 @@
 import fs from 'fs';
 import path from 'path';
 import { execFileSync } from 'child_process';
-import { fileURLToPath, pathToFileURL } from 'url';
+import { pathToFileURL } from 'url';
 import { loadMergedLocations, loadSpaceIssues, decideProposal, closeSuperseded, proposalFromIssue } from './lib/crawl-selection.js';
 import { extractWeeklyCandidates, pickWeekly, extractInit, weeklyDelta, deltaKey, isWeeklyPlaceholder, isInitPlaceholder } from './lib/weekly-extract.js';
 import { WEEKDAY_NAMES } from '../js/data/date-utils.js';
 import { WEEKLY_PREFIX } from '../js/shared/issue-patterns.js';
+import { ROOT, sleep } from './lib/run.js';
+import { fetchWithTimeout, htmlToText } from './lib/web.js';
 
-const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const TIMEOUT_MS = 15000;
 const DELAY_MS = 600;
 const MAX_TEXT = 30000;
@@ -28,25 +29,14 @@ export { WEEKLY_PREFIX as TITLE_PREFIX };
 // Unterseiten, auf denen Treffen/Gründung häufig stehen
 const PATHS = ['/', '/treffen', '/termine', '/kontakt', '/contact', '/about', '/ueber-uns', '/ueber', '/mitmachen', '/verein', '/offener-abend', '/open-lab'];
 
-const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-export function htmlToText(html) {
-  return html
-    .replace(/<(script|style|noscript|svg)[\s\S]*?<\/\1>/gi, '')
-    .replace(/<\/(p|div|h[1-6]|li|tr|br|hr|blockquote|section|article|header|main)[\s>]/gi, '\n')
-    .replace(/<br\s*\/?>/gi, '\n')
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&nbsp;/g, ' ')
-    .replace(/&#\d+;|&\w+;/g, '')
-    .replace(/[ \t]+/g, ' ').replace(/\n\s*\n/g, '\n').trim()
-    .slice(0, MAX_TEXT);
-}
+export { htmlToText };
 
 async function fetchText(url) {
   try {
-    const res = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT_MS), headers: { 'User-Agent': 'makerspaces-crawler/1.0 (https://makerspac.es; data enrichment)', Accept: 'text/html' } });
+    const res = await fetchWithTimeout(url, { timeout: TIMEOUT_MS });
     if (!res.ok || !(res.headers.get('content-type') || '').includes('html')) return null;
-    return htmlToText(await res.text());
+    return htmlToText(await res.text()).slice(0, MAX_TEXT);
   } catch { return null; }
 }
 

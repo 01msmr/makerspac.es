@@ -6,6 +6,7 @@
 // Usage: node tools/enrich-newspace-issues.js [--apply] [--limit N] [--force]
 
 import { execFileSync } from 'child_process';
+import { sleep } from './lib/run.js';
 import { pathToFileURL } from 'url';
 import { parseNewSpaceIssue, newSpaceBody, cleanSpaceData, initNumber, NEW_LABEL } from '../admin/admin-lib.js';
 import { calculateDistance } from '../js/shared/place.js';
@@ -131,7 +132,6 @@ async function crawl(data, directory, startDates) {
 }
 
 const gh = (args, input) => execFileSync('gh', ['api', ...args], { encoding: 'utf8', input, maxBuffer: 1e8, stdio: ['pipe', 'pipe', 'pipe'] });
-const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const has = (issue, name) => (issue.labels || []).some(l => l.name === name);
 
 /** Stand unmittelbar vor dem Schreiben neu holen: inzwischen freigegeben oder geschlossen → in Ruhe lassen */

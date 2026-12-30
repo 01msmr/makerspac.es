@@ -6,12 +6,10 @@
 // Usage: node tools/auto-apply-check.js           # prüfen + ggf. Workflow starten
 //        node tools/auto-apply-check.js --dry-run # nur anzeigen
 
-import path from 'path';
-import { execFileSync } from 'child_process';
-import { fileURLToPath, pathToFileURL } from 'url';
+import { pathToFileURL } from 'url';
 import { autoApplyDelay } from '../admin/admin-lib.js';
+import { ROOT, gh } from './lib/run.js';
 
-const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 /** @returns {{ count: number, lastOkAt: number, delay: number|null }} */
 export function decide(issues, now = Date.now(), prefix = 'SpaceAPI:') {
@@ -21,7 +19,6 @@ export function decide(issues, now = Date.now(), prefix = 'SpaceAPI:') {
   return { count: ok.length, lastOkAt, delay: autoApplyDelay(ok.length, lastOkAt, now) };
 }
 
-const gh = (...args) => execFileSync('gh', args, { cwd: ROOT, encoding: 'utf8' });
 
 /** Titel-Präfix je Art; alle Arten werden gemeinsam übernommen (apply-all-issues.yml: 1 Commit, 1 Deploy) */
 export const KINDS = [

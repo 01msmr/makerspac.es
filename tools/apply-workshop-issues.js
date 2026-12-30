@@ -9,13 +9,13 @@
 
 import fs from 'fs';
 import path from 'path';
-import { execSync } from 'child_process';
 import { fileURLToPath, pathToFileURL } from 'url';
 import { execFileSync } from 'child_process';
 import { validateProposal, rejectionComment } from '../tests/validate-enrichment.js';
 import { stampLocationsFile } from './lib/edit-stamp.js';
 import { closeOrDefer } from './lib/issue-close.js';
 import { RE_ID, RE_WORKSHOPS, RE_APPROVED, RE_REPLACE } from '../js/shared/issue-patterns.js';
+import { openIssues } from './lib/run.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(__dirname, '..');
@@ -27,13 +27,7 @@ const targetId = idIndex !== -1 ? parseInt(args[idIndex + 1], 10) : 0;
 
 // === GitHub Issues laden ===
 
-function fetchIssues() {
-  const raw = execSync(
-    'gh issue list --label workshop-data --state open --json number,title,body,labels --limit 500',
-    { cwd: root, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] }
-  );
-  return JSON.parse(raw);
-}
+const fetchIssues = () => openIssues('workshop-data', 500);
 
 // === Issue-Body parsen ===
 

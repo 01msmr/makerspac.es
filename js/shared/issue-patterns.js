@@ -15,6 +15,7 @@ export const RE_APPROVED = /- \[x\] Freigegeben/i;
 export const RE_REPLACE = /\*\*Modus:\*\*\s*ersetzen/i;
 export const RE_CONFIDENCE = /\|\s*(high|medium|low)\s*\|/i;
 
+export const REPO = '01msmr/makerspac.es';
 export const OK_LABEL = 'ok';
 export const PROBLEM_LABEL = 'problem';   // gesetzt von den Apply-Skripten, wenn ein Vorschlag nicht übernommen werden konnte
 export const SPACEAPI_PREFIX = 'SpaceAPI:';

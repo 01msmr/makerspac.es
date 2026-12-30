@@ -12,11 +12,13 @@
 import fs from 'fs';
 import path from 'path';
 import { execSync } from 'child_process';
-import { fileURLToPath, pathToFileURL } from 'url';
+import { pathToFileURL } from 'url';
 import { parseIssue } from './apply-spaceapi-issues.js';
+import { ROOT } from './lib/run.js';
+import { distanceMeters } from '../js/shared/place.js';
+import { normalizeUrl } from '../js/data/enrichment-merge.js';
+import { isValidSpaceApi } from './apply-spaceapi-issues.js';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.join(__dirname, '..');
 
 // === Konfiguration ===
 
@@ -29,23 +31,10 @@ const TITLE_PREFIX = 'SpaceAPI:';
 
 // === Matching (pure) ===
 
-/** Vergleichbare Form einer URL: ohne Schema, www., Trailing-Slash; lowercase */
-export function normalizeUrl(url) {
-  return String(url).trim().toLowerCase()
-    .replace(/^https?:\/\//, '')
-    .replace(/^www\./, '')
-    .replace(/\/+$/, '');
-}
+export { normalizeUrl };
 
 function hostOf(url) {
   try { return new URL(url).hostname.toLowerCase().replace(/^www\./, ''); } catch { return null; }
-}
-
-function distanceMeters(lat1, lon1, lat2, lon2) {
-  const rad = d => d * Math.PI / 180;
-  const a = Math.sin(rad(lat2 - lat1) / 2) ** 2
-    + Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(rad(lon2 - lon1) / 2) ** 2;
-  return 2 * 6371000 * Math.asin(Math.sqrt(a));
 }
 
 /**
@@ -75,10 +64,6 @@ export function matchSpace(entry, locations, enrichment) {
     if (near.length === 1) return { id: near[0].ID, reason: 'location' };
   }
   return null;
-}
-
-function isValidSpaceApi(data) {
-  return !!data && typeof data === 'object' && typeof data.space === 'string';
 }
 
 function openState(data) {

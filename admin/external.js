@@ -9,8 +9,8 @@ import { FIELD, currentValue } from './spaces-lib.js';
 import { WEEKDAYS as DAY_CHOICES, ADDRESS, BASE, el, editRow, activeFirst, headRow, degrees } from './rows.js';
 import { pairIncomplete, submissionProblems, withScheme, isoDate } from '../js/shared/submission-check.js';
 import { formBoxes, formEdits, rewriteFormBody, PROBLEM_LABEL } from './admin-lib.js';
+import { REPO } from '../js/shared/issue-patterns.js';
 
-const REPO = '01msmr/makerspac.es';
 
 /** Beschriftung im Formular („laser cutting“) → Schlüssel in den Daten („laser“) */
 const workshopKey = name => Object.keys(WORKSHOP_TYPES).find(key => WORKSHOP_TYPES[key].label.toLowerCase() === name.trim().toLowerCase()) ?? name;

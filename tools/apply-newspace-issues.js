@@ -7,16 +7,14 @@
 
 import fs from 'fs';
 import path from 'path';
-import { execFileSync } from 'child_process';
-import { fileURLToPath, pathToFileURL } from 'url';
+import { pathToFileURL } from 'url';
 import { parseNewSpaceIssue, newSpaceErrors, newSpaceEntry, newSpaceEnrichment, NEW_LABEL } from '../admin/admin-lib.js';
 import { validateEntry } from '../tests/validate-locations.js';
 import { rejectionComment, validateEnrichment } from '../tests/validate-enrichment.js';
 import { locationOrder } from './lib/submission.js';
 import { closeOrDefer } from './lib/issue-close.js';
+import { ROOT, gh } from './lib/run.js';
 
-const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const gh = (...a) => execFileSync('gh', a, { cwd: ROOT, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] });
 
 /** @param {string[]} refs z. B. „refs/heads/add-space-id-279“ → [279] */
 export const reservedIds = refs => refs.map(r => Number(/add-space-id-(\d+)$/.exec(r)?.[1])).filter(Boolean);

@@ -20,6 +20,8 @@ import { fileURLToPath, pathToFileURL } from 'url';
 import { WORKSHOP_KEYWORDS } from '../js/data/workshop-keywords.js';
 import { mapLimit } from './lib/fetch-pool.js';
 import { loadMergedLocations, loadSpaceIssues, decideProposal, closeSuperseded } from './lib/crawl-selection.js';
+import { fetchWithRetry, fetchWithTimeout, htmlToText } from './lib/web.js';
+import { sleep } from './lib/run.js';
 
 // Enrichment-Datei
 const ENRICHMENT_FILE = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'loc-enrichment.json');
@@ -152,61 +154,10 @@ const targetId = idIndex !== -1 ? parseInt(args[idIndex + 1], 10) : 0;
 
 // === Helpers ===
 
-function sleep(ms) {
-  return new Promise(resolve => setTimeout(resolve, ms));
-}
+const fetchRetry = url => fetchWithRetry(url, { timeout: TIMEOUT_MS, retries: MAX_RETRIES, delay: RETRY_DELAY_MS });
 
-async function fetchWithTimeout(url, timeout = TIMEOUT_MS) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeout);
-  try {
-    const response = await fetch(url, {
-      signal: controller.signal,
-      headers: {
-        'User-Agent': 'makerspaces-crawler/1.0 (https://makerspac.es; data enrichment)',
-        'Accept': 'text/html,application/xhtml+xml,*/*',
-      },
-      redirect: 'follow',
-    });
-    clearTimeout(timer);
-    return response;
-  } catch (err) {
-    clearTimeout(timer);
-    throw err;
-  }
-}
 
-async function fetchWithRetry(url, retries = MAX_RETRIES) {
-  for (let attempt = 1; attempt <= retries; attempt++) {
-    try {
-      return await fetchWithTimeout(url);
-    } catch (err) {
-      if (attempt < retries) await sleep(RETRY_DELAY_MS);
-      else throw err;
-    }
-  }
-}
-
-const UMLAUTS = { auml: 'ä', ouml: 'ö', uuml: 'ü', Auml: 'Ä', Ouml: 'Ö', Uuml: 'Ü', szlig: 'ß', eacute: 'é',
-  aacute: 'á', iacute: 'í', oacute: 'ó', uacute: 'ú', ntilde: 'ñ', agrave: 'à', egrave: 'è', igrave: 'ì', ograve: 'ò', ugrave: 'ù', ccedil: 'ç', ecirc: 'ê', aelig: 'æ', oslash: 'ø', aring: 'å', rsquo: '’' };
-const NAMED_ENTITY = new RegExp(`&(${Object.keys(UMLAUTS).join('|')});`, 'g');
-
-export function htmlToText(html) {
-  let text = html;
-  text = text.replace(/<script[\s\S]*?<\/script>/gi, ' ');
-  text = text.replace(/<style[\s\S]*?<\/style>/gi, ' ');
-  text = text.replace(/<noscript[\s\S]*?<\/noscript>/gi, ' ');
-  text = text.replace(/<svg[\s\S]*?<\/svg>/gi, ' ');
-  text = text.replace(/<\/(p|div|h[1-6]|li|tr|br|section|article)[\s>]/gi, '\n');
-  text = text.replace(/<br\s*\/?>/gi, '\n');
-  text = text.replace(/<[^>]+>/g, ' ');
-  text = text.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
-             .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&nbsp;/g, ' ')
-             .replace(NAMED_ENTITY, (_, n) => UMLAUTS[n]).replace(/&shy;/g, '')
-             .replace(/&#(\d+);/g, (_, n) => (+n >= 192 && +n <= 591 ? String.fromCharCode(+n) : '')).replace(/&\w+;/g, '');
-  text = text.replace(/[ \t]+/g, ' ').replace(/\n\s*\n/g, '\n').trim();
-  return text;
-}
+export { htmlToText };
 
 /** Ausstattungs-Seiten, die die Startseite selbst verlinkt (gleiche Website oder Unteradresse wie wiki.…, ohne Doppelte und feste Pfade) */
 export function equipmentLinks(html, pageUrl, max = MAX_LINKED_PAGES) {
@@ -376,7 +327,7 @@ export async function crawlSpace(space) {
   // 1. Homepage
   let res;
   try {
-    res = await fetchWithRetry(space.link.url);
+    res = await fetchRetry(space.link.url);
   } catch (err) {
     return { error: err.message };
   }
@@ -414,7 +365,7 @@ export async function crawlSpace(space) {
     if (netErrors >= MAX_NET_ERRORS) break;
     await sleep(DELAY_BETWEEN_SUBPAGES_MS);
     try {
-      const r = await fetchWithTimeout(url, 8000);
+      const r = await fetchWithTimeout(url, { timeout: 8000 });
       netErrors = 0;
       if (r.ok && /html|text\/plain/.test(r.headers.get('content-type') || 'html')) {
         const html = await r.text();

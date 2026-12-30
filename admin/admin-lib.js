@@ -5,11 +5,10 @@ import { SPACE_STYLES } from '../js/shared/space-fields.js';
 import { WORKSHOP_TYPES } from '../js/data/workshop-types.js';
 import { WEEKDAY_NAMES } from '../js/data/date-utils.js';
 import { detectTypesLoose } from '../js/data/workshop-keywords.js';
-import { calculateDistance, normalizePostcode, houseNumber } from '../js/shared/place.js';
-import { RE_ID, RE_JSON, RE_WORKSHOPS, RE_EVENTS, RE_WEBSITE, RE_APPROVED, RE_REPLACE, RE_CONFIDENCE, OK_LABEL, PROBLEM_LABEL, SPACEAPI_PREFIX, hasLabel } from '../js/shared/issue-patterns.js';
-export { OK_LABEL, PROBLEM_LABEL };
+import { calculateDistance, distanceMeters, normalizePostcode, houseNumber } from '../js/shared/place.js';
+import { RE_ID, RE_JSON, RE_WORKSHOPS, RE_EVENTS, RE_WEBSITE, RE_APPROVED, RE_REPLACE, RE_CONFIDENCE, OK_LABEL, PROBLEM_LABEL, SPACEAPI_PREFIX, hasLabel, REPO } from '../js/shared/issue-patterns.js';
+export { REPO, OK_LABEL, PROBLEM_LABEL };
 
-export const REPO = '01msmr/makerspac.es';
 
 /** YYYYMMDD (Zahl) → „YYYY-MM-DD“, sonst „–“ */
 export function formatEditDate(n) {
@@ -237,12 +236,7 @@ export function replaceEndpoint(body, endpoint) {
   return body.replace(RE_JSON, () => '```json\n' + JSON.stringify(obj, null, 2) + '\n```');
 }
 
-export function distanceMeters(lat1, lon1, lat2, lon2) {
-  const rad = x => x * Math.PI / 180;
-  const a = Math.sin(rad(lat2 - lat1) / 2) ** 2
-    + Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(rad(lon2 - lon1) / 2) ** 2;
-  return 2 * 6371000 * Math.asin(Math.sqrt(a));
-}
+export { distanceMeters };
 
 const host = u => { try { return new URL(u).hostname.replace(/^www\./, '').toLowerCase(); } catch { return ''; } };
 
