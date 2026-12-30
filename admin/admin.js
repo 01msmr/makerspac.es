@@ -420,12 +420,20 @@ function placeMeta(inSpaces) {
   const head = [$('sp-title'), $('sp-mode')];
   if (inSpaces && head[0].parentElement !== bar) bar.prepend(...head);
   else if (!inSpaces && head[0].parentElement === bar) $('sp-modebar').prepend(...head);
+  // Handy: keine eigene Such-Zeile — Zähler und ↻ stehen neben dem Namen, die Suche neben den Reitern
+  const phone = inSpaces && phoneHead.matches, find = $('sp-find');
+  bar.classList.toggle('phone-head', phone);
+  find.placeholder = phone ? 'Name/ID' : 'Space öffnen: Name oder ID';
+  if (phone && find.parentElement !== bar) bar.insertBefore(find, bar.querySelector('.grow'));
+  else if (!phone && find.parentElement === bar) $('sp-modebar').insertBefore(find, $('sp-find-list'));
   for (const id of ['counter', 'me', 'data-stand', 'refresh']) {
-    const e = $(id);
-    if (inSpaces && e.parentElement !== slot) slot.append(e);
-    else if (!inSpaces && e.parentElement !== bar) bar.insertBefore(e, bar.querySelector('.grow'));
+    const e = $(id), toSlot = inSpaces && !(phone && (id === 'counter' || id === 'refresh'));
+    if (toSlot && e.parentElement !== slot) slot.append(e);
+    else if (!toSlot && e.parentElement !== bar) bar.insertBefore(e, bar.querySelector('.grow'));
   }
 }
+const phoneHead = window.matchMedia('(max-width: 767px)');
+phoneHead.addEventListener('change', () => placeMeta(state.list === 'spaces'));
 
 // ─── Übernehmen ──────────────────────────────────────────────────────────
 function scheduleAutoApply() {

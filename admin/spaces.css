@@ -274,4 +274,15 @@
   #foot > * { white-space: nowrap; }
   .sp-actions { margin: .4rem -.4rem -.4rem; padding: .35rem .4rem; }
 }
+/* Handy, Reiter „Spaces“: Name | Zähler ↻ · Auswahlzeile · Reiter | Suche (admin.js placeMeta) */
+@media (max-width: 767px) {
+  #bar.phone-head > * { order: 6; }
+  #bar.phone-head > #sp-title { order: 0; flex: 1 1 auto; min-width: 0; }
+  #bar.phone-head > #counter { order: 1; display: inline; }
+  #bar.phone-head > #refresh { order: 2; flex: 0 0 36px; }
+  #bar.phone-head > #sp-mode { order: 3; }
+  #bar.phone-head > #tabs { order: 4; flex: 0 1 auto; }
+  #bar.phone-head > #sp-find { order: 5; flex: 1 1 5rem; min-width: 0; }
+  #bar.phone-head ~ #spaces-view #sp-modebar { display: none; }
+}
 }
