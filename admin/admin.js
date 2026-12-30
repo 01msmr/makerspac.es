@@ -2,6 +2,7 @@
 // Geprüft wird im Reiter „Spaces“ (spaces.js). Die Seite schreibt NUR Issues und löst den Apply-Workflow aus; Daten schreibt ausschließlich GitHub (adr/006).
 import { actionBar, actionForKey } from './actions.js';
 import { externalRows } from './external.js';
+import { freeText } from './free-text.js';
 import {
   REPO, AUTO_APPLY_COUNT, autoApplyDelay,
   parseIssue, parseWorkshopIssue, parseCalendarIssue, parseWeeklyIssue, parseDisabledIssue, parseNewSpaceIssue, NEW_LABEL,
@@ -299,7 +300,7 @@ function renderList(key) {
     // Fremder neuer Space: dieselben änderbaren Zeilen wie im Reiter „Spaces“
     if (key === 'add' && isFormIssue(it)) {
       li.className = 'card has-extern';
-      li.replaceChildren(el('table', 'sp-rows', externalRows(it, null, {
+      const rows = externalRows(it, null, {
         gh, audit, later: () => ul.append(li), undo: undoNew, canUndo: !!state.rejectedNew.length,
         toast: (text, tone) => toast(text, tone, tone === 'no' ? { withUndo: true, onUndo: undoNew } : {}),
         done: async (done, kind) => {
@@ -307,7 +308,9 @@ function renderList(key) {
           if (kind === 'reject') state.rejectedNew.push(done); else state.rejectedNew.length = 0;
           state.decidedNew.add(done.number); await refreshNew();
         },
-      })));
+      });
+      li.replaceChildren(el('table', 'sp-rows', rows));
+      li.querySelector('.extern-actions .sp-actions').before(freeText({ rowEl: key => rows.find(tr => tr.dataset.key === key), id: it.number, gh, toast }));   // wie überall: hinter den Angaben, vor den Knöpfen
     }
     ul.append(li);
   }

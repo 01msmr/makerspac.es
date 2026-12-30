@@ -175,8 +175,8 @@ test('13: keine doppelten IDs in der Admin-Seite (Spaces-Ansicht teilt die Seite
 });
 
 test('14: Freitext — Übernahme erst beim Verlassen des Feldes; Zwischenablage nur über den Knopf „Einfügen“', () => {
-  const js = readFileSync(new URL('../admin/spaces.js', import.meta.url), 'utf8');
-  const free = js.slice(js.indexOf('function buildFreeText'), js.indexOf('// ─── Entscheiden'));
+  const free = readFileSync(new URL('../admin/free-text.js', import.meta.url), 'utf8');   // ein Baustein für alle Bearbeiten-Ansichten
+  assert.match(free, /export function freeText/);
   assert.match(free, /area\.addEventListener\('blur', \(\) => evaluate\(\)\)/);           // Auswertung beim Verlassen
   assert.ok(!/area\.addEventListener\('(input|paste|focus)'/.test(free), 'nicht beim Tippen/Einfügen/Fokussieren');
   assert.equal((free.match(/clipboard\.readText/g) || []).length, 1);                           // genau einmal: im Einfügen-Knopf

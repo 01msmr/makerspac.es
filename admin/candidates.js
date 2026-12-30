@@ -7,6 +7,7 @@ import { FIELD } from './spaces-lib.js';
 import { candidateMap, coordsOfAddress } from './candidate-map.js';
 import { actionBar, actionForKey } from './actions.js';
 import { swap } from './swap.js';
+import { freeText } from './free-text.js';
 import { paneEnabled, loadPane, clearPane, pageLink } from './pane.js';
 import { REPO, parseNewSpaceIssue, cleanSpaceData, newSpaceBody, newSpaceErrors, newSpaceNeighbours, addressFromPhoton, OK_LABEL } from './admin-lib.js';
 
@@ -98,7 +99,8 @@ function show() {
   form.addEventListener('submit', e => { e.preventDefault(); decide('ok'); });
   const bar = actionBar(HANDLERS);
   bar.enable('later', list.length > 1); bar.enable('undo', history.length > 0);
-  box.append(el('div', { className: 'card' }, links, form, hint, neighbours, errors, bar.el));
+  const free = freeText({ rowEl: key => view.rows[key]?.tr, id: view.item.number, website: d.website, gh: ctx.gh, toast: ctx.toast });
+  box.append(el('div', { className: 'card' }, links, form, hint, neighbours, errors, free, bar.el));
   showSite(d.website);
   check();
   complete(view.item, hint, check);
