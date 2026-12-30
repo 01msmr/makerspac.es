@@ -491,6 +491,8 @@ function show(restore = null) {
   $('sp-card').classList.toggle('only-extern', outside.length > 0 && !Object.keys(sp.proposals).length);
   syncBar();
   $('sp-free').replaceChildren(buildFreeText(sp));
+  // Am Handy stehen die Angaben vor dem Freitext (sie sind der Anlass), sonst darüber
+  $('sp-rows')[window.matchMedia('(max-width: 767px)').matches ? 'after' : 'before']($('sp-free'));
   msg('');
   const lock = spaceLock(state.groups.get(id), me()?.login);
   if (lock) msg(`⚠ @${lock.by} bearbeitet diesen Space gerade (seit ${lock.minutes} min) — abstimmen oder „später“ nehmen.`);
@@ -560,7 +562,7 @@ function buildFreeText(sp) {
   const wrap = document.createElement('div'); wrap.className = 'ws-free';
   const label = document.createElement('label'); label.textContent = 'Freitext — Text einfügen; Workshops, wöchentliches Treffen, Vereinsgründung, Kalender, SpaceAPI werden erkannt';
   const area = document.createElement('textarea');
-  area.rows = 3; area.spellcheck = false; area.id = `ws-free-${sp.id}`; label.htmlFor = area.id;
+  area.rows = 3; area.spellcheck = false; area.placeholder = 'Text zum Auswerten einfügen'; area.id = `ws-free-${sp.id}`; label.htmlFor = area.id;
   const paste = document.createElement('button'); paste.type = 'button'; paste.textContent = 'Einfügen'; paste.className = 'paste-btn';
   paste.title = 'Zwischenablage ins Feld einfügen und auswerten';
   const grid = document.createElement('div'); grid.className = 'free-grid'; grid.append(area);

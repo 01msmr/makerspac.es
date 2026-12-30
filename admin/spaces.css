@@ -210,4 +210,59 @@
 }
 .extern-actions .sp-actions { position: static; margin: .5rem 0 0; padding: 0; border: 0; background: none; }
 #sp-card.only-extern .extern-actions .sp-actions { display: none; }
+/* Handy dicht: nichts eingeklappt, aber was in eine Zeile passt, steht in einer Zeile */
+@media (max-width: 767px) {
+  #bar { padding: .25rem .4rem; row-gap: .25rem; }
+  #bar #tabs button, #bar #refresh { min-height: 36px; }
+  #sp-title { font-size: 1.05rem; }
+  #sp-mode { flex: 1 1 100%; border: 0; padding: 0; gap: .1rem .7rem; font-size: .9rem; }
+  #sp-mode legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #sp-mode input { width: 1rem; height: 1rem; }
+  #sp-modebar { flex-direction: row; flex-wrap: nowrap; align-items: center; padding: .25rem .4rem; }
+  #sp-find { flex: 1 1 0; min-height: 36px; }
+  #sp-meta-slot { flex-wrap: nowrap; gap: .4rem; }
+  #sp-meta-slot #me { display: none; }
+  #sp-meta-slot #refresh { min-height: 36px; flex-basis: 36px; }
+  .card { margin: .25rem 0; padding: .4rem; }
+  #sp-meta { float: left; font-size: .85em; margin: 0 .5rem 0 0; line-height: 2.2rem; }
+  #sp-free, #sp-rows { clear: both; }
+  #sp-sources { margin: 0 0 .25rem; gap: .35rem; }
+  .src { width: 2.2rem; height: 2.2rem; }
+  /* eine Angabe: Name | Inhalt | Häkchen; ohne Vorschlag genau eine Zeile (der heutige Wert steht schon im Feld) */
+  #sp-rows tr[data-key] { display: grid; grid-template-columns: 5.2rem minmax(0, 1fr); align-items: center; column-gap: .3rem; padding: .2rem 0; }
+  #sp-rows tr[data-key] > * { padding: 0; min-width: 0; }
+  #sp-rows tr[data-key] th { grid-area: 1 / 1; font-size: .78rem; white-space: normal; overflow-wrap: anywhere; }
+  #sp-rows tr[data-key] td.cur { grid-area: 1 / 2; font-size: .82rem; overflow-wrap: anywhere; }
+  #sp-rows tr[data-key] td.cur .cur-label { display: inline; margin-right: .35rem; }
+  #sp-rows tr[data-key] td.inp { grid-area: 2 / 2; }
+  #sp-rows tr[data-key] td.inc { grid-area: 2 / 1; align-self: start; font-size: .72rem; }   /* unter dem Namen: der Inhalt behält die Breite */
+  #sp-rows tr[data-key][data-proposal="0"]:not(.differs) td.cur { display: none; }
+  #sp-rows tr[data-key][data-proposal="0"]:not(.differs) td.inp { grid-area: 1 / 2; }
+  #sp-rows .row-hint { margin: 0 0 .15rem; }
+  #sp-rows input[type="text"], #sp-rows input[type="date"], #sp-rows select { padding-block: .2rem; min-height: 32px; }
+  #sp-rows .weekly-in .line { flex-wrap: nowrap; }
+  /* Werkstätten über die ganze Breite, drei bis vier je Zeile */
+  #sp-rows tr[data-key="workshops"][data-proposal][data-off] td.inp { grid-area: 3 / 1 / 4 / -1; }
+  #sp-rows .ws-checks { grid-template-columns: repeat(auto-fill, minmax(5.8rem, 1fr)); gap: .1rem .2rem; font-size: .8rem; }
+  #sp-rows .ws-checks input { width: 1.05rem; height: 1.05rem; margin: 0; }
+  #sp-rows .ws-checks label { gap: .2rem; min-height: 28px; }
+  #sp-rows tr[data-key] td.cur:not(:has(.none)) { padding-inline: .3rem; }
+  /* Belege: „Bisher“/„Neu“ samt Wert je in einer Zeile */
+  #sp-rows .inp .ev-change tr { display: flex; gap: .4rem; padding: 0; border: 0; font-size: .82rem; }
+  #sp-rows .inp .ev-change td { padding: .1rem .3rem; }
+  #sp-rows .inp details { margin: .2rem 0; font-size: .85rem; }
+  #sp-rows .off-check { font-size: .8rem; padding: 0; }
+  #sp-rows tr[data-key] td.inc input { width: 1.05rem; height: 1.05rem; margin: 0; }
+  #sp-rows tr[data-key] td.inc label { gap: .15rem; white-space: normal; }
+  /* Freitext: eine Zeile Feld, darunter beide Knöpfe nebeneinander */
+  .ws-free { margin: .5rem 0 .25rem; padding: 0; border: 0; }
+  .ws-free > label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .ws-free textarea { height: 2.4rem; }
+  .free-grid { gap: .3rem; }
+  .free-btns { flex-direction: row; gap: .3rem; }
+  .free-foot { display: none; }
+  .ws-detected[data-state="idle"] { display: none; }
+  #sp-msg:empty { display: none; }
+  .sp-actions { margin: .4rem -.4rem -.4rem; padding: .35rem .4rem; }
+}
 }
