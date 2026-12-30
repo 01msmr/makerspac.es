@@ -225,9 +225,11 @@
 :is(#sp-rows, .sp-rows) tr.removed .chg { box-shadow: 0 0 0 2px var(--space-closed); }
 :is(#sp-rows, .sp-rows) tr.removed .row-hint { color: var(--space-closed); font-weight: 700; }
 :is(#sp-rows, .sp-rows) tr.removed td.cur { text-decoration: line-through; }
+/* „Bisher“ nur, wo sich etwas ändert: sonst stünde der Wert doppelt da */
+:is(#sp-rows, .sp-rows) tr[data-key]:not(.differs) td.cur { display: none; }
 /* Was unverändert bleibt, tritt zurück (bleibt bedienbar) */
-:is(#sp-rows, .sp-rows) tr.same { opacity: .45; }
-:is(#sp-rows, .sp-rows) tr.same:focus-within { opacity: 1; }
+:is(#sp-rows, .sp-rows) tr.same > td:is(.cur, .inp) { opacity: .45; }   /* nur die Werte treten zurück, die Bezeichner bleiben lesbar */
+:is(#sp-rows, .sp-rows) tr.same:focus-within > td { opacity: 1; }
 /* Handy dicht: nichts eingeklappt, aber was in eine Zeile passt, steht in einer Zeile */
 @media (max-width: 767px) {
   #bar { padding: .25rem .4rem; gap: .25rem; }
@@ -255,8 +257,8 @@
   :is(#sp-rows, .sp-rows) tr[data-key] td.cur .cur-label { display: inline; margin-right: .35rem; }
   :is(#sp-rows, .sp-rows) tr[data-key] td.inp { grid-area: 2 / 2; }
   :is(#sp-rows, .sp-rows) tr[data-key] td.inc { grid-area: 2 / 1; align-self: start; font-size: .72rem; }   /* unter dem Namen: der Inhalt behält die Breite */
-  :is(#sp-rows, .sp-rows) tr[data-key][data-proposal="0"]:not(.differs) td.cur { display: none; }
-  :is(#sp-rows, .sp-rows) tr[data-key][data-proposal="0"]:not(.differs) td.inp { grid-area: 1 / 2; }
+  :is(#sp-rows, .sp-rows) tr[data-key]:not(.differs) td.cur { display: none; }
+  :is(#sp-rows, .sp-rows) tr[data-key]:not(.differs) td.inp { grid-area: 1 / 2; }
   :is(#sp-rows, .sp-rows) .row-hint { margin: 0 0 .15rem; }
   :is(#sp-rows, .sp-rows) input[type="text"], :is(#sp-rows, .sp-rows) input[type="date"], :is(#sp-rows, .sp-rows) select { padding-block: .2rem; min-height: 32px; }
   :is(#sp-rows, .sp-rows) .weekly-in .line { flex-wrap: nowrap; }
@@ -310,4 +312,6 @@
 :is(#sp-rows, .sp-rows) tr[data-key="city"] { flex: 2 1 15rem; }
 :is(#sp-rows, .sp-rows) tr:is([data-key="number"], [data-key="plz"]) { flex: 1 1 11rem; }
 :is(#sp-rows, .sp-rows) tr:is([data-key="lat"], [data-key="long"]) { flex: 1 1 15rem; }
+/* Im Paar steht der zweite Bezeichner direkt vor seinem Feld, nicht beim vorigen */
+@media (min-width: 768px) { :is(#sp-rows, .sp-rows) tr:is([data-key="number"], [data-key="city"], [data-key="long"]) { grid-template-columns: fit-content(6rem) minmax(0, 1fr); } }
 }
