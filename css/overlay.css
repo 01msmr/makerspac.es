@@ -739,6 +739,7 @@
   font-size: 1.45em;
   font-weight: 800;
   background: var(--bg-color);   /* deckt die darunter scrollenden Einträge ab */
+  box-shadow: 0 8px 8px -8px var(--shadow-color);   /* nur nach unten */
 }
 
 .changes-list-day { list-style: none; counter-reset: change; margin: 0; padding: 0; }
