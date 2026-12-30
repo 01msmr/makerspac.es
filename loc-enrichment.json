@@ -528,18 +528,49 @@
     ]
   },
   "45": {
-    "events": "https://stuebi-makerspace.de/anfahrt/",
     "weekly": {
       "weekday": 4,
       "time": 1400
-    }
+    },
+    "workshops": [
+      "3d",
+      "cnc",
+      "coding",
+      "electronics",
+      "laser",
+      "metal",
+      "photo",
+      "textile"
+    ]
   },
   "46": {
     "events": "https://openlab-hamburg.de/termine/",
     "weekly": {
       "weekday": 2,
       "time": 1400
-    }
+    },
+    "workshops": [
+      "3d",
+      "cnc",
+      "laser",
+      "wood"
+    ]
+  },
+  "47": {
+    "workshops": [
+      "3d",
+      "laser",
+      "cnc",
+      "electronics",
+      "wood",
+      "metal",
+      "bike",
+      "repair",
+      "textile",
+      "screenprint",
+      "ceramics"
+    ],
+    "events": "https://makerhafen.de/kalender/"
   },
   "48": {
     "events": "https://hamburg.ccc.de/calendar",
