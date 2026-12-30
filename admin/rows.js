@@ -1,5 +1,6 @@
 // rows.js — die Zeilen eines Space: Eingaben, Lesen, Markieren. EINE Definition für eigene Vorschläge (spaces.js) und Einsendungen (external.js).
 
+import { candidateMap } from './candidate-map.js';
 import { WORKSHOP_TYPES } from '../js/data/workshop-types.js';
 import { COUNTRIES, SPACE_STYLES, TIMES } from '../js/shared/space-fields.js';
 import { withScheme } from '../js/shared/submission-check.js';
@@ -132,12 +133,12 @@ export const BASE = [
   ['name', 'Name', 'Name', s => s.name],
   ['website', 'Website (URL)', 'Website', s => s.link?.url],
   ['linkText', 'Link display text', 'Linktext', s => s.link?.text],
+  ['country', 'Country', 'Land', s => s.loc?.country, [...COUNTRIES, 'other']],   // Adresse in der Reihenfolge des Formulars: vom Groben zum Genauen
+  ['city', 'City', 'Ort', s => s.loc?.city],
+  ['plz', 'Postal code', 'PLZ', s => s.loc?.plz],
   ['street', 'Street', 'Straße', s => s.loc?.street?.name],
   ['number', 'Street number', 'Hausnr.', s => s.loc?.street?.number],
-  ['ext', 'Address addition', 'Zusatz', s => s.loc?.street?.ext],
-  ['plz', 'Postal code', 'PLZ', s => s.loc?.plz],
-  ['city', 'City', 'Ort', s => s.loc?.city],
-  ['country', 'Country', 'Land', s => s.loc?.country, [...COUNTRIES, 'other']],
+  ['ext', 'Address addition', 'Adress\u00ADzusatz', s => s.loc?.street?.ext],
   ['lat', 'Latitude', 'Breite', s => s.loc?.lat],
   ['long', 'Longitude', 'Länge', s => s.loc?.long],
   ['style', 'Style', 'Art', s => s.style, SPACE_STYLES],
@@ -177,9 +178,22 @@ export function linkHeading(tr, key, source = '') {
 export const activeFirst = trs => [...trs].sort((a, b) => (b.dataset.key === 'disabled') - (a.dataset.key === 'disabled'));
 
 const PROPS = new Set(['workshops', 'calendar', 'spaceapi', 'weekly', 'init']);
+/** Die eingetragene oder vorgeschlagene Lage als Karte unter Breite/Länge; Ziehen oder Klicken setzt die Koordinaten (wie bei den Kandidaten) */
+export function withMap(trs, before = null) {
+  const at = trs.findIndex(tr => tr.dataset.key === 'long'), field = key => trs.find(tr => tr.dataset.key === key)?.querySelector('.inp input');
+  const lat = field('lat'), long = field('long');
+  if (at < 0 || !lat || !long) return trs;
+  const box = el('div', { className: 'sp-mapbox' });
+  const show = candidateMap(box, lat, long, () => { for (const i of [lat, long]) i.dispatchEvent(new Event('input', { bubbles: true })); }, before);
+  for (const i of [lat, long]) i.closest('tr').addEventListener('input', show);
+  const row = el('tr', { className: trs[at].classList.contains('extern') ? 'extern sp-map' : 'sp-map' }, el('td', { colSpan: 4 }, box));
+  if (trs[at].dataset.off) row.dataset.off = trs[at].dataset.off;
+  return [...trs.slice(0, at + 1), row, ...trs.slice(at + 1)];
+}
+
 /** Zeilen in Spaltengruppen: Kopf über beide, Grunddaten links, Eigenschaften rechts, Entscheider-Zeile unten. Schmal stehen sie untereinander */
 export function columns(trs) {
-  const part = tr => (tr.dataset.key ? (PROPS.has(tr.dataset.key) ? 'col-b' : 'col-a') : tr.classList.contains('extern-actions') ? 'col-full col-end' : 'col-full');
+  const part = tr => (tr.classList.contains('sp-map') ? 'col-a' : tr.dataset.key ? (PROPS.has(tr.dataset.key) ? 'col-b' : 'col-a') : tr.classList.contains('extern-actions') ? 'col-full col-end' : 'col-full');
   return ['col-full', 'col-a', 'col-b', 'col-full col-end'].map(name => el('tbody', { className: name }, ...trs.filter(tr => part(tr) === name))).filter(b => b.childElementCount);
 }
 

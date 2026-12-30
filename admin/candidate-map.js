@@ -26,9 +26,10 @@ export async function coordsOfAddress(text) {
  * @param {HTMLInputElement} lat
  * @param {HTMLInputElement} long
  * @param {() => void} changed nach Ziehen/Klicken (Prüfung und Links neu)
+ * @param {[number, number] | null} [before] heutige Lage: grauer Kreis, solange der Pin woanders steht
  * @returns {() => void} Pin nach geänderten Feldern neu setzen
  */
-export function candidateMap(box, lat, long, changed) {
+export function candidateMap(box, lat, long, changed, before = null) {
   let map = null, marker = null;
   const position = () => {
     const p = [lat, long].map(i => Number(i.value.replace(',', '.') || NaN));
@@ -42,12 +43,14 @@ export function candidateMap(box, lat, long, changed) {
       marker = window.L.marker(p, { draggable: true }).addTo(map);
       marker.on('dragend', () => take(marker.getLatLng()));
       map.setView(p, 17);
+      if (before && before.every(Number.isFinite)) map.fitBounds([p, before], { maxZoom: 17, paddingTopLeft: [30, 55], paddingBottomRight: [30, 20] });   // alt und neu im Bild
     } else {
       marker.setLatLng(p);
       if (!map.getBounds().contains(p)) map.setView(p, 17);
     }
   };
   const take = ({ lat: la, lng }) => {
+    if (lat.disabled) { show(); return; }   // Feld gesperrt (Bearbeiten-Auswahl) → Pin bleibt
     lat.value = la.toFixed(7);
     long.value = lng.toFixed(7);
     show();
@@ -55,10 +58,12 @@ export function candidateMap(box, lat, long, changed) {
   };
   loadLeaflet().then(L => {
     if (!box.isConnected) return;   // schon beim nächsten
-    map = L.map(box, { scrollWheelZoom: false, doubleClickZoom: false })   // Doppelklick wäre sonst zoomen UND Pin versetzen
+    map = L.map(box, { scrollWheelZoom: false, doubleClickZoom: false, keyboard: false })   // Doppelklick wäre sonst zoomen UND Pin versetzen
      .setView([48.5, 10.5], 5);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map);
     map.on('click', e => take(e.latlng));
+    if (before && before.every(Number.isFinite)) L.circleMarker(before, { radius: 7, className: 'sp-before' }).addTo(map).bindTooltip('bisher');
+    new ResizeObserver(() => map.invalidateSize()).observe(box);   // der Trenner ändert die Breite
     show();
   }).catch(() => { box.textContent = 'Karte nicht geladen — bitte „Pin ↗︎“ oben nutzen.'; });
   return show;

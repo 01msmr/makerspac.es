@@ -204,7 +204,7 @@
 @media (min-width: 768px) {
   .sp-actions { flex-wrap: nowrap; gap: 1rem; }
   .sp-actions button { position: relative; flex: 1 1 0; min-width: 0; padding: .7rem .25rem .7rem 2.1rem; font-size: .95rem; white-space: nowrap; display: flex; align-items: center; justify-content: center; text-align: center; }
-  .sp-actions { position: sticky; bottom: 0; z-index: 5; margin: .75rem -1rem -1rem; padding: .6rem 1rem; background: var(--dropdown-bg); border-top: 1px solid var(--dropdown-border); border-radius: 0 0 8px 8px; }
+  .sp-actions { position: sticky; bottom: 0; z-index: 5; margin: .75rem calc(-1 * var(--card-pad)) calc(-1 * var(--card-pad)); padding: .5rem var(--card-pad); background: var(--dropdown-bg); border-top: 1px solid var(--dropdown-border); border-radius: 0 0 8px 8px; }
   .sp-actions button kbd { position: absolute; left: .4rem; top: 50%; transform: translateY(-50%); margin: 0; font-size: .85rem; padding: .05rem .35rem; }
 }
 .extern-actions .sp-actions { position: static; margin: .5rem 0 0; padding: 0; border: 0; background: none; }
@@ -293,9 +293,9 @@
 :is(#sp-rows, .sp-rows) tr:is([data-key="street"], [data-key="number"], [data-key="plz"], [data-key="city"], [data-key="lat"], [data-key="long"]) { flex: 0 0 50%; box-sizing: border-box; }
 :is(#sp-rows, .sp-rows) tr[data-key="street"] { flex-basis: 66%; }
 :is(#sp-rows, .sp-rows) tr[data-key="number"] { flex-basis: 34%; }
-:is(#sp-rows, .sp-rows) tr:is([data-key="street"], [data-key="plz"], [data-key="lat"]) { padding-right: .6rem; }
-:is(#sp-rows, .sp-rows) tr:is([data-key="number"], [data-key="city"], [data-key="long"]) { grid-template-columns: fit-content(6rem) minmax(0, 1fr); }
-@media (max-width: 767px) { :is(#sp-rows, .sp-rows) tr:is([data-key="number"], [data-key="city"], [data-key="long"])[data-key] td.inc { grid-area: 3 / 1 / 4 / -1; } }   /* „übernehmen“ darunter, sonst bliebe kein Platz */
+:is(#sp-rows, .sp-rows) tr:is([data-key="street"], [data-key="city"], [data-key="lat"]) { padding-right: .6rem; }
+:is(#sp-rows, .sp-rows) tr:is([data-key="number"], [data-key="plz"], [data-key="long"]) { grid-template-columns: fit-content(6rem) minmax(0, 1fr); }
+@media (max-width: 767px) { :is(#sp-rows, .sp-rows) tr:is([data-key="number"], [data-key="plz"], [data-key="long"])[data-key] td.inc { grid-area: 3 / 1 / 4 / -1; } }   /* „übernehmen“ darunter, sonst bliebe kein Platz */
 .inline-open { display: inline-block; margin-left: .35em; padding: .1em .6em; border: 1px solid var(--dropdown-border); border-radius: .9em; color: var(--text-color); text-decoration: none; font-weight: 400; }   /* öffnet im Seitenfenster */
 .inline-open:not([href]) { display: none; }
 .inline-open[aria-pressed="true"] { background: var(--dropdown-alt-bg); font-weight: 700; }
@@ -314,8 +314,10 @@
 :is(#sp-rows, .sp-rows) :is(:is(input[type="text"], textarea.url), input[type="url"], input[type="date"], select, .chg, .ws-checks label),
 :is(#sp-rows, .sp-rows) tr.removed .chg, #sp-find { border-radius: 999px; }
 :is(#sp-rows, .sp-rows) :is(:is(input[type="text"], textarea.url), input[type="url"], input[type="date"], select) { padding-inline: .8rem; }
-:is(#sp-rows, .sp-rows) tr:is([data-key="plz"], [data-key="lat"]) { flex-basis: 55%; }
-:is(#sp-rows, .sp-rows) tr:is([data-key="city"], [data-key="long"]) { flex-basis: 45%; }
+:is(#sp-rows, .sp-rows) tr[data-key="lat"] { flex-basis: 55%; }
+:is(#sp-rows, .sp-rows) tr[data-key="city"] { flex: 1 1 0; }
+:is(#sp-rows, .sp-rows) tr[data-key="plz"] { flex: 0 0 13rem; }   /* eine PLZ hat höchstens 7 Zeichen */
+:is(#sp-rows, .sp-rows) tr[data-key="long"] { flex-basis: 45%; }
 /* Überschrift und (erstes) Formularfeld stehen auf einer Höhe: ein Feldmaß, die erste Textzeile darin mittig */
 :is(#sp-rows, .sp-rows) { --field-h: 2.4rem; }
 :is(#sp-rows, .sp-rows) .inp :is(:is(input[type="text"], textarea.url), input[type="url"], input[type="date"], select) { height: var(--field-h); min-height: var(--field-h); box-sizing: border-box; }
@@ -332,7 +334,7 @@
 @media (max-width: 767px) {
   :is(#sp-rows, .sp-rows) tr[data-key].differs:not([data-key="workshops"]) th { grid-area: 2 / 1; }
   :is(#sp-rows, .sp-rows) tr[data-key].differs:not([data-key="workshops"]) td.inc { grid-area: 3 / 1; }
-  :is(#sp-rows, .sp-rows) tr:is([data-key="number"], [data-key="city"], [data-key="long"])[data-key].differs td.inc { grid-area: 3 / 1 / 4 / -1; }
+  :is(#sp-rows, .sp-rows) tr:is([data-key="number"], [data-key="plz"], [data-key="long"])[data-key].differs td.inc { grid-area: 3 / 1 / 4 / -1; }
 }
 /* aktiv/inaktiv: erste Zeile, ohne Bezeichner und „Bisher“ (der gewählte Knopf ist der Stand) */
 :is(#sp-rows, .sp-rows) tr[data-key="disabled"][data-key] { display: block; }
@@ -358,12 +360,12 @@ body:has(#spaces-view:not([hidden]) #sp-card:not([hidden]) .off-check input[valu
 :is(#sp-rows, .sp-rows) tr[data-key].differs > td.inp, :is(#sp-rows, .sp-rows) tr[data-key].differs.removed > td.inp { background: none; box-shadow: none; }   /* die Pille zeigt die Änderung, keine zweite Farbe dahinter */
 @media (max-width: 599px), (max-width: 767px) and (pointer: fine) { :is(#sp-rows, .sp-rows) tr[data-key="weekly"] td.inp :is(div, span):has(> select) { flex-wrap: wrap; } :is(#sp-rows, .sp-rows) tr[data-key="weekly"] td.inp select { min-width: 0; max-width: 100%; padding-inline: .6rem; } }
 :root { --content-w: 36rem; }
-:root { --card-w: calc(var(--content-w) + 2rem + 2px); }
+:root { --card-w: calc(var(--content-w) + 2 * var(--card-pad) + 2px); }
 /* Eine Breite für alles: Karte, Suche, Kopfzeile; Zeilen, Freitext und Knöpfe enden an derselben Kante */
 #sp-card, .card:has(.sp-rows) { max-width: var(--content-w); }
 :is(#sp-rows, .sp-rows) tr[data-key][data-key] > td.inp { padding-right: 0; }
 @media (min-width: 768px) {
-  #sp-modebar { box-sizing: border-box; max-width: calc(var(--card-w) + 1.5rem); padding-inline: calc(1.75rem + 1px); }
+  #sp-modebar { box-sizing: border-box; max-width: calc(var(--card-w) + .7rem); padding-inline: calc(.35rem + var(--card-pad) + 1px); }
   #sp-modebar #sp-find-box { flex: 1 1 10rem; max-width: 18rem; }   /* bleibt in derselben Zeile wie der Datenstand */
   #bar:not(.phone-head) { padding-right: max(1rem, 100% - var(--card-w) - .75rem); }
 }
@@ -380,16 +382,33 @@ body:has(#spaces-view:not([hidden]) #sp-card:not([hidden]) .off-check input[valu
 #bar > #sp-mode { flex: 1 1 100%; }
 /* Zeilen ohne Trennstriche, jede zweite Sichtzeile hellgrau (Paare wie Straße/Hausnr. zählen als eine). Der Schatten verbreitert den Streifen, ohne Felder zu verschieben */
 :is(#sp-rows, .sp-rows) :is(tr, th, td) { border-bottom: 0; }
-:is(#sp-rows, .sp-rows) tr:nth-child(even of tr[data-key]:not([data-key="number"], [data-key="city"], [data-key="long"])),
-:is(#sp-rows, .sp-rows) tr:nth-child(even of tr[data-key]:not([data-key="number"], [data-key="city"], [data-key="long"])) + tr:is([data-key="number"], [data-key="city"], [data-key="long"]) {
+:is(#sp-rows, .sp-rows) tr:nth-child(even of tr[data-key]:not([data-key="number"], [data-key="plz"], [data-key="long"])),
+:is(#sp-rows, .sp-rows) tr:nth-child(even of tr[data-key]:not([data-key="number"], [data-key="plz"], [data-key="long"])) + tr:is([data-key="number"], [data-key="plz"], [data-key="long"]) {
   --zebra: color-mix(in srgb, var(--text-color) 6%, var(--dropdown-bg)); background: var(--zebra); box-shadow: -.5rem 0 0 var(--zebra), .5rem 0 0 var(--zebra); }
 /* „abmelden“ als Link neben „App zurücksetzen“ */
 #bar > #logout { border: 0; background: none; padding: 0; min-height: 0; color: var(--hover-text-color); font-size: .9em; text-decoration: underline dotted; text-underline-offset: 3px; }
 /* Spalten: schmal untereinander; mit genug Platz (body.sp-wide, pane.js) Grunddaten links, Eigenschaften rechts in ihrer kleinsten Breite */
 :is(#sp-rows, .sp-rows) > tbody { flex: 0 0 100%; align-content: flex-start; }
-body.sp-wide { --content-w: 64rem; --card-w: calc(var(--content-w) + 2rem + 2px); }
-body.sp-wide :is(#sp-rows, .sp-rows) { align-items: flex-start; column-gap: 1.5rem; }
-body.sp-wide :is(#sp-rows, .sp-rows) > tbody.col-a { flex: 1 1 0; min-width: 0; }
-body.sp-wide :is(#sp-rows, .sp-rows) > tbody.col-b { flex: 0 0 25rem; }
+body.sp-wide { --content-w: 64rem; --card-w: calc(var(--content-w) + 2 * var(--card-pad) + 2px); }
+body.sp-wide :is(#sp-rows, .sp-rows) { align-items: flex-start; column-gap: 0; }
+body.sp-wide :is(#sp-rows, .sp-rows) > tbody.col-a { flex: 1 1 0; min-width: 0; padding-right: 1.1rem; }
+body.sp-wide :is(#sp-rows, .sp-rows) > tbody.col-b { flex: 0 0 26rem; box-sizing: border-box; padding-left: 1.1rem; align-self: stretch; border-left: 1px solid var(--dropdown-border); }
 :is(#sp-rows, .sp-rows) textarea.url { display: block; width: 100%; box-sizing: border-box; resize: none; overflow: hidden; font: inherit; line-height: 1.35; min-height: var(--field-h); padding-block: calc((var(--field-h) - 1.35em) / 2 - 1px); border-radius: calc(var(--field-h) / 2); overflow-wrap: anywhere; word-break: break-all; color: var(--text-color); background: var(--dropdown-bg); border: 1px solid var(--dropdown-border); }
+/* Knappe Außenränder: ein Innenmaß für die Karte (auch die Leiste unten rechnet damit) */
+:root { --card-pad: .6rem; }
+@media (min-width: 768px) { #spaces-view, #in-layout { padding-inline: .35rem; } #sp-card, .card:has(.sp-rows) { padding: var(--card-pad); } }
+:is(#sp-rows, .sp-rows) tr.sp-map > td { display: block; width: 100%; box-sizing: border-box; border: 0; padding: 0 .25rem; }
+.sp-mapbox { height: 15rem; margin: .25rem 0; border: 1px solid var(--dropdown-border); border-radius: 8px; z-index: 0; position: relative; }
+.sp-before { stroke: var(--text-color); fill: var(--hover-text-color); }
+/* „inline →“ öffnet im Seitenfenster: eigene Zeile mit Abstand zum externen Link */
+.inline-open::after { content: " →"; }
+th > .inline-open { display: block; width: fit-content; margin: .55rem 0 0 .2rem; }
+th > .inline-open:not([href]) { display: none; }
+/* Kopfzeile mit Zähler und Suche: ein Strich grenzt sie ab (Hintergrundfarben tragen schon die Zeilen) */
+#sp-modebar { border-bottom: 1px solid var(--dropdown-border); }
+@media (max-width: 599px), (max-width: 767px) and (pointer: fine) {
+  :is(#sp-rows, .sp-rows) tr[data-key="city"] { flex: 0 0 58%; }
+  :is(#sp-rows, .sp-rows) tr[data-key="plz"] { flex: 0 0 42%; }
+  :is(#sp-rows, .sp-rows) tr:is([data-key="lat"], [data-key="long"]) { flex-basis: 100%; padding-right: 0; grid-template-columns: 5.9rem minmax(0, 1fr); }
+}
 }
