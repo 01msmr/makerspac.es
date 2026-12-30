@@ -373,7 +373,7 @@ function show(restore = null) {
   const baseRows = state.base?.rows.map(r => r.tr) ?? [];
   if (state.mode !== 'all') for (const tr of baseRows) tr.dataset.off = 'true';
   const loc = state.locations.get(id)?.loc, stored = loc?.lat && loc?.long ? [Number(loc.lat), Number(loc.long)] : null;
-  $('sp-rows').replaceChildren(...columns(withMap(item ? outside : activeFirst([...baseRows, ...trs]), stored)));
+  $('sp-rows').replaceChildren(...columns(withMap(item ? outside : activeFirst([...baseRows, ...trs]), { before: stored, toast })));
   $('sp-card').classList.toggle('has-extern', !!item);
   $('sp-card').classList.toggle('only-extern', !!item);   // dann gilt nur die Leiste unten der Einsendung
   syncBar();

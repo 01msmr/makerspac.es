@@ -22,6 +22,21 @@ export async function coordsOfAddress(text) {
 }
 
 /**
+ * Knopf „Pin aus Adresse“, für jede Karte derselbe
+ * @param {() => Record<string, string>} address Straße, Nummer, PLZ, Ort, Land aus den Feldern
+ * @param {(position: [number, number]) => void} place
+ */
+export function addressPinButton(address, place, toast) {
+  const button = Object.assign(document.createElement('button'), { type: 'button', textContent: 'Pin aus Adresse' });
+  button.addEventListener('click', async () => {
+    const v = address(), position = await coordsOfAddress([`${v.street} ${v.number}`, `${v.plz} ${v.city}`, v.country].join(', '));
+    if (!button.isConnected) return;   // schon beim nächsten
+    if (position) place(position); else toast('Adresse nicht gefunden', 'warn');
+  });
+  return button;
+}
+
+/**
  * @param {HTMLElement} box
  * @param {HTMLInputElement} lat
  * @param {HTMLInputElement} long

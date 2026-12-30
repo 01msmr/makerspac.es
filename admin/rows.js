@@ -1,6 +1,6 @@
 // rows.js — die Zeilen eines Space: Eingaben, Lesen, Markieren. EINE Definition für eigene Vorschläge (spaces.js) und Einsendungen (external.js).
 
-import { candidateMap } from './candidate-map.js';
+import { candidateMap, addressPinButton } from './candidate-map.js';
 import { WORKSHOP_TYPES } from '../js/data/workshop-types.js';
 import { COUNTRIES, SPACE_STYLES, TIMES } from '../js/shared/space-fields.js';
 import { withScheme } from '../js/shared/submission-check.js';
@@ -179,14 +179,21 @@ export const activeFirst = trs => [...trs].sort((a, b) => (b.dataset.key === 'di
 
 const PROPS = new Set(['workshops', 'calendar', 'spaceapi', 'weekly', 'init']);
 /** Die eingetragene oder vorgeschlagene Lage als Karte unter Breite/Länge; Ziehen oder Klicken setzt die Koordinaten (wie bei den Kandidaten) */
-export function withMap(trs, before = null) {
-  const at = trs.findIndex(tr => tr.dataset.key === 'long'), field = key => trs.find(tr => tr.dataset.key === key)?.querySelector('.inp input');
-  const lat = field('lat'), long = field('long');
+export function withMap(trs, { before = null, toast } = {}) {
+  const at = trs.findIndex(tr => tr.dataset.key === 'long'), field = key => trs.find(tr => tr.dataset.key === key)?.querySelector('.inp :is(input, select)');
+  const lat = field('lat'), long = field('long');   // .inp input, bei Listen das select
   if (at < 0 || !lat || !long) return trs;
   const box = el('div', { className: 'sp-mapbox' });
-  const show = candidateMap(box, lat, long, () => { for (const i of [lat, long]) i.dispatchEvent(new Event('input', { bubbles: true })); }, before);
+  const changed = () => { for (const i of [lat, long]) i.dispatchEvent(new Event('input', { bubbles: true })); };
+  const show = candidateMap(box, lat, long, changed, before);
+  const address = () => Object.fromEntries(['street', 'number', 'plz', 'city', 'country'].map(key => [key, field(key)?.value.trim() ?? '']));
+  const fromAddress = addressPinButton(address, ([la, lo]) => {
+    if (lat.disabled) return;   // Feld gesperrt (Bearbeiten-Auswahl)
+    lat.value = la.toFixed(7); long.value = lo.toFixed(7);
+    show(); changed();
+  }, toast);
   for (const i of [lat, long]) i.closest('tr').addEventListener('input', show);
-  const row = el('tr', { className: trs[at].classList.contains('extern') ? 'extern sp-map' : 'sp-map' }, el('td', { colSpan: 4 }, box));
+  const row = el('tr', { className: trs[at].classList.contains('extern') ? 'extern sp-map' : 'sp-map' }, el('td', { colSpan: 4 }, box, fromAddress));
   if (trs[at].dataset.off) row.dataset.off = trs[at].dataset.off;
   return [...trs.slice(0, at + 1), row, ...trs.slice(at + 1)];
 }

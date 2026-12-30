@@ -416,4 +416,5 @@ th > .inline-open:not([href]) { display: none; }
    Browser ohne ihn zeigen den gewohnten Pfeil, die Funktion ist dieselbe. */
 :is(#sp-rows, .sp-rows) select:not([multiple]) { appearance: base-select; padding-inline: .65rem; min-width: 0; align-items: center; gap: .35rem; }
 :is(#sp-rows, .sp-rows) select::picker-icon { content: "\f107"; font-family: "Font Awesome 7 Free"; font-weight: 900; font-size: 1.15em; line-height: 1; }   /* der klassische Winkel (Icon-Subset, fa-angle-down) */
+.sp-map button { margin: .15rem 0 .35rem; }
 }

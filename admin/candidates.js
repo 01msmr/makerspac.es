@@ -4,7 +4,7 @@
 import { isoDate } from '../js/shared/submission-check.js';
 import { BASE, el, isHttp, rowShell, editRow, columns } from './rows.js';
 import { FIELD } from './spaces-lib.js';
-import { candidateMap, coordsOfAddress } from './candidate-map.js';
+import { candidateMap, addressPinButton } from './candidate-map.js';
 import { actionBar, actionForKey } from './actions.js';
 import { swap } from './swap.js';
 import { freeText } from './free-text.js';
@@ -68,7 +68,10 @@ function show() {
   const hint = el('p', { className: 'hint' }), neighbours = el('p', { className: 'hint' });
   // Der Pin ist die Eingabe zu Breite/Länge: eigene Zeile direkt darunter, sonst gleicher Aufbau
   const map = rowShell('pin', 'Pin'), mapBox = el('div', { id: 'cand-map' });
-  const fromAddress = el('button', { type: 'button', textContent: 'Pin aus Adresse' });
+  const fromAddress = addressPinButton(() => values(), position => {
+    position.forEach((n, i) => view.rows[i ? 'long' : 'lat'].set(String(n)));
+    check();
+  }, ctx.toast);
   map.tr.dataset.proposal = '0';
   map.inp.append(el('small', { className: 'row-hint', textContent: 'ziehen, klicken oder ' }, fromAddress), mapBox);
   const trs = rows.map(r => r.tr);
@@ -85,13 +88,6 @@ function show() {
       webLink(`https://www.openstreetmap.org/?mlat=${v.lat}&mlon=${v.long}#map=18/${v.lat}/${v.long}`, 'Pin'), ' ', webLink(view.item.url, `#${view.item.number}`));
   };
   const movePin = candidateMap(mapBox, input('lat'), input('long'), () => check());
-  fromAddress.addEventListener('click', async () => {
-    const v = values(), position = await coordsOfAddress([`${v.street} ${v.number}`, `${v.plz} ${v.city}`, v.country].join(', '));
-    if (!mapBox.isConnected) return;
-    if (!position) { ctx.toast('Adresse nicht gefunden', 'warn'); return; }
-    position.forEach((n, i) => view.rows[i ? 'long' : 'lat'].set(String(n)));
-    check();
-  });
   form.addEventListener('input', check);
   form.addEventListener('change', check);
   const showSite = url => { if (!paneEnabled()) return; if (/^https?:\/\/\S+$/.test(url)) loadPane(url, 'Webseite'); else clearPane('Keine Website eingetragen'); };
