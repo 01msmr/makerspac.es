@@ -311,10 +311,10 @@ function buildRow(f, sp, restore) {
     const hint = document.createElement('small'); hint.className = 'row-hint';
     const a = Object.assign(document.createElement('a'), { href: p.url, target: '_blank', rel: 'noopener noreferrer', textContent: `#${p.number}`, className: 'ext-open' });
     hint.append(el('strong', { textContent: PROPOSED }), ' · Vorschlag ', a, p.confidence ? ` · ${p.confidence}` : '');
-    inp.append(hint);   // Überschrift über dem neuen Wert; links steht „Bisher“
     cur.prepend(el('small', { className: 'cur-label', textContent: NOW }));
+    inp.append(hint);
   }
-  inp.append(inputs);
+  inp.prepend(inputs);   // Eingabe zuerst (Höhe der Überschrift), darunter „Neu · Vorschlag“
   linkHeading(tr, f.key, f.key === 'weekly' ? p?.website : '');   // beim Treffen: die Fundstelle
   inp.append(...evidenceFor(f.key, sp));   // Belege direkt unter dem jeweiligen Vorschlag
   const label = document.createElement('label');

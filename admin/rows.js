@@ -14,7 +14,7 @@ export const dayName = d => WEEKDAYS.find(([v]) => v === d)?.[1] ?? '–';
 export function currentText(key, v) {
   if (key === 'workshops') return v.length ? v.join(', ') : '';
   if (key === 'weekly') return v.day !== '' && v.time ? `${dayName(v.day)} ${v.time}` : '';
-  if (key === 'disabled') return v ? 'ja' : 'nein';
+  if (key === 'disabled') return v ? 'nein' : 'ja';   // Zeile „Aktiv“
   return v;
 }
 
@@ -47,7 +47,7 @@ export function buildInputs(key, value, options = null) {
     wrap.append(init);
   } else if (key === 'disabled') {
     const label = document.createElement('label'); label.className = 'off-check';
-    label.append(Object.assign(document.createElement('input'), { type: 'checkbox', checked: value }), 'deaktiviert (nicht auf der Karte und in der Liste, Daten bleiben gespeichert)');
+    label.append(Object.assign(document.createElement('input'), { type: 'checkbox', checked: !value }), 'auf der Karte und in der Liste (ohne Häkchen ausgeblendet, Daten bleiben gespeichert)');
     wrap.append(label);
   } else if (options) {   // feste Auswahl (Land, Art); ein unbekannter Wert bleibt sichtbar
     const select = document.createElement('select');
@@ -78,7 +78,7 @@ export function readValue(tr) {
   if (key === 'workshops') return [...tr.querySelectorAll('.ws-checks input')].filter(b => b.checked).map(b => b.value);
   if (key === 'weekly') return { day: tr.querySelector('[data-f="day"]').value, time: tr.querySelector('[data-f="time"]').value };
   if (key === 'init') return tr.querySelector('[data-f="init"]').value;
-  if (key === 'disabled') return tr.querySelector('.off-check input').checked;
+  if (key === 'disabled') return !tr.querySelector('.off-check input').checked;
   return tr.querySelector('.inp select, input[type="text"]').value.trim();
 }
 export function writeValue(tr, v) {
@@ -86,7 +86,7 @@ export function writeValue(tr, v) {
   if (key === 'workshops') tr.querySelectorAll('.ws-checks input').forEach(b => { b.checked = v.includes(b.value); });
   else if (key === 'weekly') { tr.querySelector('[data-f="day"]').value = v.day; tr.querySelector('[data-f="time"]').value = v.time; }
   else if (key === 'init') tr.querySelector('[data-f="init"]').value = v;
-  else if (key === 'disabled') tr.querySelector('.off-check input').checked = v;
+  else if (key === 'disabled') tr.querySelector('.off-check input').checked = !v;
   else tr.querySelector('.inp select, input[type="text"]').value = v;
 }
 
@@ -176,9 +176,9 @@ export function editRow({ key, title, options = null, today, value = today, spac
   Object.assign(tr.dataset, { proposal: sent ? '1' : '0', off: 'false' });
   if (space) cur.append(el('small', { className: 'cur-label', textContent: 'Bisher' }), curValue(key, today, currentText(key, today), title));
   const note = el('small', { className: 'row-hint' });
-  inp.append(note, buildInputs(key, value, options));
+  inp.append(buildInputs(key, value, options), note);   // die Eingabe ist immer die erste Zeile (auf Höhe der Überschrift)
   const include = el('input', { type: 'checkbox', checked: true, ariaLabel: `${title} übernehmen` }), word = el('span'), box = el('label', {}, include, word);
-  if (check && key !== 'disabled') inc.append(box);   // „deaktiviert“ ist selbst die Entscheidung; „übernehmen“ daneben widerspräche ihm
+  if (check && key !== 'disabled') inc.append(box);   // „aktiv“ ist selbst die Entscheidung; „übernehmen“ daneben widerspräche ihm
   linkHeading(tr, key);
   const changed = () => !same(readValue(tr), today);
   const paint = () => {

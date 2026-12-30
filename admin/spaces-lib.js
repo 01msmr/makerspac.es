@@ -27,7 +27,7 @@ export const FIELDS = [
   { key: 'spaceapi', label: 'SpaceAPI', parse: parseIssue, title: 'SpaceAPI:', labels: ['data-update'], query: 'data-update' },
   { key: 'weekly', label: 'Wöchentliches Treffen', parse: parseWeeklyIssue, title: 'Treffen-Daten:', labels: ['weekly-data'], query: 'weekly-data' },
   { key: 'init', label: 'Gründung', parse: parseWeeklyIssue, title: 'Treffen-Daten:', suffix: ' (Gründung)', labels: ['weekly-data'], query: 'weekly-data' },   // eigenes Issue mit nur `space.init`
-  { key: 'disabled', label: 'Deaktiviert', parse: parseDisabledIssue, title: 'Deaktiviert:', labels: ['data-update'], query: 'data-update', noMode: true },   // Häkchen je Space; keine eigene Bearbeiten-Auswahl
+  { key: 'disabled', label: 'Aktiv', parse: parseDisabledIssue, title: 'Deaktiviert:', labels: ['data-update'], query: 'data-update', noMode: true },   // Häkchen je Space; keine eigene Bearbeiten-Auswahl
 ];
 /** Eigenschaften, deren vorhandener Wert im Admin entfernt werden darf (Weekly: eigener Wert „kein weekly“) */
 const REMOVABLE = new Set(['workshops', 'calendar', 'disabled']);

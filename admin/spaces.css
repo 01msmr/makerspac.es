@@ -322,4 +322,22 @@
 :is(#sp-rows, .sp-rows) :is(input[type="text"], input[type="url"], input[type="date"], select) { padding-inline: .8rem; }
 :is(#sp-rows, .sp-rows) tr:is([data-key="plz"], [data-key="lat"]) { flex-basis: 55%; }
 :is(#sp-rows, .sp-rows) tr:is([data-key="city"], [data-key="long"]) { flex-basis: 45%; }
+/* Überschrift und (erstes) Formularfeld stehen auf einer Höhe: ein Feldmaß, die erste Textzeile darin mittig */
+:is(#sp-rows, .sp-rows) { --field-h: 2.4rem; }
+:is(#sp-rows, .sp-rows) .inp :is(input[type="text"], input[type="url"], input[type="date"], select) { height: var(--field-h); min-height: var(--field-h); box-sizing: border-box; }
+:is(#sp-rows, .sp-rows) .inp .off-check { min-height: var(--field-h); }
+:is(#sp-rows, .sp-rows) tr[data-key] th { align-self: start; }
+:is(#sp-rows, .sp-rows) tr[data-key] td.inp { padding-top: 0; align-self: start; }
+:is(#sp-rows, .sp-rows) tr[data-key] th { padding-top: calc((var(--field-h) - 1lh) / 2); }
+:is(#sp-rows, .sp-rows) tr[data-key="workshops"] th { padding-top: 0; }
+:is(#sp-rows, .sp-rows) .row-hint { margin: .2rem 0 0; }
+/* Steht „Bisher“ über der Eingabe, rückt die Überschrift mit zur Eingabe */
+@media (min-width: 768px) {
+  :is(#sp-rows, .sp-rows) tr.differs:is([data-key="website"], [data-key="calendar"], [data-key="spaceapi"]) th { grid-row: 2; }
+}
+@media (max-width: 767px) {
+  :is(#sp-rows, .sp-rows) tr[data-key].differs:not([data-key="workshops"]) th { grid-area: 2 / 1; }
+  :is(#sp-rows, .sp-rows) tr[data-key].differs:not([data-key="workshops"]) td.inc { grid-area: 3 / 1; }
+  :is(#sp-rows, .sp-rows) tr:is([data-key="number"], [data-key="city"], [data-key="long"])[data-key].differs td.inc { grid-area: 3 / 1 / 4 / -1; }
+}
 }
