@@ -89,8 +89,9 @@ export function planUpdate(body, locations, enrichment, { today }) {
   Object.assign(space.loc, { country }, get('City') && { city: get('City') }, changed.plz && { plz: changed.plz },
     changed.lat && { lat: Number(changed.lat.replace(',', '.')) }, changed.long && { long: Number(changed.long.replace(',', '.')) });
   Object.assign(space.loc.street, get('Street') && { name: get('Street') }, changed.number && { number: changed.number }, v.has('Address addition') && { ext: get('Address addition') });
-  space.dates = { ...space.dates, 'space.edited.latest': today, ...(changed.founded && { 'space.init': Number(changed.founded.replaceAll('-', '')) }) };
+  space.dates = { ...space.dates, 'space.edited.latest': today, ...(v.has('Founded') && { 'space.init': changed.founded ? Number(changed.founded.replaceAll('-', '')) : 20010000 }) };
   if (closing) space.disabled = true;   // deaktivieren, nicht löschen
+  else if (v.has('Space closed')) delete space.disabled;   // im Admin wieder aktiviert
 
   // Vollständige Adresse ist Pflicht (eine reine Schließungs-Meldung braucht keine)
   const missing = [['Straße', space.loc.street.name], ['Hausnummer', space.loc.street.number], ['PLZ', space.loc.plz], ['Ort', space.loc.city], ['Land', space.loc.country]]

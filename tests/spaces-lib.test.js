@@ -185,7 +185,7 @@ test('14: Freitext — Übernahme erst beim Verlassen des Feldes; Zwischenablage
 });
 
 test('22: Wochentag-Auswahl: „kein weekly“ zuerst, danach „–“ (keine Info, Standard), dann Mo…So', () => {
-  const js = readFileSync(new URL('../admin/spaces.js', import.meta.url), 'utf8');
+  const js = readFileSync(new URL('../admin/rows.js', import.meta.url), 'utf8');
   const m = js.match(/const WEEKDAYS = (\[[^;]*\]);/)[1];
   assert.match(m, /\.\.\.WEEKDAY_CHOICES/);
   const list = [...JSON.parse(m.replace(/, \.\.\.WEEKDAY_CHOICES/, '').replace(/'/g, '"')), ...WEEKDAY_CHOICES];
@@ -251,7 +251,7 @@ test('18: analyzeFreeText — Kurzform, nur URL, leer, mehrdeutig', () => {
 });
 
 test('19: Uhrzeit ist eine Auswahlliste im 30-Minuten-Raster (iOS/Android-Picker ignorieren step)', () => {
-  const js = readFileSync(new URL('../admin/spaces.js', import.meta.url), 'utf8');
+  const js = readFileSync(new URL('../admin/rows.js', import.meta.url), 'utf8');
   assert.match(js, /time = document\.createElement\('select'\)/);
   assert.match(js, /for \(const t of TIMES\)/);
   assert.ok(!/type: 'time'/.test(js), 'kein <input type="time"> mehr');

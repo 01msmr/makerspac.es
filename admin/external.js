@@ -2,48 +2,71 @@
 // „Übernehmen“ schreibt die (geprüften, ggf. korrigierten) Werte in das Issue und setzt add-space/update-space: den Rest macht der
 // vorhandene Workflow. Nichts Fremdes wird selbsttätig geladen; Links öffnen nur auf Klick in einem neuen Tab. Nur textContent.
 
+import { WORKSHOP_TYPES } from '../js/data/workshop-types.js';
 import { WEEKDAY_NAMES } from '../js/data/date-utils.js';
-import { COUNTRIES, SPACE_STYLES, TIMES, WEEKDAYS, timeText } from '../js/shared/space-fields.js';
+import { COUNTRIES, SPACE_STYLES, timeText } from '../js/shared/space-fields.js';
 import { actionBar } from './actions.js';
+import { FIELD, currentValue } from './spaces-lib.js';
+import { WEEKDAYS as DAY_CHOICES, buildInputs, currentText, markChanged, readValue, syncWeeklyTime } from './rows.js';
 import { pairIncomplete, submissionProblems, withScheme, isoDate } from '../js/shared/submission-check.js';
-import { WEEKDAY_CHOICES, formBoxes, formEdits, rewriteFormBody, senderOf, PROBLEM_LABEL } from './admin-lib.js';
+import { formBoxes, formEdits, rewriteFormBody, senderOf, PROBLEM_LABEL } from './admin-lib.js';
 
 const REPO = '01msmr/makerspac.es';
-const WEEKDAY_DE = { ...Object.fromEntries(WEEKDAY_CHOICES.map(([code, name]) => [WEEKDAY_NAMES[code], name])), '— none —': '— keins —' };
-
-/** Feld im Issue → Beschriftung, Art, heutiger Wert aus unseren Daten */
-const FIELDS = [
-  ['Name', 'Name', 'text', s => s.name],
-  ['Website (URL)', 'Website', 'url', s => s.link?.url],
-  ['Link display text', 'Linktext', 'text', s => s.link?.text],
-  ['Street', 'Straße', 'text', s => s.loc?.street?.name],
-  ['Street number', 'Hausnr.', 'text', s => s.loc?.street?.number],
-  ['Address addition', 'Zusatz', 'text', s => s.loc?.street?.ext],
-  ['Postal code', 'PLZ', 'text', s => s.loc?.plz],
-  ['City', 'Ort', 'text', s => s.loc?.city],
-  ['Country', 'Land', [...COUNTRIES, 'other'], s => s.loc?.country],
-  ['Latitude', 'Breite', 'text', s => s.loc?.lat],
-  ['Longitude', 'Länge', 'text', s => s.loc?.long],
-  ['Style', 'Art', SPACE_STYLES, s => s.style],
-  ['Weekly open day', 'Treffen: Tag', ['— none —', ...WEEKDAYS], s => (s.weekly?.time ? WEEKDAY_NAMES[s.weekly.weekday] : '')],
-  ['Weekly open time', 'Treffen: Zeit', ['', ...TIMES], s => (s.weekly?.time ? timeText(s.weekly.time) : '')],
-  ['SpaceAPI Endpoint', 'SpaceAPI', 'url', s => s.spaceapi?.endpoint],
-  ['Event calendar URL', 'Kalender', 'url', s => s.events],
-  ['Founded', 'Gründung', 'date', s => (s.dates?.['space.init'] && s.dates['space.init'] !== 20010000 ? isoDate(String(s.dates['space.init'])) : '')],
-  ['Space closed', 'Gibt es nicht mehr', ['', 'yes'], () => ''],
-  ['Workshops', 'Workshops', 'boxes', s => (s.workshops || []).join(', ')],
-];
-/** Immer zeigen (auch unverändert), damit man sie öffnen und vergleichen kann */
-const ADDRESS_PARTS = new Set(['Street', 'Street number', 'Postal code', 'City', 'Country']);
-const ALWAYS = new Set(['Website (URL)', 'SpaceAPI Endpoint', 'Event calendar URL']);
 
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+/** Beschriftung im Formular („laser cutting“) → Schlüssel in den Daten („laser“) */
+const workshopKey = name => Object.keys(WORKSHOP_TYPES).find(key => WORKSHOP_TYPES[key].label.toLowerCase() === name.trim().toLowerCase()) ?? name;
 const CHECK_TITLES = { plz: 'PLZ', number: 'Hausnummer', lat: 'Breite', long: 'Länge', url: 'Website', spaceapi: 'SpaceAPI', events: 'Kalender', time: 'Uhrzeit', founded: 'Gründung' };
 const isHttp = u => /^https?:\/\/\S+$/.test(u || '');
 const openLink = (url, text = 'öffnen ↗︎') => el('a', { href: url, target: '_blank', rel: 'noopener noreferrer', textContent: text, className: 'ext-open' });
 const mapUrl = q => `https://www.openstreetmap.org/search?query=${encodeURIComponent(q)}`;
 
+/** Grunddaten: [Zeile, Feld im Issue, Beschriftung, heutiger Wert, Auswahl] — nur gezeigt, wenn eingesendet oder an der Adresse etwas fehlt */
+const BASE = [
+  ['name', 'Name', 'Name', s => s.name],
+  ['website', 'Website (URL)', 'Website', s => s.link?.url],
+  ['linkText', 'Link display text', 'Linktext', s => s.link?.text],
+  ['street', 'Street', 'Straße', s => s.loc?.street?.name],
+  ['number', 'Street number', 'Hausnr.', s => s.loc?.street?.number],
+  ['ext', 'Address addition', 'Zusatz', s => s.loc?.street?.ext],
+  ['plz', 'Postal code', 'PLZ', s => s.loc?.plz],
+  ['city', 'City', 'Ort', s => s.loc?.city],
+  ['country', 'Country', 'Land', s => s.loc?.country, [...COUNTRIES, 'other']],
+  ['lat', 'Latitude', 'Breite', s => s.loc?.lat],
+  ['long', 'Longitude', 'Länge', s => s.loc?.long],
+  ['style', 'Style', 'Art', s => s.style, SPACE_STYLES],
+];
+/** Dieselben Zeilen wie die eigene Seite (spaces.js) → ihre Felder im Issue */
+const PAGE = { workshops: ['Workshops'], calendar: ['Event calendar URL'], spaceapi: ['SpaceAPI Endpoint'], weekly: ['Weekly open day', 'Weekly open time'], init: ['Founded'], disabled: ['Space closed'] };
+const ADDRESS = new Set(['street', 'number', 'plz', 'city', 'country']);
+
+/** Eingesendeter Wert in der Form der Zeile (`today` füllt, was beim Treffen nicht eingesendet wurde) */
+function submittedValue(key, labels, edits, boxes, today) {
+  const text = label => { const v = edits.get(label)?.value ?? ''; return v === '(leer)' || v === '(keine)' ? '' : v; };
+  if (key === 'workshops') return boxes.filter(b => b.checked).map(b => workshopKey(b.name));
+  if (key === 'calendar' || key === 'spaceapi' || key === 'website') return withScheme(text(labels[0]));
+  if (key === 'init') return isoDate(text(labels[0]));
+  if (key === 'disabled') return text(labels[0]) === 'yes';
+  if (key === 'weekly') {
+    const [day, time] = labels, code = DAY_CHOICES.find(([c]) => c !== 'none' && WEEKDAY_NAMES[c] === text(day))?.[0] ?? '';
+    if (edits.has(day) && !code) return { day: 'none', time: '' };
+    return { day: edits.has(day) ? code : today.day, time: edits.has(time) ? timeText(text(time)) : today.time };
+  }
+  return text(labels[0]);
+}
+
+/** Zeilenwert → [Feld im Issue, Wert] */
+function bodyValues(key, labels, value) {
+  if (key === 'workshops') return [[labels[0], new Set(value.map(k => WORKSHOP_TYPES[k]?.label ?? k))]];
+  if (key === 'weekly') return [[labels[0], value.day === 'none' || !value.day ? '' : WEEKDAY_NAMES[value.day]], [labels[1], value.day === 'none' ? '' : value.time]];
+  if (key === 'disabled') return [[labels[0], value ? 'yes' : '']];
+  return [[labels[0], value]];
+}
+
+const isEmpty = (key, v) => (key === 'workshops' ? !v.length : key === 'weekly' ? v.day === 'none' : key === 'disabled' ? v === true : v === '');
+
 /**
+ * Eine Einsendung als Seite des Space: alt links, neu in der Eingabe, Änderungen wie bei eigenen Vorschlägen markiert, Unverändertes blass.
  * @param {object} item das Issue · @param {object|null} space heutiger, verschmolzener Stand (null = neuer Space)
  * @param {{ gh: Function, toast: Function, audit?: Function, done: Function }} ctx
  * @returns {HTMLTableRowElement[]} Kopfzeile, eine Zeile je Angabe, Zeile mit den Knöpfen
@@ -54,7 +77,6 @@ export function externalRows(item, space, ctx) {
   const full = el('tr', { className: 'extern extern-head' }, el('td', { colSpan: 4 },
     el('strong', { className: 'sender', textContent: senderOf(item) || 'Eigene Einsendung' }), space ? ' Änderungsvorschlag ' : ' Neuer Space ',
     openLink(item.html_url, `#${item.number} ↗︎`), ' · ungeprüft – Links erst ansehen, dann öffnen'));
-  const rows = [], readers = [];
   // Wiedervorlage: die Übernahme ist gescheitert → Grund direkt an der Einsendung
   const failed = (item.labels || []).some(l => (l?.name ?? l) === PROBLEM_LABEL);
   if (failed) {
@@ -64,47 +86,56 @@ export function externalRows(item, space, ctx) {
       .then(list => { why.textContent = list.map(c => c.body).filter(b => b.startsWith('❌')).pop() ?? '❌ Nicht übernommen (ohne Angabe eines Grunds)'; })
       .catch(err => { why.textContent = `❌ Nicht übernommen – Grund nicht lesbar: ${err.message}`; });
   }
-  for (const [label, title, kind, currentOf] of FIELDS) {
-    const edit = edits.get(label), current = space ? String(currentOf(space) ?? '') : '';
-    const absent = !!space && ADDRESS_PARTS.has(label) && !current;   // unvollständiger Eintrag: hier ergänzen
-    if (!edit && !absent && !(space && ALWAYS.has(label) && current)) continue;
-    let value = edit ? (edit.value === '(leer)' ? '' : edit.value) : current;
-    if (kind === 'url') value = withScheme(value);
-    if (label === 'Weekly open time') value = timeText(value);
-    if (kind === 'date') value = isoDate(value);   // ältere Einsendungen nennen nur das Jahr
-    const cur = el('td', { className: 'cur' }, space ? el('small', { className: 'cur-label', textContent: 'Bisher' }) : '', space ? (current || '–') : '');
-    if (space && kind === 'url' && isHttp(current)) cur.append(' ', openLink(current));
-    let input, read;
-    if (kind === 'boxes') {
-      input = el('div', { className: 'ws-checks' }, ...boxes.map(b => el('label', {}, el('input', { type: 'checkbox', value: b.name, checked: b.checked }), b.name)));
-      read = () => new Set([...input.querySelectorAll('input:checked')].map(c => c.value));
-    } else if (Array.isArray(kind)) {
-      const options = [...new Set([...kind, value])];
-      input = el('select', { ariaLabel: title }, ...options.map(o => new Option(o === 'yes' ? 'ja – deaktivieren' : WEEKDAY_DE[o] ?? o, o)));
-      input.value = value;
-      read = () => input.value;
-    } else {
-      input = el('input', { type: kind === 'date' ? 'date' : 'text', value, ariaLabel: title, autocomplete: 'off', spellcheck: false });
-      read = () => input.value.trim();
-    }
-    const inp = el('td', { className: 'inp' }, edit ? el('small', { className: 'row-hint', textContent: 'Neu' }) : el('small', { className: 'row-hint', textContent: absent ? 'Fehlt' : 'unverändert' }), input);
-    if (kind === 'url') {
+
+  const fields = [
+    ...BASE.map(([key, label, title, get, options]) => ({ key, labels: [label], title, options, today: String(space ? get(space) ?? '' : '') })),
+    ...Object.entries(PAGE).map(([key, labels]) => ({ key, labels, title: FIELD[key].label, today: currentValue(key, space ?? {}), page: true })),
+  ];
+  const rows = [];
+  for (const f of fields) {
+    const { key, labels, title, today } = f;
+    const sent = key === 'workshops' ? edits.has('Workshops') : labels.some(l => edits.has(l));
+    const absent = !!space && ADDRESS.has(key) && !today;   // unvollständiger Eintrag: hier ergänzen
+    if (!sent && !absent && !(space && f.page)) continue;
+    const tr = el('tr', { className: 'extern' });
+    tr.dataset.key = key;
+    const shown = currentText(key, today);
+    const cur = el('td', { className: 'cur' }, ...(space ? [el('small', { className: 'cur-label', textContent: 'Bisher' }), shown || '–'] : []));
+    if (space && (key === 'website' || key === 'calendar' || key === 'spaceapi') && isHttp(today)) cur.append(' ', openLink(today));
+    const hint = el('small', { className: 'row-hint' });
+    const inp = el('td', { className: 'inp' }, hint, buildInputs(key, sent ? submittedValue(key, labels, edits, boxes, today) : today, f.options));
+    const check = el('input', { type: 'checkbox', checked: true, ariaLabel: `${title} übernehmen` }), word = el('span');
+    const box = el('label', {}, check, word);
+    tr.append(el('th', { textContent: title }), cur, inp, el('td', { className: 'inc' }, box));
+    if (key === 'website' || key === 'calendar' || key === 'spaceapi') {
       const link = openLink('');
-      const sync = () => { const u = input.value.trim(); link.hidden = !isHttp(u); if (!link.hidden) link.href = u; };
-      input.addEventListener('input', sync); sync();
-      input.addEventListener('change', () => { input.value = withScheme(input.value); sync(); });
-      inp.append(link);
+      const sync = () => { const u = readValue(tr); link.hidden = !isHttp(u); if (!link.hidden) link.href = u; };
+      tr.addEventListener('input', sync); inp.append(link); sync();
     }
-    const include = el('input', { type: 'checkbox', checked: true, ariaLabel: `${title} übernehmen` });
-    const tr = el('tr', { className: `extern${edit ? ' changed' : ''}` }, el('th', { textContent: title }), cur, inp, el('td', { className: 'inc' }, edit || absent ? el('label', {}, include) : ''));
-    tr.dataset.key = `x-${label}`;
+    const paint = () => {
+      if (key === 'weekly') syncWeeklyTime(tr);
+      const value = readValue(tr), changed = JSON.stringify(value) !== JSON.stringify(today);
+      const removed = changed && !!space && isEmpty(key, value);
+      if (space) {
+        markChanged(tr, { current: { [key]: today } });
+        tr.classList.toggle('differs', changed);
+        tr.classList.toggle('removed', removed);
+        tr.classList.toggle('same', !changed);
+      }
+      hint.textContent = removed ? (key === 'disabled' ? 'Wird deaktiviert' : 'Wird entfernt') : sent ? 'Neu' : absent ? 'Fehlt' : '';
+      box.hidden = !sent && !changed;
+      word.textContent = check.checked ? 'übernehmen' : 'verwerfen';
+    };
+    tr.addEventListener('input', paint); tr.addEventListener('change', paint);
+    paint();
     rows.push(tr);
-    if (edit || absent) readers.push({ label, kind, include, read });
+    f.row = { sent, value: () => readValue(tr), include: check, changed: () => JSON.stringify(readValue(tr)) !== JSON.stringify(today) };
   }
 
-  const valueOf = label => readers.find(r => r.label === label)?.read() ?? String(space ? FIELDS.find(f => f[0] === label)[3](space) ?? '' : edits.get(label)?.value ?? '');
+  /** Stand nach der Übernahme, je Zeile */
+  const result = key => { const f = fields.find(x => x.key === key); return f.row && f.row.include.checked ? f.row.value() : f.today; };
   const map = openLink('', 'Adresse auf der Karte ↗︎');
-  const syncMap = () => { map.href = mapUrl([`${valueOf('Street')} ${valueOf('Street number')}`.trim(), `${valueOf('Postal code')} ${valueOf('City')}`.trim(), valueOf('Country')].filter(Boolean).join(', ')); };
+  const syncMap = () => { map.href = mapUrl([`${result('street')} ${result('number')}`.trim(), `${result('plz')} ${result('city')}`.trim(), result('country')].filter(Boolean).join(', ')); };
   for (const tr of rows) tr.addEventListener('input', syncMap);
   syncMap();
 
@@ -119,23 +150,24 @@ export function externalRows(item, space, ctx) {
     catch (err) { message.textContent = `Fehler: ${err.message}`; busy(false); }
   };
   const accept = () => {
-    const values = new Map();
-    for (const r of readers) {
-      const v = r.include.checked ? r.read() : null;
-      if (typeof v === 'string' && r.kind === 'url' && v && !isHttp(v)) { message.textContent = `${r.label}: keine gültige Adresse`; return; }
-      values.set(r.label, v);
+    // Eingesendetes (abgewählt = null) und was der Admin selbst geändert hat
+    const values = new Map(), used = new Set();
+    for (const f of fields) {
+      if (!f.row || !(f.row.sent || (f.row.include.checked && f.row.changed()))) continue;
+      const pairs = bodyValues(f.key, f.labels, f.row.value());
+      for (const [label, value] of pairs) values.set(label, f.row.include.checked ? value : null);
+      if (f.row.include.checked) used.add(f.key);
     }
-    if (![...values.values()].some(v => v !== null)) { message.textContent = 'Nichts ausgewählt.'; return; }
+    if (!used.size) { message.textContent = 'Nichts ausgewählt.'; return; }
     // dieselbe Prüfung wie im Formular: lieber hier anhalten als später abgewiesen werden
-    const changed = label => (values.get(label) ?? undefined) || undefined;
-    const bad = submissionProblems({ country: valueOf('Country'), plz: changed('Postal code'), number: changed('Street number'), lat: changed('Latitude'),
-      long: changed('Longitude'), url: changed('Website (URL)'), spaceapi: changed('SpaceAPI Endpoint'), events: changed('Event calendar URL'),
-      time: changed('Weekly open time'), founded: changed('Founded') });
-    const missing = valueOf('Space closed') === 'yes' ? [] : [['Street', 'Straße'], ['Street number', 'Hausnummer'], ['Postal code', 'PLZ'], ['City', 'Ort'], ['Country', 'Land']].filter(([l]) => !valueOf(l).trim()).map(([, title]) => title);
+    const changed = key => (used.has(key) ? result(key) : '') || undefined;
+    const bad = submissionProblems({ country: result('country'), plz: changed('plz'), number: changed('number'), lat: changed('lat'), long: changed('long'),
+      url: changed('website'), spaceapi: changed('spaceapi'), events: changed('calendar'), founded: changed('init') });
+    const missing = result('disabled') ? [] : BASE.filter(([key]) => ADDRESS.has(key) && !String(result(key)).trim()).map(([, , title]) => title);
     if (missing.length) { message.textContent = `Adresse unvollständig: ${missing.join(', ')}`; return; }
-    const day = valueOf('Weekly open day').replace('— none —', '');
-    if ((values.get('Weekly open day') != null || values.get('Weekly open time') != null) && pairIncomplete(day, day ? valueOf('Weekly open time') : changed('Weekly open time') ?? '')) { message.textContent = 'Treffen: Wochentag und Uhrzeit nur zusammen'; return; }
-    if ((values.get('Website (URL)') != null || values.get('Link display text') != null || !space) && pairIncomplete(valueOf('Website (URL)').trim(), valueOf('Link display text').trim())) { message.textContent = 'Website und Anzeigetext nur zusammen'; return; }
+    const week = result('weekly');
+    if (used.has('weekly') && week.day !== 'none' && pairIncomplete(week.day, week.time)) { message.textContent = 'Treffen: Wochentag und Uhrzeit nur zusammen'; return; }
+    if ((used.has('website') || used.has('linkText') || !space) && pairIncomplete(result('website'), result('linkText'))) { message.textContent = 'Website und Anzeigetext nur zusammen'; return; }
     if (bad.length) { message.textContent = `Bitte prüfen: ${bad.map(k => CHECK_TITLES[k]).join(', ')}`; return; }
     run('ok', async () => {
       if (failed) await ctx.gh(`/repos/${REPO}/issues/${item.number}/labels/${PROBLEM_LABEL}`, { method: 'DELETE' });

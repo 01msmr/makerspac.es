@@ -561,6 +561,9 @@ export function externalUpdate(item) {
 /** Die Werkstatt-Häkchen einer Einsendung (alle, angehakt oder nicht) */
 export const formBoxes = body => [...String(body ?? '').matchAll(/^- \[([ x])\] (.+)$/gim)].map(m => ({ name: m[2].trim(), checked: m[1] !== ' ' }));
 
+/** Werkstätten als Checkbox-Liste, wie das Formular sie schreibt */
+const boxLines = on => Object.values(WORKSHOP_TYPES).map(({ label }) => `- [${on.has(label) ? 'x' : ' '}] ${label}`).join('\n');
+
 /**
  * Geprüfte Werte in den Text zurückschreiben. `values`: Feld → Text, Set (Werkstätten) oder null (nicht übernehmen).
  * Felder, die nicht vorkommen, bleiben unberührt.
@@ -577,13 +580,13 @@ export function rewriteFormBody(body, values) {
     if (!values.has(label)) return part;
     const value = values.get(label), text = part.slice(head.length).trim();
     if (value === null) return isNew ? `${head}\n\n_No response_\n\n` : '';
-    if (label === 'Workshops') return `${head}\n\n${formBoxes(text).map(b => `- [${value.has(b.name) ? 'x' : ' '}] ${b.name}`).join('\n')}\n\n`;
+    if (label === 'Workshops') { const on = new Set([...value].map(n => n.toLowerCase())); return `${head}\n\n${formBoxes(text).map(b => `- [${on.has(b.name.toLowerCase()) ? 'x' : ' '}] ${b.name}`).join('\n')}\n\n`; }
     const diff = text.match(/^~~[\s\S]*?~~ → /);
     return `${head}\n\n${diff ? `${diff[0]}**${clean(value) || '_empty_'}**` : clean(value) || '_No response_'}\n\n`;
   }).join('').trimEnd();
   // Im Admin ergänzt (fehlende Adressteile eines Eintrags): Abschnitt anhängen
-  const added = [...values].filter(([label, value]) => !present.has(label) && typeof value === 'string' && clean(value))
-    .map(([label, value]) => `### ${label}\n\n${isNew ? clean(value) : `~~_empty_~~ → **${clean(value)}**`}`);
+  const added = [...values].filter(([label, value]) => !present.has(label) && (value instanceof Set || (typeof value === 'string' && (clean(value) || !isNew))))
+    .map(([label, value]) => (value instanceof Set ? `### Workshop types (optional)\n\n${boxLines(value)}` : `### ${label}\n\n${isNew ? clean(value) : `~~_empty_~~ → **${clean(value) || '_empty_'}**`}`));
   return [text, ...added].join('\n\n');
 }
 

@@ -219,6 +219,15 @@
 }
 .extern-actions .sp-actions { position: static; margin: .5rem 0 0; padding: 0; border: 0; background: none; }
 #sp-card.only-extern .extern-actions .sp-actions { display: none; }
+#sp-card.only-extern #sp-free { display: none; }
+/* Gelöschtes genauso deutlich wie Geändertes, in Rot: Spalte, Rahmen und durchgestrichener alter Wert */
+#sp-rows tr.differs.removed td:nth-child(3) { background: color-mix(in srgb, var(--space-closed) 16%, transparent); box-shadow: inset 3px 0 0 var(--space-closed); }
+#sp-rows tr.removed .chg { box-shadow: 0 0 0 2px var(--space-closed); }
+#sp-rows tr.removed .row-hint { color: var(--space-closed); font-weight: 700; }
+#sp-rows tr.removed td.cur { text-decoration: line-through; }
+/* Einsendung: was unverändert bleibt, tritt zurück (bleibt bedienbar) */
+tr.extern.same { opacity: .45; }
+tr.extern.same:focus-within { opacity: 1; }
 /* Handy dicht: nichts eingeklappt, aber was in eine Zeile passt, steht in einer Zeile */
 @media (max-width: 767px) {
   #bar { padding: .25rem .4rem; gap: .25rem; }
