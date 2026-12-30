@@ -42,12 +42,15 @@
 #sp-mode { min-width: 0; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .15rem .35rem; margin: 0; padding: .1rem .6rem .25rem; border: 1px solid var(--dropdown-border); border-radius: 8px; }
 /* Bearbeiten-Auswahl + Zähler/Prüfer/Stand/↻ bleiben beim Scrollen unter der Kopfzeile stehen (Offsets per JS: --bar-h, --sp-top) */
 #sp-modebar { position: sticky; top: var(--bar-h, 3.4rem); z-index: 9; margin: 0; padding: .5rem .75rem .4rem; background: var(--dropdown-alt-bg); display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1rem; }
-#sp-find { flex: 0 1 18rem; min-width: 0; font: inherit; color: var(--text-color); background: var(--dropdown-bg); border: 1px solid var(--dropdown-border); border-radius: 6px; padding: .3rem .5rem; }
-#sp-meta-slot { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .75rem; }
+/* Suche ganz rechts, Lupe im Feld */
+#sp-find-box { order: 1; position: relative; display: flex; flex: 0 1 18rem; min-width: 0; margin-left: auto; }
+#sp-find-box i { position: absolute; left: .6rem; top: 50%; transform: translateY(-50%); color: var(--hover-text-color); pointer-events: none; }
+#sp-find { flex: 1 1 0; min-width: 0; padding-left: 2rem !important; font: inherit; color: var(--text-color); background: var(--dropdown-bg); border: 1px solid var(--dropdown-border); border-radius: 6px; padding: .3rem .5rem; }
+#sp-meta-slot { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .75rem; }
 @media (max-width: 767px) {
   #sp-modebar { position: static; flex-direction: column; align-items: stretch; }   /* Phone: scrollt mit (Kopfzeile ist dort auch nicht fixiert, sonst frisst die Leiste den Platz) */   /* Phone: Bearbeiten-Auswahl, darunter Zähler/Prüfer/Stand */
   #sp-meta-slot { margin-left: 0; }
-  #sp-find { flex: none; min-height: 44px; font-size: 16px; }   /* ab 16 px zoomt iOS beim Tippen nicht */
+  #sp-find { min-height: 44px; font-size: 16px; }   /* ab 16 px zoomt iOS beim Tippen nicht */
   #sp-meta-slot #counter { display: inline; }   /* „1 / 104“ bleibt; Datenstand steht (wie bisher auf Phone) im Tooltip von ↻ */
 }
 #sp-mode legend { padding: 0 .3rem; font-size: .8em; color: var(--hover-text-color); }
@@ -62,7 +65,7 @@
 .extern a { color: var(--text-color); text-underline-offset: 3px; }
 /* Name = Link zur Webseite: gefüllt wie ein Knopf, hell wie dunkel */
 #sp-title a[href] { display: inline-block; padding: .3rem .8rem; border-radius: 999px; background: var(--focus-color); color: #fff; text-decoration: none; }
-#sp-title a[href]::after { content: " ↗"; }
+#sp-title a[href]::after { content: " ↗︎"; }
 #sp-title a[href]:hover { filter: brightness(1.12); }
 #bar > #sp-title { flex: 0 1 auto; }
 #sp-meta { margin: 0 0 .5rem; color: var(--hover-text-color); }
@@ -225,7 +228,8 @@
   #sp-mode legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   #sp-mode input { width: 1rem; height: 1rem; }
   #sp-modebar { flex-direction: row; flex-wrap: nowrap; align-items: center; padding: .25rem .4rem; }
-  #sp-find { flex: 1 1 0; min-height: 36px; }
+  #sp-find { min-height: 36px; }
+  #sp-find-box { flex: 1 1 0; }
   #sp-meta-slot { flex-wrap: nowrap; gap: .4rem; }
   #sp-meta-slot #me { display: none; }
   #sp-meta-slot #refresh { min-height: 36px; flex-basis: 36px; }
@@ -282,7 +286,8 @@
   #bar.phone-head > #refresh { order: 2; flex: 0 0 36px; }
   #bar.phone-head > #sp-mode { order: 3; }
   #bar.phone-head > #tabs { order: 4; flex: 0 1 auto; }
-  #bar.phone-head > #sp-find { order: 5; flex: 1 1 5rem; min-width: 0; }
+  #bar.phone-head > #sp-find-box { order: 5; flex: 0 1 10rem; margin-left: auto; }
+  #bar.phone-head > .grow { display: none; }   /* sonst nimmt der Füller den Platz und die Suche steht nicht rechts */
   #bar.phone-head ~ #spaces-view #sp-modebar { display: none; }
 }
 }

@@ -244,7 +244,7 @@ function evidenceFor(key, sp) {
         const why = weakEvidence(r, quotes[r.type]), cell = tr.insertCell();
         if (why) { tr.className = 'warn'; cell.append(el('strong', { className: 'ev-weak', textContent: `⚠ ${why} — bitte prüfen` })); }
         cell.append(quotes[r.type] ?? '');
-        for (const { label, url } of sourceLinks(r.sources, sp.website)) cell.append(pageLink(`${label} ↗`, url, 'Fundstelle', 'ev-src'));
+        for (const { label, url } of sourceLinks(r.sources, sp.website)) cell.append(pageLink(`${label} ↗︎`, url, 'Fundstelle', 'ev-src'));
       }
       kids.push(t);
     }
@@ -441,7 +441,7 @@ function buildRow(f, sp, restore) {
   const inputs = buildInputs(f.key, initial);
   if (p) {
     const hint = document.createElement('small'); hint.className = 'row-hint';
-    const a = Object.assign(document.createElement('a'), { href: p.url, target: '_blank', rel: 'noopener noreferrer', textContent: `#${p.number} ↗` });
+    const a = Object.assign(document.createElement('a'), { href: p.url, target: '_blank', rel: 'noopener noreferrer', textContent: `#${p.number} ↗︎` });
     hint.append(el('strong', { textContent: PROPOSED }), ' · Vorschlag ', a, p.confidence ? ` · ${p.confidence}` : '');
     inp.append(hint);   // Überschrift über dem neuen Wert; links steht „Bisher“
     cur.prepend(el('small', { className: 'cur-label', textContent: NOW }));

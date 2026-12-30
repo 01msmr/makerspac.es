@@ -285,7 +285,7 @@ function renderList(key) {
     // Fremdes: keine Webseite aus dem Text verlinken oder gar selbsttätig ins Seitenfenster laden
     const page = sender ? null : itemPage(it, state.locations);
     if (page) {
-      li.append(' · ', pageLink(`${page.replace(/^https?:\/\/(www\.)?/, '').split('/')[0]} ↗`, page, `#${it.number}`));
+      li.append(' · ', pageLink(`${page.replace(/^https?:\/\/(www\.)?/, '').split('/')[0]} ↗︎`, page, `#${it.number}`));
       first ??= [page, `#${it.number}`];
     }
     // Fremder neuer Space: dieselben änderbaren Zeilen wie im Reiter „Spaces“
@@ -421,9 +421,9 @@ function placeMeta(inSpaces) {
   if (inSpaces && head[0].parentElement !== bar) bar.prepend(...head);
   else if (!inSpaces && head[0].parentElement === bar) $('sp-modebar').prepend(...head);
   // Handy: keine eigene Such-Zeile — Zähler und ↻ stehen neben dem Namen, die Suche neben den Reitern
-  const phone = inSpaces && phoneHead.matches, find = $('sp-find');
+  const phone = inSpaces && phoneHead.matches, find = $('sp-find-box');
   bar.classList.toggle('phone-head', phone);
-  find.placeholder = phone ? 'Name/ID' : 'Space öffnen: Name oder ID';
+  $('sp-find').placeholder = phone ? 'Name/ID' : 'Space öffnen: Name oder ID';
   if (phone && find.parentElement !== bar) bar.insertBefore(find, bar.querySelector('.grow'));
   else if (!phone && find.parentElement === bar) $('sp-modebar').insertBefore(find, $('sp-find-list'));
   for (const id of ['counter', 'me', 'data-stand', 'refresh']) {

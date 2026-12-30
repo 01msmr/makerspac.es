@@ -34,7 +34,7 @@ const ALWAYS = new Set(['Website (URL)', 'SpaceAPI Endpoint', 'Event calendar UR
 
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 const isHttp = u => /^https?:\/\/\S+$/.test(u || '');
-const openLink = (url, text = 'öffnen ↗') => el('a', { href: url, target: '_blank', rel: 'noopener noreferrer', textContent: text, className: 'ext-open' });
+const openLink = (url, text = 'öffnen ↗︎') => el('a', { href: url, target: '_blank', rel: 'noopener noreferrer', textContent: text, className: 'ext-open' });
 const mapUrl = q => `https://www.openstreetmap.org/search?query=${encodeURIComponent(q)}`;
 
 /**
@@ -47,7 +47,7 @@ export function externalRows(item, space, ctx) {
   const boxes = formBoxes(item.body);
   const full = el('tr', { className: 'extern extern-head' }, el('td', { colSpan: 4 },
     el('strong', { className: 'sender', textContent: senderOf(item) || 'Von außen' }), space ? ' Änderungsvorschlag ' : ' Neuer Space ',
-    openLink(item.html_url, `#${item.number} ↗`), ' · ungeprüft – Links erst ansehen, dann öffnen'));
+    openLink(item.html_url, `#${item.number} ↗︎`), ' · ungeprüft – Links erst ansehen, dann öffnen'));
   const rows = [], readers = [];
   for (const [label, title, kind, currentOf] of FIELDS) {
     const edit = edits.get(label), current = space ? String(currentOf(space) ?? '') : '';
@@ -83,7 +83,7 @@ export function externalRows(item, space, ctx) {
   }
 
   const valueOf = label => readers.find(r => r.label === label)?.read() ?? String(space ? FIELDS.find(f => f[0] === label)[3](space) ?? '' : edits.get(label)?.value ?? '');
-  const map = openLink('', 'Adresse auf der Karte ↗');
+  const map = openLink('', 'Adresse auf der Karte ↗︎');
   const syncMap = () => { map.href = mapUrl([`${valueOf('Street')} ${valueOf('Street number')}`.trim(), `${valueOf('Postal code')} ${valueOf('City')}`.trim(), valueOf('Country')].filter(Boolean).join(', ')); };
   for (const tr of rows) tr.addEventListener('input', syncMap);
   syncMap();

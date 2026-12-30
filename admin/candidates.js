@@ -25,7 +25,7 @@ const history = [];   // eigene Entscheidungen für „zurück“: Issue-Nummer,
 let view = null;           // { box, ctx, item, inputs, busy }
 
 const el = (tag, props = {}, ...children) => { const e = Object.assign(document.createElement(tag), props); e.append(...children); return e; };
-const webLink = (url, text) => (/^https?:\/\//.test(url) ? el('a', { href: url, target: '_blank', rel: 'noopener noreferrer', textContent: `${text} ↗` }) : '');
+const webLink = (url, text) => (/^https?:\/\//.test(url) ? el('a', { href: url, target: '_blank', rel: 'noopener noreferrer', textContent: `${text} ↗︎` }) : '');
 
 export function renderCandidates(box, ctx) {
   view = { box, ctx, item: null, inputs: {}, busy: false };
@@ -80,7 +80,7 @@ function show() {
     const near = newSpaceNeighbours(v, ctx.locations());
     neighbours.textContent = near.length ? `Schon an dieser Adresse: ${near.join(', ')} — nur übernehmen, wenn es ein anderer Space ist.` : '';
     const inPane = (url, text, title) => (/^https?:\/\//.test(url) ? pageLink(text, url, title) : '');
-    links.replaceChildren(inPane(v.website, 'Website ↗', 'Webseite'), ' ', inPane(v.events, 'Kalender ↗', 'Kalender'), ' ', webLink(v.spaceapi, 'SpaceAPI'), ' ', webLink(v.osm, 'OpenStreetMap'), ' ',
+    links.replaceChildren(inPane(v.website, 'Website ↗︎', 'Webseite'), ' ', inPane(v.events, 'Kalender ↗︎', 'Kalender'), ' ', webLink(v.spaceapi, 'SpaceAPI'), ' ', webLink(v.osm, 'OpenStreetMap'), ' ',
       webLink(`https://www.openstreetmap.org/?mlat=${v.lat}&mlon=${v.long}#map=18/${v.lat}/${v.long}`, 'Pin'), ' ', webLink(view.item.url, `#${view.item.number}`));
   };
   const movePin = candidateMap(mapBox, view.inputs.lat, view.inputs.long, () => check());

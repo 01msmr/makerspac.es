@@ -60,6 +60,6 @@ export function candidateMap(box, lat, long, changed) {
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map);
     map.on('click', e => take(e.latlng));
     show();
-  }).catch(() => { box.textContent = 'Karte nicht geladen — bitte „Pin ↗“ oben nutzen.'; });
+  }).catch(() => { box.textContent = 'Karte nicht geladen — bitte „Pin ↗︎“ oben nutzen.'; });
   return show;
 }
