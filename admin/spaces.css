@@ -407,6 +407,8 @@ th > .inline-open:not([href]) { display: none; }
 /* Kopfzeile mit Zähler und Suche: ein Strich grenzt sie ab (Hintergrundfarben tragen schon die Zeilen) */
 #sp-modebar { border-bottom: 1px solid var(--dropdown-border); }
 @media (max-width: 599px), (max-width: 767px) and (pointer: fine) {
+  :is(#sp-rows, .sp-rows) tr[data-key="street"] { flex-basis: 76%; }
+  :is(#sp-rows, .sp-rows) tr[data-key="number"] { flex-basis: 24%; }
   :is(#sp-rows, .sp-rows) tr[data-key="city"] { flex: 0 0 46%; }
   :is(#sp-rows, .sp-rows) tr[data-key="plz"] { flex: 0 0 54%; }
   :is(#sp-rows, .sp-rows) tr:is([data-key="lat"], [data-key="long"]) { flex-basis: 100%; padding-right: 0; grid-template-columns: 5.9rem minmax(0, 1fr); }
