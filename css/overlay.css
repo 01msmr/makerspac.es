@@ -739,8 +739,8 @@
   font-size: 1.45em;
   font-weight: 800;
   background: var(--bg-color);   /* deckt die darunter scrollenden Einträge ab */
-  box-shadow: 0 2px 10px 1px var(--head-glow);
-  clip-path: inset(0 0 -16px 0);   /* Schein nur nach unten, dafür bis an beide Ränder (wie --shadow-up) */
+  box-shadow: 0 -10px 10px 12px var(--head-glow);   /* 12 px ragen seitlich hinaus, sonst läuft er am Fensterrand aus (wie --shadow-up) */
+  clip-path: inset(0 -20px -16px);   /* nur nach unten */
 }
 
 .changes-list-day { list-style: none; counter-reset: change; margin: 0; padding: 0; }
