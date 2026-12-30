@@ -288,7 +288,7 @@ git push                                    → Deploy (CI baut data/ automatisc
 | `--text-color` | Haupttext |
 | `--text-muted` | Gedimmter Text |
 | `--shadow-color` | Box-Shadow-Farbe |
-| `--head-glow` | Schatten unter der stehenden Tagesüberschrift (news); dunkel ein heller Schein |
+| `--head-glow` | Schatten unter der stehenden Tagesüberschrift (news), erst wenn Einträge darunterlaufen (`.stuck`); dunkel ein heller Schein |
 | `--nearby-title` | Nearby-Header-Hintergrund |
 | `--font-family` | Roboto SemiBold |
 | `--mobile-ui-height` | Per ResizeObserver in mobile-filter.js gesetzt |
