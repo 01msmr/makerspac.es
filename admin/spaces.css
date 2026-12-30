@@ -361,5 +361,17 @@ body:has(#spaces-view:not([hidden]) #sp-card:not([hidden]) .off-check input[valu
 :is(#sp-rows, .sp-rows) tr[data-key].differs > td.inp, :is(#sp-rows, .sp-rows) tr[data-key].differs.removed > td.inp { background: none; box-shadow: none; }   /* die Pille zeigt die Änderung, keine zweite Farbe dahinter */
 @media (max-width: 599px), (max-width: 767px) and (pointer: fine) { :is(#sp-rows, .sp-rows) tr[data-key="weekly"] td.inp :is(div, span):has(> select) { flex-wrap: wrap; } :is(#sp-rows, .sp-rows) tr[data-key="weekly"] td.inp select { min-width: 0; max-width: 100%; padding-inline: .6rem; } }
 :root { --content-w: 36rem; }
-#sp-card .sp-actions > :last-child { margin-right: max(0px, 100% - var(--content-w) + .5rem); }   /* Knöpfe höchstens so breit wie die Felder */
+:root { --card-w: calc(var(--content-w) + 2rem + 2px); }
+/* Eine Breite für alles: Karte, Suche, Kopfzeile; Zeilen, Freitext und Knöpfe enden an derselben Kante */
+#sp-card, .card:has(.sp-rows) { max-width: var(--content-w); }
+:is(#sp-rows, .sp-rows) tr[data-key][data-key] > td.inp { padding-right: 0; }
+@media (min-width: 768px) {
+  #sp-modebar { box-sizing: border-box; max-width: calc(var(--card-w) + 1.5rem); padding-inline: calc(1.75rem + 1px); }
+  #sp-modebar #sp-find-box { flex: 1 1 10rem; max-width: 18rem; }   /* bleibt in derselben Zeile wie der Datenstand */
+  #bar:not(.phone-head) { padding-right: max(1rem, 100% - var(--card-w) - .75rem); }
+}
+@media (pointer: fine) and (min-width: 1100px) {   /* mit Seitenfenster: es rückt an die Karte heran */
+  #sp-main { flex: 0 1 var(--card-w); min-width: 0; }
+  #sp-pane { flex: 1 1 var(--sp-pane-w, 45%); max-width: none; }
+}
 }

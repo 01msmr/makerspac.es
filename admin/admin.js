@@ -431,7 +431,7 @@ function placeMeta(inSpaces) {
   // Handy: keine eigene Such-Zeile — Zähler und ↻ stehen neben dem Namen, die Suche neben den Reitern
   const phone = inSpaces && phoneHead.matches, find = $('sp-find-box');
   bar.classList.toggle('phone-head', phone);
-  $('sp-find').placeholder = phone ? 'Name/ID' : 'Space öffnen: Name oder ID';
+  $('sp-find').placeholder = phone ? 'Name/ID' : 'Name oder ID';
   if (phone && find.parentElement !== bar) bar.insertBefore(find, bar.querySelector('.grow'));
   else if (!phone && find.parentElement === bar) $('sp-modebar').insertBefore(find, $('sp-find-list'));
   for (const id of ['counter', 'me', 'data-stand', 'refresh']) {
