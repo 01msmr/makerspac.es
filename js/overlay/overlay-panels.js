@@ -109,15 +109,15 @@ export function embedPanel() {
 
           <h4 class="embed-h4">${e.m640}</h4>${code(snippet640)}
 
-          <h3 class="embed-h3">${e.scriptH}</h3>
-          <p>${e.scriptP}</p>${code(snippetScript)}
-
           <h4 class="embed-h4">${e.paramH}</h4>
           <table class="embed-param-table">
             <thead><tr><th>${e.thParam}</th><th>${e.thDesc}</th><th>${e.thEx}</th></tr></thead>
             <tbody>${param('id', e.idDesc, 'id=1', true)}${param('friends', e.friendsDesc, 'friends=12,34,56')}${param('lang', e.langDesc, 'lang=fr')}${param('minimap', e.minimapDesc, 'minimap')}${param('noscroll', e.noscrollDesc, 'noscroll=1')}${param('friendsrows', e.rowsDesc, 'friendsrows=4')}
             </tbody>
           </table>
+
+          <h3 class="embed-h3">${e.scriptH}</h3>
+          <p>${e.scriptP}</p>${code(snippetScript)}
 
           <h3 class="embed-h3">${e.faqH}</h3>
           <p><strong>${e.q1}</strong><br>
