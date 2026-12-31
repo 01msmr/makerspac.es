@@ -9,11 +9,11 @@
 // Adressen, die es nicht (mehr) gibt, führen über 404.html zur Karte.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
 import { WORKSHOP_TYPES, getSortedWorkshops } from '../js/data/workshop-types.js';
 import { CITY_ENGLISH, calculateDistance, citySlug, escapeHtml as esc, houseNumber, slug, zfill } from '../js/shared/place.js';
 import { TEXTS } from './pages/texts.js';
 import { actions, definitions, door, heading, layout, link, linkRow, nowBoxes, section } from './pages/view.js';
+import { isMain } from './lib/run.js';
 
 export const SITE = 'https://makerspac.es';
 const MIN_GROUP = 2;
@@ -198,7 +198,7 @@ export function buildPages(spaces, { now = new Date() } = {}) {
   return files;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isMain(import.meta.url)) {
   const dir = process.argv[2];
   if (!dir) { console.error('Aufruf: node tools/build-pages.js <Ordner der Website>'); process.exit(1); }
   const files = buildPages(JSON.parse(readFileSync(path.join(dir, 'data/spaces-all.json'), 'utf8')));

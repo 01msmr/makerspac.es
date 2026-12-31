@@ -9,8 +9,8 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
 import { build } from 'esbuild';
+import { isMain } from './lib/run.js';
 
 /** Seiten und ihre Einstiege. Getrennt gebaut: sie laufen nie gemeinsam, so bleibt der Start der Karte in möglichst wenigen Dateien. */
 const PAGES = {
@@ -104,7 +104,7 @@ function serviceWorker(text, { names, bundled, app }) {
   return out.join('\n');
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isMain(import.meta.url)) {
   if (!process.argv[2]) { console.error('Aufruf: node tools/build-site.js <Ordner>'); process.exit(1); }
   const { files, start } = await buildSite(process.argv[2]);
   console.log(`✅ ${files.length} Dateien gebaut; Start der Karte: ${start.length} Skripte (${start.join(', ')})`);

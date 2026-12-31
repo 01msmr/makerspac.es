@@ -5,10 +5,11 @@
 
 import fs from 'fs';
 import path from 'path';
-import { fileURLToPath, pathToFileURL } from 'url';
+import { fileURLToPath } from 'url';
 import { planAdd, planUpdate } from './lib/submission.js';
 import { validateEntry } from '../tests/validate-locations.js';
 import { validateEnrichment } from '../tests/validate-enrichment.js';
+import { isMain } from './lib/run.js';
 
 /** @returns {{id:number, name:string}} — wirft mit dem Grund, dann bleibt jede Datei unverändert */
 export function applySubmission(kind, body, root, today) {
@@ -47,4 +48,4 @@ function main() {
   }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();
+if (isMain(import.meta.url)) main();

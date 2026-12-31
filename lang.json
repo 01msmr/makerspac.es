@@ -784,26 +784,6 @@
       "uk": "використати адресу",
       "pl": "Użyj adresu"
     },
-    "addToggle": {
-      "de": "Makerspace hinzufügen",
-      "en": "add makerspace",
-      "fr": "ajouter un makerspace",
-      "it": "aggiungi makerspace",
-      "nl": "makerspace toevoegen",
-      "da": "tilføj makerspace",
-      "uk": "додати мейкерспейс",
-      "pl": "Dodaj makerspace"
-    },
-    "editToggle": {
-      "de": "Makerspace bearbeiten",
-      "en": "edit makerspace",
-      "fr": "modifier un makerspace",
-      "it": "modifica makerspace",
-      "nl": "makerspace bewerken",
-      "da": "rediger makerspace",
-      "uk": "редагувати мейкерспейс",
-      "pl": "Edytuj makerspace"
-    },
     "lookupPlaceholder": {
       "de": "Name, Stadt, PLZ oder ID",
       "en": "Name, city, postal code or ID",
@@ -864,16 +844,6 @@
       "uk": "Назва вашого мейкерспейсу",
       "pl": "Nazwa twojego makerspace"
     },
-    "labelStyle": {
-      "de": "Stil",
-      "en": "Style",
-      "fr": "Style",
-      "it": "Stile",
-      "nl": "Stijl",
-      "da": "Stil",
-      "uk": "Стиль",
-      "pl": "Styl"
-    },
     "labelWebsite": {
       "de": "Website",
       "en": "Website",
@@ -903,16 +873,6 @@
       "da": "Placering",
       "uk": "Розташування",
       "pl": "Lokalizacja"
-    },
-    "labelCountry": {
-      "de": "Land",
-      "en": "Country",
-      "fr": "Pays",
-      "it": "Paese",
-      "nl": "Land",
-      "da": "Land",
-      "uk": "Країна",
-      "pl": "Kraj"
     },
     "labelCity": {
       "de": "Stadt",
@@ -983,16 +943,6 @@
       "da": "Længdegrad",
       "uk": "Довгота",
       "pl": "Długość geograficzna"
-    },
-    "sectionWorkshops": {
-      "de": "Werkstätten",
-      "en": "Workshops",
-      "fr": "Ateliers",
-      "it": "Laboratori",
-      "nl": "Werkplaatsen",
-      "da": "Værksteder",
-      "uk": "Майстерні",
-      "pl": "Pracownie"
     },
     "workshopLoadError": {
       "de": "⚠ Werkstatt-Daten konnten nicht geladen werden — bitte alle zutreffenden Werkstätten manuell auswählen.",
@@ -1244,36 +1194,6 @@
       "uk": "Будь ласка, заповніть усі обов'язкові поля.",
       "pl": "Wypełnij wszystkie wymagane pola."
     },
-    "statusSubmitting": {
-      "de": "Wird gesendet…",
-      "en": "Submitting…",
-      "fr": "Envoi en cours…",
-      "it": "Invio in corso…",
-      "nl": "Verzenden…",
-      "da": "Sender…",
-      "uk": "Надсилання…",
-      "pl": "Wysyłanie…"
-    },
-    "statusRateLimit": {
-      "de": "Limit erreicht — bitte in einer Stunde erneut versuchen.",
-      "en": "Rate limit reached — please try again in an hour.",
-      "fr": "Limite atteinte — réessayez dans une heure.",
-      "it": "Limite raggiunto — riprova tra un'ora.",
-      "nl": "Limiet bereikt — probeer het over een uur opnieuw.",
-      "da": "Grænse nået — prøv igen om en time.",
-      "uk": "Ліміт вичерпано — спробуйте знову через годину.",
-      "pl": "Osiągnięto limit — spróbuj ponownie za godzinę."
-    },
-    "statusNetworkError": {
-      "de": "Netzwerkfehler — bitte Verbindung prüfen.",
-      "en": "Network error — please check your connection.",
-      "fr": "Erreur réseau — vérifiez votre connexion.",
-      "it": "Errore di rete — controlla la connessione.",
-      "nl": "Netwerkfout — controleer je verbinding.",
-      "da": "Netværksfejl — kontroller din forbindelse.",
-      "uk": "Помилка мережі — перевірте з'єднання.",
-      "pl": "Błąd sieci — sprawdź połączenie."
-    },
     "statusSuccess": {
       "de": "Eingereicht",
       "en": "Submitted",
@@ -1293,16 +1213,6 @@
       "da": "Rettelse indsendt",
       "uk": "Виправлення надіслано",
       "pl": "Wysłano poprawkę"
-    },
-    "editTitle": {
-      "de": "Makerspace bearbeiten",
-      "en": "Edit Makerspace",
-      "fr": "Modifier un makerspace",
-      "nl": "Makerspace bewerken",
-      "it": "Modifica makerspace",
-      "da": "Rediger makerspace",
-      "uk": "Редагувати makerspace",
-      "pl": "Edytuj makerspace"
     },
     "editIntro": {
       "de": "Wenn Du Fehler gefunden hast oder Informationen fehlen, kannst Du einen Vorschlag zur Änderung machen.<br>Wir prüfen die Änderung und bringen sie auf die Karte.",
@@ -1446,26 +1356,6 @@
       "uk": "статус невідомий",
       "pl": "Status nieznany"
     },
-    "makerspaceId": {
-      "de": "dieser Makerspace: ID",
-      "en": "this makerspace: ID",
-      "fr": "ce makerspace : ID",
-      "it": "questo makerspace: ID",
-      "nl": "deze makerspace: ID",
-      "da": "dette makerspace: ID",
-      "uk": "цей мейкерспейс: ID",
-      "pl": "ten makerspace: ID"
-    },
-    "routeToMakerspace": {
-      "de": "> zum Makerspace    >> Kartendienst wechseln",
-      "en": "> to makerspace    >> switch map provider",
-      "fr": "> vers le makerspace    >> changer de fournisseur",
-      "it": "> verso il makerspace    >> cambia fornitore",
-      "nl": "> naar makerspace    >> wissel kaartaanbieder",
-      "da": "> til makerspace    >> skift kortudbyder",
-      "uk": "> до мейкерспейсу    >> змінити картпровайдера",
-      "pl": "> do makerspace    >> zmień serwis map"
-    },
     "addBookmark": {
       "de": "Zu Favoriten hinzufügen",
       "en": "add to favorites",
@@ -1485,16 +1375,6 @@
       "da": "fjern favorit",
       "uk": "видалити улюблене",
       "pl": "Usuń z ulubionych"
-    },
-    "syncBookmarks": {
-      "de": "Favoriten synchronisieren",
-      "en": "sync favorites",
-      "fr": "synchroniser les favoris",
-      "it": "sincronizza preferiti",
-      "nl": "synchroniseer favorieten",
-      "da": "synkroniser favoritter",
-      "uk": "синхронізувати улюблені",
-      "pl": "Synchronizuj ulubione"
     },
     "editSpace": {
       "de": "Eintrag #{id} bearbeiten",
@@ -1721,46 +1601,6 @@
       "da": "Gemme",
       "uk": "Зберігати",
       "pl": "Zapisywanie"
-    },
-    "storageAllowed": {
-      "de": "Ja",
-      "en": "Yes",
-      "fr": "Oui",
-      "it": "Sì",
-      "nl": "Ja",
-      "da": "Ja",
-      "uk": "Так",
-      "pl": "Tak"
-    },
-    "storageDenied": {
-      "de": "Nein",
-      "en": "No",
-      "fr": "Non",
-      "it": "No",
-      "nl": "Nee",
-      "da": "Nej",
-      "uk": "Ні",
-      "pl": "Nie"
-    },
-    "storageNotSet": {
-      "de": "nicht festgelegt",
-      "en": "not set",
-      "fr": "non défini",
-      "it": "non impostato",
-      "nl": "niet ingesteld",
-      "da": "ikke angivet",
-      "uk": "не встановлено",
-      "pl": "nie ustawiono"
-    },
-    "resetConsent": {
-      "de": "Erneut fragen",
-      "en": "ask again",
-      "fr": "redemander",
-      "it": "chiedi di nuovo",
-      "nl": "opnieuw vragen",
-      "da": "spørg igen",
-      "uk": "запитати знову",
-      "pl": "Zapytaj ponownie"
     },
     "linkCopied": {
       "de": "Für Lesezeichen: Settings-Link kopiert",
@@ -2074,16 +1914,6 @@
       "uk": "довге натискання: мейкерспейси поруч",
       "pl": "Przytrzymaj: makerspace’y w okolicy"
     },
-    "nearLocation": {
-      "de": "um",
-      "en": "around",
-      "fr": "autour de",
-      "it": "intorno a",
-      "nl": "rondom",
-      "da": "omkring",
-      "uk": "навколо",
-      "pl": "wokół"
-    },
     "lcTipNone": {
       "de": "Ort oder PLZ eingeben",
       "en": "Enter town or postcode",
@@ -2185,66 +2015,6 @@
       "da": "Ja",
       "uk": "Так",
       "pl": "Tak"
-    },
-    "decline": {
-      "de": "Nein",
-      "en": "No",
-      "fr": "Non",
-      "it": "No",
-      "nl": "Nee",
-      "da": "Nej",
-      "uk": "Ні",
-      "pl": "Nie"
-    },
-    "detailTitle": {
-      "de": "Was soll gespeichert werden?",
-      "en": "What should be stored?",
-      "fr": "Que faut-il enregistrer ?",
-      "it": "Cosa deve essere salvato?",
-      "nl": "Wat moet worden opgeslagen?",
-      "da": "Hvad skal gemmes?",
-      "uk": "Що має бути збережено?",
-      "pl": "Co ma być zapisane?"
-    },
-    "detailLanguage": {
-      "de": "Spracheinstellung",
-      "en": "Language preference",
-      "fr": "Préférence de langue",
-      "it": "Preferenza lingua",
-      "nl": "Taalvoorkeur",
-      "da": "Sprogindstilling",
-      "uk": "Мовні налаштування",
-      "pl": "Ustawienie języka"
-    },
-    "detailTheme": {
-      "de": "Farbschema",
-      "en": "Color scheme",
-      "fr": "Thème de couleur",
-      "it": "Tema colore",
-      "nl": "Kleurschema",
-      "da": "Farvetema",
-      "uk": "Колірна схема",
-      "pl": "Schemat kolorów"
-    },
-    "detailBookmarks": {
-      "de": "Favoriten",
-      "en": "Bookmarks",
-      "fr": "Favoris",
-      "it": "Preferiti",
-      "nl": "Bladwijzers",
-      "da": "Bogmærker",
-      "uk": "Закладки",
-      "pl": "Ulubione"
-    },
-    "noCookieNote": {
-      "de": "Der Rest funktioniert auch ohne Cookies",
-      "en": "Everything else works without cookies",
-      "fr": "Le reste fonctionne aussi sans cookies",
-      "it": "Il resto funziona anche senza cookie",
-      "nl": "De rest werkt ook zonder cookies",
-      "da": "Resten fungerer også uden cookies",
-      "uk": "Решта працює і без cookies",
-      "pl": "Reszta działa także bez cookies"
     }
   },
   "weekdays": {
@@ -2402,16 +2172,6 @@
     }
   },
   "weekly": {
-    "openMeeting": {
-      "de": "offenes Treffen:",
-      "en": "open meetup:",
-      "fr": "rencontre ouverte :",
-      "it": "incontro aperto:",
-      "nl": "open meetup:",
-      "da": "åbent møde:",
-      "uk": "відкрита зустріч:",
-      "pl": "otwarte spotkanie:"
-    },
     "today": {
       "de": "heute",
       "en": "today",

@@ -12,7 +12,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { loadMergedLocations, loadSpaceIssues, decideProposal, closeSuperseded } from './lib/crawl-selection.js';
 import { fetchWithRetry, fetchWithTimeout, htmlToText } from './lib/web.js';
-import { sleep } from './lib/run.js';
+import { sleep, argNumber } from './lib/run.js';
 import { createIssue } from './lib/issues.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -53,10 +53,8 @@ const EXTERNAL_CALENDAR_PATTERNS = [
 const args = process.argv.slice(2);
 const createIssues = args.includes('--create-issues');
 const force = args.includes('--force'); // auch Spaces mit bereits integriertem Kalenderlink prüfen (Apply überschreibt vorhandene events nicht)
-const limitIndex = args.indexOf('--limit');
-const limit = limitIndex !== -1 ? parseInt(args[limitIndex + 1], 10) : 0;
-const idIndex = args.indexOf('--id');
-const targetId = idIndex !== -1 ? parseInt(args[idIndex + 1], 10) : 0;
+const limit = argNumber('--limit');
+const targetId = argNumber('--id');
 
 // === Helpers ===
 

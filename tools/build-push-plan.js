@@ -3,6 +3,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { buildPayload, tzForCountry, weeklyStartMinutes, LEAD_MINUTES, QUIET_BEFORE_HOUR, QUIET_FROM_HOUR } from './lib/push-due.js';
 import { PUSH_PUBLIC_KEY } from '../js/settings/push-notify.js';
+import { isMain } from './lib/run.js';
 
 /** @param {Array<{ID: number, name: string, loc?: {country?: string}, weekly?: {weekday?: number, time?: number}}>} spaces @param {string[]} langs */
 export function buildPushPlan(spaces, langs) {
@@ -16,7 +17,7 @@ export function buildPushPlan(spaces, langs) {
   return { publicKey: PUSH_PUBLIC_KEY, leadMinutes: LEAD_MINUTES, quietBeforeHour: QUIET_BEFORE_HOUR, quietFromHour: QUIET_FROM_HOUR, spaces: out };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (isMain(import.meta.url)) {
   const root = new URL('../', import.meta.url), read = f => JSON.parse(readFileSync(new URL(f, root), 'utf8'));
   const plan = buildPushPlan(read('data/spaces-all.json'), Object.keys(read('lang.json').push));
   const n = Object.keys(plan.spaces).length;

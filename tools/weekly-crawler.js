@@ -11,12 +11,11 @@
 //   node tools/weekly-crawler.js --force            # Auch Spaces mit echten Werten (Abweichung = Vorschlag)
 
 import path from 'path';
-import { pathToFileURL } from 'url';
 import { loadMergedLocations, loadSpaceIssues, decideProposal, closeSuperseded, proposalFromIssue } from './lib/crawl-selection.js';
 import { extractWeeklyCandidates, pickWeekly, extractInit, weeklyDelta, deltaKey, isWeeklyPlaceholder, isInitPlaceholder } from './lib/weekly-extract.js';
 import { WEEKDAY_NAMES } from '../js/data/date-utils.js';
 import { WEEKLY_PREFIX } from '../js/shared/issue-patterns.js';
-import { ROOT, sleep } from './lib/run.js';
+import { ROOT, sleep, argNumber, isMain } from './lib/run.js';
 import { fetchWithTimeout, htmlToText } from './lib/web.js';
 import { createIssue } from './lib/issues.js';
 
@@ -85,8 +84,8 @@ export function buildIssue(space, found, delta, supersedes = []) {
 async function main() {
   const args = process.argv.slice(2);
   const createIssues = args.includes('--create-issues'), force = args.includes('--force');
-  const limit = args.includes('--limit') ? parseInt(args[args.indexOf('--limit') + 1], 10) : 0;
-  const targetId = args.includes('--id') ? parseInt(args[args.indexOf('--id') + 1], 10) : 0;
+  const limit = argNumber('--limit');
+  const targetId = argNumber('--id');
 
   console.log('=== Makerspace Weekly/Gründung Crawler ===');
   console.log(`Modus: ${createIssues ? 'Issues erstellen' : 'Dry-Run (--create-issues zum Erstellen)'}${force ? ' · --force' : ''}\n`);
@@ -135,6 +134,6 @@ async function main() {
   console.log(`\n${'='.repeat(50)}\nGesamt ${stats.total} · mit Vorschlag ${stats.found} · unverändert ${stats.unchanged} · nur unsicher ${stats.weak} · nichts ${stats.none} · Issues ${stats.issues}`);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isMain(import.meta.url)) {
   main().catch(err => { console.error('Fataler Fehler:', err); process.exit(1); });
 }

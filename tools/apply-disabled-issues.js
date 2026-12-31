@@ -8,11 +8,10 @@
 
 import fs from 'fs';
 import path from 'path';
-import { pathToFileURL } from 'url';
 import { parseDisabledIssue, parseSharesIssue } from '../admin/admin-lib.js';
 import { stampLocationsFile } from './lib/edit-stamp.js';
 import { closeOrDefer } from './lib/issue-close.js';
-import { ROOT, gh } from './lib/run.js';
+import { ROOT, gh, isMain } from './lib/run.js';
 
 
 /** Freigegebene Issues → { changes: Map id → true|false (neuestes Issue gewinnt), numbers } ; unbekannte IDs werden gemeldet */
@@ -42,4 +41,4 @@ function main() {
   console.log(`\n✅ ${new Set([...changes.keys(), ...shares.keys()]).size} Space(s) geändert`);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();
+if (isMain(import.meta.url)) main();

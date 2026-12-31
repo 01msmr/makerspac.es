@@ -476,20 +476,7 @@ class ListingCore {
       // damit die Maus es erreichen kann; Betreten macht es sticky (marker-manager: handlePopupEnter).
       const keepOpen = graceMs > 0 && targetMarker.isPopupOpen() && !this.isStickyMarker(targetMarker);
 
-      // Marker zurück ins Cluster geben (entfernt auch das Popup → bei Karenz erst danach)
-      if (!keepOpen && targetMarker._isTemporarilyUnclustered) {
-        appContext.map.removeLayer(targetMarker);
-        targetMarker._isTemporarilyUnclustered = false;
-      }
-
-      // Marker-State zurücksetzen
-      if (appContext.markerStateManager) {
-        appContext.markerStateManager.setState(targetMarker.locationId, { isDropdownHovering: false });
-      }
-
-      if (appContext.mapUtils?.clearMarkerDropdownHover) {
-        appContext.mapUtils.clearMarkerDropdownHover(targetMarker);
-      }
+      this._releaseMarker(targetMarker, keepOpen);   // bei Karenz verlässt er die Karte erst danach
 
       // Popup schließen (außer sticky)
       if (keepOpen) {
@@ -503,6 +490,16 @@ class ListingCore {
         appContext.mapUtils.updateMarkerIcon(targetMarker, location);
       }
     }
+  }
+
+  /** Hover beenden: zurück ins Cluster (entfernt auch das Popup; `keepOnMap` = noch nicht), Marker-Zustand zurücksetzen */
+  _releaseMarker(marker, keepOnMap = false) {
+    if (!keepOnMap && marker._isTemporarilyUnclustered) {
+      appContext.map.removeLayer(marker);
+      marker._isTemporarilyUnclustered = false;
+    }
+    appContext.markerStateManager?.setState(marker.locationId, { isDropdownHovering: false });
+    appContext.mapUtils?.clearMarkerDropdownHover?.(marker);
   }
 
   /** Schließt das Popup nach `ms`, außer Maus/Sticky haben es inzwischen übernommen. */
@@ -539,20 +536,7 @@ class ListingCore {
     const targetMarker = this.findMarkerByLocation(location);
     if (!targetMarker) return;
 
-    // Marker zurück ins Cluster
-    if (targetMarker._isTemporarilyUnclustered) {
-      appContext.map.removeLayer(targetMarker);
-      targetMarker._isTemporarilyUnclustered = false;
-    }
-
-    // Marker-State zurücksetzen
-    if (appContext.markerStateManager) {
-      appContext.markerStateManager.setState(targetMarker.locationId, { isDropdownHovering: false });
-    }
-
-    if (appContext.mapUtils?.clearMarkerDropdownHover) {
-      appContext.mapUtils.clearMarkerDropdownHover(targetMarker);
-    }
+    this._releaseMarker(targetMarker);
 
     // Popup schließen (außer sticky)
     if (!this.isStickyMarker(targetMarker)) {

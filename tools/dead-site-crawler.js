@@ -12,10 +12,9 @@
 import fs from 'fs';
 import path from 'path';
 import { Resolver } from 'dns/promises';
-import { pathToFileURL } from 'url';
 import { loadMergedLocations, loadSpaceIssues, decideProposal } from './lib/crawl-selection.js';
 import { errorText, mapLimit } from './lib/fetch-pool.js';
-import { ROOT, gh } from './lib/run.js';
+import { ROOT, gh, argNumber, isMain } from './lib/run.js';
 
 const TIMEOUT_MS = 20000;
 const PARALLEL = 8;
@@ -121,7 +120,7 @@ export const outdated = (issues, state) => (state === 'ok' ? issues.filter(i => 
 
 async function main() {
   const args = process.argv.slice(2), create = args.includes('--create-issues');
-  const id = args.includes('--id') ? parseInt(args[args.indexOf('--id') + 1], 10) : 0;
+  const id = argNumber('--id');
   const spaces = loadMergedLocations(ROOT).filter(s => s.link?.url && (!id || s.ID === id));
   const issues = loadSpaceIssues({ label: LABEL, prefix: PREFIX, required: create, root: ROOT });
   console.log(`=== Tote Websites ===\n${spaces.length} Spaces, Modus: ${create ? 'Issues anlegen' : 'Dry-Run'}\n`);
@@ -165,4 +164,4 @@ async function main() {
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, report + '\n');
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main().catch(err => { console.error('Fataler Fehler:', err.message); process.exit(1); });
+if (isMain(import.meta.url)) main().catch(err => { console.error('Fataler Fehler:', err.message); process.exit(1); });

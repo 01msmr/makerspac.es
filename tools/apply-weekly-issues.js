@@ -10,13 +10,12 @@
 
 import fs from 'fs';
 import path from 'path';
-import { pathToFileURL } from 'url';
 import { validateProposal, rejectionComment } from '../tests/validate-enrichment.js';
 import { isValidDate } from '../tests/validate-locations.js';
 import { stampLocationsFile } from './lib/edit-stamp.js';
 import { closeOrDefer } from './lib/issue-close.js';
 import { RE_ID, RE_JSON, WEEKLY_PREFIX } from '../js/shared/issue-patterns.js';
-import { ROOT, gh } from './lib/run.js';
+import { ROOT, gh, argNumber, isMain } from './lib/run.js';
 export { WEEKLY_PREFIX as TITLE_PREFIX };
 
 
@@ -58,7 +57,7 @@ const hasOk = i => (i.labels || []).some(l => (typeof l === 'string' ? l : l?.na
 async function main() {
   const args = process.argv.slice(2);
   const applyMode = args.includes('--apply'), onlyOk = args.includes('--only-ok');
-  const targetId = args.includes('--id') ? parseInt(args[args.indexOf('--id') + 1], 10) : 0;
+  const targetId = argNumber('--id');
   console.log('=== Apply Weekly Issues ===');
   console.log(`Modus: ${applyMode ? 'APPLY' : 'Dry-Run (--apply zum Anwenden)'}${onlyOk ? ' · nur Label "ok"' : ''}\n`);
 
@@ -104,6 +103,6 @@ async function main() {
   console.log(`\n✅ ${applied.length} Vorschläge angewendet, Issues geschlossen`);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isMain(import.meta.url)) {
   main().catch(err => { console.error(err); process.exit(1); });
 }

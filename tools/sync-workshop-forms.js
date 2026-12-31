@@ -4,8 +4,8 @@
 //   npm run sync:forms           schreibt die Vorlage
 //   node tools/sync-workshop-forms.js --check   Exit 1, wenn eine Datei veraltet ist (Test: tests/workshop-types-sync.test.js)
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import { WORKSHOP_TYPES } from '../js/data/workshop-types.js';
+import { isMain } from './lib/run.js';
 
 const root = new URL('../', import.meta.url);
 export const TEMPLATE_FILE = '.github/ISSUE_TEMPLATE/add-makerspace.yml';
@@ -23,7 +23,7 @@ export function renderTemplate(text, types = WORKSHOP_TYPES) {
 
 const read = f => (existsSync(new URL(f, root)) ? readFileSync(new URL(f, root), 'utf-8') : '');   // fehlende Datei = veraltet
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+if (isMain(import.meta.url)) {
   const next = { [TEMPLATE_FILE]: renderTemplate(read(TEMPLATE_FILE)) };
   const stale = Object.keys(next).filter(f => read(f) !== next[f]);
   if (process.argv.includes('--check')) {

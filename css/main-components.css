@@ -316,13 +316,6 @@
   pointer-events: none;   /* Hinweise sind nie klickbar (kein versehentliches Anklicken von Karte/Liste darunter); nur --active (Knopf) ist klickbar */
   user-select: none;
   padding: 6px 11px;
-  border-radius: var(--radius-small);
-  background: var(--microtip-background-color);
-  color: var(--microtip-color);
-  border: 3px solid var(--microtip-border-color);
-  font-family: var(--font-family);
-  font-size: var(--microtip-font-size, 12px);
-  font-weight: var(--microtip-font-weight, 600);
   width: max-content;
   max-width: calc(100vw - 40px);   /* viele aktive Filter: umbrechen statt über den Rand (Seite nie breiter als das Gerät) */
   box-sizing: border-box;
@@ -409,13 +402,6 @@
   align-items: center;
   min-height: 72px;
   padding: 0 14px 8px;
-  border-radius: var(--radius-small);
-  background: var(--microtip-background-color);
-  color: var(--microtip-color);
-  border: 3px solid var(--microtip-border-color);
-  font-family: var(--font-family);
-  font-size: var(--microtip-font-size, 12px);
-  font-weight: var(--microtip-font-weight, 600);
   white-space: pre-line;
   text-align: center;
   z-index: var(--z-sheet);

@@ -9,10 +9,10 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import { execFileSync } from 'child_process';
-import { pathToFileURL } from 'url';
 import { crawlSpace } from './workshop-crawler.js';
 import { WORKSHOP_TYPES } from '../js/data/workshop-types.js';
 import { buildScanComment } from '../admin/admin-lib.js';
+import { isMain } from './lib/run.js';
 
 /** crawlSpace-Ergebnis → { types, evidence, pages } | { error } (Typen in Reihenfolge von WORKSHOP_TYPES) */
 export function summarize(result) {
@@ -47,6 +47,6 @@ async function main() {
   execFileSync('gh', ['issue', 'comment', String(issue), '--body-file', tmp], { stdio: 'inherit' });
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isMain(import.meta.url)) {
   main().catch(err => { console.error(err); process.exit(1); });
 }

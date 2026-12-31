@@ -492,8 +492,8 @@ path.nearby-circle-draggable { fill-opacity: var(--op-faint); }
   z-index: var(--z-hint);
 }
 
-.loading-overlay-toast {
-  padding: 6px 11px;
+/* Der Hinweis-Kasten (gelb-schwarz) für Toasts, Rückfrage und Ladehinweis; Abstände setzt jeder selbst. :where = jede eigene Regel geht vor */
+:where(.settings-hash-toast, .settings-confirm-tooltip, .loading-overlay-toast) {
   border-radius: var(--radius-small);
   background: var(--microtip-background-color);
   color: var(--microtip-color);
@@ -501,6 +501,10 @@ path.nearby-circle-draggable { fill-opacity: var(--op-faint); }
   font-family: var(--font-family);
   font-size: var(--microtip-font-size, 12px);
   font-weight: var(--microtip-font-weight, 600);
+}
+
+.loading-overlay-toast {
+  padding: 6px 11px;
   white-space: nowrap;
   opacity: 0;
   transition: opacity var(--dur-quick), transform var(--dur-base) ease-in;

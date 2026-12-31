@@ -7,13 +7,12 @@
 
 import fs from 'fs';
 import path from 'path';
-import { pathToFileURL } from 'url';
 import { parseNewSpaceIssue, newSpaceErrors, newSpaceEntry, newSpaceEnrichment, NEW_LABEL } from '../admin/admin-lib.js';
 import { validateEntry } from '../tests/validate-locations.js';
 import { rejectionComment, validateEnrichment } from '../tests/validate-enrichment.js';
 import { locationOrder } from './lib/submission.js';
 import { closeOrDefer } from './lib/issue-close.js';
-import { ROOT, gh } from './lib/run.js';
+import { ROOT, gh, isMain } from './lib/run.js';
 
 
 /** @param {string[]} refs z. B. „refs/heads/add-space-id-279“ → [279] */
@@ -72,4 +71,4 @@ function main() {
   console.log(`\n✅ ${accepted.length} neue(r) Space(s)`);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();
+if (isMain(import.meta.url)) main();

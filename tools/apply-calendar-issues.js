@@ -10,13 +10,13 @@
 
 import fs from 'fs';
 import path from 'path';
-import { fileURLToPath, pathToFileURL } from 'url';
+import { fileURLToPath } from 'url';
 import { execFileSync } from 'child_process';
 import { validateProposal, rejectionComment } from '../tests/validate-enrichment.js';
 import { stampLocationsFile } from './lib/edit-stamp.js';
 import { closeOrDefer } from './lib/issue-close.js';
 import { RE_ID, RE_EVENTS, RE_WEBSITE, RE_REPLACE, RE_CONFIDENCE } from '../js/shared/issue-patterns.js';
-import { openIssues } from './lib/run.js';
+import { openIssues, argNumber, isMain } from './lib/run.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -28,8 +28,7 @@ const applyMode = args.includes('--apply');
 const closeNulls = args.includes('--close-nulls');
 const reportMode = args.includes('--report');
 const onlyOk = args.includes('--only-ok');
-const idIndex = args.indexOf('--id');
-const targetId = idIndex !== -1 ? parseInt(args[idIndex + 1], 10) : 0;
+const targetId = argNumber('--id');
 
 // === GitHub Issues laden ===
 
@@ -85,12 +84,6 @@ function parseIssueFullInfo(issue) {
     confidence  : confidenceMatch ? confidenceMatch[1].toLowerCase() : null,
     altCount,
   };
-}
-
-// === Issue schliessen ===
-
-function closeIssue(number, comment = 'Angewendet auf loc-enrichment.json') {
-  closeOrDefer(number, comment);   // bei apply-all aufgeschoben bis nach Validierung + Push
 }
 
 // === Main ===
@@ -194,7 +187,7 @@ async function main() {
     if (replace) {
       if (!entry?.events && !eventsUrl) {
         if (applyMode) {
-          try { closeIssue(issueNumber, 'Kein Kalenderlink vorhanden - nichts zu entfernen'); } catch (err) { console.error(`[#${issueNumber}] Fehler beim Schliessen: ${err.message}`); stats.errors++; }
+          try { closeOrDefer(issueNumber, 'Kein Kalenderlink vorhanden - nichts zu entfernen'); } catch (err) { console.error(`[#${issueNumber}] Fehler beim Schliessen: ${err.message}`); stats.errors++; }
         }
         console.log(`[#${issueNumber}] ${name} (ID ${spaceId}): kein Kalenderlink vorhanden — nichts zu entfernen`);
         stats.skipped_already_set++;
@@ -208,7 +201,7 @@ async function main() {
     if (entry?.events) {
       if (applyMode) {
         try {
-          closeIssue(issueNumber);
+          closeOrDefer(issueNumber);
           console.log(`[#${issueNumber}] ${name} (ID ${spaceId}): bereits gesetzt ("${entry.events}") — Issue geschlossen`);
         } catch (err) {
           console.error(`[#${issueNumber}] Fehler beim Schliessen: ${err.message}`);
@@ -279,7 +272,7 @@ async function main() {
     }
 
     try {
-      closeIssue(issueNumber, eventsUrl ? undefined : 'Kalenderlink entfernt (loc-enrichment.json)');
+      closeOrDefer(issueNumber, eventsUrl ? undefined : 'Kalenderlink entfernt (loc-enrichment.json)');
       console.log(`[#${issueNumber}] ${name} (ID ${spaceId}): ${eventsUrl ? 'events gesetzt' : 'events entfernt'}, Issue geschlossen`);
       stats.applied++;
     } catch (err) {
@@ -309,7 +302,7 @@ async function main() {
 }
 
 // Nur bei direktem Aufruf starten (Tests importieren parseIssue)
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isMain(import.meta.url)) {
   main().catch(err => {
     console.error('Fataler Fehler:', err);
     process.exit(1);

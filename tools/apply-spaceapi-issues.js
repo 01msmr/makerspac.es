@@ -11,12 +11,11 @@
 
 import fs from 'fs';
 import path from 'path';
-import { pathToFileURL } from 'url';
 import { validateProposal, rejectionComment } from '../tests/validate-enrichment.js';
 import { stampLocationsFile } from './lib/edit-stamp.js';
 import { closeOrDefer } from './lib/issue-close.js';
 import { RE_ID, RE_JSON, OK_LABEL, hasLabel } from '../js/shared/issue-patterns.js';
-import { ROOT, gh } from './lib/run.js';
+import { ROOT, gh, argNumber, isMain } from './lib/run.js';
 export { OK_LABEL };
 
 
@@ -77,8 +76,7 @@ async function main() {
   const args = process.argv.slice(2);
   const applyMode = args.includes('--apply');
   const onlyOk = args.includes('--only-ok');
-  const idIndex = args.indexOf('--id');
-  const targetId = idIndex !== -1 ? parseInt(args[idIndex + 1], 10) : 0;
+  const targetId = argNumber('--id');
 
   console.log('=== Apply SpaceAPI Issues ===');
   console.log(`Modus: ${applyMode ? 'APPLY (schreibt loc-enrichment.json + schliesst Issues)' : 'Dry-Run (--apply zum Anwenden)'}${onlyOk ? ' · nur Label "ok" + Live-Check' : ''}\n`);
@@ -142,6 +140,6 @@ async function main() {
   console.log(`\n✅ ${applied.length} Endpoints angewendet, Issues geschlossen`);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isMain(import.meta.url)) {
   main().catch(err => { console.error(err); process.exit(1); });
 }

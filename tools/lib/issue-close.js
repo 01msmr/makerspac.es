@@ -11,8 +11,8 @@ import { fileURLToPath } from 'url';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
-/** @param {number|string} number @param {string} comment */
-export function closeOrDefer(number, comment) {
+/** @param {number|string} number @param {string} [comment] */
+export function closeOrDefer(number, comment = 'Angewendet auf loc-enrichment.json') {
   const file = process.env.DEFERRED_CLOSE_FILE;
   if (file) { fs.appendFileSync(file, JSON.stringify({ number: Number(number), comment }) + '\n'); return; }
   execFileSync('gh', ['issue', 'close', String(number), '--comment', comment], { cwd: ROOT, stdio: 'pipe' });

@@ -2,7 +2,7 @@
 // Dann veröffentlicht deploy.yml ohne Browser-Tests (Unit-Tests laufen immer). Im Zweifel „nein“.
 //   node tools/only-values.js <Basis-Commit>     → Ausgang 0 = ja, 1 = nein (mit Grund)
 import { execFileSync } from 'node:child_process';
-import { pathToFileURL } from 'node:url';
+import { isMain } from './lib/run.js';
 
 const IGNORED = /\.md$|^(docs|adr)\//;                 // ändert nichts an der Website
 const TEXTS = /^(lang|lang-once)\.json$/;
@@ -59,7 +59,7 @@ export function reasonAgainst(base, git = args => execFileSync('git', args, { en
   return '';
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+if (isMain(import.meta.url)) {
   const reason = reasonAgainst(process.argv[2]);
   console.log(reason ? `Browser-Tests nötig: ${reason}` : 'Nur Farben, Deckkraft oder Texte geändert: ohne Browser-Tests');
   process.exit(reason ? 1 : 0);

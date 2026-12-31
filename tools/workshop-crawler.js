@@ -15,12 +15,12 @@
 
 import fs from 'fs';
 import path from 'path';
-import { fileURLToPath, pathToFileURL } from 'url';
+import { fileURLToPath } from 'url';
 import { WORKSHOP_KEYWORDS } from '../js/data/workshop-keywords.js';
 import { mapLimit } from './lib/fetch-pool.js';
 import { loadMergedLocations, loadSpaceIssues, decideProposal, closeSuperseded } from './lib/crawl-selection.js';
 import { fetchWithRetry, fetchWithTimeout, htmlToText } from './lib/web.js';
-import { sleep } from './lib/run.js';
+import { sleep, argNumber, isMain } from './lib/run.js';
 import { createIssue } from './lib/issues.js';
 
 // Enrichment-Datei
@@ -147,10 +147,8 @@ const createIssues = args.includes('--create-issues');
 const dryJson = args.includes('--dry-json');
 const missingOnly = args.includes('--missing');
 const force = args.includes('--force');
-const limitIndex = args.indexOf('--limit');
-const limit = limitIndex !== -1 ? parseInt(args[limitIndex + 1], 10) : 0;
-const idIndex = args.indexOf('--id');
-const targetId = idIndex !== -1 ? parseInt(args[idIndex + 1], 10) : 0;
+const limit = argNumber('--limit');
+const targetId = argNumber('--id');
 
 // === Helpers ===
 
@@ -567,7 +565,7 @@ async function main() {
 }
 
 // Nur bei direktem Aufruf starten (tools/scan-workshop-url.js importiert crawlSpace)
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isMain(import.meta.url)) {
   main().catch(err => {
     console.error('Fataler Fehler:', err);
     process.exit(1);

@@ -4,10 +4,10 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
 import { fold } from '../js/nearby/place-table.js';
 import { SUPPORTED_LANGS } from '../js/shared/i18n.js';
 import { COUNTRY } from '../js/shared/place.js';
+import { isMain } from './lib/run.js';
 
 /** jedes Land mit einem Space (Kürzel wie bei GeoNames) */
 export const countriesOf = locations => [...new Set(locations.map(l => COUNTRY[l.loc?.country]?.code.toUpperCase()).filter(Boolean))];
@@ -81,4 +81,4 @@ async function main() {
   writeFileSync(new URL('../data/plz.json', import.meta.url), JSON.stringify(table));
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main();
+if (isMain(import.meta.url)) await main();

@@ -6,10 +6,9 @@
 //   node tools/split-lang.js            → schreibt data/lang.<L>.json
 //   node tools/split-lang.js --check    → Exit 1, wenn die eingecheckten Dateien nicht zu lang.json passen (CI: tests/lang-split.test.js)
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { SUPPORTED_LANGS } from '../js/shared/i18n.js';
-import { ROOT } from './lib/run.js';
+import { ROOT, isMain } from './lib/run.js';
 
 const isLeaf = v => v && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).length > 0 && Object.keys(v).every(k => SUPPORTED_LANGS.includes(k));
 
@@ -60,4 +59,4 @@ function main() {
   for (const [f, c] of Object.entries(files)) { writeFileSync(path.join(ROOT, f), c); console.log(`${f}  ${(c.length / 1024).toFixed(1)} KB`); }
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();
+if (isMain(import.meta.url)) main();

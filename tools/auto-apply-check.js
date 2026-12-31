@@ -6,9 +6,8 @@
 // Usage: node tools/auto-apply-check.js           # prüfen + ggf. Workflow starten
 //        node tools/auto-apply-check.js --dry-run # nur anzeigen
 
-import { pathToFileURL } from 'url';
 import { autoApplyDelay } from '../admin/admin-lib.js';
-import { ROOT, gh } from './lib/run.js';
+import { ROOT, gh, isMain } from './lib/run.js';
 
 
 /** @returns {{ count: number, lastOkAt: number, delay: number|null }} */
@@ -53,4 +52,4 @@ function main() {
   console.log(`✅ ${APPLY_WORKFLOW} gestartet`);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();
+if (isMain(import.meta.url)) main();

@@ -9,21 +9,20 @@
 
 import fs from 'fs';
 import path from 'path';
-import { fileURLToPath, pathToFileURL } from 'url';
+import { fileURLToPath } from 'url';
 import { execFileSync } from 'child_process';
 import { validateProposal, rejectionComment } from '../tests/validate-enrichment.js';
 import { stampLocationsFile } from './lib/edit-stamp.js';
 import { closeOrDefer } from './lib/issue-close.js';
 import { RE_ID, RE_WORKSHOPS, RE_APPROVED, RE_REPLACE } from '../js/shared/issue-patterns.js';
-import { openIssues } from './lib/run.js';
+import { openIssues, argNumber, isMain } from './lib/run.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(__dirname, '..');
 
 const args = process.argv.slice(2);
 const applyMode = args.includes('--apply');
-const idIndex = args.indexOf('--id');
-const targetId = idIndex !== -1 ? parseInt(args[idIndex + 1], 10) : 0;
+const targetId = argNumber('--id');
 
 // === GitHub Issues laden ===
 
@@ -65,10 +64,6 @@ export function parseIssue(issue) {
     workshops,
     replace,
   };
-}
-
-function closeIssue(number, comment = 'Angewendet auf loc-enrichment.json') {
-  closeOrDefer(number, comment);   // bei apply-all aufgeschoben bis nach Validierung + Push
 }
 
 // === Main ===
@@ -114,7 +109,7 @@ async function main() {
     if (replace) {
       if (!existing?.length && workshops.length === 0) {
         if (applyMode) {
-          try { closeIssue(issueNumber, 'Keine Workshops vorhanden — nichts zu entfernen'); } catch (err) { console.error(`[#${issueNumber}] Fehler beim Schließen: ${err.message}`); stats.errors++; }
+          try { closeOrDefer(issueNumber, 'Keine Workshops vorhanden — nichts zu entfernen'); } catch (err) { console.error(`[#${issueNumber}] Fehler beim Schließen: ${err.message}`); stats.errors++; }
         }
         console.log(`[#${issueNumber}] ID ${spaceId}: keine Workshops vorhanden — nichts zu entfernen`);
         stats.skipped++;
@@ -128,7 +123,7 @@ async function main() {
     if (existing?.length) {
       if (applyMode) {
         try {
-          closeIssue(issueNumber);
+          closeOrDefer(issueNumber);
           console.log(`[#${issueNumber}] ID ${spaceId}: bereits gesetzt (${existing.join(', ')}) — Issue geschlossen`);
         } catch (err) {
           console.error(`[#${issueNumber}] Fehler beim Schließen: ${err.message}`);
@@ -188,7 +183,7 @@ async function main() {
     }
 
     try {
-      closeIssue(issueNumber, workshops.length === 0 ? 'Workshops entfernt (loc-enrichment.json)' : undefined);
+      closeOrDefer(issueNumber, workshops.length === 0 ? 'Workshops entfernt (loc-enrichment.json)' : undefined);
       console.log(`[#${issueNumber}] ID ${spaceId}: ${workshops.length === 0 ? 'Workshops entfernt' : 'gesetzt'}, Issue geschlossen`);
       stats.applied++;
     } catch (err) {
@@ -211,7 +206,7 @@ async function main() {
   console.log(`Angewendet: ${stats.applied} | Übersprungen: ${stats.skipped} | Fehler: ${stats.errors}`);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isMain(import.meta.url)) {
   main().catch(err => {
     console.error('Fataler Fehler:', err);
     process.exit(1);

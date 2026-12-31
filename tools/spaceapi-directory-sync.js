@@ -12,9 +12,8 @@
 import fs from 'fs';
 import path from 'path';
 import { execSync } from 'child_process';
-import { pathToFileURL } from 'url';
 import { parseIssue } from './apply-spaceapi-issues.js';
-import { ROOT } from './lib/run.js';
+import { ROOT, isMain } from './lib/run.js';
 import { distanceMeters } from '../js/shared/place.js';
 import { normalizeUrl } from '../js/data/enrichment-merge.js';
 import { isValidSpaceApi } from './apply-spaceapi-issues.js';
@@ -217,6 +216,6 @@ async function main() {
   if (createIssues) console.log(`\n✅ ${created} Issues erstellt`);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isMain(import.meta.url)) {
   main().catch(err => { console.error('❌', err.message); process.exit(1); });
 }

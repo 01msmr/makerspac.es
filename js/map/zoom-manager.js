@@ -52,6 +52,18 @@ const SINGLE_PIN_ZOOM = 13;   // Suche mit nur einem Treffer: so nah heran
 const ZOOM_OUT_MIN = 0.3;     // ab so vielen Zoomstufen ist es ein Herauszoomen, darunter nur ein Zurechtrücken
 const FRAME_PANE = 'zoomframe';   // über der Grundkarte, unter Linien, Umkreis und Pins (main-layout.css)
 
+/** Umschließendes Rechteck @param {{x:number,y:number}[]} pts */
+function boundsOf(pts) {
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  for (const p of pts) {
+    if (p.x < minX) minX = p.x;
+    if (p.x > maxX) maxX = p.x;
+    if (p.y < minY) minY = p.y;
+    if (p.y > maxY) maxY = p.y;
+  }
+  return { minX, maxX, minY, maxY };
+}
+
 /**
  * Sucht eine Verschiebung t, sodass alle (fest skalierten) Punkte im Polygon
  * liegen. Die Ausschluss-Rechtecke sind kantenverankert: Logo ab x=0, Search/
@@ -70,13 +82,7 @@ const FRAME_PANE = 'zoomframe';   // über der Grundkarte, unter Linien, Umkreis
  * @returns {{tx:number,ty:number}|null} Verschiebung oder null (passt nicht)
  */
 function findFitTranslation(pts, mapW, mapH, leftUI, rightUI, m) {
-  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-  for (const p of pts) {
-    if (p.x < minX) minX = p.x;
-    if (p.x > maxX) maxX = p.x;
-    if (p.y < minY) minY = p.y;
-    if (p.y > maxY) maxY = p.y;
-  }
+  const { minX, maxX, minY, maxY } = boundsOf(pts);
   const txLo0 = m.left - minX, txHi0 = mapW - m.right - maxX;
   const tyLo = m.top - minY, tyHi = mapH - m.bottom - maxY;
   if (txLo0 > txHi0 || tyLo > tyHi) return null;
@@ -122,13 +128,7 @@ function findFitTranslation(pts, mapW, mapH, leftUI, rightUI, m) {
  */
 function computePolygonFit(pts, mapW, mapH, leftUI, rightUI, opts) {
   const m = { top: opts.top, right: opts.right, bottom: opts.bottom, left: opts.left, balance: opts.balance };
-  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-  for (const p of pts) {
-    if (p.x < minX) minX = p.x;
-    if (p.x > maxX) maxX = p.x;
-    if (p.y < minY) minY = p.y;
-    if (p.y > maxY) maxY = p.y;
-  }
+  const { minX, maxX, minY, maxY } = boundsOf(pts);
   const bw = Math.max(maxX - minX, 1e-9), bh = Math.max(maxY - minY, 1e-9);
   const availW = mapW - m.left - m.right, availH = mapH - m.top - m.bottom;
 

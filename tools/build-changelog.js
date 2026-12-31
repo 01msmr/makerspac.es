@@ -7,9 +7,8 @@
 import fs from 'fs';
 import path from 'path';
 import { execFileSync } from 'child_process';
-import { pathToFileURL } from 'url';
 import { buildEntries } from './lib/changelog.js';
-import { ROOT } from './lib/run.js';
+import { ROOT, isMain } from './lib/run.js';
 
 const git = (...args) => execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, stdio: ['pipe', 'pipe', 'pipe'] });
 const berlinDay = iso => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }).format(new Date(iso));
@@ -41,7 +40,7 @@ export function buildFromGit() {
   return buildEntries(steps, known);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isMain(import.meta.url)) {
   const outArg = process.argv.indexOf('--out');
   const out = path.resolve(ROOT, outArg !== -1 ? process.argv[outArg + 1] : 'data/changes.json');
   const entries = buildFromGit();

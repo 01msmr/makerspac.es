@@ -4,6 +4,7 @@
 //   Privater Schlüssel    → NUR auf den Webspace in push/data/vapid.php (nie committen, nie ausgeben, wenn eine Datei angegeben ist).
 import { generateKeyPairSync } from 'node:crypto';
 import { writeFileSync } from 'node:fs';
+import { isMain } from './lib/run.js';
 
 /** @returns {{publicKey: string, privateKey: string}} base64url, wie web-push sie erwartet (65-Byte-Punkt / 32-Byte-Skalar) */
 export function generateVapidKeys() {
@@ -14,7 +15,7 @@ export function generateVapidKeys() {
   return { publicKey: raw.toString('base64url'), privateKey: prv.d };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (isMain(import.meta.url)) {
   const { publicKey, privateKey } = generateVapidKeys();
   const out = process.argv[2];
   console.log(`PUSH_PUBLIC_KEY=${publicKey}`);

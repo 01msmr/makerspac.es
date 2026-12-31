@@ -6,8 +6,7 @@
 // Usage: node tools/enrich-newspace-issues.js [--apply] [--limit N] [--force]
 
 import { execFileSync } from 'child_process';
-import { sleep } from './lib/run.js';
-import { pathToFileURL } from 'url';
+import { sleep, argNumber, isMain } from './lib/run.js';
 import { parseNewSpaceIssue, newSpaceBody, cleanSpaceData, initNumber, NEW_LABEL } from '../admin/admin-lib.js';
 import { calculateDistance } from '../js/shared/place.js';
 import { crawlSpace as crawlWorkshops, calcConfidence } from './workshop-crawler.js';
@@ -154,7 +153,7 @@ async function write(number, found, today) {
 
 async function main() {
   const argv = process.argv.slice(2), apply = argv.includes('--apply'), force = argv.includes('--force');
-  const limit = argv.includes('--limit') ? Number(argv[argv.indexOf('--limit') + 1]) || 0 : 0;
+  const limit = argNumber('--limit', argv);
   const open = gh(['--paginate', `${REPO_API}?labels=${NEW_LABEL}&state=open&per_page=100`, '-q', '.[]|@json']).split('\n').filter(Boolean).map(l => JSON.parse(l));
   let todo = open.map(parseNewSpaceIssue).filter(p => p && p.labelled && !p.ok && (force || !p.data.checked));
   if (limit) todo = todo.slice(0, limit);
@@ -177,6 +176,6 @@ async function main() {
   if (failed) { console.error(`${failed} fehlgeschlagen`); process.exitCode = 1; }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isMain(import.meta.url)) {
   main().catch(err => { console.error('Fataler Fehler:', err.message); process.exit(1); });
 }
