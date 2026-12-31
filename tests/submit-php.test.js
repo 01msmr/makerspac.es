@@ -7,6 +7,7 @@ import { mkdtempSync, mkdirSync, copyFileSync, writeFileSync, rmSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { externalUpdate, formEdits } from '../admin/admin-lib.js';
+import { WORKSHOPS } from '../js/overlay/space-form-view.js';   // der Server muss jeden Namen annehmen, den das Formular schickt
 
 const hasPhp = spawnSync('php', ['-v']).status === 0;
 const PORT = 19000 + Math.floor(Math.random() * 1000);
@@ -14,7 +15,7 @@ const url = `http://127.0.0.1:${PORT}/issue.php`;
 const created = [];
 let dir, server, github;
 
-const data = (over = {}) => ({ id: 5, name: 'X', elapsed: 5000, hp: '', workshops: null, workshopsSubmitted: true,
+const data = (over = {}) => ({ id: 5, name: 'X', elapsed: 5000, hp: '', workshops: WORKSHOPS.map(([name]) => ({ name, checked: false })), workshopsSubmitted: true,
   fields: [{ label: 'Name', value: 'Y <b> @jemand', old: 'X' }], ...over });
 const post = (body, headers = {}) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body) });
 

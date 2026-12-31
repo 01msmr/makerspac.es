@@ -72,6 +72,12 @@ function allowed(string $ip, int $now): bool {
     return $ok;
 }
 
+/** GitHub lehnt Titel über 256 Zeichen ab (der Eintrag bliebe sonst für immer vorgemerkt) */
+function headline(string $s): string {
+    preg_match('/^.{0,200}/u', $s, $m);
+    return $m[0];
+}
+
 /** @return array{0:string,1:string}|null Titel und Text des Issues */
 function issue(array $in) {
     $id = $in['id'] ?? null;
@@ -98,7 +104,7 @@ function issue(array $in) {
         if (count($workshops) > 60) return null;
         $lines = [];
         foreach ($workshops as $w) {
-            if (!is_array($w) || !is_string($w['name'] ?? null) || preg_match('#^[A-Za-z0-9 .&/()+-]{1,40}$#', $w['name']) !== 1) return null;
+            if (!is_array($w) || !is_string($w['name'] ?? null) || preg_match('#^[\p{L}0-9 .&/()+-]{1,40}$#u', $w['name']) !== 1) return null;
             $lines[] = '- [' . (!empty($w['checked']) ? 'x' : ' ') . '] ' . $w['name'];
         }
         if ($lines) $parts[] = "### Workshop types (optional)\n\n" . implode("\n", $lines);
@@ -106,11 +112,11 @@ function issue(array $in) {
     if ($id === null) {
         if ($name === '') return null;
         $parts[] = "### Workshops submitted\n\n" . (!empty($in['workshopsSubmitted']) ? 'yes' : 'no');
-        return ["neuer Makerspace: $name", implode("\n\n", $parts)];
+        return [headline("neuer Makerspace: $name"), implode("\n\n", $parts)];
     }
     if (count($parts) < 3) return null;   // nur Hinweis und ID: nichts geändert
     $title = clean($in['name'] ?? '');
-    return ["update makerspace: " . ($title !== null && $title !== '' ? $title : $name) . " (ID $id)", implode("\n\n", $parts)];
+    return [headline("update makerspace: " . ($title !== null && $title !== '' ? $title : $name)) . " (ID $id)", implode("\n\n", $parts)];
 }
 
 /** @return array{number:int,url:string}|null */
