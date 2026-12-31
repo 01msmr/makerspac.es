@@ -129,7 +129,8 @@
   .mf-opt-item.mf-opt-door-open.mf-opt-active   { background-color: var(--space-open-fill);   box-shadow: inset 0 0 0 2px var(--space-open-fill); }
   .mf-opt-item.mf-opt-door-closed.mf-opt-active { background-color: var(--space-closed-fill); box-shadow: inset 0 0 0 2px var(--space-closed-fill); }
 
-  .mf-opt-item:hover { background-image: var(--veil-surface); }
+  .mf-opt-item:active { background-image: var(--veil-surface); }
+  @media (hover: hover) { .mf-opt-item:hover { background-image: var(--veil-surface); } }   /* Touch: sonst bliebe der Schleier nach dem Tippen stehen */
 
   /* === Chip-Leiste (aktive Filter) über der Liste === */
   .mobile-active-filters {
