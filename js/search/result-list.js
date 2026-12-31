@@ -1,6 +1,7 @@
 // @ts-check
 // result-list.js - Trefferliste unter der Suche (#suggestions-dropdown): Einträge nach Ländern gruppiert, Länder-Überschriften, Höhe
 
+import { asButton } from '../shared/keyboard.js';
 import { appContext } from '../shared/app-context.js';
 import AppConfig from '../shared/config.js';
 import { isMobileUI, isPhone } from '../shared/layout-mode.js';
@@ -94,36 +95,42 @@ export class ResultList {
     return this.o.listingCore.createItem(location, { showDistance: false, showBookmark: true, showStreet: true, showFlag: false, zfill: this.o.zfill });
   }
 
-  /** Flagge + Land (Klick filtert), Trefferzahl und Pfeile zum Nachbarland; mit Länderfilter nur der Name als stille Überschrift (aufgehoben wird er über die Pille darüber) @param {string} country @param {number} count */
+  /** Land, mittig in Versalien. Ohne Länderfilter: Name unterstrichen (Klick filtert), Trefferzahl, Pfeile zum Nachbarland ganz außen.
+   *  Mit Länderfilter: die ganze Zeile blau, ein Klick hebt ihn auf. @param {string} country @param {number} count */
   countryHeader(country, count) {
     const isFiltered = appContext.routingManager?._activeCountryFilter === country;
     const header = document.createElement('div');
-    header.className = `country-group-header${isFiltered ? ' is-filtered' : ''}`;
+    header.className = `country-group-header country-header${isFiltered ? ' is-filtered' : ''}`;
     header.dataset.countryName = country;
     const name = appContext.i18n?.t(`countries.${country}`) || country;
+    const caret = (/** @type {string} */ icon, /** @type {string} */ direction) => `<span class="country-nav-carets"><i class="${icon} country-nav-caret" data-direction="${direction}"></i></span>`;
     header.innerHTML = isFiltered ? `<span class="country-filter-name">${name}</span>` : `
+        ${caret(ICONS.caretUp, 'prev')}
         <div class="country-title-content">
-          <span class="fi fi-${AppConfig.getCountryCode(country)} flag-in-header"></span>
           <div class="country-filter-button" data-country="${country}" role="button" tabindex="0">
-            <i class="${ICONS.filter} filter-icon-in-header"></i>
             <span class="country-filter-name">${name}</span>
           </div>
           <span class="country-count">${count}</span>
         </div>
-        <div class="country-nav-carets">
-          <i class="${ICONS.caretUp} country-nav-caret" data-direction="prev"></i>
-          <i class="${ICONS.caretDown} country-nav-caret" data-direction="next"></i>
-        </div>
+        ${caret(ICONS.caretDown, 'next')}
       `;
 
+    if (isFiltered) {
+      asButton(header, { name: `${appContext.i18n?.t('searchResults.clearFilters') || 'Clear filter'}: ${name}`, pressed: true });
+      header.addEventListener('click', (e) => {
+        e.stopPropagation();
+        appContext.searchHeader?.filters.clear('country');
+        this.o.focusSearch();
+      });
+    }
     header.querySelector('.country-filter-button')?.addEventListener('click', (e) => {
       e.stopPropagation();
       appContext.routingManager?.applyCountryFilter(country);
       this.o.focusSearch();
     });
-    header.querySelectorAll('.country-nav-caret').forEach(caret => caret.addEventListener('click', (e) => {
+    header.querySelectorAll('.country-nav-caret').forEach(caretEl => caretEl.addEventListener('click', (e) => {
       e.stopPropagation();
-      this.scrollToNeighbour(header, /** @type {HTMLElement} */ (caret).dataset.direction === 'next' ? 1 : -1);
+      this.scrollToNeighbour(header, /** @type {HTMLElement} */ (caretEl).dataset.direction === 'next' ? 1 : -1);
     }));
     return header;
   }

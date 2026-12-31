@@ -582,6 +582,7 @@ class MobileFilterUI {
         chip.innerHTML = `<i class="${AppConfig.icons.ui.locationArrow}"></i> <span class="mf-chip-label"></span>`;
         const place = !near.isOwn && (near.label || near.address?.city) ? near.pillPlace() : '';
         /** @type {HTMLElement} */ (chip.lastElementChild).textContent = place;
+        chip.classList.toggle('mf-chip-round', !place);
         asButton(chip, { name: clearName(place || appContext.i18n?.t('nearbySpaces.lcLocate') || 'near me'), pressed: true });
         chip.addEventListener('click', e => { e.stopPropagation(); near.hide(); });
         bar.append(chip);
@@ -606,11 +607,11 @@ class MobileFilterUI {
           : `<i class="${specificIcon || cfg.icon}"></i>`;
 
         const chip = document.createElement('span');
-        chip.className = `mf-chip${statusClass}`;
+        chip.className = `mf-chip${statusClass}${key === 'workshops' ? ' mf-chip-round' : ''}`;   // Werkstätten: nur der Kreis mit Symbol, wie am Desktop
         chip.dataset.key = key;
         // Land: Kürzel (DE, AT, CH …) statt Name — die Chip-Leiste ist schmal; die Flagge steht davor
         const chipLabel = countryCode ? countryCode.toUpperCase() : this.translateValue(key, val);
-        chip.innerHTML = `${iconHtml} <span class="mf-chip-label">${chipLabel}</span>`;
+        chip.innerHTML = key === 'workshops' ? iconHtml : `${iconHtml} <span class="mf-chip-label">${chipLabel}</span>`;
 
         asButton(chip, { name: clearName(this.translateValue(key, val)) });
         chip.addEventListener('click', e => {

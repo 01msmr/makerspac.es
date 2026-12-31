@@ -101,8 +101,8 @@
 /* Herrollen (Pin-Klick): nicht unter die oben haftende Überschrift */
 #suggestions-dropdown .listing-item { scroll-margin-top: 28px; }
 
-/* Stille Überschrift, mittig in Versalien: Filterfenster (Handy) und Länderzeile bei aktivem Länderfilter (Desktop) */
-:is(.mf-section-title, .country-group-header.is-filtered) {
+/* Überschrift mittig in Versalien: Filterfenster (Handy) und Länderzeile (Desktop) */
+:is(.mf-section-title, .country-header) {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -127,7 +127,6 @@
   align-items: center;
 }
 
-.country-group-header.is-filtered { padding-block: 0; font-size: var(--fs-m); font-weight: 400; line-height: 1.5; }
 
 .country-group-header .country-title-content {
   display: flex;
@@ -157,12 +156,6 @@
   color: white;
 }
 
-.country-filter-button .flag-in-header {
-  font-size: var(--icon-l);
-  line-height: 1;
-  flex-shrink: 0;
-}
-
 .country-filter-button .filter-icon-in-header {
   color: var(--text-color);
 }
@@ -183,6 +176,15 @@
   margin-left: 0;
   padding-left: 0;
 }
+
+.country-group-header.country-header { justify-content: center; padding-block: 2px; font-size: var(--fs-m); font-weight: 400; line-height: 1.5; }
+/* Länderfilter an: die ganze Zeile blau, wie eine aktive Pille */
+.country-group-header.is-filtered { background-color: var(--space-hover-fill); border-bottom-color: var(--space-hover-fill); color: white; cursor: pointer; }
+.country-header .country-title-content { justify-content: center; gap: 8px; }
+.country-header .country-filter-button { padding: 1px 9px; margin: 0; }
+.country-header .country-filter-name { text-decoration: underline; text-underline-offset: 4px; }
+.country-header.is-filtered .country-filter-name { text-decoration: none; padding-block: 1px; }
+.country-header .country-title-content .country-count { flex-grow: 0; padding: 0; letter-spacing: 0; }
 
 /* Country Navigation Carets */
 .country-nav-carets {

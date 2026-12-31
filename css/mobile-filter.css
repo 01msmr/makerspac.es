@@ -223,8 +223,8 @@
 
   .mf-chip .place-arrow { position: relative; z-index: 1; color: inherit; }   /* über der Tippfläche der Pille */
   .mf-chip-label:empty { display: none; }
-  /* nur der Pfeil: ein Kreis, wie die aktiven Werte am Desktop */
-  .mf-chip-place:has(.mf-chip-label:empty) { justify-content: center; min-width: calc(var(--control-height) + 2 * var(--control-border)); padding: 0; }
+  /* nur das Symbol (Umkreis-Pfeil, Werkstatt): ein Kreis, wie die aktiven Werte am Desktop */
+  .mf-chip-round { justify-content: center; min-width: calc(var(--control-height) + 2 * var(--control-border)); padding: 0; }
   /* Die Umkreis-Pille steht immer links vor dem Regler, auch wenn darunter eine Zeile mit weiteren Filtern folgt */
   .search-container:has(.nearby-mobile-panel) .mobile-active-filters:has(.mf-chip-place) { position: relative; overflow: visible; }
   .search-container:has(.nearby-mobile-panel):not(:has(.mf-chip[data-key])) .mobile-active-filters:has(.mf-chip-place) { height: 0; min-height: 0; padding: 0; }
