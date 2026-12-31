@@ -754,14 +754,30 @@
     "weekly": {
       "weekday": 3,
       "time": 1830
-    }
+    },
+    "workshops": [
+      "3d",
+      "electronics",
+      "textile"
+    ]
   },
   "62": {
     "events": "https://fablab-bremen.org/category/workshops/",
     "weekly": {
       "weekday": 1,
       "time": 1800
-    }
+    },
+    "workshops": [
+      "3d",
+      "laser",
+      "cnc",
+      "electronics",
+      "coding",
+      "vr",
+      "wood",
+      "metal",
+      "textile"
+    ]
   },
   "63": {
     "events": "https://www.hackerspace-bremen.de/kalender/",
@@ -771,7 +787,17 @@
     "weekly": {
       "weekday": 3,
       "time": 1900
-    }
+    },
+    "workshops": [
+      "3d",
+      "laser",
+      "cnc",
+      "electronics",
+      "wood",
+      "bike",
+      "repair",
+      "textile"
+    ]
   },
   "64": {
     "events": "https://leinelab.org/veranstaltungen",
