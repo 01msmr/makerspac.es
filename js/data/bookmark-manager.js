@@ -1,4 +1,4 @@
-import { appContext } from '../shared/app-context.js';
+import { appContext, STORE } from '../shared/app-context.js';
 import { consent, REMOVED_KEY } from '../settings/datasync.js';
 import AppConfig from '../shared/config.js';
 
@@ -6,7 +6,7 @@ import AppConfig from '../shared/config.js';
 
 export class BookmarkManager {
   constructor() {
-    this.storageKey = 'makerspace_bookmarks';
+    this.storageKey = STORE.bookmarks;
     this.bookmarks = new Set();
     /** Hier gelöschte Favoriten: ein Umzugslink (#s=…) bringt sie nicht zurück (datasync.js), nur ein Klick auf das Lesezeichen-Symbol */
     this.removed = new Set();

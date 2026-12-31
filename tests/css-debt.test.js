@@ -1,5 +1,5 @@
 // tests/css-debt.test.js — Ratsche gegen wachsende CSS-Schulden: `!important` und Hex-Farben je Datei dürfen NICHT mehr werden.
-// Sinkt ein Wert, den Eintrag hier senken (Ratsche nach unten). Neue Farben → CSS-Variable (Grautöne: tokens.css, Hell/Dunkel: main-layout.css :root, Status: colours.js), neue Regeln → Spezifität
+// Sinkt ein Wert, den Eintrag hier senken (Ratsche nach unten). Neue Farben → CSS-Variable (Grautöne: tokens.css, Hell/Dunkel: main-layout.css und colors-dark.css, Status: colours.js), neue Regeln → Spezifität
 // statt !important. Stand 2026-12-24: übrig sind nur !important gegen Inline-Stile aus JS und Hilfsklassen (.is-hidden).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -12,6 +12,7 @@ const BASELINE = {
   'css/listing-core.css': { important: 0, hex: 0 },
   'css/main-components.css': { important: 1, hex: 0 },
   'css/main-layout.css': { important: 1, hex: 0 },
+  'css/colors-dark.css': { important: 0, hex: 0 },
   'css/main-responsive.css': { important: 0, hex: 0 },
   'css/mobile-filter.css': { important: 0, hex: 0 },
   'css/close-button.css': { important: 0, hex: 0 },

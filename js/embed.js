@@ -2,7 +2,7 @@
 
 import { appContext } from './shared/app-context.js';
 import { I18n, LANGUAGES, SUPPORTED_LANGS } from './shared/i18n.js';
-import AppConfig, { PIN_PATH, createLeafletIcon, POPUP_OFFSET, useEvenPopupWidth } from './shared/config.js';
+import AppConfig, { PIN_PATH, createLeafletIcon, POPUP_OFFSET, useEvenPopupWidth, OSM_TILES } from './shared/config.js';
 import { buildPopupHTML } from './map/popup-builder.js';
 import { getTileMode, loadMaplibreIfNeeded, loadTrimmedStyle, MAPLIBRE_STYLE_URL } from './map/tile-loader.js';
 import { isWeeklyToday } from './data/date-utils.js';
@@ -131,13 +131,13 @@ class EmbedMapExtended {
         });
         mapLibreLayer.addTo(this.map);
       } catch (error) {
-        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        L.tileLayer(OSM_TILES, {
           maxZoom: 19,
           attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         }).addTo(this.map);
       }
     } else {
-      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      L.tileLayer(OSM_TILES, {
         maxZoom: 19,
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
       }).addTo(this.map);
@@ -277,7 +277,7 @@ class EmbedMapExtended {
 
     const workshopsCount = space.workshops ? space.workshops.length : 0;
     const workshopsHtml = workshopsCount > 0 ? `
-      <span class="listing-workshops" style="font-weight: bold; margin-left: 8px; font-size: 0.8em; opacity: 1;">
+      <span class="listing-workshops" style="font-weight: 700; margin-left: 8px; font-size: 0.8em; opacity: 1;">
         <i class="fas fa-wrench"></i> ${workshopsCount}
       </span>` : '';
 
@@ -444,7 +444,7 @@ class EmbedMapExtended {
     minimapContainer.innerHTML = '<div id="minimap"></div>';
     document.getElementById('embed-sidebar').appendChild(minimapContainer);
     const minimap = L.map('minimap', { zoomControl: false, attributionControl: false, dragging: false, scrollWheelZoom: false });
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(minimap);
+    L.tileLayer(OSM_TILES).addTo(minimap);
     const coords = [];
     [this.targetSpace, ...this.friendSpaces].forEach(space => {
       const color = AppConfig.getDynamicSpaceColor(space);

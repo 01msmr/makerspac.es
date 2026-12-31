@@ -41,7 +41,7 @@ export async function pushState(touch = false) {
 }
 
 /** @returns {number[]} aktuelle Favoriten-IDs */
-function favorites() {
+function favorites() {   // Schlüssel wie STORE.bookmarks (app-context.js); Leaf, darf nichts importieren
   try { return (JSON.parse(localStorage.getItem('makerspace_bookmarks') || '[]') || []).map(Number).filter(n => Number.isInteger(n) && n > 0); }
   catch { return []; }
 }

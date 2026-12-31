@@ -76,7 +76,7 @@
   top: 50%;
   transform: translate(-50%, -50%) scale(0); /* Standardmäßig in der Mitte, unsichtbar */
   font-size: var(--fs-l);
-  font-weight: bold;
+  font-weight: 700;
   opacity: 0;
   color: white;
   transition: transform var(--dur-quick) ease-out, opacity var(--dur-quick) ease-out;

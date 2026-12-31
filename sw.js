@@ -18,6 +18,7 @@ const STATIC_ASSETS = [
   // App CSS
   '/css/tokens.css',
   '/css/main-layout.css',
+  '/css/colors-dark.css',
   '/css/main-components.css',
   '/css/popup.css',
   '/css/greeting.css',

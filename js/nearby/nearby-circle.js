@@ -82,7 +82,6 @@ export class SearchCircle {
       radius,
       color: AppConfig.getHoverColor(),
       weight: 5,
-      fillOpacity: 0.15,
       interactive: false,
       bubblingMouseEvents: false,
       className: 'nearby-circle-draggable',

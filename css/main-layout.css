@@ -25,11 +25,9 @@
 }
 
 /* ═══ FARBEN: HELL UND DUNKEL ═══
-   Einzige Stelle, an der sich Hell und Dunkel unterscheiden. Drei Blöcke:
-     1. :root                               helle Werte (Standard)
-     2. @media (prefers-color-scheme: dark) dunkle Werte, wenn das Gerät dunkel ist und nicht „Hell“ eingestellt wurde
-     3. [data-color-scheme="dark"]          dieselben dunklen Werte, wenn „Dunkel“ eingestellt wurde
-   Neue Farbe: Variable in alle drei Blöcke, im Bauteil nur var(--…). Kein weiteres @media (prefers-color-scheme) anlegen.
+   Hier die hellen Werte, die dunklen (je einmal) in css/colors-dark.css. Welche gelten, entscheidet allein das media-Attribut
+   ihres <link id="dark-colors">: Gerät (Standard), „Dunkel“ = all, „Hell“ = not all (applyColorScheme in js/shared/colours.js).
+   Neue Farbe: Variable in beide Dateien, im Bauteil nur var(--…). Kein @media (prefers-color-scheme) in CSS anlegen.
    Statusfarben (--space-…): js/shared/colours.js STATUS_COLOURS. Wächter: tests/color-scheme.test.js */
 :root {
   --font-family: 'Roboto', sans-serif;
@@ -69,7 +67,7 @@
   --overlay-tab-border: white;
   --overlay-intro-text: #444;
   --overlay-sep: #d0d0d0;
-  --hover-text-color-active: #ccc;
+
   --heading-muted: #626262;   /* Überschriften ohne Funktion (Einstellungen, „Mehr zu …“): leiser als die Zeilen; 5,1 : 1 auf #ebebeb */
 
   --text-muted: #888;         /* gedämpfter Text (Nearby, Overlay-Hinweise) */
@@ -78,7 +76,7 @@
   --brand-text: var(--btn-primary);                  /* die Marke im Fließtext, lesbar auf --bg-color */
   --shot-light: block; --shot-dark: none;            /* welches Vorschaubild der Einbettung sichtbar ist (overlay.css) */
   --veil-surface: var(--veil-accent);   /* Rückmeldung auf Flächen; dunkel hell, sonst unsichtbar */
-  --danger-strong: #cc0000;
+
   --neutral-btn: #888;
   --code-bg: #282c34;         /* Code-Block (Embed-Snippet) */
   --code-text: #abb2bf;
@@ -88,11 +86,11 @@
   --settings-header-bg: #ebebeb; --settings-icon: var(--focus-color);   /* Grau setzt die Einstellungen von der Liste ab */
   --button-quiet-bg: #e0e0e0; --button-quiet-bg-hover: #d0d0d0; --button-quiet-text: var(--grey-20); --button-quiet-text-hover: var(--grey-20);
   --qr-bg: #f5f5f5;
-  --badge-bg: rgba(248, 248, 248, 0.85); --badge-text: var(--grey-20);   /* Entfernung am Listeneintrag */
+
   --track-bg: white; --track-text: var(--grey-40); --track-empty: var(--grey-80);                       /* Regler „Umkreis“ */
-  --nearby-title: rgba(111, 233, 166, .66); --nearby-text: var(--text-color); --nearby-muted: var(--hover-text-color); --nearby-close: var(--close-hover-bg);   /* Mint-Kopf von „In der Nähe“, Schrift und graue Schrift darauf */
+
   --chip-bg: black; --chip-text: white; --chip-bg-hover: var(--danger);  /* Pills im Suchfeld */
-  --suggestion-focus-text: var(--focus-color); --suggestion-focus-weight: inherit; --suggestion-focus-outline: none;   /* Vorschlag mit Tastatur gewählt */
+
   --filter-idle-bg: var(--grey-80); --filter-idle-text: var(--grey-20);           /* Filter-Leiste ohne Auswahl */
   --filter-grid: var(--grey-87); --filter-head-bg: var(--grey-47); --filter-head-bg-set: black;   /* Filter-Fenster (Handy/Tablet): Linien, Überschriften (…-set = etwas gewählt); -head-bg auch im „+“-Fenster */
   --attribution-bg: rgba(255, 255, 255, 0.8); --attribution-text: #333; --attribution-link: #0078a8;       /* Quellenzeile der Karte */
@@ -108,112 +106,6 @@
   --microtip-border-color: black;
   --microtip-shadow-color: rgba(0, 0, 0, 0.5);
 
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:where(:not([data-color-scheme="light"])) {
-    --bg-color: #1a1a1a;
-    --map-filter: invert(1) hue-rotate(150deg) brightness(0.55) contrast(.8) saturate(0.75);
-    --map-placeholder: #201e1d;   /* #f8f4f0 durch --map-filter */
-    --pin-halo-color: rgb(64, 64, 64);
-    --text-color: #e0e0e0;
-    --outline-color: #777;
-    --search-outline: var(--outline-color);
-    --search-outline-active: var(--outline-color);
-    --border-color: #444;
-    --shadow-color: rgba(0, 0, 0, 0.7);
-    --head-glow: rgba(255, 255, 255, 0.28);
-    --zoom-veil: rgba(44, 44, 44, 0.4);
-    --zoom-veil-line: rgba(192, 192, 192, 0.8);
-    --cluster-color: #999;   /* mit 60–80 % Deckkraft etwa das Grau der Pins */
-    --popup-bg: rgba(50, 50, 50, .7);
-    --popup-text: white;
-    --popup-muted: rgba(255, 255, 255, .9);
-    --popup-field: rgba(0, 0, 0, .25);   /* dunkler statt heller: Text und Symbole heben sich besser ab */
-    --dropdown-bg: #2a2a2a;
-    --adm-bg: #191919;   /* Admin: dunkel deutlich dunkler als die Karte-App (admin.css) */
-    --adm-alt-bg: #101010;
-    --dropdown-border: #555;
-    --dropdown-alt-bg: #333;
-    --dropdown-alt-border: #444;
-    --search-bg: #2a2a2a;
-    --search-opacity: 0.9;
-    --search-focus-opacity: 1;
-    --hover-text-color: #aaa;
-    --hover-text-color-active: #ddd;
-    --heading-muted: #a6a6a6;   /* 4,8 : 1 auf #393939 */
-    --overlay-tab-bg: #3a3a3a;
-    --overlay-tab-border: #555;
-    --overlay-intro-text: #bbb;
-    --overlay-sep: #555;
-    --warn-text: #f0b060; --warn-bg: #2a1a00; --warn-border: #6a4000;
-    --round-button-bg: var(--dropdown-bg);
-    --settings-header-bg: #393939; --settings-icon: var(--space-hover);
-    --button-quiet-bg: var(--grey-27); --button-quiet-bg-hover: var(--grey-33);
-    --button-quiet-text: var(--grey-67); --button-quiet-text-hover: var(--grey-80);
-    --qr-bg: white;
-    --badge-bg: rgba(100, 100, 100, 0.8); --badge-text: var(--grey-93);
-    --track-bg: var(--grey-20); --track-text: var(--grey-80); --track-empty: var(--grey-47); --nearby-title: rgba(54, 122, 86, .95); --nearby-text: white; --nearby-muted: var(--grey-93); --nearby-close: #ffc4c0;
-    --chip-bg: white; --chip-text: black; --chip-bg-hover: var(--grey-87);
-    --suggestion-focus-text: #000; --suggestion-focus-weight: 700; --suggestion-focus-outline: 2px solid var(--focus-color);
-    --filter-idle-bg: var(--grey-27); --filter-idle-text: var(--grey-67);
-    --filter-grid: var(--grey-33); --filter-head-bg: var(--grey-27); --filter-head-bg-set: var(--grey-47);
-    --attribution-bg: rgba(26, 26, 26, 0.8); --attribution-text: var(--grey-67); --attribution-link: var(--space-hover);
-    --btn-primary: var(--space-hover-fill); --veil-surface: linear-gradient(rgb(255 255 255 / .2), rgb(255 255 255 / .2));
-    --brand-text: var(--space-hover); --shot-light: none; --shot-dark: block;
-  }
-}
-
-[data-color-scheme="dark"] {
-  --bg-color: #1a1a1a;
-  --map-filter: invert(1) hue-rotate(150deg) brightness(0.55) contrast(.8) saturate(0.75);
-  --map-placeholder: #201e1d;   /* #f8f4f0 durch --map-filter */
-  --pin-halo-color: rgb(64, 64, 64);
-  --text-color: #e0e0e0;
-  --outline-color: #777;
-  --search-outline: var(--outline-color);
-  --search-outline-active: var(--outline-color);
-  --border-color: #444;
-  --shadow-color: rgba(0, 0, 0, 0.7);
-  --head-glow: rgba(255, 255, 255, 0.28);
-  --zoom-veil: rgba(44, 44, 44, 0.4);
-  --zoom-veil-line: rgba(192, 192, 192, 0.8);
-  --cluster-color: #999;   /* mit 60–80 % Deckkraft etwa das Grau der Pins */
-  --popup-bg: rgba(50, 50, 50, .7);
-  --popup-text: white;
-  --popup-muted: rgba(255, 255, 255, .9);
-  --popup-field: rgba(0, 0, 0, .25);   /* dunkler statt heller: Text und Symbole heben sich besser ab */
-  --dropdown-bg: #2a2a2a;
-  --adm-bg: #191919;   /* Admin: dunkel deutlich dunkler als die Karte-App (admin.css) */
-  --adm-alt-bg: #101010;
-  --dropdown-border: #555;
-  --dropdown-alt-bg: #333;
-  --dropdown-alt-border: #444;
-  --search-bg: #2a2a2a;
-  --search-opacity: 0.9;
-  --search-focus-opacity: 1;
-  --hover-text-color: #aaa;
-  --hover-text-color-active: #ddd;
-  --heading-muted: #a6a6a6;   /* 4,8 : 1 auf #393939 */
-  --overlay-tab-bg: #3a3a3a;
-  --overlay-tab-border: #555;
-  --overlay-intro-text: #bbb;
-  --overlay-sep: #555;
-  --warn-text: #f0b060; --warn-bg: #2a1a00; --warn-border: #6a4000;
-  --round-button-bg: var(--dropdown-bg);
-  --settings-header-bg: #393939; --settings-icon: var(--space-hover);
-  --button-quiet-bg: var(--grey-27); --button-quiet-bg-hover: var(--grey-33);
-  --button-quiet-text: var(--grey-67); --button-quiet-text-hover: var(--grey-80);
-  --qr-bg: white;
-  --badge-bg: rgba(100, 100, 100, 0.8); --badge-text: var(--grey-93);
-  --track-bg: var(--grey-20); --track-text: var(--grey-80); --track-empty: var(--grey-47); --nearby-title: rgba(54, 122, 86, .95); --nearby-text: white; --nearby-muted: var(--grey-93); --nearby-close: #ffc4c0;
-  --chip-bg: white; --chip-text: black; --chip-bg-hover: var(--grey-87);
-  --suggestion-focus-text: #000; --suggestion-focus-weight: 700; --suggestion-focus-outline: 2px solid var(--focus-color);
-  --filter-idle-bg: var(--grey-27); --filter-idle-text: var(--grey-67);
-  --filter-grid: var(--grey-33); --filter-head-bg: var(--grey-27); --filter-head-bg-set: var(--grey-47);
-  --attribution-bg: rgba(26, 26, 26, 0.8); --attribution-text: var(--grey-67); --attribution-link: var(--space-hover);
-  --btn-primary: var(--space-hover-fill); --veil-surface: linear-gradient(rgb(255 255 255 / .2), rgb(255 255 255 / .2));
-  --brand-text: var(--space-hover); --shot-light: none; --shot-dark: block;
 }
 
 html,
@@ -283,6 +175,8 @@ body {
 .zoom-frame i:nth-child(n+5) { background: var(--zoom-veil-line); }
 
 /* Nicht im angetippten Kreis (map-clusters.js followFocus); filter, weil die Gruppierung opacity selbst setzt */
+/* Fläche des Umkreises (Farbe setzt das JS) */
+path.nearby-circle-draggable { fill-opacity: var(--op-faint); }
 .leaflet-marker-icon:is(.is-faded, .is-beyond):not(.pin-big) { filter: opacity(var(--op-muted)); }
 
 /* ═══ Namensliste am Kreis (cluster-names.js) ═══ */
@@ -323,7 +217,6 @@ body {
 @keyframes cluster-names-out {
   to { transform: var(--from); opacity: 0; }
 }
-
 
 #map {
   position: absolute;
@@ -397,7 +290,7 @@ body {
   border-radius: .6em;
   border: .30em dashed rgba(255, 255, 255, .77);
   box-shadow: var(--shadow-panel);
-  font-weight: bold;
+  font-weight: 700;
   font-size: 1.7em;   /* Ausnahme: Logo */
   transition: box-shadow 0.75s ease-out;
 }
@@ -452,12 +345,10 @@ body {
   border: .1em solid blue;
 }
 
-
 .title.popup-active {
   opacity: var(--op-faint);
   transition: opacity var(--dur-quick) ease-in-out;
 }
-
 
 /* Utility-Klasse zum Ausblenden */
 .is-hidden {

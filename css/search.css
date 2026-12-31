@@ -93,7 +93,7 @@
   align-items: center;
   justify-content: center;
   font-size: 1em;
-  font-weight: bold;
+  font-weight: 700;
   z-index: 4;
   opacity: 0;
   transition: opacity var(--dur-base) ease-in-out;
@@ -257,7 +257,7 @@
   }
 
   /* Mobile-UI: Such-Pille behält ihre bisherigen Ränder (kein Outline-Stil) */
-  :root, [data-color-scheme] {
+  :root {
     --search-outline: var(--border-color);
     --search-outline-active: var(--text-color);
   }

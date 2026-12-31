@@ -90,10 +90,10 @@ test('Karte', { concurrency: 4 }, async t => {
       assert.equal(await filter(), 'none');
       await page.emulateMedia({ colorScheme: 'dark' });
       assert.match(await filter(), /^invert\(1\)/);
-      await page.evaluate(() => document.documentElement.setAttribute('data-color-scheme', 'light'));
+      await page.evaluate(async () => (await import('/js/shared/colours.js')).applyColorScheme('light'));
       assert.equal(await filter(), 'none');
       await page.emulateMedia({ colorScheme: 'light' });
-      await page.evaluate(() => document.documentElement.setAttribute('data-color-scheme', 'dark'));
+      await page.evaluate(async () => (await import('/js/shared/colours.js')).applyColorScheme('dark'));
       assert.match(await filter(), /^invert\(1\)/);
     }, { hash: '?tiles=vector' }),
 

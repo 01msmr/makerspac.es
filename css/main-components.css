@@ -288,7 +288,7 @@
 .marker-cluster-large div {
   background-color: transparent;
   color: white;
-  font-weight: bold;
+  font-weight: 700;
 }
 
 .marker-cluster-small div {
@@ -480,7 +480,7 @@
   justify-content: center;
   text-align: center;
   font-size: var(--fs-s);
-  font-weight: bold;
+  font-weight: 700;
   pointer-events: none;
   z-index: var(--z-hint);
   transform: translate(50%, 50%);      /* Maus: rechts unten vom Zeiger */

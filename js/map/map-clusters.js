@@ -134,7 +134,6 @@ const healSoon = () => { clearTimeout(healTimer); healTimer = window.setTimeout(
 /** @param {any} leafletMap */
 export function initClusters(leafletMap) {
   map = leafletMap;
-  const color = AppConfig.getHoverColor();
   clusterGroup = L.markerClusterGroup({
     maxClusterRadius: clusterRadius,
     spiderfyOnMaxZoom: false,
@@ -145,7 +144,6 @@ export function initClusters(leafletMap) {
     chunkedLoading: true,
     chunkInterval: 200,
     chunkDelay: 50,
-    polygonOptions: { fillColor: color, color, weight: 3, opacity: 0.8, fillOpacity: 0.2 },
     iconCreateFunction: clusterIcon,
   });
   map.addLayer(clusterGroup);

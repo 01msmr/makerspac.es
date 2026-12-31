@@ -1,5 +1,6 @@
 // admin/candidate-map.js — Karte im Reiter „Kandidaten“: der Pin ist, was auf makerspac.es landet. Ziehen oder Klicken setzt ihn,
 // „Pin aus Adresse“ sucht die Adresse (Photon). Leaflet (libs/) wird erst hier geladen.
+import { OSM_TILES } from '../js/shared/config.js';
 
 let leaflet = null;
 function loadLeaflet() {
@@ -75,7 +76,7 @@ export function candidateMap(box, lat, long, changed, before = null) {
     if (!box.isConnected) return;   // schon beim nächsten
     map = L.map(box, { scrollWheelZoom: false, doubleClickZoom: false, keyboard: false })   // Doppelklick wäre sonst zoomen UND Pin versetzen
      .setView([48.5, 10.5], 5);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map);
+    L.tileLayer(OSM_TILES, { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map);
     map.on('click', e => take(e.latlng));
     if (before && before.every(Number.isFinite)) L.circleMarker(before, { radius: 7, className: 'sp-before' }).addTo(map).bindTooltip('bisher');
     new ResizeObserver(() => map.invalidateSize()).observe(box);   // der Trenner ändert die Breite

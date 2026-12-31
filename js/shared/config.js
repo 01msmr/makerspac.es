@@ -264,6 +264,9 @@ window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', app
 // GLOBALER EXPORT (backward-compatible)
 // ═══════════════════════════════════════════════════════════════════════════
 
+/** Kacheln von openstreetmap.org (Rückfall-Karte und kleine Karten) */
+export const OSM_TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+
 const AppConfig = {
   // Konstanten
   colours:          COLOURS,

@@ -225,6 +225,7 @@ Adressen, die es nicht mehr gibt, führen über `404.html` zur Karte. Die Starts
 
 | Datei | Verantwortung | Definiert CSS-Vars? |
 |-------|--------------|---------------------|
+| `colors-dark.css` | Dunkle Werte zu den hellen in `main-layout.css`; gilt über das `media` des `<link id="dark-colors">` | Ja — Vars |
 | `main-layout.css` | Basis-Layout, `#map`, `.title-bar`, `.search-container` | **Ja — zentrale Vars** (`--space-hover`, `--dropdown-bg`, etc.; Overlay add/embed/about: `--overlay-header-bg`, `--overlay-tab-bg`, `--overlay-tab-border`, `--overlay-intro-text`, `--overlay-sep` ; **hell und dunkel in drei Blöcken**, Regel: CLAUDE.md „Farben“, Wächter `tests/color-scheme.test.js`) |
 | `tokens.css` | Design-Tokens (Radien, z-index-Leiter, Dauern, Grautöne `--grey-NN`, Breakpoint-Übersicht) | **Ja** (zuerst) |
 | `main-components.css` | Sprechblasen (Microtip), Pins, Gruppen, Verbindungslinie, Statusfarben, Toasts, Zoom-Anzeige | Nein |
@@ -278,7 +279,7 @@ git push                                    → Deploy (CI baut data/ automatisc
 
 ## CSS-Konventionen
 
-### CSS Custom Properties (alle in `main-layout.css` definiert)
+### CSS Custom Properties (hell in `main-layout.css`, dunkel in `colors-dark.css`)
 
 | Variable | Bedeutung |
 |----------|-----------|
@@ -305,7 +306,7 @@ git push                                    → Deploy (CI baut data/ automatisc
 | Phone: `@media (max-width: 599px), (max-width: 767px) and (pointer: fine)` | mobile-filter.js, search.css, result-list.css, mobile-filter.css, main-responsive.css, nearby.css, overlay.css, search-pills.css |
 | Tablet: `@media (min-width: 600px) and (pointer: coarse)` | main-layout.css, main-responsive.css, search.css, result-list.css, mobile-filter.css (Touch ab 600 px: auch iPad Hochformat mit Safari-Seitenleiste 756 px / iPad mini 744 px) |
 | `@media (max-width: 899px)` | overlay.css — Overlay-Reiter nur Icons (aktiver zeigt sein Wort); eigene Schwelle, weil die vollen Reiter-Wörter ≈ 790 px Modalbreite brauchen und auf Tablets hochkant überliefen |
-| `@media (prefers-color-scheme: dark)` | nur main-layout.css (Variablen, je ein Block für Gerät und Einstellung); Bauteile nutzen `var(--…)` |
+| `prefers-color-scheme: dark` | nur als `media` von `<link id="dark-colors">` (`colors-dark.css`; Einstellung stellt es auf `all`/`not all`); Bauteile nutzen `var(--…)` |
 
 **Regel:** Alle Mobile-only CSS-Änderungen im Phone-Block (Touch ≤ 599 px bzw. ohne Touch ≤ 767 px); Tablet ab 600 px Touch. Wächter `tests/breakpoints.test.js` (CSS = `layout-mode.js`). JS-Touch-Guards: `'ontouchstart' in window`.
 

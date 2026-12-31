@@ -8,9 +8,9 @@ const FAR = 3;       // erst ab so vielen Listenhöhen Inhalt: Symbolbild und Sp
 
 // Symbolbild: drei Einträge je Kachel (Symbol, Name, Anschrift, Lesezeichen), senkrecht verwischt; Zeilen oben und unten doppelt → nahtlos.
 // Hier statt in einer CSS-Datei, damit es den Start nicht belastet (erst mit dieser Datei geladen).
-const ROW = "<circle cx='22' cy='24' r='11'/><path d='M44 14h210v16H44zM324 14h14v19h-14z'/><path opacity='.6' d='M44 40h165v9H44zm0 16h125v9H44z'/><path opacity='.4' d='M10 76h340v2H10z'/>";
+const ROW = "<circle cx='22' cy='24' r='11'/><path d='M44 14h210v16H44zM324 14h14v19h-14z'/><path opacity='.65' d='M44 40h165v9H44zm0 16h125v9H44z'/><path opacity='.4' d='M10 76h340v2H10z'/>";
 const IMAGE = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 240'><filter id='v' filterUnits='userSpaceOnUse' x='0' y='-60' width='360' height='360'>"
-  + "<feGaussianBlur stdDeviation='0 7'/></filter><g filter='url(#v)' fill='gray' opacity='.75'>"
+  + "<feGaussianBlur stdDeviation='0 7'/></filter><g filter='url(#v)' fill='gray' opacity='.65'>"
   + [-80, 0, 80, 160, 240].map(y => `<g transform='translate(0 ${y})'>${ROW}</g>`).join('') + '</g></svg>';
 
 /**
@@ -24,8 +24,7 @@ export function rewind(list, remaining) {
     at = outer.getBoundingClientRect(), head = /** @type {HTMLElement | null} */ (list.querySelector('.country-group-header'))?.offsetHeight ?? 0;
   veil.className = 'rush-veil';
   veil.setAttribute('aria-hidden', 'true');
-  veil.style.cssText = 'position:absolute;z-index:2;pointer-events:none;opacity:0;border-radius:0 0 var(--radius-panel) var(--radius-panel);'
-    + `top:${box.top - at.top + head}px;left:${box.left - at.left + 1}px;width:${box.width - 2}px;height:${box.height - head - 1}px;`
+  veil.style.cssText = `top:${box.top - at.top + head}px;left:${box.left - at.left + 1}px;width:${box.width - 2}px;height:${box.height - head - 1}px;`
     + `background:var(--dropdown-bg) url("data:image/svg+xml,${encodeURIComponent(IMAGE)}") 0 0/100% auto repeat-y`;
   if (far) outer.append(veil);
 

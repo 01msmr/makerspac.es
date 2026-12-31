@@ -4,6 +4,7 @@
 import { addressAt, coordsOf } from './address-lookup.js';
 import { debounce } from '../shared/debounce.js';
 import { t } from './overlay-texts.js';
+import { OSM_TILES } from '../shared/config.js';
 
 const DEFAULT_CENTER = /** @type {[number, number]} */ ([48.5, 10.5]);
 const DEFAULT_ZOOM = 5;
@@ -54,7 +55,7 @@ export function initLocationMap(form) {
   const lat = field('lat'), long = field('long');
 
   const map = L.map(mapEl, { zoomControl: true, attributionControl: false, scrollWheelZoom: false }).setView(DEFAULT_CENTER, DEFAULT_ZOOM);
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
+  L.tileLayer(OSM_TILES, { maxZoom: 19 }).addTo(map);
   const chip = createAddressChip(mapEl);
 
   let marker = null;

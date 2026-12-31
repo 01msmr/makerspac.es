@@ -9,7 +9,7 @@ Danach immer: `node --test 'tests/*.test.js'`, bei Änderungen an der Oberfläch
 | einen Text der **Seiten für Google** (`/de/…`, `/en/…`) ändern | `tools/pages/texts.js` | – (entsteht beim Veröffentlichen) |
 | einen **Space** eintragen oder ändern | `/admin/` → „Spaces“ (oder `locations.json`, `loc-enrichment.json`) | `npm run validate` |
 | eine **Statusfarbe** ändern | `js/shared/colours.js` | `npm run visual` |
-| eine andere **Farbe, Rundung, Ebene, Dauer** ändern | `css/tokens.css`, `css/main-layout.css` (`:root`) | `npm run visual` |
+| eine andere **Farbe, Rundung, Ebene, Dauer** ändern | `css/tokens.css`, `css/main-layout.css` (`:root`), dunkel `css/colors-dark.css` | `npm run visual` |
 | das **Popup** ändern | `js/map/popup-builder.js`, `css/popup.css` | |
 | einen **Listeneintrag** ändern | `js/search/listing-core.js`, `css/listing-core.css` | |
 | die **Reihenfolge der Liste** ändern | `groupByCountry()` in `js/search/result-list.js` | |

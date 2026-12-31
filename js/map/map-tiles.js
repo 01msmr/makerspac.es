@@ -2,6 +2,7 @@
 // Die Karte wartet nie auf MapLibre (ADR-005): Die Ebene kommt nach den Pins dazu; scheitert das, übernehmen Raster-Kacheln.
 
 import { getTileMode, loadMaplibreAfterPins, loadTrimmedStyle, splitSymbolLayers, MAPLIBRE_STYLE_URL } from './tile-loader.js';
+import { OSM_TILES } from '../shared/config.js';
 
 const PLACES = ' &copy; <a href="https://www.geonames.org/">GeoNames</a>';   // Ortstabelle zur Suche (CC BY 4.0)
 const ATTRIBUTION = '&copy; <a href="https://openfreemap.org/">OpenFreeMap</a> &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' + PLACES;
@@ -24,7 +25,7 @@ function fallBack(error) {
 
 function addRasterLayer() {
   if (rasterLayer) return;
-  rasterLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  rasterLayer = L.tileLayer(OSM_TILES, {
     maxZoom: 19,
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' + PLACES,
   }).addTo(map);

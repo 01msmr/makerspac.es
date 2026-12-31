@@ -17,9 +17,9 @@ JS setzt nur `--status-color: var(--space-…)`; `--status-fill` folgt daraus (`
 
 **Hell und Dunkel immer gespiegelt behandeln:** jede Farbänderung in beiden machen, mit gleichem Abstand zum Grund (hell dunkler ↔ dunkel heller); nie nur einen Modus ändern.
 
-**Alle übrigen Farben, hell und dunkel: `main-layout.css`, drei Blöcke direkt untereinander** (Karte, eingebettete Karte und Admin laden sie):
-`:root` = hell · `@media (prefers-color-scheme: dark)` = Gerät dunkel und nicht „Hell“ eingestellt · `[data-color-scheme="dark"]` = „Dunkel“ eingestellt (dieselben Werte).
-Neue Farbe → Variable in alle drei, im Bauteil nur `var(--…)`. Kein weiteres `@media (prefers-color-scheme)`, sonst gilt dort die Einstellung nicht (Wächter `tests/color-scheme.test.js`).
+**Alle übrigen Farben:** hell in `main-layout.css` (`:root`), dunkel **je einmal** in `colors-dark.css` (Karte, eingebettete Karte und Admin laden beide, direkt nacheinander).
+Welche gelten, entscheidet nur das `media`-Attribut von `<link id="dark-colors">`: Gerät (Standard), „Dunkel“ = `all`, „Hell“ = `not all` (`applyColorScheme`, `colours.js`).
+Neue Farbe → Variable in beide Dateien, im Bauteil nur `var(--…)`. Kein `@media (prefers-color-scheme)` in CSS, sonst gilt dort die Einstellung nicht (Wächter `tests/color-scheme.test.js`).
 Dunkle Karte = dieselben Kacheln mit `--map-filter`; Umschalten baut nichts neu.
 
 **Regel:** Niemals Hex-Farben in JS hardcoden — immer `AppConfig.colours.*` verwenden.

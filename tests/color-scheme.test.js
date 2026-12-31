@@ -4,25 +4,19 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 
 const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
-const layout = read('css/main-layout.css').replace(/\/\*[\s\S]*?\*\//g, '');
+const bare = f => read(f).replace(/\/\*[\s\S]*?\*\//g, '');
+const layout = bare('css/main-layout.css'), dark = bare('css/colors-dark.css');
 const values = block => Object.fromEntries([...block.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map(([, name, value]) => [name, value]));
-const blockAfter = selector => { const from = layout.indexOf(selector); assert.ok(from >= 0, selector); return values(layout.slice(from, layout.indexOf('}', from))); };
-
-const light = blockAfter(':root {'), device = blockAfter(':root:where(:not([data-color-scheme="light"])) {'), chosen = blockAfter('[data-color-scheme="dark"] {');
-
-test('Dunkles Gerät und Einstellung „Dunkel“ ergeben dieselben Farben', () => {
-  assert.ok(Object.keys(device).length > 30);
-  assert.deepEqual(chosen, device);
-});
+const light = values(layout.slice(layout.indexOf(':root {'), layout.indexOf('}', layout.indexOf(':root {'))));
 
 test('Jede dunkle Farbe hat ihr helles Gegenstück', () => {
-  assert.deepEqual(Object.keys(device).filter(name => !(name in light)), []);
+  assert.ok(Object.keys(values(dark)).length > 30);
+  assert.deepEqual(Object.keys(values(dark)).filter(name => !(name in light)), []);
 });
 
-test('Kein Bauteil hat eigene Regeln für den Dunkelmodus (sie würden die Einstellung „Hell/Dunkel“ übergehen)', () => {
+test('Hell/Dunkel entscheidet nur das media-Attribut von colors-dark.css: keine eigenen Regeln in einer CSS-Datei', () => {
   const files = [...readdirSync(new URL('../css', import.meta.url)).filter(f => f.endsWith('.css')).map(f => `css/${f}`), 'admin/admin.css', 'admin/spaces.css'];
-  for (const f of files.filter(f => f !== 'css/main-layout.css')) assert.doesNotMatch(read(f).replace(/\/\*[\s\S]*?\*\//g, ''), /prefers-color-scheme|data-color-scheme="/, f);
-  assert.equal(layout.match(/prefers-color-scheme/g).length, 1);
+  for (const f of files) assert.doesNotMatch(bare(f), /prefers-color-scheme|data-color-scheme/, f);
 });
 
 test('„+“-Fenster und Filter-Fenster: Flächen und Schrift nur über Variablen (feste Farben blieben im Dunkeln weiß)', () => {
@@ -32,7 +26,7 @@ test('„+“-Fenster und Filter-Fenster: Flächen und Schrift nur über Variabl
   }
 });
 
-test('Karte, eingebettete Karte und Admin laden diese Farben; die eingebettete folgt dem Gerät', () => {
-  for (const page of ['index.html', 'embed.html', 'admin/index.html']) assert.match(read(page), /css\/main-layout\.css/, page);
-  assert.doesNotMatch(read('embed.html'), /data-color-scheme/);
+test('Karte, eingebettete Karte und Admin laden die dunklen Werte direkt nach den hellen, anfangs nach dem Gerät', () => {
+  for (const [page, pre] of [['index.html', ''], ['embed.html', ''], ['admin/index.html', '/']])
+    assert.match(read(page), new RegExp(`href="${pre}css/main-layout\\.css"\\s*/?>\\s*<link rel="stylesheet" id="dark-colors" href="${pre}css/colors-dark\\.css" media="\\(prefers-color-scheme: dark\\)">`), page);
 });

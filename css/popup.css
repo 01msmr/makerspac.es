@@ -416,7 +416,7 @@ a#titleurl:hover h3.space-unknown .fas {
 .popup-visit-row:last-child { border-bottom-left-radius: 9px; border-bottom-right-radius: 9px; }
 
 .popup-visit-row > i { flex: none; text-align: left; color: var(--visit-color); transition: color var(--dur-fast) ease-in-out; }
-.popup-weekly { font-weight: bold; }
+.popup-weekly { font-weight: 700; }
 /* Termin- und Karten-Symbol: gleich groß, linksbündig in gleich breiter Spalte, egal welche Karten-App; beide Texte beginnen gleich */
 .popup-weekly > i { width: var(--icon-l); font-size: var(--icon-m); }
 
@@ -482,7 +482,7 @@ a.popup-visit-row:active > i { color: white; }
 
 .country {
   color: var(--grey-40);
-  font-weight: normal;
+  font-weight: 400;
   transition: color var(--dur-fast);
 }
 

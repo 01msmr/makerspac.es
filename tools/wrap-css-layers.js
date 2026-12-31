@@ -12,6 +12,7 @@ export const LAYER_OF = {
   'libs/maplibre-gl/maplibre-gl.css': 'vendor',
   'css/tokens.css': 'app',
   'css/main-layout.css': 'app',
+  'css/colors-dark.css': 'app',
   'css/main-components.css': 'app',
   'css/popup.css': 'app',
   'css/greeting.css': 'app',

@@ -6,7 +6,7 @@ import { consent } from './datasync.js';
 import { ensureCss } from '../overlay/overlay-loader.js';
 import { showToast } from '../shared/toast.js';
 import { isTouch } from '../shared/layout-mode.js';
-import { applyCssColours } from '../shared/colours.js';
+import { applyCssColours, applyColorScheme } from '../shared/colours.js';
 
 class DataStore {
   constructor() {
@@ -121,11 +121,7 @@ class DataStore {
 
   applyColorScheme(mode) {
     consent.set('color-scheme', mode);
-    if (mode === 'auto') {
-      document.documentElement.removeAttribute('data-color-scheme');
-    } else {
-      document.documentElement.setAttribute('data-color-scheme', mode);
-    }
+    applyColorScheme(mode);
     applyCssColours();
   }
 

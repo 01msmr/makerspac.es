@@ -7,7 +7,7 @@ export function showErrors(monitor) {
   badge.style.cssText = [
     'display:none', 'position:fixed', 'bottom:8px', 'left:8px', 'z-index:99999',
     'background:#c0392b', 'color:#fff', 'padding:4px 10px', 'border-radius:4px',
-    'font:12px/20px monospace', 'cursor:pointer', 'opacity:0.85', 'user-select:none'
+    'font:12px/20px monospace', 'cursor:pointer', 'user-select:none'
   ].join(';');
   badge.addEventListener('click', () => togglePanel(monitor, badge));
   const redraw = () => {

@@ -40,6 +40,13 @@ export function isDarkMode() {
   return window.matchMedia?.('(prefers-color-scheme: dark)').matches || false;
 }
 
+/** Einstellung anwenden: Attribut für isDarkMode(), media für die dunklen Werte @param {string} mode 'auto' | 'light' | 'dark' */
+export function applyColorScheme(mode) {
+  const root = document.documentElement, link = /** @type {HTMLLinkElement | null} */ (document.getElementById('dark-colors'));
+  if (mode === 'auto') root.removeAttribute('data-color-scheme'); else root.setAttribute('data-color-scheme', mode);
+  if (link) link.media = mode === 'dark' ? 'all' : mode === 'light' ? 'not all' : '(prefers-color-scheme: dark)';
+}
+
 /** @returns {string} Hex-Farbcode */
 export function getDefaultIconColor() {
   return isDarkMode() ? COLOURS.darkModeDefault : COLOURS.default;
