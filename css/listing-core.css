@@ -62,7 +62,7 @@
 
 /* ID des Eintrags: am Ende der Zeile von PLZ und Ort (die Straße darüber behält die volle Breite), links neben „heute“ und Werkstätten.
    Mit Maus nur am markierten Eintrag (Überfahren, Pfeiltasten);
-   sonst nimmt sie keinen Platz, damit nichts ohne Not gekürzt wird. Im Raster an jedem Eintrag (result-list.css) */
+   sonst nimmt sie keinen Platz, damit nichts ohne Not gekürzt wird. Im Raster steht sie unten rechts (result-list.css) */
 .listing-city-row { display: flex; align-items: baseline; gap: 4px; }
 .listing-city-line { flex: 1; min-width: 0; }
 .listing-id {

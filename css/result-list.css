@@ -300,7 +300,7 @@
   #suggestions-dropdown :nth-child(1 of .listing-item, .mf-ghost-item) { border-top-left-radius: var(--radius-card); }
   #suggestions-dropdown :nth-last-child(1 of .listing-item, .mf-ghost-item) { border-bottom-right-radius: var(--radius-card); }
 
-  /* ID unten rechts im Badge, immer sichtbar (Grundform: listing-core.css); Bezug ist .listing-item-content (content-visibility) */
+  /* ID unten rechts im Badge, wie am Desktop nur am gewählten Eintrag (Grundform und Einblenden: listing-core.css); Bezug ist .listing-item-content (content-visibility) */
   #suggestions-dropdown .listing-id {
     position: absolute;
     bottom: 1px;   /* auf der Grundlinie von PLZ und Stadt */
@@ -310,8 +310,6 @@
     text-align: center;
     line-height: 1;
     font-size: var(--fs-xs);   /* wie PLZ und Ort im Raster */
-    display: block;
-    opacity: var(--op-secondary);
     pointer-events: none;
   }
 
