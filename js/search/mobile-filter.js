@@ -636,7 +636,7 @@ class MobileFilterUI {
           appContext.searchHeader?.clearAllFilters();
           this.updateChipBar();
         });
-        bar.insertBefore(clearAll, bar.querySelector('.mf-chip:not(.mf-chip-locate)'));
+        bar.insertBefore(clearAll, bar.querySelector('.nearby-mobile-panel, .mf-chip[data-key]'));   // immer vor dem ersten Objekt: Regler oder erster Filter
       }
     }
 
