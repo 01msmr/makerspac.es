@@ -8,7 +8,7 @@ import { showToast } from '../shared/toast.js';
 
 const KEY = 'nearbyOffer';        // „never“ oder der Zeitpunkt, ab dem er wieder darf
 const SHOW_MS = 8000;             // so lange steht auch der Hinweis danach
-const START_MS = 1500;            // erst wenn die Karte steht und die Filter-Chips geblinkt haben
+const START_MS = 1500;            // erst wenn die Karte steht
 const SNOOZE_MS = 30 * 864e5;
 const TIP_MS = 1000;              // Kreis steht, dann der Hinweis aufs lange Tippen
 

@@ -228,8 +228,8 @@
 
   #filter-toggle-btn {
     display: flex;
-    width: 28px;
-    height: 28px;
+    width: var(--search-height);
+    height: var(--search-height);
     border-radius: 50%;
     border: 1px solid var(--grey-80);
     background-color: black;   /* die Leiste darunter ist in Hell und Dunkel schwarz */
@@ -264,7 +264,7 @@
   #search-bar {
     padding-left: 2.2em;
     /* Expanded-Werte (Fokus) – explizit damit die Transition einen TO-Wert hat */
-    height: 36px;
+    height: var(--search-height);
     padding-top: var(--sp-3);
     padding-bottom: var(--sp-3);
     transition: height var(--dur-quick) ease, padding var(--dur-quick) ease, border-color var(--dur-slow);
