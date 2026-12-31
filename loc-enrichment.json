@@ -678,32 +678,77 @@
     "weekly": {
       "weekday": 2,
       "time": 1900
-    }
+    },
+    "workshops": [
+      "3d",
+      "electronics",
+      "screenprint",
+      "vr"
+    ]
   },
   "56": {
     "events": "https://hs-flensburg.de/hochschule/organisation/einrichtungen/fablab-ideenreich/veranstaltungen",
     "weekly": {
       "weekday": 3,
       "time": 1500
-    }
+    },
+    "workshops": [
+      "3d",
+      "laser",
+      "textile"
+    ]
   },
   "57": {
     "events": "https://www.mainframe.io/calendar/",
     "spaceapi": {
       "endpoint": "https://status.mainframe.io/api/spaceInfo"
-    }
+    },
+    "workshops": [
+      "3d",
+      "laser",
+      "electronics",
+      "wood",
+      "metal",
+      "textile"
+    ]
   },
   "58": {
-    "events": "https://kreativkellerei.de/termine/"
+    "events": "https://kreativkellerei.de/termine/",
+    "workshops": [
+      "3d",
+      "cnc",
+      "electronics",
+      "laser",
+      "metal",
+      "textile",
+      "wood"
+    ]
   },
   "59": {
     "events": "https://makerspace-aurich.de/series/workshops/",
     "spaceapi": {
       "endpoint": "https://api.thingspeak.com/channels/1222682/fields/1/last"
-    }
+    },
+    "workshops": [
+      "3d",
+      "laser",
+      "electronics",
+      "vr"
+    ]
   },
   "60": {
-    "events": "https://www.landkreis-leer.de/Aktuelles/Termine/index.php?ModID=11&object=tx%2C3399.4.1&La=1&NavID=3399.86&text=Maker&kat=3399.502%2C3399.209%2C3399.505%2C3399.210%2C3399.522%2C2667.5%2C3399.507%2C3399.517%2C2667.11%2C3399.503%2C3399.571%2C3399.506%2C2667.6%2C2667.529%2C2667.4%2C2667.528%2C3399.547%2C2667.7%2C3399.570&dat_tv=&dat_tb=&kuo=1&sfvort=1&sfreg=1&sfort=1&max=12"
+    "events": "https://www.landkreis-leer.de/Aktuelles/Termine/index.php?ModID=11&object=tx%2C3399.4.1&La=1&NavID=3399.86&text=Maker&&dat_tv=&dat_tb=&kuo=1&sfvort=1&sfreg=1&sfort=1&max=30",
+    "workshops": [
+      "3d",
+      "laser",
+      "cnc",
+      "electronics",
+      "vr"
+    ],
+    "weekly": {
+      "weekday": 1,
+      "time": 1600
+    }
   },
   "61": {
     "weekly": {
@@ -1474,7 +1519,10 @@
   "156": {
     "spaceapi": {
       "endpoint": "https://lugsaar.de/spaceapi/api.json"
-    }
+    },
+    "workshops": [
+      "coding"
+    ]
   },
   "157": {
     "events": "https://www.ideenw3rk.de/workshops/",
