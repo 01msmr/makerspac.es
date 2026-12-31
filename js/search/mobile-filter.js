@@ -624,8 +624,8 @@ class MobileFilterUI {
       });
 
 
-      // „Alles löschen“ vorn, wie am Desktop erst ab zwei Dingen (category-bar.js)
-      if (activeEntries.length + (near ? 1 : 0) > 1) {
+      // „Alles löschen“ vorn, erst ab zwei Pillen dieser Zeile; der Umkreis steht getrennt am Regler und hat seinen eigenen Ausschalter
+      if (activeEntries.length > 1) {
         const clearAll = document.createElement('span');
         clearAll.className = 'filter-pill filter-pill-clear-all mf-clear-all-btn';
         clearAll.setAttribute('role', 'tooltip');
@@ -635,7 +635,6 @@ class MobileFilterUI {
         clearAll.innerHTML = `<i class="${AppConfig.icons.ui.close}"></i>`;
         clearAll.addEventListener('click', e => {
           e.stopPropagation();
-          appContext.nearbyHeader?.hide();
           appContext.searchHeader?.clearAllFilters();
           this.updateChipBar();
         });
