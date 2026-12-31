@@ -38,7 +38,7 @@ function closeOverlay() {
 function showOverlay(tab, editId) {
   const backdrop = document.createElement('div');
   backdrop.className = 'map-backdrop embed-backdrop';
-  backdrop.style.zIndex = '99999';
+  backdrop.style.zIndex = 'calc(var(--z-overlay) - 1)';   // knapp unter dem Overlay
   document.body.appendChild(backdrop);
   requestAnimationFrame(() => backdrop.classList.add('show'));
 
