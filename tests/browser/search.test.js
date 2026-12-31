@@ -250,7 +250,7 @@ test('Such-Kopf', { concurrency: 4 }, async t => {
         assert.ok(lats.length > 100);
         assert.deepEqual(lats, lats.toSorted((a, b) => b - a));
       }),
-      flow(`${name}: Kein Treffer: Grund und Ausweg; „alle löschen“ nimmt Suchbegriff und Filter weg`, device, async page => {
+      flow(`${name}: Kein Treffer: Grund und Ausweg; „Suche und Filter löschen“ nimmt beides weg`, device, async page => {
         const message = page.locator('.no-results'), type = text => page.evaluate(text => {
           const { searchHeader } = window.app; searchHeader.searchBar.value = text; searchHeader.handleSearchInput();
         }, text);
@@ -259,7 +259,7 @@ test('Such-Kopf', { concurrency: 4 }, async t => {
         await type('gibtsnicht');
         await until(async () => assert.match(await message.innerText(), /^Keine Treffer: gibtsnicht/));
         assert.equal(await message.locator('.no-results-btn').count(), 1);
-        await message.locator('button', { hasText: 'alle löschen' }).click();
+        await message.locator('button', { hasText: 'Suche und Filter löschen' }).click();
         await until(async () => assert.equal(await count(page), spaces().length));
         assert.doesNotMatch(page.url(), /laser|germany/);
         assert.equal(await message.count(), 0);

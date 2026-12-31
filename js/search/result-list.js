@@ -76,12 +76,12 @@ export class ResultList {
     box.setAttribute('role', 'status');
     const terms = getTerms();
     box.append(Object.assign(document.createElement('p'), { textContent: t('noResults') + (terms.length ? `: ${terms.join(', ')}` : '') }));
-    if (terms.length || hasFilters()) {   // Suchbegriff und Filter in einem Schritt
-      const button = Object.assign(document.createElement('button'), { type: 'button', className: 'no-results-btn', textContent: t('clearAll') });
+    const filtered = hasFilters();
+    if (terms.length || filtered) {   // ein Knopf; er nennt nur, was gesetzt ist
+      const key = terms.length && filtered ? 'deleteBoth' : filtered ? 'deleteFilters' : 'deleteSearch';
+      const button = Object.assign(document.createElement('button'), { type: 'button', className: 'no-results-btn', textContent: t(key) });
       button.addEventListener('click', e => { e.stopPropagation(); clearAll(); });
-      const hint = document.createElement('p');
-      hint.append(`${t('lessIsMore')} `, button);
-      box.append(hint);
+      box.append(button);
     }
     const add = Object.assign(document.createElement('button'), { type: 'button', className: 'no-results-add', textContent: t('addSpace') });
     add.addEventListener('click', e => { e.stopPropagation(); openOverlayTab('addspace'); });
