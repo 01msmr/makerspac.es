@@ -143,6 +143,7 @@ const STATIC_ASSETS = [
   '/js/data/push-due.js',           // Regel „fällige Favoriten“ (Browser + Server)
   // Fonts
   '/fonts/Roboto-SemiBold.woff2',
+  '/fonts/Roboto-Regular.woff2',
   // FA Fonts
   '/libs/fontawesome/webfonts/fa-solid-900.woff2',
   '/libs/fontawesome/webfonts/fa-regular-400.woff2',

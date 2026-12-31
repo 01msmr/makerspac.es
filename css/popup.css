@@ -454,19 +454,19 @@ a.popup-visit-row:active > i { color: white; }
 /* Icon Selection Based on Service Data Attribute */
 .navigation-icon[data-service="google"] i::before {
   content: "\f1a0";
-  font-family: "Font Awesome 5 Brands";
+  font-family: "Font Awesome 7 Brands";
 }
 
 .navigation-icon[data-service="apple"] i::before {
   content: "\f179";
-  font-family: "Font Awesome 5 Brands";
+  font-family: "Font Awesome 7 Brands";
 }
 
 /* Standard (OSM, „default“, kein/unbekannter Dienst): Karten-Symbol. \f279 ist im Font-Subset vorhanden — das frühere \f5eb für „default“
    fehlte im Subset und zeigte ein leeres Kästchen mit X, sobald das Popup ohne data-service neu aufgebaut wurde (z. B. Antippen in der Liste). */
 .navigation-icon i::before {
   content: "\f279";
-  font-family: "Font Awesome 5 Free";
+  font-family: "Font Awesome 7 Free";
   font-weight: 900;
 }
 
