@@ -144,9 +144,10 @@ test('Abläufe', { concurrency: 4 }, async t => {
         await dot.click();
         await cards.first().locator('a').click();                         // Space öffnen: Meldung ist erledigt
         await eventually(async () => assert.match(await hash(page), /\/41(\/|$)/));
+        await eventually(async () => assert.equal(await page.locator(ITEMS).count(), 1, 'der Tipp macht den Space zur Suche'));
         await dot.waitFor({ state: 'attached' });
         await noSideways(page);
-        // Die Liste ist nicht auf diesen Space eingeschränkt, auch nicht nach dem Neuladen (24.12.: man kam nicht mehr heraus); das × der Länder-Pille zeigt wieder alles
+        // Nach dem Neuladen ist die Liste nicht auf diesen Space eingeschränkt (24.12.: man kam nicht mehr heraus); das × der Länder-Pille zeigt wieder alles
         await page.reload(); await ready(page);
         await eventually(async () => assert.deepEqual([await page.locator('.leaflet-popup').count(), await page.locator(ITEMS).count() > 100], [1, true]));
         const inCountry = await page.locator(ITEMS).count();
