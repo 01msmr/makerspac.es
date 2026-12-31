@@ -12,7 +12,7 @@
   padding: 0 20px;   /* unten kein eigenes Polster mehr: den Abstand unter dem Senden-Knopf macht allein der Scroll-Bereich (28 px) */
 }
 
-.addspace-form[inert] { opacity: 0.45; }   /* „edit“ vor der Auswahl: alle Felder sichtbar, noch gesperrt */
+.addspace-form[inert] { opacity: var(--op-disabled); }   /* „edit“ vor der Auswahl: alle Felder sichtbar, noch gesperrt */
 
 .addspace-form .embed-h3:first-of-type { margin-top: 1em; scroll-margin-top: 1em; }
 
@@ -121,11 +121,11 @@
 }
 
 .addspace-map-addr-btn:hover {
-  background: var(--btn-primary-hover);
+  background-image: var(--veil-accent);
 }
 
 .addspace-map-addr.is-used {
-  opacity: 0.33;
+  opacity: var(--op-faint);
 }
 
 .addspace-map-addr.is-used .addspace-map-addr-btn {
@@ -216,9 +216,9 @@
   transition: background var(--dur-fast);
 }
 
-.addspace-submit-btn:hover  { background: var(--btn-primary-hover); }
+.addspace-submit-btn:hover:enabled { background-image: var(--veil-accent); }
 
-.addspace-submit-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.addspace-submit-btn:disabled { opacity: var(--op-disabled); cursor: not-allowed; }
 
 .addspace-status {
   font-size: var(--fs-s);

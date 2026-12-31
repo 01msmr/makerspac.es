@@ -39,6 +39,13 @@
   --shadow-panel: 5px -3px var(--panel-blur) var(--shadow-color);   /* Logo, Suche, Liste */
   --shadow-tip: 3px 1px 10px 3px var(--microtip-shadow-color);
 
+  /* ── Deckkraft: vier Bedeutungen; sonst nur 0 oder 1. Rückmeldung (Überfahren, Drücken) ist keine Deckkraft, sondern ein Schleier ── */
+  --op-faint: .25;            /* sehr blass: Platzhalter im Fokus, nicht gewählt, Logo unter offenem Popup */
+  --op-disabled: .4;          /* gesperrt */
+  --op-resting: .5;           /* bedienbarer Knopf über der Karte, in Ruhe */
+  --op-secondary: .65;        /* Nebensache: Hinweis, ×, Pfeil, außerhalb des Umkreises */
+  --veil-accent: linear-gradient(rgb(0 0 0 / .3), rgb(0 0 0 / .3));   /* Schleier auf farbigen Knöpfen; auf Flächen: --veil-surface (main-layout.css) */
+
   /* ── Ebenen (z-index): Leaflet-Panes (400–700) bleiben Leaflet; App-eigene Leiter von unten nach oben ── */
   --z-local-menu: 200;        /* Menüs INNERHALB eines Overlays (Straßen-Vorschläge) */
   --z-zoomframe: 350;         /* grauer Rahmen ums Zoomziel: über der Grundkarte, unter Linien, Umkreis und Pins */

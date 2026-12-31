@@ -62,7 +62,7 @@
 
 .settings-header-notify { flex-wrap: wrap; }
 
-.settings-hint { flex-basis: 100%; margin: 6px 0 0; font-size: var(--fs-s); opacity: 0.75; }
+.settings-hint { flex-basis: 100%; margin: 6px 0 0; font-size: var(--fs-s); opacity: var(--op-secondary); }
 
 /* Hovered Tooltip-Section über Nachbar-Sections heben */
 
@@ -184,7 +184,7 @@
   height: 21px;          /* 4 : 3 wie das Bild: der Flaggenrand liegt direkt an der Flagge */
   margin-block: 2.5px;   /* Zeile bleibt 28 px hoch */
   border-radius: 0;      /* Ecken wie bei allen rechteckigen Flaggen */
-  opacity: 0.25;
+  opacity: var(--op-faint);
   padding: 0;
   display: inline-flex;
   align-items: center;

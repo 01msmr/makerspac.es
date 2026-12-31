@@ -54,7 +54,7 @@
 }
 
 #search-bar::placeholder { color: var(--text-color); opacity: 1; }   /* volle Textfarbe: auf dem pulsierenden Grund sonst kaum lesbar */
-#search-bar:focus::placeholder { opacity: 0.25; }   /* Cursor im Feld: der Hinweis tritt zurück */
+#search-bar:focus::placeholder { opacity: var(--op-faint); }   /* Cursor im Feld: der Hinweis tritt zurück */
 
 #search-bar:hover {
   /* ÜBERGANG BEIM REINGEHEN (0.3s) */
@@ -295,13 +295,13 @@
   }
 
   .map-zoom-out-btn.visible {
-    opacity: 0.5;
+    opacity: var(--op-resting);
     pointer-events: auto;
     transition: opacity var(--dur-slow);
   }
 
   .map-zoom-out-btn:active {
-    opacity: 0.9;
+    opacity: 1;
   }
 
   /* === Höhe der Eingabezeile === */
@@ -383,7 +383,7 @@
 
   /* Zoom-Chip „/zoom N“ (Werkzeug, kein Suchbegriff): antippbar, auch wenn .map-status sonst keine Klicks annimmt */
   .map-term-tool { background: var(--tool-chip); font-family: monospace; pointer-events: auto; cursor: pointer; }
-  .map-term-tool::after { content: ' ×'; opacity: .7; }
+  .map-term-tool::after { content: ' ×'; opacity: var(--op-secondary); }
 
 }
 }

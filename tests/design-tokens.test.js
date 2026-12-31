@@ -107,3 +107,12 @@ test('Schatten: nur die Stufen aus tokens.css; Linien, Ringe, Innen- und gericht
   }
   assert.deepEqual(bad, []);
 });
+
+test('Deckkraft nur 0, 1 oder als Stufe aus tokens.css (css/ und admin/; Animationsschritte ausgenommen)', () => {
+  const admin = readdirSync(new URL('../admin/', import.meta.url)).filter(f => f.endsWith('.css')).map(f => `admin/${f}`);
+  for (const f of [...appCss, ...admin]) {
+    const rules = stripComments(read(f)).replace(/@keyframes[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, '');
+    const bad = [...rules.matchAll(/(?<![\w-])opacity\s*:\s*(0?\.\d+)/g)].map(m => m[1]);
+    assert.deepEqual(bad, [], `${f}: opacity ${bad} → var(--op-…)`);
+  }
+});

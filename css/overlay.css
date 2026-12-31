@@ -251,7 +251,7 @@
   font-size: var(--fs-m);
 }
 
-.embed-cta-link:hover { opacity: 0.85; }
+.embed-cta-link:hover { background-image: var(--veil-accent); }
 
 .embed-h4 {
   font-size: var(--fs-m);
@@ -334,7 +334,7 @@
 }
 
 .embed-copy-btn:hover {
-  background: var(--btn-primary-hover);
+  background-image: var(--veil-accent);
 }
 
 /* Parameter table */

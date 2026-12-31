@@ -183,7 +183,7 @@
 .country-nav-caret {
   cursor: pointer;
   color: var(--text-color);
-  opacity: 0.6;
+  opacity: var(--op-secondary);
   font-size: var(--fs-m);
   transition: opacity var(--dur-quick), transform var(--dur-fast);
 }
@@ -315,7 +315,7 @@
     font-size: var(--fs-xs);
     font-style: italic;
     color: white;
-    opacity: 0.66;
+    opacity: var(--op-secondary);
     pointer-events: none;
     line-height: 1;
   }

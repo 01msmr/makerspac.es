@@ -31,7 +31,7 @@
 .sp-actions button[data-tone="neutral"] { background: color-mix(in srgb, var(--hover-text-color) 70%, black); }
 .sp-actions button :is(i, .glyph) { display: none; }
 .sp-actions button:is([data-tone="no"], [data-tone="neutral"]) :is(i, .glyph) { display: inline; }   /* Verwerfen und zurück: überall nur das Zeichen */
-.sp-actions button:disabled { filter: grayscale(1); opacity: .35; }
+.sp-actions button:disabled { filter: grayscale(1); opacity: var(--op-disabled); }
 .sp-actions button:hover:not(:disabled) { filter: brightness(1.12); }
 .sp-actions button kbd { font-size: var(--fs-m); padding: .1rem .5rem; }
 .sp-actions button kbd { background: #fff; border-color: #fff; font-weight: 700; }   /* Tasten-Kürzel invertiert: Farbe des Knopfes auf weißem Grund */
@@ -70,7 +70,7 @@
 
 :is(#sp-rows, .sp-rows) th { width: 6.5rem; }
 :is(#sp-rows, .sp-rows) td.cur { color: var(--hover-text-color); }
-:is(#sp-rows, .sp-rows) td.cur .none { opacity: .6; }
+:is(#sp-rows, .sp-rows) td.cur .none { opacity: var(--op-secondary); }
 :is(#sp-rows, .sp-rows) tr[data-off="true"] { display: none !important; }   /* Auswahl ≠ „Alles“: nur die gewählte Eigenschaft zeigen */
 :is(#sp-rows, .sp-rows) :is(input[type="text"], textarea.url), :is(#sp-rows, .sp-rows) input[type="url"], :is(#sp-rows, .sp-rows) input[type="time"], :is(#sp-rows, .sp-rows) input[type="date"], :is(#sp-rows, .sp-rows) select { width: 100%; max-width: 30rem; box-sizing: border-box; }
 :is(#sp-rows, .sp-rows) select { font: inherit; color: var(--text-color); background: var(--dropdown-bg); border: 1px solid var(--dropdown-border); border-radius: var(--radius-small); padding: .3rem .5rem; width: auto; }
@@ -137,7 +137,7 @@
 .free-grid .paste-btn { font-weight: 700; }
 .free-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .1rem 1rem; margin-top: .25rem; color: var(--hover-text-color); }
 .ws-free textarea { font-weight: 400; }
-.ws-free textarea::placeholder { font-weight: 400; opacity: .65; }
+.ws-free textarea::placeholder { font-weight: 400; opacity: var(--op-secondary); }
 .ws-free textarea { width: 100%; box-sizing: border-box; font: inherit; color: var(--text-color); background: var(--dropdown-bg); border: 1px solid var(--dropdown-border); border-radius: var(--radius-small); padding: .3rem .5rem; resize: vertical; }
 .ws-free textarea:focus-visible { outline: 2px solid var(--focus-color); outline-offset: 1px; }
 .ws-free .scan-target { color: var(--hover-text-color); font-size: var(--fs-s); }
@@ -270,12 +270,12 @@
 .inline-open { display: inline-block; margin-left: .35em; padding: .1em .6em; border: 1px solid var(--dropdown-border); border-radius: var(--radius-pill); color: var(--text-color); text-decoration: none; font-weight: 400; }   /* öffnet im Seitenfenster */
 .inline-open:not([href]) { display: none; }
 .inline-open[aria-pressed="true"] { background: var(--dropdown-alt-bg); font-weight: 700; }
-.sp-actions button[data-tone="neutral"]:disabled { opacity: .55; }
+.sp-actions button[data-tone="neutral"]:disabled { opacity: var(--op-disabled); }
 @media (min-width: 768px) { .sp-actions button:is([data-tone="no"], [data-tone="neutral"]) { flex: 0 0 4.4rem; padding-right: .5rem; } }
 /* Häkchen, die eine Änderung zum heutigen Stand bedeuten, tragen ihre Farbe; Unverändertes daneben tritt zurück */
 :is(#sp-rows, .sp-rows) :is(td.inc input, .ws-checks label.add input) { accent-color: var(--space-open); }
 :is(#sp-rows, .sp-rows) tr.removed :is(td.inc input, .off-check input) { accent-color: var(--space-closed); }
-:is(#sp-rows, .sp-rows) tr.differs .ws-checks label:not(.chg) { opacity: .45; }
+:is(#sp-rows, .sp-rows) tr.differs .ws-checks label:not(.chg) { opacity: var(--op-secondary); }
 /* Alle Formularfelder sind Pillen, ihre Markierungen folgen der Form */
 :is(#sp-rows, .sp-rows) :is(:is(input[type="text"], textarea.url), input[type="url"], input[type="date"], select, .chg, .ws-checks label),
 :is(#sp-rows, .sp-rows) tr.removed .chg, #sp-find { border-radius: var(--radius-pill); }

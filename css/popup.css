@@ -433,8 +433,6 @@ a#titleurl:hover h3.space-unknown .fas {
 a.popup-visit-row:hover > i,
 a.popup-visit-row:active > i { color: white; }
 
-.leaflet-container a.popup-visit-row:active { opacity: 0.8; }
-
 .popup-visit-row:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: -2px;

@@ -77,7 +77,7 @@
   --btn-primary: #0000ff;     /* „+“-Overlay: Primärknopf, Links, Fokusring */
   --brand-text: var(--btn-primary);                  /* die Marke im Fließtext, lesbar auf --bg-color */
   --shot-light: block; --shot-dark: none;            /* welches Vorschaubild der Einbettung sichtbar ist (overlay.css) */
-  --btn-primary-hover: #0000cc;
+  --veil-surface: var(--veil-accent);   /* Rückmeldung auf Flächen; dunkel hell, sonst unsichtbar */
   --danger-strong: #cc0000;
   --neutral-btn: #888;
   --code-bg: #282c34;         /* Code-Block (Embed-Snippet) */
@@ -159,7 +159,7 @@
     --filter-idle-bg: var(--grey-27); --filter-idle-text: var(--grey-67);
     --filter-grid: var(--grey-33); --filter-head-bg: var(--grey-27); --filter-head-bg-set: var(--grey-47);
     --attribution-bg: rgba(26, 26, 26, 0.8); --attribution-text: var(--grey-67); --attribution-link: var(--space-hover);
-    --btn-primary: var(--space-hover-fill); --btn-primary-hover: #1866b5;
+    --btn-primary: var(--space-hover-fill); --veil-surface: linear-gradient(rgb(255 255 255 / .2), rgb(255 255 255 / .2));
     --brand-text: var(--space-hover); --shot-light: none; --shot-dark: block;
   }
 }
@@ -212,7 +212,7 @@
   --filter-idle-bg: var(--grey-27); --filter-idle-text: var(--grey-67);
   --filter-grid: var(--grey-33); --filter-head-bg: var(--grey-27); --filter-head-bg-set: var(--grey-47);
   --attribution-bg: rgba(26, 26, 26, 0.8); --attribution-text: var(--grey-67); --attribution-link: var(--space-hover);
-  --btn-primary: var(--space-hover-fill); --btn-primary-hover: #1866b5;
+  --btn-primary: var(--space-hover-fill); --veil-surface: linear-gradient(rgb(255 255 255 / .2), rgb(255 255 255 / .2));
   --brand-text: var(--space-hover); --shot-light: none; --shot-dark: block;
 }
 
@@ -454,7 +454,7 @@ body {
 
 
 .title.popup-active {
-  opacity: 0.12;
+  opacity: var(--op-faint);
   transition: opacity var(--dur-quick) ease-in-out;
 }
 
@@ -492,10 +492,10 @@ body {
   align-items: center;
   justify-content: center;
   transition: all var(--dur-quick) ease;
-  opacity: 0.5;
+  opacity: var(--op-resting);
 }
 .settings-gear-button-solo:hover {
-  opacity: 0.9;
+  opacity: 1;
   background: var(--dropdown-bg);
 }
 .settings-gear-button-solo i {
@@ -521,11 +521,11 @@ body {
 }
 .desktop-rezoom-btn.visible {
   position: static;
-  opacity: 0.5;
+  opacity: var(--op-resting);
   pointer-events: auto;
 }
 .desktop-rezoom-btn:hover {
-  opacity: 0.9;
+  opacity: 1;
 }
 .settings-gear-button-solo.desktop-rezoom-btn:hover i {
   transform: none;

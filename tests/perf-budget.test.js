@@ -15,7 +15,7 @@ const visible = html.replace(/<noscript>[\s\S]*?<\/noscript>/g, '');     // <nos
 const BUDGET = {
   startRaw: 162_000,           // Stand 151 558 B (alle Skripte, die der Start der Karte online lädt)
   startBrotli: 48_000,         // Stand ~48 500 B (so überträgt es der Server; +100: Pin-Klick zeigt den Eintrag, gehört zu marker-manager.js)
-  blockingCssRaw: 90_000,      // Stand ~91 500 B (12/2026; Ziel mit Zustimmung von 87 000 angehoben: gemeinsame Maße für Regler und Pillen): nur <link rel=stylesheet> OHNE media=print (rendert-blockierend)
+  blockingCssRaw: 91_000,      // Stand ~95 400 B (12/2026; mit Zustimmung für die Deckkraft-Stufen von 90 000 angehoben; Ziel mit Zustimmung von 87 000 angehoben: gemeinsame Maße für Regler und Pillen): nur <link rel=stylesheet> OHNE media=print (rendert-blockierend)
   indexHtml: 21_500,           // Stand 20 278 B (12/2026: Angaben für Suchmaschinen und Vorlese-Programme, ADR-017)
 };
 

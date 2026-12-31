@@ -403,7 +403,7 @@ a {
   border-radius: 50%;
   background-size: cover;
   background-position: center;
-  opacity: 0.5;
+  opacity: var(--op-resting);
   transition: opacity var(--dur-fast);
   cursor: pointer;
 }

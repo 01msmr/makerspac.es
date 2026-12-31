@@ -11,10 +11,10 @@
 .filter-pill.filter-pill-radius.filter-pill-active { font-weight: 600; }
 
 
-.listing-item-name > .listing-km { flex: none; margin-inline: auto 4px; padding-left: 6px; font-size: var(--fs-s); font-weight: 600; font-variant-numeric: tabular-nums; opacity: 0.65; }
+.listing-item-name > .listing-km { flex: none; margin-inline: auto 4px; padding-left: 6px; font-size: var(--fs-s); font-weight: 600; font-variant-numeric: tabular-nums; opacity: var(--op-secondary); }
 
 /* Im Umkreis: Entfernung gefüllt wie die Pille; überfahren umgekehrt */
-.nearest-on #suggestions-dropdown .listing-item:not(.is-inside, .active, :hover) { opacity: 0.65; }   /* außerhalb des Umkreises */
+.nearest-on #suggestions-dropdown .listing-item:not(.is-inside, .active, :hover) { opacity: var(--op-secondary); }   /* außerhalb des Umkreises */
   .nearest-on #suggestions-dropdown .listing-item.is-inside .listing-km { padding: 2px 8px; border-radius: var(--radius-card); background: var(--space-hover-fill); color: white; opacity: 1; }
 .nearest-on #suggestions-dropdown .listing-item.is-inside.active .listing-km { background: white; color: var(--status-fill, var(--space-hover-fill)); }
 
