@@ -386,7 +386,8 @@ function _applyPopupCloseHandler(marker) {
       currentStickyMarker = null;
       isPopupSticky = false;
       appContext.searchHeader?.listingCore.setSticky(null);
-      appContext.searchHeader?.listingCore.clearActiveItem();   // Popup zu: auch sein Listeneintrag ist nicht mehr markiert
+      // Popup zu: auch SEIN Listeneintrag ist nicht mehr markiert (nur er: beim Weiterblättern mit ↑/↓ ist der nächste schon markiert)
+      document.querySelector(`#suggestions-dropdown .listing-item.active[data-location-id="${marker.activeId ?? marker.locationId}"]`)?.classList.remove('active');
     }
   });
 }

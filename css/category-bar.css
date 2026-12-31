@@ -108,6 +108,24 @@ body:has(> .filter-popover) .active-filters-section [role~="tooltip"]::after { o
 .pill-day { font-size: var(--fs-xs); font-weight: 600; }
 .filter-pill-active:hover > .pill-day { visibility: hidden; }
 
+/* Sprechblase eines gewählten Werts: „in Deutschland | löschen“, ab dem Trennstrich umgekehrt und in den Rand übergehend. Aussehen und Seite wie microtip. */
+.chip-tip {
+  position: absolute; bottom: calc(100% + 9px); z-index: 20; display: flex; white-space: nowrap; pointer-events: none;
+  font: 600 var(--fs-s)/16px var(--font-family); color: var(--microtip-color); background: var(--microtip-background-color);
+  border: 3px solid var(--microtip-border-color); border-radius: var(--radius-small); box-shadow: var(--shadow-tip);
+  opacity: 0; visibility: hidden;
+}
+.chip-tip > span { padding: 3px 8px; }
+.chip-tip > .chip-tip-action { background: var(--microtip-border-color); color: var(--microtip-background-color); }
+.chip-tip::after { content: ''; position: absolute; top: calc(100% + 3px); border: 8px solid transparent; border-top-color: var(--microtip-border-color); border-bottom: 0; }
+[data-microtip-position="top-right"] > .chip-tip { left: 0; }
+[data-microtip-position="top-right"] > .chip-tip::after { left: 2px; }
+[data-microtip-position="top-left"] > .chip-tip { right: 0; }
+[data-microtip-position="top-left"] > .chip-tip::after { right: 2px; }
+@media (hover: hover) {
+  .filter-pill:hover > .chip-tip, .filter-pill:focus-visible > .chip-tip { opacity: 1; visibility: visible; transition: opacity var(--dur-fast) var(--microtip-transition-delay); }
+}
+
 /* Merkliste ohne Maus: das × erschiene sonst gleich nach dem Antippen */
 @media (hover: none) {
   .filter-knob .pill-clear-x { display: none; }

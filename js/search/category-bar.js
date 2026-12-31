@@ -119,9 +119,15 @@ export class CategoryBar {
     chip.dataset.value = value;
     if (key === 'doorState') chip.classList.add(`filter-pill-${value}`);
     const label = filters.label(key, value);
-    setTooltip(chip, label);
-    asButton(chip, { name: `${label}, ${appContext.i18n?.t('searchResults.clearFilters') || 'Clear filter'}` });
+    const what = (key === 'country' && appContext.i18n?.get(`countriesIn.${value}`)) || label;   // „in Deutschland“
+    const action = appContext.i18n?.t('searchResults.clear') || 'clear';
+    asButton(chip, { name: `${what} ${action}` });
     chip.innerHTML = `${valueHtml(key, value, icon)}<i class="${ICONS.close} pill-clear-x"></i>`;
+    // Sprechblase aus zwei Teilen: eine microtip-Blase (::after) kann nur eine Farbe
+    const tip = element('span', 'chip-tip');
+    tip.setAttribute('aria-hidden', 'true');
+    tip.append(Object.assign(element('span', ''), { textContent: what }), Object.assign(element('span', 'chip-tip-action'), { textContent: action }));
+    chip.append(tip);
     return chip;
   }
 
