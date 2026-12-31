@@ -13,10 +13,10 @@ import { isImportantEmpty } from './spaces-lib.js';
 const URL_KEYS = new Set(['calendar', 'spaceapi', 'website']);
 
 // „kein weekly“ (wöchentliches Treffen entfernen) steht zuerst; „–“ = keine Info (nichts ändern) bleibt die Vorauswahl
-export const WEEKDAYS = [['none', 'kein weekly'], ['', 'Wochentag'], ...WEEKDAY_CHOICES];   // '' = Platzhalter, keine gültige Angabe
+export const DAY_OPTIONS = [['none', 'kein weekly'], ['', 'Wochentag'], ...WEEKDAY_CHOICES];   // '' = Platzhalter, keine gültige Angabe
 /** Koordinaten immer mit derselben Stellenzahl (7 ≈ 1 cm); Leeres und Unlesbares bleibt, wie es ist */
 export const degrees = v => { const n = Number(String(v ?? '').trim().replace(',', '.') || NaN); return Number.isFinite(n) ? n.toFixed(7) : v; };
-export const dayName = d => WEEKDAYS.find(([v]) => v === d)?.[1] ?? '–';
+export const dayName = d => DAY_OPTIONS.find(([v]) => v === d)?.[1] ?? '–';
 export function currentText(key, v) {
   if (key === 'workshops') return v.length ? v.join(', ') : '';
   if (key === 'weekly') return v.day !== '' && v.time ? `${dayName(v.day)} ${v.time}` : '';
@@ -49,7 +49,7 @@ export function buildInputs(key, value, options = null, title = '') {
   } else if (key === 'weekly') {
     wrap.className = 'weekly-in';
     const sel = document.createElement('select'); sel.dataset.f = 'day'; sel.ariaLabel = 'Wochentag';
-    for (const [v, l] of WEEKDAYS) sel.append(Object.assign(document.createElement('option'), { value: v, textContent: l }));
+    for (const [v, l] of DAY_OPTIONS) sel.append(Object.assign(document.createElement('option'), { value: v, textContent: l }));
     sel.value = value.day;
     // Auswahlliste statt <input type="time">: iOS und Android ignorieren `step` im Zeit-Picker (Minutenrad), eine Liste erzwingt das Raster überall
     const time = document.createElement('select'); time.dataset.f = 'time'; time.ariaLabel = 'Uhrzeit (30-Minuten-Raster)'; time.title = 'Nur volle und halbe Stunden (:00 / :30)';

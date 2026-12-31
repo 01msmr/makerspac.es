@@ -14,6 +14,7 @@ import { loadMergedLocations, loadSpaceIssues, decideProposal, closeSuperseded }
 import { fetchWithRetry, fetchWithTimeout, htmlToText } from './lib/web.js';
 import { sleep, argNumber } from './lib/run.js';
 import { createIssue } from './lib/issues.js';
+import { ISSUE_KINDS } from '../js/shared/issue-patterns.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -31,7 +32,7 @@ const MAX_TEXT_LENGTH = 4000;
 const MAX_CANDIDATE_LINKS = 20;
 const CLAUDE_MODEL = 'claude-haiku-4-5-20251001';
 const CLAUDE_API_URL = 'https://api.anthropic.com/v1/messages';
-const ISSUE_LABEL = 'data-update';
+const { label: ISSUE_LABEL, prefix: TITLE_PREFIX } = ISSUE_KINDS.calendar;
 
 const CALENDAR_KEYWORDS = [
   'calendar', 'events', 'termine', 'veranstaltungen', 'agenda',
@@ -278,7 +279,7 @@ function createGitHubIssue(space, calendarUrl, confidence, reason, alternatives,
 
   body += `\n---\n*Automatisch generiert von tools/calendar-crawler.js — bitte manuell pruefen*`;
 
-  return createIssue(`Kalenderlink: ${space.name}`, body, ISSUE_LABEL);
+  return createIssue(`${TITLE_PREFIX} ${space.name}`, body, ISSUE_LABEL);
 }
 
 // === Main ===
@@ -314,7 +315,7 @@ async function main() {
     spaces = spaces.filter(s => s.link && s.link.url && (force || !s.events));
   }
   // Ob ein Fund vorgeschlagen wird, entscheidet der INHALT (decideProposal), nicht die Existenz von Issues
-  const issuesBySpace = loadSpaceIssues({ label: 'data-update', prefix: 'Kalenderlink:', required: createIssues, root });
+  const issuesBySpace = loadSpaceIssues({ label: ISSUE_LABEL, prefix: TITLE_PREFIX, required: createIssues, root });
 
   if (limit && limit < spaces.length) {
     spaces = spaces.slice(0, limit);

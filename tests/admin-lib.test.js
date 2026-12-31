@@ -1,27 +1,27 @@
 // tests/admin-lib.test.js — pure Logik der Admin-Review-Seite
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseIssue, replaceEndpoint, buildComparison, distanceMeters } from '../admin/admin-lib.js';
-import { parseIssue as applyParse } from '../tools/apply-spaceapi-issues.js';
+import { parseSpaceapiIssue, replaceEndpoint, buildComparison, distanceMeters } from '../admin/admin-lib.js';
+import { spaceapiProposal as applyParse } from '../tools/apply-spaceapi-issues.js';
 
 const body = ep => `**ID:** 37\n\n\`\`\`json\n{"spaceapi":{"endpoint":"${ep}"}}\n\`\`\`\n`;
 const issue = (ep, labels = []) => ({ number: 478, title: 'SpaceAPI: Hackspace', body: body(ep), labels: labels.map(name => ({ name })) });
 
-test('parseIssue: wie Apply-Skript, plus ok-Flag', () => {
-  const p = parseIssue(issue('https://a.de/', ['data-update', 'ok']));
+test('parseSpaceapiIssue: wie Apply-Skript, plus ok-Flag', () => {
+  const p = parseSpaceapiIssue(issue('https://a.de/', ['data-update', 'ok']));
   assert.equal(p.spaceId, 37); assert.equal(p.endpoint, 'https://a.de/'); assert.equal(p.ok, true);
   assert.equal(applyParse(issue('https://a.de/')).endpoint, p.endpoint);
 });
 
-test('parseIssue: fremde Titel, PRs, kaputter Body → null', () => {
-  assert.equal(parseIssue({ ...issue('https://a.de'), title: 'Kalenderlink: x' }), null);
-  assert.equal(parseIssue({ ...issue('https://a.de'), pull_request: {} }), null);
-  assert.equal(parseIssue({ ...issue('https://a.de'), body: 'nix' }), null);
+test('parseSpaceapiIssue: fremde Titel, PRs, kaputter Body → null', () => {
+  assert.equal(parseSpaceapiIssue({ ...issue('https://a.de'), title: 'Kalenderlink: x' }), null);
+  assert.equal(parseSpaceapiIssue({ ...issue('https://a.de'), pull_request: {} }), null);
+  assert.equal(parseSpaceapiIssue({ ...issue('https://a.de'), body: 'nix' }), null);
 });
 
-test('replaceEndpoint: Roundtrip bleibt für parseIssue lesbar', () => {
+test('replaceEndpoint: Roundtrip bleibt für parseSpaceapiIssue lesbar', () => {
   const nb = replaceEndpoint(body('https://alt.de'), 'https://neu.de/status');
-  assert.equal(parseIssue({ ...issue('x'), body: nb }).endpoint, 'https://neu.de/status');
+  assert.equal(parseSpaceapiIssue({ ...issue('x'), body: nb }).endpoint, 'https://neu.de/status');
   assert.equal(applyParse({ ...issue('x'), body: nb }).endpoint, 'https://neu.de/status');
   assert.match(nb, /\*\*ID:\*\* 37/);
 });
@@ -76,7 +76,8 @@ test('autoApplyDelay: sonst 1 h nach dem letzten ok-Vorschlag', () => {
 });
 
 import { parseWorkshopIssue, parseWorkshopList, replaceWorkshops } from '../admin/admin-lib.js';
-import { parseIssue as parseWorkshopForApply, isApproved } from '../tools/apply-workshop-issues.js';
+import { workshopProposal as parseWorkshopForApply } from '../tools/apply-workshop-issues.js';
+import { isApproved } from '../js/shared/issue-patterns.js';
 
 const WBODY = (ws, checked = ' ') => `## Workshop-Daten für: X\n\n**ID:** 122\n**Website:** https://x.de\n\n### Gefundene Workshop-Typen\n\n| Typ | Keywords | Confidence | Quelle(n) |\n|-----|----------|------------|----------|\n| \`3d\` | 3d-druck | **high** | homepage |\n\n### Evidenz\n\n**3d:** "…Drucker…"\n\n### Vorgeschlagene Änderung in locations.json\n\n\`\`\`json\n"workshops": ${JSON.stringify(ws)}\n\`\`\`\n\n- [${checked}] Freigegeben zur Integration\n`;
 const wissue = (ws, labels = [], checked) => ({ number: 380, title: '[Workshop-Daten] X (#122)', body: WBODY(ws, checked), labels: labels.map(name => ({ name })) });
@@ -279,8 +280,8 @@ test('problemReason: letzter Bot-Kommentar mit bekanntem Anfang; Menschen-Kommen
 test('Parser setzen das problem-Flag aus dem Label', () => {
   const body = '**ID:** 7\n\n```json\n{"spaceapi":{"endpoint":"https://x.de/s"}}\n```';
   const base = { number: 1, title: 'SpaceAPI: X', body };
-  assert.equal(parseIssue({ ...base, labels: [{ name: PROBLEM_LABEL }] }).problem, true);
-  assert.equal(parseIssue({ ...base, labels: [] }).problem, false);
+  assert.equal(parseSpaceapiIssue({ ...base, labels: [{ name: PROBLEM_LABEL }] }).problem, true);
+  assert.equal(parseSpaceapiIssue({ ...base, labels: [] }).problem, false);
 });
 
 test('replaceWorkshops: Modus „ersetzen“ — leere Liste (entfernen) nur mit Modus, Marker idempotent und rücknehmbar', () => {
@@ -306,7 +307,7 @@ test('Apply-Skript: Modus „ersetzen“ erlaubt leere Liste (entfernen), sonst 
   assert.equal(parseWorkshopForApply({ ...wissue(['3d'], ['ok']) }).replace, false); // normaler Vorschlag: Lücken füllen
 });
 
-import { parseIssue as parseCalendarForApply } from '../tools/apply-calendar-issues.js';
+import { calendarProposal as parseCalendarForApply } from '../tools/apply-calendar-issues.js';
 import { setModeMarker } from '../admin/admin-lib.js';
 
 test('Kalender: Modus „ersetzen“ — gleiche Marker-Logik wie bei Workshops, leere URL = entfernen nur mit Modus', () => {

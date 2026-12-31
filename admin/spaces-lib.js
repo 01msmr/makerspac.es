@@ -6,9 +6,10 @@
 // weekly und init sind getrennte Eigenschaften mit je eigenem Issue (`weekly` bzw. `space.init`; alte kombinierte Issues werden beiden zugeordnet).
 
 import { submissionProblems } from '../js/shared/submission-check.js';
+import { ISSUE_KINDS } from '../js/shared/issue-patterns.js';
 import { TIME_STEP_MINUTES } from '../js/shared/space-fields.js';
 import {
-  parseIssue, parseWorkshopIssue, parseCalendarIssue, parseWeeklyIssue, parseDisabledIssue, replaceDisabled, parseSharesIssue, replaceShares,
+  parseSpaceapiIssue, parseWorkshopIssue, parseCalendarIssue, parseWeeklyIssue, parseDisabledIssue, replaceDisabled, parseSharesIssue, replaceShares,
   replaceEndpoint, replaceWorkshops, replaceEvents, replaceWeekly,
   formatWeekly, formatTime, formatEditDate, lockOf, detectFromText, parseWeeklyInput, looksLikeUrl,
 } from './admin-lib.js';
@@ -22,14 +23,17 @@ const IMPORTANT_THRESHOLD = 0.35;       // Eigenschaft bei mehr als 35 % der Spa
 
 /** Eigenschaften in Anzeigereihenfolge; key = Art (Kind) */
 export const FIELDS = [
-  { key: 'workshops', label: 'Workshops', parse: parseWorkshopIssue, title: '[Workshop-Daten]', labels: ['workshop-data'], query: 'workshop-data' },
-  { key: 'calendar', label: 'Kalender', parse: parseCalendarIssue, title: 'Kalenderlink:', labels: ['data-update'], query: 'data-update' },
-  { key: 'spaceapi', label: 'SpaceAPI', parse: parseIssue, title: 'SpaceAPI:', labels: ['data-update'], query: 'data-update' },
-  { key: 'weekly', label: 'Wöchentliches Treffen', parse: parseWeeklyIssue, title: 'Treffen-Daten:', labels: ['weekly-data'], query: 'weekly-data' },
-  { key: 'init', label: 'Gründung', parse: parseWeeklyIssue, title: 'Treffen-Daten:', suffix: ' (Gründung)', labels: ['weekly-data'], query: 'weekly-data' },   // eigenes Issue mit nur `space.init`
-  { key: 'disabled', label: 'Aktiv', parse: parseDisabledIssue, title: 'Deaktiviert:', labels: ['data-update'], query: 'data-update', noMode: true },   // Häkchen je Space; keine eigene Bearbeiten-Auswahl
-  { key: 'sharesWith', label: 'teilt Räume', parse: parseSharesIssue, title: 'Teilt Räume:', labels: ['data-update'], query: 'data-update', noMode: true },   // nur bei gleichem Pin angeboten
-];
+  { key: 'workshops', label: 'Workshops', parse: parseWorkshopIssue },
+  { key: 'calendar', label: 'Kalender', parse: parseCalendarIssue },
+  { key: 'spaceapi', label: 'SpaceAPI', parse: parseSpaceapiIssue },
+  { key: 'weekly', label: 'Wöchentliches Treffen', parse: parseWeeklyIssue },
+  { key: 'init', kind: 'weekly', label: 'Gründung', parse: parseWeeklyIssue, suffix: ' (Gründung)' },   // eigenes Issue mit nur `space.init`
+  { key: 'disabled', label: 'Aktiv', parse: parseDisabledIssue, noMode: true },   // Häkchen je Space; keine eigene Bearbeiten-Auswahl
+  { key: 'sharesWith', label: 'teilt Räume', parse: parseSharesIssue, noMode: true },   // nur bei gleichem Pin angeboten
+].map(f => {
+  const { prefix, label } = ISSUE_KINDS[f.kind ?? f.key];
+  return { ...f, title: prefix, labels: [label], query: label };
+});
 /** Eigenschaften, deren vorhandener Wert im Admin entfernt werden darf (Weekly: eigener Wert „kein weekly“) */
 const REMOVABLE = new Set(['workshops', 'calendar', 'disabled', 'sharesWith']);
 export const FIELD = Object.fromEntries(FIELDS.map(f => [f.key, f]));

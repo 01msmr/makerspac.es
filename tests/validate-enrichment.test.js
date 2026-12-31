@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { validateEnrichment, isHttpUrl } from './validate-enrichment.js';
+import { validateEnrichment, isHttpUrl } from '../tools/lib/validate-enrichment.js';
 
 const IDS = new Set([1, 2, 3]);
 const ok = e => validateEnrichment(e, IDS);
@@ -50,7 +50,7 @@ test('echte loc-enrichment.json ist valide (Regression: Bots dürfen keine kaput
   assert.deepEqual(validateEnrichment(enrichment, ids), []);
 });
 
-import { validateAfterPatch } from './validate-enrichment.js';
+import { validateAfterPatch } from '../tools/lib/validate-enrichment.js';
 
 test('validateAfterPatch: prüft eine Kopie (Original bleibt unverändert) und findet ungültige Vorschläge', () => {
   const base = { 1: { workshops: ['3d'] } };
@@ -60,7 +60,7 @@ test('validateAfterPatch: prüft eine Kopie (Original bleibt unverändert) und f
   assert.deepEqual(base, { 1: { workshops: ['3d'] } });
 });
 
-import { validateProposal, rejectionComment } from './validate-enrichment.js';
+import { validateProposal, rejectionComment } from '../tools/lib/validate-enrichment.js';
 
 test('validateProposal: nur Fehler der betroffenen ID blockieren (fremde Altfehler nicht)', () => {
   const base = { 1: { workshops: ['quatsch'] }, 2: {} }; // ID 1 ist bereits kaputt

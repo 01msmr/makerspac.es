@@ -6,7 +6,7 @@ import { spacePage } from './space-page.js';
 import { fillRates } from './spaces-lib.js';
 import {
   REPO, AUTO_APPLY_COUNT, autoApplyDelay,
-  parseIssue, parseWorkshopIssue, parseCalendarIssue, parseWeeklyIssue, parseDisabledIssue, parseNewSpaceIssue, NEW_LABEL,
+  parseSpaceapiIssue, parseWorkshopIssue, parseCalendarIssue, parseWeeklyIssue, parseDisabledIssue, parseNewSpaceIssue, NEW_LABEL,
   itemPage,
   INBOX_GROUPS, groupInbox, senderOf, roleFromPermissions, auditComment, failedRuns, stuckOk, isFormIssue } from './admin-lib.js';
 import { applyCssColours } from '../js/shared/colours.js';
@@ -14,6 +14,7 @@ import { renderCandidates } from './candidates.js';
 import { paneEnabled, loadPane, clearPane, movePane, pageLink } from './pane.js';
 import { initSpaces, activate as spacesActivate, deactivate as spacesDeactivate, openCount as spacesOpenCount, openSpace, reload as spacesReload } from './spaces.js';
 import { STORE } from '../js/shared/app-context.js';
+import { ISSUE_KINDS } from '../js/shared/issue-patterns.js';
 
 // Status-Farben (--space-open/-closed/-unknown) aus colours.js (SSOT), reagiert auf Dark Mode
 applyCssColours();
@@ -23,8 +24,8 @@ const API = 'https://api.github.com';
 const $ = id => document.getElementById(id);
 
 /** Alle Vorschlags-Arten; nur freigegebene (ok) zählen für „Übernehmen“ */
-const PARSERS = [parseIssue, parseWorkshopIssue, parseCalendarIssue, parseWeeklyIssue, parseDisabledIssue, parseNewSpaceIssue];
-const PROPOSAL_LABELS = ['data-update', 'workshop-data', 'weekly-data', NEW_LABEL];
+const PARSERS = [parseSpaceapiIssue, parseWorkshopIssue, parseCalendarIssue, parseWeeklyIssue, parseDisabledIssue, parseNewSpaceIssue];
+const PROPOSAL_LABELS = [...new Set(Object.values(ISSUE_KINDS).map(k => k.label))];
 const APPLY_WORKFLOW = 'apply-all-issues.yml'; // übernimmt ALLE Arten in einem Lauf (1 Commit, 1 Deploy)
 let autoTimer = null;
 const LAST_APPLY_KEY = 'admin-last-apply';

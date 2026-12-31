@@ -74,19 +74,19 @@ test('crawlSpace + buildIssue: Seitentexte → Fund → Issue mit JSON-Block, de
   assert.match(body, /\*\*ID:\*\* 5/);
 });
 
-import { parseIssue as parseWeekly, validateWeekly } from '../tools/apply-weekly-issues.js';
+import { weeklyProposal, validateWeekly } from '../tools/apply-weekly-issues.js';
 import { stampLocationsFile } from '../tools/lib/edit-stamp.js';
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
 
 test('Apply: parseIssue liest weekly + space.init; ungültige Werte werden abgelehnt (Sonntag=0 ist gültig)', () => {
   const mk = d => ({ number: 9, title: 'Treffen-Daten: X', body: `**ID:** 5\n\`\`\`json\n${JSON.stringify(d)}\n\`\`\`` });
-  const p = parseWeekly(mk({ weekly: { weekday: 0, time: 1100 }, 'space.init': 20150501 }));
+  const p = weeklyProposal(mk({ weekly: { weekday: 0, time: 1100 }, 'space.init': 20150501 }));
   assert.deepEqual(p, { issueNumber: 9, spaceId: 5, weekly: { weekday: 0, time: 1100 }, init: 20150501 });
   assert.deepEqual(validateWeekly(p, {}, new Set([5])), []);
   assert.equal(validateWeekly({ ...p, weekly: { weekday: 7, time: 1100 } }, {}, new Set([5])).length, 1);
   assert.equal(validateWeekly({ ...p, init: 2015 }, {}, new Set([5])).length, 1);
-  assert.equal(parseWeekly({ ...mk({}), title: 'Andere' }), null);
-  assert.equal(parseWeekly(mk({})), null);
+  assert.equal(weeklyProposal({ ...mk({}), title: 'Andere' }), null);
+  assert.equal(weeklyProposal(mk({})), null);
 });
 
 test('stampLocationsFile mit inits: space.init + space.edited.latest in einem Schreibvorgang', () => {

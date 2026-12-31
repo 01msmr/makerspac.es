@@ -7,7 +7,7 @@ import {
   FIELDS, currentValue, proposalValue, isEmptyValue, sameValue, validateValue, weeklyTextOf,
   groupBySpace, buildQueue, fillRates, isImportantEmpty, newIssueBody, planDecision, undoStep,
 } from '../admin/spaces-lib.js';
-import { parseIssue, parseWorkshopIssue, parseCalendarIssue, parseWeeklyIssue } from '../admin/admin-lib.js';
+import { parseSpaceapiIssue, parseWorkshopIssue, parseCalendarIssue, parseWeeklyIssue } from '../admin/admin-lib.js';
 
 const issue = (number, title, id, json, extra = '', labels = []) => ({
   number, title, labels: labels.map(name => ({ name })), updated_at: '2026-11-24T10:00:00Z', html_url: `https://x/${number}`,
@@ -85,7 +85,7 @@ test('5: fillRates + isImportantEmpty (Schwelle 35 %)', () => {
 test('6: neue Issues sind im Crawler-Format (Parser lesen sie zurück)', () => {
   const space = { id: 7, name: 'Alpha', website: 'https://alpha.example' };
   const mk = (key, v, replace, title, labels) => ({ number: 99, title, labels: labels.map(name => ({ name })), body: newIssueBody(key, space, v, replace), updated_at: '2026-11-24T00:00:00Z' });
-  assert.equal(parseIssue(mk('spaceapi', 'https://api.example/x', false, 'SpaceAPI: Alpha', ['ok'])).endpoint, 'https://api.example/x');
+  assert.equal(parseSpaceapiIssue(mk('spaceapi', 'https://api.example/x', false, 'SpaceAPI: Alpha', ['ok'])).endpoint, 'https://api.example/x');
   const c = parseCalendarIssue(mk('calendar', 'https://cal.example/y', true, 'Kalenderlink: Alpha', ['ok']));
   assert.equal(c.events, 'https://cal.example/y'); assert.equal(c.replace, true); assert.equal(c.ok, true);
   const w = parseWorkshopIssue(mk('workshops', ['wood', '3d'], false, '[Workshop-Daten] Alpha', ['ok']));
@@ -186,7 +186,7 @@ test('14: Freitext — Übernahme erst beim Verlassen des Feldes; Zwischenablage
 
 test('22: Wochentag-Auswahl: „kein weekly“ zuerst, danach „–“ (keine Info, Standard), dann Mo…So', () => {
   const js = readFileSync(new URL('../admin/rows.js', import.meta.url), 'utf8');
-  const m = js.match(/const WEEKDAYS = (\[[^;]*\]);/)[1];
+  const m = js.match(/const DAY_OPTIONS = (\[[^;]*\]);/)[1];
   assert.match(m, /\.\.\.WEEKDAY_CHOICES/);
   const list = [...JSON.parse(m.replace(/, \.\.\.WEEKDAY_CHOICES/, '').replace(/'/g, '"')), ...WEEKDAY_CHOICES];
   assert.deepEqual(list.map(x => x[1]), ['kein weekly', 'Wochentag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag']);

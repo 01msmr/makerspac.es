@@ -11,6 +11,8 @@ import { parseNewSpaceIssue, newSpaceBody, cleanSpaceData, initNumber, NEW_LABEL
 import { calculateDistance } from '../js/shared/place.js';
 import { crawlSpace as crawlWorkshops, calcConfidence } from './workshop-crawler.js';
 import { crawlSpace as crawlWeekly } from './weekly-crawler.js';
+import { hostOf } from '../js/shared/host.js';
+import { hasLabel } from '../js/shared/issue-patterns.js';
 
 const DIRECTORY_URL = 'https://raw.githubusercontent.com/SpaceApi/directory/master/directory.json';
 const OSM_URL = 'https://api.openstreetmap.org/api/0.6';
@@ -18,7 +20,6 @@ const REPO_API = 'repos/{owner}/{repo}/issues';
 const AGENT = { 'User-Agent': 'makerspaces-crawler/1.0 (https://makerspac.es; data enrichment)' };
 const PARALLEL = 8;
 
-const hostOf = url => { try { return new URL(url).hostname.toLowerCase().replace(/^www\./, ''); } catch { return ''; } };
 const SHARED_HOSTS = /(^|\.)(facebook|instagram|meetup|google|wordpress|github|gitlab|wixsite)\.(com|io)$/;   // gemeinsame Adresse sagt nichts
 
 // Allerweltswörter sagen nicht, ob zwei Namen denselben Space meinen
@@ -131,7 +132,6 @@ async function crawl(data, directory, startDates) {
 }
 
 const gh = (args, input) => execFileSync('gh', ['api', ...args], { encoding: 'utf8', input, maxBuffer: 1e8, stdio: ['pipe', 'pipe', 'pipe'] });
-const has = (issue, name) => (issue.labels || []).some(l => l.name === name);
 
 /** Stand unmittelbar vor dem Schreiben neu holen: inzwischen freigegeben oder geschlossen → in Ruhe lassen */
 async function write(number, found, today) {
@@ -139,7 +139,7 @@ async function write(number, found, today) {
     try {
       const issue = JSON.parse(gh([`${REPO_API}/${number}`]));
       const parsed = parseNewSpaceIssue(issue);
-      if (!parsed || issue.state !== 'open' || has(issue, 'ok')) return 'übersprungen';
+      if (!parsed || issue.state !== 'open' || hasLabel(issue, 'ok')) return 'übersprungen';
       const { data, added } = mergeFound(parsed.data, found);
       gh([`${REPO_API}/${number}`, '-X', 'PATCH', '--input', '-', '--silent'], JSON.stringify({ body: newSpaceBody({ ...data, checked: today }) }));
       return added.join(', ') || 'nichts Neues';

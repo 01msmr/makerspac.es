@@ -7,27 +7,19 @@
 //        node tools/auto-apply-check.js --dry-run # nur anzeigen
 
 import { autoApplyDelay } from '../admin/admin-lib.js';
+import { ISSUE_KINDS, isOk } from '../js/shared/issue-patterns.js';
 import { ROOT, gh, isMain } from './lib/run.js';
 
-
 /** @returns {{ count: number, lastOkAt: number, delay: number|null }} */
-export function decide(issues, now = Date.now(), prefix = 'SpaceAPI:') {
-  const ok = issues.filter(i => i.title?.startsWith(prefix)
-    && (i.labels || []).some(l => (typeof l === 'string' ? l : l?.name) === 'ok'));
+export function decide(issues, now = Date.now(), prefix = ISSUE_KINDS.spaceapi.prefix) {
+  const ok = issues.filter(i => i.title?.startsWith(prefix) && isOk(i));
   const lastOkAt = Math.max(0, ...ok.map(i => Date.parse(i.updatedAt) || 0));
   return { count: ok.length, lastOkAt, delay: autoApplyDelay(ok.length, lastOkAt, now) };
 }
 
-
 /** Titel-Präfix je Art; alle Arten werden gemeinsam übernommen (apply-all-issues.yml: 1 Commit, 1 Deploy) */
-export const KINDS = [
-  { name: 'SpaceAPI', prefix: 'SpaceAPI:' },
-  { name: 'Workshops', prefix: '[Workshop-Daten]' },
-  { name: 'Kalender', prefix: 'Kalenderlink:' },
-  { name: 'Treffen', prefix: 'Treffen-Daten:' },
-  { name: 'Deaktiviert', prefix: 'Deaktiviert:' },
-  { name: 'Neue Spaces', prefix: 'Neuer Space:' },
-];
+export const KINDS = [['SpaceAPI', 'spaceapi'], ['Workshops', 'workshops'], ['Kalender', 'calendar'], ['Treffen', 'weekly'], ['Deaktiviert', 'disabled'], ['Neue Spaces', 'newSpace']]
+  .map(([name, kind]) => ({ name, prefix: ISSUE_KINDS[kind].prefix }));
 export const APPLY_WORKFLOW = 'apply-all-issues.yml';
 
 /** Entscheidung über ALLE Arten zusammen: Summe der ok-Issues, jüngste Änderung. */

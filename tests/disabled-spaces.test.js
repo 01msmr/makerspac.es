@@ -10,7 +10,7 @@ import { collectDisabled } from '../tools/apply-disabled-issues.js';
 import { stampLocationsFile } from '../tools/lib/edit-stamp.js';
 import { loadMergedLocations } from '../tools/lib/crawl-selection.js';
 import { decideAll } from '../tools/auto-apply-check.js';
-import { validateLocations } from './validate-locations.js';
+import { validateLocations } from '../tools/lib/validate-locations.js';
 
 const loc = (ID, extra = {}) => ({ name: `Space ${ID}`, ID, loc: { lat: 52.5, long: 13.4, plz: '12053', city: 'Berlin', street: { name: 'Weg', number: '1', ext: '' }, country: 'Germany' }, style: 'for youth', link: { url: 'https://a.example', text: 'a' }, dates: { 'space.edited.latest': 20260101 }, ...extra });
 const model = l => ({ id: l.ID, name: l.name, website: 'https://a.example', proposals: {}, current: Object.fromEntries(FIELDS.map(f => [f.key, currentValue(f.key, l, {})])) });

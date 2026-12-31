@@ -7,8 +7,8 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { planAdd, planUpdate } from './lib/submission.js';
-import { validateEntry } from '../tests/validate-locations.js';
-import { validateEnrichment } from '../tests/validate-enrichment.js';
+import { validateEntry } from './lib/validate-locations.js';
+import { validateEnrichment } from './lib/validate-enrichment.js';
 import { isMain } from './lib/run.js';
 
 /** @returns {{id:number, name:string}} — wirft mit dem Grund, dann bleibt jede Datei unverändert */

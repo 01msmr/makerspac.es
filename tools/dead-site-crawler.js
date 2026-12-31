@@ -15,6 +15,7 @@ import { Resolver } from 'dns/promises';
 import { loadMergedLocations, loadSpaceIssues, decideProposal } from './lib/crawl-selection.js';
 import { errorText, mapLimit } from './lib/fetch-pool.js';
 import { ROOT, gh, argNumber, isMain } from './lib/run.js';
+import { ISSUE_KINDS, isOk } from '../js/shared/issue-patterns.js';
 
 const TIMEOUT_MS = 20000;
 const PARALLEL = 8;
@@ -23,7 +24,7 @@ export const DAYS_NEEDED = 5;
 const DAY_MS = 86400000;
 const MEMORY_FILE = path.join(ROOT, 'dead-sites-memory.json');
 const CONTROL = ['denic.de', 'nic.at', 'wikipedia.org'];   // gibt es sicher
-const LABEL = 'data-update', PREFIX = 'Deaktiviert:';
+const { label: LABEL, prefix: PREFIX } = ISSUE_KINDS.disabled;
 const SIGNATURE = 'tools/dead-site-crawler.js';
 
 /** Ergebnis je Website → Text für Bericht und Admin */
@@ -115,7 +116,7 @@ export function buildIssue(space, { state, detail }, days) {
 }
 
 /** Eigene, noch nicht freigegebene Vorschläge, deren Website wieder antwortet */
-export const outdated = (issues, state) => (state === 'ok' ? issues.filter(i => i.state === 'OPEN' && i.body.includes(SIGNATURE) && !(i.labels || []).some(l => l.name === 'ok')) : []);
+export const outdated = (issues, state) => (state === 'ok' ? issues.filter(i => i.state === 'OPEN' && i.body.includes(SIGNATURE) && !isOk(i)) : []);
 
 
 async function main() {

@@ -11,10 +11,11 @@
 
 import fs from 'fs';
 import path from 'path';
-import { validateProposal, rejectionComment } from '../tests/validate-enrichment.js';
+import { validateProposal, rejectionComment } from './lib/validate-enrichment.js';
 import { stampLocationsFile } from './lib/edit-stamp.js';
-import { closeOrDefer } from './lib/issue-close.js';
-import { RE_ID, RE_JSON, OK_LABEL, hasLabel } from '../js/shared/issue-patterns.js';
+import { closeOrDefer, rejectIssue } from './lib/issue-close.js';
+import { ISSUE_KINDS, OK_LABEL, isOk } from '../js/shared/issue-patterns.js';
+import { readSpaceapi } from '../js/shared/issue-readers.js';
 import { ROOT, gh, argNumber, isMain } from './lib/run.js';
 export { OK_LABEL };
 
@@ -22,16 +23,9 @@ export { OK_LABEL };
 // === Issue-Body parsen (pure) ===
 
 
-/** @returns {{ issueNumber: number, spaceId: number, endpoint: string } | null} */
-export function parseIssue(issue) {
-  if (!issue.title.startsWith('SpaceAPI:')) return null;
-  const idMatch = issue.body.match(RE_ID);
-  const jsonMatch = issue.body.match(RE_JSON);
-  if (!idMatch || !jsonMatch) return null;
-  let endpoint;
-  try { endpoint = JSON.parse(jsonMatch[1]).spaceapi?.endpoint; } catch { return null; }
-  if (typeof endpoint !== 'string' || !endpoint.startsWith('http')) return null;
-  return { issueNumber: issue.number, spaceId: parseInt(idMatch[1], 10), endpoint };
+export function spaceapiProposal(issue) {
+  const v = readSpaceapi(issue);
+  return v && { issueNumber: issue.number, ...v };
 }
 
 /** Setzt spaceapi.endpoint fuer eine ID (mutiert enrichment) */
@@ -46,7 +40,7 @@ export function applyProposal(enrichment, id, endpoint) {
 
 /** Nur Issues, die das Label "ok" tragen (gh liefert labels als [{name}]). */
 export function filterOk(issues) {
-  return issues.filter(i => hasLabel(i, OK_LABEL));
+  return issues.filter(isOk);
 }
 
 /** @returns {boolean} true wenn das JSON wie ein SpaceAPI-Dokument aussieht (space ist nicht-leerer String) */
@@ -66,10 +60,6 @@ export async function checkEndpoint(url, fetchImpl = fetch) {
   }
 }
 
-/** Label „problem“ setzen (REST legt es beim ersten Mal an) — /admin/ zeigt zurückgegebene Vorschläge damit markiert + mit Grund */
-const markProblem = n => gh('api', 'repos/{owner}/{repo}/issues/' + n + '/labels', '-X', 'POST', '-f', 'labels[]=problem');
-
-
 // === Main ===
 
 async function main() {
@@ -83,15 +73,15 @@ async function main() {
 
   let issues;
   try {
-    issues = JSON.parse(gh('issue', 'list', '--label', 'data-update', '--state', 'open',
-      '--search', 'SpaceAPI: in:title', '--json', 'number,title,body,labels', '--limit', '200'));
+    issues = JSON.parse(gh('issue', 'list', '--label', ISSUE_KINDS.spaceapi.label, '--state', 'open',
+      '--search', `${ISSUE_KINDS.spaceapi.prefix} in:title`, '--json', 'number,title,body,labels', '--limit', '200'));
   } catch (err) {
     console.error('Fehler beim Laden der Issues (gh CLI verfuegbar?):', err.message);
     process.exit(1);
   }
 
   if (onlyOk) issues = filterOk(issues);
-  let parsed = issues.map(parseIssue).filter(Boolean);
+  let parsed = issues.map(spaceapiProposal).filter(Boolean);
   if (targetId) parsed = parsed.filter(p => p.spaceId === targetId);
   if (parsed.length === 0) { console.log(onlyOk ? 'Keine offenen SpaceAPI-Issues mit Label "ok".' : 'Keine offenen SpaceAPI-Issues.'); return; }
 
@@ -108,10 +98,7 @@ async function main() {
       if (!check.ok) {
         console.log(`❌ #${p.issueNumber}: ${p.endpoint} — ${check.reason} — uebersprungen`);
         if (applyMode) {
-          gh('issue', 'comment', String(p.issueNumber), '--body',
-            `Endpoint nicht erreichbar / kein gueltiges SpaceAPI-JSON (${check.reason}). Nicht uebernommen, Label "${OK_LABEL}" entfernt.`);
-          gh('issue', 'edit', String(p.issueNumber), '--remove-label', OK_LABEL);
-          markProblem(p.issueNumber);
+          rejectIssue(p.issueNumber, `Endpoint nicht erreichbar / kein gueltiges SpaceAPI-JSON (${check.reason}). Nicht uebernommen, Label "${OK_LABEL}" entfernt.`);
         }
         continue;
       }
@@ -121,7 +108,7 @@ async function main() {
     if (invalid.length) {
       console.log(`❌ #${p.issueNumber}: ${invalid.join('; ')} — uebersprungen`);
       if (applyMode) {
-        try { gh('issue', 'comment', String(p.issueNumber), '--body', rejectionComment(invalid)); gh('issue', 'edit', String(p.issueNumber), '--remove-label', OK_LABEL); markProblem(p.issueNumber); } catch (err) { console.error(`   Kommentar/Label fehlgeschlagen: ${err.message}`); }
+        try { rejectIssue(p.issueNumber, rejectionComment(invalid)); } catch (err) { console.error(`   Kommentar/Label fehlgeschlagen: ${err.message}`); }
       }
       continue;
     }

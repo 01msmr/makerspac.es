@@ -6,10 +6,11 @@ import { WORKSHOP_TYPES } from '../js/data/workshop-types.js';
 import { WEEKDAY_NAMES } from '../js/data/date-utils.js';
 import { timeText } from '../js/shared/space-fields.js';
 import { FIELD, currentValue } from './spaces-lib.js';
-import { WEEKDAYS as DAY_CHOICES, ADDRESS, BASE, el, editRow, activeFirst, headRow, degrees } from './rows.js';
+import { DAY_OPTIONS as DAY_CHOICES, ADDRESS, BASE, el, editRow, activeFirst, headRow, degrees } from './rows.js';
 import { pairIncomplete, submissionProblems, withScheme, isoDate } from '../js/shared/submission-check.js';
 import { formBoxes, formEdits, rewriteFormBody, PROBLEM_LABEL } from './admin-lib.js';
 import { REPO } from '../js/shared/issue-patterns.js';
+import { hasLabel } from '../js/shared/issue-patterns.js';
 
 
 /** Beschriftung im Formular („laser cutting“) → Schlüssel in den Daten („laser“) */
@@ -104,7 +105,7 @@ export function externalRows(item, space, ctx) {
   const boxes = formBoxes(item.body);
   const full = headRow(item, !space);
   // Wiedervorlage: die Übernahme ist gescheitert → Grund direkt an der Einsendung
-  const failed = (item.labels || []).some(l => (l?.name ?? l) === PROBLEM_LABEL);
+  const failed = hasLabel(item, PROBLEM_LABEL);
   if (failed) {
     const why = el('p', { className: 'ext-problem', textContent: '❌ Nicht übernommen – Grund wird geladen …' });
     full.firstChild.append(why);
@@ -115,7 +116,7 @@ export function externalRows(item, space, ctx) {
 
   const fields = rowFields(space);
   for (const f of fields) {
-    const sent = f.key === 'workshops' ? edits.has('Workshops') : f.labels.some(l => edits.has(l));
+    const sent = f.key === 'workshops' ? edits.has('Workshops') : edits.has(f.query);
     f.row = editRow({ ...f, space: !!space, check: !!space, sent,   // neuer Space: nichts abzuwählen, wie bei den Kandidaten
       value: sent ? submittedValue(f.key, f.labels, edits, boxes, f.today) : f.today,
       hint: space && ADDRESS.has(f.key) && !f.today ? 'Fehlt' : '' });

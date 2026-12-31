@@ -8,11 +8,12 @@
 import fs from 'fs';
 import path from 'path';
 import { parseNewSpaceIssue, newSpaceErrors, newSpaceEntry, newSpaceEnrichment, NEW_LABEL } from '../admin/admin-lib.js';
-import { validateEntry } from '../tests/validate-locations.js';
-import { rejectionComment, validateEnrichment } from '../tests/validate-enrichment.js';
+import { validateEntry } from './lib/validate-locations.js';
+import { rejectionComment, validateEnrichment } from './lib/validate-enrichment.js';
 import { locationOrder } from './lib/submission.js';
-import { closeOrDefer } from './lib/issue-close.js';
+import { closeOrDefer, rejectIssue } from './lib/issue-close.js';
 import { ROOT, gh, isMain } from './lib/run.js';
+import { OK_LABEL } from '../js/shared/issue-patterns.js';
 
 
 /** @param {string[]} refs z. B. „refs/heads/add-space-id-279“ → [279] */
@@ -42,7 +43,7 @@ function main() {
   console.log(`=== Apply Neue Spaces ===\nModus: ${applyMode ? 'APPLY' : 'Dry-Run (--apply zum Anwenden)'}\n`);
   let issues, refs;
   try {
-    issues = JSON.parse(gh('issue', 'list', '--label', NEW_LABEL, '--label', 'ok', '--state', 'open', '--json', 'number,title,body,labels', '--limit', '500'));
+    issues = JSON.parse(gh('issue', 'list', '--label', NEW_LABEL, '--label', OK_LABEL, '--state', 'open', '--json', 'number,title,body,labels', '--limit', '500'));
     refs = issues.length ? JSON.parse(gh('api', 'repos/{owner}/{repo}/git/matching-refs/heads/add-space-id-')).map(r => r.ref) : [];
   } catch (err) { console.error('Fehler beim Laden (gh CLI verfügbar?):', err.message); process.exit(1); }
   const file = path.join(ROOT, 'locations.json');
@@ -53,9 +54,7 @@ function main() {
     console.log(`❌ #${r.number}: ${r.errors.join('; ')} — übersprungen`);
     if (!applyMode) continue;
     try {
-      gh('issue', 'comment', String(r.number), '--body', rejectionComment(r.errors));
-      gh('issue', 'edit', String(r.number), '--remove-label', 'ok');
-      gh('api', `repos/{owner}/{repo}/issues/${r.number}/labels`, '-X', 'POST', '-f', 'labels[]=problem');
+      rejectIssue(r.number, rejectionComment(r.errors));
     } catch (err) { console.error(`   Kommentar/Label fehlgeschlagen: ${err.message.split('\n')[0]}`); }
   }
   for (const a of accepted) console.log(`#${a.number} → ID ${a.id}: ${a.name}`);

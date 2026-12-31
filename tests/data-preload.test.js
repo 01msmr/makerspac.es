@@ -6,6 +6,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { SUPPORTED_LANGS } from '../js/shared/i18n.js';
 import vm from 'node:vm';
 import { earlyUrls, fetchEarly } from '../js/data/data-preload.js';
 import { langFileUrl, resolveLanguage } from '../js/shared/i18n.js';
@@ -89,4 +90,9 @@ test('5: Inline-Skript steht GANZ OBEN im <head> (vor allen Stylesheets/Preloads
   assert.ok(!/preload"[^>]*Roboto-SemiBold/.test(head), 'kein Preload der 55-KB-Schrift (font-display: swap)');
   assert.match(readFileSync(new URL('../css/main-layout.css', import.meta.url), 'utf8'), /Roboto[\s\S]{0,160}font-display: swap/);
   assert.ok(!/qrcode\.min\.js"><\/script>/.test(head), 'QR-Bibliothek wird nicht mehr bei jedem Start geladen');
+});
+
+test('6: die Sprachliste im Inline-Skript ist SUPPORTED_LANGS (dort kann es nicht importieren)', () => {
+  const list = readFileSync(new URL('../index.html', import.meta.url), 'utf8').match(/var langs = (\[[^\]]*\])/)[1];
+  assert.deepEqual(JSON.parse(list.replaceAll("'", '"')), SUPPORTED_LANGS);
 });

@@ -3,7 +3,7 @@
 // Daten schreibt ausschließlich der Apply-Workflow (adr/006).
 import { actionForKey } from './actions.js';
 import { externalRows, ownBaseRows } from './external.js';
-import { WEEKDAYS, currentText, buildInputs, syncWeeklyTime, readValue, writeValue, markChanged, rowShell, el, isHttp, curValue, linkHeading, isRemoval, activeFirst, isSwitch } from './rows.js';
+import { DAY_OPTIONS, currentText, buildInputs, syncWeeklyTime, readValue, writeValue, markChanged, rowShell, el, isHttp, curValue, linkHeading, isRemoval, activeFirst, isSwitch } from './rows.js';
 import { spaceAndMates } from '../js/data/same-spot.js';
 import { externalUpdate } from './admin-lib.js';
 import { applyEnrichment } from '../js/data/enrichment-merge.js';
@@ -12,6 +12,7 @@ import { spacePage } from './space-page.js';
 import { paneEnabled, loadPane, clearPane, movePane, initPane, pageLink } from './pane.js';
 import { REPO, formatEditDate, detectFromText, problemReason, liveCompareRows, evidenceByType, weakEvidence, sourceLinks } from './admin-lib.js';
 import { WORKSHOP_TYPES } from '../js/data/workshop-types.js';
+import { ISSUE_KINDS } from '../js/shared/issue-patterns.js';
 import {
   FIELDS, currentValue, proposalValue, displayValue, isEmptyValue, sameValue, isImportantEmpty, fillRates,
   groupBySpace, buildQueue, planDecision, lockedSpaces, spaceLock, spaceLabel, findSpaceId,
@@ -101,7 +102,7 @@ function syncOk() { bar.enable('ok', !!page.rows.querySelector('tr[data-key].dif
 
 // ─── Laden ───────────────────────────────────────────────────────────────
 async function loadIssues() {
-  const [upd, wsd, wkd] = await Promise.all([listIssues('data-update'), listIssues('workshop-data'), listIssues('weekly-data')]);
+  const [upd, wsd, wkd] = await Promise.all([ISSUE_KINDS.calendar, ISSUE_KINDS.workshops, ISSUE_KINDS.weekly].map(k => listIssues(k.label)));
   const byKind = { workshops: wsd, calendar: upd, spaceapi: upd, weekly: wkd, disabled: upd };
   state.bodies = {};
   for (const i of [...upd, ...wsd, ...wkd]) state.bodies[i.number] = i.body || '';

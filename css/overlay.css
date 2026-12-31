@@ -198,11 +198,6 @@
 
 .embed-tab-intro {
   margin: 0;
-  font-size: var(--fs-m);
-  line-height: 1.5;
-}
-
-.embed-tab-intro {
   padding: 4px 0 2px;   /* war 16px 0: Infozeile direkt unter den Reitern rückt näher heran; unten nur noch ein Hauch, Abstand macht der nächste Block */
   font-size: 1em;
   line-height: 1.6;

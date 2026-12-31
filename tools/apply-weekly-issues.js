@@ -10,27 +10,19 @@
 
 import fs from 'fs';
 import path from 'path';
-import { validateProposal, rejectionComment } from '../tests/validate-enrichment.js';
-import { isValidDate } from '../tests/validate-locations.js';
+import { validateProposal, rejectionComment } from './lib/validate-enrichment.js';
+import { isValidDate } from './lib/validate-locations.js';
 import { stampLocationsFile } from './lib/edit-stamp.js';
-import { closeOrDefer } from './lib/issue-close.js';
-import { RE_ID, RE_JSON, WEEKLY_PREFIX } from '../js/shared/issue-patterns.js';
+import { closeOrDefer, rejectIssue } from './lib/issue-close.js';
+import { ISSUE_KINDS, isOk } from '../js/shared/issue-patterns.js';
+import { readWeekly } from '../js/shared/issue-readers.js';
 import { ROOT, gh, argNumber, isMain } from './lib/run.js';
-export { WEEKLY_PREFIX as TITLE_PREFIX };
+export const TITLE_PREFIX = ISSUE_KINDS.weekly.prefix;
 
 
-/** @returns {{issueNumber:number, spaceId:number, weekly?:{weekday:number,time:number}, init?:number}|null} */
-export function parseIssue(issue) {
-  if (!(issue.title || '').startsWith(WEEKLY_PREFIX)) return null;
-  const id = (issue.body || '').match(RE_ID), js = (issue.body || '').match(RE_JSON);
-  if (!id || !js) return null;
-  let v;
-  try { v = JSON.parse(js[1]); } catch { return null; }
-  const out = { issueNumber: issue.number, spaceId: parseInt(id[1], 10) };
-  if (v.weekly === null) out.weekly = null;   // „kein weekly“ (Admin): Treffen entfernen
-  else if (v.weekly) out.weekly = { weekday: v.weekly.weekday, time: v.weekly.time };
-  if (v['space.init'] !== undefined) out.init = v['space.init'];
-  return out.weekly !== undefined || out.init !== undefined ? out : null;
+export function weeklyProposal(issue) {
+  const v = readWeekly(issue);
+  return v && { issueNumber: issue.number, ...v };
 }
 
 /** Treffen setzen bzw. (weekly: null) entfernen; ein dadurch leerer Eintrag verschwindet. Nur Felder, die im Vorschlag stehen, werden angefasst. */
@@ -52,8 +44,6 @@ export function validateWeekly(p, enrichment, knownIds) {
   return errs;
 }
 
-const hasOk = i => (i.labels || []).some(l => (typeof l === 'string' ? l : l?.name) === 'ok');
-
 async function main() {
   const args = process.argv.slice(2);
   const applyMode = args.includes('--apply'), onlyOk = args.includes('--only-ok');
@@ -62,10 +52,10 @@ async function main() {
   console.log(`Modus: ${applyMode ? 'APPLY' : 'Dry-Run (--apply zum Anwenden)'}${onlyOk ? ' · nur Label "ok"' : ''}\n`);
 
   let issues;
-  try { issues = JSON.parse(gh('issue', 'list', '--label', 'weekly-data', '--state', 'open', '--json', 'number,title,body,labels', '--limit', '200')); }
+  try { issues = JSON.parse(gh('issue', 'list', '--label', ISSUE_KINDS.weekly.label, '--state', 'open', '--json', 'number,title,body,labels', '--limit', '200')); }
   catch (err) { console.error('Fehler beim Laden der Issues (gh CLI verfügbar?):', err.message); process.exit(1); }
-  if (onlyOk) issues = issues.filter(hasOk);
-  let parsed = issues.map(parseIssue).filter(Boolean);
+  if (onlyOk) issues = issues.filter(isOk);
+  let parsed = issues.map(weeklyProposal).filter(Boolean);
   if (targetId) parsed = parsed.filter(p => p.spaceId === targetId);
   if (!parsed.length) { console.log('Keine passenden Issues.'); return; }
 
@@ -81,9 +71,7 @@ async function main() {
       console.log(`❌ #${p.issueNumber}: ${invalid.join('; ')} — übersprungen`);
       if (applyMode) {
         try {
-          gh('issue', 'comment', String(p.issueNumber), '--body', rejectionComment(invalid));
-          gh('issue', 'edit', String(p.issueNumber), '--remove-label', 'ok');
-          gh('api', 'repos/{owner}/{repo}/issues/' + p.issueNumber + '/labels', '-X', 'POST', '-f', 'labels[]=problem');
+          rejectIssue(p.issueNumber, rejectionComment(invalid));
         } catch (err) { console.error(`   Kommentar/Label fehlgeschlagen: ${err.message.split('\n')[0]}`); }
       }
       continue;

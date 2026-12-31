@@ -1,15 +1,15 @@
-// tests/validate-enrichment.js
+// tools/lib/validate-enrichment.js
 // Validiert loc-enrichment.json (die Datei, in die alle Bots/Apply-Workflows schreiben) — keine externen Abhängigkeiten.
-// Läuft mit: node tests/validate-enrichment.js   (auch Teil von: npm run validate)
+// Läuft mit: node tools/lib/validate-enrichment.js   (auch Teil von: npm run validate)
 
 import { readFileSync } from 'fs';
 import { fileURLToPath, pathToFileURL } from 'url';
 import path from 'path';
-import { WORKSHOP_TYPES } from '../js/data/workshop-types.js';
+import { WORKSHOP_TYPES } from '../../js/data/workshop-types.js';
 
-const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
-import { ADAPTERS as STATUS_ADAPTERS } from '../tools/lib/status-adapters.js';
+import { ADAPTERS as STATUS_ADAPTERS } from './status-adapters.js';
 const ALLOWED_FIELDS = new Set(['workshops', 'events', 'spaceapi', 'weekly']); // dates gehören in locations.json
 
 /** true bei einer http(s)-URL ohne Leerzeichen (z. B. „https: //x“ ist ungültig) */

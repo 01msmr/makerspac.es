@@ -6,7 +6,9 @@ import { WORKSHOP_TYPES } from '../js/data/workshop-types.js';
 import { WEEKDAY_NAMES } from '../js/data/date-utils.js';
 import { detectTypesLoose } from '../js/data/workshop-keywords.js';
 import { calculateDistance, distanceMeters, normalizePostcode, houseNumber } from '../js/shared/place.js';
-import { RE_ID, RE_JSON, RE_WORKSHOPS, RE_EVENTS, RE_WEBSITE, RE_APPROVED, RE_REPLACE, RE_CONFIDENCE, OK_LABEL, PROBLEM_LABEL, SPACEAPI_PREFIX, hasLabel, REPO } from '../js/shared/issue-patterns.js';
+import { RE_ID, RE_JSON, RE_WORKSHOPS, RE_EVENTS, RE_WEBSITE, RE_REPLACE, RE_CONFIDENCE, OK_LABEL, PROBLEM_LABEL, ISSUE_KINDS, hasLabel, isOk, isApproved, REPO } from '../js/shared/issue-patterns.js';
+import { readSpaceapi, readWorkshops, readCalendar, readWeekly, readDisabled, readShares } from '../js/shared/issue-readers.js';
+import { hostOf } from '../js/shared/host.js';
 export { REPO, OK_LABEL, PROBLEM_LABEL };
 
 
@@ -21,49 +23,35 @@ export const assigneesOf = issue => (issue?.assignees || []).map(a => a?.login).
 
 
 
+/** Was jeder Vorschlag außer seinen Werten mitbringt (REST-Objekt) */
+const metaOf = issue => ({
+  number: issue.number, title: issue.title,
+  ok: isOk(issue), problem: hasLabel(issue, PROBLEM_LABEL),
+  url: issue.html_url, assignees: assigneesOf(issue), updated: Date.parse(issue.updated_at) || 0,
+});
+const websiteOf = issue => (issue.body || '').match(RE_WEBSITE)?.[1] ?? '';
+
 /** @returns {{ number:number, title:string, spaceId:number, endpoint:string, ok:boolean, url:string } | null} */
-export function parseIssue(issue) {
-  if (!issue?.title?.startsWith(SPACEAPI_PREFIX) || issue.pull_request) return null;
-  const body = issue.body || '';
-  const id = body.match(RE_ID);
-  const js = body.match(RE_JSON);
-  if (!id || !js) return null;
-  let endpoint;
-  try { endpoint = JSON.parse(js[1]).spaceapi?.endpoint; } catch { return null; }
-  if (typeof endpoint !== 'string' || !endpoint.startsWith('http')) return null;
-  return {
-    number: issue.number, title: issue.title, spaceId: parseInt(id[1], 10), endpoint,
-    ok: hasLabel(issue, OK_LABEL),
-    problem: hasLabel(issue, PROBLEM_LABEL),
-    url: issue.html_url, assignees: assigneesOf(issue),
-    updated: Date.parse(issue.updated_at) || 0,
-  };
+export function parseSpaceapiIssue(issue) {
+  const v = readSpaceapi(issue);
+  return v && { ...metaOf(issue), ...v };
 }
 
-/** Schalter je Space (Häkchen im Admin): Issue mit JSON-Block {feld: wert}. SSOT, auch für tools/apply-disabled-issues.js */
-const switchParser = (prefix, field, valid) => issue => {
-  if (!issue?.title?.startsWith(prefix) || issue.pull_request) return null;
-  const id = (issue.body || '').match(RE_ID), js = (issue.body || '').match(RE_JSON);
-  if (!id || !js) return null;
-  let value;
-  try { value = JSON.parse(js[1])[field]; } catch { return null; }
-  if (!valid(value)) return null;
-  const has = n => hasLabel(issue, n);
-  return {
-    number: issue.number, title: issue.title, spaceId: parseInt(id[1], 10), [field]: value, reason: (issue.body.match(/^\*\*Grund:\*\* (.+)$/m) || [])[1] || '',
-    ok: has(OK_LABEL), problem: has(PROBLEM_LABEL), url: issue.html_url, assignees: assigneesOf(issue), updated: Date.parse(issue.updated_at) || 0,
-  };
+/** Schalter je Space (Häkchen im Admin), dazu der Grund aus dem Text */
+const switchParser = read => issue => {
+  const v = read(issue);
+  return v && { ...metaOf(issue), ...v, reason: (issue.body.match(/^\*\*Grund:\*\* (.+)$/m) || [])[1] || '' };
 };
-export const parseDisabledIssue = switchParser('Deaktiviert:', 'disabled', v => typeof v === 'boolean');
-export const parseSharesIssue = switchParser('Teilt Räume:', 'sharesWith', v => Array.isArray(v) && v.every(Number.isInteger));
+export const parseDisabledIssue = switchParser(readDisabled);
+export const parseSharesIssue = switchParser(readShares);
 /** Setzt den Wert im JSON-Block; null = kein Block */
 const replaceSwitch = field => (body, value) => (RE_JSON.test(body) ? body.replace(RE_JSON, () => '```json\n' + JSON.stringify({ [field]: value }) + '\n```') : null);
 export const replaceDisabled = replaceSwitch('disabled');
 export const replaceShares = replaceSwitch('sharesWith');
 
 // ─── Neue Spaces („Neuer Space:“-Issues, Label new-space) — Reiter „Kandidaten“, übernommen von tools/apply-newspace-issues.js ───
-export const NEW_PREFIX = 'Neuer Space:';
-export const NEW_LABEL = 'new-space';
+export const NEW_PREFIX = ISSUE_KINDS.newSpace.prefix;
+export const NEW_LABEL = ISSUE_KINDS.newSpace.label;
 export { SPACE_STYLES };
 /** [Wert in loc-enrichment, deutsch]: Montag zuerst, Sonntag = 0 */
 export const WEEKDAY_CHOICES = [['1', 'Montag'], ['2', 'Dienstag'], ['3', 'Mittwoch'], ['4', 'Donnerstag'], ['5', 'Freitag'], ['6', 'Samstag'], ['0', 'Sonntag']];
@@ -238,8 +226,6 @@ export function replaceEndpoint(body, endpoint) {
 
 export { distanceMeters };
 
-const host = u => { try { return new URL(u).hostname.replace(/^www\./, '').toLowerCase(); } catch { return ''; } };
-
 /**
  * Vergleichszeilen „Aktuell“ vs. „Vorschlag“.
  * @param {object|undefined} loc      Eintrag aus locations.json
@@ -260,7 +246,7 @@ export function buildComparison(loc, current, data, endpoint) {
     { label: 'Stadt', ours: loc?.loc?.city ?? dash, proposed: data?.location?.address ?? dash, differs: false },
     editedRow(loc),
     { label: 'Website', ours: loc?.link?.url ?? dash, proposed: data?.url ?? dash,
-      differs: !!data?.url && host(data.url) !== host(loc?.link?.url ?? '') },
+      differs: !!data?.url && hostOf(data.url) !== hostOf(loc?.link?.url ?? '') },
     { label: 'Koordinaten', ours: loc?.loc ? `${loc.loc.lat}, ${loc.loc.long}` : dash,
       proposed: lat != null ? `${lat}, ${lon}${dist != null ? ` (${dist} m)` : ''}` : dash,
       differs: dist != null && dist > 300 },
@@ -323,25 +309,14 @@ export function evidenceByType(evidence) {
 
 /** @returns {{number:number,title:string,spaceId:number,workshops:string[],ok:boolean,url:string,updated:number,website:string,rows:object[],evidence:string}|null} */
 export function parseWorkshopIssue(issue) {
-  if (!issue?.title?.startsWith('[Workshop-Daten]') || issue.pull_request) return null;
+  const v = readWorkshops(issue);
+  if (!v?.valid) return null;
+  const { valid, ...values } = v;
   const body = issue.body || '';
-  const id = body.match(RE_ID);
-  const js = body.match(RE_WORKSHOPS);
-  if (!id || !js) return null;
-  let workshops;
-  try { workshops = JSON.parse(js[1]); } catch { return null; }
-  const replace = RE_REPLACE.test(body);
-  if (!Array.isArray(workshops) || (workshops.length === 0 && !replace) || workshops.some(w => typeof w !== 'string')) return null;
   const rows = body.split('\n').map(l => l.match(RE_ROW)).filter(Boolean)
     .map(m => ({ type: m[1], keywords: m[2], confidence: m[3], sources: m[4] }));
   const ev = body.match(/### Evidenz\s*([\s\S]*?)(?=\n### |\n```|$)/);
-  return {
-    number: issue.number, title: issue.title, spaceId: parseInt(id[1], 10), workshops, replace,
-    ok: RE_APPROVED.test(body) || hasLabel(issue, OK_LABEL),
-    problem: hasLabel(issue, PROBLEM_LABEL),
-    url: issue.html_url, assignees: assigneesOf(issue), updated: Date.parse(issue.updated_at) || 0,
-    website: body.match(RE_WEBSITE)?.[1] ?? '', rows, evidence: ev ? ev[1].trim() : '',
-  };
+  return { ...metaOf(issue), ...values, ok: isApproved(issue), website: websiteOf(issue), rows, evidence: ev ? ev[1].trim() : '' };
 }
 
 /** "3d, laser;wood" → {list, invalid}; list nur mit gültigen, eindeutigen Typen */
@@ -408,20 +383,10 @@ export function parseScanComment(body, scanId) {
 
 /** @returns {{number:number,title:string,spaceId:number,events:string,ok:boolean,url:string,updated:number,website:string,confidence:string}|null} */
 export function parseCalendarIssue(issue) {
-  if (!issue?.title?.startsWith('Kalenderlink:') || issue.pull_request) return null;
-  const body = issue.body || '';
-  const id = body.match(RE_ID);
-  const ev = body.match(RE_EVENTS);
-  const replace = RE_REPLACE.test(body);
-  // leere URL ist nur im Modus „ersetzen“ gültig (= Kalenderlink entfernen); ohne Fund (null) → Listen-Reiter
-  if (!id || !ev || (ev[1] === '' ? !replace : !/^https?:\/\//.test(ev[1]))) return null;
-  return {
-    number: issue.number, title: issue.title, spaceId: parseInt(id[1], 10), events: ev[1], replace,
-    ok: hasLabel(issue, OK_LABEL),
-    problem: hasLabel(issue, PROBLEM_LABEL),
-    url: issue.html_url, assignees: assigneesOf(issue), updated: Date.parse(issue.updated_at) || 0,
-    website: body.match(RE_WEBSITE)?.[1] ?? '', confidence: body.match(RE_CONFIDENCE)?.[1]?.toLowerCase() ?? '',
-  };
+  const v = readCalendar(issue);   // ohne Fund (kein Block) → Listen-Reiter
+  if (!v?.valid) return null;
+  const { valid, ...values } = v;
+  return { ...metaOf(issue), ...values, website: websiteOf(issue), confidence: issue.body.match(RE_CONFIDENCE)?.[1]?.toLowerCase() ?? '' };
 }
 
 /**
@@ -449,23 +414,13 @@ export function formatWeekly(w) {
 
 /** @returns {{number,title,spaceId,weekly?,init?,ok,problem,url,updated,website}|null} */
 export function parseWeeklyIssue(issue) {
-  if (!issue?.title?.startsWith('Treffen-Daten:') || issue.pull_request) return null;
-  const body = issue.body || '';
-  const id = body.match(RE_ID), js = body.match(RE_JSON);
-  if (!id || !js) return null;
-  let v;
-  try { v = JSON.parse(js[1]); } catch { return null; }
-  // `"weekly": null` = Treffen entfernen (vom Admin geschrieben: „kein weekly“)
-  const weekly = v.weekly === null ? null : (v.weekly && Number.isInteger(v.weekly.weekday) ? { weekday: v.weekly.weekday, time: v.weekly.time } : undefined);
-  const init = Number.isInteger(v['space.init']) ? v['space.init'] : undefined;
+  const v = readWeekly(issue);
+  if (!v) return null;
+  // `"weekly": null` = Treffen entfernen (vom Admin geschrieben: „kein weekly“); Unbrauchbares zählt nicht als Angabe
+  const weekly = v.weekly === null || Number.isInteger(v.weekly?.weekday) ? v.weekly : undefined;
+  const init = Number.isInteger(v.init) ? v.init : undefined;
   if (weekly === undefined && init === undefined) return null;
-  return {
-    number: issue.number, title: issue.title, spaceId: parseInt(id[1], 10), weekly, init,
-    ok: hasLabel(issue, OK_LABEL),
-    problem: hasLabel(issue, PROBLEM_LABEL),
-    url: issue.html_url, assignees: assigneesOf(issue), updated: Date.parse(issue.updated_at) || 0, website: body.match(RE_WEBSITE)?.[1] ?? '',
-    evidence: weeklyEvidence(body),
-  };
+  return { ...metaOf(issue), spaceId: v.spaceId, weekly, init, website: websiteOf(issue), evidence: weeklyEvidence(issue.body || '') };
 }
 
 /** Zeilen der „Gefunden“-Tabelle (| Was | Wert | Confidence | Quelle |) → [{what, value, confidence, source}] */
@@ -602,15 +557,15 @@ export function classifyItem(item) {
   // vor allen Titel-Regeln: Fremdes landet nie bei den eigenen Vorschlägen. Offene Änderungen stehen beim Space (Reiter „Spaces“)
   if (externalUpdate(item)) return null;
   if (isFormIssue(item)) return hasLabel(item, 'update-space') ? 'update' : 'add';
-  if (title.startsWith(SPACEAPI_PREFIX) || title.startsWith('[Workshop-Daten]')) return null;
+  if (title.startsWith(ISSUE_KINDS.spaceapi.prefix) || title.startsWith(ISSUE_KINDS.workshops.prefix)) return null;
   if (title.startsWith(NEW_PREFIX)) {   // nur mit Label (setzen kann es nur, wer Schreibrechte hat)
     const p = parseNewSpaceIssue(item);
     return !p ? 'data' : !p.labelled ? 'other' : p.ok ? null : 'candidate';
   }
-  if (title.startsWith('Deaktiviert:')) return parseDisabledIssue(item) ? null : 'data';
-  if (title.startsWith('Kalenderlink:')) return parseCalendarIssue(item) ? null : 'calendar0';
-  if (title.startsWith('Treffen-Daten:')) return parseWeeklyIssue(item) ? null : 'data';
-  if (title.startsWith('Datenvorschlag:')) return 'data';
+  if (title.startsWith(ISSUE_KINDS.disabled.prefix)) return parseDisabledIssue(item) ? null : 'data';
+  if (title.startsWith(ISSUE_KINDS.calendar.prefix)) return parseCalendarIssue(item) ? null : 'calendar0';
+  if (title.startsWith(ISSUE_KINDS.weekly.prefix)) return parseWeeklyIssue(item) ? null : 'data';
+  if (title.startsWith(ISSUE_KINDS.suggestion.prefix)) return 'data';
   if (hasLabel(item, 'add-space')) return 'add';
   if (hasLabel(item, 'update-space')) return 'update';
   return 'other';

@@ -56,6 +56,7 @@ const STATIC_ASSETS = [
   '/js/map/tile-loader.js',
   '/js/data/data-preload.js',
   '/js/shared/toast.js',
+  '/js/shared/host.js',
   '/js/data/date-utils.js',
   '/js/shared/app-context.js',
   '/js/shared/error-monitor.js',

@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseWeeklyIssue, parseWeeklyInput, replaceWeekly } from '../admin/admin-lib.js';
-import { parseIssue as applyParse, applyWeeklyChanges, validateWeekly } from '../tools/apply-weekly-issues.js';
+import { weeklyProposal, applyWeeklyChanges, validateWeekly } from '../tools/apply-weekly-issues.js';
 import { validateValue, weeklyTextOf, proposalValue, displayValue, planDecision, groupBySpace } from '../admin/spaces-lib.js';
 import { diffSpaces } from '../tools/lib/changelog.js';
 
@@ -22,7 +22,7 @@ test('1: Admin-Parser — "weekly": null ist ein gültiger Vorschlag (Treffen en
 });
 
 test('2: Apply — weekly: null entfernt das Treffen; leerer Eintrag verschwindet; Vorschläge ohne weekly lassen es unberührt', () => {
-  assert.equal(applyParse(issue('{"weekly": null}')).weekly, null);
+  assert.equal(weeklyProposal(issue('{"weekly": null}')).weekly, null);
   const enr = { 48: { events: 'https://e.example', weekly: { weekday: 2, time: 1900 } }, 50: { weekly: { weekday: 1, time: 1800 } }, 51: { weekly: { weekday: 3, time: 2000 } } };
   applyWeeklyChanges(enr, [{ issueNumber: 1, spaceId: 48, weekly: null }, { issueNumber: 2, spaceId: 50, weekly: null }, { issueNumber: 3, spaceId: 51, init: 19840101 }]);
   assert.deepEqual(enr[48], { events: 'https://e.example' });                // nur weekly weg

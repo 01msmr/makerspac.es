@@ -1,8 +1,9 @@
 // @ts-check
 // submission-check.js — dieselbe Vorprüfung für Formular und Admin-Karte: was hier durchgeht, soll der Übernahme-Ablauf nicht abweisen.
-// Grenzen und Muster wie in tests/validate-locations.js (das die Grenzen von hier nimmt).
+// Grenzen und Muster wie in tools/lib/validate-locations.js (das die Grenzen von hier nimmt).
 
 import { isHouseNumber, isPostcode, normalizePostcode } from './place.js';
+import { hostOf } from './host.js';
 
 /** Europa + Ukraine */
 export const BOUNDS = { latMin: 34, latMax: 72, longMin: -11, longMax: 45 };
@@ -27,7 +28,8 @@ export const pairIncomplete = (/** @type {string} */ a, /** @type {string} */ b)
 
 /** Anzeigetext, wie ihn die Daten führen: die Domain ohne „www.“ (leer, solange die Adresse noch keine ist) */
 export const linkTextOf = (/** @type {string} */ url) => {
-  try { const host = new URL(url).hostname.replace(/^www\./, ''); return host.includes('.') ? host : ''; } catch { return ''; }
+  const host = hostOf(url);
+  return host.includes('.') ? host : '';
 };
 
 const isUrl = text => /^https?:\/\/[^\s<>"]+\.[^\s<>"]+$/.test(text);

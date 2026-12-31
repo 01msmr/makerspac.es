@@ -8,7 +8,7 @@
     "test:browser": "node --test --test-reporter=spec 'tests/browser/*.test.js'",
     "visual": "node tools/visual-diff.js",
     "perf": "node tools/measure-start.js",
-    "validate": "node tests/validate-locations.js && node tests/validate-enrichment.js",
+    "validate": "node tools/lib/validate-locations.js && node tools/lib/validate-enrichment.js",
     "validate:ci": "npm run validate && npm run generate && node --test --test-reporter=spec 'tests/*.test.js'"
   },
   "devDependencies": {

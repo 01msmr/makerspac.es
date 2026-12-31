@@ -11,13 +11,14 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { execFileSync } from 'child_process';
-import { validateProposal, rejectionComment } from '../tests/validate-enrichment.js';
+import { validateProposal, rejectionComment } from './lib/validate-enrichment.js';
 import { stampLocationsFile } from './lib/edit-stamp.js';
-import { closeOrDefer } from './lib/issue-close.js';
-import { RE_ID, RE_EVENTS, RE_WEBSITE, RE_REPLACE, RE_CONFIDENCE } from '../js/shared/issue-patterns.js';
+import { closeOrDefer, rejectIssue } from './lib/issue-close.js';
+import { RE_ID, RE_EVENTS, RE_WEBSITE, RE_CONFIDENCE, ISSUE_KINDS, isOk } from '../js/shared/issue-patterns.js';
+import { readCalendar } from '../js/shared/issue-readers.js';
 import { openIssues, argNumber, isMain } from './lib/run.js';
 
+const { prefix: PREFIX, label: LABEL } = ISSUE_KINDS.calendar;
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
@@ -32,7 +33,7 @@ const targetId = argNumber('--id');
 
 // === GitHub Issues laden ===
 
-const fetchIssues = () => openIssues('data-update', 200);
+const fetchIssues = () => openIssues(LABEL, 200);
 
 // === Issue-Body parsen ===
 
@@ -40,28 +41,13 @@ const fetchIssues = () => openIssues('data-update', 200);
 // Ohne diese Zeile wird ein vorhandener Link nie überschrieben (nur Lücken füllen).
 const RE_ALTERNATIVES = /### (?:Weitere gefundene Links|Kein eigener Kalender.*)\n\|[^\n]+\n\|[^\n]+\n([\s\S]*?)(?:\n###|\n---|\n$)/;
 
-export function parseIssue(issue) {
-  if (!issue.title.startsWith('Kalenderlink:')) return null;
-
-  const idMatch     = issue.body.match(RE_ID);
-  const eventsMatch = issue.body.match(RE_EVENTS);
-
-  if (!idMatch) return null;     // Kein ID-Block — kaputtes Issue
-  if (!eventsMatch) return null; // Kein JSON-Block — calendar_url war null
-
-  const replace = RE_REPLACE.test(issue.body);
-  if (eventsMatch[1] === '' && !replace) return null; // leere URL ist nur im Modus „ersetzen“ gültig (= entfernen)
-
-  return {
-    issueNumber : issue.number,
-    spaceId     : parseInt(idMatch[1], 10),
-    eventsUrl   : eventsMatch[1],
-    replace,
-  };
+export function calendarProposal(issue) {
+  const v = readCalendar(issue);
+  return v && { issueNumber: issue.number, spaceId: v.spaceId, eventsUrl: v.events, replace: v.replace };
 }
 
-function parseIssueFullInfo(issue) {
-  if (!issue.title.startsWith('Kalenderlink:')) return null;
+function calendarReport(issue) {
+  if (!issue.title.startsWith(PREFIX)) return null;
 
   const idMatch         = issue.body.match(RE_ID);
   const websiteMatch    = issue.body.match(RE_WEBSITE);
@@ -77,7 +63,7 @@ function parseIssueFullInfo(issue) {
 
   return {
     issueNumber : issue.number,
-    name        : issue.title.replace('Kalenderlink: ', ''),
+    name        : issue.title.replace(`${PREFIX} `, ''),
     spaceId     : idMatch ? parseInt(idMatch[1], 10) : null,
     website     : websiteMatch ? websiteMatch[1] : '?',
     eventsUrl   : eventsMatch ? eventsMatch[1] : null,
@@ -106,7 +92,7 @@ async function main() {
 
   // 2. Report
   if (reportMode) {
-    const all = issues.map(parseIssueFullInfo).filter(Boolean);
+    const all = issues.map(calendarReport).filter(Boolean);
 
     const noUrl       = all.filter(i => !i.eventsUrl);
     const lowConf     = all.filter(i => i.eventsUrl && i.confidence === 'low');
@@ -134,9 +120,8 @@ async function main() {
   }
 
   // Parsen (Apply-Modus)
-  const hasOk = i => (i.labels || []).some(l => l.name === 'ok');
-  const kalenderIssues = issues.filter(i => i.title.startsWith('Kalenderlink:')).filter(i => !onlyOk || hasOk(i));
-  let parsed = kalenderIssues.map(parseIssue).filter(Boolean);
+  const kalenderIssues = issues.filter(i => i.title.startsWith(PREFIX)).filter(i => !onlyOk || isOk(i));
+  let parsed = kalenderIssues.map(calendarProposal).filter(Boolean);
 
   if (targetId) {
     parsed = parsed.filter(p => p.spaceId === targetId);
@@ -244,10 +229,7 @@ async function main() {
     stats.errors++;
     if (applyMode) {
       try {
-        const cwd = path.join(__dirname, '..');
-        execFileSync('gh', ['issue', 'comment', String(item.issueNumber), '--body', rejectionComment(invalid)], { cwd, stdio: 'pipe' });
-        execFileSync('gh', ['issue', 'edit', String(item.issueNumber), '--remove-label', 'ok'], { cwd, stdio: 'pipe' });
-        execFileSync('gh', ['api', 'repos/{owner}/{repo}/issues/' + item.issueNumber + '/labels', '-X', 'POST', '-f', 'labels[]=problem'], { cwd, stdio: 'pipe' });
+        rejectIssue(item.issueNumber, rejectionComment(invalid));
       } catch (err) { console.error(`   Kommentar/Label fehlgeschlagen: ${err.message}`); }
     }
   }
@@ -301,7 +283,7 @@ async function main() {
   console.log(`Fehler:              ${stats.errors}`);
 }
 
-// Nur bei direktem Aufruf starten (Tests importieren parseIssue)
+// Nur bei direktem Aufruf starten (Tests importieren calendarProposal)
 if (isMain(import.meta.url)) {
   main().catch(err => {
     console.error('Fataler Fehler:', err);

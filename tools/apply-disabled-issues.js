@@ -9,6 +9,7 @@
 import fs from 'fs';
 import path from 'path';
 import { parseDisabledIssue, parseSharesIssue } from '../admin/admin-lib.js';
+import { ISSUE_KINDS, OK_LABEL } from '../js/shared/issue-patterns.js';
 import { stampLocationsFile } from './lib/edit-stamp.js';
 import { closeOrDefer } from './lib/issue-close.js';
 import { ROOT, gh, isMain } from './lib/run.js';
@@ -25,7 +26,7 @@ function main() {
   const applyMode = process.argv.includes('--apply');
   console.log(`=== Apply Deaktiviert ===\nModus: ${applyMode ? 'APPLY' : 'Dry-Run (--apply zum Anwenden)'}\n`);
   let issues;
-  try { issues = JSON.parse(gh('issue', 'list', '--label', 'data-update', '--label', 'ok', '--state', 'open', '--json', 'number,title,body,labels', '--limit', '200')); }
+  try { issues = JSON.parse(gh('issue', 'list', '--label', ISSUE_KINDS.disabled.label, '--label', OK_LABEL, '--state', 'open', '--json', 'number,title,body,labels', '--limit', '200')); }
   catch (err) { console.error('Fehler beim Laden der Issues (gh CLI verfügbar?):', err.message); process.exit(1); }
   const file = path.join(ROOT, 'locations.json');
   const ids = new Set(JSON.parse(fs.readFileSync(file, 'utf8')).map(l => l.ID));

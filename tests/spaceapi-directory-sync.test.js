@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import {
   normalizeUrl, matchSpace, buildProposals, isAlreadyProposed, buildIssueBody,
 } from '../tools/spaceapi-directory-sync.js';
-import { parseIssue, applyProposal } from '../tools/apply-spaceapi-issues.js';
+import { spaceapiProposal, applyProposal } from '../tools/apply-spaceapi-issues.js';
 
 const loc = (ID, name, url, lat, long) => ({ ID, name, link: { url, text: '' }, loc: { lat, long } });
 
@@ -134,13 +134,13 @@ test('isAlreadyProposed: ID 2 kollidiert nicht mit ID 234', () => {
 test('parseIssue liest ID und vorgeschlagene URL aus buildIssueBody', () => {
   const p = { id: 7, name: 'Werkraum', current: null, proposed: 'https://www.werkraum.space/spaceapi/current/', reason: 'location', open: false, alternatives: [] };
   assert.deepEqual(
-    parseIssue({ number: 42, title: 'SpaceAPI: Werkraum', body: buildIssueBody(p) }),
+    spaceapiProposal({ number: 42, title: 'SpaceAPI: Werkraum', body: buildIssueBody(p) }),
     { issueNumber: 42, spaceId: 7, endpoint: 'https://www.werkraum.space/spaceapi/current/' },
   );
 });
 
 test('parseIssue ignoriert fremde data-update-Issues', () => {
-  assert.equal(parseIssue({ number: 1, title: 'Kalenderlink: X', body: '**ID:** 3' }), null);
+  assert.equal(spaceapiProposal({ number: 1, title: 'Kalenderlink: X', body: '**ID:** 3' }), null);
 });
 
 test('applyProposal setzt spaceapi.endpoint und erhält andere Felder', () => {

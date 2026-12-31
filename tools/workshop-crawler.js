@@ -22,6 +22,8 @@ import { loadMergedLocations, loadSpaceIssues, decideProposal, closeSuperseded }
 import { fetchWithRetry, fetchWithTimeout, htmlToText } from './lib/web.js';
 import { sleep, argNumber, isMain } from './lib/run.js';
 import { createIssue } from './lib/issues.js';
+import { ISSUE_KINDS } from '../js/shared/issue-patterns.js';
+import { bareHost } from '../js/shared/host.js';
 
 // Enrichment-Datei
 const ENRICHMENT_FILE = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'loc-enrichment.json');
@@ -38,7 +40,7 @@ const PARALLEL_SPACES = 8;          // verschiedene Websites gleichzeitig; je We
 const MAX_LINKED_PAGES = 12;        // von der Startseite verlinkte Ausstattungs-Seiten je Space
 const MAX_NET_ERRORS = 3;           // so viele Netzfehler in Folge → Website nicht weiter abfragen
 const DELAY_BETWEEN_SUBPAGES_MS = 300;
-const ISSUE_LABEL = 'workshop-data';
+const { label: ISSUE_LABEL, prefix: TITLE_PREFIX } = ISSUE_KINDS.workshops;
 
 // Sub-Seiten die häufig Equipment/Ausstattung listen
 const EQUIPMENT_PATHS = [
@@ -159,7 +161,7 @@ export { htmlToText };
 
 /** Ausstattungs-Seiten, die die Startseite selbst verlinkt (gleiche Website oder Unteradresse wie wiki.…, ohne Doppelte und feste Pfade) */
 export function equipmentLinks(html, pageUrl, max = MAX_LINKED_PAGES) {
-  const host = u => u.hostname.replace(/^www\./, '');
+  const host = u => bareHost(u.hostname);
   const page = new URL(pageUrl), strong = new Set(), maybe = new Set();
   for (const [, , href, label] of html.matchAll(/<a\s[^>]*?href\s*=\s*(["'])(.*?)\1[^>]*>([\s\S]*?)<\/a>/gi)) {
     let url;
@@ -294,7 +296,7 @@ function buildIssueBody(space, detection) {
 }
 
 function createGitHubIssue(space, detection, supersedes = []) {
-  const title = `[Workshop-Daten] ${space.name} (#${space.ID})`;
+  const title = `${TITLE_PREFIX} ${space.name} (#${space.ID})`;
   let body = buildIssueBody(space, detection);
   if (supersedes.length) body = body.replace('### Gefundene Workshop-Typen', `**Ersetzt:** ${supersedes.map(n => '#' + n).join(', ')}\n\n### Gefundene Workshop-Typen`);
   return createIssue(title, body, ISSUE_LABEL);
@@ -342,7 +344,7 @@ export async function crawlSpace(space) {
   // 3. Sub-Seiten
   let links = [];
   try { links = equipmentLinks(homepageHtml, res.url || space.link.url); } catch { /* kaputte Adresse: nur feste Pfade */ }
-  const pages = [...links.map(u => { const l = new URL(u); return [u, (l.host.replace(/^www\./, '') === new URL(baseUrl).host.replace(/^www\./, '') ? '' : l.host) + l.pathname + l.search]; }), ...EQUIPMENT_PATHS.map(p => [baseUrl + p, p])];
+  const pages = [...links.map(u => { const l = new URL(u); return [u, (bareHost(l.host) === bareHost(new URL(baseUrl).host) ? '' : l.host) + l.pathname + l.search]; }), ...EQUIPMENT_PATHS.map(p => [baseUrl + p, p])];
   const seen = new Set([homepageText]);
   let netErrors = 0;
   for (const [url, p] of pages) {
@@ -397,7 +399,7 @@ async function main() {
     if (!spaces.length) { console.error(`ID ${targetId} nicht gefunden.`); process.exit(1); }
   }
   // Alle Spaces werden gecrawlt; ob ein Fund vorgeschlagen wird, entscheidet der INHALT (decideProposal), nicht die Existenz von Issues
-  const issuesBySpace = loadSpaceIssues({ label: ISSUE_LABEL, prefix: '[Workshop-Daten]', required: createIssues, root });
+  const issuesBySpace = loadSpaceIssues({ label: ISSUE_LABEL, prefix: TITLE_PREFIX, required: createIssues, root });
   if (missingOnly) {
     const open = s => (issuesBySpace.get(s.ID) || []).some(i => String(i.state).toUpperCase() === 'OPEN');
     // zuerst, was in „offen“ und beim Wochentag am häufigsten erscheint: SpaceAPI + Termin, dann eins davon, dann der Rest

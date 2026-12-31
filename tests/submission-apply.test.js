@@ -6,8 +6,8 @@ import path from 'node:path';
 import { planAdd, planUpdate, submittedValues } from '../tools/lib/submission.js';
 import { applySubmission } from '../tools/apply-submission.js';
 import { buildIssueBody, ISSUE_FIELDS } from '../js/overlay/space-submit.js';
-import { validateEntry } from './validate-locations.js';
-import { validateEnrichment } from './validate-enrichment.js';
+import { validateEntry } from '../tools/lib/validate-locations.js';
+import { validateEnrichment } from '../tools/lib/validate-enrichment.js';
 
 const TODAY = 20261201;
 const OLD = [{ name: 'Alt', ID: 10, loc: { lat: 52.5, long: 13.4, plz: '10115', city: 'Berlin', street: { name: 'Weg', number: '1', ext: 'a' }, country: 'Germany' },

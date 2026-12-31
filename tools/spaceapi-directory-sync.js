@@ -12,12 +12,14 @@
 import fs from 'fs';
 import path from 'path';
 import { execSync } from 'child_process';
-import { parseIssue } from './apply-spaceapi-issues.js';
+import { readSpaceapi } from '../js/shared/issue-readers.js';
+import { ISSUE_KINDS } from '../js/shared/issue-patterns.js';
 import { ROOT, isMain } from './lib/run.js';
 import { distanceMeters } from '../js/shared/place.js';
 import { normalizeUrl } from '../js/data/enrichment-merge.js';
 import { isValidSpaceApi } from './apply-spaceapi-issues.js';
 import { createIssue } from './lib/issues.js';
+import { hostOf } from '../js/shared/host.js';
 
 
 // === Konfiguration ===
@@ -26,16 +28,11 @@ const DIRECTORY_URL = 'https://directory.spaceapi.io/';
 const TIMEOUT_MS = 15000;
 const CONCURRENCY = 20;
 const MAX_MATCH_DISTANCE_M = 300;
-const ISSUE_LABEL = 'data-update';
-const TITLE_PREFIX = 'SpaceAPI:';
+const { label: ISSUE_LABEL, prefix: TITLE_PREFIX } = ISSUE_KINDS.spaceapi;
 
 // === Matching (pure) ===
 
 export { normalizeUrl };
-
-function hostOf(url) {
-  try { return new URL(url).hostname.toLowerCase().replace(/^www\./, ''); } catch { return null; }
-}
 
 /**
  * Ordnet einen Directory-Eintrag einem unserer Spaces zu.
@@ -131,7 +128,7 @@ export function buildIssueBody(p) {
 /** true, wenn es fuer diesen Space + URL schon ein Issue gibt (offen oder geschlossen) */
 export function isAlreadyProposed(issues, p) {
   return issues.some(issue => {
-    const parsed = parseIssue(issue);
+    const parsed = readSpaceapi(issue);
     return parsed?.spaceId === p.id && normalizeUrl(parsed.endpoint) === normalizeUrl(p.proposed);
   });
 }

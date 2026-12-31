@@ -10,14 +10,14 @@ import { COUNTRY } from '../shared/place.js';
 /** @typedef {{ geometry: { coordinates: [number, number] }, properties: Record<string, string> }} PhotonFeature */
 
 /** @type {Record<string, { name: string, center: LatLng }>} Länder des Formulars nach Kürzel; `center`: Suche von hier aus, solange kein Pin gesetzt ist */
-const COUNTRIES = Object.fromEntries(Object.entries(COUNTRY).map(([name, c]) => [c.code, { name, center: c.center }]));
+const BY_CODE = Object.fromEntries(Object.entries(COUNTRY).map(([name, c]) => [c.code, { name, center: c.center }]));
 const OPENPLZ_COUNTRIES = ['de', 'at', 'ch'];
 const OPENPLZ_MAX_PAGES = 5;
 const PHOTON_LANGS = ['de', 'en', 'fr', 'it'];
 const PLACE_TYPES = ['city', 'town', 'village', 'municipality', 'borough', 'suburb'];
 
 /** „Germany“ → „de“ */
-export const countryCode = name => Object.keys(COUNTRIES).find(code => COUNTRIES[code].name === name);
+export const countryCode = name => Object.keys(BY_CODE).find(code => BY_CODE[code].name === name);
 
 const distinct = values => [...new Set(values.filter(Boolean))];
 const distinctSorted = values => distinct(values).sort((a, b) => a.localeCompare(b));
@@ -37,7 +37,7 @@ async function photon(params, country) {
 
 /** Photon bevorzugt Treffer in der Nähe: Pin, sonst Landesmitte */
 function near(pin, country) {
-  const center = pin ?? COUNTRIES[country]?.center;
+  const center = pin ?? BY_CODE[country]?.center;
   return center ? { lat: String(center[0]), lon: String(center[1]) } : {};
 }
 
@@ -134,7 +134,7 @@ export async function addressAt([lat, lon]) {
     return {
       street: p.street, number: p.housenumber, postcode: p.postcode,
       city: p.city || p.town || p.village || p.municipality,
-      country: COUNTRIES[p.countrycode?.toLowerCase()]?.name ?? 'other',
+      country: BY_CODE[p.countrycode?.toLowerCase()]?.name ?? 'other',
     };
   } catch { return null; }
 }

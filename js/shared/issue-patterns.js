@@ -18,9 +18,24 @@ export const RE_CONFIDENCE = /\|\s*(high|medium|low)\s*\|/i;
 export const REPO = '01msmr/makerspac.es';
 export const OK_LABEL = 'ok';
 export const PROBLEM_LABEL = 'problem';   // gesetzt von den Apply-Skripten, wenn ein Vorschlag nicht übernommen werden konnte
-export const SPACEAPI_PREFIX = 'SpaceAPI:';
-export const WEEKLY_PREFIX = 'Treffen-Daten:';
+
+/** Arten von Vorschlägen: Titel-Präfix und Label je Art — nur hier (Admin, Crawler, Apply-Skripte lesen alle daraus) */
+export const ISSUE_KINDS = Object.freeze({
+  workshops:  { prefix: '[Workshop-Daten]', label: 'workshop-data' },
+  calendar:   { prefix: 'Kalenderlink:',    label: 'data-update' },
+  spaceapi:   { prefix: 'SpaceAPI:',        label: 'data-update' },
+  weekly:     { prefix: 'Treffen-Daten:',   label: 'weekly-data' },
+  disabled:   { prefix: 'Deaktiviert:',     label: 'data-update' },
+  sharesWith: { prefix: 'Teilt Räume:',     label: 'data-update' },
+  newSpace:   { prefix: 'Neuer Space:',     label: 'new-space' },
+  /** nur gelistet, nie automatisch übernommen */
+  suggestion: { prefix: 'Datenvorschlag:',  label: 'data-update' },
+});
 
 /** Trägt das Issue (REST- oder gh-Objekt) dieses Label? */
 export const hasLabel = (/** @type {{ labels?: (string | { name?: string })[] }} */ issue, /** @type {string} */ name) =>
   (issue?.labels || []).some(l => (typeof l === 'string' ? l : l?.name) === name);
+
+export const isOk = (/** @type {Parameters<typeof hasLabel>[0]} */ issue) => hasLabel(issue, OK_LABEL);
+/** Freigegeben = Checkbox angehakt ODER Label „ok“ (gesetzt von /admin/) */
+export const isApproved = (/** @type {Parameters<typeof hasLabel>[0] & { body?: string }} */ issue) => RE_APPROVED.test(issue.body || '') || isOk(issue);

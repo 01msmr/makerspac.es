@@ -116,7 +116,7 @@ node --test 'tests/*.test.js'   # Unit-Tests (vor jedem Push, ~8 s)
 npm run test:browser             # die wichtigsten Abläufe im echten Browser (~1,5 min; läuft vor jedem Deploy) — Umfang: siehe „Testumfang“
 npm run perf                     # Startarbeit auf gedrosselter CPU messen; Vergleich: npm run perf -- <Ordner-alt> .
 npm run visual                   # Bildvergleich mit origin/main (28 Ansichten, ~1 min; anderer Stand: npm run visual -- <commit>) — bei Umbauten Pflicht: „kein Unterschied“
-node tests/validate-locations.js # Locations-Validierung
+node tools/lib/validate-locations.js # Locations-Validierung
 npm run generate                 # Kartendaten (data/spaces-all.json) UND Sprachdateien (data/lang.<L>.json aus lang.json) neu erzeugen — nach Änderungen an lang.json nötig, nicht eingecheckt
 npm run sync:forms               # nach neuem/umbenanntem Workshop-Typ: Issue-Vorlage erzeugen
 npm run validate                 # locations.json + loc-enrichment.json prüfen

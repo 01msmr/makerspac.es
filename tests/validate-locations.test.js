@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { validateEntry, validateLocations, isValidDate } from './validate-locations.js';
+import { validateEntry, validateLocations, isValidDate } from '../tools/lib/validate-locations.js';
 
 const entry = (o = {}) => ({
   name: 'X', ID: 1, loc: { lat: 50, long: 8, city: 'Z', country: 'Germany', plz: '12345', street: { name: 'S', number: '1', ext: '' } },

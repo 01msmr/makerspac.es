@@ -4,8 +4,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { NEW_PREFIX, parseNewSpaceIssue, newSpaceBody, newSpaceErrors, newSpaceEntry, addressFromPhoton, classifyItem, newSpaceNeighbours, newSpaceEnrichment, cleanSpaceData } from '../admin/admin-lib.js';
 import { planNewSpaces, reservedIds } from '../tools/apply-newspace-issues.js';
-import { validateEntry } from './validate-locations.js';
-import { validateEnrichment } from './validate-enrichment.js';
+import { validateEntry } from '../tools/lib/validate-locations.js';
+import { validateEnrichment } from '../tools/lib/validate-enrichment.js';
 import { matchDirectory, findLinks, mergeFound } from '../tools/enrich-newspace-issues.js';
 
 const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');

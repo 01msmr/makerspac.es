@@ -3,7 +3,6 @@
 // Nur Konfidenz 'high' wird vorgeschlagen; alles andere erscheint nur im Dry-Run-Bericht.
 import { MONTHS } from './months.js';
 
-export const WEEKLY_PLACEHOLDER = { weekday: 9, time: 0 };
 export const INIT_PLACEHOLDER = 20010000;
 
 const DAYS = [

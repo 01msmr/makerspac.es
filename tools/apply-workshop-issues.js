@@ -10,11 +10,11 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { execFileSync } from 'child_process';
-import { validateProposal, rejectionComment } from '../tests/validate-enrichment.js';
+import { validateProposal, rejectionComment } from './lib/validate-enrichment.js';
 import { stampLocationsFile } from './lib/edit-stamp.js';
-import { closeOrDefer } from './lib/issue-close.js';
-import { RE_ID, RE_WORKSHOPS, RE_APPROVED, RE_REPLACE } from '../js/shared/issue-patterns.js';
+import { closeOrDefer, rejectIssue } from './lib/issue-close.js';
+import { ISSUE_KINDS, isApproved } from '../js/shared/issue-patterns.js';
+import { readWorkshops } from '../js/shared/issue-readers.js';
 import { openIssues, argNumber, isMain } from './lib/run.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -26,44 +26,16 @@ const targetId = argNumber('--id');
 
 // === GitHub Issues laden ===
 
-const fetchIssues = () => openIssues('workshop-data', 500);
+const fetchIssues = () => openIssues(ISSUE_KINDS.workshops.label, 500);
 
 // === Issue-Body parsen ===
 
 // Explizit gewählter Modus (vom Admin geschrieben): bestehende Workshops ERSETZEN bzw. bei leerer Liste ENTFERNEN.
 // Ohne diese Zeile werden vorhandene Workshops nie überschrieben (nur Lücken füllen).
 
-/** Freigegeben = Checkbox angehakt ODER Label "ok" (gesetzt von /admin/) */
-export function isApproved(issue) {
-  return RE_APPROVED.test(issue.body || '') || (issue.labels || []).some(l => (typeof l === 'string' ? l : l?.name) === 'ok');
-}
-
-export function parseIssue(issue) {
-  if (!issue.title.startsWith('[Workshop-Daten]')) return null;
-  if (!isApproved(issue)) return null;  // not approved yet
-
-  const idMatch        = issue.body.match(RE_ID);
-  const workshopsMatch = issue.body.match(RE_WORKSHOPS);
-
-  if (!idMatch || !workshopsMatch) return null;
-
-  let workshops;
-  try {
-    workshops = JSON.parse(workshopsMatch[1]);
-  } catch {
-    return null;
-  }
-
-  const replace = RE_REPLACE.test(issue.body);
-  // leere Liste ist nur im Modus „ersetzen“ gültig (= Workshops entfernen)
-  if (!Array.isArray(workshops) || (workshops.length === 0 && !replace)) return null;
-
-  return {
-    issueNumber: issue.number,
-    spaceId:     parseInt(idMatch[1], 10),
-    workshops,
-    replace,
-  };
+export function workshopProposal(issue) {
+  const v = isApproved(issue) && readWorkshops(issue);
+  return v ? { issueNumber: issue.number, spaceId: v.spaceId, workshops: v.workshops, replace: v.replace } : null;
 }
 
 // === Main ===
@@ -83,7 +55,7 @@ async function main() {
   }
   console.log(`${issues.length} offene workshop-data Issues gefunden\n`);
 
-  let parsed = issues.map(parseIssue).filter(Boolean);
+  let parsed = issues.map(workshopProposal).filter(Boolean);
   if (targetId) parsed = parsed.filter(p => p.spaceId === targetId);
 
   if (parsed.length === 0) {
@@ -157,9 +129,7 @@ async function main() {
     stats.errors++;
     if (applyMode) {
       try {
-        execFileSync('gh', ['issue', 'comment', String(item.issueNumber), '--body', rejectionComment(invalid)], { cwd: root, stdio: 'pipe' });
-        execFileSync('gh', ['issue', 'edit', String(item.issueNumber), '--remove-label', 'ok'], { cwd: root, stdio: 'pipe' });
-        execFileSync('gh', ['api', 'repos/{owner}/{repo}/issues/' + item.issueNumber + '/labels', '-X', 'POST', '-f', 'labels[]=problem'], { cwd: root, stdio: 'pipe' });
+        rejectIssue(item.issueNumber, rejectionComment(invalid));
       } catch (err) { console.error(`   Kommentar/Label fehlgeschlagen: ${err.message}`); }
     }
   }

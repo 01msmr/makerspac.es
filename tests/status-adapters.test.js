@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { parseCssColor, classifyRedGreen, backgroundOf, parseChangeTime, bodyText, parseHtmlStyleStatus, adapterFor, STATUS_MAX_AGE_HOURS } from '../tools/lib/status-adapters.js';
 import { applyProposal } from '../tools/apply-spaceapi-issues.js';
-import { validateEnrichment } from './validate-enrichment.js';
+import { validateEnrichment } from '../tools/lib/validate-enrichment.js';
 
 // Originalseite https://www.fablab-hamburg.org/sesame (25.11.2026, Status rot)
 const PAGE = '<!DOCTYPE html>\n<html>\n\t<head>\n\t\t<meta  http-equiv="content-type" content="text/html; charset=UTF-8"/>\n\t\t\t\t\t<meta http-equiv="refresh" content="1;">\n       \t\t\t <title>\n                Fab Lab Status\n        </title>\n</head>\n<body style="color:white;font-family: Helvetica, Arial, Geneva, sans-serif;background:red">November 25 03:01</body>\n</html>';

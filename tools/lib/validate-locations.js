@@ -1,19 +1,19 @@
-// tests/validate-locations.js
+// tools/lib/validate-locations.js
 // Validiert locations.json gegen ein definiertes Schema (keine externen Abhängigkeiten).
 // locations.json enthält NUR Grunddaten (ID, name, loc, style, link, dates); Zusatzdaten (Workshops, Kalender, SpaceAPI,
 // Weekly) gehören in loc-enrichment.json und sind hier ein Fehler (siehe adr/008).
-// Läuft mit: node tests/validate-locations.js
+// Läuft mit: node tools/lib/validate-locations.js
 // Oder als Teil von: npm run validate
 
-import { POSTCODE_FORMATS, isHouseNumber, isPostcode } from '../js/shared/place.js';
-import { SPACE_STYLES } from '../js/shared/space-fields.js';
-import { BOUNDS } from '../js/shared/submission-check.js';
+import { POSTCODE_FORMATS, isHouseNumber, isPostcode } from '../../js/shared/place.js';
+import { SPACE_STYLES } from '../../js/shared/space-fields.js';
+import { BOUNDS } from '../../js/shared/submission-check.js';
 import { readFileSync } from 'fs';
 import { fileURLToPath, pathToFileURL } from 'url';
 import path from 'path';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const locationsPath = path.join(__dirname, '..', 'locations.json');
+const locationsPath = path.join(__dirname, '..', '..', 'locations.json');
 
 // ─── Erlaubte Werte ───────────────────────────────────────────────────────
 

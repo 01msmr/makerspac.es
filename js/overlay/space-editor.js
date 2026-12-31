@@ -16,7 +16,7 @@ import { nudgeQueue, restoreDraft, submitSpace, completeUrls } from './space-sub
 
 /** PLZ als Text mit führender Null (deutsche liegen als Zahl vor: 6112 → 06112) */
 const plzText = loc => (loc?.plz ? AppConfig.zfill(loc.plz, loc.country) : '');
-const spaceLabel = ({ ID, name, loc }) => `ID ${ID} - ${name} - ${[plzText(loc), loc?.city].filter(Boolean).join(' ')}`;
+const lookupLabel = ({ ID, name, loc }) => `ID ${ID} - ${name} - ${[plzText(loc), loc?.city].filter(Boolean).join(' ')}`;
 
 export function searchSpaces(query) {
   const spaces = appContext.locationById ? [...appContext.locationById.values()] : [];
@@ -51,7 +51,7 @@ class ResultList {
     this.spaces = spaces;
     this.active = -1;
     this.el.replaceChildren(...spaces.map(space => {
-      const item = Object.assign(document.createElement('button'), { type: 'button', className: 'addspace-lookup-item', textContent: spaceLabel(space) });
+      const item = Object.assign(document.createElement('button'), { type: 'button', className: 'addspace-lookup-item', textContent: lookupLabel(space) });
       item.addEventListener('mousedown', e => { e.preventDefault(); this.onChoose(space); });
       return item;
     }));
@@ -156,7 +156,7 @@ export function initSpaceEditor(panel) {
   /** Space merken UND sofort bearbeiten (Formular öffnet, vorbelegt) — kein extra Knopf */
   async function chooseSpace(space) {
     resetEdit(space);
-    lookupInput.value = spaceLabel(space);
+    lookupInput.value = lookupLabel(space);
     results.hide();
     showEmptyForm();
     requestAnimationFrame(() => form.querySelector('.embed-h3')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));   // Abstand oben: scroll-margin-top im CSS
