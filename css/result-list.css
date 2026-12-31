@@ -309,6 +309,7 @@
     min-width: var(--item-icon);
     text-align: center;
     line-height: 1;
+    font-size: var(--fs-xs);   /* wie PLZ und Ort im Raster */
     display: block;
     opacity: var(--op-secondary);
     pointer-events: none;

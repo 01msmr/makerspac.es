@@ -67,7 +67,7 @@
 .listing-city-line { flex: 1; min-width: 0; }
 .listing-id {
   margin-right: 8px;   /* Luft zu „heute“ und Werkstätten */
-  font-size: var(--fs-xs);
+  font-size: var(--fs-s);   /* wie PLZ und Ort */
   font-weight: 600;
   font-style: italic;
   white-space: nowrap;
