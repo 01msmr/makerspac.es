@@ -2,13 +2,14 @@
 // favorite-greeting.js — Meldung beim Seitenbesuch: Favoriten mit Wochentermin, der in ≤ 3 Std. beginnt (Regel = Push, push-due.js).
 // Lazy (map.js, nach dem Start in Leerlaufzeit). Drei Zustände in einem Element (.greeting in der Leiste .settings-switcher, Platz: greeting.css):
 //   Karte:   die nächste Meldung bleibt stehen, bis sie geschlossen wird oder der Termin beginnt; „+2“ und Stapelkanten zeigen weitere an.
-//   Liste:   „+2“ oder die Kanten klappen alle auf, „−“ klappt sie wieder zu.
+//   Liste:   „+2“ oder die Kanten klappen alle auf. Zu: am Desktop mit „−“, in der Mobile-UI (ohne „−“) durch einen Tipp daneben.
 //            Jede Fläche hat genau eine Aufgabe: Text = Space öffnen, „+2“/Kanten = Stapel, × = schließen.
 //   Kreis:   nach dem Schließen (× oder Space geöffnet) ein kleiner roter Kreis unter dem Zahnrad, holt die Meldungen zurück.
 //            Gemerkt je Space und Tag; kommt ein weiterer Favorit dazu, erscheint wieder die Karte.
 //   Nicht in Embed/Demo (eigene Einstiege), nicht mit ?noui. Die System-Push-Meldung bleibt davon unberührt (sw.js).
 import { appContext } from '../shared/app-context.js';
 import { dueSpaces, markSent } from '../data/push-due.js';
+import { isMobileUI } from '../shared/layout-mode.js';
 
 const CLOSED_KEY = 'greetShown';      // { <Space-ID>: 'YYYY-MM-DD' } — heute geschlossene Meldungen
 const REFRESH_MS = 60_000;
@@ -96,7 +97,7 @@ function buildStack(due) {
   stack.className = 'greeting-stack';
   const cards = (S.expanded ? due : due.slice(0, 1)).map(buildCard);
   const others = due.length - 1;
-  if (others) {
+  if (others && !(S.expanded && isMobileUI())) {
     const more = button('greeting-more', `${others} ${t.more}`, toggleStack, S.expanded ? '−' : `+${others}`);
     more.setAttribute('aria-expanded', String(S.expanded));
     cards[0].append(more);
@@ -179,6 +180,9 @@ export async function initGreeting(ctx, colorOf) {
   // Die Leiste legt data-store.js an — ggf. erst nach dem Leerlauf-Start dieses Moduls: kurz warten (max. 10 s)
   for (let i = 0; i < 40 && !toolbar(); i++) await new Promise(r => setTimeout(r, 250));
   window.addEventListener('bookmarksChanged', render);
+  document.addEventListener('pointerdown', e => {   // Mobile-UI: ein Tipp daneben klappt den Stapel zu
+    if (S.expanded && isMobileUI() && !S.el?.contains(/** @type {Node} */ (e.target))) toggleStack();
+  }, true);
   setInterval(render, REFRESH_MS);
   render();
 }

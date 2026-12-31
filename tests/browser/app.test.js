@@ -138,8 +138,12 @@ test('Abläufe', { concurrency: 4 }, async t => {
         const ring = await box('.greeting-close svg');
         for (const toggle of ['.greeting-more', '.greeting-edges']) {      // „+2“ und die Kanten öffnen den Stapel, „−“ schließt ihn; der Space öffnet sich dabei nicht
           await page.click(toggle);
-          assert.deepEqual([await cards.count(), await page.locator('.greeting-edge').count(), await page.locator('.greeting-more').getAttribute('aria-expanded')], [3, 0, 'true']);
-          await page.click('.greeting-more');
+          assert.deepEqual([await cards.count(), await page.locator('.greeting-edge').count(), await page.locator('.greeting-more[aria-expanded="true"]').count()], [3, 0, where === 'Desktop' ? 1 : 0]);
+          if (where === 'Desktop') await page.click('.greeting-more');
+          else {                                                            // ohne „−“: ein Tipp daneben klappt zu
+            assert.equal(await page.locator('.greeting-more').count(), 0);
+            await page.locator('body').dispatchEvent('pointerdown');
+          }
           assert.equal(await cards.count(), 1);
         }
         assert.ok(!/\/41(\/|$)/.test(await hash(page)));
