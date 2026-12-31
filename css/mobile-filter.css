@@ -36,6 +36,7 @@
 
   /* Closing countdown toast — centered in filter pane, microtip appearance */
   .mf-closing-tip {
+    top: var(--at-y);
     position: fixed;
     left: 50%;
     transform: translate(-50%, -50%);
@@ -65,6 +66,13 @@
     box-sizing: border-box;
   }
 
+  .mf-overlay { left: 0; right: 0; bottom: var(--sheet-bottom, 44px); }
+  .mf-sheet.is-dragging { transition: none; }
+  .mf-sheet.is-snapping { transition: transform var(--dur-base) ease-out; }
+  .is-grid { display: grid; grid-template-columns: repeat(var(--cols), 1fr); }
+  .is-grid > .mf-section { display: contents; }
+  .is-grid > .mf-section > *, .is-grid > .mf-ghost-cell { grid-column: var(--col); grid-row: var(--row); }
+  .mf-ghost-cell { background: var(--dropdown-bg); height: var(--mf-row-h, 24px); box-sizing: border-box; }
   .mf-section {
     flex: 1;
     display: flex;
@@ -132,7 +140,7 @@
 
   /* === Chip-Leiste (aktive Filter) über der Liste === */
   .mobile-active-filters {
-    display: none; /* flex when active filters exist */
+    display: none;
     flex-wrap: wrap;
     align-items: center;
     gap: 3px;
@@ -238,6 +246,7 @@
   .mf-chip.mf-chip-circle { background: var(--popup-text); color: var(--dropdown-bg); }
 
   /* Clear-All-Button: exakter Kreis */
+  .mobile-active-filters.is-shown { display: flex; }
   .mobile-active-filters .filter-pill-clear-all {
     width: 24px;
     height: 24px;

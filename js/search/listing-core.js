@@ -325,7 +325,7 @@ class ListingCore {
 
     // pointer-events deaktivieren um CSS :hover zu unterdrücken
     items.forEach(item => {
-      item.style.pointerEvents = 'none';
+      item.classList.add('no-hover');
     });
 
     // Einfache Index-Berechnung (wie Nearby)
@@ -710,11 +710,7 @@ class ListingCore {
         }
 
         // pointer-events wieder aktivieren
-        container.querySelectorAll('.listing-item').forEach(item => {
-          if (item.style.pointerEvents === 'none') {
-            item.style.pointerEvents = '';
-          }
-        });
+        container.querySelectorAll('.listing-item').forEach(item => item.classList.remove('no-hover'));
       }
     });
   }

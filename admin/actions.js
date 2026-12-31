@@ -2,7 +2,7 @@
 // Immer alle vier Knöpfe in derselben Anordnung; was es an einer Stelle nicht gibt, ist ausgegraut.
 
 /** „verwerfen“ steht nirgends als Wort: immer der Papierkorb, das Wort nur als Tooltip */
-export const trashIcon = () => Object.assign(document.createElement('i'), { className: 'fas fa-trash', title: 'verwerfen', role: 'img', ariaLabel: 'verwerfen' });
+const trashIcon = () => Object.assign(document.createElement('i'), { className: 'fas fa-trash', title: 'verwerfen', role: 'img', ariaLabel: 'verwerfen' });
 
 /** [Aktion, Taste, Text, Farbe, Zeichen am Handy] */
 const ACTIONS = [

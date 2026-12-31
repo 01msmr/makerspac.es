@@ -38,8 +38,7 @@ export class SettingsMenu {
     const byKeyboard = this.store.gearButton.matches(':focus-visible');
     this.el.classList.remove('is-hidden', 'is-closing');
     hideToast();   // läge auf dem Handy über den ersten Zeilen
-    this.store.gearButton.style.transition = 'none';   // sofort weg: das Menü beginnt als Kreis an seiner Stelle
-    this.store.gearButton.style.visibility = 'hidden';
+    this.store.gearButton.classList.add('no-transition', 'is-away');   // sofort weg: das Menü beginnt als Kreis an seiner Stelle
     this.refresh();
     this.grow(false);
     if (byKeyboard) this.el.querySelector('.settings-close-btn').focus();
@@ -62,13 +61,12 @@ export class SettingsMenu {
     const byKeyboard = this.el.contains(document.activeElement?.closest(':focus-visible') ?? null);
     this.el.classList.add('is-closing');
     this.grow(true, () => { this.el.classList.add('is-hidden'); this.el.classList.remove('is-closing'); });
-    this.store.gearButton.style.visibility = '';
-    this.store.gearButton.style.transition = '';
+    this.store.gearButton.classList.remove('no-transition', 'is-away');
     if (byKeyboard) {
       const { gearButton } = this.store;
-      gearButton.style.transition = 'none';   // solange das Zahnrad noch einblendet, nimmt es keinen Fokus an
+      gearButton.classList.add('no-transition');   // solange das Zahnrad noch einblendet, nimmt es keinen Fokus an
       gearButton.focus();
-      gearButton.style.transition = '';
+      gearButton.classList.remove('no-transition');
     }
     clearTimeout(this.outsideTimer);
     document.removeEventListener('click', this.onOutsideClick);

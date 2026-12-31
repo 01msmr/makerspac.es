@@ -102,12 +102,12 @@ class _DemoBase {
     el.className = `settings-gear-button-solo demo-indicator${extraClass ? ' ' + extraClass : ''}`;
     el.setAttribute('aria-label', 'Demo');
     el.innerHTML = innerHtml;
-    el.style.display = 'flex';
+    el.hidden = false;
   }
 
   _hideIndicator() {
     const el = document.getElementById('demo-indicator');
-    if (el) el.style.display = 'none';
+    if (el) el.hidden = true;
   }
 
   // ── Toast ─────────────────────────────────────────────────────────────────────

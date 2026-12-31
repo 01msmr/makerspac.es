@@ -665,7 +665,7 @@ class ZoomManager {
     const r = this.map.getContainer().getBoundingClientRect();
     this._placeZoomIndicator(r.left + r.width / 2, r.top + r.height / 2, 'mouse');
     this._updateZoomIndicator();
-    this.zoomIndicator.style.display = 'flex';
+    this.zoomIndicator.classList.add('is-on');
     this.map.on('zoom zoomend', this._updateZoomIndicator, this);
     document.addEventListener('mousemove', this._moveZoomIndicator);
     const container = this.map.getContainer();
@@ -679,7 +679,7 @@ class ZoomManager {
     if (!this.zoomIndicatorActive) return;
     this.zoomIndicatorActive = false;
     if (this.zoomIndicator) {
-      this.zoomIndicator.style.display = 'none';
+      this.zoomIndicator.classList.remove('is-on');
     }
     if (this._updateZoomIndicator) this.map.off('zoom zoomend', this._updateZoomIndicator, this);   // ohne Handler würde Leaflet ALLE Listener dieser Events entfernen
     if (this._moveZoomIndicator) document.removeEventListener('mousemove', this._moveZoomIndicator);
@@ -704,8 +704,7 @@ class ZoomManager {
    */
   _placeZoomIndicator(x, y, pointer) {
     this.zoomIndicator.dataset.pointer = pointer;
-    this.zoomIndicator.style.left = x + 'px';
-    this.zoomIndicator.style.top = y + 'px';
+    this.zoomIndicator.style.translate = `${x}px ${y}px`;   // nur verschieben: kein neues Layout je Bewegung
   }
 
   _createZoomIndicator() {

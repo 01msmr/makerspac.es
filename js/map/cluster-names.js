@@ -63,12 +63,14 @@ function showFullName(line, onClick) {
   const full = /** @type {HTMLElement} */ (line.cloneNode(true));
   full.classList.add('cluster-name-full');
   const from = line.getBoundingClientRect(), base = list.getBoundingClientRect();
-  full.style.top = `${from.top - base.top - list.clientTop}px`;
-  full.style.left = `${from.left - base.left - list.clientLeft}px`;
-  full.style.minWidth = `${from.width}px`;
+  const at = (/** @type {string} */ name, /** @type {number} */ px) => full.style.setProperty(`--at-${name}`, `${px}px`);
+  const left = from.left - base.left - list.clientLeft;
+  at('y', from.top - base.top - list.clientTop);
+  at('x', left);
+  at('w', from.width);
   list.append(full);
   const over = full.getBoundingClientRect().right - (window.innerWidth - EDGE_GAP);   // am Fensterrand nach links statt darüber hinaus
-  if (over > 0) full.style.left = `${parseFloat(full.style.left) - over}px`;
+  if (over > 0) at('x', left - over);
   full.addEventListener('click', onClick);
   full.addEventListener('mouseleave', removeFullName);
   full.addEventListener('wheel', removeFullName, { passive: true });   // das nächste Rasten trifft wieder die Liste
@@ -168,11 +170,11 @@ function showNames(map, { icon, latlng, spaces, onPick }) {
   };
   let element = place('right');
   if (pages) {   // zwölf Zeilen hoch; messbar erst in der Karte
-    pages.view.style.height = `${rows[MAX_NAMES].offsetTop - rows[0].offsetTop}px`;
+    pages.view.style.setProperty('--page-h', `${rows[MAX_NAMES].offsetTop - rows[0].offsetTop}px`);
     tooltip.update();   // Leaflet hat die Liste noch in voller Länge gesetzt
     pages.point();
   }
-  list.style.width = `${Math.ceil(list.getBoundingClientRect().width)}px`;   // ganze Pixel: Leaflet rundet, sonst säße der Kegel links einen halben daneben
+  list.style.setProperty('--list-w', `${Math.ceil(list.getBoundingClientRect().width)}px`);   // ganze Pixel: Leaflet rundet, sonst säße der Kegel links einen halben daneben
   const { width, height, right } = element.getBoundingClientRect();
   // am oberen/unteren Kartenrand verschieben, aber nur so weit, dass der Kegel noch in die Kante der Liste läuft
   const reach = height / 2 - radius - CORNER, free = Math.max(0, reach);

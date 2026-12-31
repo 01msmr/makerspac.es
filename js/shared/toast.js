@@ -49,8 +49,9 @@ export function showToast(html, opts = {}) {
   const logo = center ? null : document.querySelector('.title-bar .title');
   if (logo) {
     const rect = logo.getBoundingClientRect();
-    toast.style.top = (rect.bottom + 8) + 'px';
-    toast.style.left = rect.left + 'px';
+    toast.style.setProperty('--at-x', `${rect.left}px`);
+    toast.style.setProperty('--at-y', `${rect.bottom + 8}px`);
+    toast.classList.add(`${TOAST_CLASS}--anchored`);
   }
 
   toast.innerHTML = html;

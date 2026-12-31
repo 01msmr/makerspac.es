@@ -534,4 +534,9 @@
   #suggestions-dropdown .listing-item { contain-intrinsic-height: auto 54px; }
   #suggestions-dropdown .listing-item:not(:hover, :focus-within) { content-visibility: auto; }
 }
+
+/* Zustände aus dem JavaScript: Höhe auf ganze Einträge, Blätter-Fahrt ohne Einrasten, Tastatur ohne Maus-Hover */
+#suggestions-dropdown.is-fitted { max-height: var(--list-h); }
+#suggestions-dropdown.is-paging { scroll-snap-type: none; }
+.listing-item.no-hover { pointer-events: none; }
 }

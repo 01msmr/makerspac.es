@@ -79,7 +79,7 @@ export class NearbyHint {
 
   /** Solange die Zoom-Anzeige an der Maus hängt (zoom-manager.js) @param {boolean} isSuspended */
   suspend(isSuspended) {
-    this.el.style.display = this.ring.style.display = isSuspended ? 'none' : '';
+    this.el.hidden = this.ring.hidden = isSuspended;
   }
 
   /** Nach dem Schließen von „In der Nähe“: wieder in voller Länge */
@@ -96,8 +96,7 @@ export class NearbyHint {
 
   /** @param {MouseEvent} e */
   follow(e) {
-    this.el.style.left = (e.clientX + 8) + 'px';
-    this.el.style.top = (e.clientY + 8) + 'px';
+    this.el.style.translate = `${e.clientX + 8}px ${e.clientY + 8}px`;   // nur verschieben, wie beim Kreis darunter
     this.ring.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;   // nur verschieben: kein neues Layout je Bewegung
 
     // Nur auf der freien Karte sichtbar (nicht auf Knöpfen, Popups; auf Pins und Kreisen steht dort das Namensschild)

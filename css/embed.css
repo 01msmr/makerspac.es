@@ -21,6 +21,16 @@ body {
 
 /* Das transparente Polster darf die Karte nicht blockieren: nur die eigentlichen Elemente fangen Klicks */
 #embed-sidebar { pointer-events: none; }
+#embed-sidebar {
+  position: absolute; left: calc(1em - var(--embed-pad)); top: calc(1em - var(--embed-pad)); z-index: var(--z-map-ui);
+  display: flex; flex-direction: column; align-items: flex-start; gap: 16px;
+  max-height: calc(100vh - 2em + var(--embed-pad) * 2 - 14px); overflow: hidden; padding: var(--embed-pad); box-sizing: border-box;
+}
+.no-hover { pointer-events: none; }
+.embed-dropdown { scroll-padding-top: var(--head-h, 0); }
+.embed-dropdown.friends-dropdown.is-fixed { height: var(--list-h); min-height: var(--list-h); max-height: var(--list-h); flex-shrink: 0; }
+.embed-dropdown.is-capped { max-height: var(--list-h); }
+.embed-target-row.is-shrinkable { flex-shrink: 1; }
 #embed-sidebar > * { pointer-events: auto; }
 
 .title {

@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { PHONE_QUERY, TABLET_QUERY, MOBILE_UI_QUERY } from '../js/shared/layout-mode.js';
 
-const css = readdirSync(new URL('../css/', import.meta.url)).map(f => `css/${f}`).filter(f => f.endsWith('.css'));
+const css = ['css', 'admin'].flatMap(d => readdirSync(new URL(`../${d}/`, import.meta.url)).filter(f => f.endsWith('.css')).map(f => `${d}/${f}`));
 const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 
 test('layout-mode.js: Schwellen 600 / 599 / 767 (ohne Touch)', () => {
@@ -18,7 +18,7 @@ test('CSS: keine alten Schwellen mehr (nackte 767/768 px für Phone, 768 px + To
   for (const f of css) {
     const text = read(f).replace(/\/\*[\s\S]*?\*\//g, '');
     assert.doesNotMatch(text, /@media\s*\(max-width:\s*767px\)\s*\{/, `${f}: nacktes (max-width: 767px)`);
-    assert.doesNotMatch(text, /768px/, `${f}: 768 px (Handy/schmales Fenster endet überall bei 767 px, Tablet beginnt bei 600 px)`);
+    assert.doesNotMatch(text.replaceAll('(min-width: 768px) and (pointer: fine)', ''), /768px/, `${f}: 768 px (Handy/schmales Fenster endet überall bei 767 px, Tablet beginnt bei 600 px)`);
   }
 });
 

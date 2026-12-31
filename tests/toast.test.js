@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 const makeEl = (tag) => {
   const classes = new Set();
   return {
-    tag, style: {}, innerHTML: '', className: '', removed: false, children: [], listeners: {},
+    tag, style: { setProperty(k, v) { this[k] = v; } }, innerHTML: '', className: '', removed: false, children: [], listeners: {},
     get isConnected() { return body.children.includes(this); },
     appendChild(c) { this.children.push(c); },
     addEventListener(type, fn) { this.listeners[type] = fn; },
@@ -42,8 +42,8 @@ test('1: Toast erscheint unter dem Logo (top = bottom+8, left = logo.left)', () 
   showToast('Hallo');
   const t = body.children[0];
   assert.equal(t.innerHTML, 'Hallo');
-  assert.equal(t.style.top, '88px');
-  assert.equal(t.style.left, '16px');
+  assert.equal(t.style['--at-y'], '88px');
+  assert.equal(t.style['--at-x'], '16px');
   assert.ok(t.classList.contains('show'));
   mock.timers.reset();
 });
@@ -75,7 +75,7 @@ test('4: center + sticky + action — mittig (keine Logo-Position), bleibt stehe
   showToast('<b>Veraltet</b>', { center: true, sticky: true, action: { label: 'Neu laden', icon: 'fas fa-rotate', onClick: () => clicked++ } });
   const t = body.children[0];
   assert.ok(t.className.includes('settings-hash-toast--center'));
-  assert.equal(t.style.top, undefined);
+  assert.equal(t.style['--at-y'], undefined);
   assert.ok(t.classList.contains('show') && t.classList.contains('settings-hash-toast--active'));
   const btn = t.children[0];
   assert.equal(btn.className, 'settings-confirm-yes');

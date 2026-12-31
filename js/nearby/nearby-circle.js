@@ -144,7 +144,7 @@ export class SearchCircle {
   makeDraggable() {
     const { map, layer } = this;
     const container = map.getContainer();
-    const setCursor = (/** @type {string} */ cursor) => { container.style.cursor = cursor; };
+    const setCursor = (/** @type {string} */ cursor) => { container.dataset.cursor = cursor; };
     this.cutCross();
     // Gefasst wird nur die innere Hälfte, nie breiter als der halbe Bildschirm: außen bleibt Platz, die Karte zu ziehen
     const grip = this.grip = L.circleMarker(layer.getLatLng(), { stroke: false, fillOpacity: 0, className: 'nearby-circle-grip', bubblingMouseEvents: false, pane: PANE, renderer: nearbyRenderer(map) }).addTo(map);
@@ -173,7 +173,6 @@ export class SearchCircle {
       map.dragging.disable();
       const el = layer.getElement();
       el?.classList.add('is-dragging');
-      if (el) el.style.cursor = 'grabbing';
       setCursor('grabbing');
       L.DomEvent.stop(e.originalEvent);
     });
@@ -193,7 +192,6 @@ export class SearchCircle {
       map.dragging.enable();
       const el = layer.getElement();
       el?.classList.remove('is-dragging');
-      if (el) el.style.cursor = '';
       setCursor('');
       this.onMoved(layer.getLatLng());
     };

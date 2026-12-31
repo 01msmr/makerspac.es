@@ -71,7 +71,7 @@ class EmbedMapExtended {
         this.snapFriendsDropdownHeight();
       }, 400);
 
-      document.getElementById('loading').style.display = 'none';
+      document.getElementById('loading').hidden = true;
     } catch (error) {
       console.error('❌ Extended Embed Map error:', error);
       this.showError(text('loadError'));
@@ -301,7 +301,6 @@ class EmbedMapExtended {
     container.id = 'embed-sidebar';
     // Rundum-Polster --embed-pad: Platz für die Schatten (Logo-Schatten reicht ≈ 31 px nach rechts, 29 nach oben, 20 nach links; overflow:hidden würde
     // ihn sonst „zu früh“ abschneiden). Der Container sitzt um das Polster nach links/oben versetzt → der Inhalt bleibt bei 1em/1em.
-    container.style.cssText = `position: absolute; left: calc(1em - var(--embed-pad)); top: calc(1em - var(--embed-pad)); z-index: 400; display: flex; flex-direction: column; align-items: flex-start; gap: 16px; max-height: calc(100vh - 2em + var(--embed-pad) * 2 - 14px); overflow: hidden; padding: var(--embed-pad); box-sizing: border-box;`;
     container.innerHTML = `<a href="./" target="_blank"><div class="title">📍maker<span class="frame"><span class="spac">spac</span><span class="smaller">.es</span></span></div></a>`;
     document.body.appendChild(container);
   }
@@ -488,22 +487,20 @@ class EmbedMapExtended {
     const itemHeight = items[0].offsetHeight;
     if (!itemHeight) return;
 
-    dropdown.style.scrollPaddingTop = headerHeight + 'px';
+    dropdown.style.setProperty('--head-h', `${headerHeight}px`);
 
     if (this.friendsRows > 0) {
       const rows = Math.min(this.friendsRows, items.length);
-      const h = (headerHeight + rows * itemHeight) + 'px';
-      dropdown.style.height = h;
-      dropdown.style.minHeight = h;
-      dropdown.style.maxHeight = h;
-      dropdown.style.flexShrink = '0';
+      dropdown.style.setProperty('--list-h', `${headerHeight + rows * itemHeight}px`);
+      dropdown.classList.add('is-fixed');
       const targetRow = document.querySelector('.embed-target-row');
-      if (targetRow) targetRow.style.flexShrink = '1';
+      targetRow?.classList.add('is-shrinkable');
     } else {
       const availableHeight = dropdown.offsetHeight;
       const visibleItems = Math.floor((availableHeight - headerHeight) / itemHeight);
       if (visibleItems > 0 && visibleItems < items.length) {
-        dropdown.style.maxHeight = (headerHeight + visibleItems * itemHeight) + 'px';
+        dropdown.style.setProperty('--list-h', `${headerHeight + visibleItems * itemHeight}px`);
+        dropdown.classList.add('is-capped');
       }
     }
   }
@@ -536,7 +533,7 @@ class EmbedMapExtended {
 
   setInputMethod(method) {
     this.lastInputMethod = method;
-    document.querySelectorAll('#embed-sidebar .space-item').forEach(i => { i.style.pointerEvents = method === 'keyboard' ? 'none' : ''; });
+    document.querySelectorAll('#embed-sidebar .space-item').forEach(i => { i.classList.toggle('no-hover', method === 'keyboard'); });
     if (method === 'keyboard') this.syncActiveItem();
   }
 
@@ -590,7 +587,7 @@ class EmbedMapExtended {
   }
 
   showError(message) {
-    const load = document.getElementById('loading'); if (load) load.style.display = 'none';
+    const load = document.getElementById('loading'); if (load) load.hidden = true;
     const errorDiv = document.createElement('div'); errorDiv.className = 'error';
     errorDiv.innerHTML = `<div class="error-title">⚠️ ${text('errorTitle')}</div><div class="error-message">${message}</div>`;
     document.body.appendChild(errorDiv);

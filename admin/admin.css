@@ -87,7 +87,7 @@ tr.warn th::after { content: " ⚠"; color: var(--space-unknown); }
   input, textarea { font-size: var(--fs-m); }         /* verhindert den iOS-Zoom beim Fokussieren */
 }
 
-@media (max-width: 767px) {
+@media (max-width: 599px), (max-width: 767px) and (pointer: fine) {
   #bar { position: static; }                   /* Kopfzeile scrollt mit (sonst ein Drittel des Bildschirms belegt) */
   #toasts { left: 1rem; right: 1rem; max-width: none; bottom: 5rem; }  /* über der Aktionsleiste */
 }

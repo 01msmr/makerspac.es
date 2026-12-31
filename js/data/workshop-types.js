@@ -60,7 +60,7 @@ export const getWorkshopNames = workshops => workshops.map(w => appContext.i18n?
  * @param {string[]} names
  * @param {number} [viewport] @param {((text: string) => number) | null} [measure] (Parameter für Tests)
  */
-export function workshopColumns(names, viewport = globalThis.innerWidth, measure = textMeasure('12.5px Inter, sans-serif')) {
+export function workshopColumns(names, viewport = globalThis.innerWidth, measure = textMeasure(400)) {   // Regular wie im Popup (main-layout.css)
   if (!measure || !viewport) return 3;
   const widths = names.map(name => Math.ceil(measure(name)) + 18);               // 18 px Symbol samt Abstand (popup.css .popup-workshops)
   const room = Math.min(viewport, 440) - 75;                                      // Popup-Abstand zum Rand + Innenabstände + Spalte des Symbols links vom Namen
@@ -80,7 +80,7 @@ export function getWorkshopsTooltipParts(workshops) {
 }
 
 /** Ab so vielen Werkstätten zwei Spalten: Tooltip am Listeneintrag */
-export const WORKSHOP_TIP_TWO_COLS_FROM = 8;
+const WORKSHOP_TIP_TWO_COLS_FROM = 8;
 const tooltipCols = (/** @type {string[]} */ workshops) => (workshops.length >= WORKSHOP_TIP_TWO_COLS_FROM ? 2 : 1);
 
 /** @param {string[]} workshops @returns {string} Text für aria-label (HTML) */
@@ -116,10 +116,13 @@ export function workshopsTooltipVars(workshops, measure = textMeasure()) {
 }
 
 /** @type {CanvasRenderingContext2D | null | undefined} */ let canvas;
-/** @param {string} [font] @returns {((text: string) => number) | null} */
-function textMeasure(font = '600 13px Roboto, sans-serif') {
+/** Breitenmesser in der Schrift der Seite: Familie und Größe (--fs-s) kommen aus dem CSS, hier steht kein Schriftname
+ * @param {400 | 600} [weight] @returns {((text: string) => number) | null} */
+function textMeasure(weight = 600) {
   canvas ??= typeof document !== 'undefined' ? document.createElement?.('canvas').getContext?.('2d') : null;
   if (!canvas?.measureText) return null;
-  const ctx = canvas;
+  const ctx = canvas, root = globalThis.getComputedStyle?.(document.documentElement);
+  const size = parseFloat(root?.getPropertyValue('--fs-s') ?? '') * parseFloat(root?.fontSize ?? '') || 13;
+  const font = `${weight} ${size}px ${root?.getPropertyValue('--font-family') || 'sans-serif'}`;
   return text => { ctx.font = font; return ctx.measureText(text).width; };
 }

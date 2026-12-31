@@ -14,7 +14,7 @@ function loadLeaflet() {
 }
 
 /** @returns {Promise<[number, number] | null>} Koordinaten zur Adresse */
-export async function coordsOfAddress(text) {
+async function coordsOfAddress(text) {
   try {
     const res = await fetch(`https://photon.komoot.io/api/?${new URLSearchParams({ q: text, limit: '1' })}`);
     const [long, lat] = (res.ok ? (await res.json()).features?.[0]?.geometry.coordinates : null) || [];

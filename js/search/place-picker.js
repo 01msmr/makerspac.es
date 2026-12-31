@@ -22,7 +22,7 @@ function preferred() {
 }
 
 /** Vollständige PLZ mit genau einem Ort: Enter genügt @param {string} query @param {Hit[]} hits */
-export function isComplete(query, hits) {
+function isComplete(query, hits) {
   const { digits } = parseQuery(query);
   return hits.length === 1 && !!digits && plain(hits[0].plz) === digits;
 }
@@ -76,14 +76,17 @@ function showMenu({ box, screen, above }, asked, hits, { onPick, onEscape }) {
     }
     if (e.key === 'Enter') e.stopPropagation();   // der Knopf klickt selbst
   });
-  Object.assign(menu.style, { left: `${box.left}px`, maxWidth: `${box.width}px`, [above ? 'bottom' : 'top']: `${(above ? window.innerHeight - box.top : box.bottom) + 4}px` });
+  const at = (/** @type {string} */ name, /** @type {number} */ px) => menu.style.setProperty(`--at-${name}`, `${px}px`);
+  at('x', box.left);
+  at('w', box.width);
+  at(above ? 'bottom' : 'y', (above ? window.innerHeight - box.top : box.bottom) + 4);
   document.body.append(menu);
-  menu.style.left = `${Math.max(4, Math.min(box.left, window.innerWidth - menu.offsetWidth - 4))}px`;   // nie über den rechten Rand
+  at('x', Math.max(4, Math.min(box.left, window.innerWidth - menu.offsetWidth - 4)));   // nie über den rechten Rand
 
   // Seitenweise rollen: so viele Zeilen, wie über der Tastatur Platz haben; die letzte Seite wird mit Leerraum aufgefüllt
   const height = rows[0].offsetHeight, room = (above ? box.top : screen - box.bottom) - head.offsetHeight - 16;
   const page = Math.min(PAGE, Math.max(MIN_PAGE, Math.floor(room / height)));
-  list.style.maxHeight = `${page * height}px`;
+  list.style.setProperty('--list-h', `${page * height}px`);
   if (rows.length > page) {
     rows.forEach((row, i) => row.classList.toggle('is-page', i % page === 0));
     const rest = (page - rows.length % page) % page;
@@ -114,7 +117,7 @@ export async function pillArrow(chip, term, ensureCss, clear) {
       onPick: hit => { done(); start(hit); },
       onEscape: () => done(),
     });
-    menu.style.maxWidth = '';
+    menu.style.removeProperty('--at-w');
     const outside = (/** @type {Event} */ ev) => { if (!menu.contains(/** @type {Node} */ (ev.target))) done(); };
     const done = () => { menu.remove(); document.removeEventListener('pointerdown', outside); };
     document.addEventListener('pointerdown', outside);

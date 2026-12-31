@@ -50,6 +50,7 @@
 
 /* ═══ Demo-Anzeige (Zahnrad selbst: main-layout.css) ═══ */
 /* Demo mode indicator — pill beside the title */
+.settings-gear-button-solo.demo-indicator[hidden] { display: none; }
 .settings-gear-button-solo.demo-indicator {
   width: auto;
   border-radius: var(--radius-pill);
@@ -91,6 +92,9 @@
 /* ═══ Linie vom markierten Eintrag zum Pin (SVG: connection-line.js) ═══ */
 .connection-line {
   position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--line-color);
   width: 100vw;
   height: 100vh;
   overflow: visible;
@@ -342,6 +346,7 @@
 }
 
 /* Folge-Toast (vorheriger noch sichtbar): ohne Übergang austauschen */
+.settings-hash-toast--anchored { left: var(--at-x); top: var(--at-y); }
 .settings-hash-toast--instant { transition: none !important; }
 
 /* Nebensache (Standort nicht ermittelbar): kein Gelb, dünner Rand */
@@ -395,6 +400,8 @@
 
 /* Settings Confirm Tooltip (Microtip-Stil) */
 .settings-confirm-tooltip {
+  left: var(--at-x);
+  top: var(--at-y);
   position: fixed;
   transform: translate(-50%, -100%);
   display: flex;
@@ -462,6 +469,8 @@
 /* ═══ Zoom-Anzeige ═══ */
 #zoom-indicator {
   position: fixed;
+  left: 0;
+  top: 0;
   display: none;
   min-width: 26px;
   height: 26px;
@@ -484,6 +493,7 @@
 }
 
 /* Touch: über dem letzten Berührpunkt, damit der Finger die Zahl nicht verdeckt */
+#zoom-indicator.is-on { display: flex; }
 #zoom-indicator[data-pointer="touch"] {
   transform: translate(-50%, calc(-100% - 36px));
 }

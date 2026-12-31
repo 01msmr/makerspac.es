@@ -137,7 +137,7 @@ export function detectTypes(text) {
  * „HOLZ • METALL • ELEKTRONIK • FABLAB • FAHRRAD". Nicht fürs Crawlen fremder Websites verwenden (zu viele Fehlalarme).
  * @type {Record<string, string[]>}
  */
-export const WORKSHOP_LOOSE_KEYWORDS = {
+const WORKSHOP_LOOSE_KEYWORDS = {
   '3d':          ['3d'],
   'laser':       ['laser'],
   'cnc':         ['cnc', 'fräse', 'fraese', 'carvera', 'makera'],
@@ -156,7 +156,7 @@ export const WORKSHOP_LOOSE_KEYWORDS = {
  * Fehlalarme gäben („Unicode", „Barcode"). Nur für eingefügten Text im Admin.
  * @type {Record<string, string[]>}
  */
-export const WORKSHOP_LOOSE_WORDS = {
+const WORKSHOP_LOOSE_WORDS = {
   'coding': ['code', 'coding', 'programmieren', 'programmierung', 'software', 'github', 'gitlab', 'python', 'javascript'],
 };
 

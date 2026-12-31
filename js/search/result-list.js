@@ -14,7 +14,7 @@ const MAX_SCREEN_SHARE = 0.7;   // … und unten bleiben 30 % des Fensters frei
 const { itemHeight: ITEM_HEIGHT } = AppConfig.settings;
 
 /** @param {MakerSpace[]} locations @returns {[string, MakerSpace[]][]} größtes Land zuerst, darin von Nord nach Süd */
-export function groupByCountry(locations) {
+function groupByCountry(locations) {
   /** @type {Map<string, MakerSpace[]>} */
   const groups = new Map();
   for (const location of locations) {
@@ -152,13 +152,14 @@ export class ResultList {
 
   /** Desktop: ganze Einträge zeigen; Handy/Tablet: Höhe steht im CSS (Raster) */
   fitHeight() {
-    if (isMobileUI()) { this.el.style.maxHeight = ''; return; }
+    if (isMobileUI()) { this.el.classList.remove('is-fitted'); return; }
     const style = getComputedStyle(this.el);
     const paddingTop = parseFloat(style.paddingTop) || 0;
     const stickyHeader = (parseFloat(style.scrollPaddingTop) || 0) - paddingTop;
     // content-box: Höhe des Elements = max-height + padding
     const room = window.innerHeight * MAX_SCREEN_SHARE - this.el.getBoundingClientRect().top - paddingTop - stickyHeader;
     const items = Math.max(1, Math.min(MAX_ITEMS, Math.floor(room / ITEM_HEIGHT)));
-    this.el.style.maxHeight = (stickyHeader + items * ITEM_HEIGHT) + 'px';
+    this.el.style.setProperty('--list-h', `${stickyHeader + items * ITEM_HEIGHT}px`);
+    this.el.classList.add('is-fitted');
   }
 }

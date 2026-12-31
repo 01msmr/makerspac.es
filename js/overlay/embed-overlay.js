@@ -32,13 +32,11 @@ function closeOverlay() {
     setTimeout(() => backdrop.remove(), 300);
   }
   document.querySelector('.embed-overlay')?.remove();
-  document.body.style.overflow = '';
 }
 
 function showOverlay(tab, editId) {
   const backdrop = document.createElement('div');
   backdrop.className = 'map-backdrop embed-backdrop';
-  backdrop.style.zIndex = 'calc(var(--z-overlay) - 1)';   // knapp unter dem Overlay
   document.body.appendChild(backdrop);
   requestAnimationFrame(() => backdrop.classList.add('show'));
 
@@ -65,7 +63,6 @@ function showOverlay(tab, editId) {
       </div>
     </div>`;
   document.body.appendChild(overlay);
-  document.body.style.overflow = 'hidden';
 
   overlay.addEventListener('click', e => { if (e.target === overlay) closeOverlay(); });
   overlay.querySelector('.embed-close-btn').addEventListener('click', closeOverlay);

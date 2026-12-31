@@ -18,7 +18,7 @@ import { applyEnrichment } from '../js/data/enrichment-merge.js';
 import { markOriginal } from '../tools/lib/crawl-original.js';
 
 export const PLACEHOLDER_INIT = 20010000;     // „keine Gründung bekannt“ in locations.json
-export const IMPORTANT_THRESHOLD = 0.35;       // Eigenschaft bei mehr als 35 % der Spaces gefüllt → leer wird hervorgehoben
+const IMPORTANT_THRESHOLD = 0.35;       // Eigenschaft bei mehr als 35 % der Spaces gefüllt → leer wird hervorgehoben
 
 /** Eigenschaften in Anzeigereihenfolge; key = Art (Kind) */
 export const FIELDS = [
@@ -75,7 +75,7 @@ export function proposalValue(key, p) {
 export const displayValue = (key, p) => proposalValue(key, p);
 
 /** Würde der Wert einen vorhandenen Wert entfernen? (Weekly: Termin geleert; sonst: Wert geleert) */
-export function removesExisting(key, value, current) {
+function removesExisting(key, value, current) {
   if (key === 'weekly') return !!((current.day || current.time) && !value.day && !value.time);
   return !isEmptyValue(key, current) && isEmptyValue(key, value);
 }
@@ -209,7 +209,7 @@ export function newIssueBody(key, space, value, replace) {
 }
 
 /** Body eines bestehenden Vorschlags mit geänderter Eingabe; null = ungültig */
-export function editedBody(key, body, value, replace) {
+function editedBody(key, body, value, replace) {
   if (key === 'spaceapi') return replaceEndpoint(body, value);
   if (key === 'calendar') return replaceEvents(body, value, replace);
   if (key === 'workshops') return replaceWorkshops(body, value, replace);

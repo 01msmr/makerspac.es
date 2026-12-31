@@ -46,7 +46,7 @@
 #sp-find-box { order: 1; position: relative; display: flex; flex: 0 1 18rem; min-width: 0; margin-left: auto; }
 #sp-find-box i { position: absolute; left: .6rem; top: 50%; transform: translateY(-50%); color: var(--hover-text-color); pointer-events: none; }
 #sp-find { flex: 1 1 0; min-width: 0; padding-left: 2rem !important; font: inherit; color: var(--text-color); background: var(--dropdown-bg); border: 1px solid var(--dropdown-border); border-radius: var(--radius-small); padding: .3rem .5rem; }
-@media (max-width: 767px) {
+@media (max-width: 599px), (max-width: 767px) and (pointer: fine) {
   #sp-find { min-height: 44px; font-size: var(--fs-m); }   /* ab 16 px zoomt iOS beim Tippen nicht */
 }
 
@@ -103,7 +103,7 @@
 .sp-msg:not(:empty) { white-space: pre-line; padding: .4rem .6rem; border-radius: var(--radius-small); background: color-mix(in srgb, var(--space-unknown) 16%, transparent); }
 .sp-keys { color: var(--hover-text-color); font-size: var(--fs-s); }
 
-@media (max-width: 767px) {
+@media (max-width: 599px), (max-width: 767px) and (pointer: fine) {
   #bar { padding: .5rem .4rem; }
   #spaces-view { padding: 0 .4rem .5rem; }
   .card { margin: .5rem 0; padding: .75rem; }
@@ -152,13 +152,13 @@
 @media (prefers-reduced-motion: reduce) { .ws-detected[data-state="working"] { animation: none; } }
 
 /* Phone (nach den Basisregeln, damit sie gelten): Workshops 2 Spalten, Einfügen-Knopf unter dem Feld */
-@media (max-width: 767px) {
+@media (max-width: 599px), (max-width: 767px) and (pointer: fine) {
   .free-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* [data-key]: nur Eigenschaftszeilen — die Zeilen der eingebetteten Beleg-Tabellen bleiben normale Tabellenzeilen */
 /* Desktop: links eine schmale Spalte mit Eigenschaft, „Aktuell“ und „übernehmen“ untereinander; Eingaben und Belege bekommen den ganzen Rest */
-@media (min-width: 768px) {
+@media (min-width: 600px) and (pointer: coarse), (min-width: 768px) and (pointer: fine) {
   :is(#sp-rows, .sp-rows) tr[data-key] { display: grid; grid-template-columns: 5.6rem minmax(0, 1fr); grid-template-areas: ". cur" "th inp" "inc inp"; grid-template-rows: auto auto 1fr; column-gap: .5rem; padding: .15rem 0; }
   :is(#sp-rows, .sp-rows) th, :is(#sp-rows, .sp-rows) td { border: 0; width: auto; min-width: 0; }
   :is(#sp-rows, .sp-rows) th { grid-area: th; padding: .2rem 0 .2rem .25rem; font-size: var(--fs-s); white-space: normal; }
@@ -178,7 +178,7 @@
 :is(#sp-rows, .sp-rows) .inp .ev-ws td { padding-block: .3rem; }
 :is(#sp-rows, .sp-rows) .inp .ev-weak { display: block; color: var(--text-color); }
 :is(#sp-rows, .sp-rows) .inp .ev-src { display: block; font-size: var(--fs-s); color: inherit; }
-@media (min-width: 768px) { :is(#sp-rows, .sp-rows) .inp .ev-ws td:nth-child(1) { width: 6.5rem; } :is(#sp-rows, .sp-rows) .inp .ev-ws td:nth-child(2) { width: 30%; } }
+@media (min-width: 600px) and (pointer: coarse), (min-width: 768px) and (pointer: fine) { :is(#sp-rows, .sp-rows) .inp .ev-ws td:nth-child(1) { width: 6.5rem; } :is(#sp-rows, .sp-rows) .inp .ev-ws td:nth-child(2) { width: 30%; } }
 :is(#sp-rows, .sp-rows) .inp .ev-ws td:nth-child(3) { color: var(--hover-text-color); }
 :is(#sp-rows, .sp-rows) .inp .ev-ws small { display: block; color: var(--hover-text-color); }
 :is(#sp-rows, .sp-rows) .inp .ev-change { width: auto; margin: .5rem 0; }
@@ -193,7 +193,7 @@
 
 /* Entscheider-Knöpfe (Desktop): breiter, klarer Abstand, alle in EINER Zeile.
    Tasten-Kürzel (kbd) immer linksbündig am Knopfrand, Text zentriert im verbleibenden Platz (links Platz per padding reserviert). */
-@media (min-width: 768px) {
+@media (min-width: 600px) and (pointer: coarse), (min-width: 768px) and (pointer: fine) {
   .sp-actions { flex-wrap: nowrap; gap: 1rem; }
   .sp-actions button { position: relative; flex: 1 1 0; min-width: 0; padding: .7rem .25rem .7rem 2.1rem; font-size: var(--fs-s); white-space: nowrap; display: flex; align-items: center; justify-content: center; text-align: center; }
   .sp-actions { position: sticky; bottom: 0; z-index: 5; margin: .75rem calc(-1 * var(--card-pad)) calc(-1 * var(--card-pad)); padding: .5rem var(--card-pad); background: var(--dropdown-bg); border-top: 1px solid var(--dropdown-border); border-radius: 0 0 var(--radius-small) var(--radius-small); }
@@ -212,7 +212,7 @@
 :is(#sp-rows, .sp-rows) tr.same > td.inp :is(input, textarea, select, .ws-checks label) { color: color-mix(in srgb, var(--text-color) 45%, var(--dropdown-bg)); }   /* nur die Werte treten zurück, Feld und Bezeichner bleiben */
 :is(#sp-rows, .sp-rows) tr.same:focus-within > td.inp :is(input, textarea, select, .ws-checks label) { color: var(--text-color); }
 /* Handy dicht: nichts eingeklappt, aber was in eine Zeile passt, steht in einer Zeile */
-@media (max-width: 767px) {
+@media (max-width: 599px), (max-width: 767px) and (pointer: fine) {
   #bar { padding: .25rem .4rem; gap: .25rem; }
   #bar #tabs button, #bar #refresh { min-height: 36px; }
   .sp-title { font-size: var(--fs-m); }
@@ -265,12 +265,12 @@
 :is(#sp-rows, .sp-rows) tr[data-key="number"] { flex-basis: 26%; }
 :is(#sp-rows, .sp-rows) tr:is([data-key="street"], [data-key="plz"], [data-key="lat"]) { padding-right: .6rem; }
 :is(#sp-rows, .sp-rows) tr:is([data-key="number"], [data-key="city"], [data-key="long"]) { grid-template-columns: fit-content(6rem) minmax(0, 1fr); }
-@media (max-width: 767px) { :is(#sp-rows, .sp-rows) tr:is([data-key="number"], [data-key="city"], [data-key="long"])[data-key] td.inc { grid-area: 3 / 1 / 4 / -1; } }   /* „übernehmen“ darunter, sonst bliebe kein Platz */
+@media (max-width: 599px), (max-width: 767px) and (pointer: fine) { :is(#sp-rows, .sp-rows) tr:is([data-key="number"], [data-key="city"], [data-key="long"])[data-key] td.inc { grid-area: 3 / 1 / 4 / -1; } }   /* „übernehmen“ darunter, sonst bliebe kein Platz */
 .inline-open { display: inline-block; margin-left: .35em; padding: .1em .6em; border: 1px solid var(--dropdown-border); border-radius: var(--radius-pill); color: var(--text-color); text-decoration: none;}   /* öffnet im Seitenfenster */
 .inline-open:not([href]) { display: none; }
 .inline-open[aria-pressed="true"] { background: var(--dropdown-alt-bg); font-weight: 700; }
 .sp-actions button[data-tone="neutral"]:disabled { opacity: var(--op-disabled); }
-@media (min-width: 768px) { .sp-actions button:is([data-tone="no"], [data-tone="neutral"]) { flex: 0 0 4.4rem; padding-right: .5rem; } }
+@media (min-width: 600px) and (pointer: coarse), (min-width: 768px) and (pointer: fine) { .sp-actions button:is([data-tone="no"], [data-tone="neutral"]) { flex: 0 0 4.4rem; padding-right: .5rem; } }
 /* Häkchen, die eine Änderung zum heutigen Stand bedeuten, tragen ihre Farbe; Unverändertes daneben tritt zurück */
 :is(#sp-rows, .sp-rows) :is(td.inc input, .ws-checks label.add input) { accent-color: var(--space-open); }
 :is(#sp-rows, .sp-rows) tr.removed :is(td.inc input, .off-check input) { accent-color: var(--space-closed); }
@@ -320,7 +320,7 @@
 /* Eine Breite für alles: Karte, Suche, Kopfzeile; Zeilen, Freitext und Knöpfe enden an derselben Kante */
 #sp-card, .card:has(.sp-rows) { max-width: var(--content-w); }
 :is(#sp-rows, .sp-rows) tr[data-key][data-key] > td.inp { padding-right: 0; }
-@media (min-width: 768px) {
+@media (min-width: 600px) and (pointer: coarse), (min-width: 768px) and (pointer: fine) {
 }
 @media (pointer: fine) and (min-width: 1100px) {   /* Seitenfenster in voller Höhe; der Trenner bleibt ziehbar. Die Seite hält ihm den Platz frei */
   :root { --pane-w: var(--sp-pane-w, calc(100vw - var(--card-w) - 3.5rem)); }
@@ -347,7 +347,7 @@ body.sp-wide :is(#sp-rows, .sp-rows) > tbody.col-b { flex: 0 0 33rem; box-sizing
 :is(#sp-rows, .sp-rows) textarea.url { display: block; width: 100%; box-sizing: border-box; resize: none; overflow: hidden; font: inherit; line-height: 1.35; min-height: var(--field-h); padding-block: calc((var(--field-h) - 1.35em) / 2 - 1px); border-radius: calc(var(--field-h) / 2); overflow-wrap: anywhere; word-break: break-all; color: var(--text-color); background: var(--dropdown-bg); border: 1px solid var(--dropdown-border); }
 /* Knappe Außenränder: ein Innenmaß für die Karte (auch die Leiste unten rechnet damit) */
 :root { --card-pad: .6rem; }
-@media (min-width: 768px) { #spaces-view, #in-layout { padding-inline: .35rem; } #sp-card, .card:has(.sp-rows) { padding: var(--card-pad); } }
+@media (min-width: 600px) and (pointer: coarse), (min-width: 768px) and (pointer: fine) { #spaces-view, #in-layout { padding-inline: .35rem; } #sp-card, .card:has(.sp-rows) { padding: var(--card-pad); } }
 :is(#sp-rows, .sp-rows) tr.sp-map > td { display: block; width: 100%; box-sizing: border-box; border: 0; padding: 0 .25rem; }
 .sp-mapbox { height: 15rem; margin: .25rem 0; border: 1px solid var(--dropdown-border); border-radius: var(--radius-small); z-index: 0; position: relative; }
 .sp-before { stroke: var(--text-color); fill: var(--hover-text-color); }
@@ -380,7 +380,7 @@ th > .inline-open:not([href]) { display: none; }
 :is(#sp-rows, .sp-rows) tr[data-key="workshops"][data-key] > td.cur { order: -1; }
 :is(#sp-rows, .sp-rows) tr[data-key][data-key] { align-content: start; }   /* Paare (PLZ · Ort) stehen auf einer Höhe, auch wenn eines höher ist */
 :is(#sp-rows, .sp-rows) .ws-checks label { padding-inline: .65rem .25rem; gap: .45rem; font-size: var(--fs-s); }   /* auch „screenprint“ passt in ein Fünftel */
-@media (max-width: 767px) { :is(#sp-rows, .sp-rows) .ws-checks { grid-template-columns: repeat(auto-fill, minmax(6.4rem, 1fr)); } }   /* Handy: so viele, wie das längste Wort zulässt */
+@media (max-width: 599px), (max-width: 767px) and (pointer: fine) { :is(#sp-rows, .sp-rows) .ws-checks { grid-template-columns: repeat(auto-fill, minmax(6.4rem, 1fr)); } }   /* Handy: so viele, wie das längste Wort zulässt */
 :is(#sp-rows, .sp-rows) tr[data-key][data-key].differs > td.cur { padding-left: .5rem; }   /* Abstand zum roten Strich */
 :is(#sp-rows, .sp-rows) tr.sp-free-row > td { display: block; width: 100%; box-sizing: border-box; border: 0; padding: 0; }
 :is(#sp-rows, .sp-rows) tr.sp-section > th { display: block; width: 100%; box-sizing: border-box; border: 0; padding: .35rem .25rem; text-align: left; font-size: var(--fs-s); font-weight: 700; color: var(--dropdown-bg); background: var(--text-color); box-shadow: -.5rem 0 0 var(--text-color), .5rem 0 0 var(--text-color); }   /* markanter Balken (dunkel gespiegelt) */   /* Ausnahme: Füllung bis an den Kartenrand */
@@ -389,7 +389,7 @@ body.sp-wide :is(#sp-rows, .sp-rows) > tbody.col-b > tr.sp-section > th { margin
 :is(#sp-rows, .sp-rows) > tbody:not(:has(> tr[data-key]:not([data-off="true"]))) > tr.sp-section { display: none; }   /* „Bearbeiten“ nur eine Eigenschaft: keine leere Überschrift */
 :is(#sp-rows, .sp-rows) tr[data-key="plz"][data-key] { flex: 0 0 auto; grid-template-columns: 5.6rem auto; }   /* PLZ überall gleich: so breit wie die längste PLZ, der Ort bekommt den Rest */
 :is(#sp-rows, .sp-rows) tr[data-key="plz"][data-key] td.inp input { width: calc(7ch + 1.6rem + 2px); }   /* feste Mindestlänge: so lang wie die längste PLZ der Daten („1234 AB“) */
-@media (max-width: 767px) { :is(#sp-rows, .sp-rows) tr[data-key="plz"][data-key] { grid-template-columns: 5.9rem auto; } }   /* Bezeichnerspalte wie die übrigen Zeilen */
+@media (max-width: 599px), (max-width: 767px) and (pointer: fine) { :is(#sp-rows, .sp-rows) tr[data-key="plz"][data-key] { grid-template-columns: 5.9rem auto; } }   /* Bezeichnerspalte wie die übrigen Zeilen */
 :is(#sp-rows, .sp-rows) tr[data-key="city"][data-key] { flex: 1 1 6.5rem; min-width: 0; }
 /* Kopfzeile „Spaces“, alle Breiten: Auswahl links eng beieinander; Zähler, Prüfer, Stand, ↻ und Suche daneben, soweit Platz ist */
 #sp-modebar { display: none; }   /* nur Warteplatz für Auswahl und Suche, solange ein anderer Reiter offen ist */
@@ -398,7 +398,7 @@ body.sp-wide :is(#sp-rows, .sp-rows) > tbody.col-b > tr.sp-section > th { margin
 #bar.spaces-head > #sp-find-box { order: 1; flex: 1 1 8rem; max-width: 18rem; margin-left: auto; }
 #bar.spaces-head > .grow { display: none; }
 #bar.spaces-head > #tabs:empty { display: none; }
-@media (max-width: 767px) {   /* Handy: erste Zeile Suche · Zähler · ↻, darunter die Auswahl */
+@media (max-width: 599px), (max-width: 767px) and (pointer: fine) {   /* Handy: erste Zeile Suche · Zähler · ↻, darunter die Auswahl */
   #bar.spaces-head > * { order: 6; }
   #bar.spaces-head > #sp-find-box { order: 1; flex: 1 1 7.5rem; max-width: none; margin-left: 0; }
   #bar.spaces-head > #counter { order: 2; display: inline; }

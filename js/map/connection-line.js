@@ -187,9 +187,8 @@ function draw() {
     line.append(document.createElementNS(SVG, 'path'), document.createElementNS(SVG, 'path'));
     /** @type {HTMLElement} */ (map.getPane(LINE_PANE)).append(line);
   }
-  line.style.left = `${origin.x}px`;
-  line.style.top = `${origin.y}px`;
-  line.style.color = color;
+  line.style.translate = `${origin.x}px ${origin.y}px`;   // beim Rollen der Liste je Bild: nur verschieben
+  line.style.setProperty('--line-color', color);
   const { bend, stroke } = linePath({ x: x + TUCK - TAIL_WIDTH, y }, pin, w, h), [tail, rest] = line.children;
   tail.setAttribute('d', tailPath(x + TUCK, y, h, w, bend, 0, OVERLAP));
   rest.setAttribute('d', stroke);

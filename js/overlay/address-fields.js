@@ -13,7 +13,7 @@ class SuggestionList {
     this.el.hidden = true;
     this.active = -1;
     this.onSelect = _value => {};
-    input.parentElement.style.position = 'relative';
+    input.parentElement.classList.add('has-suggestions');
     input.parentElement.appendChild(this.el);
     input.addEventListener('keydown', e => this.onKey(e));
     input.addEventListener('blur', () => setTimeout(() => this.hide(), 150));   // erst nach einem Klick auf einen Vorschlag

@@ -55,7 +55,7 @@ async function post(body) {
 }
 
 /** Favoriten + Sprache zum Server schicken (nur bei aktivem Abo) */
-export async function syncNow() {
+async function syncNow() {
   if (localStorage.getItem(STORAGE_KEY) !== '1') return;
   const reg = await navigator.serviceWorker.getRegistration();
   const sub = await reg?.pushManager.getSubscription();

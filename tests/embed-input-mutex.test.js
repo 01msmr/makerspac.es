@@ -7,7 +7,7 @@ const js = readFileSync(new URL('../js/embed.js', import.meta.url), 'utf8');
 
 test('Tastatur übernimmt: Pfeiltasten setzen die Eingabemethode (pointer-events: none auf den Einträgen = kein :hover) und die Markierung liegt auf dem gewählten Space', () => {
   assert.match(js, /e\.preventDefault\(\);\s*this\.setInputMethod\('keyboard'\);/);
-  assert.match(js, /i\.style\.pointerEvents = method === 'keyboard' \? 'none' : ''/);
+  assert.match(js, /i\.classList\.toggle\('no-hover', method === 'keyboard'\)/);
   assert.match(js, /if \(method === 'keyboard'\) this\.syncActiveItem\(\);/);
 });
 

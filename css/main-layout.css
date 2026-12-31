@@ -221,7 +221,8 @@ path.nearby-circle-draggable { fill-opacity: var(--op-faint); }
 .cluster-name, .cluster-name i { transition: background-color 0s, color 0s; }
 .cluster-name:hover, .cluster-name:hover i { transition-delay: 30ms; }
 /* Gekürzter Name, ganz (showFullName): deckend über der Zeile */
-.cluster-name-full { position: absolute; width: max-content; }
+.cluster-name-full { position: absolute; width: max-content; left: var(--at-x); top: var(--at-y); min-width: var(--at-w); }
+.cluster-names-list { width: var(--list-w, auto); }
 .cluster-name.cluster-name-full span { max-width: none; }
 /* Gleich im Zustand der Zeile unter der Maus: als verlängere sie sich nur, ohne erst weiß zu erscheinen */
 .cluster-name.cluster-name-full { background: var(--status-fill); color: white; transition: none; }
@@ -237,7 +238,7 @@ path.nearby-circle-draggable { fill-opacity: var(--op-faint); }
 .cluster-names { --title-h: 24px; }
 /* Mehr als zwölf Spaces (paged): Fenster über zwölf Zeilen, Knöpfe oben und unten darauf, wo es weitergeht */
 .cluster-names-page { position: relative; }
-.cluster-names-view { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+.cluster-names-view { height: var(--page-h, auto); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
 .cluster-name.cluster-more { display: flex; justify-content: center; position: absolute; inset-inline: 0; background: var(--dropdown-bg); }
 .cluster-name.cluster-more[hidden] { display: none; }
 .cluster-name.cluster-more:hover { background: var(--dropdown-bg); }   /* nur der Kreis färbt sich, die Klickfläche bleibt die ganze Zeile */
@@ -421,6 +422,8 @@ path.nearby-circle-draggable { fill-opacity: var(--op-faint); }
   transition: all var(--dur-quick) ease;
   opacity: var(--op-muted);
 }
+.settings-gear-button-solo.is-away { visibility: hidden; }
+.settings-gear-button-solo.no-transition { transition: none; }
 .settings-gear-button-solo:hover {
   opacity: 1;
   background: var(--dropdown-bg);
@@ -472,6 +475,7 @@ path.nearby-circle-draggable { fill-opacity: var(--op-faint); }
   transition: opacity var(--backdrop-duration, 0.7s);
 }
 
+.map-backdrop.embed-backdrop { z-index: calc(var(--z-overlay) - 1); }   /* knapp unter dem Fenster „Mehr“ */
 .map-backdrop.show     { opacity: var(--backdrop-opacity, 0.45); }
 .map-backdrop.fade-out { opacity: 0; }
 

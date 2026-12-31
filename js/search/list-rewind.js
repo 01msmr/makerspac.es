@@ -30,8 +30,12 @@ export function rewind(list, remaining) {
     at = outer.getBoundingClientRect(), head = /** @type {HTMLElement | null} */ (list.querySelector('.country-group-header'))?.offsetHeight ?? 0;
   veil.className = 'rush-veil';
   veil.setAttribute('aria-hidden', 'true');
-  veil.style.cssText = `top:${box.top - at.top + head}px;left:${box.left - at.left + 1}px;width:${box.width - 2}px;height:${box.height - head - 1}px;`
-    + `background:var(--dropdown-bg) url("data:image/svg+xml,${encodeURIComponent(image())}") 0 0/100% auto repeat-y`;
+  const px = (/** @type {string} */ name, /** @type {number} */ value) => veil.style.setProperty(`--veil-${name}`, `${value}px`);
+  px('y', box.top - at.top + head);
+  px('x', box.left - at.left + 1);
+  px('w', box.width - 2);
+  px('h', box.height - head - 1);
+  veil.style.setProperty('--veil-image', `url("data:image/svg+xml,${encodeURIComponent(image())}")`);
   if (far) outer.append(veil);
 
   let start = 0, frame = 0, over = false;

@@ -13,6 +13,7 @@ import { appContext } from '../shared/app-context.js';
 import { showToast } from '../shared/toast.js';
 import { nearbyRenderer } from './nearby-circle.js';
 import { BEYOND, MIN_SPACES, RADII, circleScope, fitView, framing, isVisible, keptRadius, paintBeyond, ringOf } from './nearby-radius.js';
+const NEARBY_PANE_Z = 450;   // Leaflet-Ebene des Umkreises
 
 const FRAME_KM = RADII[RADII.length - 1];   // größte Stufe; dahinter „> 65 km“
 
@@ -27,7 +28,7 @@ export function enable(header) {
   const { filters, categoryBar: bar, list } = search;
   const t = (/** @type {string} */ k) => appContext.i18n?.t(`nearbySpaces.${k}`) || k;
   const root = document.documentElement;
-  (map.getPane('nearby') || map.createPane('nearby')).style.zIndex = '450';   // unter den Pins: sie bleiben bedienbar
+  (map.getPane('nearby') || map.createPane('nearby')).style.zIndex = String(NEARBY_PANE_Z);   // unter den Pins: sie bleiben bedienbar
 
   /** km = Größe des Kreises @type {{ lat: number, lng: number, km: number, own: boolean, place: string } | null} */
   let at = null;
@@ -321,7 +322,7 @@ export function enable(header) {
     const radius = autoLimit(here.lat, here.lng);
     const px = map.latLngToContainerPoint(here.toBounds(radius * 2000).getNorthEast()).x - map.latLngToContainerPoint(here).x;
     const r = Math.min(Math.max(px, 12), 2000);
-    Object.assign(hint.ring.style, { width: `${2 * r}px`, height: `${2 * r}px`, left: `${-r}px`, top: `${-r}px` });
+    hint.ring.style.width = hint.ring.style.height = `${2 * r}px`;   // je Mausbewegung; mittig hält ihn nearby.css
     return { count: distances.filter(d => d <= radius).length, radius };
   };
   hint.foundAt = header.foundAt;

@@ -9,8 +9,11 @@
    CURSOR HINT (Schwebendes Fadenkreuz)
    ================================================================= */
 
+.nearby-cursor-hint[hidden], .nearby-cursor-circle[hidden] { display: none !important; }
 .nearby-cursor-hint {
   position: fixed;
+  left: 0;
+  top: 0;
   z-index: var(--z-hint);
   pointer-events: none;
   background: var(--space-hover-fill);
@@ -35,8 +38,9 @@
 /* Vorschaukreis um den Mauszeiger */
 .nearby-cursor-circle {
   position: fixed;
-  left: -100px;
-  top: -100px;
+  left: 0;
+  top: 0;
+  translate: -50% -50%;   /* um den Mauszeiger, bei jeder Größe */
   width: 200px;
   height: 200px;
   box-sizing: border-box;
@@ -341,4 +345,8 @@
   #suggestions-dropdown .listing-item .listing-bookmark { position: relative; }
   #suggestions-dropdown .listing-item .listing-bookmark::after { content: ''; position: absolute; inset: -14px -12px; }   /* Tippfläche 44 px, das Zeichen bleibt */
 }
+
+/* Zeiger beim Fassen und Ziehen (nearby-circle.js) */
+.leaflet-container[data-cursor="move"] { cursor: move; }
+.leaflet-container[data-cursor="grabbing"], .leaflet-nearby-pane svg path.nearby-circle-draggable.is-dragging { cursor: grabbing; }
 }

@@ -526,7 +526,7 @@ export const INBOX_GROUPS = [
 
 // ─── Fremde Absender: nie mit eigenen Vorschlägen verwechseln ───
 
-export const ANON_LABEL = 'anonym';   // setzt submit/issue.php (Einsendung ohne GitHub-Konto; Autor ist dann formal der Schlüssel-Inhaber)
+const ANON_LABEL = 'anonym';   // setzt submit/issue.php (Einsendung ohne GitHub-Konto; Autor ist dann formal der Schlüssel-Inhaber)
 const INSIDERS = ['OWNER', 'MEMBER', 'COLLABORATOR'];
 const FORM_TITLE = /^(neuer Makerspace|update makerspace):/i;
 

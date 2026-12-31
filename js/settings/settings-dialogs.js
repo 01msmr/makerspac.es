@@ -60,8 +60,8 @@ export function confirmAt(anchor, { question, yes, onConfirm }) {
 
   // Position über dem Icon (wie Microtip)
   const rect = anchor.getBoundingClientRect();
-  tooltip.style.left = (rect.left + rect.width / 2) + 'px';
-  tooltip.style.top = (rect.top - 8) + 'px';
+  tooltip.style.setProperty('--at-x', `${rect.left + rect.width / 2}px`);
+  tooltip.style.setProperty('--at-y', `${rect.top - 8}px`);
   requestAnimationFrame(() => tooltip.classList.add('show'));
 
   const dismiss = (e) => {

@@ -166,13 +166,13 @@ export class CategoryBar {
   /** @param {HTMLElement} popover @param {HTMLElement} pill */
   placeAt(popover, pill) {
     const rect = pill.getBoundingClientRect();
-    popover.style.minWidth = rect.width + 'px';
+    popover.style.setProperty('--at-w', `${rect.width}px`);
     // Bei left/top 0 messen (CSS), sonst drückt der rechte Rand das Popover zusammen
     const pos = placePopover(rect, { width: popover.offsetWidth, height: popover.offsetHeight },
       { width: document.documentElement.clientWidth, height: window.innerHeight });
-    popover.style.left = pos.left + 'px';
-    popover.style.top = pos.top + 'px';
-    popover.style.maxHeight = pos.maxHeight + 'px';
+    popover.style.setProperty('--at-x', `${pos.left}px`);
+    popover.style.setProperty('--at-y', `${pos.top}px`);
+    popover.style.setProperty('--list-h', `${pos.maxHeight}px`);
   }
 
   /** @param {HTMLElement} popover @param {HTMLElement} pill */

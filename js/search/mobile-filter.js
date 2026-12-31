@@ -100,8 +100,6 @@ class MobileFilterUI {
 
     // Suche offen: das Pane (z-index 10001) liegt über der Liste; auf Phone sitzt die Eingabezeile ganz unten im Pane.
     // Kein Auto-Fokus: Tastatur erst beim Tippen ins Feld.
-    this.sheet.style.left  = '0';
-    this.sheet.style.right = '0';
     this._positionSheet();
     this._fitRows();
 
@@ -178,7 +176,7 @@ class MobileFilterUI {
   _positionSheet() {
     if (!this.sheet) return;
     const rect = document.querySelector('.search-input-row')?.getBoundingClientRect();
-    this.sheet.style.bottom = (rect ? window.innerHeight - rect.top : 44) + 'px';
+    this.sheet.style.setProperty('--sheet-bottom', `${rect ? window.innerHeight - rect.top : 44}px`);
   }
 
   /**
@@ -233,7 +231,7 @@ class MobileFilterUI {
 
       isDragging = true;
       currentY = dy;
-      panel.style.transition = 'none';
+      panel.classList.add('is-dragging');
       panel.style.transform = `translateY(${currentY}px)`;
       e.preventDefault();
     };
@@ -243,13 +241,14 @@ class MobileFilterUI {
       isDragging = false;
 
       if (currentY > Math.min(80, panel.offsetHeight * 0.3)) {
-        panel.style.transition = '';
+        panel.classList.remove('is-dragging');
         panel.style.transform = '';
         this.close();
       } else {
-        panel.style.transition = 'transform 0.25s ease-out';
+        panel.classList.remove('is-dragging');
+        panel.classList.add('is-snapping');   // federt zurück
         panel.style.transform = '';
-        panel.addEventListener('transitionend', () => { panel.style.transition = ''; }, { once: true });
+        panel.addEventListener('transitionend', () => panel.classList.remove('is-snapping'), { once: true });
       }
       currentY = 0;
     };
@@ -474,7 +473,7 @@ class MobileFilterUI {
       const tip = document.createElement('div');
       tip.className = 'mf-closing-tip';
       tip.textContent = appContext.i18n?.t('filter.closingPane') || '… closing filter pane …';
-      tip.style.top = Math.round(rect.top + rect.height / 2) + 'px';
+      tip.style.setProperty('--at-y', `${Math.round(rect.top + rect.height / 2)}px`);
       document.body.appendChild(tip);
       this._closingTip = tip;
     }
@@ -490,11 +489,13 @@ class MobileFilterUI {
     const numCols = phoneLayout ? 3 : sections.length;
     const numGroups = Math.ceil(sections.length / numCols);
 
-    track.style.display = 'grid';
-    track.style.gridTemplateColumns = `repeat(${numCols}, 1fr)`;
-
-    // Sections become transparent to the grid — their children are placed directly
-    sections.forEach(s => { s.style.display = 'contents'; });
+    // Sections become transparent to the grid — their children are placed directly (mobile-filter.css .is-grid)
+    track.classList.add('is-grid');
+    track.style.setProperty('--cols', String(numCols));
+    const cell = (/** @type {HTMLElement} */ el, /** @type {number} */ col, /** @type {number} */ row) => {
+      el.style.setProperty('--col', String(col));
+      el.style.setProperty('--row', String(row));
+    };
 
     // Max rows per group
     const groupMaxRows = [];
@@ -529,19 +530,14 @@ class MobileFilterUI {
       const rowBase  = groupOffsets[groupIdx];
       const locate = section.querySelector('.mf-opt-locate'), max = groupMaxRows[groupIdx];
       Array.from(section.children).forEach((child, rowIdx) => {
-        child.style.gridColumn = String(colIdx + 1);
-        child.style.gridRow    = String(rowBase + (child === locate ? max : rowIdx + 1));   // „In meiner Nähe“ steht ganz unten
+        cell(child, colIdx + 1, rowBase + (child === locate ? max : rowIdx + 1));   // „In meiner Nähe“ steht ganz unten
       });
 
       const realRows = section.children.length - (locate ? 1 : 0);
       for (let r = realRows; r < max - (locate ? 1 : 0); r++) {
         const ghost = document.createElement('div');
         ghost.className = 'mf-ghost-cell';
-        ghost.style.gridColumn = String(colIdx + 1);
-        ghost.style.gridRow    = String(rowBase + r + 1);
-        ghost.style.background = 'var(--dropdown-bg)';
-        ghost.style.height     = 'var(--mf-row-h, 24px)';
-        ghost.style.boxSizing  = 'border-box';
+        cell(ghost, colIdx + 1, rowBase + r + 1);
         track.appendChild(ghost);
       }
     });
@@ -568,10 +564,10 @@ class MobileFilterUI {
     const offer = !near && !!appContext.nearbyHeader && !appContext.nearbyHeader.listParts;   // Touch: „Mein Standort“ (mit Maus steht das in der Filterzeile)
     // Handy: Die Eingabezeile ist zu, der Suchbegriff steht deshalb als Pille in der Leiste (Tablet: er steht sichtbar im Suchfeld)
     if ((!activeEntries.length && !near && !offer) || !isMobileUI()) {
-      bar.style.display = 'none';
+      bar.classList.remove('is-shown');
       bar.innerHTML = '';
     } else {
-      bar.style.display = 'flex';
+      bar.classList.add('is-shown');
       bar.innerHTML = '';
 
       if (near) {   // „3 bei ( ⊕ 33335 × )“: Trefferzahl davor, × beendet den Umkreis
