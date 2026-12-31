@@ -202,7 +202,7 @@ export function createMarkerForLocation(location) {
   allMarkers.push(marker);
 }
 
-const POPUP_OPTIONS = { maxWidth: 440, minWidth: 160, autoPan: false, closeButton: false, offset: POPUP_OFFSET };
+const POPUP_OPTIONS = { maxWidth: 474, minWidth: 194, autoPan: false, closeButton: false, offset: POPUP_OFFSET };
 /** @param {MakerSpace} location */
 const popupContent = location => buildPopupHTML(location, { bookmarkManager, editable: true });
 

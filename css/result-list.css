@@ -17,8 +17,8 @@
   color: var(--text-color);
   border-radius: var(--radius-panel);
   border: 1px solid var(--outline-color);   /* dünner Rand: schwarz, im Dark Mode gedämpft; im Mobile-UI-Block unten wieder aus (Phone/Tablet: Sheet unten) */
-  margin-top: -40px;
-  padding-top: 48px;
+  margin-top: calc(-1 * var(--under-search));
+  padding-top: calc(var(--under-search) + var(--sp-4));
   position: relative;
   z-index: 1;
   max-height: max(420px, 40vh);

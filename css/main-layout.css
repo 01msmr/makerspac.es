@@ -229,9 +229,9 @@ path.nearby-circle-draggable { fill-opacity: var(--op-faint); }
 .cluster-name.cluster-name-full i { color: inherit; transition: none; }
 /* Titel „23 um München“: liegt auf dem hier breiteren Rand (conePath, band) und bringt selbst keine Fläche mit. Damit er mit dem Rand eins ist, liegt
    unter ihm wie unter dem Rand der Schattenton statt der hellen Fläche: der Schatten ist die um die Titelhöhe nach oben versetzte Fläche */
-.cluster-names-title { position: relative; z-index: 1; height: var(--title-h); margin: -3px -3px 0; color: var(--dropdown-bg); font-weight: 700; line-height: 22px; text-align: center; white-space: nowrap; padding: 0 var(--sp-6); }
+.cluster-names-title { position: relative; z-index: 1; height: var(--title-h); color: var(--dropdown-bg); font-weight: 700; line-height: 22px; text-align: center; white-space: nowrap; padding: 0 var(--sp-6); }
 .cluster-names-body {
-  margin: 0 -3px -3px; padding: var(--sp-1); border-radius: calc(var(--radius-card) - 3px);
+  padding: var(--sp-1); border-radius: calc(var(--radius-card) - 3px);
   background: color-mix(in srgb, var(--dropdown-bg) 70%, transparent);   /* durchscheinend wie das Popup */
   box-shadow: 0 calc(-1 * var(--title-h)) color-mix(in srgb, var(--shadow-color) 55%, transparent);   /* Ausnahme: gerichtet */
 }

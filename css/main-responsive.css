@@ -25,6 +25,9 @@
   a#url {
     display: none;
   }
+  /* … ohne sie hält die letzte Zeile selbst Abstand zum unteren Rand */
+  .popup-space:last-child > .popup-visit { margin-bottom: var(--sp-6); }
+  .popup-tight .popup-space:last-child > .popup-visit { margin-bottom: var(--sp-3); }
 }
 
 /* ═════════════════════════════════════════════════════════

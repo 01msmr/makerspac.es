@@ -195,7 +195,7 @@
 /* ═══ Namensliste beim Überfahren einer Gruppe (cluster-names.js) ═══ */
 .leaflet-tooltip.cluster-names {
   width: max-content;   /* sonst fiele die Liste mit gekürzten Namen auf die Symbolspalte zusammen */
-  padding: var(--sp-1);
+  padding: 0;
   border: 3px solid transparent;   /* hält nur den Platz, gezeichnet wird er mit dem Kegel (::before) */
   border-radius: var(--radius-card);
   background: none;   /* sonst schiene Leaflets weißer Grund durch; die Fläche malt .cluster-names-body */
@@ -337,8 +337,9 @@
   z-index: var(--z-toast);
 }
 
-.toast-head { display: block; margin: -6px calc(-1 * var(--sp-5)) var(--sp-2); padding: var(--sp-1) var(--sp-5) var(--sp-2); background: var(--microtip-border-color); color: var(--microtip-background-color); }
-.toast-list { margin: 0; padding-left: 1.1em; }
+.settings-hash-toast:has(> .toast-head) { padding: 0; }   /* mit Kopf: Kopf und Liste bringen ihren Abstand selbst mit */
+.toast-head { display: block; margin-bottom: var(--sp-2); padding: var(--sp-1) var(--sp-5) var(--sp-2); background: var(--microtip-border-color); color: var(--microtip-background-color); }
+.toast-list { margin: 0; padding: 0 var(--sp-5) var(--sp-3) calc(1.1em + var(--sp-5)); }
 
 .settings-hash-toast.show {
   opacity: 1;

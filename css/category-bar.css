@@ -8,8 +8,8 @@
 /* ═══ Leiste ═══ */
 .active-filters-section {
   padding: var(--sp-3) var(--sp-4);
-  padding-top: 48px;
-  margin-top: -40px;
+  padding-top: calc(var(--under-search) + var(--sp-4));
+  margin-top: calc(-1 * var(--under-search));
   display: none;
   flex-wrap: wrap;
   gap: var(--sp-2);
@@ -30,7 +30,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--sp-1);
-  padding: var(--sp-2) var(--sp-5) var(--sp-2) var(--sp-4);
+  padding: 0 var(--sp-5) 0 var(--sp-4);
   background-color: var(--space-hover-fill);
   color: white;
   border-radius: var(--radius-pill);
@@ -39,7 +39,8 @@
   white-space: nowrap;
   position: relative;
   flex-shrink: 0;
-  height: 18px;   /* mit dem Innenabstand 26 px hoch */
+  box-sizing: border-box;
+  height: var(--control-height);
 }
 
 .filter-pill:hover {

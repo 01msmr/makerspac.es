@@ -19,7 +19,7 @@
   top: -20px;   /* = padding-top von .embed-modal-scroll: bündig unter der Reiterleiste statt 20 px tiefer */
   z-index: 2;
   display: block;
-  margin: 0 -20px;   /* volle Fensterbreite: über das Seiten-padding von .embed-modal-scroll hinaus */
+  margin: 0 calc(-1 * var(--sp-8));   /* volle Fensterbreite: über das Seiten-padding von .embed-modal-scroll hinaus */
   padding: .55em var(--sp-8) .3em;
   font-size: var(--fs-l);
   background: var(--bg-color);   /* deckt die darunter scrollenden Einträge ab */

@@ -8,7 +8,7 @@
   display: flex;
   flex-direction: column;
   background: var(--bg-color);
-  margin: 0 -20px;
+  margin: 0 calc(-1 * var(--sp-8));
   padding: 0 var(--sp-8);   /* unten kein eigenes Polster mehr: den Abstand unter dem Senden-Knopf macht allein der Scroll-Bereich (28 px) */
 }
 
@@ -200,7 +200,7 @@
   display: flex;
   align-items: center;
   gap: var(--sp-6);
-  margin-top: 24px;
+  margin-top: var(--sp-9);
   padding-bottom: var(--sp-2);
 }
 
@@ -208,7 +208,7 @@
   background: var(--btn-primary);
   color: white;
   border: none;
-  padding: var(--sp-5) 24px;
+  padding: var(--sp-5) var(--sp-9);
   border-radius: var(--radius-small);
   font-size: var(--fs-m);
   font-weight: 600;
@@ -287,7 +287,7 @@
 .addspace-lookup-item.is-active { background: var(--space-hover-fill); color: white; }
 
 .addspace-top-area {
-  margin: -20px -20px 0;
+  margin: calc(-1 * var(--sp-8)) calc(-1 * var(--sp-8)) 0;
   padding: var(--sp-8) var(--sp-8) 0.8em;
   background: var(--bg-color);
 }
@@ -296,7 +296,7 @@
   border: none;
   border-top: 4px solid var(--space-hover);
   border-radius: var(--radius-mini);
-  margin: 0 -20px 2em;
+  margin: 0 calc(-1 * var(--sp-8)) 2em;
 }
 
 /* ── Enrichment warning ── */

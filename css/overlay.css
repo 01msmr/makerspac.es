@@ -82,7 +82,8 @@
   display: flex;
   align-items: flex-end;
   flex-shrink: 0;
-  padding: var(--sp-8) 72px 0 var(--sp-8);
+  --close-room: 72px;   /* rechts frei für das ×; die Reiter nutzen ihn mit */
+  padding: var(--sp-8) var(--close-room) 0 var(--sp-8);
   position: relative;
   z-index: 2;
   box-shadow: 0 1px 0 transparent;
@@ -102,7 +103,7 @@
   min-width: 0;
   /* Reiter so breit wie der Inhalt darunter (links/rechts je 20 px Abstand zum Rand): Kopfzeile hat 20 px links und 72 px rechts Polster
      (Platz für das × bis zum Titel) → rechts um 52 px über das Polster hinaus, links nicht mehr */
-  margin: var(--sp-6) -52px 0 0;
+  margin: var(--sp-6) calc(var(--sp-8) - var(--close-room)) 0 0;
   border-bottom: none;
   align-items: flex-end;
 }
@@ -329,7 +330,7 @@
 .embed-param-table {
   width: 100%;
   border-collapse: collapse;
-  margin: var(--sp-4) 0 24px;
+  margin: var(--sp-4) 0 var(--sp-9);
   font-size: var(--fs-s);
 }
 

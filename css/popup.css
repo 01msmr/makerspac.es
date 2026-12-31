@@ -64,6 +64,7 @@
   /* Rand als Ring (::after), damit er an der Spitze AUSGESCHNITTEN werden kann (s. u.); der transparente 1-px-Rand hält die Größe,
      der Hintergrund endet an der Padding-Box — so malt die (halbtransparente) Spitze dort nichts doppelt */
   border: 1px solid transparent;
+  padding: 0;   /* statt Leaflets 1 px: die volle Breite reicht bis an den Rand */
   background-clip: padding-box;
   position: relative;
   /* Schatten als eigenes Element (::before) statt box-shadow am Wrapper: der Wrapper (z-index 800) lag mit seinem Schatten ÜBER der Spitze und
@@ -118,10 +119,10 @@
     calc(var(--tc) + 12px) -2px, calc(100% + 2px) -2px, calc(100% + 2px) calc(100% + 2px), -2px calc(100% + 2px));
 }
 
-.leaflet-popup { --popup-inset: 17px; }   /* seitlicher Einzug; Website-Zeile, Trenner und Kopf gleichen ihn mit negativem Rand aus */
-.leaflet-popup-content {
-  margin: var(--sp-6) var(--sp-7);   /* seitlich so weit innen, dass die Website-Zeile über der geraden Unterkante steht */
-}
+.leaflet-popup { --popup-inset: 17px; }   /* seitlicher Einzug jeder Zeile; Kopf, Trenner und Website-Zeile gehen über die volle Breite */
+.leaflet-popup-content { margin: 0; }
+.popup-space:first-child { padding-top: var(--sp-4); }
+.popup-body-grid, .popup-visit { margin-inline: var(--popup-inset); }
 
 /* Popup-Flip: Popup unter den Marker wenn oben kein Platz */
 /* CSS `translate` ist unabhängig von Leaflet's `transform` — beide addieren sich */
@@ -146,7 +147,7 @@
   --radius-panel: 17px;   /* halbe Höhe: halbrunde Enden für Fläche, Rand, Schatten und Unschärfe */
 }
 .leaflet-popup { transform-origin: var(--grow-origin, 0 0); }
-.popup-peek .leaflet-popup-content-wrapper { min-width: 72px; }   /* gerade Kante für die Spitze */
+.popup-peek .leaflet-popup-content-wrapper { min-width: 72px; padding: 1px; }   /* gerade Kante für die Spitze */
 .popup-peek .leaflet-popup-content {
   margin: var(--sp-3) var(--sp-6);
   overflow: hidden;
@@ -173,7 +174,6 @@
 /* Fußleiste: reicht bis an die Seiten und die runde Unterkante des Popups (Außenabstand des Inhalts + 1 px Innenabstand von Leaflet) */
 a#url {
   display: block;
-  margin: 0 calc(-1 * var(--popup-inset)) -13px;
   padding: var(--sp-2) var(--popup-inset) var(--sp-1);   /* über und unter der Schrift bleibt gleich viel frei */
   border-radius: 0 0 calc(var(--radius-panel) - 3px) calc(var(--radius-panel) - 3px);   /* enger als der Rand: greift unter die Linie, sonst schimmerte in den Ecken der Hintergrund durch */
   color: var(--popup-text);
@@ -238,7 +238,6 @@ hr {
   grid-template-columns: auto 1fr;
   align-items: center;
   column-gap: var(--sp-4);
-  margin-top: -3px;
   margin-bottom: var(--sp-2);
 }
 
@@ -254,7 +253,7 @@ hr {
 
 /* Lange Namen werden mit „…“ gekürzt (wie in der Liste), damit Stift und Lesezeichen in der Titelzeile immer sichtbar bleiben.
    Das Flex-Element (Link) darf schrumpfen, der h3 kürzt. */
-/* max-width: Leaflet misst die Popup-Breite am Inhalt (bis maxWidth 440) — ohne Deckel wüchse die Grid-Spalte über das Popup hinaus.
+/* max-width: Leaflet misst die Popup-Breite am Inhalt (bis maxWidth 474) — ohne Deckel wüchse die Grid-Spalte über das Popup hinaus.
    131 px = Popup-Abstand zum Rand (24) + Innenabstände, Symbol links, Stift und Lesezeichen (Handy) */
 .popup-title-row > a#titleurl { display: flex; padding-block: 0; min-width: 0; flex: 0 1 auto; max-width: min(360px, 100vw - 131px); }
 
@@ -318,7 +317,7 @@ a#titleurl:hover h3.space-unknown .fas {
 @media (pointer: coarse) {
   /* Touch-Trefferfläche ≥ 44 px hoch per Innenabstand + gegenläufigem Außenabstand (Zeilenlayout bleibt gleich). NICHT per ::before/::after:
        die gehören Microtip (Sprechblase + Pfeil) — eine eigene ::after-Regel machte die Blase auf Touch 1 px breit und leer. */
-  .popup-edit { box-sizing: border-box; width: 32px; padding: var(--sp-7) var(--sp-7) var(--sp-7) 0; margin: -16px calc(1em - 27px) -16px -5px; }
+  .popup-edit { box-sizing: border-box; width: 32px; padding: var(--sp-7) var(--sp-7) var(--sp-7) 0; margin: calc(-1 * var(--sp-7)) calc(1em - 11px - var(--sp-7)) calc(-1 * var(--sp-7)) -5px; }
 }
 
 /* ═══ Werkstätten: Symbol und Name, gehören zum Namen darüber ═══ */
@@ -394,7 +393,7 @@ a#titleurl:hover h3.space-unknown .fas {
 .popup-visit {
   display: grid;
   gap: var(--sp-1);   /* durchsichtige Trennlinie: hier scheint das Popup durch */
-  margin: var(--sp-3) 0;
+  margin-block: var(--sp-3);
   font-size: var(--fs-s);
   line-height: 1.5;
 }
@@ -442,8 +441,7 @@ a.popup-visit-row:active > i { color: white; }
 }
 
 /* Zu wenig Platz über UND unter dem Pin (viele Werkstätten, kleines Fenster): enger setzen (marker-manager.js adjustPopupPosition) */
-.popup-tight a#url { margin-bottom: -8px; }
-.popup-tight .leaflet-popup-content { margin-block: var(--sp-3); }   /* das größte Popup passt so auch in das kleine Fenster eines Handy-Browsers */
+.popup-tight .popup-space:first-child { padding-top: var(--sp-1); }   /* das größte Popup passt so auch in das kleine Fenster eines Handy-Browsers */
 .popup-tight .popup-workshops { row-gap: 0; margin: var(--sp-2) 0; font-size: var(--fs-s); line-height: 13px; }
 .popup-tight .popup-visit { line-height: 1.35; }
 .leaflet-container .popup-tight .popup-visit-row { padding-block: var(--sp-1); }
@@ -535,10 +533,10 @@ a.popup-visit-row:active > i { color: white; }
 /* Flagge vor der PLZ, ohne Rand so hoch wie ihre Ziffern; overflow + margin setzen sie auf die Grundlinie, der Rand steht darunter über */
 .popup-flag { font-size: var(--fs-xs); overflow: hidden; margin-bottom: -1px; }
 /* Mehrere Einträge auf einem Pin: ein Popup, ohne inneren Abschluss; nur der letzte Abschnitt trägt die runde Unterkante */
-.leaflet-popup-content .popup-space:not(:last-child) a#url { margin-bottom: 0; border-radius: 0; }
-.popup-space ~ .popup-space { margin: var(--sp-3) calc(-1 * var(--popup-inset)) 0; padding: var(--sp-4) var(--popup-inset) 0; border-top: 1px solid var(--outline-color); }   /* Trenner: dieselbe Linie wie der Rand, über die volle Breite */
-.popup-space ~ .popup-space .popup-body-grid { margin-top: 0; }
-.popup-shared { margin: -13px calc(-1 * var(--popup-inset)) var(--sp-3); padding: var(--sp-1) var(--popup-inset) var(--sp-2); border-radius: calc(var(--radius-panel) - 3px) calc(var(--radius-panel) - 3px) 0 0; color: var(--bg-color); background: var(--popup-text); }   /* wie die Website-Zeile unten unter der Maus, immer; ohne Link */
+.leaflet-popup-content .popup-space:not(:last-child) a#url { border-radius: 0; }
+.popup-space ~ .popup-space { margin-top: var(--sp-3); padding-top: var(--sp-3); border-top: 1px solid var(--outline-color); }   /* Trenner: dieselbe Linie wie der Rand, über die volle Breite */
+.popup-shared + .popup-space { padding-top: var(--sp-1); }
+.popup-shared { margin-bottom: var(--sp-3); padding: var(--sp-1) var(--popup-inset) var(--sp-2); border-radius: calc(var(--radius-panel) - 3px) calc(var(--radius-panel) - 3px) 0 0; color: var(--bg-color); background: var(--popup-text); }   /* wie die Website-Zeile unten unter der Maus, immer; ohne Link */
 /* … und steht das Popup unter dem Pin, färbt sich die Spitze oben mit */
 .leaflet-popup.popup-flipped:has(.popup-shared) .leaflet-popup-tip { background-color: var(--popup-text); }
 }
