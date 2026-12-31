@@ -149,6 +149,7 @@ class DropdownPager {
     const dropdown = dropdownEl();
     const next = dropdown && this._countryStart(dropdown, sign);
     if (!next) { this._jumpEdge(direction); return; }
+    closePopups();
     this._smoothScroll(dropdown, next.top, direction === 'up' ? 500 : 600);
     flashName(dropdown, next.name, FLASH_DELAY_MS);
   }
@@ -157,6 +158,7 @@ class DropdownPager {
   _jumpEdge(direction) {
     const dropdown = dropdownEl();
     if (!dropdown) return;
+    closePopups();
     this._scrollingToEnd = true;
     const icon = navIcon(direction);
     if (icon) icon.className = `fas ${NAV_ICONS[direction][2]}`;
@@ -231,6 +233,12 @@ class DropdownPager {
       dropdown.appendChild(ghost);
     }
   }
+}
+
+/** Nach einem Sprung gehört ein offenes Popup nicht mehr zum Gezeigten */
+function closePopups() {
+  appContext.mapUtils?.clearStickyPopup?.();
+  appContext.map?.closePopup();
 }
 
 /** Ländername bzw. Anfang/Ende groß über dem abgedunkelten Raster, blendet von selbst aus */
