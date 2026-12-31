@@ -33,15 +33,15 @@ export function radiusList(ctx, { choose, previewOn }) {
   const { list, listingCore, filter, asButton, kmFrom, totalWithin } = ctx;
 
   /** Abschnittstitel wie bei den Ländern; ein Klick stellt den Kreis auf diese Größe. Hinter der größten steht nur „> 65 km“
-      @param {number} ring @param {number} count @param {number} total */
-  const section = (ring, count, total) => {
+      @param {number} ring @param {number} count */
+  const section = (ring, count) => {
     const head = document.createElement('div');
     const far = ring === Infinity, active = ctx.at?.km === ring;
     head.className = `country-group-header radius-header${active ? ' is-current' : ''}`;
     head.dataset.ring = String(ring);
     const { caretUp, caretDown, locationArrow } = AppConfig.icons.ui;
     head.innerHTML = `<div class="country-title-content"><div class="country-filter-button${active ? ' country-filter-active' : ''}">${far ? '' : `<i class="${locationArrow} filter-icon-in-header"></i>`}<span class="country-filter-name radius-title"></span></div>
-      <span class="country-count">[${count} ${appContext.i18n?.t('searchResults.of') || 'of'} ${total}]</span></div>
+      <span class="country-count">${count}</span></div>
       <div class="country-nav-carets"><i class="${caretUp} country-nav-caret" data-step="-1"></i><i class="${caretDown} country-nav-caret" data-step="1"></i></div>`;
     /** @type {HTMLElement} */ (head.querySelector('.radius-title')).textContent = far ? `> ${FRAME_KM} km` : ctx.t('lcUpTo').replace('{km}', String(ring));
     if (!far) {

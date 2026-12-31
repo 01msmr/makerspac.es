@@ -71,7 +71,7 @@ export class SearchHeader {
     const countInCountry = (/** @type {string} */ country) =>
       searchFilter.styleStats?.get(country) ?? this.json.filter(l => l.loc?.country === country).length;
     this.list = new ResultList(this.suggestionsDropdown, {
-      listingCore, countInCountry, focusSearch, zfill: this.zfill, onItemClick: location => this.handleItemClick(location),
+      listingCore, focusSearch, zfill: this.zfill, onItemClick: location => this.handleItemClick(location),
       getTerms: () => this.searchTerms(), clearTerms: () => this.clearSearchTerms(),
       hasFilters: () => searchFilter.hasActiveFilters() || !!appContext.routingManager?._activeCountryFilter, clearFilters: () => this.clearFiltersOnly(),
     });

@@ -30,7 +30,7 @@ export class ResultList {
   /**
    * @param {HTMLElement} el
    * @param {{ listingCore: import('./listing-core.js').ListingCore, zfill: (plz: string | number, country: string) => string,
-   *           countInCountry: (country: string) => number, onItemClick: (location: MakerSpace) => void, focusSearch: () => void,
+   *           onItemClick: (location: MakerSpace) => void, focusSearch: () => void,
    *           getTerms: () => string[], clearTerms: () => void, hasFilters: () => boolean, clearFilters: () => void }} o
    */
   constructor(el, o) {
@@ -94,7 +94,7 @@ export class ResultList {
     return this.o.listingCore.createItem(location, { showDistance: false, showBookmark: true, showStreet: true, showFlag: false, zfill: this.o.zfill });
   }
 
-  /** Flagge + Land (Klick filtert), „[n von m]“ und Pfeile zum Nachbarland; mit Länderfilter nur der Name als stille Überschrift (aufgehoben wird er über die Pille darüber) @param {string} country @param {number} count */
+  /** Flagge + Land (Klick filtert), Trefferzahl und Pfeile zum Nachbarland; mit Länderfilter nur der Name als stille Überschrift (aufgehoben wird er über die Pille darüber) @param {string} country @param {number} count */
   countryHeader(country, count) {
     const isFiltered = appContext.routingManager?._activeCountryFilter === country;
     const header = document.createElement('div');
@@ -108,7 +108,7 @@ export class ResultList {
             <i class="${ICONS.filter} filter-icon-in-header"></i>
             <span class="country-filter-name">${name}</span>
           </div>
-          <span class="country-count">[${count} ${appContext.i18n?.t('searchResults.of') || 'of'} ${this.o.countInCountry(country)}]</span>
+          <span class="country-count">${count}</span>
         </div>
         <div class="country-nav-carets">
           <i class="${ICONS.caretUp} country-nav-caret" data-direction="prev"></i>
