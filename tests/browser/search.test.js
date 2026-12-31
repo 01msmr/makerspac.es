@@ -326,7 +326,7 @@ test('Such-Kopf', { concurrency: 4 }, async t => {
       const chips = page.locator('#mobile-active-filters .mf-chip[data-key="workshops"]');
       await until(async () => assert.equal(await chips.count(), 2));
       await until(async () => assert.ok(await count(page) < all));
-      await chips.first().locator('.mf-chip-remove').evaluate(e => e.click());
+      await chips.first().evaluate(e => e.click());
       await until(async () => assert.equal(await chips.count(), 1));
     }),
 

@@ -151,7 +151,7 @@ test('Abläufe', { concurrency: 4 }, async t => {
         await eventually(async () => assert.deepEqual([await page.locator('.leaflet-popup').count(), await page.locator(ITEMS).count() > 100], [1, true]));
         const inCountry = await page.locator(ITEMS).count();
         assert.equal(await page.locator('.filter-pill-clear-all').count(), 0, 'ein Filter: sein × genügt');
-        const chip = page.locator('.mf-chip[data-key="country"] .mf-chip-remove:visible');   // Handy/Tablet: Chip-Leiste
+        const chip = page.locator('.mf-chip[data-key="country"]:visible');   // Handy/Tablet: Chip-Leiste
         if (await chip.count()) await chip.click();
         else {
           const country = page.locator('.filter-pill[data-category="country"].filter-pill-active');

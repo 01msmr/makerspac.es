@@ -573,16 +573,17 @@ class MobileFilterUI {
       bar.classList.add('is-shown');
       bar.innerHTML = '';
 
-      if (near) {   // Pfeil und × als eine Pille, neben dem Regler (mobile-filter.css); eine eingegebene PLZ oder ein Ort steht darin, dann in eigener Zeile
+      // Eine Regel für alle aktiven Filter: ein Tipp auf die Pille schaltet sie aus, wie am Desktop (category-bar.js chip)
+      const clearName = (/** @type {string} */ what) => `${appContext.i18n?.t('searchResults.clearFilters') || 'Clear filter'}: ${what}`;
+
+      if (near) {   // Umschalter: gefüllt = an (mit eingegebener PLZ / Ort), der Pfeil ohne Füllung = aus (unten)
         const chip = document.createElement('span');
         chip.className = 'mf-chip mf-chip-place';
-        chip.innerHTML = `<span class="mf-chip-go"><i class="${AppConfig.icons.ui.locationArrow}"></i> <span class="mf-chip-label"></span></span><span class="mf-chip-remove"><i class="fas fa-xmark"></i></span>`;
-        const [go, remove] = /** @type {HTMLElement[]} */ ([...chip.children]);
-        /** @type {HTMLElement} */ (go.lastElementChild).textContent = !near.isOwn && (near.label || near.address?.city) ? near.pillPlace() : '';
-        asButton(go);
-        asButton(remove, { name: appContext.i18n?.t('close') || 'close' });
-        go.addEventListener('click', e => { e.stopPropagation(); near.reactivate(); });
-        remove.addEventListener('click', e => { e.stopPropagation(); near.hide(); });
+        chip.innerHTML = `<i class="${AppConfig.icons.ui.locationArrow}"></i> <span class="mf-chip-label"></span>`;
+        const place = !near.isOwn && (near.label || near.address?.city) ? near.pillPlace() : '';
+        /** @type {HTMLElement} */ (chip.lastElementChild).textContent = place;
+        asButton(chip, { name: clearName(place || appContext.i18n?.t('nearbySpaces.lcLocate') || 'near me'), pressed: true });
+        chip.addEventListener('click', e => { e.stopPropagation(); near.hide(); });
         bar.append(chip);
       }
 
@@ -590,7 +591,7 @@ class MobileFilterUI {
         const chip = document.createElement('span');
         chip.className = 'mf-chip mf-chip-locate';
         chip.innerHTML = `<i class="${AppConfig.icons.ui.locationArrow}"></i>`;
-        asButton(chip, { name: appContext.i18n?.t('nearbySpaces.lcLocate') || 'near me' });
+        asButton(chip, { name: appContext.i18n?.t('nearbySpaces.lcLocate') || 'near me', pressed: false });
         chip.addEventListener('click', e => { e.stopPropagation(); appContext.nearbyHeader?.locate(); });
         this.offer?.decorate(chip);
         bar.appendChild(chip);
@@ -609,10 +610,10 @@ class MobileFilterUI {
         chip.dataset.key = key;
         // Land: Kürzel (DE, AT, CH …) statt Name — die Chip-Leiste ist schmal; die Flagge steht davor
         const chipLabel = countryCode ? countryCode.toUpperCase() : this.translateValue(key, val);
-        chip.innerHTML = `${iconHtml} <span class="mf-chip-label">${chipLabel}</span><span class="mf-chip-remove"><i class="fas fa-xmark"></i></span>`;
+        chip.innerHTML = `${iconHtml} <span class="mf-chip-label">${chipLabel}</span>`;
 
-        asButton(chip.querySelector('.mf-chip-remove'), { name: `${appContext.i18n?.t('searchResults.clearFilters') || 'Clear filter'}: ${this.translateValue(key, val)}` });
-        chip.querySelector('.mf-chip-remove').addEventListener('click', e => {
+        asButton(chip, { name: clearName(this.translateValue(key, val)) });
+        chip.addEventListener('click', e => {
           e.stopPropagation();
           if (appContext.searchHeader?.filters.isMulti(key)) appContext.searchHeader.filters.deselect(key, val);
           else appContext.searchHeader?.filters.clear(key);

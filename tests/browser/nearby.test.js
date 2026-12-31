@@ -346,7 +346,7 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       // erneutes Wählen der Größe holt Karte und Liste zum Umkreis zurück
       await page.evaluate(() => { const { map, nearbyHeader: n } = window.app; map.setView([53, 10], 6, { animate: false }); n.changeRadius(n.radius); });
       await until(async () => assert.ok(await page.evaluate(() => { const { map, nearbyHeader: n } = window.app; return map.getZoom() > 8 && map.getBounds().contains([n.center.lat, n.center.lon]) && document.getElementById('suggestions-dropdown').scrollTop < 1; })));
-      await page.click('.mf-chip-place .mf-chip-remove');
+      await page.click('.mf-chip-place');
       await until(async () => assert.equal(await page.evaluate(() => window.app.routingManager._activeCountryFilter), 'Germany', 'Länderfilter von vorher ist zurück'));
       await page.waitForFunction(k => document.querySelectorAll('#suggestions-dropdown .listing-item').length >= k, all);
       await until(async () => assert.equal(await page.locator('.nearby-mobile-panel, path.nearby-circle-draggable, .leaflet-marker-icon.is-beyond').count(), 0));   // die Zeile gleitet noch hinaus

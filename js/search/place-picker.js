@@ -97,7 +97,7 @@ function showMenu({ box, screen, above }, asked, hits, { onPick, onEscape }) {
 
 /**
  * Pille mit dem Suchbegriff (Handy): derselbe Pfeil wie im Suchfeld, wenn der Begriff zu PLZ oder Ort passt.
- * @param {HTMLElement} chip die Pille; der Pfeil steht vor ihrem × @param {string} term
+ * @param {HTMLElement} chip die Pille; der Pfeil steht hinter dem Begriff @param {string} term
  * @param {(href: string) => Promise<unknown>} ensureCss @param {() => void} clear Suchbegriff löschen
  */
 export async function pillArrow(chip, term, ensureCss, clear) {
@@ -106,7 +106,7 @@ export async function pillArrow(chip, term, ensureCss, clear) {
   if (!hits.length || !chip.isConnected) return;
   const arrow = Object.assign(document.createElement('button'), { type: 'button', className: 'place-arrow' });
   arrow.setAttribute('aria-label', t('lcAround').replace('{plz}', term));
-  chip.querySelector('.mf-chip-remove')?.before(arrow);
+  chip.append(arrow);
   mark(arrow, hits, placeAt(arrow).above);
   const start = (/** @type {Hit} */ hit) => { clear(); appContext.nearbyHeader?.startAt(hit.lat, hit.lng, hit.plz, hit.place, parseQuery(term).digits ? hit.plz : hit.place); };
   arrow.addEventListener('click', (e) => {
