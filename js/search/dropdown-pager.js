@@ -7,7 +7,8 @@
 import { isMobileUI, isTablet, currentGridSpec } from '../shared/layout-mode.js';
 
 const DROPDOWN_ID = 'suggestions-dropdown';
-const FLASH_MS = 1200;
+const FLASH_MS = 1600;
+const FLASH_FADE = 120 / FLASH_MS;   // schnell ein und aus
 const NAV_RESET_MS = 600;       // Klick-Zähler/Icon nach dieser Pause zurücksetzen
 const SCROLL_SESSION_MS = 600;  // Fast-Scroll-Session nach dieser Pause beenden
 const PAGES_PER_DOUBLE_CLICK = 4;
@@ -261,7 +262,7 @@ function flashName(dropdown, name) {
   const r = dropdown.getBoundingClientRect();
   for (const key of /** @type {const} */ (['left', 'top', 'width', 'height'])) el.style.setProperty(`--flash-${key}`, `${r[key]}px`);
   document.body.append(el);
-  el.animate([{ opacity: 0 }, { opacity: 1, offset: .1 }, { opacity: 1, offset: .75 }, { opacity: 0 }], { duration: FLASH_MS, fill: 'forwards' })
+  el.animate([{ opacity: 0 }, { opacity: 1, offset: FLASH_FADE }, { opacity: 1, offset: 1 - FLASH_FADE }, { opacity: 0 }], { duration: FLASH_MS, fill: 'forwards' })
     .finished.then(() => el.remove(), () => {});
 }
 
