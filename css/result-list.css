@@ -309,7 +309,7 @@
     min-width: var(--item-icon);
     text-align: center;
     line-height: 1;
-    visibility: visible;
+    display: block;
     opacity: var(--op-secondary);
     pointer-events: none;
   }

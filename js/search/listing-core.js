@@ -177,9 +177,11 @@ class ListingCore {
           ${addressStatusIcon}
           <div class="listing-item-address-lines">
             ${streetHtml}
-            <div class="listing-item-details listing-city-line"><span class="loc-plz">${flagHtml}${distanceLine && isPhone() ? '' : formattedPlz || ''}</span> <b class="loc-city">${AppConfig.escapeHtml(location.loc.city)}</b>${distanceLineHtml}</div>
+            <div class="listing-city-row">
+              <div class="listing-item-details listing-city-line"><span class="loc-plz">${flagHtml}${distanceLine && isPhone() ? '' : formattedPlz || ''}</span> <b class="loc-city">${AppConfig.escapeHtml(location.loc.city)}</b>${distanceLineHtml}</div>
+              <span class="listing-id">#${location.ID}</span>
+            </div>
           </div>
-          <span class="listing-id">#${location.ID}</span>
           ${meetingIconHtml} <!-- Erst das Heute-Badge -->
           ${workshopsHtml}   <!-- Dann die Workshops (wird per CSS nach rechts geschoben) -->
         </div>
