@@ -33,7 +33,10 @@ export function actionBar(handlers) {
     if (act === 'reject') b.append(trashIcon());
     else if (icon) b.append(Object.assign(document.createElement(icon[0]), { className: icon[1], textContent: icon[2], ariaHidden: 'true' }));
     if (!icon && act !== 'reject') b.append(Object.assign(document.createElement('span'), { textContent: text }));
-    b.addEventListener('click', () => handlers[act]?.());
+    // Ein Feld behält beim Tippen auf den Knopf den Fokus und wird erst im Klick verlassen: Was beim Verlassen erscheint (Freitext-Ergebnis),
+    // schöbe den Knopf sonst vor dem Klick weg, und erst das zweite Tippen träfe
+    b.addEventListener('mousedown', e => e.preventDefault());
+    b.addEventListener('click', () => { if (document.activeElement?.matches('input, textarea, select')) document.activeElement.blur(); handlers[act]?.(); });
     button[act] = b; el.append(b);
   }
   return { el, button, enable: (act, on) => { button[act].disabled = !on || !handlers[act]; } };

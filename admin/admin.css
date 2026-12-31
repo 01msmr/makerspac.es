@@ -7,10 +7,12 @@
 /* Autoren-CSS mit display:flex/grid würde sonst das hidden-Attribut aushebeln */
 [hidden] { display: none !important; }
 
-/* Gescrollt wird nur die Seite (html), nicht zusätzlich body. Grund der Seite statt Schwarz der Karte am Handy (main-responsive.css),
-   sichtbar nach dem Schließen der Tastatur */
-html { height: auto; overflow: auto; background: var(--adm-alt-bg); }
-body { height: auto; min-height: 100dvh; box-sizing: border-box; overflow: visible; }
+/* Gescrollt wird nur body, die Seite selbst steht fest: eine Bildlaufleiste, und Safari verkleinert seine untere Leiste nicht
+   (sonst holt das erste Tippen auf die Knöpfe unten nur die Leiste zurück). html trägt den Grund der Seite statt Schwarz der Karte
+   am Handy (main-responsive.css), sichtbar nach dem Schließen der Tastatur */
+html, body { height: 100%; }
+html { overflow: hidden; background: var(--adm-alt-bg); }
+body { overflow: auto; }
 :root body { --dropdown-bg: var(--adm-bg); --dropdown-alt-bg: var(--adm-alt-bg); --bg-color: var(--adm-alt-bg); }
 body { display: flex; flex-direction: column; font-size: var(--fs-s); background: var(--dropdown-alt-bg); }
 
