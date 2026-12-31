@@ -73,6 +73,6 @@ test('Werkstatt-Namen kurz in allen Sprachen („Fahrrad“, „Holz“ …) —
   assert.equal(parts.heading, '3\u00A0Werkstätten');
 });
 
-test('„Alle Filter löschen“ steht immer vor dem ersten Objekt der Filterleiste (Regler oder Filter), nicht vor dem Standort-Pfeil', () => {
-  assert.match(read('js/search/mobile-filter.js'), /insertBefore\(clearAll, bar\.querySelector\('\.nearby-mobile-panel, \.mf-chip\[data-key\]'\)\)/);
+test('„Alle Filter löschen“ steht in der Zeile der aktiven Filter vor dem ersten, nicht neben Regler oder Standort-Pfeil', () => {
+  assert.match(read('js/search/mobile-filter.js'), /insertBefore\(clearAll, bar\.querySelector\('\.mf-chip\[data-key\]'\)\)/);
 });
