@@ -165,6 +165,8 @@
 
   /* „Mein Standort“: nur das Fadenkreuz, wie Pfeile und Lupe in derselben Säule */
   .mf-chip-locate { box-sizing: border-box; width: var(--nav-col); justify-content: center; margin: 0 -3px 0 calc(-1 * var(--nav-col)); padding: 0; background: transparent; color: white; border: 0; font-size: var(--icon-m); }
+  /* aus: der blaue Pfeil allein, mit weißem Rand wie die aktiven Pillen */
+  .mf-chip-locate:not(.is-offer) { color: var(--space-hover-fill); text-shadow: 1px 0 white, -1px 0 white, 0 1px white, 0 -1px white, 1px 1px white, -1px -1px white, 1px -1px white, -1px 1px white; }
 
   /* Orts-Pille des Umkreises: davor die Trefferzahl („3 bei“) */
   /* Beim Start kurz ausgeschrieben (offer-chip.js): gefüllt wie ein Filter, dann wieder nur der Pfeil */
