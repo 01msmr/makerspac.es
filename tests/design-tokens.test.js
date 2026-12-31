@@ -71,11 +71,17 @@ test('Jede benutzte Dauer ist in tokens.css festgelegt (ein unbekannter Name mac
   for (const f of appCss) assert.deepEqual((read(f).match(/(?<=var\()--dur-[a-z]+/g) ?? []).filter(name => !known.has(name)), [], f);
 });
 
+/** App und Admin: alles außer den Stufen selbst */
+const styleFiles = ['css', 'admin'].flatMap(d => readdirSync(new URL(`../${d}/`, import.meta.url)).filter(f => f.endsWith('.css') && f !== 'tokens.css').map(f => `${d}/${f}`));
+
+test('Eckradien im Admin: nur die Stufen aus tokens.css', () => {
+  for (const f of styleFiles.filter(f => f.startsWith('admin/'))) assert.doesNotMatch(read(f), /border-radius:[^;}]*[0-9](px|em|rem)/, f);
+});
+
 test('Schriftgrößen: nur die Stufen aus tokens.css, sonst 1em/inherit oder eine begründete Ausnahme', () => {
-  const dir = new URL('../css/', import.meta.url);
   const bad = [];
-  for (const f of readdirSync(dir).filter(f => f.endsWith('.css') && f !== 'tokens.css')) {
-    for (const [i, line] of readFileSync(new URL(f, dir), 'utf8').split('\n').entries()) {
+  for (const f of styleFiles) {
+    for (const [i, line] of read(f).split('\n').entries()) {
       if (line.includes('Ausnahme:')) continue;
       const sizes = [...line.matchAll(/(?<![-\w])font-size:\s*([^;}]+)/g)].map(m => m[1].replace('!important', '').trim());
       const short = /(?<![-\w])font:\s+(?:[a-z0-9]+\s+)*[0-9.]+(px|em|rem)\b/.test(line);
@@ -86,10 +92,9 @@ test('Schriftgrößen: nur die Stufen aus tokens.css, sonst 1em/inherit oder ein
 });
 
 test('Schatten: nur die Stufen aus tokens.css; Linien, Ringe, Innen- und gerichtete Schatten ausgenommen', () => {
-  const dir = new URL('../css/', import.meta.url);
   const bad = [];
-  for (const f of readdirSync(dir).filter(f => f.endsWith('.css') && f !== 'tokens.css')) {
-    for (const [i, line] of readFileSync(new URL(f, dir), 'utf8').split('\n').entries()) {
+  for (const f of styleFiles) {
+    for (const [i, line] of read(f).split('\n').entries()) {
       if (line.includes('Ausnahme:')) continue;
       const values = [...line.matchAll(/(?<![-\w])box-shadow:\s*([^;}]+)/g)].map(m => m[1].trim());
       if (values.some(v => !/^(none|var\(--shadow-|0 1px 0 |0 0 0 2px|calc\()|inset/.test(v))) bad.push(`${f}:${i + 1}`);
