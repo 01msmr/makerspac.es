@@ -81,7 +81,7 @@ export function radiusList(ctx, { choose, previewOn }) {
       if (ringOf(km) !== ring) {
         ring = ringOf(km);
         const far = ring === Infinity, inside = rows.filter(row => (far ? row.km > FRAME_KM : row.km <= ring)).length;   // „25 km“ zählt alles bis 25 km
-        list.el.append(section(ring, inside, far ? filter.json.length - totalWithin(FRAME_KM) : totalWithin(ring)));
+        list.el.append(section(ring, inside));
       }
       item.dataset.km = String(km);
       list.el.append(item);
