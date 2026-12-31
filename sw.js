@@ -5,7 +5,7 @@
 //   Network-First → HTML (immer aktuelle Version)
 
 // Strategie-Update: status.json → Network-First (immer aktuell); Rest s.o.
-const VERSION = 'v389'; // Deploy-Bot erhöht sie bei JEDEM Deploy mit geänderten App-Dateien → neues sw.js → Geräte installieren neu + „Veraltet“-Hinweis
+const VERSION = 'v390'; // Deploy-Bot erhöht sie bei JEDEM Deploy mit geänderten App-Dateien → neues sw.js → Geräte installieren neu + „Veraltet“-Hinweis
 const TILES_VERSION = 'v1'; // Kartenkacheln unabhängig von VERSION: ein Deploy löscht sie NICHT (nur bei geänderter Kachel-Strategie von Hand erhöhen)
 const CACHE_STATIC = `ms-static-${VERSION}`;
 const CACHE_DATA = `ms-data-${VERSION}`;
@@ -19,7 +19,7 @@ const STATIC_ASSETS = [
   '/css/tokens-6IZPI2A6.css',
   '/css/main-layout-COFNRFOG.css',
   '/css/colors-dark-RHYVVG5F.css',
-  '/css/main-components-VAQ4QDWA.css',
+  '/css/main-components-XVXTEBWU.css',
   '/css/popup-U6C3NPW2.css',
   '/css/greeting-YJPHZUHU.css',
   '/css/settings-B2L57XRG.css',
@@ -27,9 +27,9 @@ const STATIC_ASSETS = [
   '/css/space-form-view-6WRNJZ3J.css',
   '/css/changes-panel-WF5RHQRV.css',
   '/css/main-responsive-YHADR35Z.css',
-  '/css/listing-core-2R2VEOM3.css',
+  '/css/listing-core-AOWYVET5.css',
   '/css/search-QCMH7CQA.css',
-  '/css/result-list-PNX4Y2WM.css',
+  '/css/result-list-3UJ3Y2JG.css',
   '/css/category-bar-7TRG6VKS.css',
   '/css/mobile-filter-Y7EGDH6T.css',
   '/css/nearby-IYWAWXE4.css',
@@ -62,7 +62,7 @@ const STATIC_ASSETS = [
   '/js/smooth-zoom-D7GJLNYL.js',
   '/js/popup-scale-6DDGS7VN.js',
   '/js/favorite-greeting-27HDNMPF.js',
-  '/js/map-ATL7M2E5.js',
+  '/js/map-ZFJY2PBZ.js',
   '/js/map/tile-loader-S5UPQJFU.js',
   '/js/chunk-YRL2P3AG.js',
   '/js/extras/update-notice-BFUFXTVM.js',
