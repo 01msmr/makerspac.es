@@ -5,7 +5,7 @@
 //   Network-First → HTML (immer aktuelle Version)
 
 // Strategie-Update: status.json → Network-First (immer aktuell); Rest s.o.
-const VERSION = 'v385'; // Deploy-Bot erhöht sie bei JEDEM Deploy mit geänderten App-Dateien → neues sw.js → Geräte installieren neu + „Veraltet“-Hinweis
+const VERSION = 'v386'; // Deploy-Bot erhöht sie bei JEDEM Deploy mit geänderten App-Dateien → neues sw.js → Geräte installieren neu + „Veraltet“-Hinweis
 const TILES_VERSION = 'v1'; // Kartenkacheln unabhängig von VERSION: ein Deploy löscht sie NICHT (nur bei geänderter Kachel-Strategie von Hand erhöhen)
 const CACHE_STATIC = `ms-static-${VERSION}`;
 const CACHE_DATA = `ms-data-${VERSION}`;
@@ -53,31 +53,31 @@ const STATIC_ASSETS = [
   // → not precached here; SW caches them on first fetch via cacheFirst fallback
   '/libs/qrcode.min.js',
   // App JS
-  '/js/place-picker-NX62K4FG.js',
-  '/js/nearest-mode-HJEKNIHR.js',
-  '/js/nearby-header-OEHASXMH.js',
-  '/js/chunk-EZF7DTBS.js',
-  '/js/popup-morph-GYWT4SF7.js',
-  '/js/demo-mode-46CMHEWJ.js',
+  '/js/place-picker-D23KFXBA.js',
+  '/js/nearest-mode-XJB7EJTQ.js',
+  '/js/nearby-header-NREGTUWQ.js',
+  '/js/chunk-ENBAM4US.js',
+  '/js/popup-morph-F6T6G4NK.js',
+  '/js/demo-mode-4LVHMRHS.js',
   '/js/smooth-zoom-D7GJLNYL.js',
-  '/js/popup-scale-FTRYJYN3.js',
-  '/js/favorite-greeting-T5ZHO4DF.js',
-  '/js/map-EPN2KNGA.js',
+  '/js/popup-scale-6DDGS7VN.js',
+  '/js/favorite-greeting-27HDNMPF.js',
+  '/js/map-CTGQKO3G.js',
   '/js/map/tile-loader-S5UPQJFU.js',
   '/js/chunk-YRL2P3AG.js',
-  '/js/extras/update-notice-WUMN3ZXS.js',
-  '/js/embed-overlay-R7KK4FO4.js',
+  '/js/extras/update-notice-BFUFXTVM.js',
+  '/js/embed-overlay-JEGPOP7K.js',
   '/js/chunk-S5NBMGUI.js',
   '/js/push-notify-KWXFOWOZ.js',
-  '/js/settings-menu-RSAWGUF7.js',
-  '/js/chunk-EOEXMECE.js',
+  '/js/settings-menu-UJPKASP3.js',
+  '/js/chunk-2WF4NXK5.js',
   '/js/chunk-ZEXQWXQS.js',
   '/js/chunk-LGYCSCDF.js',
   '/js/error-overlay-EPEKCJMT.js',
-  '/js/list-rewind-KXMFI3GG.js',
-  '/js/chunk-DDMFC7FN.js',
+  '/js/list-rewind-S6PHDOLF.js',
+  '/js/chunk-AYQ2WPB6.js',
   '/js/chunk-766QOMGU.js',
-  '/js/chunk-LBERT42C.js',
+  '/js/chunk-CN47TJKD.js',
   '/js/embed-loader.js',
   // Fonts
   '/fonts/Roboto-SemiBold.woff2',

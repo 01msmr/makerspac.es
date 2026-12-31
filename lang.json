@@ -764,16 +764,6 @@
       "uk": "Додайте свій мейкерспейс на makerspac.es, якщо його ще немає на карті. Ми перевіримо й опублікуємо його.<br>Щоб виправити помилки, скористайтеся «Редагувати мейкерспейс».",
       "pl": "Dodaj swój makerspace na makerspac.es, jeśli nie ma go jeszcze na mapie. Sprawdzimy go i opublikujemy.<br>W razie błędów użyj „Edytuj makerspace”."
     },
-    "githubHint": {
-      "de": "Zum Absenden öffnet sich GitHub in einem neuen Tab. Dafür brauchst du ein kostenloses GitHub-Konto.",
-      "en": "To submit, GitHub opens in a new tab. You need a free GitHub account.",
-      "fr": "Pour envoyer, GitHub s’ouvre dans un nouvel onglet. Il te faut un compte GitHub gratuit.",
-      "it": "Per inviare si apre GitHub in una nuova scheda. Serve un account GitHub gratuito.",
-      "nl": "Om te versturen opent GitHub in een nieuw tabblad. Je hebt een gratis GitHub-account nodig.",
-      "da": "Når du sender, åbnes GitHub i en ny fane. Du skal bruge en gratis GitHub-konto.",
-      "uk": "Для надсилання GitHub відкриється в новій вкладці. Потрібен безкоштовний обліковий запис GitHub.",
-      "pl": "Aby wysłać, otworzy się GitHub w nowej karcie. Potrzebujesz darmowego konta GitHub."
-    },
     "countryOther": {
       "de": "sonstiges",
       "en": "other",
@@ -1304,26 +1294,6 @@
       "uk": "Виправлення надіслано",
       "pl": "Wysłano poprawkę"
     },
-    "statusViewIssue": {
-      "de": "Auf GitHub öffnen",
-      "en": "Open on GitHub",
-      "fr": "Ouvrir sur GitHub",
-      "it": "Apri su GitHub",
-      "nl": "Openen op GitHub",
-      "da": "Åbn på GitHub",
-      "uk": "Відкрити на GitHub",
-      "pl": "Otwórz na GitHubie"
-    },
-    "statusGitHubOpened": {
-      "de": "GitHub in neuem Tab geöffnet",
-      "en": "GitHub opened in new tab",
-      "fr": "GitHub ouvert dans un nouvel onglet",
-      "it": "GitHub aperto in una nuova scheda",
-      "nl": "GitHub geopend in nieuw tabblad",
-      "da": "GitHub åbnet i ny fane",
-      "uk": "GitHub відкрито у новій вкладці",
-      "pl": "Otwarto GitHub w nowej karcie"
-    },
     "editTitle": {
       "de": "Makerspace bearbeiten",
       "en": "Edit Makerspace",
@@ -1393,6 +1363,16 @@
       "da": "Forbedr en post",
       "uk": "Покращити запис",
       "pl": "Popraw wpis"
+    },
+    "statusRetry": {
+      "de": "Das hat gerade nicht geklappt. Bitte sende später erneut, deine Eingaben bleiben erhalten.",
+      "en": "That didn’t work right now. Please send again later — your entries are kept.",
+      "fr": "Cela n’a pas fonctionné. Renvoie plus tard, ta saisie est conservée.",
+      "it": "Non ha funzionato. Invia di nuovo più tardi, i dati inseriti restano salvati.",
+      "nl": "Dat lukte nu niet. Verstuur het later opnieuw, je invoer blijft bewaard.",
+      "da": "Det virkede ikke lige nu. Send igen senere, dine indtastninger bliver gemt.",
+      "uk": "Зараз не вдалося. Надішли пізніше ще раз — твої дані збережено.",
+      "pl": "Teraz się nie udało. Wyślij ponownie później, wpisane dane zostaną zachowane."
     },
     "statusAnonymous": {
       "de": "Danke! Wir prüfen ihn.",
@@ -2466,7 +2446,7 @@
   "about": {
     "de": {
       "sub": "Was ist makerspac.es?",
-      "lead": "makerspac.es ist die interaktive Karte aller Makerspaces, FabLabs und Hackerspaces in Europa – mit Öffnungsstatus, vorhandenen Werkstätten und dem Link zum Event-Kalender des jeweiligen Ortes.<br>Favorisiere Deine Lieblingsorte, um Benachrichtigungen zu deren nächsten regelmäßigen Treffen zu erhalten – aktivierbar in den Einstellungen.",
+      "lead": "makerspac.es ist die interaktive Karte aller Makerspaces, FabLabs und Hackerspaces in Europa.",
       "featH": "Was kann die Karte?",
       "feat": [
         "<b>Suchen</b> Nach Name, Stadt, PLZ, Straße oder Space-Nummer. Akzente sind egal, und andere Ortsnamen wie „Munich“ oder „Danzig“ treffen auch.",
@@ -2479,6 +2459,13 @@
         "<b>Anpassen und teilen</b> Acht Sprachen, hell, dunkel oder automatisch, mit Tastatur und Vorlese-Programm bedienbar. Die Adresszeile merkt sich Ansicht und Filter – einfach weitergeben.",
         "<b>Mitmachen</b> Fehlt ein Ort oder stimmt etwas nicht? Trag ihn ein („Makerspace hinzufügen“) oder korrigiere ihn („Makerspace bearbeiten“). Die Karte lässt sich auch in Deine Website einbetten."
       ],
+      "kindsH": "Makerspace, FabLab, Hackerspace",
+      "kinds": [
+        "<b>Makerspace</b> Offene Werkstatt mit Maschinen wie 3D-Drucker und Lasercutter, oft als Verein.",
+        "<b>FabLab</b> Offenes Labor nach einem Konzept des MIT, mit Standard-Ausstattung und weltweitem Netzwerk.",
+        "<b>Hackerspace</b> Von der Gemeinschaft betrieben, für Elektronik, Code und Kunst. „Hacken“ heißt hier tüfteln."
+      ],
+      "kindsNote": "Die Begriffe überschneiden sich stark: offener Raum, geteiltes Wissen, selbst machen.",
       "makerH": "Was ist ein Makerspace?",
       "makerP": "Ein Makerspace ist eine offene Werkstatt, in der Menschen gemeinsam an Projekten arbeiten, Ideen verwirklichen und voneinander lernen. Typische Ausstattung: 3D-Drucker, Lasercutter, CNC-Fräsen, Elektronikwerkzeug, Nähmaschinen. Oft als Verein organisiert und der Öffentlichkeit zugänglich.",
       "fablabH": "Was ist ein FabLab?",
@@ -2491,7 +2478,7 @@
     },
     "en": {
       "sub": "What is makerspac.es?",
-      "lead": "makerspac.es is the interactive map of all makerspaces, FabLabs and hackerspaces in Europe – with opening status, available workshops and a link to each place's event calendar.<br>Favourite your places to get notified about their next regular meetings – switch it on in Settings.",
+      "lead": "makerspac.es is the interactive map of all makerspaces, FabLabs and hackerspaces in Europe.",
       "featH": "What can the map do?",
       "feat": [
         "<b>Search</b> By name, city, postal code, street or space number. Accents don’t matter, and other place names such as “Munich” or “Danzig” work too.",
@@ -2504,6 +2491,13 @@
         "<b>Adjust and share</b> Eight languages, light, dark or automatic, usable with keyboard and screen reader. The address bar keeps view and filters – just pass it on.",
         "<b>Contribute</b> Missing a place or something wrong? Add it (“Add makerspace”) or correct it (“Edit makerspace”). You can also embed the map in your website."
       ],
+      "kindsH": "Makerspace, FabLab, Hackerspace",
+      "kinds": [
+        "<b>Makerspace</b> An open workshop with machines such as 3D printers and laser cutters, often run as a non-profit.",
+        "<b>FabLab</b> An open lab based on an MIT concept, with standard equipment and a worldwide network.",
+        "<b>Hackerspace</b> Community-run, for electronics, code and art. “Hacking” here means tinkering."
+      ],
+      "kindsNote": "The terms overlap a lot: open space, shared knowledge, do-it-yourself.",
       "makerH": "What is a Makerspace?",
       "makerP": "A makerspace is an open workshop where people collaborate on projects, bring ideas to life and learn from each other. Typical equipment: 3D printers, laser cutters, CNC routers, electronics tools, sewing machines. Often run as non-profits and open to the public.",
       "fablabH": "What is a FabLab?",
@@ -2516,7 +2510,7 @@
     },
     "fr": {
       "sub": "Qu’est-ce que makerspac.es ?",
-      "lead": "makerspac.es est la carte interactive de tous les makerspaces, FabLabs et hackerspaces en Europe – avec le statut d'ouverture, les ateliers disponibles et le lien vers l'agenda des événements de chaque lieu.<br>Mets tes lieux préférés en favoris pour être notifié de leurs prochaines réunions régulières – à activer dans les réglages.",
+      "lead": "makerspac.es est la carte interactive de tous les makerspaces, FabLabs et hackerspaces en Europe.",
       "featH": "Que peut faire la carte ?",
       "feat": [
         "<b>Chercher</b> Par nom, ville, code postal, rue ou numéro d’espace. Les accents ne comptent pas, et d’autres noms de ville comme « Munich » ou « Danzig » fonctionnent aussi.",
@@ -2529,6 +2523,13 @@
         "<b>Adapter et partager</b> Huit langues, clair, sombre ou automatique, utilisable au clavier et avec un lecteur d’écran. La barre d’adresse garde la vue et les filtres : il suffit de la transmettre.",
         "<b>Participer</b> Il manque un lieu ou quelque chose est faux ? Ajoutez-le (« Ajouter un makerspace ») ou corrigez-le (« Modifier un makerspace »). La carte s’intègre aussi à votre site."
       ],
+      "kindsH": "Makerspace, FabLab, Hackerspace",
+      "kinds": [
+        "<b>Makerspace</b> Atelier ouvert avec imprimantes 3D, découpeuses laser et autres machines, souvent associatif.",
+        "<b>FabLab</b> Laboratoire ouvert selon un concept du MIT, avec équipement standard et réseau mondial.",
+        "<b>Hackerspace</b> Géré par sa communauté : électronique, code et art. « Hacker » veut dire ici bidouiller."
+      ],
+      "kindsNote": "Les termes se recoupent beaucoup : espace ouvert, savoir partagé, faire soi-même.",
       "makerH": "Qu'est-ce qu'un Makerspace ?",
       "makerP": "Un makerspace est un atelier ouvert où les gens travaillent ensemble sur des projets et apprennent les uns des autres. Équipement typique : imprimantes 3D, découpeuses laser, fraiseuses CNC, outils électroniques, machines à coudre.",
       "fablabH": "Qu'est-ce qu'un FabLab ?",
@@ -2541,7 +2542,7 @@
     },
     "it": {
       "sub": "Che cos’è makerspac.es?",
-      "lead": "makerspac.es è la mappa interattiva di tutti i makerspace, FabLab e hackerspace in Europa – con stato di apertura, laboratori disponibili e link al calendario eventi di ogni luogo.<br>Salva i tuoi luoghi del cuore tra i preferiti per ricevere notifiche sui loro prossimi incontri regolari – da attivare nelle impostazioni.",
+      "lead": "makerspac.es è la mappa interattiva di tutti i makerspace, FabLab e hackerspace in Europa.",
       "featH": "Cosa può fare la mappa?",
       "feat": [
         "<b>Cerca</b> Per nome, città, CAP, via o numero dello space. Gli accenti non contano e funzionano anche altri nomi di città come «Munich» o «Danzig».",
@@ -2554,6 +2555,13 @@
         "<b>Adatta e condividi</b> Otto lingue, chiaro, scuro o automatico, utilizzabile con tastiera e lettore di schermo. La barra degli indirizzi conserva vista e filtri: basta inoltrarla.",
         "<b>Partecipa</b> Manca un luogo o qualcosa non va? Aggiungilo («Aggiungi makerspace») o correggilo («Modifica makerspace»). La mappa si può anche incorporare nel tuo sito."
       ],
+      "kindsH": "Makerspace, FabLab, Hackerspace",
+      "kinds": [
+        "<b>Makerspace</b> Officina aperta con macchine come stampanti 3D e tagliatrici laser, spesso un’associazione.",
+        "<b>FabLab</b> Laboratorio aperto su un’idea del MIT, con attrezzatura standard e rete mondiale.",
+        "<b>Hackerspace</b> Gestito dalla comunità, per elettronica, codice e arte. “Hackerare” qui significa smanettare."
+      ],
+      "kindsNote": "I termini si sovrappongono molto: spazio aperto, sapere condiviso, fare da sé.",
       "makerH": "Cos'è un Makerspace?",
       "makerP": "Un makerspace è un'officina aperta dove le persone lavorano insieme su progetti e imparano le une dalle altre. Attrezzatura tipica: stampanti 3D, tagliatrici laser, fresatrici CNC, strumenti elettronici, macchine da cucire.",
       "fablabH": "Cos'è un FabLab?",
@@ -2566,7 +2574,7 @@
     },
     "nl": {
       "sub": "Wat is makerspac.es?",
-      "lead": "makerspac.es is de interactieve kaart van alle makerspaces, FabLabs en hackerspaces in Europa – met openingsstatus, beschikbare werkplaatsen en een link naar de evenementenkalender van de betreffende plek.<br>Zet je favoriete plekken in je favorieten om meldingen te krijgen over hun volgende reguliere bijeenkomsten – in te schakelen bij Instellingen.",
+      "lead": "makerspac.es is de interactieve kaart van alle makerspaces, FabLabs en hackerspaces in Europa.",
       "featH": "Wat kan de kaart?",
       "feat": [
         "<b>Zoeken</b> Op naam, stad, postcode, straat of spacenummer. Accenten maken niet uit en andere plaatsnamen zoals ‘Munich’ of ‘Danzig’ werken ook.",
@@ -2579,6 +2587,13 @@
         "<b>Aanpassen en delen</b> Acht talen, licht, donker of automatisch, te bedienen met toetsenbord en schermlezer. De adresbalk onthoudt beeld en filters – gewoon doorsturen.",
         "<b>Meedoen</b> Ontbreekt er een plek of klopt iets niet? Voeg hem toe (‘Makerspace toevoegen’) of verbeter hem (‘Makerspace bewerken’). Je kunt de kaart ook in je website zetten."
       ],
+      "kindsH": "Makerspace, FabLab, Hackerspace",
+      "kinds": [
+        "<b>Makerspace</b> Open werkplaats met machines zoals 3D-printers en lasersnijders, vaak een vereniging.",
+        "<b>FabLab</b> Open lab naar een concept van MIT, met standaarduitrusting en een wereldwijd netwerk.",
+        "<b>Hackerspace</b> Gerund door de gemeenschap, voor elektronica, code en kunst. ‘Hacken’ is hier knutselen."
+      ],
+      "kindsNote": "De termen overlappen sterk: open ruimte, gedeelde kennis, zelf doen.",
       "makerH": "Wat is een Makerspace?",
       "makerP": "Een makerspace is een open werkplaats waar mensen samenwerken aan projecten en van elkaar leren. Typisch uitrusting: 3D-printers, lasersnijders, CNC-freesmachines, elektronicatools, naaimachines.",
       "fablabH": "Wat is een FabLab?",
@@ -2591,7 +2606,7 @@
     },
     "da": {
       "sub": "Hvad er makerspac.es?",
-      "lead": "makerspac.es er det interaktive kort over alle makerspaces, FabLabs og hackerspaces i Europa – med åbningsstatus, tilgængelige værksteder og link til stedets begivenhedskalender.<br>Gem dine yndlingssteder som favoritter for at få besked om deres næste faste møder – slås til i indstillingerne.",
+      "lead": "makerspac.es er det interaktive kort over alle makerspaces, FabLabs og hackerspaces i Europa.",
       "featH": "Hvad kan kortet?",
       "feat": [
         "<b>Søg</b> Efter navn, by, postnummer, gade eller space-nummer. Accenter er lige meget, og andre bynavne som „Munich“ eller „Danzig“ virker også.",
@@ -2604,6 +2619,13 @@
         "<b>Tilpas og del</b> Otte sprog, lys, mørk eller automatisk, kan betjenes med tastatur og skærmlæser. Adresselinjen husker visning og filtre – send den bare videre.",
         "<b>Vær med</b> Mangler der et sted, eller er noget forkert? Tilføj det („Tilføj makerspace“) eller ret det („Redigér makerspace“). Du kan også indlejre kortet på din hjemmeside."
       ],
+      "kindsH": "Makerspace, FabLab, Hackerspace",
+      "kinds": [
+        "<b>Makerspace</b> Åbent værksted med maskiner som 3D-printere og laserskærere, ofte en forening.",
+        "<b>FabLab</b> Åbent laboratorium efter et koncept fra MIT, med standardudstyr og verdensomspændende netværk.",
+        "<b>Hackerspace</b> Drevet af fællesskabet, til elektronik, kode og kunst. „Hacking“ betyder her at nørkle."
+      ],
+      "kindsNote": "Begreberne overlapper meget: åbent rum, delt viden, gør det selv.",
       "makerH": "Hvad er et Makerspace?",
       "makerP": "Et makerspace er et åbent værksted, hvor mennesker samarbejder om projekter og lærer af hinanden. Typisk udstyr: 3D-printere, lasersnittere, CNC-fræsere, elektronikværktøj, symaskiner.",
       "fablabH": "Hvad er et FabLab?",
@@ -2616,7 +2638,7 @@
     },
     "uk": {
       "sub": "Що таке makerspac.es?",
-      "lead": "makerspac.es — інтерактивна карта всіх makerspace, FabLab та hackerspace в Європі — зі статусом відкрито/закрито, наявними майстернями та посиланням на календар подій кожного місця.<br>Додавайте улюблені місця в закладки, щоб отримувати сповіщення про їхні найближчі регулярні зустрічі — вмикається в налаштуваннях.",
+      "lead": "makerspac.es — інтерактивна карта всіх makerspace, FabLab та hackerspace в Європі.",
       "featH": "Що вміє карта?",
       "feat": [
         "<b>Пошук</b> За назвою, містом, індексом, вулицею або номером простору. Діакритичні знаки не важливі, а інші назви міст, як-от «Munich» чи «Danzig», теж працюють.",
@@ -2629,6 +2651,13 @@
         "<b>Налаштування та поширення</b> Вісім мов, світлий, темний або автоматичний режим, керування клавіатурою та читачем екрана. Адресний рядок пам’ятає вигляд і фільтри — просто передайте його.",
         "<b>Долучайтеся</b> Бракує місця чи щось не так? Додайте його («Додати мейкерспейс») або виправте («Редагувати мейкерспейс»). Карту також можна вбудувати у ваш сайт."
       ],
+      "kindsH": "Makerspace, FabLab, Hackerspace",
+      "kinds": [
+        "<b>Makerspace</b> Відкрита майстерня з 3D-принтерами, лазерними різаками тощо, часто як спілка.",
+        "<b>FabLab</b> Відкрита лабораторія за концепцією MIT: стандартне обладнання та світова мережа.",
+        "<b>Hackerspace</b> Простір спільноти для електроніки, коду та мистецтва. «Хакати» тут означає майструвати."
+      ],
+      "kindsNote": "Поняття дуже перетинаються: відкритий простір, спільні знання, зроби сам.",
       "makerH": "Що таке Makerspace?",
       "makerP": "Makerspace — відкрита майстерня, де люди спільно працюють над проектами та навчаються одне від одного. Типове обладнання: 3D-принтери, лазерні різаки, фрезери з ЧПУ, інструменти для електроніки, швейні машини.",
       "fablabH": "Що таке FabLab?",
@@ -2641,7 +2670,7 @@
     },
     "pl": {
       "sub": "Czym jest makerspac.es?",
-      "lead": "makerspac.es to interaktywna mapa wszystkich makerspace’ów, FabLabów i hackerspace’ów w Europie – ze statusem otwarcia, dostępnymi pracowniami i linkiem do kalendarza wydarzeń każdego miejsca.<br>Dodaj ulubione miejsca, aby dostawać powiadomienia o ich najbliższych regularnych spotkaniach – włączysz je w ustawieniach.",
+      "lead": "makerspac.es to interaktywna mapa wszystkich makerspace’ów, FabLabów i hackerspace’ów w Europie.",
       "featH": "Co potrafi mapa?",
       "feat": [
         "<b>Szukaj</b> Po nazwie, mieście, kodzie, ulicy lub numerze miejsca. Akcenty nie mają znaczenia, działają też inne nazwy miast, np. „Munich” czy „Danzig”.",
@@ -2654,6 +2683,13 @@
         "<b>Dopasuj i udostępnij</b> Osiem języków, tryb jasny, ciemny lub automatyczny, obsługa klawiaturą i czytnikiem ekranu. Pasek adresu pamięta widok i filtry – wystarczy go przesłać.",
         "<b>Współtwórz</b> Brakuje miejsca albo coś się nie zgadza? Dodaj je („Dodaj makerspace”) lub popraw („Edytuj makerspace”). Mapę można też osadzić na swojej stronie."
       ],
+      "kindsH": "Makerspace, FabLab, Hackerspace",
+      "kinds": [
+        "<b>Makerspace</b> Otwarta pracownia z drukarkami 3D, laserami i innymi maszynami, często stowarzyszenie.",
+        "<b>FabLab</b> Otwarte laboratorium według koncepcji MIT, ze standardowym wyposażeniem i światową siecią.",
+        "<b>Hackerspace</b> Prowadzone przez społeczność: elektronika, kod i sztuka. „Hakowanie” to tu majsterkowanie."
+      ],
+      "kindsNote": "Pojęcia mocno się pokrywają: otwarte miejsce, wspólna wiedza, robienie samemu.",
       "makerH": "Czym jest makerspace?",
       "makerP": "Makerspace to otwarta pracownia, w której ludzie wspólnie pracują nad projektami, realizują pomysły i uczą się od siebie. Typowe wyposażenie: drukarki 3D, wycinarki laserowe, frezarki CNC, narzędzia elektroniczne, maszyny do szycia. Często działa jako stowarzyszenie i jest dostępny dla wszystkich.",
       "fablabH": "Czym jest FabLab?",

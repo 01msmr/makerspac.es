@@ -1,9 +1,11 @@
 <?php
 // submit/issue.php — Einsendungen aus dem Formular OHNE GitHub-Konto: legt daraus ein Issue an (Netcup-Webspace, kein Framework).
 //
-// GET   → {"ready": true|false}   ob ein Schlüssel hinterlegt ist; sonst bleibt das Formular beim GitHub-Tab
+// GET   → {"waiting": n}   reicht dabei Wartende nach; n = was noch nicht bei GitHub ist (Admin, Reiter „Probleme“)
 // POST  (JSON) {"id": 12|null, "fields": [{"label","value","old"?}], "workshops": [{"name","checked"}]|null,
 //               "workshopsSubmitted": bool, "elapsed": ms, "hp": ""}
+//
+// Antwort: 201 = Issue angelegt, 202 = angenommen und vorgemerkt (Schlüssel fehlt/abgelaufen oder GitHub gestört): private/queue/*.json
 //
 // Der Aufrufer liefert nie freien Text für Titel oder Aufbau: beides entsteht hier. Das Issue bekommt NUR das Label „anonym“ —
 // add-space/update-space (starten den PR-Workflow) setzt erst ein Mensch nach der Prüfung.
@@ -20,6 +22,9 @@ const MAX_VALUE       = 300;
 const MIN_FILL_MS     = 3000;
 const PER_IP_HOUR     = 5;
 const PER_DAY         = 40;
+const QUEUE_DIR       = PRIVATE_DIR . '/queue';
+const MAX_QUEUE       = 200;
+const FLUSH_AT_ONCE   = 3;
 const ALLOWED_ORIGINS = ['https://makerspac.es', 'https://www.makerspac.es'];
 const LABELS = ['Name', 'Country', 'City', 'Postal code', 'Street', 'Street number', 'Address addition', 'Latitude', 'Longitude',
     'Style', 'Website (URL)', 'Link display text', 'Weekly open day (optional)', 'Weekly open time (optional)',
@@ -126,15 +131,45 @@ function create(string $token, string $title, string $body) {
     return ['number' => $j['number'], 'url' => (string)($j['html_url'] ?? '')];
 }
 
+/** @return string[] Dateien der Wartenden, älteste zuerst */
+function waiting(): array {
+    $files = glob(QUEUE_DIR . '/*.json') ?: [];
+    sort($files);
+    return $files;
+}
+
+/** Vormerken, bis GitHub wieder annimmt; false = nicht gespeichert */
+function enqueue(string $title, string $body): bool {
+    if (!is_dir(QUEUE_DIR) && !mkdir(QUEUE_DIR, 0700, true)) return false;
+    if (count(waiting()) >= MAX_QUEUE) return false;
+    $file = QUEUE_DIR . '/' . gmdate('YmdHis') . '-' . bin2hex(random_bytes(4));
+    return file_put_contents("$file.tmp", json_encode([$title, $body])) !== false && rename("$file.tmp", "$file.json");
+}
+
+/** Wartende nachreichen (wenige je Aufruf; die Sperre verhindert doppelte Issues); beim ersten Fehlschlag Schluss */
+function flush_queue(string $token) {
+    if ($token === '' || !waiting()) return;
+    $lock = fopen(PRIVATE_DIR . '/queue.lock', 'c');
+    if (!$lock || !flock($lock, LOCK_EX | LOCK_NB)) return;
+    foreach (array_slice(waiting(), 0, FLUSH_AT_ONCE) as $file) {
+        $entry = json_decode((string)file_get_contents($file), true);
+        if (!isset($entry[0], $entry[1]) || create($token, $entry[0], $entry[1]) === null) break;
+        unlink($file);
+    }
+    fclose($lock);
+}
+
 function handle() {
     $method = $_SERVER['REQUEST_METHOD'] ?? '';
     $token = token();
-    if ($method === 'GET') reply(200, ['ready' => $token !== '']);
+    if ($method === 'GET') {
+        flush_queue($token);
+        reply(200, ['waiting' => count(waiting())]);
+    }
     if ($method !== 'POST') reply(405, ['error' => 'method']);
     $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
     if ($origin !== '' && !in_array($origin, ALLOWED_ORIGINS, true)) reply(403, ['error' => 'origin']);
     if (stripos($_SERVER['CONTENT_TYPE'] ?? '', 'application/json') !== 0) reply(415, ['error' => 'type']);
-    if ($token === '') reply(503, ['error' => 'off']);
     $raw = file_get_contents('php://input', false, null, 0, MAX_BODY + 1);
     if ($raw === false || strlen($raw) > MAX_BODY) reply(413, ['error' => 'too large']);
     $in = json_decode($raw, true);
@@ -142,9 +177,13 @@ function handle() {
     $issue = issue($in);
     if ($issue === null) reply(400, ['error' => 'fields']);
     if (!allowed($_SERVER['REMOTE_ADDR'] ?? '', time())) reply(429, ['error' => 'limit']);
-    $created = create($token, $issue[0], $issue[1]);
-    if ($created === null) reply(502, ['error' => 'github']);
-    reply(201, ['ok' => true, 'number' => $created['number']]);
+    $created = $token === '' ? null : create($token, $issue[0], $issue[1]);
+    if ($created !== null) {
+        flush_queue($token);
+        reply(201, ['ok' => true, 'number' => $created['number']]);
+    }
+    if (!enqueue($issue[0], $issue[1])) reply(502, ['error' => 'github']);
+    reply(202, ['ok' => true, 'queued' => true]);
 }
 
 set_error_handler(function (int $no, string $msg, string $file, int $line): bool { throw new ErrorException($msg, 0, $no, $file, $line); });
