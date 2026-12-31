@@ -65,7 +65,8 @@
   padding: 20px 20px 28px;
   /* Der Scroll-Bereich reicht bis zum unteren Rand und folgt der Außenrundung (Inhalt wird an den Rundungen abgeschnitten, keine Fußzeile nötig) */
   border-radius: 0 0 calc(var(--modal-radius) - 2px) calc(var(--modal-radius) - 2px);
-  overflow-y: auto;
+  overflow: hidden auto;
+  touch-action: pan-y pinch-zoom;   /* mit dem Finger nur senkrecht, nie schräg */
   position: relative;
   z-index: 1;
   overscroll-behavior: contain;
@@ -209,6 +210,8 @@
 }
 
 .embed-close-btn { --close-d: 40px; --close-icon: var(--icon-l); position: absolute; top: 20px; right: 20px; }   /* .close-btn, hier größer */
+
+.embed-tab-lead { margin: 0 0 .6em; font-size: var(--fs-m); line-height: 1.6; }
 
 /* Section headings */
 

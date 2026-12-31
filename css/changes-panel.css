@@ -11,7 +11,7 @@
 
 /* direkt unter der Infozeile (embed, über, news): kein großer Abstand mehr */
 
-.embed-tab-intro + .embed-h3,
+.embed-tab-lead + .embed-h3,
 .embed-tab-intro + .changes-list > .changes-month-title:first-child { margin-top: .6em; }
 
 .changes-day {

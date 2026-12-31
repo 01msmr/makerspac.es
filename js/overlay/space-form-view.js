@@ -101,7 +101,8 @@ const online = () => `
 /** Bereich für beide Reiter: Suchfeld (nur „edit“) und Formular; das Verhalten liegt in space-editor.js */
 export const spacePanel = () => `
   <div class="embed-tab-panel" data-tab="addspace">
-    <p class="embed-tab-intro addspace-intro">${brand(t('tabIntro', 'Submit your makerspace to makerspac.es. We’ll review and publish it.'))}</p>
+    <p class="embed-tab-intro addspace-sub">${brand(t('tabSub', 'Your space on the map'))}</p>
+    <p class="embed-tab-lead addspace-intro">${brand(t('tabIntro', 'Submit your makerspace to makerspac.es. We’ll review and publish it.'))}</p>
     <div class="addspace-top-area">
       <p class="addspace-note">${t('githubHint', 'To submit, GitHub opens in a new tab — you need a free GitHub account.')} ${t('allRequired', 'All fields not marked “optional” are required.')}</p>
       <div class="addspace-lookup" hidden>

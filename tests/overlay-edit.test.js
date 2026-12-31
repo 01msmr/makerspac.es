@@ -38,7 +38,7 @@ test('Embed-Reiter vollständig übersetzt: embedGuide in allen Sprachen mit ide
   assert.deepEqual(Object.keys(LANG.embedGuide).sort(), [...ORDER].sort());
   const enKeys = Object.keys(LANG.embedGuide.en);
   for (const lang of ORDER) assert.deepEqual(Object.keys(LANG.embedGuide[lang]), enKeys, `${lang}: gleiche Schlüssel wie en`);
-  assert.equal(enKeys.length, 32);
+  assert.equal(enKeys.length, 33);
   for (const lang of ORDER) for (const [k, text] of Object.entries(LANG.embedGuide[lang])) if (k !== 'copied') for (const t of [text].flat()) assert.ok(inLang(lang, embedPanel).includes(brand(t)), `${lang}.${k} steht im Reiter`);
   assert.ok(JSON.stringify(LANG.embedGuide.de).includes('Zeige mit makerspac.es auf Deiner Webseite Deine <b>Position</b>, den <b>Status</b> Deines Makerspace (offen/geschlossen)'));
   assert.match(read('js/overlay/overlay-loader.js'), /loadBundle\?\.\('overlay'\)/);

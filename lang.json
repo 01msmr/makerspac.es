@@ -1374,15 +1374,25 @@
       "uk": "Усі поля без позначки «необов'язково» є обов’язковими.",
       "pl": "Wszystkie pola bez oznaczenia „opcjonalnie” są wymagane."
     },
-    "anonymousHint": {
-      "de": "Du brauchst kein Konto: Dein Vorschlag geht direkt an uns.",
-      "en": "No account needed: your suggestion goes straight to us.",
-      "fr": "Aucun compte nécessaire : votre proposition nous parvient directement.",
-      "it": "Non serve un account: la proposta arriva direttamente a noi.",
-      "nl": "Je hebt geen account nodig: je voorstel komt direct bij ons.",
-      "da": "Du behøver ingen konto: dit forslag går direkte til os.",
-      "uk": "Обліковий запис не потрібен: ваша пропозиція надходить прямо до нас.",
-      "pl": "Nie potrzebujesz konta: Twoja propozycja trafia prosto do nas."
+    "tabSub": {
+      "de": "Dein Space auf der Karte",
+      "en": "Your space on the map",
+      "fr": "Ton espace sur la carte",
+      "it": "Il tuo spazio sulla mappa",
+      "nl": "Jouw space op de kaart",
+      "da": "Dit space på kortet",
+      "uk": "Твій простір на карті",
+      "pl": "Twoje miejsce na mapie"
+    },
+    "editSub": {
+      "de": "Einen Eintrag verbessern",
+      "en": "Improve a listing",
+      "fr": "Améliorer une fiche",
+      "it": "Migliorare una scheda",
+      "nl": "Een vermelding verbeteren",
+      "da": "Forbedr en post",
+      "uk": "Покращити запис",
+      "pl": "Popraw wpis"
     },
     "statusAnonymous": {
       "de": "Danke! Wir prüfen ihn.",
@@ -2455,6 +2465,7 @@
   },
   "about": {
     "de": {
+      "sub": "Was ist makerspac.es?",
       "lead": "makerspac.es ist die interaktive Karte aller Makerspaces, FabLabs und Hackerspaces in Europa – mit Öffnungsstatus, vorhandenen Werkstätten und dem Link zum Event-Kalender des jeweiligen Ortes.<br>Favorisiere Deine Lieblingsorte, um Benachrichtigungen zu deren nächsten regelmäßigen Treffen zu erhalten – aktivierbar in den Einstellungen.",
       "featH": "Was kann die Karte?",
       "feat": [
@@ -2479,6 +2490,7 @@
       "cta": "Zur Karte"
     },
     "en": {
+      "sub": "What is makerspac.es?",
       "lead": "makerspac.es is the interactive map of all makerspaces, FabLabs and hackerspaces in Europe – with opening status, available workshops and a link to each place's event calendar.<br>Favourite your places to get notified about their next regular meetings – switch it on in Settings.",
       "featH": "What can the map do?",
       "feat": [
@@ -2503,6 +2515,7 @@
       "cta": "Open the map"
     },
     "fr": {
+      "sub": "Qu’est-ce que makerspac.es ?",
       "lead": "makerspac.es est la carte interactive de tous les makerspaces, FabLabs et hackerspaces en Europe – avec le statut d'ouverture, les ateliers disponibles et le lien vers l'agenda des événements de chaque lieu.<br>Mets tes lieux préférés en favoris pour être notifié de leurs prochaines réunions régulières – à activer dans les réglages.",
       "featH": "Que peut faire la carte ?",
       "feat": [
@@ -2527,6 +2540,7 @@
       "cta": "Voir la carte"
     },
     "it": {
+      "sub": "Che cos’è makerspac.es?",
       "lead": "makerspac.es è la mappa interattiva di tutti i makerspace, FabLab e hackerspace in Europa – con stato di apertura, laboratori disponibili e link al calendario eventi di ogni luogo.<br>Salva i tuoi luoghi del cuore tra i preferiti per ricevere notifiche sui loro prossimi incontri regolari – da attivare nelle impostazioni.",
       "featH": "Cosa può fare la mappa?",
       "feat": [
@@ -2551,6 +2565,7 @@
       "cta": "Vai alla mappa"
     },
     "nl": {
+      "sub": "Wat is makerspac.es?",
       "lead": "makerspac.es is de interactieve kaart van alle makerspaces, FabLabs en hackerspaces in Europa – met openingsstatus, beschikbare werkplaatsen en een link naar de evenementenkalender van de betreffende plek.<br>Zet je favoriete plekken in je favorieten om meldingen te krijgen over hun volgende reguliere bijeenkomsten – in te schakelen bij Instellingen.",
       "featH": "Wat kan de kaart?",
       "feat": [
@@ -2575,6 +2590,7 @@
       "cta": "Naar de kaart"
     },
     "da": {
+      "sub": "Hvad er makerspac.es?",
       "lead": "makerspac.es er det interaktive kort over alle makerspaces, FabLabs og hackerspaces i Europa – med åbningsstatus, tilgængelige værksteder og link til stedets begivenhedskalender.<br>Gem dine yndlingssteder som favoritter for at få besked om deres næste faste møder – slås til i indstillingerne.",
       "featH": "Hvad kan kortet?",
       "feat": [
@@ -2599,6 +2615,7 @@
       "cta": "Til kortet"
     },
     "uk": {
+      "sub": "Що таке makerspac.es?",
       "lead": "makerspac.es — інтерактивна карта всіх makerspace, FabLab та hackerspace в Європі — зі статусом відкрито/закрито, наявними майстернями та посиланням на календар подій кожного місця.<br>Додавайте улюблені місця в закладки, щоб отримувати сповіщення про їхні найближчі регулярні зустрічі — вмикається в налаштуваннях.",
       "featH": "Що вміє карта?",
       "feat": [
@@ -2623,6 +2640,7 @@
       "cta": "До карти"
     },
     "pl": {
+      "sub": "Czym jest makerspac.es?",
       "lead": "makerspac.es to interaktywna mapa wszystkich makerspace’ów, FabLabów i hackerspace’ów w Europie – ze statusem otwarcia, dostępnymi pracowniami i linkiem do kalendarza wydarzeń każdego miejsca.<br>Dodaj ulubione miejsca, aby dostawać powiadomienia o ich najbliższych regularnych spotkaniach – włączysz je w ustawieniach.",
       "featH": "Co potrafi mapa?",
       "feat": [
@@ -3082,6 +3100,7 @@
   },
   "embedGuide": {
     "de": {
+      "sub": "Die Karte auf Deiner Website",
       "lead": "Zeige mit makerspac.es auf Deiner Webseite Deine <b>Position</b>, den <b>Status</b> Deines Makerspace (offen/geschlossen) und verbinde Dich mit <b>befreundeten Spaces</b>.",
       "previewH": "1. Live-Vorschau",
       "m440": "a) 440 px — ohne Minikarte",
@@ -3122,6 +3141,7 @@
       "scriptP": "Eine Zeile an der Stelle, an der die Karte erscheinen soll. Weitere Angaben: <code>data-friends</code>, <code>data-lang</code>, <code>data-height</code>."
     },
     "en": {
+      "sub": "The map on your website",
       "lead": "Use makerspac.es to show your <b>location</b> and your makerspace’s <b>status</b> (open/closed) on your website, and connect with <b>friendly spaces</b>.",
       "previewH": "1. Live Preview",
       "m440": "a) 440 px — without minimap",
@@ -3162,6 +3182,7 @@
       "scriptP": "One line where the map should appear. More options: <code>data-friends</code>, <code>data-lang</code>, <code>data-height</code>."
     },
     "fr": {
+      "sub": "La carte sur ton site",
       "lead": "Avec makerspac.es, affichez sur votre site votre <b>position</b> et le <b>statut</b> de votre makerspace (ouvert/fermé), et reliez-vous à des <b>espaces amis</b>.",
       "previewH": "1. Aperçu en direct",
       "m440": "a) 440 px — sans minicarte",
@@ -3202,6 +3223,7 @@
       "scriptP": "Une ligne à l’endroit où la carte doit apparaître. Autres options : <code>data-friends</code>, <code>data-lang</code>, <code>data-height</code>."
     },
     "it": {
+      "sub": "La mappa sul tuo sito",
       "lead": "Con makerspac.es mostra sul tuo sito la tua <b>posizione</b> e lo <b>stato</b> del tuo makerspace (aperto/chiuso) e collegati a <b>space amici</b>.",
       "previewH": "1. Anteprima dal vivo",
       "m440": "a) 440 px — senza minimappa",
@@ -3242,6 +3264,7 @@
       "scriptP": "Una riga nel punto in cui deve apparire la mappa. Altre opzioni: <code>data-friends</code>, <code>data-lang</code>, <code>data-height</code>."
     },
     "nl": {
+      "sub": "De kaart op jouw website",
       "lead": "Laat met makerspac.es op je website je <b>locatie</b> en de <b>status</b> van je makerspace (open/gesloten) zien en verbind je met <b>bevriende spaces</b>.",
       "previewH": "1. Live voorbeeld",
       "m440": "a) 440 px — zonder minikaart",
@@ -3282,6 +3305,7 @@
       "scriptP": "Eén regel op de plek waar de kaart moet komen. Meer opties: <code>data-friends</code>, <code>data-lang</code>, <code>data-height</code>."
     },
     "da": {
+      "sub": "Kortet på dit website",
       "lead": "Vis med makerspac.es din <b>placering</b> og dit makerspaces <b>status</b> (åbent/lukket) på din hjemmeside, og forbind dig med <b>venskabsspaces</b>.",
       "previewH": "1. Live-forhåndsvisning",
       "m440": "a) 440 px — uden minikort",
@@ -3322,6 +3346,7 @@
       "scriptP": "Én linje dér, hvor kortet skal vises. Flere valg: <code>data-friends</code>, <code>data-lang</code>, <code>data-height</code>."
     },
     "uk": {
+      "sub": "Карта на твоєму сайті",
       "lead": "Покажіть на своєму сайті через makerspac.es <b>розташування</b> та <b>стан</b> вашого мейкерспейсу (відчинено/зачинено) і зв’яжіться з <b>дружніми просторами</b>.",
       "previewH": "1. Попередній перегляд",
       "m440": "a) 440 px — без мінікарти",
@@ -3362,6 +3387,7 @@
       "scriptP": "Один рядок там, де має з’явитися карта. Інші параметри: <code>data-friends</code>, <code>data-lang</code>, <code>data-height</code>."
     },
     "pl": {
+      "sub": "Mapa na Twojej stronie",
       "lead": "Pokaż na swojej stronie dzięki makerspac.es <b>lokalizację</b> i <b>status</b> swojego makerspace (otwarte/zamknięte) i połącz się z <b>zaprzyjaźnionymi miejscami</b>.",
       "previewH": "1. Podgląd na żywo",
       "m440": "a) 440 px — bez minimapy",

@@ -33,7 +33,8 @@ export function aboutPanel() {
   const a = { feat: [], ...aboutText() };
   return brand(`
     <div class="embed-tab-panel" data-tab="about" hidden>
-      <p class="embed-tab-intro">${a.lead}</p>
+      <p class="embed-tab-intro">${a.sub}</p>
+      <p class="embed-tab-lead">${a.lead}</p>
       <h3 class="embed-h3">${a.featH}</h3>
       <ul class="about-features">${a.feat.map(f => `<li>${f}</li>`).join('')}</ul>
       <h3 class="embed-h3">${a.makerH}</h3><p>${a.makerP}</p>
@@ -90,7 +91,8 @@ export function embedPanel() {
           </div>`;
   return brand(`
         <div class="embed-tab-panel" data-tab="embed" hidden>
-          <p class="embed-tab-intro">${e.lead}</p>
+          <p class="embed-tab-intro">${e.sub}</p>
+      <p class="embed-tab-lead">${e.lead}</p>
           <h3 class="embed-h3">${e.featH}</h3>
           <ul class="about-features">${(e.feat || []).map(f => `<li>${f}</li>`).join('')}</ul>
 

@@ -149,7 +149,7 @@ body {
 }
 
 /* Zwei Stärken: normaler Text SemiBold (body), Anschriften, Werkstätten im Pin-Fenster und Fließtext Regular. Hervorgehobenes darin (<b>) wird von selbst SemiBold */
-.embed-tab-intro, .addspace-note, .listing-item-address-lines, .popup-address-lines, .popup-workshops { font-weight: 400; }
+.embed-tab-intro, .embed-tab-lead, .addspace-note, .listing-item-address-lines, .popup-address-lines, .popup-workshops { font-weight: 400; }
 
 /* Schreibmaschinenschrift bleibt in Regular */
 code, kbd, pre, #zoom-indicator, .search-pill[data-type="tool"], .map-term-tool { font-weight: 400; }

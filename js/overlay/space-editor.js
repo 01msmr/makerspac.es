@@ -127,7 +127,7 @@ function takeSnapshot(form) {
  */
 export function initSpaceEditor(panel) {
   const find = selector => panel.querySelector(selector);
-  const form = find('.addspace-form'), intro = find('.addspace-intro'), lookup = find('.addspace-lookup'), lookupInput = find('.addspace-lookup-input');
+  const form = find('.addspace-form'), intro = find('.addspace-intro'), subline = find('.addspace-sub'), lookup = find('.addspace-lookup'), lookupInput = find('.addspace-lookup-input');
   const submitBtn = find('.addspace-submit-btn'), enrichWarning = find('.addspace-enrich-warning');
   const openedAt = Date.now();
 
@@ -175,6 +175,7 @@ export function initSpaceEditor(panel) {
 
   /** Modus kommt vom Reiter: „edit“ zeigt erst die Suche, das Formular nach der Auswahl */
   function setEditMode(on, { focus = true } = {}) {
+    subline.innerHTML = brand(on ? t('editSub', 'Improve a listing') : t('tabSub', 'Your space on the map'));
     intro.innerHTML = brand(on
       ? t('editIntro', 'If you’ve found a mistake or information is missing, you can suggest a change.<br>We’ll check it and put it on the map.')
       : t('tabIntro', 'Submit your makerspace to makerspac.es. We’ll review and publish it.'));
@@ -223,10 +224,10 @@ export function initSpaceEditor(panel) {
 
   prefillLinkText(form);
   form.addEventListener('change', () => completeUrls(form));
-  // Geht Einsenden ohne Konto, sagt der Hinweis das (statt „du brauchst GitHub“)
+  // Geht Einsenden ohne Konto, entfällt der Satz „du brauchst GitHub“
   anonymousAvailable().then(ok => {
     const note = form.closest('.embed-tab-panel')?.querySelector('.addspace-note');
-    if (ok && note) note.textContent = `${t('anonymousHint', 'No account needed: your suggestion goes straight to us.')} ${t('allRequired', 'All fields not marked “optional” are required.')}`;
+    if (ok && note) note.textContent = t('allRequired', 'All fields not marked “optional” are required.');
   });
   form.addEventListener('submit', e => { e.preventDefault(); submitSpace(form, edit, openedAt); });
   return { setEditMode, chooseSpace };
