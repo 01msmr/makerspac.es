@@ -21,7 +21,6 @@
   padding-top: 48px;
   position: relative;
   z-index: 1;
-  box-shadow: 5px -3px 16px 9px var(--shadow-color);   /* wie das ruhende Logo (.title) */   /* Ausnahme: gerichtet */
   max-height: max(420px, 40vh);
   overflow-y: auto;
   overflow-x: visible;
@@ -37,11 +36,11 @@
   padding-top: 0;
   border-radius: 0 0 var(--radius-panel) var(--radius-panel);
   border-top: 0;   /* oben trägt die Filter-Leiste den Rand */
-  /* Listenschatten nur seitlich und unten: über der Liste liegt die Filter-Leiste, darauf fällt keiner */
-  /* Abgeschnitten wird nur über der Liste selbst; seitlich läuft ihr Schatten 40 px höher, unten und zur Seite ragen Tooltips hinaus (popup.css) */
-  clip-path: polygon(-100vmax -40px, 0 -40px, 0 0, 100% 0, 100% -40px, 100vmax -40px, 100vmax 100vmax, -100vmax 100vmax);
   scroll-padding-top: 31.5px;
 }
+
+/* Ein Schatten um das ganze offene Feld (Suche, Knöpfe, Liste) auf voller Höhe */
+.search-container:has(#suggestions-dropdown.is-active) { border-radius: var(--radius-panel); box-shadow: var(--shadow-panel); }
 
 #suggestions-dropdown.is-active {
   display: block;
@@ -218,6 +217,8 @@
   .dropdown-wrap:has(#suggestions-dropdown.is-active) {
     display: flex;
   }
+
+  .search-container:has(#suggestions-dropdown.is-active) { border-radius: 0; box-shadow: none; }   /* Bogen unten: Schatten trägt .dropdown-wrap */
 
   /* === DROPDOWN: nur wenn aktiv, schwarzer HG, 2-Spalten-Grid === */
   #suggestions-dropdown {

@@ -35,6 +35,7 @@
   /* ── Schatten: zwei Stufen (Farbe je Hell/Dunkel: main-layout.css) ── */
   --shadow-s: 0 1px 4px rgba(0, 0, 0, 0.3);      /* liegt auf der Fläche: Knöpfe, Marken */
   --shadow-m: 0 4px 12px var(--shadow-color);     /* schwebt darüber: Popup, Karten, Dialoge */
+  --shadow-panel: 5px -3px 16px 9px var(--shadow-color);   /* Suche samt Trefferliste, volle Höhe */
   --shadow-tip: 3px 1px 10px 3px var(--microtip-shadow-color);
 
   /* ── Ebenen (z-index): Leaflet-Panes (400–700) bleiben Leaflet; App-eigene Leiter von unten nach oben ── */

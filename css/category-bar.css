@@ -18,7 +18,6 @@
   border: 1px solid var(--outline-color);
   border-bottom: 1px solid var(--dropdown-border);
   border-radius: var(--radius-panel) var(--radius-panel) 0 0;
-  box-shadow: var(--shadow-m);
 }
 
 .active-filters-section:has(+ #suggestions-dropdown.is-active) {
