@@ -155,7 +155,7 @@ function ui({ favorites = [] } = {}) {
   const styles = new Set();
   rm.styleFilterManager = { selectedStyles: styles, setStyleFilter: (s, on) => (on ? styles.add(s) : styles.delete(s)), clearAllStyleFilters: () => styles.clear(), applyPreFilters: noop };
   rm.searchManager = {
-    searchBar: bar, showOnly: noop, placeChanged: changed,
+    searchBar: bar, showOnly: noop, placeChanged: changed, showFound: (/** @type {any} */ l) => { bar.value = l.name; },
   };
   appContext.bookmarks = { getCount: () => favorites.length, getBookmarkedIds: () => favorites };
   appContext.locationById = new Map(MOCK_LOCATIONS.map(l => [l.ID, l]));
@@ -272,23 +272,23 @@ test('Filternamen kollidieren mit keinem Land und keiner Stadt', () => {
   assert.deepEqual([...FILTER_LINKS.keys()].filter(n => places.has(n)), []);
 });
 
-test('Link auf einen Space: die Liste bleibt, wie sie ist; fehlt er darin (oder beim Laden), zeigt sie sein Land — nie nur ihn', () => {
+test('Link auf einen Space: er wird zur Suche; fehlt er in der Liste (oder beim Laden), zeigt die Karte sein Land', () => {
   const u = ui();
   const shown = () => [rm._activeCountryFilter, (u.bar.value || undefined), u.styles.size, u.hash()];
   Object.assign(rm, { openLocationPopup: noop, zoomToLocations: noop });
   try {
     u.open('#/2');                                                             // beim Laden
-    assert.deepEqual(shown(), ['Germany', undefined, 0, '#/germany/berlin/2/hackerspace-berlin']);
+    assert.deepEqual(shown(), ['Germany', 'Hackerspace Berlin', 0, '#/germany/berlin/2/hackerspace-berlin']);
     rm.clearLocationURL(2); assert.equal(u.hash(), '#/germany');               // Popup zu
     u.open('#/germany/berlin?laser');
     rm.styleFilterManager.lastFilteredIds = new Set([2]);
     u.open('#/2');                                                             // steht in der Liste: Ort und Filter bleiben
-    assert.deepEqual([shown().slice(0, 3), u.runs.length], [[null, 'Berlin', 1], 0]);
+    assert.deepEqual([shown().slice(0, 3), u.runs.length], [[null, 'Hackerspace Berlin', 1], 0]);   // steht in der Liste: nur die Suche kommt dazu
     rm.clearLocationURL(2);
     rm.styleFilterManager.lastFilteredIds = new Set([5]);
     rm.searchManager.searchBar.value = 'xyz';
     u.open('#/2');
-    assert.deepEqual([shown().slice(0, 3), rm.searchManager.searchBar.value], [['Germany', undefined, 0], '']);
+    assert.deepEqual(shown().slice(0, 3), ['Germany', 'Hackerspace Berlin', 0]);
   } finally { delete rm.openLocationPopup; delete rm.zoomToLocations; }
 });
 

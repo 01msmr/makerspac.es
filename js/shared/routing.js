@@ -295,6 +295,7 @@ export class RoutingManager {
   showSpace(location, isStart = false) {
     const search = this.searchManager;
     if (!search || search._manualSpaceClick) return;   // gerade ein Item angeklickt: Popup und Filter stehen schon richtig
+    const before = { country: this._activeCountryFilter, filters: [...(this.styleFilterManager?.selectedStyles ?? [])], text: search.searchBar?.value ?? '' };   // für „‹“
     if (isStart || !this.styleFilterManager?.lastFilteredIds?.has(location.ID)) {
       if (search.searchBar) search.searchBar.value = '';
       search._skipAutoZoom = true;                     // nicht erst auf das Land zoomen
@@ -312,9 +313,19 @@ export class RoutingManager {
       }
     };
     const record = appContext.mapUtils?.recordStep;
-    if (record) record(appContext.map, enter, () => search.clearSearch(false));
+    if (record) record(appContext.map, enter, () => this._leaveSpace(before));
     else enter();
     setTimeout(() => this.openLocationPopup(location), 500);
+  }
+
+  /** „‹“ nach einem Link auf einen Space: Suchtext, Land und Filter von davor; den Ausschnitt stellt der Schritt selbst wieder her */
+  _leaveSpace({ country, filters, text }) {
+    const search = this.searchManager;
+    search._skipAutoZoom = true;
+    search.clearSearch(false, true);
+    search.searchBar.value = text;
+    this._withoutAddress(() => this._showPlace({ country, filters }));
+    search._skipAutoZoom = false;
   }
 
   /** Ein gezielt gewählter Space aus einem anderen Land (Reiter „news“): der Länderfilter geht, sonst hätte er keinen Pin. */
