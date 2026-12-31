@@ -318,14 +318,16 @@ class ZoomManager {
   // ═══════════════════════════════════════════════════════════════════════════
 
   /**
-   * Handy/Tablet: Ausschnitt ohne Zwischenbilder anfahren und für den Knopf „zurück“ merken.
+   * Handy/Tablet: Ausschnitt anfahren und für den Knopf „zurück“ merken; hinein wie hinaus im selben Flug, nur der erste (Start) ohne Zwischenbilder.
    * @param {import('leaflet').LatLngBounds} bounds
    * @param {import('leaflet').LatLng[]|null} [latlngs] - Pin-Positionen, sonst zählen die 4 Ecken
    */
   showArea(bounds, latlngs = null) {
+    const start = !this.previousZoomBounds;
     this.previousZoomBounds = bounds;
     this._area = { bounds, latlngs };
     const { center, zoom } = this.fitView(bounds, latlngs);
+    if (!start) { this.flyToArea(bounds, latlngs, center, zoom); return; }
     this._run++;
     this._isAutoZooming = true;
     this.map.once('moveend', () => { this._isAutoZooming = false; });
