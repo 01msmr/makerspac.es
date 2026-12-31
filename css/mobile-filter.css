@@ -194,6 +194,8 @@
     background-position: center;
     margin-left: calc(-1 * var(--chip-pad));
   }
+  .mf-chip-round .mf-country-flag { margin-left: 0; }
+  .mf-chip .pill-day { font-size: var(--fs-m); }   /* Wochentag im Kreis: etwas kleiner als die Symbole daneben */
 
   /* Länderflagge in Tabellen-Zelle: kleiner Kreis links */
   .mf-opt-flag {
@@ -223,7 +225,7 @@
 
   .mf-chip .place-arrow { position: relative; z-index: 1; color: inherit; }   /* über der Tippfläche der Pille */
   .mf-chip-label:empty { display: none; }
-  /* nur das Symbol (Umkreis-Pfeil, Werkstatt): ein Kreis, wie die aktiven Werte am Desktop */
+  /* nur Symbol, Flagge oder Wochentag (Umkreis-Pfeil, gewählte Werte): ein Kreis, wie am Desktop */
   .mf-chip-round { justify-content: center; min-width: calc(var(--control-height) + 2 * var(--control-border)); padding: 0; }
   /* Umkreis: Pfeil (an), Regler und weitere Filter sind eine Leiste; der Regler füllt die erste Zeile, Filter folgen darunter */
   .mobile-active-filters .nearby-mobile-panel { flex: 1 1 0; min-width: 0; color: white; }
@@ -266,6 +268,7 @@
   /* Pillen so hoch wie der Umkreis-Regler (nearby.css) */
   .mf-chip { font-size: var(--fs-l); gap: 6px; --chip-pad: 10px; }
   .mf-chip-locate { padding: 0; font-size: var(--icon-l); }
+  .mf-chip .pill-day { font-size: var(--fs-l); }
   .mobile-active-filters .filter-pill-clear-all { width: var(--control-height); height: var(--control-height); }
 
   /* Filter-Pane: 6-column grid (applied by JS), limit height, allow scroll */

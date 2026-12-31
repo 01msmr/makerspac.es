@@ -5,6 +5,7 @@ import { WEEKLY_ANY, STATUS_ANY } from './filter-config.js';
 import { isMobileUI, isTablet, isPhone, isTouch } from '../shared/layout-mode.js';
 import { asButton } from '../shared/keyboard.js';
 import { DropdownPager } from './dropdown-pager.js';
+import { valueHtml } from './category-bar.js';
 import { countryFromLanguages } from '../shared/place.js';
 
 // Das Fenster schließt von selbst: so lange nach der letzten Berührung, dann kurz der Hinweis
@@ -604,18 +605,10 @@ class MobileFilterUI {
 
       activeEntries.forEach(({ key, cfg, val }) => {
         const statusClass = key === 'doorState' || key === 'circle' ? ` mf-chip-${val}` : '';
-        const countryCode = key === 'country' ? this.getCountryCode(val) : null;
-        const specificIcon = appContext.searchHeader?.filters.icon(key, val);
-        const iconHtml = countryCode
-          ? `<span class="fi fi-${countryCode} mf-country-flag"></span>`
-          : `<i class="${specificIcon || cfg.icon}"></i>`;
-
         const chip = document.createElement('span');
-        chip.className = `mf-chip${statusClass}${key === 'workshops' ? ' mf-chip-round' : ''}`;   // Werkstätten: nur der Kreis mit Symbol, wie am Desktop
+        chip.className = `mf-chip mf-chip-round${statusClass}`;   // jeder gewählte Wert ist ein Kreis, wie am Desktop; der Name steht in aria-label
         chip.dataset.key = key;
-        // Land: Kürzel (DE, AT, CH …) statt Name — die Chip-Leiste ist schmal; die Flagge steht davor
-        const chipLabel = countryCode ? countryCode.toUpperCase() : this.translateValue(key, val);
-        chip.innerHTML = key === 'workshops' ? iconHtml : `${iconHtml} <span class="mf-chip-label">${chipLabel}</span>`;
+        chip.innerHTML = valueHtml(key, val, cfg.icon, 'mf-country-flag');
 
         asButton(chip, { name: clearName(this.translateValue(key, val)) });
         chip.addEventListener('click', e => {

@@ -42,6 +42,14 @@ function shortDay(day) {
   return name.replace('.', '').slice(0, 2).toLocaleUpperCase(lang);
 }
 
+/** Inhalt des runden Knopfs für einen gewählten Wert (Desktop-Leiste und Mobile-Chips): Flagge, Wochentag oder Symbol
+ *  @param {string} key @param {string} value @param {string} categoryIcon @param {string} [flagClass] */
+export function valueHtml(key, value, categoryIcon, flagClass = 'flag-in-pill') {
+  if (key === 'country') return `<span class="fi fi-${AppConfig.getCountryCode(value)} ${flagClass}"></span>`;
+  if (key === 'weekly' && value !== WEEKLY_ANY) return `<span class="pill-day">${shortDay(Number(value))}</span>`;
+  return `<i class="${(key !== 'weekly' && appContext.searchHeader?.filters.icon(key, value)) || categoryIcon}"></i>`;
+}
+
 export class CategoryBar {
   /**
    * @param {{ filters: import('./category-filters.js').CategoryFilters, before: HTMLElement,
@@ -113,15 +121,8 @@ export class CategoryBar {
     const label = filters.label(key, value);
     setTooltip(chip, label);
     asButton(chip, { name: `${label}, ${appContext.i18n?.t('searchResults.clearFilters') || 'Clear filter'}` });
-    chip.innerHTML = `${this.chipHtml(key, value, icon)}<i class="${ICONS.close} pill-clear-x"></i>`;
+    chip.innerHTML = `${valueHtml(key, value, icon)}<i class="${ICONS.close} pill-clear-x"></i>`;
     return chip;
-  }
-
-  /** @param {string} key @param {string} value @param {string} categoryIcon */
-  chipHtml(key, value, categoryIcon) {
-    if (key === 'country') return `<span class="fi fi-${AppConfig.getCountryCode(value)} flag-in-pill"></span>`;
-    if (key === 'weekly') return value === WEEKLY_ANY ? `<i class="${categoryIcon}"></i>` : `<span class="pill-day">${shortDay(Number(value))}</span>`;
-    return `<i class="${this.o.filters.icon(key, value) || categoryIcon}"></i>`;
   }
 
   /** Angeklickter Kreis: „7 um Dresden“; Klick hebt ihn auf, Liste und Karte zeigen wieder alles */

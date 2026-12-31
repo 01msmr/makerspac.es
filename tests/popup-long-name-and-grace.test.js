@@ -10,8 +10,9 @@ test('Dropdown → Pin: Popup bleibt 1,5 s offen (eigene Karenz für Listeneintr
   assert.match(read('js/search/listing-core.js'), /graceMs:\s*AppConfig\.settings\.popupGraceFromListMs/);
 });
 
-test('Mobile Filter-Chip zeigt das Länderkürzel', () => {
-  assert.match(read('js/search/mobile-filter.js'), /countryCode \? countryCode\.toUpperCase\(\)/);
+test('Mobile Filter-Chips sind Kreise mit demselben Inhalt wie am Desktop', () => {
+  assert.match(read('js/search/mobile-filter.js'), /mf-chip mf-chip-round\$\{statusClass\}/);
+  assert.match(read('js/search/mobile-filter.js'), /valueHtml\(key, val, cfg\.icon, 'mf-country-flag'\)/);
 });
 
 import { componentsCss } from './_css.js';
