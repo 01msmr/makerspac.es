@@ -1,7 +1,7 @@
 // dropdown-pager.js — Seitenweises Blättern im Dropdown-Grid (Phone/Tablet)
 //
 // Zuständig für: Auffüllen der letzten Zeile (Raster, Nummern, Snap-Punkte: result-list.css), Hoch/Runter-Buttons
-// (1× Seite, 2× ein Land zurück / weiter, bei nur einem Land 4 Seiten, 3× Anfang / Ende), Mausrad, Fast-Scroll-Erkennung per Touch und die Rand-Indikatoren.
+// (1× Seite, 2× ein Land zurück / weiter, bei nur einem Land 4 Seiten, 3× Anfang / Ende), Mausrad und die Rand-Indikatoren.
 // Das Filter-Pane und die Chip-Leiste liegen in mobile-filter.js. Grid-Maße: layout-mode.js (`gridSpec`).
 
 import { appContext } from '../shared/app-context.js';
@@ -10,9 +10,8 @@ import { isMobileUI, isTablet, currentGridSpec } from '../shared/layout-mode.js'
 const DROPDOWN_ID = 'suggestions-dropdown';
 const FLASH_MS = 1600;
 const FLASH_DELAY_MS = 250;   // der Ländername wartet so lange: folgt ein dritter Tipp, erscheint nur dessen Ansage
-const FLASH_FADE = 120 / FLASH_MS;   // schnell ein und aus
+const FLASH_IN = 120 / FLASH_MS, FLASH_OUT = 60 / FLASH_MS;   // schnell ein, noch schneller aus
 const NAV_RESET_MS = 600;       // Klick-Zähler/Icon nach dieser Pause zurücksetzen
-const SCROLL_SESSION_MS = 600;  // Fast-Scroll-Session nach dieser Pause beenden
 const PAGES_PER_DOUBLE_CLICK = 4;
 
 // Icon je Klick-Stufe (1 Seite → 4 Seiten → zum Rand)
@@ -33,11 +32,6 @@ class DropdownPager {
     this._scrollTarget = null;
     this._scrollingToEnd = false;    // Animation zum Rand läuft
     this._tapStart = 0;              // Scroll-Stand vor dem ersten Tipp einer Folge
-    this._touchFastDir = null;       // Fast-Scroll bereits ausgelöst (pro Geste einmal)
-    this._scrollLastTop = null;
-    this._scrollSessionDir = null;
-    this._scrollSessionDist = 0;
-    this._scrollSessionTimer = null;
   }
 
   init() {
@@ -69,49 +63,13 @@ class DropdownPager {
       this._scrollPages(e.deltaY > 0 ? 1 : -1);
     }, { passive: false });
 
-    dropdown.addEventListener('touchstart', () => {
-      if (isMobileUI()) this._touchFastDir = null; // erlaubt Re-Aktivierung pro Geste
-    }, { passive: true });
     dropdown.addEventListener('touchend', () => this._updateEndIndicators(), { passive: true });
-    dropdown.addEventListener('scroll', () => this._onScroll(dropdown), { passive: true });
+    dropdown.addEventListener('scroll', () => this._updateEndIndicators(), { passive: true });
 
     this._updateEndIndicators();
   }
 
   // ── Scrollen ────────────────────────────────────────────────────────────
-
-  /** Rand-Indikatoren + kumulative Fast-Scroll-Erkennung (≥ 1 Seite in gleicher Richtung → 2-Seiten-Icon) */
-  _onScroll(dropdown) {
-    if (!isMobileUI()) return;
-    this._updateEndIndicators();
-    if (this._scrollRaf) return; // programmatischen Scroll ausschließen
-
-    const top = dropdown.scrollTop;
-    const step = top - (this._scrollLastTop ?? top);
-    this._scrollLastTop = top;
-    if (step === 0) return;
-
-    const dir = step > 0 ? 'down' : 'up';
-    if (dir !== this._scrollSessionDir) { // Richtungswechsel → Session zurücksetzen
-      this._scrollSessionDir = dir;
-      this._scrollSessionDist = 0;
-    }
-    this._scrollSessionDist += Math.abs(step);
-
-    if (this._scrollSessionDist >= currentGridSpec().pageHeight && this._touchFastDir !== dir) {
-      this._touchFastDir = dir;
-      this._navClickCounts[dir] = 1; // nächster Klick → Stufe 2 (4 Seiten)
-      const icon = navIcon(dir);
-      if (icon && !icon.className.includes('arrows')) icon.className = `fas ${NAV_ICONS[dir][1]}`;
-      this._scheduleNavReset(dir);
-    }
-
-    clearTimeout(this._scrollSessionTimer);
-    this._scrollSessionTimer = setTimeout(() => {
-      this._scrollSessionDir = null;
-      this._scrollSessionDist = 0;
-    }, SCROLL_SESSION_MS);
-  }
 
   /** Um `pages` Seiten scrollen (negativ = hoch); rundet zuerst auf die nächste Seitengrenze */
   _scrollPages(pages) {
@@ -283,7 +241,7 @@ function flashName(dropdown, name, delay = 0) {
   const r = dropdown.getBoundingClientRect();
   for (const key of /** @type {const} */ (['left', 'top', 'width', 'height'])) el.style.setProperty(`--flash-${key}`, `${r[key]}px`);
   document.body.append(el);
-  el.animate([{ opacity: 0 }, { opacity: 1, offset: FLASH_FADE }, { opacity: 1, offset: 1 - FLASH_FADE }, { opacity: 0 }], { duration: FLASH_MS, delay, fill: 'both' })
+  el.animate([{ opacity: 0 }, { opacity: 1, offset: FLASH_IN }, { opacity: 1, offset: 1 - FLASH_OUT }, { opacity: 0 }], { duration: FLASH_MS, delay, fill: 'both' })
     .finished.then(() => el.remove(), () => {});
 }
 
