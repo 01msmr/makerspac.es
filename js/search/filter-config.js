@@ -26,14 +26,14 @@ export const FILTER_CATEGORIES = {
     icon: 'fas fa-people-group',
     options: ['for all', 'for students & youth', 'commercial'],
   },
+  weekly: {
+    icon: 'fas fa-calendar-day',
+    options: ['1', '2', '3', '4', '5', '6', '0'], // Mon–Son
+  },
   workshops: {
     icon: 'fas fa-wrench',
     options: Object.keys(WORKSHOP_TYPES),
     multiSelect: true, // Werkstätten schließen sich nicht aus (mehrere wählbar; UND-Verknüpfung: matchesAllWorkshops in search-filter.js)
-  },
-  weekly: {
-    icon: 'fas fa-calendar-day',
-    options: ['1', '2', '3', '4', '5', '6', '0'], // Mon–Son
   },
   bookmarks: {
     icon: 'fas fa-bookmark',

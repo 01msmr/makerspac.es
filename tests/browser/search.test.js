@@ -81,7 +81,7 @@ test('Such-Kopf', { concurrency: 4 }, async t => {
       assert.equal(await page.locator('.filter-pill-clear-all').count(), 0, 'ein Filter (Land): sein × genügt');
       const all = await count(page);
       assert.deepEqual(await page.locator('.active-filters-section .filter-pill[data-category]').evaluateAll(l => l.map(e => e.dataset.category)),
-        ['radius', 'doorState', 'style', 'workshops', 'weekly', 'bookmarks', 'country']);   // das Land filtert schon: zweite Zeile
+        ['radius', 'doorState', 'style', 'weekly', 'workshops', 'bookmarks', 'country']);   // das Land filtert schon: zweite Zeile
       assert.equal(await page.locator('.filter-pill-slot + .filter-pill[data-category="doorState"]').count(), 1, 'sein Platz vorn bleibt, ausgegraut');
 
       await page.click(pill('workshops'));
