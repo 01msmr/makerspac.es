@@ -165,8 +165,8 @@
 
   /* „Mein Standort“: nur das Fadenkreuz, wie Pfeile und Lupe in derselben Säule */
   .mf-chip-locate { box-sizing: border-box; width: var(--nav-col); justify-content: center; margin: 0 -3px 0 calc(-1 * var(--nav-col)); padding: 0; background: transparent; color: white; border: 0; font-size: var(--icon-m); }
-  /* aus: der blaue Pfeil allein, mit weißem Rand wie die aktiven Pillen */
-  .mf-chip-locate:not(.is-offer) { color: var(--space-hover-fill); text-shadow: 1px 0 white, -1px 0 white, 0 1px white, 0 -1px white, 1px 1px white, -1px -1px white, 1px -1px white, -1px 1px white; }
+  /* aus: der blaue Pfeil allein, mit weißem Rand wie die aktiven Pillen; gleicher Platz und gleiche Breite wie der Kreis (an) */
+  .mf-chip-locate:not(.is-offer) { width: calc(var(--control-height) + 2 * var(--control-border)); margin: 0 calc(var(--nav-col) - var(--control-height) - 2 * var(--control-border) - 7px) 0 calc(4px - var(--nav-col)); color: var(--space-hover-fill); text-shadow: 1px 0 white, -1px 0 white, 0 1px white, 0 -1px white, 1px 1px white, -1px -1px white, 1px -1px white, -1px 1px white; }
 
   /* Orts-Pille des Umkreises: davor die Trefferzahl („3 bei“) */
   /* Beim Start kurz ausgeschrieben (offer-chip.js): gefüllt wie ein Filter, dann wieder nur der Pfeil */
@@ -225,14 +225,15 @@
   .mf-chip-label:empty { display: none; }
   /* nur der Pfeil: ein Kreis, wie die aktiven Werte am Desktop */
   .mf-chip-place:has(.mf-chip-label:empty) { justify-content: center; min-width: calc(var(--control-height) + 2 * var(--control-border)); padding: 0; }
-  /* Umkreis ohne weitere Filter: Pfeil (mit eingegebener PLZ / Ort) und × stehen links vor dem Regler, keine eigene Zeile */
-  .search-container:has(.nearby-mobile-panel):not(:has(.mf-chip[data-key])) .mobile-active-filters:has(.mf-chip-place) { position: relative; height: 0; min-height: 0; padding: 0; overflow: visible; }
-  .search-container:has(.nearby-mobile-panel):not(:has(.mf-chip[data-key])) .mf-chip-place { position: absolute; bottom: 6px; left: calc(4px - var(--nav-col)); z-index: 1; gap: 0; --chip-pad: 4px; }
-  .search-container:has(.mf-chip-place):not(:has(.mf-chip[data-key])) .mf-chip-place .mf-chip-label:not(:empty) { flex: none; width: 3.2em; margin-left: 2px; text-align: center; font-size: var(--fs-s); }
-  .search-container:has(.mf-chip-place):not(:has(.mf-chip[data-key])) :is(.dropdown-wrap, .dropdown-main) { overflow: visible; }
-  .search-container:has(.mf-chip-place):not(:has(.mf-chip[data-key])) .dropdown-wrap { position: relative; z-index: 1; }   /* die Pille liegt über der Regler-Zeile */
-  .search-container:has(.mf-chip-place):not(:has(.mf-chip[data-key])) .nearby-mobile-panel { padding-left: 40px; padding-bottom: 4px; }
-  .search-container:has(.mf-chip-place):not(:has(.mf-chip[data-key])):has(.mf-chip-label:not(:empty)) .nearby-mobile-panel { padding-left: 82px; }
+  /* Die Umkreis-Pille steht immer links vor dem Regler, auch wenn darunter eine Zeile mit weiteren Filtern folgt */
+  .search-container:has(.nearby-mobile-panel) .mobile-active-filters:has(.mf-chip-place) { position: relative; overflow: visible; }
+  .search-container:has(.nearby-mobile-panel):not(:has(.mf-chip[data-key])) .mobile-active-filters:has(.mf-chip-place) { height: 0; min-height: 0; padding: 0; }
+  .search-container:has(.nearby-mobile-panel) .mf-chip-place { position: absolute; bottom: calc(100% + 4px); left: calc(4px - var(--nav-col)); z-index: 1; gap: 0; --chip-pad: 4px; }
+  .search-container:has(.mf-chip-place) .mf-chip-place .mf-chip-label:not(:empty) { flex: none; width: 3.2em; margin-left: 2px; text-align: center; font-size: var(--fs-s); }
+  .search-container:has(.mf-chip-place) :is(.dropdown-wrap, .dropdown-main) { overflow: visible; }
+  .search-container:has(.mf-chip-place) .dropdown-wrap { position: relative; z-index: 1; }   /* die Pille liegt über der Regler-Zeile */
+  .search-container:has(.mf-chip-place) .nearby-mobile-panel { padding-left: 40px; padding-bottom: 2px; }
+  .search-container:has(.mf-chip-place):has(.mf-chip-place .mf-chip-label:not(:empty)) .nearby-mobile-panel { padding-left: 82px; }
 
   /* Status-Chip Farben */
   .mf-chip.mf-chip-open   { background: var(--space-open-fill);   }
@@ -293,10 +294,10 @@
 
 /* Telefon: neben der Pille ist der Regler innen enger (--pill-edge = halbe Pille + 2, nearby-radius.js) */
 @media (max-width: 599px), (max-width: 767px) and (pointer: fine) {
-  .search-container:has(.mf-chip-place):not(:has(.mf-chip[data-key])) .nearby-mobile-panel { --pill-edge: 24px; }
-  .search-container:has(.mf-chip-place):not(:has(.mf-chip[data-key])) .nearby-mobile-panel .nearby-radius-slider-container { padding: 0 3px; }
-  .search-container:has(.mf-chip-place):not(:has(.mf-chip[data-key])) .nearby-mobile-panel .nearby-radius-track { min-width: 0; padding: 0; }
-  .search-container:has(.mf-chip-place):not(:has(.mf-chip[data-key])) .nearby-mobile-panel .nearby-radius-pill { width: 44px; min-width: 44px; }
-  .search-container:has(.mf-chip-place):not(:has(.mf-chip[data-key])) .nearby-mobile-panel .nearby-radius-label { padding: 0 2px; }
-  .search-container:has(.mf-chip-place):not(:has(.mf-chip[data-key])) .nearby-mobile-panel .nearby-radius-clickarea { width: 34px; }
+  .search-container:has(.mf-chip-place) .nearby-mobile-panel { --pill-edge: 24px; }
+  .search-container:has(.mf-chip-place) .nearby-mobile-panel .nearby-radius-slider-container { padding: 0 3px; }
+  .search-container:has(.mf-chip-place) .nearby-mobile-panel .nearby-radius-track { min-width: 0; padding: 0; }
+  .search-container:has(.mf-chip-place) .nearby-mobile-panel .nearby-radius-pill { width: 44px; min-width: 44px; }
+  .search-container:has(.mf-chip-place) .nearby-mobile-panel .nearby-radius-label { padding: 0 2px; }
+  .search-container:has(.mf-chip-place) .nearby-mobile-panel .nearby-radius-clickarea { width: 34px; }
 }
