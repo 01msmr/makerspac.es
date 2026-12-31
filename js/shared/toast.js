@@ -68,7 +68,7 @@ export function showToast(html, opts = {}) {
   }
   const bars = above?.map(el => el?.getBoundingClientRect()).filter(r => r?.height);
   if (bars?.length) {
-    toast.style.setProperty('--at-x', `${Math.max(...bars.map(r => r.left), 8)}px`);
+    toast.style.setProperty('--at-x', `${(document.documentElement.clientWidth - toast.offsetWidth) / 2}px`);   // mittig: links bleibt Platz für „zurück“
     toast.style.setProperty('--at-y', `${Math.min(...bars.map(r => r.top)) - toast.offsetHeight - 8}px`);
   }
   requestAnimationFrame(() => toast.classList.add('show'));

@@ -246,7 +246,9 @@
 
   /* Umkreis ohne weitere Filter: Pfeil und × stehen links vor dem Regler, keine eigene Zeile */
   .search-container:has(.nearby-mobile-panel):not(:has(.mf-chip[data-key])) .mobile-active-filters:has(.mf-chip-place) { position: relative; height: 0; min-height: 0; padding: 0; overflow: visible; }
-  .search-container:has(.nearby-mobile-panel):not(:has(.mf-chip[data-key])) .mf-chip-place { position: absolute; bottom: 0; left: 4px; }
+  .search-container:has(.nearby-mobile-panel):not(:has(.mf-chip[data-key])) .mf-chip-place { position: absolute; bottom: 0; left: calc(4px - var(--nav-col)); z-index: 1; }
+  .search-container:has(.mf-chip-place):not(:has(.mf-chip[data-key])) :is(.dropdown-wrap, .dropdown-main) { overflow: visible; }
+  .search-container:has(.mf-chip-place):not(:has(.mf-chip[data-key])) .dropdown-wrap { position: relative; z-index: 1; }   /* die Pille liegt über der Regler-Zeile */
   .search-container:has(.mf-chip-place):not(:has(.mf-chip[data-key])) .nearby-mobile-panel { padding-left: 62px; padding-bottom: 4px; }
 
   /* Status-Chip Farben */
