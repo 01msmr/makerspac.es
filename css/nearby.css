@@ -197,7 +197,6 @@
   font-weight: 700;
   cursor: grab;
   user-select: none;
-  transition: left var(--dur-fast) ease-out, transform var(--dur-fast) ease-out, box-shadow var(--dur-fast) ease-out;
   z-index: 15;
   min-width: 52px;
   width: 52px;   /* „100 km“; JS: PILL_EDGE in nearby-radius.js hängt an dieser Breite */
@@ -212,7 +211,6 @@
 
 .nearby-radius-pill.dragging {
   cursor: grabbing;
-  transition: none;
   transform: translate(-50%, -50%) scale(1.1);
   box-shadow: var(--shadow-m);
   background: var(--space-hover-fill);

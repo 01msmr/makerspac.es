@@ -109,7 +109,7 @@ export function setPillValue(pill, radii, index) {
   pill.dataset.currentIndex = String(index);
 }
 
-/** Regler auf einen Wert stellen (Pille gleitet per CSS dorthin) @param {ParentNode | null} root @param {number[]} radii @param {number} radius */
+/** Regler auf einen Wert stellen (die Pille springt dorthin, ohne Animation) @param {ParentNode | null} root @param {number[]} radii @param {number} radius */
 export function moveSliderTo(root, radii, radius) {
   const pill = /** @type {HTMLElement | null} */ (root?.querySelector('.nearby-radius-pill') ?? null);
   if (!root || !pill) return;
