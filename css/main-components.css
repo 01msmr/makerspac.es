@@ -16,6 +16,14 @@
 [aria-label][role~="tooltip"]:not(:hover, :focus)::after {
   transition-delay: 0s;
 }
+/* Ohne Mauszeiger (Handy, Tablet) bleibt eine Sprechblase nach dem Tippen stehen und verdeckt nur; bleiben dürfen die mit Inhalt, den es sonst nirgends gibt:
+   Werkstätten eines Space und die Uhrzeit des Treffens */
+@media (hover: none) {
+  [aria-label][role~="tooltip"]:not(.listing-workshops, .listing-meeting-today, .listing-meeting-today [role="tooltip"])::before,
+  [aria-label][role~="tooltip"]:not(.listing-workshops, .listing-meeting-today, .listing-meeting-today [role="tooltip"])::after {
+    display: none;
+  }
+}
 /* Microtip Farben (zentral ueberschrieben) */
 [aria-label][role~="tooltip"]::after {
   font-family: var(--font-family);
