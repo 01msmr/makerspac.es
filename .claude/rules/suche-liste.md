@@ -24,5 +24,5 @@ nur einmal gesetzt werden (`container._tooltipDirection`). Sonst summieren sich 
 ### Listen-Leistung — nicht wieder verlieren
 - Einträge außerhalb des sichtbaren Bereichs werden weder gestaltet noch layoutet (`content-visibility: auto`, `result-list.css`; Desktop: am Eintrag, außer unter der Maus;
   Handy/Tablet: am Inhalt). Wer Tooltips/Überhänge an Einträgen ergänzt: nur unter `:hover`/`:focus-within` sichtbar machen, sonst werden sie abgeschnitten.
-- Raster: `gridLayout()` (`dropdown-pager.js`) füllt Zeilen auf und setzt Klassen für Linien, Ecken und Seitenanfänge; Länderzeilen (`.country-header`) sind ganze Zeilen. Maße = `gridSpec()` (Wächter `tests/list-grid.test.js`).
+- Raster (Linien, Ecken, Nummern, Seitenanfänge) macht das CSS mit `:nth-child(… of .listing-item, .mf-ghost-item)`, nicht JavaScript; Maße = `gridSpec()` (Wächter `tests/list-grid.test.js`).
 - Nach dem Aufbau der Liste nichts sofort messen (`scrollTop`, `getBoundingClientRect` über alle Einträge) — das erzwingt ein zusätzliches Layout.
