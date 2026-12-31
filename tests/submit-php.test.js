@@ -58,7 +58,7 @@ test('abgelehnt: Fallenfeld, zu schnell, fremdes Feld, fremde Herkunft, nichts g
   assert.equal((await post(data({ hp: 'bot' }))).status, 400);
   assert.equal((await post(data({ elapsed: 100 }))).status, 400);
   assert.equal((await post(data({ fields: [{ label: 'Evil', value: 'x' }] }))).status, 400);
-  assert.equal((await post(data({ fields: [{ label: 'Name', value: 'X', old: 'X' }] }))).status, 400);
+  assert.equal((await post(data({ workshops: null, fields: [{ label: 'Name', value: 'X', old: 'X' }] }))).status, 400);
   assert.equal((await post(data(), { Origin: 'https://evil.example' })).status, 403);
   const codes = [];
   for (let i = 0; i < 6; i++) codes.push((await post(data())).status);
