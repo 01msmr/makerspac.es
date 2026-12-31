@@ -738,6 +738,91 @@ class ListingCore {
   // ═══════════════════════════════════════════════════════════════════════════
 
   /**
+   * Handy/Tablet: Tippen von Wischen trennen. Rückmeldung erst nach 30 ms (nur wenn nicht gescrollt wird), der Tipp löst beim Loslassen aus.
+   * Wird bei jedem Neuaufbau der Liste aufgerufen: die alten Container-Listener gehen weg, sonst käme onItemClick mehrfach.
+   * @returns {{ moved: boolean, fired: boolean }} für den künstlichen Klick danach
+   */
+  _bindTap(container, onItemClick) {
+    const TAP_THRESHOLD = 8;
+    const tap = { moved: false, fired: false };
+    let startX = 0, startY = 0;
+    /** @type {ReturnType<typeof setTimeout> | undefined} */ let timer;
+    let item = null, location = null;
+
+    for (const [type, listener] of Object.entries(container._tapHandlers ?? {})) container.removeEventListener(type, listener);
+
+    container._tapHandlers = {
+      touchstart: e => {
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        tap.moved = tap.fired = false;
+        clearTimeout(timer);
+        item = e.target.closest('.listing-item');
+        location = item ? appContext.locationById.get(parseInt(item.dataset.locationId)) : null;
+        if (item) timer = setTimeout(() => item?.classList.add('active'), 30);
+      },
+      touchmove: e => {
+        if (Math.abs(e.touches[0].clientX - startX) <= TAP_THRESHOLD && Math.abs(e.touches[0].clientY - startY) <= TAP_THRESHOLD) return;
+        tap.moved = true;
+        clearTimeout(timer);
+        item?.classList.remove('active');
+        item = null;
+      },
+      touchend: () => {
+        clearTimeout(timer);
+        if (!tap.moved && item && location && onItemClick) {
+          tap.fired = true;
+          onItemClick(location, item);
+        }
+        item = location = null;
+      },
+    };
+    for (const [type, listener] of Object.entries(container._tapHandlers)) container.addEventListener(type, listener, { passive: true });
+    return tap;
+  }
+
+  /** Maus (nur ohne Touch): Überfahren hebt Eintrag und Pin hervor */
+  _bindHover(container, item, location, { connectionWeight, keepHoverOnLeave }) {
+    // Mouseenter: von außen (Suchzeile, Karte) erst nach kurzem Verweilen, von Eintrag zu Eintrag sofort
+    /** @type {ReturnType<typeof setTimeout> | undefined} */ let enterTimer;
+    const activate = () => {
+      enterTimer = undefined;
+      // Altes Item: CSS-Klasse und Marker-Effekte entfernen
+      if (this.currentHoverItem && this.currentHoverItem !== item) {
+        this.currentHoverItem.classList.remove('active');
+        const oldLocation = this.getLocationFromItem(this.currentHoverItem);
+        if (oldLocation) this.resetMarkerEffects(oldLocation);
+      }
+      item.classList.add('active');
+      this.keyboardIndex = Array.from(container.querySelectorAll('.listing-item')).indexOf(item);
+      this.applyHoverEffects(item, location, connectionWeight);
+    };
+    item.addEventListener('mouseenter', (e) => {
+      if (!isDesktopNonTouch()) return;
+      if (!this.hasMouseMoved()) return;
+      this.setMouseInput();
+      clearTimeout(enterTimer);
+      if (e.relatedTarget?.closest?.('.listing-item')) activate();
+      else enterTimer = setTimeout(() => { if (item.isConnected) activate(); }, AppConfig.settings.listEnterMs);
+    });
+
+    item.addEventListener('mouseleave', (e) => {
+      if (!isDesktopNonTouch()) return;
+      if (enterTimer !== undefined) {   // nur darübergewischt: nichts wurde aktiv, also nichts aufzuräumen
+        clearTimeout(enterTimer);
+        enterTimer = undefined;
+        return;
+      }
+      if (e.relatedTarget?.closest('.listing-item')) return;   // Wechsel zum nächsten Eintrag
+      if (keepHoverOnLeave) return;   // Nearby: alles bleibt
+      // Hat die Tastatur übernommen, nicht aufräumen: pointer-events: none löst verzögert mouseleave aus und zerstörte die neue Linie
+      if (this.lastInputMethod === 'keyboard') return;
+      item.classList.remove('active');
+      this.removeHoverEffects(location, { graceMs: AppConfig.settings.popupGraceFromListMs });   // Dropdown → Pin: Zeit, das Popup zu erreichen
+    });
+  }
+
+  /**
    * Setup Event-Listener für alle Items in einem Container
    * @param {HTMLElement} container - Der Container mit .listing-item Elementen
    * @param {SetupItemListenersOptions} [options]
@@ -751,127 +836,14 @@ class ListingCore {
 
     this.initTooltipDirection(container);
 
-    // Mobile: Scroll vs. Tap – verzögertes visuelles Feedback
-    // touchstart → 30ms Timer → active-Klasse (nur wenn kein Scroll erkannt)
-    // touchmove  → Timer abbrechen, active-Klasse sofort entfernen
-    // touchend   → Tap auslösen, synthetic click unterdrücken
-    //
-    // WICHTIG: setupItemListeners wird bei jedem Dropdown-Rebuild aufgerufen.
-    // Alte Container-Listener werden entfernt, damit kein mehrfacher onItemClick entsteht.
-    let _touchStartX = 0, _touchStartY = 0, _touchDidMove = false;
-    let _tapTimer = null, _tapItem = null, _tapLoc = null, _tapFired = false;
-    const TAP_THRESHOLD = 8;
-
-    // Alte Listener vom vorherigen Aufruf entfernen
-    if (container._tapHandlers) {
-      container.removeEventListener('touchstart', container._tapHandlers.start);
-      container.removeEventListener('touchmove',  container._tapHandlers.move);
-      container.removeEventListener('touchend',   container._tapHandlers.end);
-    }
-
-    const onTouchStart = e => {
-      _touchStartX = e.touches[0].clientX;
-      _touchStartY = e.touches[0].clientY;
-      _touchDidMove = false;
-      _tapFired = false;
-      clearTimeout(_tapTimer);
-      const target = e.target.closest('.listing-item');
-      _tapItem = target;
-      _tapLoc = target ? appContext.locationById.get(parseInt(target.dataset.locationId)) : null;
-      if (_tapItem) {
-        _tapTimer = setTimeout(() => _tapItem?.classList.add('active'), 30);
-      }
-    };
-
-    const onTouchMove = e => {
-      if (Math.abs(e.touches[0].clientX - _touchStartX) > TAP_THRESHOLD ||
-          Math.abs(e.touches[0].clientY - _touchStartY) > TAP_THRESHOLD) {
-        _touchDidMove = true;
-        clearTimeout(_tapTimer);
-        _tapItem?.classList.remove('active');
-        _tapItem = null;
-      }
-    };
-
-    const onTouchEnd = () => {
-      clearTimeout(_tapTimer);
-      if (!_touchDidMove && _tapItem && _tapLoc && onItemClick) {
-        _tapFired = true;
-        onItemClick(_tapLoc, _tapItem);
-      }
-      _tapItem = null;
-      _tapLoc = null;
-    };
-
-    container._tapHandlers = { start: onTouchStart, move: onTouchMove, end: onTouchEnd };
-    container.addEventListener('touchstart', onTouchStart, { passive: true });
-    container.addEventListener('touchmove',  onTouchMove,  { passive: true });
-    container.addEventListener('touchend',   onTouchEnd,   { passive: true });
+    const tap = this._bindTap(container, onItemClick);
 
     container.querySelectorAll('.listing-item').forEach(item => {
       const locationId = parseInt(item.dataset.locationId);
       const location = appContext.locationById.get(locationId);
       if (!location) return;
 
-      // Mouseenter: von außen (Suchzeile, Karte) erst nach kurzem Verweilen, von Eintrag zu Eintrag sofort
-      /** @type {ReturnType<typeof setTimeout> | undefined} */ let enterTimer;
-      const activate = () => {
-        enterTimer = undefined;
-        // Altes Item: CSS-Klasse und Marker-Effekte entfernen
-        if (this.currentHoverItem && this.currentHoverItem !== item) {
-          this.currentHoverItem.classList.remove('active');
-          const oldLocation = this.getLocationFromItem(this.currentHoverItem);
-          if (oldLocation) {
-            this.resetMarkerEffects(oldLocation);
-          }
-        }
-
-        // CSS-Klasse: Neues Item aktivieren
-        item.classList.add('active');
-
-        // Index synchronisieren
-        const items = container.querySelectorAll('.listing-item');
-        this.keyboardIndex = Array.from(items).indexOf(item);
-
-        // Visuelle Effekte
-        this.applyHoverEffects(item, location, connectionWeight);
-      };
-      item.addEventListener('mouseenter', (e) => {
-        if (!isDesktopNonTouch()) return;
-        if (!this.hasMouseMoved()) return;
-        this.setMouseInput();
-        clearTimeout(enterTimer);
-        if (e.relatedTarget?.closest?.('.listing-item')) activate();
-        else enterTimer = setTimeout(() => { if (item.isConnected) activate(); }, AppConfig.settings.listEnterMs);
-      });
-
-      // Mouseleave
-      item.addEventListener('mouseleave', (e) => {
-        if (!isDesktopNonTouch()) return;
-        if (enterTimer !== undefined) {   // nur darübergewischt: nichts wurde aktiv, also nichts aufzuräumen
-          clearTimeout(enterTimer);
-          enterTimer = undefined;
-          return;
-        }
-        // Ignorieren wenn wir zu einem anderen Item wechseln
-        if (e.relatedTarget?.closest('.listing-item')) return;
-
-        // Nearby-Modus: Alles beim Verlassen behalten
-        if (keepHoverOnLeave) {
-          return;
-        }
-
-        // Nicht aufräumen wenn Tastatur die Kontrolle übernommen hat
-        // (pointer-events: none löst verzögertes mouseleave aus, das sonst
-        // die frische Linie des neuen Keyboard-Items zerstören würde)
-        if (this.lastInputMethod === 'keyboard') {
-          return;
-        }
-
-        // Standard (Dropdown): Alles entfernen
-        item.classList.remove('active');
-        this.removeHoverEffects(location, { graceMs: AppConfig.settings.popupGraceFromListMs });   // Dropdown → Pin: 1,5 s Zeit, das Popup zu erreichen
-      });
+      this._bindHover(container, item, location, { connectionWeight, keepHoverOnLeave });
 
       // Click (Desktop); Touch-Geräte (Phone + Tablet) werden über touchend abgehandelt.
       // Der synthetic click ~300ms nach touchend muss auf ALLEN Touch-Geräten unterdrückt
@@ -879,8 +851,8 @@ class ListingCore {
       if (onItemClick) {
         item.addEventListener('click', (e) => {
           if (isTouch()) {
-            if (_tapFired) { _tapFired = false; return; }
-            if (_touchDidMove) return;
+            if (tap.fired) { tap.fired = false; return; }
+            if (tap.moved) return;
             e.stopPropagation();
           }
           onItemClick(location, item);

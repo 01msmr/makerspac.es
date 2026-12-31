@@ -204,6 +204,55 @@ class SearchFilter {
   // HAUPT-FILTER-LOGIK
   // ═══════════════════════════════════════════════════════════════════════════
 
+  /** Gewählte Werte nach Kategorie sortiert (die Sets werden wiederverwendet) */
+  _sortSelection() {
+    const styles = this._selectedNormalStyles, states = this._selectedStateFilters, countries = this._selectedCountries,
+      weekdays = this._selectedWeekdays, workshops = this._selectedWorkshops;
+    for (const set of [styles, states, countries, weekdays, workshops]) set.clear();
+    let bookmarked = false, weeklyAny = false;
+
+    this.selectedStyles.forEach(value => {
+      if (value === 'bookmarked') bookmarked = true;
+      else if (value === WEEKLY_ANY) weeklyAny = true;
+      else if (value === 'open' || value === 'closed' || value === STATUS_ANY) states.add(value);
+      else if (WEEKLY_OPTIONS.has(value)) weekdays.add(parseInt(value));
+      else if (this._allCountries.has(value)) countries.add(value);
+      else if (WORKSHOP_OPTIONS.has(value)) workshops.add(value);
+      else styles.add(value);
+    });
+    return { styles, states, countries, weekdays, workshops, bookmarked, weeklyAny };
+  }
+
+  /**
+   * Passt ein Space zur Auswahl? ODER innerhalb einer Kategorie (Werkstätten: UND), UND zwischen den Kategorien.
+   * @param {any} location
+   * @param {ReturnType<SearchFilter['_sortSelection']>} selection
+   * @param {Set<number> | null} bookmarkedIds
+   */
+  _matches(location, selection, bookmarkedIds) {
+    const { styles, states, countries, weekdays, workshops, bookmarked, weeklyAny } = selection;
+    const style = location.style || 'unknown';
+    if (styles.size && ![...styles].some(s => (STYLE_MATCHES[s] ?? [s]).includes(style))) return false;
+
+    if (states.size && !(
+      (states.has('open') && location.isOpen === true)
+      || (states.has('closed') && location.isOpen === false)
+      || (states.has(STATUS_ANY) && typeof location.isOpen === 'boolean'))) return false;   // „mit Status“: offen ODER geschlossen
+
+    // _activeCountryFilter (Adresse) direkt lesen, nicht über preFilteredLocations: applyFilters() läuft auch ohne filterByText()
+    const country = location.loc?.country || null;
+    const fromAddress = appContext.routingManager?._activeCountryFilter || null;
+    if (fromAddress && country !== fromAddress) return false;
+    if (countries.size && !(country && countries.has(country))) return false;
+
+    if (weeklyAny) {
+      if (!(location.weekly?.time && location.weekly.weekday <= 6)) return false;
+    } else if (weekdays.size && !(location.weekly?.weekday != null && weekdays.has(location.weekly.weekday))) return false;
+
+    if (bookmarked && !bookmarkedIds?.has(location.ID)) return false;
+    return matchesAllWorkshops(location, workshops);
+  }
+
   /**
    * Wendet alle Filter an und aktualisiert die Ergebnisse
    */
@@ -222,93 +271,9 @@ class SearchFilter {
       return;
     }
 
-    // Filter-Kategorien aufteilen — reuse instance Sets to avoid GC pressure
-    const selectedNormalStyles = this._selectedNormalStyles;
-    const selectedStateFilters = this._selectedStateFilters;
-    const selectedCountries = this._selectedCountries;
-    const selectedWeekdays = this._selectedWeekdays;
-    const selectedWorkshops = this._selectedWorkshops;
-    selectedNormalStyles.clear();
-    selectedStateFilters.clear();
-    selectedCountries.clear();
-    selectedWeekdays.clear();
-    selectedWorkshops.clear();
-
-    let bookmarkFilterActive = false;
-    let weeklyAnyActive = false;
-
-    // Weekly-Optionen (module-level constants, nicht per Call neu erstellen)
-    const weeklyOptions = WEEKLY_OPTIONS;
-    const workshopOptions = WORKSHOP_OPTIONS;
-
-    // Filter kategorisieren — use cached _allCountries (built once in initializeStyleStats)
-    this.selectedStyles.forEach(style => {
-      if (style === 'bookmarked') {
-        bookmarkFilterActive = true;
-      } else if (style === WEEKLY_ANY) {
-        weeklyAnyActive = true;
-      } else if (style === 'open' || style === 'closed' || style === STATUS_ANY) {
-        selectedStateFilters.add(style);
-      } else if (weeklyOptions.has(style)) {
-        selectedWeekdays.add(parseInt(style));
-      } else if (this._allCountries.has(style)) {
-        selectedCountries.add(style);
-      } else if (workshopOptions.has(style)) {
-        selectedWorkshops.add(style);
-      } else {
-        selectedNormalStyles.add(style);
-      }
-    });
-
-    // Bookmarks laden
-    const bookmarkedIds = bookmarkFilterActive && bookmarkManager
-      ? new Set(bookmarkManager.getBookmarkedIds())
-      : null;
-
-    // Filter anwenden
-    const finalFiltered = baseLocations.filter(location => {
-      const locationStyle = location.style || 'unknown';
-      const locationCountry = location.loc?.country || null;
-
-      // Style-Match (OR innerhalb der Kategorie)
-      const styleMatch = selectedNormalStyles.size === 0
-        || [...selectedNormalStyles].some(style => (STYLE_MATCHES[style] ?? [style]).includes(locationStyle));
-
-      // State-Match (OR innerhalb der Kategorie)
-      let stateMatch = true;
-      if (selectedStateFilters.size > 0) {
-        stateMatch = false;
-        if (selectedStateFilters.has('open') && location.isOpen === true) stateMatch = true;
-        if (selectedStateFilters.has('closed') && location.isOpen === false) stateMatch = true;
-        if (selectedStateFilters.has(STATUS_ANY) && typeof location.isOpen === 'boolean') stateMatch = true;   // „mit Status“: offen ODER geschlossen
-      }
-
-      // Country-Match: _activeCountryFilter (routing) direkt lesen — nicht via preFilteredLocations.
-      // applyFilters() kann direkt aufgerufen werden (z.B. bei Workshop-Auswahl), ohne dass
-      // filterByText() vorher den Country-Filter in preFilteredLocations eingearbeitet hat.
-      // Beide Country-Quellen werden kombiniert (AND): routing-Filter UND style-basierter Filter.
-      const activeCountry = appContext.routingManager?._activeCountryFilter || null;
-      const countryMatch =
-        (!activeCountry || locationCountry === activeCountry) &&
-        (selectedCountries.size === 0 || (locationCountry && selectedCountries.has(locationCountry)));
-
-      // Weekly-Match
-      let weeklyMatch = true;
-      if (weeklyAnyActive) {
-        weeklyMatch = !!location.weekly?.time && location.weekly.weekday <= 6;
-      } else if (selectedWeekdays.size > 0) {
-        weeklyMatch = location.weekly?.weekday != null && selectedWeekdays.has(location.weekly.weekday);
-      }
-
-      // Bookmark-Match
-      const bookmarkMatch = !bookmarkFilterActive || (bookmarkedIds && bookmarkedIds.has(location.ID));
-
-      // Workshop-Match (UND innerhalb der Kategorie: alle gewählten Werkstätten müssen vorhanden sein)
-      const workshopMatch = matchesAllWorkshops(location, selectedWorkshops);
-
-      // AND zwischen Kategorien
-      return styleMatch && stateMatch && countryMatch && weeklyMatch && bookmarkMatch && workshopMatch;
-    });
+    const selection = this._sortSelection();
+    const bookmarkedIds = selection.bookmarked && bookmarkManager ? new Set(bookmarkManager.getBookmarkedIds()) : null;
+    const finalFiltered = baseLocations.filter(location => this._matches(location, selection, bookmarkedIds));
 
     // ═══════════════════════════════════════════════════════════════════════
     // TRENNUNG: Display vs. Zoom

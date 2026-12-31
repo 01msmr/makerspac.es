@@ -288,6 +288,73 @@ class MobileFilterUI {
     return overlay;
   }
 
+  /** Zeile einer Option: Symbol der Kategorie und Beschriftung */
+  _optionItem(key, opt, isActive) {
+    const item = document.createElement('div');
+    item.className = 'mf-opt-item' + (isActive ? ' mf-opt-active' : '')
+      + (key === 'doorState' && (opt === 'open' || opt === 'closed') ? ` mf-opt-door-${opt}` : '');
+    asButton(item, { pressed: isActive });
+    const icon = this._optionIcon(key, opt);
+    if (icon) item.appendChild(icon);
+    const label = document.createElement('span');
+    label.textContent = this.translateValue(key, opt);
+    item.appendChild(label);
+    return item;
+  }
+
+  /** Symbol vor der Beschriftung (Flagge, Werkstatt, Wochentag, Stil, Status, Favorit) oder null */
+  _optionIcon(key, opt) {
+    const el = (tag, classes) => Object.assign(document.createElement(tag), { className: classes });
+    const icon = (classes, kind) => classes ? el('i', `${classes} mf-opt-${kind}-icon`) : null;
+    const filters = appContext.searchHeader?.filters;
+    switch (key) {
+      case 'country': {
+        const code = this.getCountryCode(opt);
+        return code ? el('span', `fi fi-${code} mf-opt-flag`) : null;
+      }
+      case 'workshops': return icon(AppConfig.getWorkshopIcon(opt), 'workshop');
+      case 'style':     return icon(AppConfig.getStyleIcon(opt), 'style');
+      case 'bookmarks': return icon('fas fa-bookmark', 'bookmark');
+      case 'doorState': return icon(opt === STATUS_ANY ? filters?.icon(key, opt) : AppConfig.icons.status[opt === 'open' ? 'open' : 'closed'], 'door');
+      case 'weekly': {
+        // heute der Kalendertag, sonst leerer Platz; „mit Treffen“ Kreispfeile
+        const isToday = opt !== WEEKLY_ANY && parseInt(opt) === todayWeekday();
+        const day = icon(isToday ? AppConfig.icons.ui.calendarDay : filters?.icon(key, opt) || 'fas', 'day');
+        if (isToday) { day.setAttribute('role', 'img'); day.setAttribute('aria-label', appContext.i18n?.t('weekly.today') || 'heute'); }   // Vorleseprogramme
+        return day;
+      }
+      default: return null;
+    }
+  }
+
+  /** Tipp auf eine Option: an- oder abwählen und die Anzeige der Spalte nachführen */
+  _toggleOption(e, { key, opt, item, section, title, isMulti }) {
+    // Nichts tun, wenn das Fenster schon schließt (sheet ist null) oder der Geisterklick außerhalb der sichtbaren Fläche landet
+    if (!this.sheet) return;
+    const sheetEl = this.sheet.querySelector('.mf-sheet');
+    if (sheetEl) {
+      const r = sheetEl.getBoundingClientRect();
+      if (e.detail && (e.clientY > r.bottom || e.clientY < r.top)) return;   // detail 0 = Tastatur/Vorlese-Programm: ohne Koordinaten
+    }
+    this._hasInteracted = true;
+    const mark = (el, on) => { el.classList.toggle('mf-opt-active', on); el.setAttribute('aria-pressed', String(on)); };
+    const filters = appContext.searchHeader?.filters;
+    if (item.classList.contains('mf-opt-active')) {
+      // Abwählen: Mehrfachkategorie nur diesen Wert, sonst die ganze Kategorie
+      if (isMulti) filters?.deselect(key, opt);
+      else filters?.clear(key);
+      mark(item, false);
+      if (!section.querySelector('.mf-opt-active')) title.classList.remove('mf-has-value');
+    } else {
+      filters?.select(key, opt);
+      // Einzelauswahl: übrige Optionen abwählen; Mehrfachauswahl: bisherige bleiben aktiv
+      if (!isMulti) section.querySelectorAll('.mf-opt-item').forEach(el => mark(el, false));
+      mark(item, true);
+      title.classList.add('mf-has-value');
+    }
+    this._resetAutoClose();
+  }
+
   renderSection(key, cfg) {
     const section = document.createElement('div');
     section.className = 'mf-section';
@@ -312,107 +379,8 @@ class MobileFilterUI {
     options.forEach(opt => {
       const isActive = activeValues.includes(opt);
       const isUserCountry = opt === userCountry;
-      const isDoorOpen   = key === 'doorState' && opt === 'open';
-      const isDoorClosed = key === 'doorState' && opt === 'closed';
-
-      const item = document.createElement('div');
-      item.className = 'mf-opt-item'
-        + (isActive      ? ' mf-opt-active'      : '')
-        + (isDoorOpen    ? ' mf-opt-door-open'    : '')
-        + (isDoorClosed  ? ' mf-opt-door-closed'  : '');
-
-      asButton(item, { pressed: isActive });
-
-      // Flag (country only)
-      if (key === 'country') {
-        const code = this.getCountryCode(opt);
-        if (code) {
-          const flag = document.createElement('span');
-          flag.className = `fi fi-${code} mf-opt-flag`;
-          item.appendChild(flag);
-        }
-      }
-
-      // Workshop icon
-      if (key === 'workshops') {
-        const iconClass = AppConfig.getWorkshopIcon(opt);
-        if (iconClass) {
-          const workshopIcon = document.createElement('i');
-          workshopIcon.className = `${iconClass} mf-opt-workshop-icon`;
-          item.appendChild(workshopIcon);
-        }
-      }
-
-      // Wochentag: heute der Kalendertag, sonst leerer Platz; „mit Treffen“ Kreispfeile
-      if (key === 'weekly') {
-        const dayIcon = document.createElement('i');
-        const isToday = opt !== WEEKLY_ANY && parseInt(opt) === todayWeekday();
-        dayIcon.className = `${isToday ? AppConfig.icons.ui.calendarDay : appContext.searchHeader?.filters.icon(key, opt) || 'fas'} mf-opt-day-icon`;
-        if (isToday) { dayIcon.setAttribute('role', 'img'); dayIcon.setAttribute('aria-label', appContext.i18n?.t('weekly.today') || 'heute'); }   // Vorleseprogramme
-        item.appendChild(dayIcon);
-      }
-
-      // Style icon
-      if (key === 'style') {
-        const iconClass = AppConfig.getStyleIcon(opt);
-        if (iconClass) {
-          const styleIcon = document.createElement('i');
-          styleIcon.className = `${iconClass} mf-opt-style-icon`;
-          item.appendChild(styleIcon);
-        }
-      }
-
-      // Door state icon
-      if (key === 'doorState') {
-        const iconClass = opt === STATUS_ANY ? appContext.searchHeader?.filters.icon('doorState', opt) : (isDoorOpen ? AppConfig.icons.status.open : AppConfig.icons.status.closed);
-        const doorIcon = document.createElement('i');
-        doorIcon.className = `${iconClass} mf-opt-door-icon`;
-        item.appendChild(doorIcon);
-      }
-
-      // Bookmark icon
-      if (key === 'bookmarks') {
-        const bookmarkIcon = document.createElement('i');
-        bookmarkIcon.className = 'fas fa-bookmark mf-opt-bookmark-icon';
-        item.appendChild(bookmarkIcon);
-      }
-
-      // Label text
-      const label = document.createElement('span');
-      label.textContent = this.translateValue(key, opt);
-      item.appendChild(label);
-
-
-      item.addEventListener('click', (e) => {
-        // Bail out if the pane is already closing (this.sheet is null) or if the
-        // ghost click coordinates land outside the still-visible sheet area.
-        if (!this.sheet) return;
-        const sheetEl = this.sheet.querySelector('.mf-sheet');
-        if (sheetEl) {
-          const r = sheetEl.getBoundingClientRect();
-          if (e.detail && (e.clientY > r.bottom || e.clientY < r.top)) return;   // detail 0 = Tastatur/Vorlese-Programm: ohne Koordinaten
-        }
-        this._hasInteracted = true;
-        const isCurrentlyActive = item.classList.contains('mf-opt-active');
-        if (isCurrentlyActive) {
-          // Toggle off: Mehrfachkategorie nur diesen Wert, sonst die ganze Kategorie
-          if (isMulti) appContext.searchHeader?.filters.deselect(key, opt);
-          else appContext.searchHeader?.filters.clear(key);
-          item.classList.remove('mf-opt-active');
-          item.setAttribute('aria-pressed', 'false');
-          if (!section.querySelector('.mf-opt-active')) {
-            title.classList.remove('mf-has-value');
-          }
-        } else {
-          appContext.searchHeader?.filters.select(key, opt);
-          // Einzelauswahl: übrige Optionen abwählen; Mehrfachauswahl: bisherige bleiben aktiv
-          if (!isMulti) section.querySelectorAll('.mf-opt-item').forEach(el => { el.classList.remove('mf-opt-active'); el.setAttribute('aria-pressed', 'false'); });
-          item.classList.add('mf-opt-active');
-          item.setAttribute('aria-pressed', 'true');
-          title.classList.add('mf-has-value');
-        }
-        this._resetAutoClose();
-      });
+      const item = this._optionItem(key, opt, isActive);
+      item.addEventListener('click', e => this._toggleOption(e, { key, opt, item, section, title, isMulti }));
 
       // Direct child of section — becomes a grid row in the unified grid
       section.appendChild(item);
