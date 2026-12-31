@@ -19,6 +19,8 @@ declare(strict_types=1);
 const PRIVATE_DIR     = __DIR__ . '/private';
 const MAX_BODY        = 8192;
 const MAX_VALUE       = 300;
+const MAX_WORKSHOP    = 40;
+const MAX_TITLE       = 200;   // GitHub lehnt über 256 ab: der Eintrag bliebe für immer vorgemerkt
 const MIN_FILL_MS     = 3000;
 const PER_IP_HOUR     = 5;
 const PER_DAY         = 40;
@@ -46,15 +48,18 @@ function token(): string {
     return is_string($t) && preg_match('/^[A-Za-z0-9_]{20,}$/', trim($t)) === 1 ? trim($t) : '';
 }
 
-/** Eine Zeile reiner Text: kein HTML, keine Diff-Zeichen, keine @-Erwähnung. null = ungültig */
-function clean($v) {
+/**
+ * DIE Regel für jeden eingesendeten Text (Werte, Werkstatt-Namen, Titel): eine Zeile, Buchstaben aller Sprachen,
+ * kein HTML, keine Diff-Zeichen, keine @-Erwähnung; nur die Länge unterscheidet sich. null = ungültig
+ */
+function clean($v, int $max = MAX_VALUE) {
     if (!is_string($v) || strlen($v) > MAX_VALUE * 4) return null;
     $v = preg_replace('/[\x00-\x1F\x7F]+/', ' ', $v);
     $v = str_replace(['<', '>', '~~', '**', '`', '→'], '', $v);
     $v = preg_replace('/@(?=[A-Za-z0-9])/', "@\u{200B}", $v);
     if (preg_match('//u', $v) !== 1) return null;
     $v = trim($v);
-    preg_match('/^.{0,' . MAX_VALUE . '}/u', $v, $m);
+    preg_match('/^.{0,' . $max . '}/u', $v, $m);
     return $m[0];
 }
 
@@ -98,19 +103,20 @@ function issue(array $in) {
         if (count($workshops) > 60) return null;
         $lines = [];
         foreach ($workshops as $w) {
-            if (!is_array($w) || !is_string($w['name'] ?? null) || preg_match('#^[A-Za-z0-9 .&/()+-]{1,40}$#', $w['name']) !== 1) return null;
-            $lines[] = '- [' . (!empty($w['checked']) ? 'x' : ' ') . '] ' . $w['name'];
+            $label = is_array($w) ? clean($w['name'] ?? null, MAX_WORKSHOP) : null;
+            if ($label === null || $label === '') return null;
+            $lines[] = '- [' . (!empty($w['checked']) ? 'x' : ' ') . '] ' . $label;
         }
         if ($lines) $parts[] = "### Workshop types (optional)\n\n" . implode("\n", $lines);
     }
     if ($id === null) {
         if ($name === '') return null;
         $parts[] = "### Workshops submitted\n\n" . (!empty($in['workshopsSubmitted']) ? 'yes' : 'no');
-        return ["neuer Makerspace: $name", implode("\n\n", $parts)];
+        return [clean("neuer Makerspace: $name", MAX_TITLE), implode("\n\n", $parts)];
     }
     if (count($parts) < 3) return null;   // nur Hinweis und ID: nichts geändert
     $title = clean($in['name'] ?? '');
-    return ["update makerspace: " . ($title !== null && $title !== '' ? $title : $name) . " (ID $id)", implode("\n\n", $parts)];
+    return [clean("update makerspace: " . ($title !== null && $title !== '' ? $title : $name), MAX_TITLE) . " (ID $id)", implode("\n\n", $parts)];
 }
 
 /** @return array{number:int,url:string}|null */
