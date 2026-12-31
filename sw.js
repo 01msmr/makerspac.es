@@ -5,7 +5,7 @@
 //   Network-First → HTML (immer aktuelle Version)
 
 // Strategie-Update: status.json → Network-First (immer aktuell); Rest s.o.
-const VERSION = 'v378'; // Deploy-Bot erhöht sie bei JEDEM Deploy mit geänderten App-Dateien → neues sw.js → Geräte installieren neu + „Veraltet“-Hinweis
+const VERSION = 'v379'; // Deploy-Bot erhöht sie bei JEDEM Deploy mit geänderten App-Dateien → neues sw.js → Geräte installieren neu + „Veraltet“-Hinweis
 const TILES_VERSION = 'v1'; // Kartenkacheln unabhängig von VERSION: ein Deploy löscht sie NICHT (nur bei geänderter Kachel-Strategie von Hand erhöhen)
 const CACHE_STATIC = `ms-static-${VERSION}`;
 const CACHE_DATA = `ms-data-${VERSION}`;
@@ -16,26 +16,26 @@ const STATIC_ASSETS = [
   '/',
   '/index.html',
   // App CSS
-  '/css/tokens-MJQUBK2U.css',
-  '/css/main-layout-KEU5XVDW.css',
-  '/css/main-components-OPS62AZJ.css',
-  '/css/popup-43CW3S43.css',
-  '/css/greeting-TUSIYLBJ.css',
+  '/css/tokens-D33PLSST.css',
+  '/css/main-layout-RSQBDLPC.css',
+  '/css/main-components-PA4E2Y3I.css',
+  '/css/popup-WCLKTSXM.css',
+  '/css/greeting-XV7735LI.css',
   '/css/settings-EY2DNJ6N.css',
-  '/css/overlay-QGVOGTNL.css',
-  '/css/space-form-view-6YUQLLDI.css',
-  '/css/changes-panel-WD5G2EWU.css',
-  '/css/main-responsive-EDA7Q2V7.css',
-  '/css/listing-core-X4JR5IKJ.css',
-  '/css/search-3O47TOSI.css',
-  '/css/result-list-OP5RFS4X.css',
+  '/css/overlay-CSDHG2TO.css',
+  '/css/space-form-view-WFRBERDV.css',
+  '/css/changes-panel-RGRYV35A.css',
+  '/css/main-responsive-YHADR35Z.css',
+  '/css/listing-core-OX3QEJSK.css',
+  '/css/search-HEVG2N3F.css',
+  '/css/result-list-L2DRADZG.css',
   '/css/category-bar-JKHFT4P3.css',
-  '/css/mobile-filter-E7Q76ULR.css',
-  '/css/nearby-EQWP7IP4.css',
+  '/css/mobile-filter-MYMZ7NST.css',
+  '/css/nearby-L6R7DRRF.css',
   '/css/nearest-mode-BWRFL5NW.css',
   '/css/place-picker-UBSL7RJL.css',
   '/css/close-button-Y2GDAPDU.css',
-  '/css/search-pills-WHNDWZ2I.css',
+  '/css/search-pills-YHS7ZGTJ.css',
   // Libs CSS
   '/libs/leaflet/leaflet.css',
   '/libs/leaflet-markercluster/MarkerCluster.css',
@@ -54,14 +54,14 @@ const STATIC_ASSETS = [
   // App JS
   '/js/place-picker-ZMVFWL6Y.js',
   '/js/nearest-mode-JZRP2NC3.js',
-  '/js/nearby-header-WXCHDPWZ.js',
+  '/js/nearby-header-VED53KOY.js',
   '/js/chunk-GTMG7LYS.js',
   '/js/popup-morph-7PSDRIJH.js',
   '/js/demo-mode-JGR6PQRY.js',
   '/js/smooth-zoom-D7GJLNYL.js',
   '/js/popup-scale-LVHE6KJC.js',
   '/js/favorite-greeting-T5ZHO4DF.js',
-  '/js/map-6WJ5IBFI.js',
+  '/js/map-TNCNAT6C.js',
   '/js/map/tile-loader-S5UPQJFU.js',
   '/js/chunk-YRL2P3AG.js',
   '/js/extras/update-notice-ORZLYHBC.js',
@@ -69,8 +69,8 @@ const STATIC_ASSETS = [
   '/js/chunk-S5NBMGUI.js',
   '/js/chunk-JD5VFXVE.js',
   '/js/push-notify-IJ4CKNLP.js',
-  '/js/settings-menu-JXGUZI64.js',
-  '/js/chunk-QIZRWNT7.js',
+  '/js/settings-menu-B3WC4EII.js',
+  '/js/chunk-FCZ7IL77.js',
   '/js/chunk-Y6BYSTQ4.js',
   '/js/chunk-LGYCSCDF.js',
   '/js/chunk-766QOMGU.js',
