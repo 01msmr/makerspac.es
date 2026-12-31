@@ -19,8 +19,8 @@
 /* Ohne Mauszeiger (Handy, Tablet) bleibt eine Sprechblase nach dem Tippen stehen und verdeckt nur; bleiben dürfen die mit Inhalt, den es sonst nirgends gibt:
    der Name eines Symbol-Knopfs in den Einstellungen, die Werkstätten eines Space und die Uhrzeit des Treffens */
 @media (hover: none) {
-  [aria-label][role~="tooltip"]:not(.settings-icon-btn, .listing-workshops, .listing-meeting-today, .listing-meeting-today [role="tooltip"])::before,
-  [aria-label][role~="tooltip"]:not(.settings-icon-btn, .listing-workshops, .listing-meeting-today, .listing-meeting-today [role="tooltip"])::after {
+  [aria-label][role~="tooltip"]:not(.settings-icon-btn, .listing-workshops, .listing-meeting-today, .listing-meeting-today span[role="tooltip"])::before,
+  [aria-label][role~="tooltip"]:not(.settings-icon-btn, .listing-workshops, .listing-meeting-today, .listing-meeting-today span[role="tooltip"])::after {
     display: none;
   }
 }
