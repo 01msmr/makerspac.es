@@ -15,13 +15,13 @@
 
 import fs from 'fs';
 import path from 'path';
-import { execSync } from 'child_process';
 import { fileURLToPath, pathToFileURL } from 'url';
 import { WORKSHOP_KEYWORDS } from '../js/data/workshop-keywords.js';
 import { mapLimit } from './lib/fetch-pool.js';
 import { loadMergedLocations, loadSpaceIssues, decideProposal, closeSuperseded } from './lib/crawl-selection.js';
 import { fetchWithRetry, fetchWithTimeout, htmlToText } from './lib/web.js';
 import { sleep } from './lib/run.js';
+import { createIssue } from './lib/issues.js';
 
 // Enrichment-Datei
 const ENRICHMENT_FILE = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'loc-enrichment.json');
@@ -299,21 +299,7 @@ function createGitHubIssue(space, detection, supersedes = []) {
   const title = `[Workshop-Daten] ${space.name} (#${space.ID})`;
   let body = buildIssueBody(space, detection);
   if (supersedes.length) body = body.replace('### Gefundene Workshop-Typen', `**Ersetzt:** ${supersedes.map(n => '#' + n).join(', ')}\n\n### Gefundene Workshop-Typen`);
-  const tmpFile = path.join(__dirname, '.issue-body-tmp.md');
-  fs.writeFileSync(tmpFile, body, 'utf8');
-  try {
-    const out = execSync(
-      `gh issue create --title "${title.replace(/"/g, '\\"')}" --body-file "${tmpFile}" --label "${ISSUE_LABEL}"`,
-      { cwd: path.join(__dirname, '..'), stdio: 'pipe' }
-    ).toString();
-    fs.unlinkSync(tmpFile);
-    const m = out.match(/issues\/(\d+)/);
-    return m ? Number(m[1]) : true;
-  } catch (err) {
-    fs.unlinkSync(tmpFile);
-    console.error(`   Fehler: ${err.message}`);
-    return false;
-  }
+  return createIssue(title, body, ISSUE_LABEL);
 }
 
 // === Crawl one space ===

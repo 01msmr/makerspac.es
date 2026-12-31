@@ -449,6 +449,7 @@ class ListingCore {
           if (!this.hoverOpensPopup) return;
           targetMarker._openedByHover = true;
           targetMarker.openPopup();
+          targetMarker._openedByHover = false;   // gilt nur für dieses Öffnen; „popupopen“ lief schon (oder kam nicht: Pin nicht auf der Karte)
         }
       }, Math.max(AppConfig.settings.popupDelayMs, glideRest()));
     }

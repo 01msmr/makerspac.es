@@ -39,7 +39,7 @@
   scroll-padding-top: 31.5px;
 }
 
-/* Ein Schatten um das ganze offene Feld (Suche, Knöpfe, Liste) auf voller Höhe */
+/* Schatten ums ganze offene Feld */
 .search-container:has(#suggestions-dropdown.is-active) { border-radius: var(--radius-panel); box-shadow: var(--shadow-panel); }
 
 #suggestions-dropdown.is-active {
@@ -72,7 +72,7 @@
   min-height: 44px;
   padding: 0 16px;
   border: none;
-  border-radius: 36px;
+  border-radius: var(--radius-pill);
   background-color: var(--space-hover-fill);
   color: white;
   font: inherit;
@@ -130,7 +130,7 @@
   outline: none;
   gap: 3px;
   padding: 5px 9px 4px 5px;
-  border-radius: 36px;
+  border-radius: var(--radius-pill);
   margin-left: 2px;
   cursor: pointer;
   font-weight: bold;
@@ -185,7 +185,7 @@
   color: var(--text-color);
   opacity: 0.6;
   font-size: var(--fs-m);
-  transition: opacity var(--dur-quick), transform 0.1s;
+  transition: opacity var(--dur-quick), transform var(--dur-fast);
 }
 
 .country-nav-caret:hover {
@@ -218,7 +218,7 @@
     display: flex;
   }
 
-  .search-container:has(#suggestions-dropdown.is-active) { border-radius: 0; box-shadow: none; }   /* Bogen unten: Schatten trägt .dropdown-wrap */
+  .search-container:has(#suggestions-dropdown.is-active) { border-radius: 0; box-shadow: none; }   /* trägt .dropdown-wrap */
 
   /* === DROPDOWN: nur wenn aktiv, schwarzer HG, 2-Spalten-Grid === */
   #suggestions-dropdown {

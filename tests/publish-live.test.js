@@ -54,7 +54,7 @@ test('live enthält erzeugte Daten, SW-Precache und alle Module, die Browser-Cod
 });
 
 test('live enthält nichts Internes und keine Serverdateien', () => {
-  const allowed = new Set(['tools/lib/weekly-extract.js', 'tools/lib/crawl-original.js']);
+  const allowed = new Set(['tools/lib/weekly-extract.js', 'tools/lib/months.js', 'tools/lib/crawl-original.js']);
   const bad = [...files].filter(f => (/^(tests|tools|adr|docs|\.github|AI logs)\//.test(f) || /\.(md|py)$/.test(f) || /^(status|status-memory|package)\.json$/.test(f)) && !allowed.has(f));
   assert.deepEqual(bad, []);
 });

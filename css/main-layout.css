@@ -98,7 +98,7 @@
   --attribution-bg: rgba(255, 255, 255, 0.8); --attribution-text: #333; --attribution-link: #0078a8;       /* Quellenzeile der Karte */
   --focus-color: #0066ff; /* focus outlines, active pills, autocomplete highlights */
 
-  --microtip-transition-duration: 0.1s;
+  --microtip-transition-duration: var(--dur-fast);
   --microtip-transition-delay: var(--dur-base);
   --microtip-transition-easing: ease-out;
   --microtip-font-size: var(--fs-s);
@@ -246,7 +246,7 @@ body {
 .pin-halo {
   opacity: 0;
   pointer-events: none;
-  transition: opacity .4s ease;
+  transition: opacity var(--dur-base) ease;
 }
 .halo-on .pin-halo {
   opacity: 1;
@@ -396,14 +396,14 @@ body {
   padding: .25em .2em .25em .50em;
   border-radius: .6em;
   border: .30em dashed rgba(255, 255, 255, .77);
-  box-shadow: .2em -.1em .6em .35em var(--shadow-color);   /* Ausnahme: gerichtet */
+  box-shadow: var(--shadow-panel);
   font-weight: bold;
   font-size: 1.7em;   /* Ausnahme: Logo */
   transition: box-shadow 0.75s ease-out;
 }
 
 .title:hover {
-  box-shadow: .2em -.1em .6em .35em transparent;   /* Ausnahme: gerichtet */
+  box-shadow: 5px -3px var(--panel-blur) transparent;   /* Ausnahme: ausgeblendet */
   outline: 1px solid var(--grey-40);
 }
 
@@ -455,7 +455,7 @@ body {
 
 .title.popup-active {
   opacity: 0.12;
-  transition: opacity 0.25s ease-in-out;
+  transition: opacity var(--dur-quick) ease-in-out;
 }
 
 

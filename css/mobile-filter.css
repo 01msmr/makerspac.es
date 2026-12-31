@@ -27,8 +27,8 @@
     opacity: 0.95;
     position: relative;
     transform: translateY(100%);
-    transition: transform 0.25s ease-out;
-    box-shadow: 0 -3px 16px 9px var(--shadow-color);   /* liegt über der Karte: Stärke wie beim Logo, ohne Versatz zur Seite */   /* Ausnahme: gerichtet */
+    transition: transform var(--dur-quick) ease-out;
+    box-shadow: 0 -3px var(--panel-blur) var(--shadow-color);   /* Ausnahme: gerichtet, ohne Versatz zur Seite */
   }
 
   .mf-sheet.mf-sheet-open {

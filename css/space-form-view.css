@@ -213,7 +213,7 @@
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
-  transition: background 0.12s;
+  transition: background var(--dur-fast);
 }
 
 .addspace-submit-btn:hover  { background: var(--btn-primary-hover); }
@@ -294,7 +294,7 @@
 .addspace-lookup-divider {
   border: none;
   border-top: 4px solid var(--space-hover);
-  border-radius: 5px;
+  border-radius: var(--radius-mini);
   margin: 0 -20px 2em;
 }
 
@@ -306,7 +306,7 @@
   margin: 4px 0 8px;
   padding: 6px 10px;
   background: var(--warn-bg);
-  border-radius: 6px;
+  border-radius: var(--radius-small);
   border: 1px solid var(--warn-border);
 }
 }

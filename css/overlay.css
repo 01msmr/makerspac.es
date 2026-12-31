@@ -111,7 +111,7 @@
   border: none;
   cursor: pointer;
   padding: 12px 14px 8px;
-  border-radius: 16px 16px 0 0;
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
   font-size: var(--fs-m);
   font-weight: 600;
   display: flex;
@@ -136,7 +136,7 @@
 .embed-tab.active {
   background: var(--bg-color);
   color: var(--text-color);
-  border-radius: 16px 16px 0 0;
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
   padding-top: 20px;
   box-shadow: var(--shadow-m);
   clip-path: inset(-20px -20px 0 -20px);

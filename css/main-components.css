@@ -144,12 +144,12 @@
 /* ═══ Zoom-Rahmen ═══ */
 /* Zoom Frame Transitions */
 .leaflet-overlay-pane svg path {
-  transition: opacity 0.4s ease-in-out, fill-opacity 0.4s ease-in-out;
+  transition: opacity var(--dur-base) ease-in-out, fill-opacity var(--dur-base) ease-in-out;
 }
 
 
 .leaflet-interactive {
-  transition: opacity 0.4s ease-in-out, fill-opacity 0.4s ease-in-out;
+  transition: opacity var(--dur-base) ease-in-out, fill-opacity var(--dur-base) ease-in-out;
 }
 
 /* ═══ Türstatus: Farben für Namen und Symbole ═══ */
@@ -205,7 +205,7 @@
   pointer-events: none;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .cluster-names.is-growing { animation: cluster-names-in 0.1s ease-out; }
+  .cluster-names.is-growing { animation: cluster-names-in var(--dur-fast) ease-out; }
 }
 @keyframes cluster-names-in {
   from { transform: var(--from); opacity: 0; }
@@ -329,7 +329,7 @@
   max-width: calc(100vw - 40px);   /* viele aktive Filter: umbrechen statt über den Rand (Seite nie breiter als das Gerät) */
   box-sizing: border-box;
   opacity: 0;
-  transition: opacity 0.09s ease-out, transform 0.11s ease-out;   /* Einblenden: fast sofort, kurz und knapp */
+  transition: opacity var(--dur-instant) ease-out, transform var(--dur-fast) ease-out;   /* Einblenden: fast sofort, kurz und knapp */
   z-index: var(--z-toast);
 }
 
@@ -475,7 +475,7 @@
   box-sizing: border-box;
   background: var(--backdrop);
   color: white;
-  border-radius: 13px;                 /* Kreis bei ganzen Stufen, Pille bei „14.6“ */
+  border-radius: var(--radius-pill);                 /* Kreis bei ganzen Stufen, Pille bei „14.6“ */
   align-items: center;
   justify-content: center;
   text-align: center;

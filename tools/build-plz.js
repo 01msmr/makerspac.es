@@ -1,14 +1,16 @@
 // tools/build-plz.js — data/plz.json aus den GeoNames-PLZ-Dateien (CC BY 4.0, https://download.geonames.org/export/zip/) für das Feld „PLZ oder Ort“.
 // Von Hand bei Bedarf (selten): node tools/build-plz.js   — braucht `unzip`. Die Datei ist eingecheckt, damit das Veröffentlichen nicht an GeoNames hängt.
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { fold } from '../js/nearby/place-table.js';
 import { SUPPORTED_LANGS } from '../js/shared/i18n.js';
+import { COUNTRY } from '../js/shared/place.js';
 
-export const COUNTRIES = ['DE', 'AT', 'CH', 'NL', 'BE', 'LU', 'DK', 'IT', 'PL', 'UA'];   // jedes Land mit einem Space
+/** jedes Land mit einem Space (Kürzel wie bei GeoNames) */
+export const countriesOf = locations => [...new Set(locations.map(l => COUNTRY[l.loc?.country]?.code.toUpperCase()).filter(Boolean))];
 const LANGUAGES = SUPPORTED_LANGS;
 const NEAR_KM = 20;
 
@@ -69,7 +71,7 @@ async function main() {
   };
   try {
     const cities = await read('dump/cities15000.zip', 'cities15000.txt');
-    for (const code of COUNTRIES) {
+    for (const code of countriesOf(JSON.parse(readFileSync(new URL('../locations.json', import.meta.url), 'utf8')))) {
       table[code] = rowsOf(await read(`zip/${code}.zip`, `${code}.txt`));
       const aliases = aliasesOf(code, table[code], cities, await read(`dump/alternatenames/${code}.zip`, `${code}.txt`));
       Object.assign(table.alias, aliases);

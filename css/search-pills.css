@@ -65,7 +65,7 @@
   opacity: 0;
   /* ✨ NEU: Text verschieben, damit er nicht über dem X liegt (Optional, da opacity=0) */
   transform: translateX(-10px);
-  transition: opacity 0.1s ease-out, transform 0.1s ease-out;
+  transition: opacity var(--dur-fast) ease-out, transform var(--dur-fast) ease-out;
 }
 
 /* ✨ NEU: Das rote "X" beim Hover einfügen (ersetzt den Text visuell) */

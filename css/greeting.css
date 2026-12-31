@@ -99,7 +99,7 @@
 .greeting-edge {
   height: 5px;
   margin-inline: 9px;
-  border-radius: 0 0 10px 10px;
+  border-radius: 0 0 var(--radius-card) var(--radius-card);
   background: var(--status-fill, var(--space-hover-fill));
 }
 .greeting-edge + .greeting-edge { margin-inline: 18px; }

@@ -10,9 +10,7 @@
 //   node tools/weekly-crawler.js --id 42            # Nur Space mit ID 42
 //   node tools/weekly-crawler.js --force            # Auch Spaces mit echten Werten (Abweichung = Vorschlag)
 
-import fs from 'fs';
 import path from 'path';
-import { execFileSync } from 'child_process';
 import { pathToFileURL } from 'url';
 import { loadMergedLocations, loadSpaceIssues, decideProposal, closeSuperseded, proposalFromIssue } from './lib/crawl-selection.js';
 import { extractWeeklyCandidates, pickWeekly, extractInit, weeklyDelta, deltaKey, isWeeklyPlaceholder, isInitPlaceholder } from './lib/weekly-extract.js';
@@ -20,6 +18,7 @@ import { WEEKDAY_NAMES } from '../js/data/date-utils.js';
 import { WEEKLY_PREFIX } from '../js/shared/issue-patterns.js';
 import { ROOT, sleep } from './lib/run.js';
 import { fetchWithTimeout, htmlToText } from './lib/web.js';
+import { createIssue } from './lib/issues.js';
 
 const TIMEOUT_MS = 15000;
 const DELAY_MS = 600;
@@ -82,16 +81,6 @@ export function buildIssue(space, found, delta, supersedes = []) {
   return { title: `${WEEKLY_PREFIX} ${space.name}${delta.weekly || !delta['space.init'] ? '' : ' (Gründung)'}`, body };
 }
 
-function createIssue(title, body) {
-  const tmp = path.join(ROOT, `.issue-body-weekly.md`);
-  try {
-    fs.writeFileSync(tmp, body, 'utf8');
-    const out = execFileSync('gh', ['issue', 'create', '--title', title, '--body-file', tmp, '--label', ISSUE_LABEL], { cwd: ROOT, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] });
-    const m = out.match(/issues\/(\d+)/);
-    return m ? Number(m[1]) : true;
-  } catch (err) { console.error(`   Fehler beim Issue-Erstellen: ${err.message.split('\n')[0]}`); return false; }
-  finally { try { fs.unlinkSync(tmp); } catch { /* ignore */ } }
-}
 
 async function main() {
   const args = process.argv.slice(2);
@@ -138,7 +127,7 @@ async function main() {
       if (d.action === 'skip') { stats.unchanged++; console.log(`   kein Vorschlag (${kind}): ${d.reason}`); continue; }
       if (!createIssues) { console.log(`   würde vorschlagen (${kind}: ${d.reason}${supersede.length ? `, ersetzt ${supersede.map(n => '#' + n).join(', ')}` : ''})`); continue; }
       const { title, body } = buildIssue(space, found, partDelta, supersede);
-      const n = createIssue(title, body);
+      const n = createIssue(title, body, ISSUE_LABEL);
       if (n) { stats.issues++; console.log(`   Issue ${typeof n === 'number' ? '#' + n + ' ' : ''}erstellt`); if (typeof n === 'number') closeSuperseded(supersede, n, ROOT); }
       else console.log('   Issue-Erstellung fehlgeschlagen');
     }

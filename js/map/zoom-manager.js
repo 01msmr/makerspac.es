@@ -342,8 +342,9 @@ class ZoomManager {
     this._userMoved = false;
     this._run++;
     this._isAutoZooming = true;
-    this.map.once('moveend', () => { this._isAutoZooming = false; });
     this.map.flyTo(center, zoom, { duration: 0.6 });
+    // erst danach horchen: flyTo beendet ein laufendes Ausrollen, dessen „moveend“ sonst als Ende DIESES Flugs zählte
+    this.map.once('moveend', () => { this._isAutoZooming = false; });
   }
 
   /**

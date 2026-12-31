@@ -1,6 +1,7 @@
 // tools/lib/weekly-extract.js — Weekly-Treffen + Gründungsjahr aus Seitentext (rein regelbasiert, ohne KI, pure).
 // Wochentag-Konvention wie date-utils.js: 0 = Sonntag … 6 = Samstag. Uhrzeit als HHMM.
 // Nur Konfidenz 'high' wird vorgeschlagen; alles andere erscheint nur im Dry-Run-Bericht.
+import { MONTHS } from './months.js';
 
 export const WEEKLY_PLACEHOLDER = { weekday: 9, time: 0 };
 export const INIT_PLACEHOLDER = 20010000;
@@ -79,7 +80,6 @@ export function pickWeekly(candidates) {
   return null;
 }
 
-const MONTHS = { januar: 1, jan: 1, january: 1, februar: 2, feb: 2, february: 2, märz: 3, maerz: 3, march: 3, april: 4, mai: 5, may: 5, juni: 6, june: 6, juli: 7, july: 7, august: 8, aug: 8, september: 9, sep: 9, oktober: 10, october: 10, november: 11, nov: 11, dezember: 12, december: 12, dez: 12, dec: 12 };
 const FOUND_RE = /\b(gegründet|gegruendet|gründung|gruendung|gründungsjahr|founded|established|est\.)\b[^.\n]{0,40}?(?:(\d{1,2})\.(\d{1,2})\.)?\s*(?:(\d{1,2})\.\s*)?([A-Za-zäöüÄÖÜ]{3,9}\s+)?((?:19|20)\d{2})\b/i;
 const FOUND_BEFORE_RE = /(?:(\d{1,2})\.(\d{1,2})\.|(?:\b(?:im|in|am)\s+)?([A-Za-zäöüÄÖÜ]{3,9})\s+)?((?:19|20)\d{2})\b[^.\n]{0,30}?\b(?:gegründet|gegruendet|founded)\b/i;
 const SINCE_RE = /\b(seit|since)\s+(?:(\w{3,9})\s+)?((?:19|20)\d{2})\b/i;

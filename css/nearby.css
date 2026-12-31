@@ -169,7 +169,7 @@
   height: var(--control-height);
   background: var(--track-bg);
   border: var(--control-border) solid rgba(88, 160, 122, 1);
-  border-radius: 16px;
+  border-radius: var(--radius-card);
   margin: 0;
   padding: 0 3px;
   box-shadow: 1px 3px 9px rgba(0, 0, 0, 0.4) inset;

@@ -16,16 +16,17 @@ const NOT_ON = '.leaflet-marker-icon, .leaflet-popup, .leaflet-control-container
 export function onLongPress(container, callback) {
   /** @type {ReturnType<typeof setTimeout> | undefined} */
   let timer;
-  let startX = 0, startY = 0, lastTap = 0;
+  let startX = 0, startY = 0, lastTap = 0, fired = false;
   const cancel = () => { clearTimeout(timer); timer = undefined; };
 
   container.addEventListener('touchstart', (e) => {
     cancel();
+    fired = false;
     if (e.touches.length !== 1) return;   // zwei Finger: zoomen
     if (Date.now() - lastTap < DOUBLE_TAP_MS) return;   // zweiter Tipp: Doppeltippen-und-Ziehen zoomt (map-gestures.js)
     if (/** @type {HTMLElement} */ (e.target).closest(NOT_ON)) return;
     ({ clientX: startX, clientY: startY } = e.touches[0]);
-    timer = setTimeout(() => { timer = undefined; callback(startX, startY); }, HOLD_MS);
+    timer = setTimeout(() => { timer = undefined; fired = true; callback(startX, startY); }, HOLD_MS);
   }, { passive: true });
 
   container.addEventListener('touchmove', (e) => {
@@ -33,5 +34,10 @@ export function onLongPress(container, callback) {
     if (Math.abs(clientX - startX) > MOVE_TOLERANCE || Math.abs(clientY - startY) > MOVE_TOLERANCE) cancel();
   }, { passive: true });
 
-  container.addEventListener('touchend', () => { if (timer) lastTap = Date.now(); cancel(); }, { passive: true });
+  // Nach dem langen Tippen folgt beim Loslassen kein Klick: er schlösse den eben geöffneten Umkreis gleich wieder
+  container.addEventListener('touchend', (e) => {
+    if (fired && e.cancelable) e.preventDefault();
+    if (timer) lastTap = Date.now();
+    cancel();
+  }, { passive: false });
 }

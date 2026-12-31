@@ -3,7 +3,7 @@
 // Hintergrund (12/2026): 102 gleichzeitige Verbindungen ließen je Lauf rund 55 erste Versuche nach 10 s scheitern, und ein nie gelöschter
 // 45-s-Timer hielt den Prozess nach der letzten Antwort weiter offen (ADR-012).
 
-const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+import { sleep } from './run.js';
 
 /** Fehlertext mit Ursache: Node meldet Netzfehler nur als „fetch failed“, der Grund (ENOTFOUND, UND_ERR_CONNECT_TIMEOUT …) steht in `cause` */
 export function errorText(error) {

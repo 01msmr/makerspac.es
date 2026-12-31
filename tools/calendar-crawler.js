@@ -8,13 +8,12 @@
 //   node tools/calendar-crawler.js --limit 5              # Nur 5 Spaces
 //   node tools/calendar-crawler.js --id 42                # Nur Space mit ID 42
 
-import fs from 'fs';
 import path from 'path';
-import { execSync } from 'child_process';
 import { fileURLToPath } from 'url';
 import { loadMergedLocations, loadSpaceIssues, decideProposal, closeSuperseded } from './lib/crawl-selection.js';
 import { fetchWithRetry, fetchWithTimeout, htmlToText } from './lib/web.js';
 import { sleep } from './lib/run.js';
+import { createIssue } from './lib/issues.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -281,23 +280,7 @@ function createGitHubIssue(space, calendarUrl, confidence, reason, alternatives,
 
   body += `\n---\n*Automatisch generiert von tools/calendar-crawler.js — bitte manuell pruefen*`;
 
-  const title = `Kalenderlink: ${space.name}`;
-  const tmpFile = path.join(__dirname, '..', `.issue-body-${space.ID}.md`);
-
-  try {
-    fs.writeFileSync(tmpFile, body, 'utf8');
-    const out = execSync(
-      `gh issue create --title "${title.replace(/"/g, '\\"')}" --body-file "${tmpFile}" --label "${ISSUE_LABEL}"`,
-      { cwd: path.join(__dirname, '..'), stdio: 'pipe' }
-    ).toString();
-    const m = out.match(/issues\/(\d+)/);
-    return m ? Number(m[1]) : true;
-  } catch (error) {
-    console.error(`   Fehler beim Issue-Erstellen: ${error.message}`);
-    return false;
-  } finally {
-    try { fs.unlinkSync(tmpFile); } catch { /* ignore */ }
-  }
+  return createIssue(`Kalenderlink: ${space.name}`, body, ISSUE_LABEL);
 }
 
 // === Main ===

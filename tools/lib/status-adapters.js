@@ -6,6 +6,7 @@
 // Es zählt NUR der aktuelle Stand (keine Historie). Der Zeitpunkt dient allein dazu, ein zu altes „offen“ als „unbekannt“ zu werten
 // (Regel für alle Quellen: tools/lib/status-freshness.js; „geschlossen“ wird nie verworfen).
 // Der Adapter rät nie: Nicht lesbar/zu alt/mehrdeutig → status null + reason.
+import { MONTHS } from './months.js';
 
 /** Globale Grenze (nicht je Space): ein „offen“, dessen Sende-/Änderungszeitpunkt älter ist, gilt als nicht mehr gültig → unbekannt. „Geschlossen“ wird nie verworfen (lange geschlossen ist normal). */
 export const STATUS_MAX_AGE_HOURS = 24;
@@ -52,11 +53,6 @@ export function backgroundOf(html) {
 
 // ─── Zeitpunkt „November 25 03:01“ ───────────────────────────────────────
 
-const MONTHS = {
-  january: 1, jan: 1, januar: 1, february: 2, feb: 2, februar: 2, march: 3, mar: 3, märz: 3, maerz: 3, mär: 3, april: 4, apr: 4,
-  may: 5, mai: 5, june: 6, jun: 6, juni: 6, july: 7, jul: 7, juli: 7, august: 8, aug: 8, september: 9, sep: 9, sept: 9,
-  october: 10, oct: 10, oktober: 10, okt: 10, november: 11, nov: 11, december: 12, dec: 12, dezember: 12, dez: 12,
-};
 
 /** Berlin-Ortszeit → UTC-ms (Sommer-/Winterzeit über Intl) */
 export function berlinToUtc(y, mo, d, h, mi) {

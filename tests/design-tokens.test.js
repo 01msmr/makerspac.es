@@ -74,8 +74,13 @@ test('Jede benutzte Dauer ist in tokens.css festgelegt (ein unbekannter Name mac
 /** App und Admin: alles außer den Stufen selbst */
 const styleFiles = ['css', 'admin'].flatMap(d => readdirSync(new URL(`../${d}/`, import.meta.url)).filter(f => f.endsWith('.css') && f !== 'tokens.css').map(f => `${d}/${f}`));
 
-test('Eckradien im Admin: nur die Stufen aus tokens.css', () => {
-  for (const f of styleFiles.filter(f => f.startsWith('admin/'))) assert.doesNotMatch(read(f), /border-radius:[^;}]*[0-9](px|em|rem)/, f);
+test('Eckradien ab 5 px und kurze Dauern (80–500 ms) nur als Stufe aus tokens.css', () => {
+  for (const f of styleFiles) {
+    const css = stripComments(read(f));
+    assert.deepEqual([...css.matchAll(/border-radius:(?![^;}]*calc)[^;}]*(?<![\d.])([5-9]|\d\d+)px/g)].map(m => m[0]), [], `${f}: var(--radius-…)`);
+    const times = [...css.matchAll(/(?:transition|animation)[^;{}]*/g)].flatMap(m => m[0].match(/(?<![\d.\w-])(\d*\.\d+s|\d+ms)\b/g) ?? []);
+    assert.deepEqual(times.filter(t => { const ms = parseFloat(t) * (t.endsWith('ms') ? 1 : 1000); return ms >= 80 && ms <= 500; }), [], `${f}: var(--dur-…)`);
+  }
 });
 
 test('Schriftgrößen: nur die Stufen aus tokens.css, sonst 1em/inherit oder eine begründete Ausnahme', () => {

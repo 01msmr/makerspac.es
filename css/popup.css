@@ -9,7 +9,7 @@
 /* Wechsel zum nächsten Pin: erst verschwindet das alte Popup, dann erscheint das neue. Leaflet setzt `opacity` am Element (0 = schließt gerade,
    danach 0,2 s bis zum Entfernen) und hängt das neue hinter das alte; hier stehen nur Dauer und Reihenfolge. */
 .leaflet-popup {
-  transition: opacity .1s linear;
+  transition: opacity var(--dur-fast) linear;
 }
 .leaflet-popup[style*="opacity: 0"] ~ .leaflet-popup:not([style*="opacity: 0"]) { transition-delay: var(--dur-fast); }   /* so lange schrumpft das alte */
 .leaflet-popup[style*="opacity: 0"] ~ .popup-peek:not([style*="opacity: 0"]) { transition-delay: 0s; }   /* das flache folgt der Maus ohne Wartezeit */
@@ -199,7 +199,7 @@ a h3 {
   background-position: 0 0;
   border: .12em solid var(--status-fill, blue);
   cursor: none;
-  transition: background-position 130ms ease-in-out, color 130ms ease-in-out;
+  transition: background-position var(--dur-fast) ease-in-out, color var(--dur-fast) ease-in-out;
 }
 
 a:hover h3 {
@@ -264,7 +264,7 @@ a#titleurl h3.space-unknown .fas {
   color: white;
   position: relative;
   bottom: 1px;
-  transition: color 130ms ease-in-out;
+  transition: color var(--dur-fast) ease-in-out;
 }
 
 /* === POPUP NAME HOVER-EFFEKTE === */
@@ -408,14 +408,14 @@ a#titleurl:hover h3.space-unknown .fas {
   background-image: linear-gradient(to bottom, transparent 50%, var(--status-fill, var(--space-hover-fill)) 50%);
   background-size: 100% 400%;
   background-position: 0 0;
-  transition: background-position 160ms ease-in-out, color 160ms ease-in-out;
+  transition: background-position var(--dur-fast) ease-in-out, color var(--dur-fast) ease-in-out;
 }
 
 /* Außen rund, an der Trennlinie gerade */
 .popup-visit-row:first-child { border-top-left-radius: 9px; border-top-right-radius: 9px; }
 .popup-visit-row:last-child { border-bottom-left-radius: 9px; border-bottom-right-radius: 9px; }
 
-.popup-visit-row > i { flex: none; text-align: left; color: var(--visit-color); transition: color 160ms ease-in-out; }
+.popup-visit-row > i { flex: none; text-align: left; color: var(--visit-color); transition: color var(--dur-fast) ease-in-out; }
 .popup-weekly { font-weight: bold; }
 /* Termin- und Karten-Symbol: gleich groß, linksbündig in gleich breiter Spalte, egal welche Karten-App; beide Texte beginnen gleich */
 .popup-weekly > i { width: var(--icon-l); font-size: var(--icon-m); }

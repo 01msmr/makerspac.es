@@ -18,6 +18,7 @@ import { ROOT } from './lib/run.js';
 import { distanceMeters } from '../js/shared/place.js';
 import { normalizeUrl } from '../js/data/enrichment-merge.js';
 import { isValidSpaceApi } from './apply-spaceapi-issues.js';
+import { createIssue } from './lib/issues.js';
 
 
 // === Konfiguration ===
@@ -144,21 +145,6 @@ function fetchExistingIssues() {
   return JSON.parse(raw);
 }
 
-function createIssue(p) {
-  const tmpFile = path.join(ROOT, `.issue-body-spaceapi-${p.id}.md`);
-  try {
-    fs.writeFileSync(tmpFile, buildIssueBody(p), 'utf8');
-    const title = `${TITLE_PREFIX} ${p.name}`.replace(/"/g, '\\"');
-    execSync(`gh issue create --title "${title}" --body-file "${tmpFile}" --label "${ISSUE_LABEL}"`,
-      { cwd: ROOT, stdio: 'pipe' });
-    return true;
-  } catch (error) {
-    console.error(`   Fehler beim Issue-Erstellen: ${error.message}`);
-    return false;
-  } finally {
-    try { fs.unlinkSync(tmpFile); } catch { /* ignore */ }
-  }
-}
 
 // === Fetch ===
 
@@ -226,7 +212,7 @@ async function main() {
     console.log(`${p.current ? '✏️  Geaendert' : '➕ Neu'}  ID ${p.id} ${p.name} [${p.reason}]`);
     if (p.current) console.log(`     aktuell:      ${p.current}`);
     console.log(`     vorgeschlagen: ${p.proposed}${p.alternatives.length ? `  (+${p.alternatives.length} Alternativen)` : ''}`);
-    if (createIssues && createIssue(p)) created++;
+    if (createIssues && createIssue(`${TITLE_PREFIX} ${p.name}`, buildIssueBody(p), ISSUE_LABEL)) created++;
   }
   if (createIssues) console.log(`\n✅ ${created} Issues erstellt`);
 }

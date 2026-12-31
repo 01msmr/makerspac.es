@@ -76,7 +76,7 @@
   background-position: 0 0;
   border: .12em solid var(--status-fill);
   cursor: pointer;
-  transition: background-position 130ms ease-in-out, color 130ms ease-in-out;
+  transition: background-position var(--dur-fast) ease-in-out, color var(--dur-fast) ease-in-out;
 }
 
 .changes-space:hover { color: var(--status-fill); background-position: 0 100%; }

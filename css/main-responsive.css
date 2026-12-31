@@ -68,6 +68,7 @@
   /* Home-Link: auf 140px verkleinert (proportional) */
   .title {
     font-size: 0.945em;   /* Ausnahme: Logo */
+    box-shadow: 3px -2px 9px 5px var(--shadow-color);   /* Ausnahme: Logo klein */
   }
 }
 
