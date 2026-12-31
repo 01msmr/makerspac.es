@@ -1,7 +1,7 @@
 <?php
 // submit/issue.php — Einsendungen aus dem Formular OHNE GitHub-Konto: legt daraus ein Issue an (Netcup-Webspace, kein Framework).
 //
-// GET   → {"waiting": n}   reicht dabei Wartende nach; n = was noch nicht bei GitHub ist (Admin, Reiter „Probleme“)
+// GET   → {"waiting": n}   reicht dabei Wartende nach (nur hier: ein Absender wartet nie auf Älteres); n = was noch nicht bei GitHub ist (Admin, Reiter „Probleme“)
 // POST  (JSON) {"id": 12|null, "fields": [{"label","value","old"?}], "workshops": [{"name","checked"}]|null,
 //               "workshopsSubmitted": bool, "elapsed": ms, "hp": ""}
 //
@@ -119,7 +119,7 @@ function issue(array $in) {
     return [clean("update makerspace: " . ($title !== null && $title !== '' ? $title : $name), MAX_TITLE) . " (ID $id)", implode("\n\n", $parts)];
 }
 
-/** @return array{number:int,url:string}|null */
+/** @return array{number:int,url:string}|int angelegtes Issue, sonst der HTTP-Code von GitHub (0 = nicht erreicht) */
 function create(string $token, string $title, string $body) {
     $test = getenv('SUBMIT_API_URL');   // nur Tests
     $c = curl_init(($test ?: 'https://api.github.com') . '/repos/01msmr/makerspac.es/issues');
@@ -133,7 +133,7 @@ function create(string $token, string $title, string $body) {
     $res = curl_exec($c);
     $code = curl_getinfo($c, CURLINFO_HTTP_CODE);
     $j = is_string($res) ? json_decode($res, true) : null;
-    if ($code !== 201 || !is_int($j['number'] ?? null)) { error_log("submit/issue.php: GitHub HTTP $code"); return null; }
+    if ($code !== 201 || !is_int($j['number'] ?? null)) { error_log("submit/issue.php: GitHub HTTP $code"); return (int)$code; }
     return ['number' => $j['number'], 'url' => (string)($j['html_url'] ?? '')];
 }
 
@@ -152,15 +152,20 @@ function enqueue(string $title, string $body): bool {
     return file_put_contents("$file.tmp", json_encode([$title, $body])) !== false && rename("$file.tmp", "$file.json");
 }
 
-/** Wartende nachreichen (wenige je Aufruf; die Sperre verhindert doppelte Issues); beim ersten Fehlschlag Schluss */
+/**
+ * Wartende nachreichen (wenige je Aufruf; die Sperre verhindert doppelte Issues). Lehnt GitHub einen Eintrag selbst ab (422),
+ * rückt er ans Ende („z-“ sortiert hinter den Daten) und hält die anderen nicht auf; sonst ist beim ersten Fehlschlag Schluss
+ */
 function flush_queue(string $token) {
     if ($token === '' || !waiting()) return;
     $lock = fopen(PRIVATE_DIR . '/queue.lock', 'c');
     if (!$lock || !flock($lock, LOCK_EX | LOCK_NB)) return;
     foreach (array_slice(waiting(), 0, FLUSH_AT_ONCE) as $file) {
         $entry = json_decode((string)file_get_contents($file), true);
-        if (!isset($entry[0], $entry[1]) || create($token, $entry[0], $entry[1]) === null) break;
-        unlink($file);
+        $res = isset($entry[0], $entry[1]) ? create($token, $entry[0], $entry[1]) : 422;   // unlesbar: ebenfalls ans Ende
+        if (is_array($res)) { unlink($file); continue; }
+        if ($res !== 422) break;
+        if (strpos(basename($file), 'z-') !== 0) rename($file, QUEUE_DIR . '/z-' . basename($file));
     }
     fclose($lock);
 }
@@ -184,10 +189,7 @@ function handle() {
     if ($issue === null) reply(400, ['error' => 'fields']);
     if (!allowed($_SERVER['REMOTE_ADDR'] ?? '', time())) reply(429, ['error' => 'limit']);
     $created = $token === '' ? null : create($token, $issue[0], $issue[1]);
-    if ($created !== null) {
-        flush_queue($token);
-        reply(201, ['ok' => true, 'number' => $created['number']]);
-    }
+    if (is_array($created)) reply(201, ['ok' => true, 'number' => $created['number']]);
     if (!enqueue($issue[0], $issue[1])) reply(502, ['error' => 'github']);
     reply(202, ['ok' => true, 'queued' => true]);
 }

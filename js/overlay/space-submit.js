@@ -66,7 +66,7 @@ export const nudgeQueue = () => void fetch(SUBMIT_URL).catch(() => {});
 
 async function sendAnonymously(data) {
   const res = await fetch(SUBMIT_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
-  if (!res.ok) throw new Error(`submit ${res.status}`);
+  if (!res.ok) throw Object.assign(new Error(`submit ${res.status}`), { rejected: [400, 403, 413, 415].includes(res.status) });   // abgewiesen, nicht nur gerade unmöglich
 }
 
 // ─── Direkt-Submit mit Admin-Token ─────────────────────────────────────────
@@ -205,6 +205,7 @@ export async function submitSpace(form, edit, openedAt) {
       // Abkürzung in den Admin: dort dieselbe Karte mit „übernehmen“ wie bei Einsendungen von außen
       const apply = Object.assign(document.createElement('a'), { href: isUpdate ? `admin/?space=${edit.space.ID}` : 'admin/?list=add', target: '_blank', rel: 'noopener', textContent: t('applyNow', 'Apply now') });
       status.replaceChildren(`✅ ${done} — Issue `, link, ' · ', apply);
+      dropDraft(data.id);
       return;
     } catch (err) {
       console.warn('Issue per Token nicht angelegt — Weg wie ohne Token:', err.message);   // z. B. Token abgelaufen/ohne Issues-Recht
@@ -221,7 +222,9 @@ export async function submitSpace(form, edit, openedAt) {
   } catch (err) {
     console.warn('Einsendung nicht angenommen:', err.message);
     saveDraft(form, data.id);
-    status.textContent = t('statusRetry', 'That didn’t work right now. Please send again later — your entries are kept.');
+    status.textContent = err.rejected
+      ? t('statusRejected', 'This submission was not accepted. Please check your entries — they are kept.')
+      : t('statusRetry', 'That didn’t work right now. Please send again later — your entries are kept.');
   } finally {
     button.disabled = false;
   }

@@ -24,7 +24,10 @@ before(async () => {
   github = createServer((req, res) => {
     let raw = '';
     req.on('data', d => { raw += d; });
-    req.on('end', () => { created.push(JSON.parse(raw)); res.writeHead(201, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ number: created.length })); });
+    req.on('end', () => {
+      if (raw.includes('Kaputt')) { res.writeHead(422); return res.end('{}'); }
+      created.push(JSON.parse(raw)); res.writeHead(201, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ number: created.length }));
+    });
   });
   await new Promise(r => github.listen(0, '127.0.0.1', r));
   dir = mkdtempSync(join(tmpdir(), 'submitphp-'));
@@ -63,4 +66,16 @@ test('abgelehnt: Fallenfeld, zu schnell, fremdes Feld, fremde Herkunft, nichts g
   const codes = [];
   for (let i = 0; i < 6; i++) codes.push((await post(data())).status);
   assert.deepEqual(codes, [201, 201, 201, 429, 429, 429]);
+});
+
+test('ein von GitHub abgelehnter Eintrag hält die anderen nicht auf', { skip: !hasPhp }, async () => {
+  rmSync(join(dir, 'private', 'rate.json'));
+  rmSync(join(dir, 'private', 'token.php'));
+  assert.equal((await post(data({ name: 'Kaputt' }))).status, 202);
+  await new Promise(r => setTimeout(r, 1100));   // eigene Sekunde: sicher hinter dem ersten
+  assert.equal((await post(data())).status, 202);
+  writeFileSync(join(dir, 'private', 'token.php'), "<?php return 'github_pat_abcdefghij1234567890';\n");
+  const before = created.length;
+  assert.deepEqual(await (await fetch(url)).json(), { waiting: 1 });
+  assert.equal(created.length, before + 1);
 });
