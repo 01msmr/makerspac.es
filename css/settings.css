@@ -21,7 +21,7 @@
   background: var(--dropdown-bg);
   border-radius: var(--popover-radius);
   border: 1px solid var(--outline-color);   /* dünner Rand: schwarz, im Dark Mode gedämpft grau (--outline-color); wie Dropdown und Pin-Popup */
-  box-shadow: 0 4px 12px 2px var(--shadow-color);
+  box-shadow: var(--shadow-m);
   min-width: min(280px, 100vw - 24px);
   overflow: visible;
   animation: fadeIn var(--dur-fast) ease-out;
@@ -257,7 +257,7 @@
   padding: 24px;
   max-width: 500px;
   width: 90%;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--shadow-m);
   animation: slideUp var(--dur-base) ease;
   font-family: var(--font-family);
 }

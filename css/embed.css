@@ -44,7 +44,7 @@ a {
   background-color: var(--dropdown-bg);
   color: var(--text-color);
   border-radius: var(--radius-panel);
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--shadow-m);
   display: none;
   overflow: visible;
   flex-shrink: 0;
@@ -268,7 +268,7 @@ a {
   color: var(--text-color);
   padding: 24px;
   border-radius: var(--radius-card);
-  box-shadow: 0 4px 12px var(--shadow-color);
+  box-shadow: var(--shadow-m);
 }
 
 .loading {
@@ -301,7 +301,7 @@ a {
   border-radius: 16px;
   overflow: hidden;
   position: relative;
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--shadow-m);
   border: 1px solid var(--outline-color);
 }
 
@@ -364,7 +364,7 @@ a {
   border-radius: 14px;
   overflow: hidden;
   background: var(--round-button-bg);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--shadow-s);
   transition: width var(--dur-quick) ease;
   width: 28px;
   cursor: pointer;

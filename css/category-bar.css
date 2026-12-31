@@ -18,7 +18,7 @@
   border: 1px solid var(--outline-color);
   border-bottom: 1px solid var(--dropdown-border);
   border-radius: var(--radius-panel) var(--radius-panel) 0 0;
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--shadow-m);
 }
 
 .active-filters-section:has(+ #suggestions-dropdown.is-active) {
@@ -159,7 +159,7 @@ body:has(> .filter-popover) .active-filters-section [role~="tooltip"]::after { o
   max-height: none;
   overflow-y: auto;
   z-index: var(--z-toast);
-  box-shadow: 0px 4px 12px 2px var(--shadow-color);
+  box-shadow: var(--shadow-m);
 }
 
 .filter-popover-item {

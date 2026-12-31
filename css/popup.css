@@ -78,7 +78,7 @@
   z-index: -1;
   border-radius: inherit;
   pointer-events: none;
-  box-shadow: 0 3px 14px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--shadow-m);
   --tc: calc(50% + 0.5px + var(--tip-dx, 0px));
   clip-path: polygon(
     -60px -60px, calc(100% + 60px) -60px, calc(100% + 60px) calc(100% + 60px),

@@ -301,7 +301,7 @@ body {
 .cluster-names-body {
   margin: 0 -3px -3px; padding: 3px; border-radius: calc(var(--radius-card) - 3px);
   background: color-mix(in srgb, var(--dropdown-bg) 70%, transparent);   /* durchscheinend wie das Popup */
-  box-shadow: 0 calc(-1 * var(--title-h)) color-mix(in srgb, var(--shadow-color) 55%, transparent);
+  box-shadow: 0 calc(-1 * var(--title-h)) color-mix(in srgb, var(--shadow-color) 55%, transparent);   /* Ausnahme: gerichtet */
 }
 .cluster-names { --title-h: 24px; }
 /* Mehr als zwölf Spaces (paged): Fenster über zwölf Zeilen, Knöpfe oben und unten darauf, wo es weitergeht */
@@ -396,14 +396,14 @@ body {
   padding: .25em .2em .25em .50em;
   border-radius: .6em;
   border: .30em dashed rgba(255, 255, 255, .77);
-  box-shadow: .2em -.1em .6em .35em var(--shadow-color);
+  box-shadow: .2em -.1em .6em .35em var(--shadow-color);   /* Ausnahme: gerichtet */
   font-weight: bold;
   font-size: 1.7em;   /* Ausnahme: Logo */
   transition: box-shadow 0.75s ease-out;
 }
 
 .title:hover {
-  box-shadow: .2em -.1em .6em .35em transparent;
+  box-shadow: .2em -.1em .6em .35em transparent;   /* Ausnahme: gerichtet */
   outline: 1px solid var(--grey-40);
 }
 
@@ -486,7 +486,7 @@ body {
   border-radius: 50%;
   background: var(--round-button-bg);
   border: 1px solid var(--border-color);
-  box-shadow: var(--shadow-low);
+  box-shadow: var(--shadow-s);
   cursor: pointer;
   display: flex;
   align-items: center;

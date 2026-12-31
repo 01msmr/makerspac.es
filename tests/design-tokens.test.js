@@ -41,7 +41,7 @@ test('Radien 4 px und „Pille“ sowie die mehrfach genutzten Schatten stehen n
   for (const f of appCss) {
     const css = stripComments(read(f));
     assert.doesNotMatch(css, /border-radius:\s*(4|100|200|999)px;/, `${f}: var(--radius-mini) bzw. var(--radius-pill)`);
-    assert.doesNotMatch(css, /box-shadow:\s*(0(px)? [24]px 8px 1px var\(--shadow-color\)|3px 1px 10px 3px var\(--microtip-shadow-color\));/, `${f}: var(--shadow-…)`);
+    assert.doesNotMatch(css, /box-shadow:\s*3px 1px 10px 3px var\(--microtip-shadow-color\);/, `${f}: var(--shadow-…)`);
     assert.doesNotMatch(css, /(?:transition|animation)[^;{}]*(?<![\d.\w-])0?\.08s/, `${f}: var(--dur-instant)`);
   }
 });
@@ -80,6 +80,19 @@ test('Schriftgrößen: nur die Stufen aus tokens.css, sonst 1em/inherit oder ein
       const sizes = [...line.matchAll(/(?<![-\w])font-size:\s*([^;}]+)/g)].map(m => m[1].replace('!important', '').trim());
       const short = /(?<![-\w])font:\s+(?:[a-z0-9]+\s+)*[0-9.]+(px|em|rem)\b/.test(line);
       if (short || sizes.some(v => !/^(var\(--(fs|icon|close|microtip)-|calc\(var\(|1em$|inherit$)/.test(v))) bad.push(`${f}:${i + 1}`);
+    }
+  }
+  assert.deepEqual(bad, []);
+});
+
+test('Schatten: nur die Stufen aus tokens.css; Linien, Ringe, Innen- und gerichtete Schatten ausgenommen', () => {
+  const dir = new URL('../css/', import.meta.url);
+  const bad = [];
+  for (const f of readdirSync(dir).filter(f => f.endsWith('.css') && f !== 'tokens.css')) {
+    for (const [i, line] of readFileSync(new URL(f, dir), 'utf8').split('\n').entries()) {
+      if (line.includes('Ausnahme:')) continue;
+      const values = [...line.matchAll(/(?<![-\w])box-shadow:\s*([^;}]+)/g)].map(m => m[1].trim());
+      if (values.some(v => !/^(none|var\(--shadow-|0 1px 0 |0 0 0 2px|calc\()|inset/.test(v))) bad.push(`${f}:${i + 1}`);
     }
   }
   assert.deepEqual(bad, []);

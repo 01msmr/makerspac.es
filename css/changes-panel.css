@@ -27,7 +27,7 @@
 }
 
 .changes-day.stuck {
-  box-shadow: 0 -10px 10px 12px var(--head-glow);   /* 12 px ragen seitlich hinaus, sonst läuft er am Fensterrand aus (wie --shadow-up) */
+  box-shadow: 0 -10px 10px 12px var(--head-glow);   /* 12 px ragen seitlich hinaus, sonst läuft er am Fensterrand aus (wie --shadow-up) */   /* Ausnahme: gerichtet */
   clip-path: inset(0 -20px -16px);   /* nur nach unten */
 }
 

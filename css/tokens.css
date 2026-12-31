@@ -21,20 +21,20 @@
   --radius-mini: 4px;     /* Knöpfchen, Häkchen, kleine Marken */
   --radius-pill: 999px;   /* rundum rund, gleich welche Höhe */
 
-  /* Schrift: fünf Stufen zur einen Basis (Browser-Einstellung, 16 px): 11 · 13 · 16 · 20 · 28 px; sonst nur 1em (Wächter design-tokens) */
+  /* Schrift: 11 · 13 · 16 · 20 · 28 px zur Browser-Grundschrift; sonst nur 1em */
   --fs-xs: .6875rem;
   --fs-s: .8125rem;
   --fs-m: 1rem;
   --fs-l: 1.25rem;
   --fs-xl: 1.75rem;
-  /* Symbole 14 · 18 · 22 px: s = bei Text oder in Pille, m = selbst der Knopf, l = große Knöpfe, Flaggen */
+  /* Symbole: s = bei Text/Pille, m = Knopf, l = groß */
   --icon-s: .875rem;
   --icon-m: 1.125rem;
   --icon-l: 1.375rem;
 
-  /* ── Schatten, die mehrfach vorkommen (Farbe wechselt mit Hell/Dunkel: main-layout.css) ── */
-  --shadow-card: 0 4px 8px 1px var(--shadow-color);
-  --shadow-low: 0 2px 8px 1px var(--shadow-color);
+  /* ── Schatten: zwei Stufen (Farbe je Hell/Dunkel: main-layout.css) ── */
+  --shadow-s: 0 1px 4px rgba(0, 0, 0, 0.3);      /* liegt auf der Fläche: Knöpfe, Marken */
+  --shadow-m: 0 4px 12px var(--shadow-color);     /* schwebt darüber: Popup, Karten, Dialoge */
   --shadow-tip: 3px 1px 10px 3px var(--microtip-shadow-color);
 
   /* ── Ebenen (z-index): Leaflet-Panes (400–700) bleiben Leaflet; App-eigene Leiter von unten nach oben ── */

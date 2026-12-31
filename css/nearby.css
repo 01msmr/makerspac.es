@@ -21,7 +21,7 @@
   font-size: var(--fs-s);
   display: flex;
   align-items: center;
-  box-shadow: 0 2px 8px var(--shadow-color);
+  box-shadow: var(--shadow-m);
   white-space: nowrap;
   height: 22px;
   min-width: 22px;
@@ -112,7 +112,7 @@
   color: var(--space-hover-fill);
   font: 600 var(--fs-xs)/13px var(--font-family);
   text-align: center;
-  box-shadow: 0 1px 3px var(--shadow-color);
+  box-shadow: var(--shadow-s);
 }
 
 .nearby-cursor-hint.icon-only b:not(:empty) { display: block; }
@@ -207,14 +207,14 @@
   cursor: grabbing;
   transition: none;
   transform: translate(-50%, -50%) scale(1.1);
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--shadow-m);
   background: var(--space-hover-fill);
 }
 
 /* nur mit Maus: auf Touch bliebe :hover hängen und die Pille liefe dem Finger nach */
 @media (hover: hover) {
   .nearby-radius-pill:not(.dragging):hover {
-    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
+    box-shadow: var(--shadow-m);
     transform: translate(-50%, -50%) scale(1.05);
   }
 }
