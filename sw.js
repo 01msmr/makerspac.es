@@ -150,7 +150,7 @@ const STATIC_ASSETS = [
   '/fonts/Roboto-SemiBold.woff2',
   '/fonts/Roboto-Regular.woff2',
   // FA Fonts
-  '/libs/fontawesome/webfonts/fa-solid-900.woff2',
+  '/libs/fontawesome/webfonts/fa-solid-900.woff2?v=47329019',
   '/libs/fontawesome/webfonts/fa-regular-400.woff2',
   '/libs/fontawesome/webfonts/fa-brands-400.woff2',
 ];
