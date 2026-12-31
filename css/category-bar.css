@@ -74,6 +74,9 @@
   pointer-events: auto;
 }
 
+/* Unter dem × verschwindet die Flagge: ihr Rand bliebe sonst als zweiter Ring sichtbar. Ihr Platz bleibt, nichts rutscht */
+.filter-pill-active:hover > .flag-in-pill { visibility: hidden; }
+
 /* Das Symbol sitzt genau unter dem ×: gleiche Mitte, gleiches Feld */
 .filter-pill-active:has(> .pill-clear-x) > i:first-child { width: 18px; margin-left: -4px; text-align: center; }
 
