@@ -161,6 +161,8 @@ So geht es (`makerspac.es/admin/`, nicht verlinkt, `noindex`):
 3. Übernommen wird automatisch ab 10 `ok`-Vorschlägen oder 1 h nach dem letzten (Cron `auto-apply-spaceapi.yml`, auch bei geschlossenem Tab — GitHub führt Cron-Läufe aber nur unregelmäßig aus, daher im Zweifel **„Übernehmen“** drücken). Beides startet den Workflow `apply-all-issues.yml`: Er prüft Endpoints live, schreibt die Daten, 1 Commit + 1 Deploy. „Abmelden“ löscht den Token aus dem Browser.
 4. Das Label `ok` wird beim ersten Setzen automatisch angelegt (sonst einmalig manuell).
 
+**Bis online:** ab dem Start des Übernahme-Laufs rund 5 Minuten (1 Minute Übernahme, 3–4 Minuten Prüfung und Veröffentlichung), länger, wenn gerade eine andere Veröffentlichung läuft.
+
 ### Weitere Prüfer einladen
 
 1. Person als **Collaborator** hinzufügen (Settings → Collaborators): Rolle **Write** (darf auch „Übernehmen“ und sieht „Probleme“) oder **Triage** (entscheidet nur; übernommen wird automatisch per Cron — falls das Korrigieren am Issue-Body nicht geht, Write vergeben).
