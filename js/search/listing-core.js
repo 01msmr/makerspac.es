@@ -179,6 +179,7 @@ class ListingCore {
             ${streetHtml}
             <div class="listing-item-details listing-city-line"><span class="loc-plz">${flagHtml}${distanceLine && isPhone() ? '' : formattedPlz || ''}</span> <b class="loc-city">${AppConfig.escapeHtml(location.loc.city)}</b>${distanceLineHtml}</div>
           </div>
+          <span class="listing-id">#${location.ID}</span>
           ${meetingIconHtml} <!-- Erst das Heute-Badge -->
           ${workshopsHtml}   <!-- Dann die Workshops (wird per CSS nach rechts geschoben) -->
         </div>

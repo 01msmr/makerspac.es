@@ -300,14 +300,18 @@
   #suggestions-dropdown :nth-child(1 of .listing-item, .mf-ghost-item) { border-top-left-radius: var(--radius-card); }
   #suggestions-dropdown :nth-last-child(1 of .listing-item, .mf-ghost-item) { border-bottom-right-radius: var(--radius-card); }
 
-  /* ID unten rechts im Badge, immer sichtbar (Grundform: listing-core.css) */
-  #suggestions-dropdown .listing-item::after {
-    bottom: 5px;   /* auf der Grundlinie von PLZ und Stadt */
-    right: 3px;
+  /* ID unten rechts im Badge, immer sichtbar (Grundform: listing-core.css); Bezug ist .listing-item-content (content-visibility) */
+  #suggestions-dropdown .listing-id {
+    position: absolute;
+    bottom: 1px;   /* auf der Grundlinie von PLZ und Stadt */
+    right: 0;
+    margin-right: 0;
     min-width: var(--item-icon);
     text-align: center;
-    color: white;
+    line-height: 1;
+    visibility: visible;
     opacity: var(--op-secondary);
+    pointer-events: none;
   }
 
   /* Alle Kind-Elemente: weiß */
@@ -320,8 +324,7 @@
     background: var(--bg-color);
   }
 
-  #suggestions-dropdown .listing-item.active *,
-  #suggestions-dropdown .listing-item.active::after {
+  #suggestions-dropdown .listing-item.active * {
     color: var(--status-color, var(--space-hover));
   }
 

@@ -60,19 +60,19 @@
 }
 
 
-/* ID des Eintrags unten rechts: mit Maus nur am markierten Eintrag (Überfahren, Pfeiltasten), im Raster an jedem (result-list.css) */
-.listing-item::after {
-  content: "#" attr(data-location-id);
-  position: absolute;
-  right: 6px;
-  bottom: 3px;
+/* ID des Eintrags: auf der Zeile von PLZ und Ort, links neben „heute“ und Werkstätten. Mit Maus nur am markierten Eintrag (Überfahren, Pfeiltasten);
+   ihr Platz bleibt frei, damit nichts springt. Im Raster an jedem Eintrag (result-list.css) */
+.listing-id {
+  margin-left: auto;
+  margin-right: 8px;   /* Luft zu „heute“ und Werkstätten */
   font-size: var(--fs-xs);
   font-style: italic;
-  line-height: 1;
-  pointer-events: none;
-  opacity: 0;
+  white-space: nowrap;
+  visibility: hidden;
 }
-.listing-item.active::after { opacity: var(--op-secondary); }
+.listing-item-address-lines, .listing-id { align-self: last baseline; }
+.listing-id ~ .listing-meeting-today, .listing-id ~ .listing-workshops { margin-left: 0; }
+.listing-item.active .listing-id { visibility: visible; opacity: var(--op-secondary); }
 
 /* Content Container */
 .listing-item-content {
