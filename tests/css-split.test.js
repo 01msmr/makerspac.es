@@ -43,6 +43,6 @@ test('4: settings.css und overlay.css stehen nicht als <link> in index.html/embe
 });
 
 test('5: der Kern ist deutlich kleiner als das alte main-components.css (70 KB) und search.css klein bleibt', () => {
-  within(read('css/main-components.css').length, 16_000, 'main-components.css');   // angehoben (Filter-Hinweis mit Kopf und Liste, abgesprochen)
+  within(read('css/main-components.css').length, 17_000, 'main-components.css');   // angehoben (Sprechblasen direkt am Element, abgesprochen)
   within(read('css/search.css').length, 20 * 1024, 'search.css');
 });
