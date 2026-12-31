@@ -564,11 +564,6 @@ class MobileFilterUI {
     activeEntries.sort((a, b) => rank(a) - rank(b));   // Land vorn, Neues rechts (category-filters.js)
 
     const near = appContext.nearbyHeader?.panel.isOpen ? appContext.nearbyHeader : null;   // Orts-Pille des Umkreises; beendet wird er im Panel (×)
-    const field = /** @type {HTMLInputElement|null} */ (document.getElementById('search-bar'));
-    if (field) {
-      field.dataset.hint ??= field.placeholder;
-      field.placeholder = (near && (near.label || near.address?.city) && near.pillPlace()) || field.dataset.hint;
-    }
     const offer = !near && !!appContext.nearbyHeader && !appContext.nearbyHeader.listParts;   // Touch: „Mein Standort“ (mit Maus steht das in der Filterzeile)
     // Handy: Die Eingabezeile ist zu, der Suchbegriff steht deshalb als Pille in der Leiste (Tablet: er steht sichtbar im Suchfeld)
     if ((!activeEntries.length && !near && !offer) || !isMobileUI()) {
@@ -578,11 +573,12 @@ class MobileFilterUI {
       bar.classList.add('is-shown');
       bar.innerHTML = '';
 
-      if (near) {   // Pfeil und × als eine Pille, mit Regler links davor (mobile-filter.css); der Ortsname steht im Suchfeld
+      if (near) {   // Pfeil und × als eine Pille, neben dem Regler (mobile-filter.css); eine eingegebene PLZ oder ein Ort steht darin, dann in eigener Zeile
         const chip = document.createElement('span');
         chip.className = 'mf-chip mf-chip-place';
-        chip.innerHTML = `<span class="mf-chip-go"><i class="${AppConfig.icons.ui.locationArrow}"></i></span><span class="mf-chip-remove"><i class="fas fa-xmark"></i></span>`;
+        chip.innerHTML = `<span class="mf-chip-go"><i class="${AppConfig.icons.ui.locationArrow}"></i> <span class="mf-chip-label"></span></span><span class="mf-chip-remove"><i class="fas fa-xmark"></i></span>`;
         const [go, remove] = /** @type {HTMLElement[]} */ ([...chip.children]);
+        /** @type {HTMLElement} */ (go.lastElementChild).textContent = !near.isOwn && (near.label || near.address?.city) ? near.pillPlace() : '';
         asButton(go);
         asButton(remove, { name: appContext.i18n?.t('close') || 'close' });
         go.addEventListener('click', e => { e.stopPropagation(); near.reactivate(); });

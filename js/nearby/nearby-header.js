@@ -134,11 +134,13 @@ export class NearbyHeader {
     this.center = { lat, lon };   // neues Objekt: die laufende Anfrage beim Ortsdienst gilt nicht mehr, der Ort ist bekannt
     this.address = { street: '', city: `${plz} ${town}` };
     this.label = label;
+    this.isOwn = false;
     this.showPill();
   }
 
   /** @param {number} lat @param {number} lon */
-  showAtCursor(lat, lon) {
+  showAtCursor(lat, lon, isOwn = false) {
+    this.isOwn = isOwn;   // der eigene Standort braucht keinen Ortsnamen in der Pille
     this.label = '';
     this.resetSearch();
     const kept = this.panel.isOpen ? this.radius : 0;
@@ -164,7 +166,7 @@ export class NearbyHeader {
   }
 
   /** Umkreis um den eigenen Standort; mit Maus übernimmt nearest-mode.js @param {number} lat @param {number} lon */
-  startOwn(lat, lon) { this.showAtCursor(lat, lon); }
+  startOwn(lat, lon) { this.showAtCursor(lat, lon, true); }
 
   paintSoon() {
     cancelAnimationFrame(this.paintFrame);

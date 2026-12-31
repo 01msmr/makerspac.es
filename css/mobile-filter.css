@@ -174,7 +174,6 @@
   /* Beim Start kurz ausgeschrieben (offer-chip.js): gefüllt wie ein Filter, dann wieder nur der Pfeil */
   .mf-chip-locate.is-offer { width: auto; margin: 0; padding: 0 4px 0 10px; gap: 6px; background: var(--dropdown-bg); color: var(--space-hover); font-size: var(--fs-s); white-space: nowrap; overflow: hidden; }
   .mf-chip-locate.is-offer .close-btn { font-size: var(--icon-m); }
-  .mf-chip-count { box-sizing: border-box; min-width: var(--nav-col); margin: 0 -3px 0 calc(-1 * var(--nav-col)); padding: 0 2px; text-align: center; color: white; font-size: var(--fs-s); white-space: nowrap; }   /* in der linken Säule, die Pille bündig mit der Liste */
   .mf-chip-go { display: inline-flex; align-items: center; gap: 4px; align-self: stretch; cursor: pointer; }
 
   .mf-chip-label {
@@ -244,12 +243,16 @@
     opacity: 1;
   }
 
-  /* Umkreis ohne weitere Filter: Pfeil und × stehen links vor dem Regler, keine eigene Zeile */
+  .mf-chip-label:empty { display: none; }
+  /* Umkreis ohne weitere Filter: Pfeil (mit eingegebener PLZ / Ort) und × stehen links vor dem Regler, keine eigene Zeile */
   .search-container:has(.nearby-mobile-panel):not(:has(.mf-chip[data-key])) .mobile-active-filters:has(.mf-chip-place) { position: relative; height: 0; min-height: 0; padding: 0; overflow: visible; }
-  .search-container:has(.nearby-mobile-panel):not(:has(.mf-chip[data-key])) .mf-chip-place { position: absolute; bottom: 0; left: calc(4px - var(--nav-col)); z-index: 1; }
+  .search-container:has(.nearby-mobile-panel):not(:has(.mf-chip[data-key])) .mf-chip-place { position: absolute; bottom: 0; left: calc(4px - var(--nav-col)); z-index: 1; gap: 0; --chip-pad: 4px; }
+  .search-container:has(.mf-chip-place):not(:has(.mf-chip[data-key])) .mf-chip-place .mf-chip-remove { padding: 0 2px; margin: 0; }
+  .search-container:has(.mf-chip-place):not(:has(.mf-chip[data-key])) .mf-chip-place .mf-chip-label:not(:empty) { flex: none; width: 3.2em; margin-left: 2px; text-align: center; font-size: var(--fs-s); }
   .search-container:has(.mf-chip-place):not(:has(.mf-chip[data-key])) :is(.dropdown-wrap, .dropdown-main) { overflow: visible; }
   .search-container:has(.mf-chip-place):not(:has(.mf-chip[data-key])) .dropdown-wrap { position: relative; z-index: 1; }   /* die Pille liegt über der Regler-Zeile */
-  .search-container:has(.mf-chip-place):not(:has(.mf-chip[data-key])) .nearby-mobile-panel { padding-left: 62px; padding-bottom: 4px; }
+  .search-container:has(.mf-chip-place):not(:has(.mf-chip[data-key])) .nearby-mobile-panel { padding-left: 54px; padding-bottom: 4px; }
+  .search-container:has(.mf-chip-place):not(:has(.mf-chip[data-key])):has(.mf-chip-label:not(:empty)) .nearby-mobile-panel { padding-left: 101px; }
 
   /* Status-Chip Farben */
   .mf-chip.mf-chip-open   { background: var(--space-open-fill);   }
@@ -278,7 +281,6 @@
 @media (min-width: 600px) and (pointer: coarse) {
   /* Pillen so hoch wie der Umkreis-Regler (nearby.css) */
   .mf-chip { font-size: var(--fs-l); gap: 6px; --chip-pad: 10px; }
-  .mf-chip-count { font-size: var(--fs-m); }
   .mf-chip-go { gap: 6px; }
   .mf-chip-remove { padding: 0 6px 0 3px; }
   .mf-chip-remove i { font-size: var(--icon-m); }
@@ -310,4 +312,14 @@
     overflow: visible;
   }
 }
+}
+
+/* Telefon: neben der Pille ist der Regler innen enger (--pill-edge = halbe Pille + 2, nearby-radius.js) */
+@media (max-width: 599px), (max-width: 767px) and (pointer: fine) {
+  .search-container:has(.mf-chip-place):not(:has(.mf-chip[data-key])) .nearby-mobile-panel { --pill-edge: 24px; }
+  .search-container:has(.mf-chip-place):not(:has(.mf-chip[data-key])) .nearby-mobile-panel .nearby-radius-slider-container { padding: 0 3px; }
+  .search-container:has(.mf-chip-place):not(:has(.mf-chip[data-key])) .nearby-mobile-panel .nearby-radius-track { min-width: 0; padding: 0; }
+  .search-container:has(.mf-chip-place):not(:has(.mf-chip[data-key])) .nearby-mobile-panel .nearby-radius-pill { width: 44px; min-width: 44px; }
+  .search-container:has(.mf-chip-place):not(:has(.mf-chip[data-key])) .nearby-mobile-panel .nearby-radius-label { padding: 0 2px; }
+  .search-container:has(.mf-chip-place):not(:has(.mf-chip[data-key])) .nearby-mobile-panel .nearby-radius-clickarea { width: 34px; }
 }
