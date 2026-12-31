@@ -26,6 +26,8 @@ export function initPopupScale(map) {
   const react = (popup, leaving) => {
     const element = popup.getElement();
     if (!element) return;
+    // Ein Pin, der nur fürs Popup aus dem Kreis geholt war, meldet beim Zurücklegen ein zweites popupclose: nicht noch einmal schrumpfen
+    if (leaving && element.classList.contains('popup-leaving')) return;
     element.classList.toggle('popup-leaving', leaving);   // sofort: ein schwindendes Popup fängt nichts mehr ab
     // Erst wenn Öffnen/Schließen ganz durch ist (Klassen); was dann schon wieder anders ist, bleibt unbewegt.
     // Beim Öffnen misst marker-manager.js noch ein Bild später (Platz, Logo): erst danach verkleinern, sonst misst es das kleine

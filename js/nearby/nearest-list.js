@@ -3,7 +3,7 @@
 
 import AppConfig from '../shared/config.js';
 import { appContext } from '../shared/app-context.js';
-import { MIN_SPACES, RADII, ringOf } from './nearby-radius.js';
+import { RADII, ringOf, startRadius } from './nearby-radius.js';
 
 export const FRAME_KM = RADII[RADII.length - 1];   // größte Stufe; dahinter „> 65 km“
 
@@ -14,10 +14,10 @@ export function radiusCounts(filter, ctx) {
   const candidates = () => filter.lastOnMap ?? appContext.locations ?? [];
   /** Alle aktiven Spaces bis `km`, ohne Rücksicht auf Filter (das „von m“, wie bei den Ländern) */
   const totalWithin = (/** @type {number} */ km) => ctx.at ? filter.json.filter((/** @type {any} */ s) => kmFrom(ctx.at.lat, ctx.at.lng, s) <= km).length : 0;
-  /** Kleinste Größe mit genug Spaces, sonst die größte (auch ohne Treffer) */
+  /** Startwert des Umkreises */
   const autoLimit = (/** @type {number} */ lat, /** @type {number} */ lng) => {
     const near = candidates().map(s => kmFrom(lat, lng, s)), within = (/** @type {number} */ km) => near.filter(d => d <= km).length;
-    return RADII.find(step => within(step) >= MIN_SPACES) ?? FRAME_KM;
+    return startRadius(within);
   };
   /** Grenzen, hinter denen etwas Neues liegt */
   const rings = () => RADII.filter((step, i) => totalWithin(step) > (i ? totalWithin(RADII[i - 1]) : 0));
@@ -39,8 +39,8 @@ export function radiusList(ctx, { choose, previewOn }) {
     const far = ring === Infinity, active = ctx.at?.km === ring;
     head.className = `country-group-header radius-header${active ? ' is-current' : ''}`;
     head.dataset.ring = String(ring);
-    const { caretUp, caretDown, crosshairs } = AppConfig.icons.ui;
-    head.innerHTML = `<div class="country-title-content"><div class="country-filter-button${active ? ' country-filter-active' : ''}">${far ? '' : `<i class="${crosshairs} filter-icon-in-header"></i>`}<span class="country-filter-name radius-title"></span></div>
+    const { caretUp, caretDown, locationArrow } = AppConfig.icons.ui;
+    head.innerHTML = `<div class="country-title-content"><div class="country-filter-button${active ? ' country-filter-active' : ''}">${far ? '' : `<i class="${locationArrow} filter-icon-in-header"></i>`}<span class="country-filter-name radius-title"></span></div>
       <span class="country-count">[${count} ${appContext.i18n?.t('searchResults.of') || 'of'} ${total}]</span></div>
       <div class="country-nav-carets"><i class="${caretUp} country-nav-caret" data-step="-1"></i><i class="${caretDown} country-nav-caret" data-step="1"></i></div>`;
     /** @type {HTMLElement} */ (head.querySelector('.radius-title')).textContent = far ? `> ${FRAME_KM} km` : ctx.t('lcUpTo').replace('{km}', String(ring));

@@ -39,7 +39,7 @@ function placeAt(anchor) {
  */
 function mark(arrow, hits, above) {
   const one = hits.length === 1;
-  if (one) arrow.replaceChildren(Object.assign(document.createElement('i'), { className: AppConfig.icons.ui.crosshairs }));
+  if (one) arrow.replaceChildren(Object.assign(document.createElement('i'), { className: AppConfig.icons.ui.locationArrow }));
   else arrow.textContent = above ? '▴' : '▾';
   if (one) arrow.removeAttribute('aria-haspopup'); else arrow.setAttribute('aria-haspopup', 'listbox');
 }

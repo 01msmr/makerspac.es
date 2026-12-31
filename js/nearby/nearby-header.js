@@ -13,7 +13,7 @@ import { onLongPress } from './long-press.js';
 import { SearchCircle } from './nearby-circle.js';
 import { NearbyHint } from './nearby-hint.js';
 import { NearbyPanel } from './nearby-panel.js';
-import { MIN_SPACES, RADII, circleScope, framing, keptRadius, moveSliderTo, paintBeyond } from './nearby-radius.js';
+import { RADII, circleScope, framing, keptRadius, moveSliderTo, paintBeyond, startRadius } from './nearby-radius.js';
 
 const { defaultRadius } = AppConfig.settings;
 const PHONE_CIRCLE_DELAY_MS = 500;  // Handy: erst Panel + Liste, dann Kreis und Kartenfahrt
@@ -22,7 +22,7 @@ const RADIUS_UPDATE_MS = 170;       // Liste erst neu bauen, wenn die Pille ange
 const LONG_PRESS_GUARD_MS = 1200;   // so lange nach dem langen Tippen zählen contextmenu/click desselben Fingers nicht
 
 /** Umkreis, mit dem die Ansicht öffnet @param {{ distance: number }[]} spaces */
-const autoRadius = (spaces) => RADII.find(r => spaces.filter(s => s.distance <= r).length >= MIN_SPACES) ?? RADII[RADII.length - 1];
+const autoRadius = (spaces) => startRadius(r => spaces.filter(s => s.distance <= r).length);
 
 /** Was die Filter übrig lassen; vor dem ersten Filtern alle @returns {any[]} */
 const candidates = () => appContext.searchFilter?.lastOnMap?.length ? appContext.searchFilter.lastOnMap : appContext.searchFilter?.hasActiveFilters() ? [] : appContext.locations ?? [];

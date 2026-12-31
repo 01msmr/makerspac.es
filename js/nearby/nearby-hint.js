@@ -37,7 +37,7 @@ export class NearbyHint {
     this.el.className = 'nearby-cursor-hint';
     this.el.innerHTML = `
       <div class="hint-icon-wrapper">
-        <i class="${AppConfig.icons.ui.crosshairs}"></i>
+        <i class="${AppConfig.icons.ui.locationArrow}"></i>
       </div>
       <b></b>
       <span>${hintText()}</span>

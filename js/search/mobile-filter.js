@@ -429,7 +429,7 @@ class MobileFilterUI {
   renderLocate() {
     const item = document.createElement('div');
     item.className = 'mf-opt-item mf-opt-locate';
-    item.innerHTML = `<i class="${AppConfig.icons.ui.crosshairs}"></i> <span></span>`;
+    item.innerHTML = `<i class="${AppConfig.icons.ui.locationArrow}"></i> <span></span>`;
     asButton(item);
     item.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -578,7 +578,7 @@ class MobileFilterUI {
         count.textContent = known ? `${near.spacesWithin(near.radius).length} ${appContext.i18n?.t('nearbySpaces.lcAt') || 'bei'}` : '';
         const chip = document.createElement('span');
         chip.className = 'mf-chip mf-chip-place';
-        chip.innerHTML = `<span class="mf-chip-go"><i class="${AppConfig.icons.ui.crosshairs}"></i> <span class="mf-chip-label"></span></span><span class="mf-chip-remove"><i class="fas fa-xmark"></i></span>`;
+        chip.innerHTML = `<span class="mf-chip-go"><i class="${AppConfig.icons.ui.locationArrow}"></i> <span class="mf-chip-label"></span></span><span class="mf-chip-remove"><i class="fas fa-xmark"></i></span>`;
         const [go, remove] = /** @type {HTMLElement[]} */ ([...chip.children]);
         /** @type {HTMLElement} */ (go.lastElementChild).textContent = [known ? near.pillPlace() : '', isPhone() ? '' : `${near.radius} km`].filter(Boolean).join(' · ');   // am Handy steht die Größe am Regler
         asButton(go);
@@ -591,7 +591,7 @@ class MobileFilterUI {
       if (offer) {
         const chip = document.createElement('span');
         chip.className = 'mf-chip mf-chip-locate';
-        chip.innerHTML = `<i class="${AppConfig.icons.ui.crosshairs}"></i>`;
+        chip.innerHTML = `<i class="${AppConfig.icons.ui.locationArrow}"></i>`;
         asButton(chip, { name: appContext.i18n?.t('nearbySpaces.lcLocate') || 'near me' });
         chip.addEventListener('click', e => { e.stopPropagation(); appContext.nearbyHeader?.locate(); });
         bar.appendChild(chip);

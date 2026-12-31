@@ -15,12 +15,12 @@ export function extendFilterBar(ctx, { choose, end, previewOn, hidePreview }) {
   extend(filters, 'active', (old, key) => (key === 'radius' ? (ctx.at ? [String(ctx.at.km)] : []) : old(key)));
   extend(filters, 'toggle', (old, key, option) => (key !== 'radius' ? old(key, option) : choose(Number(option))));
   extend(filters, 'clear', (old, key) => (key === 'radius' ? end() : old(key)));   // × der Pille: Kreis und Ort
-  extend(bar, 'activeHtml', (old, key, ...args) => (key !== 'radius' ? old(key, ...args) : `<i class="${AppConfig.icons.ui.crosshairs}"></i>${ctx.at ? ` ${ctx.at.place ? `${AppConfig.escapeHtml(ctx.at.place)} · ` : ''}${ctx.at.km} km` : ''}`));   // wie die anderen: beim Überfahren sitzt das × über dem Symbol
+  extend(bar, 'activeHtml', (old, key, ...args) => (key !== 'radius' ? old(key, ...args) : `<i class="${AppConfig.icons.ui.locationArrow}"></i>${ctx.at ? ` ${ctx.at.place ? `${AppConfig.escapeHtml(ctx.at.place)} · ` : ''}${ctx.at.km} km` : ''}`));   // wie die anderen: beim Überfahren sitzt das × über dem Symbol
   extend(bar, 'optionHtml', (old, key, option) => (key === 'radius'
     ? `<span>${ctx.t('lcUpTo').replace('{km}', option)}</span> <span class="country-total-count">(${ctx.totalWithin(Number(option))})</span>` : old(key, option)));
 
   // Fadenkreuz-Pille vorn in der Filterzeile
-  bar.extra.push({ key: 'radius', icon: AppConfig.icons.ui.crosshairs, label: 'radius', fallback: 'radius' });
+  bar.extra.push({ key: 'radius', icon: AppConfig.icons.ui.locationArrow, label: 'radius', fallback: 'radius' });
   extend(bar, 'pill', (old, category, value) => {
     const pill = old(category, value);
     if (category.key !== 'radius') return pill;
@@ -36,7 +36,7 @@ export function extendFilterBar(ctx, { choose, end, previewOn, hidePreview }) {
     if (!menu) return;
     const own = document.createElement('div');
     own.className = `filter-popover-item${ctx.at?.own ? ' active' : ''}`;
-    own.innerHTML = `<i class="${AppConfig.icons.ui.crosshairs}"></i> <span></span>`;
+    own.innerHTML = `<i class="${AppConfig.icons.ui.locationArrow}"></i> <span></span>`;
     /** @type {HTMLElement} */ (own.lastElementChild).textContent = ctx.t('lcLocate');
     asButton(own, { pressed: !!ctx.at?.own });
     own.addEventListener('click', () => { menu.remove(); header.locate(); });

@@ -50,7 +50,7 @@ const ICONS = {
   ui: {
     bookmarkFilled:  'fas fa-bookmark',
     bookmarkOutline: 'far fa-bookmark',
-    crosshairs:      'fas fa-crosshairs',
+    locationArrow:      'fas fa-location-arrow',
     close:           'fas fa-times',
     settings:        'fas fa-cog',
     search:          'fas fa-search',

@@ -7,6 +7,8 @@ import AppConfig, { PIN_WIDTH, PIN_GEOMETRY } from '../shared/config.js';
 
 // ── Regeln des Umkreises: EINE Definition für Maus, Handy und Tablet ──
 export const { radiusOptions: RADII, radiusMinSpaces: MIN_SPACES } = AppConfig.settings;
+/** Start: 25 km (defaultRadius); liegen dort zu wenige Spaces, MUSS die nächste Stufe mit genug her, sonst die größte @param {(km: number) => number} within Spaces bis km */
+export const startRadius = (within) => RADII.find(step => step >= AppConfig.settings.defaultRadius && within(step) >= MIN_SPACES) ?? RADII[RADII.length - 1];
 /** Abschnitt einer Entfernung: kleinste Stufe, in der sie liegt; dahinter Infinity @param {number} km */
 export const ringOf = (km) => RADII.find(step => km <= step) ?? Infinity;
 
