@@ -5,7 +5,7 @@
 //   Network-First → HTML (immer aktuelle Version)
 
 // Strategie-Update: status.json → Network-First (immer aktuell); Rest s.o.
-const VERSION = 'v377'; // Deploy-Bot erhöht sie bei JEDEM Deploy mit geänderten App-Dateien → neues sw.js → Geräte installieren neu + „Veraltet“-Hinweis
+const VERSION = 'v378'; // Deploy-Bot erhöht sie bei JEDEM Deploy mit geänderten App-Dateien → neues sw.js → Geräte installieren neu + „Veraltet“-Hinweis
 const TILES_VERSION = 'v1'; // Kartenkacheln unabhängig von VERSION: ein Deploy löscht sie NICHT (nur bei geänderter Kachel-Strategie von Hand erhöhen)
 const CACHE_STATIC = `ms-static-${VERSION}`;
 const CACHE_DATA = `ms-data-${VERSION}`;
@@ -16,24 +16,24 @@ const STATIC_ASSETS = [
   '/',
   '/index.html',
   // App CSS
-  '/css/tokens-WKLHDHY5.css',
-  '/css/main-layout-V2G45QPA.css',
-  '/css/main-components-OSSEVDDI.css',
-  '/css/popup-YGHQV6IE.css',
+  '/css/tokens-MJQUBK2U.css',
+  '/css/main-layout-KEU5XVDW.css',
+  '/css/main-components-OPS62AZJ.css',
+  '/css/popup-43CW3S43.css',
   '/css/greeting-TUSIYLBJ.css',
-  '/css/settings-Q3ZUNQVT.css',
-  '/css/overlay-UFBRS6CL.css',
-  '/css/space-form-view-ZLUDUNSQ.css',
+  '/css/settings-EY2DNJ6N.css',
+  '/css/overlay-QGVOGTNL.css',
+  '/css/space-form-view-6YUQLLDI.css',
   '/css/changes-panel-WD5G2EWU.css',
   '/css/main-responsive-EDA7Q2V7.css',
   '/css/listing-core-X4JR5IKJ.css',
-  '/css/search-DWGFJ3RJ.css',
-  '/css/result-list-II2JP5IJ.css',
-  '/css/category-bar-6TSQQKNT.css',
+  '/css/search-3O47TOSI.css',
+  '/css/result-list-OP5RFS4X.css',
+  '/css/category-bar-JKHFT4P3.css',
   '/css/mobile-filter-E7Q76ULR.css',
-  '/css/nearby-T54BYHNN.css',
+  '/css/nearby-EQWP7IP4.css',
   '/css/nearest-mode-BWRFL5NW.css',
-  '/css/place-picker-U3J3JROQ.css',
+  '/css/place-picker-UBSL7RJL.css',
   '/css/close-button-Y2GDAPDU.css',
   '/css/search-pills-WHNDWZ2I.css',
   // Libs CSS
@@ -52,7 +52,7 @@ const STATIC_ASSETS = [
   // → not precached here; SW caches them on first fetch via cacheFirst fallback
   '/libs/qrcode.min.js',
   // App JS
-  '/js/place-picker-5VZLHEG7.js',
+  '/js/place-picker-ZMVFWL6Y.js',
   '/js/nearest-mode-JZRP2NC3.js',
   '/js/nearby-header-WXCHDPWZ.js',
   '/js/chunk-GTMG7LYS.js',
@@ -61,7 +61,7 @@ const STATIC_ASSETS = [
   '/js/smooth-zoom-D7GJLNYL.js',
   '/js/popup-scale-LVHE6KJC.js',
   '/js/favorite-greeting-T5ZHO4DF.js',
-  '/js/map-K7YGQRKN.js',
+  '/js/map-6WJ5IBFI.js',
   '/js/map/tile-loader-S5UPQJFU.js',
   '/js/chunk-YRL2P3AG.js',
   '/js/extras/update-notice-ORZLYHBC.js',
@@ -69,8 +69,8 @@ const STATIC_ASSETS = [
   '/js/chunk-S5NBMGUI.js',
   '/js/chunk-JD5VFXVE.js',
   '/js/push-notify-IJ4CKNLP.js',
-  '/js/settings-menu-E22ZFNQX.js',
-  '/js/chunk-TZDZ7XAN.js',
+  '/js/settings-menu-JXGUZI64.js',
+  '/js/chunk-QIZRWNT7.js',
   '/js/chunk-Y6BYSTQ4.js',
   '/js/chunk-LGYCSCDF.js',
   '/js/chunk-766QOMGU.js',
