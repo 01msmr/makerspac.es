@@ -5,7 +5,7 @@
 //   Network-First → HTML (immer aktuelle Version)
 
 // Strategie-Update: status.json → Network-First (immer aktuell); Rest s.o.
-const VERSION = 'v387'; // Deploy-Bot erhöht sie bei JEDEM Deploy mit geänderten App-Dateien → neues sw.js → Geräte installieren neu + „Veraltet“-Hinweis
+const VERSION = 'v388'; // Deploy-Bot erhöht sie bei JEDEM Deploy mit geänderten App-Dateien → neues sw.js → Geräte installieren neu + „Veraltet“-Hinweis
 const TILES_VERSION = 'v1'; // Kartenkacheln unabhängig von VERSION: ein Deploy löscht sie NICHT (nur bei geänderter Kachel-Strategie von Hand erhöhen)
 const CACHE_STATIC = `ms-static-${VERSION}`;
 const CACHE_DATA = `ms-data-${VERSION}`;
@@ -17,9 +17,9 @@ const STATIC_ASSETS = [
   '/index.html',
   // App CSS
   '/css/tokens-6IZPI2A6.css',
-  '/css/main-layout-XFEJJJYU.css',
+  '/css/main-layout-COFNRFOG.css',
   '/css/colors-dark-RHYVVG5F.css',
-  '/css/main-components-DU7IQA4J.css',
+  '/css/main-components-VAQ4QDWA.css',
   '/css/popup-U6C3NPW2.css',
   '/css/greeting-YJPHZUHU.css',
   '/css/settings-B2L57XRG.css',
@@ -54,23 +54,23 @@ const STATIC_ASSETS = [
   '/libs/qrcode.min.js',
   // App JS
   '/js/place-picker-D23KFXBA.js',
-  '/js/nearest-mode-XJB7EJTQ.js',
-  '/js/nearby-header-NREGTUWQ.js',
+  '/js/nearest-mode-ZSLUFF4R.js',
+  '/js/nearby-header-NKZ3JAK7.js',
   '/js/chunk-ENBAM4US.js',
   '/js/popup-morph-F6T6G4NK.js',
   '/js/demo-mode-4LVHMRHS.js',
   '/js/smooth-zoom-D7GJLNYL.js',
   '/js/popup-scale-6DDGS7VN.js',
   '/js/favorite-greeting-27HDNMPF.js',
-  '/js/map-CTGQKO3G.js',
+  '/js/map-ATL7M2E5.js',
   '/js/map/tile-loader-S5UPQJFU.js',
   '/js/chunk-YRL2P3AG.js',
   '/js/extras/update-notice-BFUFXTVM.js',
-  '/js/embed-overlay-JEGPOP7K.js',
+  '/js/embed-overlay-RLZLFAX4.js',
   '/js/chunk-S5NBMGUI.js',
   '/js/push-notify-KWXFOWOZ.js',
-  '/js/settings-menu-UJPKASP3.js',
-  '/js/chunk-2WF4NXK5.js',
+  '/js/settings-menu-SCZFC2FW.js',
+  '/js/chunk-AVEDN6ZP.js',
   '/js/chunk-ZEXQWXQS.js',
   '/js/chunk-LGYCSCDF.js',
   '/js/error-overlay-EPEKCJMT.js',
