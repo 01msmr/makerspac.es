@@ -1,7 +1,7 @@
 // dropdown-pager.js — Seitenweises Blättern im Dropdown-Grid (Phone/Tablet)
 //
 // Zuständig für: Auffüllen der letzten Zeile (Raster, Nummern, Snap-Punkte: result-list.css), Hoch/Runter-Buttons
-// (1× Seite, 2× 4 Seiten, 3× zum Rand), Mausrad, Fast-Scroll-Erkennung per Touch und die Rand-Indikatoren.
+// (1× Seite, 2× 4 Seiten, 3× ein Land zurück / weiter, sonst zum Rand), Mausrad, Fast-Scroll-Erkennung per Touch und die Rand-Indikatoren.
 // Das Filter-Pane und die Chip-Leiste liegen in mobile-filter.js. Grid-Maße: layout-mode.js (`gridSpec`).
 
 import { isMobileUI, isTablet, currentGridSpec } from '../shared/layout-mode.js';
@@ -28,6 +28,7 @@ class DropdownPager {
     this._scrollRaf = null;          // laufende programmatische Scroll-Animation
     this._scrollTarget = null;
     this._scrollingToEnd = false;    // Triple-Klick-Animation zum Rand läuft
+    this._tapStart = 0;              // Scroll-Stand vor dem ersten Tipp einer Folge
     this._touchFastDir = null;       // Fast-Scroll bereits ausgelöst (pro Geste einmal)
     this._scrollLastTop = null;
     this._scrollSessionDir = null;
@@ -161,14 +162,16 @@ class DropdownPager {
     const icon = navIcon(direction);
 
     if (count === 1) {
+      this._tapStart = this._scrollTarget ?? dropdownEl()?.scrollTop ?? 0;
       this._scrollPages(sign);
     } else if (count === 2) {
       this._scrollPages(sign * PAGES_PER_DOUBLE_CLICK);
-    } else { // Triple-Klick: an den Rand springen, to-line-Icon während der Animation halten
-      this._scrollingToEnd = true;
-      if (icon) icon.className = `fas ${NAV_ICONS[direction][2]}`;
+    } else { // Triple-Klick: ein Land zurück / weiter; gibt es keines, an den Rand (to-line-Icon während der Animation halten)
       const dropdown = dropdownEl();
-      if (dropdown) this._smoothScroll(dropdown, direction === 'up' ? 0 : dropdown.scrollHeight, direction === 'up' ? 500 : 600);
+      const next = dropdown && this._countryTop(dropdown, sign);
+      this._scrollingToEnd = next === null;
+      if (next === null && icon) icon.className = `fas ${NAV_ICONS[direction][2]}`;
+      if (dropdown) this._smoothScroll(dropdown, next ?? (direction === 'up' ? 0 : dropdown.scrollHeight), direction === 'up' ? 500 : 600);
       this._navClickCounts[direction] = 0;
       this._scheduleNavReset(direction);
       return;
@@ -176,6 +179,14 @@ class DropdownPager {
 
     if (icon) icon.className = `fas ${NAV_ICONS[direction][count - 1]}`;
     this._scheduleNavReset(direction);
+  }
+
+  /** Scroll-Stand der Länderzeile gleich davor / danach, vom Stand vor dem ersten Tipp aus; nie reihum @returns {number | null} */
+  _countryTop(dropdown, sign) {
+    const zero = dropdown.getBoundingClientRect().top - dropdown.scrollTop, from = this._tapStart ?? 0;
+    const max = dropdown.scrollHeight - dropdown.clientHeight;   // die letzten Länder kommen nicht bis ganz nach oben
+    const tops = [...dropdown.querySelectorAll('.country-header')].map(el => Math.min(max, Math.round(el.getBoundingClientRect().top - zero)));
+    return (sign > 0 ? tops.find(top => top > from + 1) : tops.reverse().find(top => top < from - 1)) ?? null;
   }
 
   _scheduleNavReset(direction) {
@@ -217,20 +228,55 @@ class DropdownPager {
 
   // ── Raster ──────────────────────────────────────────────────────────────
 
-  /** Füllt die letzte Zeile mit leeren Kacheln auf. Linien, Ecken, Nummern und Seitenanfänge macht das CSS (result-list.css „Raster“). */
+  /** Raster aus Einträgen und Länderzeilen: füllt vor jeder Länderzeile und am Ende die Zeile auf und kennzeichnet Linien, Ecken und Seitenanfänge (result-list.css „Raster“) */
   fillLastRow(dropdown) {
-    const ghosts = dropdown.querySelectorAll('.mf-ghost-item');
-    const { cols } = currentGridSpec();
-    const missing = isMobileUI() ? (cols - (dropdown.querySelectorAll('.listing-item').length % cols)) % cols : 0;
-    // schon passend und am Ende: nichts anfassen (jede Änderung weckt den MutationObserver)
-    if (ghosts.length === missing && (missing === 0 || ghosts[missing - 1] === dropdown.lastElementChild)) return;
-    ghosts.forEach(el => el.remove());
-    for (let g = 0; g < missing; g++) {
-      const ghost = document.createElement('div');
-      ghost.className = 'mf-ghost-item';
-      dropdown.appendChild(ghost);
-    }
+    dropdown.querySelectorAll('.mf-ghost-item').forEach(el => el.remove());
+    const cells = [...dropdown.querySelectorAll('.listing-item, .country-header')];
+    dropdown.querySelectorAll(GRID_CLASSES.map(c => `.${c}`).join()).forEach(el => el.classList.remove(...GRID_CLASSES));
+    if (!isMobileUI()) return;
+    const { cols, rowsPerPage } = currentGridSpec();
+    gridLayout(cells.map(el => el.classList.contains('country-header')), cols, rowsPerPage).forEach(({ index, before, classes }) => {
+      let el = cells[index];
+      if (before !== undefined) {   // Füll-Kachel
+        el = document.createElement('div');
+        el.className = 'mf-ghost-item';
+        dropdown.insertBefore(el, cells[before] ?? null);
+      }
+      if (classes.length) el.classList.add(...classes);
+    });
   }
+}
+
+const GRID_CLASSES = ['grid-page-start', 'grid-col-end', 'grid-row-end', 'grid-top-right', 'grid-bottom-left'];
+
+/**
+ * Lage aller Zellen: eine Länderzeile ist eine ganze Zeile, die Zeile davor wird aufgefüllt.
+ * @param {boolean[]} heads je Element: ist es eine Länderzeile? @param {number} cols @param {number} rowsPerPage
+ * @returns {{index?: number, before?: number, classes: string[]}[]} `index` = vorhandenes Element, `before` = Füll-Kachel vor diesem Element
+ */
+export function gridLayout(heads, cols, rowsPerPage) {
+  /** @type {{index?: number, before?: number, head: boolean, row: number, col: number}[]} */
+  const cells = [];
+  let row = 0, col = 0;
+  const fill = (/** @type {number} */ before) => {
+    if (!col) return;
+    while (col < cols) cells.push({ before, head: false, row, col: col++ });
+    row++; col = 0;
+  };
+  heads.forEach((head, index) => {
+    if (head) { fill(index); cells.push({ index, head, row: row++, col: 0 }); return; }
+    cells.push({ index, head, row, col });
+    if (++col === cols) { row++; col = 0; }
+  });
+  fill(heads.length);
+  const last = cells.length ? cells[cells.length - 1].row : 0;
+  return cells.map(({ index, before, head, row: r, col: c }) => ({ index, before, classes: [
+    r % rowsPerPage === 0 && c === 0 && 'grid-page-start',
+    (head || c === cols - 1) && 'grid-col-end',
+    r === last && 'grid-row-end',
+    r === 0 && (head || c === cols - 1) && 'grid-top-right',
+    r === last && c === 0 && 'grid-bottom-left',
+  ].filter(x => typeof x === 'string') }));
 }
 
 export { DropdownPager };
