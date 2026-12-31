@@ -13,31 +13,32 @@ export const STATUS_ANY = 'status-any';
 
 /** @type {Record<string, { icon: string, options: string[], iconOnly?: boolean, multiSelect?: boolean }>} */
 export const FILTER_CATEGORIES = {
-  style: {
-    icon: 'fas fa-people-group',
-    options: ['for all', 'for students & youth', 'commercial'],
+  // Die Reihenfolge hier ist die der Filter-Leiste (category-bar.js) und des Filters am Handy (mobile-filter.js)
+  country: {
+    icon: 'fas fa-flag',
+    options: [], // Wird dynamisch befüllt
   },
   doorState: {
     icon: 'fas fa-door-open',
     options: ['open', 'closed', STATUS_ANY],
   },
-  weekly: {
-    icon: 'fas fa-calendar-day',
-    options: ['1', '2', '3', '4', '5', '6', '0'], // Mon–Son
-  },
-  country: {
-    icon: 'fas fa-flag',
-    options: [], // Wird dynamisch befüllt
-  },
-  bookmarks: {
-    icon: 'fas fa-bookmark',
-    options: ['bookmarked'],
-    iconOnly: true,
+  style: {
+    icon: 'fas fa-people-group',
+    options: ['for all', 'for students & youth', 'commercial'],
   },
   workshops: {
     icon: 'fas fa-wrench',
     options: Object.keys(WORKSHOP_TYPES),
     multiSelect: true, // Werkstätten schließen sich nicht aus (mehrere wählbar; UND-Verknüpfung: matchesAllWorkshops in search-filter.js)
+  },
+  weekly: {
+    icon: 'fas fa-calendar-day',
+    options: ['1', '2', '3', '4', '5', '6', '0'], // Mon–Son
+  },
+  bookmarks: {
+    icon: 'fas fa-bookmark',
+    options: ['bookmarked'],
+    iconOnly: true,
   },
 };
 

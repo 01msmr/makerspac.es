@@ -93,6 +93,9 @@ body:has(> .filter-popover) .active-filters-section [role~="tooltip"]::after { o
   background-color: var(--space-hover-fill);
 }
 
+/* Platz einer Kategorie, die gerade filtert (ihre Pille steht in der zweiten Zeile) */
+.filter-pill.filter-pill-slot { opacity: var(--op-disabled); background-color: var(--filter-idle-bg); cursor: default; pointer-events: none; }
+
 .filter-pill-circle {   /* Farbe der Kreise auf der Karte */
   background-color: var(--popup-text);
   color: var(--dropdown-bg);

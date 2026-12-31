@@ -61,14 +61,11 @@ class MobileFilterUI {
   }
 
   getCategories() {
-    return {
-      bookmarks: { icon: 'fas fa-bookmark',           label: appContext.i18n?.t('filter.bookmarks') || 'Favoriten' },
-      style:     { icon: 'fas fa-people-group',       label: appContext.i18n?.t('filter.style')     || 'Style' },
-      doorState: { icon: 'fas fa-door-open',          label: appContext.i18n?.t('filter.status')    || 'Status' },
-      weekly:    { icon: 'fas fa-calendar-day',       label: appContext.i18n?.t('filter.weekly')    || 'Meeting' },
-      workshops: { icon: 'fas fa-wrench',             label: appContext.i18n?.t('filter.workshops') || 'Werkstätten' },
-      country:   { icon: 'fas fa-flag',               label: appContext.i18n?.t('filter.country')   || 'Land' },
-    };
+    const names = { bookmarks: ['bookmarks', 'Favoriten'], style: ['style', 'Style'], doorState: ['status', 'Status'], weekly: ['weekly', 'Meeting'], workshops: ['workshops', 'Werkstätten'], country: ['country', 'Land'] };
+    return Object.fromEntries(Object.entries(AppConfig.filterCategories).map(([key, { icon }]) => {
+      const [label, fallback] = names[/** @type {keyof typeof names} */ (key)];
+      return [key, { icon, label: appContext.i18n?.t(`filter.${label}`) || fallback }];
+    }));
   }
 
   getOptions(key) {

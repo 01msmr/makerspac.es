@@ -10,15 +10,16 @@ import { arrowKeys, asButton } from '../shared/keyboard.js';
 
 const { ui: ICONS } = AppConfig.icons;
 
-/** Reihenfolge in der Leiste; Name = filter.<label> in lang.json */
-const BAR = [
-  { key: 'bookmarks', icon: ICONS.bookmarkFilled, label: 'bookmarks', fallback: 'Bookmarks' },
-  { key: 'style',     icon: ICONS.peopleGroup,    label: 'style',     fallback: 'Style' },
-  { key: 'doorState', icon: ICONS.doorOpen,       label: 'status',    fallback: 'Status' },
-  { key: 'weekly',    icon: ICONS.calendarDay,    label: 'weekly',    fallback: 'Meeting' },
-  { key: 'workshops', icon: ICONS.workshops,      label: 'workshops', fallback: 'Werkstätten' },
-  { key: 'country',   icon: ICONS.flag,           label: 'country',   fallback: 'Country' },
-];
+/** Symbol und Name je Kategorie; Name = filter.<label> in lang.json. Die Reihenfolge kommt aus filter-config.js */
+const LOOK = {
+  country:   { icon: ICONS.flag,           label: 'country',   fallback: 'Country' },
+  doorState: { icon: ICONS.doorOpen,       label: 'status',    fallback: 'Status' },
+  style:     { icon: ICONS.peopleGroup,    label: 'style',     fallback: 'Style' },
+  workshops: { icon: ICONS.workshops,      label: 'workshops', fallback: 'Werkstätten' },
+  weekly:    { icon: ICONS.calendarDay,    label: 'weekly',    fallback: 'Meeting' },
+  bookmarks: { icon: ICONS.bookmarkFilled, label: 'bookmarks', fallback: 'Bookmarks' },
+};
+const BAR = Object.keys(AppConfig.filterCategories).map(key => ({ key, ...LOOK[/** @type {keyof typeof LOOK} */ (key)] }));
 
 /** @param {string} tag @param {string} className @param {(() => void) | null} [onClick] */
 function element(tag, className, onClick) {
@@ -56,7 +57,8 @@ export class CategoryBar {
     if (filters.active('circle').length) pills.push(this.circlePill());
     const active = pills.filter(pill => pill.classList.contains('filter-pill-active'));
     active.sort((a, b) => filters.rank(a.dataset.category ?? '', a.dataset.value) - filters.rank(b.dataset.category ?? '', b.dataset.value));
-    const rows = [pills.filter(pill => !active.includes(pill))];   // erste Zeile: was noch zur Wahl steht
+    // erste Zeile: was noch zur Wahl steht; jede Kategorie behält ihren Platz, eine aktive steht dort ausgegraut
+    const rows = [[...this.extra, ...BAR].map(category => pills.find(pill => pill.dataset.category === category.key && !active.includes(pill)) ?? this.slot(category))];
     if (active.length) {                                          // zweite Zeile: was gerade filtert
       if (active.length > 1) {   // „alles löschen“ davor erst, wenn es mehr entfernt als das × an der einen Pille
         const clearAll = element('div', 'filter-pill filter-pill-clear-all', onClearAll);
@@ -83,6 +85,14 @@ export class CategoryBar {
     asButton(pill, { name: `${filters.label('circle', 'circle')}, ${pill.getAttribute('aria-label')}` });
     pill.innerHTML = `${filters.label('circle', 'circle')} <i class="${ICONS.close}"></i>`;
     return pill;
+  }
+
+  /** Platzhalter einer aktiven Kategorie: sieht aus wie ihre Pille ohne Auswahl, ausgegraut und ohne Funktion @param {typeof BAR[number]} category */
+  slot({ icon }) {
+    const slot = element('div', 'filter-pill filter-pill-passive filter-pill-slot');
+    slot.setAttribute('aria-hidden', 'true');
+    slot.innerHTML = `<i class="${icon}"></i>`;
+    return slot;
   }
 
   /** @param {typeof BAR[number]} category @param {string} [value] nur dieser Wert (Mehrfachauswahl) */
