@@ -41,8 +41,8 @@
 
   /* ── Deckkraft: vier Bedeutungen; sonst nur 0 oder 1. Rückmeldung (Überfahren, Drücken) ist keine Deckkraft, sondern ein Schleier ── */
   --op-faint: .25;            /* sehr blass: Platzhalter im Fokus, nicht gewählt, Logo unter offenem Popup */
-  --op-disabled: .4;          /* gesperrt; Pins außerhalb des Umkreises oder des Filters */
-  --op-muted: .5;             /* gedämpft: Knopf über der Karte in Ruhe, außerhalb des Umkreises */
+  --op-disabled: .4;          /* gesperrt */
+  --op-muted: .5;             /* gedämpft: Knopf über der Karte in Ruhe; außerhalb des Umkreises oder Filters (Liste und Pins) */
   --op-secondary: .65;        /* Nebensache: Hinweis, ×, Pfeil, außerhalb des Umkreises */
   --veil-accent: linear-gradient(rgb(0 0 0 / .3), rgb(0 0 0 / .3));   /* Schleier auf farbigen Knöpfen; auf Flächen: --veil-surface (main-layout.css) */
 
