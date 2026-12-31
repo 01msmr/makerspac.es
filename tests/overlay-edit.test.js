@@ -11,15 +11,13 @@ const editor = read('js/overlay/space-editor.js');
 
 const ORDER = SUPPORTED_LANGS;
 
-test('Über-Reiter: Einleitung in allen Sprachen nennt Öffnungsstatus, Werkstätten, Event-Kalender und die Benachrichtigung zu Treffen der Favoriten (zwei Zeilen), ohne „Live“-Versprechen', () => {
+test('Über-Reiter: Einleitung ist in allen Sprachen ein Satz mit der Marke', () => {
   assert.deepEqual(Object.keys(LANG.about).sort(), [...ORDER].sort());
   for (const lang of ORDER) {
     const text = LANG.about[lang].lead;
-    assert.equal((text.match(/<br>/g) || []).length, 1, `${lang}: zwei Zeilen`);
-    assert.ok(!/live|в прямом|en direct|in tempo reale|real-?time/i.test(text.replace(/(en direct|live)\s*$/i, '')) || lang === 'x', `${lang}: kein Live-Versprechen`);
-    assert.ok(text.includes('makerspac.es'), lang);
+    assert.ok(text.startsWith('makerspac.es') && text.endsWith('.') && !text.includes('<br>'), lang);
   }
-  assert.match(LANG.about.de.lead, /Öffnungsstatus, vorhandenen Werkstätten und dem Link zum Event-Kalender des jeweiligen Ortes\.<br>Favorisiere Deine Lieblingsorte, um Benachrichtigungen zu deren nächsten regelmäßigen Treffen zu /);
+  assert.match(LANG.about.de.lead, /^makerspac\.es ist die interaktive Karte aller Makerspaces, FabLabs und Hackerspaces in Europa\.$/);
 });
 
 test('Über-Reiter: Abschnitt „Was kann die Karte?“ in allen Sprachen mit 9 Punkten (Suchen, Umkreis, Filter, Farben, Treffen, Weg, Favoriten, Anpassen, Mitmachen) direkt unter der Einleitung', () => {
@@ -31,7 +29,8 @@ test('Über-Reiter: Abschnitt „Was kann die Karte?“ in allen Sprachen mit 9 
     assert.ok(a.feat[1].includes('5') && a.feat[1].includes('100'), `${lang}: Umkreis 5–100 km`);
   }
   const panel = aboutPanel(), a = LANG.about.de;
-  assert.ok(panel.indexOf('embed-tab-intro') < panel.indexOf(a.featH) && panel.indexOf(a.featH) < panel.indexOf(a.makerH), 'Reihenfolge: Einleitung, Funktionen, Makerspace …');
+  assert.ok(panel.indexOf('embed-tab-intro') < panel.indexOf(a.featH) && panel.indexOf(a.featH) < panel.indexOf(a.kindsH), 'Reihenfolge: Einleitung, Funktionen, Begriffe');
+  for (const lang of ORDER) assert.equal(LANG.about[lang].kinds.length, 3, `${lang}: drei Begriffe`);
 });
 
 test('Embed-Reiter vollständig übersetzt: embedGuide in allen Sprachen mit identischen Schlüsseln, Markup ohne fest eingebauten englischen Text, Kopier-Knopf übersetzt; Texte kommen aus lang.json (Bundle overlay)', () => {

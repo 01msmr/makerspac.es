@@ -30,17 +30,17 @@ export const newsPanel = () => `
   </div>`;
 
 export function aboutPanel() {
-  const a = { feat: [], ...aboutText() };
+  const a = { feat: [], kinds: [], ...aboutText() };
+  const list = items => items.map(i => `<li>${i}</li>`).join('');
   return brand(`
     <div class="embed-tab-panel" data-tab="about" hidden>
       <p class="embed-tab-intro">${a.sub}</p>
       <p class="embed-tab-lead">${a.lead}</p>
       <h3 class="embed-h3">${a.featH}</h3>
-      <ul class="about-features">${a.feat.map(f => `<li>${f}</li>`).join('')}</ul>
-      <h3 class="embed-h3">${a.makerH}</h3><p>${a.makerP}</p>
-      <h3 class="embed-h3">${a.fablabH}</h3><p>${a.fablabP}</p>
-      <h3 class="embed-h3">${a.hackH}</h3><p>${a.hackP}</p>
-      <h3 class="embed-h3">${a.diffH}</h3><p>${a.diffP}</p>
+      <ul class="about-features">${list(a.feat)}</ul>
+      <h3 class="embed-h3">${a.kindsH}</h3>
+      <ul class="about-features">${list(a.kinds)}</ul>
+      <p>${a.kindsNote}</p>
       <p style="margin-top:24px;"><a href="/" class="embed-cta-link">${a.cta}</a></p>
     </div>`);
 }
