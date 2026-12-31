@@ -17,6 +17,31 @@ function unroll(el, opening) {
   return el.animate(opening ? [hidden, shown] : [shown, hidden], { duration, easing: 'ease-in-out', fill: opening ? 'none' : 'forwards' });
 }
 
+/** Der Länderfilter weicht dem Umkreis: eine Kopie seiner Pille wird von der Vorderkante des Reglers hinausgeschoben und beim Schließen wieder geholt.
+ *  Gleiche Dauer und gleicher Verlauf wie `unroll`, deshalb bleiben beide beieinander.
+ *  Zwischen Reglerkante und Pille bleibt der Abstand, den sie vorher zum Standort-Pfeil hatte.
+ *  @param {HTMLElement} panel @param {HTMLElement} body @param {{ node: HTMLElement, rect: DOMRect, gap: number }[]} chips @param {Animation} motion */
+function push(panel, body, chips, motion) {
+  const frame = panel.getBoundingClientRect(), slider = body.getBoundingClientRect();
+  const { duration, easing } = /** @type {EffectTiming} */ (motion.effect?.getTiming() ?? {});
+  const opening = motion.effect?.getComputedTiming().fill !== 'forwards';
+  for (const { node, rect, gap } of chips) {
+    const middle = rect.top + rect.height / 2;
+    if (middle < frame.top || middle > frame.bottom) continue;   // steht in einer eigenen Zeile
+    node.classList.add('mf-pushed');
+    node.style.setProperty('--push-left', `${rect.left - frame.left}px`);
+    node.style.setProperty('--push-top', `${rect.top - frame.top}px`);
+    panel.append(node);
+    // Versatz der Pille, wenn die Kante bei `at` (0 bis 1) steht; sie beginnt, sobald die Kante den alten Abstand erreicht
+    const shift = (/** @type {number} */ at) => Math.max(0, slider.left + at * slider.width + gap - rect.left);
+    const start = Math.max(0.1, Math.min(1, (rect.left - gap - slider.left) / slider.width));   // schon zu nah: weich aufholen
+    const frames = [0, start, 1].map((at, i) => ({ offset: at, translate: `${i ? shift(at) : 0}px` }));
+    const back = frames.map(f => ({ offset: 1 - f.offset, translate: f.translate })).reverse();
+    const move = node.animate(opening ? frames : back, { duration, easing, fill: 'forwards' });
+    if (opening) move.finished.then(() => node.remove(), () => {});   // beim Schließen geht sie mit dem Panel
+  }
+}
+
 export class NearbyPanel {
   /**
    * @param {{ listingCore: import('../search/listing-core.js').ListingCore, radii: number[],
@@ -30,6 +55,19 @@ export class NearbyPanel {
     this.body = null;
     /** @type {Animation | null} */
     this.leaving = null;
+    /** @type {{ node: HTMLElement, rect: DOMRect, gap: number }[]} */
+    this.chips = [];
+  }
+
+  /** Vor dem Öffnen: die Länder-Pille merken, solange sie noch steht */
+  rememberChips() {
+    this.chips = [...document.querySelectorAll('.mobile-active-filters .mf-chip[data-key="country"]')].map(chip => {
+      const node = /** @type {HTMLElement} */ (chip.cloneNode(true));
+      node.removeAttribute('data-key');   // das CSS zählt Filter-Pillen an diesem Merkmal
+      node.setAttribute('aria-hidden', 'true');
+      const rect = chip.getBoundingClientRect(), arrow = chip.parentElement?.querySelector('.mf-chip-locate')?.getBoundingClientRect();
+      return { node, rect, gap: Math.max(0, rect.left - (arrow?.right ?? rect.left)) };
+    });
   }
 
   get isOpen() { return this.el !== null; }
@@ -49,15 +87,19 @@ export class NearbyPanel {
     const body = /** @type {HTMLElement} */ (this.body);
     body.innerHTML = radiusSliderHtml(this.o.radii, radius, nearest);   // Trefferzahl und × stehen in der Orts-Pille (mobile-filter.js)
     connectSlider(this.el, { radii: this.o.radii, onPick: this.o.onRadius, onGrab: this.o.onGrab });
-    if (opening) unroll(body, true);
+    const motion = opening && unroll(body, true);
+    const panel = this.el;
+    if (motion) queueMicrotask(() => push(panel, body, this.chips, motion));   // erst wenn die Orts-Pille steht, sitzt die Zeile an ihrem Platz
     this.fillList(spaces, radius);
   }
 
-  /** Inhalt hinausrollen, dann `done` (schließt); ein zweiter Aufruf währenddessen tut nichts @param {() => void} done */
-  leave(done) {
+  /** Inhalt hinausrollen, dann `done` (schließt); ein zweiter Aufruf währenddessen tut nichts
+   *  @param {() => void} done @param {boolean} [chipsReturn] kommt der gemerkte Länderfilter wieder? */
+  leave(done, chipsReturn = false) {
     if (this.leaving) return;
     this.leaving = this.body && unroll(this.body, false);
     if (!this.leaving) return done();
+    if (chipsReturn && this.el && this.body) push(this.el, this.body, this.chips, this.leaving);
     this.leaving.finished.then(() => { this.leaving = null; done(); }, () => {});
   }
 

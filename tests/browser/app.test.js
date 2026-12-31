@@ -82,11 +82,13 @@ test('Abläufe', { concurrency: 4 }, async t => {
       await eventually(async () => { const n = await count(page); assert.ok(n > 2 && n < 60, `${n} offene`); });
     }),
 
-    flow('Link auf einen Space: Popup offen, die Liste zeigt sein Land', DESKTOP, { hash: `#/${one.ID}` }, async page => {
+    flow('Link auf einen Space: Popup offen, er ist die Suche; Löschen zeigt wieder alle', DESKTOP, { hash: `#/${one.ID}` }, async page => {
       await page.locator('.leaflet-popup').waitFor();
       assert.ok((await page.locator('.leaflet-popup').innerText()).includes(one.name));
       assert.equal(await page.locator(`${ITEMS}[data-location-id="${one.ID}"]`).count(), 1);
-      assert.equal(await count(page), german.length);
+      await eventually(async () => assert.deepEqual([await count(page), await page.inputValue('#search-bar')], [1, one.name]));
+      await page.fill('#search-bar', '');
+      await eventually(async () => assert.ok(await count(page) >= german.length));
     }),
 
     flow('Eintrag in der Liste anklicken: Popup mit Name und Link zur Website', DESKTOP, { hash: `#/germany/${BIG.toLowerCase()}` }, async page => {
@@ -155,19 +157,11 @@ test('Abläufe', { concurrency: 4 }, async t => {
         await eventually(async () => assert.equal(await page.locator(ITEMS).count(), 1, 'der Tipp macht den Space zur Suche'));
         await dot.waitFor({ state: 'attached' });
         await noSideways(page);
-        // Nach dem Neuladen ist die Liste nicht auf diesen Space eingeschränkt (24.12.: man kam nicht mehr heraus); das × der Länder-Pille zeigt wieder alles
+        // Nach dem Neuladen ist er weiter die Suche (sichtbar im Feld); Löschen zeigt wieder alles (24.12.: man kam nicht mehr heraus)
         await page.reload(); await ready(page);
-        await eventually(async () => assert.deepEqual([await page.locator('.leaflet-popup').count(), await page.locator(ITEMS).count() > 100], [1, true]));
-        const inCountry = await page.locator(ITEMS).count();
-        assert.equal(await page.locator('.filter-pill-clear-all').count(), 0, 'ein Filter: sein × genügt');
-        const chip = page.locator('.mf-chip[data-key="country"]:visible');   // Handy/Tablet: Chip-Leiste
-        if (await chip.count()) await chip.click();
-        else {
-          const country = page.locator('.filter-pill[data-category="country"].filter-pill-active');
-          await country.hover();
-          await country.locator('.pill-clear-x').click();
-        }
-        await eventually(async () => { assert.equal(await hash(page), '#/'); assert.ok(await page.locator(ITEMS).count() > inCountry); });
+        await eventually(async () => assert.deepEqual([await page.locator('.leaflet-popup').count(), await page.locator(ITEMS).count()], [1, 1]));
+        await page.fill('#search-bar', '');
+        await eventually(async () => assert.ok(await page.locator(ITEMS).count() > 100));
         // Schiebt man das Popup unter die Meldung, macht sie Platz; danach ist sie wieder da
         await page.evaluate(() => {   // Pin fest auf die Karte: beim Verschieben darf ihn keine Bündelung schließen, und kein Flug läuft mehr
           const { map, markerById, clusterGroup } = window.app, marker = markerById.get(41);

@@ -272,13 +272,13 @@ test('Filternamen kollidieren mit keinem Land und keiner Stadt', () => {
   assert.deepEqual([...FILTER_LINKS.keys()].filter(n => places.has(n)), []);
 });
 
-test('Link auf einen Space: in der offenen Seite wird er zur Suche, beim Laden nicht; fehlt er in der Liste, zeigt sie sein Land', () => {
+test('Link auf einen Space: er wird zur Suche, auch beim Laden', () => {
   const u = ui();
   const shown = () => [rm._activeCountryFilter, (u.bar.value || undefined), u.styles.size, u.hash()];
   Object.assign(rm, { openLocationPopup: noop, zoomToLocations: noop });
   try {
     u.open('#/2');                                                             // beim Laden
-    assert.deepEqual(shown(), ['Germany', undefined, 0, '#/germany/berlin/2/hackerspace-berlin']);
+    assert.deepEqual(shown(), ['Germany', 'Hackerspace Berlin', 0, '#/germany/berlin/2/hackerspace-berlin']);
     rm.clearLocationURL(2); assert.equal(u.hash(), '#/germany');               // Popup zu
     u.open('#/germany/berlin?laser');
     rm.styleFilterManager.lastFilteredIds = new Set([2]);

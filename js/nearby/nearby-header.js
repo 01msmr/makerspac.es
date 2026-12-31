@@ -182,7 +182,7 @@ export class NearbyHeader {
       searchHeader._skipAutoZoom = true;   // die Karte gehört jetzt dem Umkreis (wie in nearest-mode.js)
       searchHeader.zoomManager?.cancelAutoZoom();
       // VOR clearSearch merken (das löscht ihn): Beim Schließen kommt der Länderfilter zurück, wie mit Maus
-      if (!this.panel.isOpen) this.backCountry = appContext.routingManager?._activeCountryFilter ?? null;
+      if (!this.panel.isOpen) { this.backCountry = appContext.routingManager?._activeCountryFilter ?? null; this.panel.rememberChips(); }
       searchHeader.clearSearch(false, true);   // (shouldFocus=false, silent=true)
       if (searchHeader.searchFilter) searchHeader.searchFilter.circle = null;
       searchHeader.refresh();                  // Pins und `lastOnMap` zeigen jetzt genau die übrigen Filter
@@ -196,7 +196,7 @@ export class NearbyHeader {
 
   hide() {
     if (this.circle.isDragging) return;
-    if (this.panel.isOpen) this.panel.leave(() => this.reset());   // erst rollt der Regler hinaus
+    if (this.panel.isOpen) this.panel.leave(() => this.reset(), !!this.backCountry && !appContext.routingManager?._activeCountryFilter);   // erst rollt der Regler hinaus
     else this.reset();
   }
 

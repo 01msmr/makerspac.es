@@ -331,7 +331,7 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       assert.deepEqual(km, [...km].sort((x, y) => x - y), 'nach Entfernung');
       await page.locator('.mf-chip-place', { hasText: '12345' }).waitFor();
       assert.ok(await page.evaluate(() => [...document.querySelectorAll('#suggestions-dropdown .listing-item')].slice(0, 4).every(item => { const pill = item.querySelector('.listing-dist-pill').getBoundingClientRect(), row = item.getBoundingClientRect(); return pill.top >= row.top && pill.bottom <= row.bottom && pill.right <= row.right; })), 'Entfernung sichtbar, nicht umbrochen oder abgeschnitten');
-      assert.equal(await page.locator('.search-container').getByText('DE', { exact: true }).count(), 0, 'Länderfilter weicht dem Umkreis, auch in der Chip-Leiste');
+      await until(async () => assert.equal(await page.locator('.search-container').getByText('DE', { exact: true }).count(), 0, 'Länderfilter weicht dem Umkreis, auch in der Chip-Leiste'));   // er wird noch hinausgeschoben
       await page.locator('path.nearby-circle-draggable').waitFor({ state: 'attached' });
       await page.waitForTimeout(900);
       assert.ok(await page.evaluate(() => { const { map, nearbyHeader } = window.app; return nearbyHeader.spacesWithin(nearbyHeader.radius).every(s => map.getBounds().contains([s.loc.lat, s.loc.long])); }), 'alle Spaces im Kreis sichtbar; der Kreisrand darf hinausragen');

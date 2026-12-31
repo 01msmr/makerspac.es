@@ -308,7 +308,8 @@
   .search-container:has(.nearby-mobile-panel) .dropdown-wrap { box-shadow: none; }
   .search-container:has(.nearby-mobile-panel) .mobile-active-filters { padding-top: calc(var(--bar-gap) - 2px); }   /* 3 px Rand der Liste, 1 px Überstand der Schiene */
   .nearby-mobile-panel .nearby-radius-slider-container { box-sizing: border-box; }   /* sonst steht die Zeile um 16 px nach rechts über */
-  .nearby-mobile-panel { box-shadow: var(--shadow-up); clip-path: inset(-40px 0 0 0); }   /* der Schatten zur Karte (result-list.css) rückt an die Oberkante der Fläche */
+  .nearby-mobile-panel { position: relative; box-shadow: var(--shadow-up); clip-path: inset(-40px 0 0 0); }   /* der Schatten zur Karte (result-list.css) rückt an die Oberkante der Fläche */
+  .nearby-mobile-panel .mf-pushed { position: absolute; left: var(--push-left); top: var(--push-top); z-index: 1; margin: 0; pointer-events: none; }   /* nearby-panel.js push() */
 
   /* === NEARBY (Mobile): Entfernung am Ende der Ortszeile; im Umkreis gefüllt, außerhalb nur Text und der Eintrag blasser === */
   /* Mit Entfernung nie umbrechen (die zweite Zeile ist abgeschnitten): Reicht der Platz nicht, gibt zuerst die PLZ nach, dann die Stadt */

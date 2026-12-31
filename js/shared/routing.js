@@ -288,10 +288,9 @@ export class RoutingManager {
   }
 
   /**
-   * Link auf einen Space (Meldung, Push, geteilter Link): Karte dorthin, Popup auf. In der offenen Seite (Tipp auf eine Meldung) wird er zur Suche
-   * (Name im Feld, Liste nur er); zurück führen Suche löschen und „‹“. Beim Laden der Seite nicht: die Adresse steht auch nach jedem Popup da,
-   * nach dem Neuladen stünde sonst nur noch er in der Liste.
-   * Kommt er in der aktuellen Liste nicht vor (oder wird die Seite gerade geladen), zeigt sie sein Land — ohne Pin ginge kein Popup auf.
+   * Link auf einen Space (Meldung, Push, geteilter Link, Neuladen): wird zur Suche nach ihm (Name im Feld, Liste nur er), Karte dorthin, Popup auf.
+   * Zurück führen Suche löschen und „‹“.
+   * Kommt er in der aktuellen Liste nicht vor (oder wird die Seite gerade geladen), zeigt sie zuerst sein Land — ohne Pin ginge kein Popup auf.
    */
   showSpace(location, isStart = false) {
     const search = this.searchManager;
@@ -305,7 +304,7 @@ export class RoutingManager {
     }
     search.zoomManager?.cancelAutoZoom();
     const enter = () => {
-      if (!isStart) search.showFound(location);
+      search.showFound(location);
       if (isTouch()) {
         search.zoomManager?.resetUserMoved();
         search.zoomManager?.triggerAutoZoom([location], search._findMarker);
@@ -314,7 +313,7 @@ export class RoutingManager {
       }
     };
     const record = appContext.mapUtils?.recordStep;
-    if (record && !isStart) record(appContext.map, enter, () => this._leaveSpace(before));
+    if (record) record(appContext.map, enter, () => this._leaveSpace(before));
     else enter();
     setTimeout(() => this.openLocationPopup(location), 500);
   }
