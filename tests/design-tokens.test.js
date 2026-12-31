@@ -122,3 +122,9 @@ test('Jede Variable, die JavaScript per token(…) liest, steht in tokens.css', 
   assert.ok(names.includes('dur-rewind'));
   for (const n of names) assert.match(tokens, new RegExp(`--${n}\\s*:`), `--${n} fehlt`);
 });
+
+test('Roboto hat zwei Stärken (400, 600): normaler Text SemiBold, keine 500 und kein zweiter Schriftname', () => {
+  const css = readdirSync(new URL('../css/', import.meta.url)).map(f => read(`css/${f}`)).join('\n') + read('admin/admin.css') + read('admin/spaces.css');
+  assert.doesNotMatch(css, /font-weight:\s*500|Roboto Text/);
+  assert.match(read('css/main-layout.css'), /body \{[^}]*font-weight: 600;/);
+});

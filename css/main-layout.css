@@ -24,6 +24,32 @@
   unicode-range: U+0400-045F, U+0490-0491;
 }
 
+/* Regular (400) für Anschriften und Fließtext; unverändert aus @fontsource/roboto 5 */
+@font-face {
+  font-family: 'Roboto';
+  src: url('../fonts/Roboto-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212;
+}
+@font-face {
+  font-family: 'Roboto';
+  src: url('../fonts/Roboto-Regular-ext.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+1E00-1E9F;
+}
+@font-face {
+  font-family: 'Roboto';
+  src: url('../fonts/Roboto-Regular-cyrillic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0400-045F, U+0490-0491;
+}
+
 /* ═══ FARBEN: HELL UND DUNKEL ═══
    Hier die hellen Werte, die dunklen (je einmal) in css/colors-dark.css. Welche gelten, entscheidet allein das media-Attribut
    ihres <link id="dark-colors">: Gerät (Standard), „Dunkel“ = all, „Hell“ = not all (applyColorScheme in js/shared/colours.js).
@@ -117,21 +143,20 @@ body {
 
 body {
   font-family: var(--font-family);
+  font-weight: 600;
   background-color: var(--bg-color);
   color: var(--text-color);
 }
 
-/* Leichter Text (Regular 400): Anschriften, Einleitung, Hinweise. Eigener Schriftname, weil „Roboto“ nur in SemiBold geladen wird.
-   Dateien unverändert aus @fontsource/roboto 5; geladen erst, wenn die Schrift gebraucht wird */
-@font-face { font-family: 'Roboto Text'; src: url('../fonts/Roboto-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212; }
-@font-face { font-family: 'Roboto Text'; src: url('../fonts/Roboto-Regular-ext.woff2') format('woff2'); font-weight: 400; font-display: swap; unicode-range: U+0100-02BA, U+1E00-1E9F; }
-@font-face { font-family: 'Roboto Text'; src: url('../fonts/Roboto-Regular-cyrillic.woff2') format('woff2'); font-weight: 400; font-display: swap; unicode-range: U+0400-045F, U+0490-0491; }
-.embed-tab-intro, .addspace-note, .listing-item-address-lines, .popup-address-lines { font-family: 'Roboto Text', var(--font-family); font-weight: 400; }
-/* Hervorgehobenes darin (Ort, Marke) in SemiBold */
-.embed-tab-intro b, .listing-item-address-lines b, .popup-address-lines b { font-family: var(--font-family); }
+/* Zwei Stärken: normaler Text SemiBold (body), Anschriften und Fließtext Regular. Hervorgehobenes darin (<b>) wird von selbst SemiBold */
+.embed-tab-intro, .addspace-note, .listing-item-address-lines, .popup-address-lines { font-weight: 400; }
+
+/* Schreibmaschinenschrift bleibt in Regular */
+code, kbd, pre, #zoom-indicator, .search-pill[data-type="tool"], .map-term-tool { font-weight: 400; }
 
 /* Eine Schrift für alles: auch Karte und Formularfelder, die sonst ihre eigene mitbringen */
 .leaflet-container, button, input, select, textarea { font-family: var(--font-family); }
+button, input, select, textarea { font-weight: inherit; }
 
 #map .maplibregl-canvas-container canvas,
 #minimap .leaflet-tile-pane { filter: var(--map-filter); }
