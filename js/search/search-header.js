@@ -72,8 +72,8 @@ export class SearchHeader {
       searchFilter.styleStats?.get(country) ?? this.json.filter(l => l.loc?.country === country).length;
     this.list = new ResultList(this.suggestionsDropdown, {
       listingCore, focusSearch, zfill: this.zfill, onItemClick: location => this.handleItemClick(location),
-      getTerms: () => this.searchTerms(), clearTerms: () => this.clearSearchTerms(),
-      hasFilters: () => searchFilter.hasActiveFilters() || !!appContext.routingManager?._activeCountryFilter, clearFilters: () => this.clearFiltersOnly(),
+      getTerms: () => this.searchTerms(), clearAll: () => this.clearAllFilters(),
+      hasFilters: () => searchFilter.hasActiveFilters() || !!appContext.routingManager?._activeCountryFilter,
     });
     this.categoryBar = new CategoryBar({
       filters: this.filters, before: this.suggestionsDropdown, countInCountry, focusSearch, onClearAll: () => this.clearAllFilters(),
@@ -282,13 +282,6 @@ export class SearchHeader {
     this._leaveLocationRoute();
     this.focusSearchBarIfDesktop();
     this.triggerFilterUpdate();
-  }
-
-  /** Löscht alle Filter samt Land, lässt den Suchtext stehen (Gegenstück zu clearSearchTerms) */
-  clearFiltersOnly() {
-    this.searchFilter?.clearAllStyleFilters();
-    appContext.routingManager?.clearAllPillsAndFilters();   // hebt nur das Land auf und startet den Filterlauf
-    this.afterFilterChange();
   }
 
   /** Suche und Ansicht (Ort, Land) zurücksetzen @param {boolean} [shouldFocus] @param {boolean} [silent] ohne neue Filterung */

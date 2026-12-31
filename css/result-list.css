@@ -80,13 +80,6 @@
   cursor: pointer;
 }
 
-/* zweiter Weg heraus: nur Umriss, damit es einen Hauptknopf gibt */
-.no-results-btn ~ .no-results-btn {
-  border: 2px solid var(--space-hover-fill);
-  background-color: transparent;
-  color: inherit;
-}
-
 .no-results-add {
   padding: 10px 0;
   border: none;

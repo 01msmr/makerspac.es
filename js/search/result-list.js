@@ -32,7 +32,7 @@ export class ResultList {
    * @param {HTMLElement} el
    * @param {{ listingCore: import('./listing-core.js').ListingCore, zfill: (plz: string | number, country: string) => string,
    *           onItemClick: (location: MakerSpace) => void, focusSearch: () => void,
-   *           getTerms: () => string[], clearTerms: () => void, hasFilters: () => boolean, clearFilters: () => void }} o
+   *           getTerms: () => string[], hasFilters: () => boolean, clearAll: () => void }} o
    */
   constructor(el, o) {
     this.el = el;
@@ -70,17 +70,18 @@ export class ResultList {
 
   /** Kein Treffer: sagen, woran es liegt, und den Weg heraus anbieten (nur Knöpfe, die auch etwas ändern) */
   emptyMessage() {
-    const { getTerms, clearTerms, hasFilters, clearFilters } = this.o;
+    const { getTerms, hasFilters, clearAll } = this.o;
     const t = (/** @type {string} */ key) => appContext.i18n?.t(`searchResults.${key}`) || key;
     const box = Object.assign(document.createElement('div'), { className: 'no-results' });
     box.setAttribute('role', 'status');
     const terms = getTerms();
     box.append(Object.assign(document.createElement('p'), { textContent: t('noResults') + (terms.length ? `: ${terms.join(', ')}` : '') }));
-    for (const [isUseful, key, action] of /** @type {[boolean, string, () => void][]} */ ([[terms.length > 0, 'clearTerms', clearTerms], [hasFilters(), 'clearFilters', clearFilters]])) {
-      if (!isUseful) continue;
-      const button = Object.assign(document.createElement('button'), { type: 'button', className: 'no-results-btn', textContent: t(key) });
-      button.addEventListener('click', e => { e.stopPropagation(); action(); });
-      box.append(button);
+    if (terms.length || hasFilters()) {   // Suchbegriff und Filter in einem Schritt
+      const button = Object.assign(document.createElement('button'), { type: 'button', className: 'no-results-btn', textContent: t('clearAll') });
+      button.addEventListener('click', e => { e.stopPropagation(); clearAll(); });
+      const hint = document.createElement('p');
+      hint.append(`${t('lessIsMore')} `, button);
+      box.append(hint);
     }
     const add = Object.assign(document.createElement('button'), { type: 'button', className: 'no-results-add', textContent: t('addSpace') });
     add.addEventListener('click', e => { e.stopPropagation(); openOverlayTab('addspace'); });

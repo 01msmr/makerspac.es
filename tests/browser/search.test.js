@@ -250,7 +250,7 @@ test('Such-Kopf', { concurrency: 4 }, async t => {
         assert.ok(lats.length > 100);
         assert.deepEqual(lats, lats.toSorted((a, b) => b - a));
       }),
-      flow(`${name}: Kein Treffer: Grund und Auswege; „Suchfilter löschen“ behält die Suche, „Suchbegriff löschen“ zeigt wieder alles`, device, async page => {
+      flow(`${name}: Kein Treffer: Grund und Ausweg; „alle löschen“ nimmt Suchbegriff und Filter weg`, device, async page => {
         const message = page.locator('.no-results'), type = text => page.evaluate(text => {
           const { searchHeader } = window.app; searchHeader.searchBar.value = text; searchHeader.handleSearchInput();
         }, text);
@@ -258,12 +258,10 @@ test('Such-Kopf', { concurrency: 4 }, async t => {
         await until(async () => assert.match(page.url(), /laser/));
         await type('gibtsnicht');
         await until(async () => assert.match(await message.innerText(), /^Keine Treffer: gibtsnicht/));
-        assert.equal(await message.locator('.no-results-btn').count(), 2);
-        await message.locator('button', { hasText: 'Suchfilter löschen' }).click();
-        await until(async () => assert.equal(await message.locator('.no-results-btn').count(), 1));
-        assert.doesNotMatch(page.url(), /laser|germany/);
-        await message.locator('button', { hasText: 'Suchbegriff löschen' }).click();
+        assert.equal(await message.locator('.no-results-btn').count(), 1);
+        await message.locator('button', { hasText: 'alle löschen' }).click();
         await until(async () => assert.equal(await count(page), spaces().length));
+        assert.doesNotMatch(page.url(), /laser|germany/);
         assert.equal(await message.count(), 0);
         await type('gibtsnicht');
         await message.locator('.no-results-add').click();   // dritter Weg: fehlenden Space eintragen
