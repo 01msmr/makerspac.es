@@ -10,7 +10,7 @@ import { initLocationMap } from './location-map.js';
 import { t } from './overlay-texts.js';
 import { WORKSHOPS } from './space-form-view.js';
 import { isoDate, linkTextOf } from '../shared/submission-check.js';
-import { anonymousAvailable, submitSpace, completeUrls } from './space-submit.js';
+import { nudgeQueue, restoreDraft, submitSpace, completeUrls } from './space-submit.js';
 
 // ─── Space suchen ─────────────────────────────────────────────────────────────
 
@@ -171,6 +171,7 @@ export function initSpaceEditor(panel) {
     if (!data) return;
     fillFromEnrichment(form, data[space.ID] ?? {});
     edit.snapshot = takeSnapshot(form);
+    restoreDraft(form, space.ID);   // nach dem Vergleichsstand: die Änderung zählt weiter als Änderung
   }
 
   /** Modus kommt vom Reiter: „edit“ zeigt erst die Suche, das Formular nach der Auswahl */
@@ -192,6 +193,7 @@ export function initSpaceEditor(panel) {
     enrichWarning.hidden = true;
     submitBtn.textContent = t('submitBtn', 'Send suggestion');
     showEmptyForm();
+    restoreDraft(form, null);
   }
 
   // ── Suchfeld ──
@@ -224,11 +226,7 @@ export function initSpaceEditor(panel) {
 
   prefillLinkText(form);
   form.addEventListener('change', () => completeUrls(form));
-  // Geht Einsenden ohne Konto, entfällt der Satz „du brauchst GitHub“
-  anonymousAvailable().then(ok => {
-    const note = form.closest('.embed-tab-panel')?.querySelector('.addspace-note');
-    if (ok && note) note.textContent = t('allRequired', 'All fields not marked “optional” are required.');
-  });
+  nudgeQueue();
   form.addEventListener('submit', e => { e.preventDefault(); submitSpace(form, edit, openedAt); });
   return { setEditMode, chooseSpace };
 }

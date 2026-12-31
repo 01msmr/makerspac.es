@@ -34,7 +34,7 @@ let token = '';
 try { token = localStorage.getItem(STORE.adminPat) || ''; } catch { /* privater Modus */ }
 
 /** ok = freigegebene, noch nicht übernommene Vorschläge (alle Arten): Anzahl + Zeitpunkt des jüngsten · list = offener Reiter: 'spaces', 'problems' oder eine Listen-Gruppe */
-const state = { decidedNew: new Set(), rejectedNew: [], ok: { count: 0, last: 0 }, dataSha: '', dataAt: 0, problems: { runs: [], stuck: [] }, me: null, list: null, inboxItems: [], locations: new Map(), enrichment: {}, busy: false };
+const state = { decidedNew: new Set(), rejectedNew: [], ok: { count: 0, last: 0 }, dataSha: '', dataAt: 0, problems: { runs: [], stuck: [], waiting: 0 }, me: null, list: null, inboxItems: [], locations: new Map(), enrichment: {}, busy: false };
 
 async function gh(path, { method = 'GET', body } = {}) {
   const res = await fetch(`${API}${path}`, {
@@ -363,21 +363,23 @@ async function showList(key) {
 }
 
 // ─── Probleme-Reiter: fehlgeschlagene Läufe + hängende ok-Issues (Anzeige + Links) ───
-const problemCount = () => state.problems.runs.length + state.problems.stuck.length;
+const problemCount = () => state.problems.runs.length + state.problems.stuck.length + (state.problems.waiting ? 1 : 0);
 
 async function loadProblems() {
   const since = new Date(Date.now() - 24 * 3600e3).toISOString();
   const data = await gh(`/repos/${REPO}/actions/runs?per_page=100&created=%3E${encodeURIComponent(since)}`);
   state.problems.runs = failedRuns(data.workflow_runs || [], Date.now());
   state.problems.stuck = stuckOk(state.inboxItems, Date.now());
+  // Einsendungen, die der Server nicht an GitHub weiterreichen konnte (submit/issue.php); der Aufruf versucht es zugleich erneut
+  state.problems.waiting = await fetch('../submit/issue.php').then(r => r.json()).then(j => Number(j.waiting) || 0).catch(() => 0);
 }
 
 function renderProblems() {
   const box = $('inbox');
   box.replaceChildren();
-  const { runs, stuck } = state.problems;
-  box.append(Object.assign(document.createElement('h2'), { textContent: `Probleme (${runs.length + stuck.length})` }));
-  if (!runs.length && !stuck.length) { box.append('Alles in Ordnung — keine fehlgeschlagenen Läufe, keine hängenden Vorschläge.'); return; }
+  const { runs, stuck, waiting } = state.problems;
+  box.append(Object.assign(document.createElement('h2'), { textContent: `Probleme (${problemCount()})` }));
+  if (!problemCount()) { box.append('Alles in Ordnung — keine fehlgeschlagenen Läufe, keine hängenden Vorschläge.'); return; }
   const section = (title, hint, items, label) => {
     if (!items.length) return;
     box.append(Object.assign(document.createElement('h3'), { textContent: `${title} (${items.length})` }), Object.assign(document.createElement('p'), { className: 'hint', textContent: hint }));
@@ -390,6 +392,7 @@ function renderProblems() {
     }
     box.append(ul);
   };
+  if (waiting) box.append(Object.assign(document.createElement('h3'), { textContent: `Wartende Einsendungen (${waiting})` }), Object.assign(document.createElement('p'), { className: 'hint', textContent: 'Der Server konnte sie nicht bei GitHub anlegen und versucht es weiter. Bleibt die Zahl stehen: Schlüssel in submit/private/token.php erneuern.' }));
   section('Fehlgeschlagene Läufe (24 h)', 'Der jeweils neueste Lauf des Workflows ist fehlgeschlagen; ein späterer grüner Lauf löst den Eintrag auf.', runs,
     r => `${r.name}${r.title && r.title !== r.name ? ` — ${r.title}` : r.branch ? ` — ${r.branch}` : ''} · ${r.at.replace('T', ' ').slice(0, 16)} UTC`);
   section('Seit über 2 h mit „ok“, aber noch offen', 'Wird normalerweise vom Auto-Apply-Cron (alle 15 Min) übernommen — hängt der Workflow? Unter „Übernehmen“ manuell starten oder Fehler im Actions-Log prüfen.', stuck,

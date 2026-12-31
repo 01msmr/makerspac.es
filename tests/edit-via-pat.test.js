@@ -54,8 +54,8 @@ test('3: createIssueWithToken — Fehlerstatus und unerwartete Antwort werfen (�
   await assert.rejects(form.createIssueWithToken('t', 'x', 'y', async () => ({ ok: true, json: async () => ({ number: 1, html_url: 'https://evil.example/x' }) })), /unerwartete Antwort/);
 });
 
-test('4: Verdrahtung — Fallback bleibt, ?edit=ID öffnet das Overlay', () => {
-  assert.match(read('js/overlay/space-submit.js'), /const token = adminToken\(\);\s*if \(token\)[\s\S]*?const url_gh = /);   // Token-Pfad vor dem GitHub-Tab-Fallback
+test('4: Verdrahtung — ohne Token über den Server, ?edit=ID öffnet das Overlay', () => {
+  assert.match(read('js/overlay/space-submit.js'), /const token = adminToken\(\);\s*if \(token\)[\s\S]*?await sendAnonymously\(/);   // Token-Pfad vor dem Weg über den Server
   assert.match(read('js/map.js'), /waitFor\('app'\)\.then\(openEditFromUrl\)/);
   assert.match(read('js/overlay/overlay-loader.js'), /openOverlayTab\('editspace', \{ editId: id \}\)/);
   assert.match(read('js/overlay/overlay-loader.js'), /locationById\?\.has\(id\)/);   // wartet auf die Daten

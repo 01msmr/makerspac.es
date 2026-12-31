@@ -1,5 +1,5 @@
 // @ts-check
-// space-submit.js — Formular absenden: neuer Space oder Änderung wird ein GitHub-Issue (mit Admin-Token direkt, sonst im neuen Tab)
+// space-submit.js — Formular absenden: neuer Space oder Änderung wird ein GitHub-Issue (mit Admin-Token direkt, sonst über submit/issue.php; Besucher brauchen kein GitHub)
 
 import { t } from './overlay-texts.js';
 import { WORKSHOPS } from './space-form-view.js';
@@ -60,13 +60,9 @@ export function buildIssueBody({ id, fields, workshops, workshopsSubmitted }) {
 // ─── Ohne GitHub-Konto (submit/issue.php) ─────────────────────────────────
 
 const SUBMIT_URL = 'submit/issue.php';
-let anonymousReady = null;
 
-/** Ist der Server dafür eingerichtet? Einmal gefragt; ohne PHP oder Schlüssel: nein (dann wie bisher über GitHub) */
-export function anonymousAvailable() {
-  anonymousReady ??= fetch(SUBMIT_URL).then(r => (r.ok ? r.json() : null)).then(j => j?.ready === true).catch(() => false);
-  return anonymousReady;
-}
+/** Beim Öffnen des Formulars: Der Server reicht vorgemerkte Einsendungen nach */
+export const nudgeQueue = () => void fetch(SUBMIT_URL).catch(() => {});
 
 async function sendAnonymously(data) {
   const res = await fetch(SUBMIT_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
@@ -91,6 +87,36 @@ export async function createIssueWithToken(token, title, body, fetchImpl = fetch
   const issue = await res.json();
   if (!issue?.number || !/^https:\/\/github\.com\//.test(issue.html_url || '')) throw new Error('unerwartete Antwort');
   return issue;
+}
+
+// ─── Entwurf: was nicht ankam, bleibt auf dem Gerät ─────────────────────────
+
+/** @returns {{ id: number | null, values: [string, string][] } | null} */
+function readDraft() {
+  try { return JSON.parse(localStorage.getItem(STORE.submitDraft) || 'null'); } catch { return null; }
+}
+
+/** @param {HTMLFormElement} form @param {number | null} id Space (null = neuer) */
+function saveDraft(form, id) {
+  const values = [...new FormData(form)].filter(([name]) => name !== 'hp_url');
+  try { localStorage.setItem(STORE.submitDraft, JSON.stringify({ id, values })); } catch { /* voller Speicher: Eingaben stehen noch im Formular */ }
+}
+
+/** @param {number | null} id */
+function dropDraft(id) {
+  if (readDraft()?.id === id) localStorage.removeItem(STORE.submitDraft);
+}
+
+/** Entwurf für diesen Space wieder einsetzen @param {HTMLFormElement} form @param {number | null} id */
+export function restoreDraft(form, id) {
+  const draft = readDraft();
+  if (!draft || draft.id !== id) return;
+  const all = /** @type {HTMLInputElement[]} */ ([...form.elements]);
+  for (const field of all.filter(f => f.name && f.name !== 'hp_url')) {
+    if (field.type === 'checkbox') field.checked = draft.values.some(([n, v]) => n === field.name && v === field.value);
+    else field.value = draft.values.find(([n]) => n === field.name)?.[1] ?? field.value;
+  }
+  form.elements['lat'].dispatchEvent(new Event('input', { bubbles: true }));   // Kartenvorschau folgt
 }
 
 // ─── Absenden ────────────────────────────────────────────────────────────────
@@ -181,29 +207,22 @@ export async function submitSpace(form, edit, openedAt) {
       status.replaceChildren(`✅ ${done} — Issue `, link, ' · ', apply);
       return;
     } catch (err) {
-      console.warn('Issue per Token nicht angelegt — Fallback auf GitHub-Tab:', err.message);   // z. B. Token abgelaufen/ohne Issues-Recht
+      console.warn('Issue per Token nicht angelegt — Weg wie ohne Token:', err.message);   // z. B. Token abgelaufen/ohne Issues-Recht
     } finally {
       button.disabled = false;
     }
   }
 
-  if (await anonymousAvailable()) {
-    button.disabled = true;
-    try {
-      await sendAnonymously({ ...data, elapsed: Date.now() - openedAt, hp: form.elements['hp_url'].value });
-      status.textContent = `✅ ${done} — ${t('statusAnonymous', 'Thank you! We’ll check it.')}`;
-      return;
-    } catch (err) {
-      console.warn('Einsendung ohne Konto fehlgeschlagen — Fallback auf GitHub:', err.message);
-    } finally {
-      button.disabled = false;
-    }
-  }
-
-  const url_gh = `https://github.com/${REPO}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
-  if (window.open(url_gh, '_blank', 'noopener')) {
-    status.textContent = `✅ ${done} — ${t('statusGitHubOpened', 'GitHub opened in new tab')}.`;
-  } else {   // Popup-Blocker: Link zum Anklicken
-    status.replaceChildren(Object.assign(document.createElement('a'), { href: url_gh, target: '_blank', rel: 'noopener', textContent: `${t('statusViewIssue', 'Open on GitHub')} ↗` }));
+  button.disabled = true;
+  try {
+    await sendAnonymously({ ...data, elapsed: Date.now() - openedAt, hp: form.elements['hp_url'].value });
+    dropDraft(data.id);
+    status.textContent = `✅ ${done} — ${t('statusAnonymous', 'Thank you! We’ll check it.')}`;
+  } catch (err) {
+    console.warn('Einsendung nicht angenommen:', err.message);
+    saveDraft(form, data.id);
+    status.textContent = t('statusRetry', 'That didn’t work right now. Please send again later — your entries are kept.');
+  } finally {
+    button.disabled = false;
   }
 }

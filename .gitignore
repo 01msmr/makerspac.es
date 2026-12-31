@@ -35,3 +35,5 @@ push/data/*.tmp*
 # Schlüssel und Zähler der anonymen Einsendungen (nie committen)
 submit/private/token.php
 submit/private/rate.json
+submit/private/queue/
+submit/private/queue.lock

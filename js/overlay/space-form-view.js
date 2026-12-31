@@ -104,7 +104,7 @@ export const spacePanel = () => `
     <p class="embed-tab-intro addspace-sub">${brand(t('tabSub', 'Your space on the map'))}</p>
     <p class="embed-tab-lead addspace-intro">${brand(t('tabIntro', 'Submit your makerspace to makerspac.es. We’ll review and publish it.'))}</p>
     <div class="addspace-top-area">
-      <p class="addspace-note">${t('githubHint', 'To submit, GitHub opens in a new tab — you need a free GitHub account.')} ${t('allRequired', 'All fields not marked “optional” are required.')}</p>
+      <p class="addspace-note">${t('allRequired', 'All fields not marked “optional” are required.')}</p>
       <div class="addspace-lookup" hidden>
         <div class="addspace-lookup-field">
           <input type="text" class="addspace-input addspace-lookup-input" aria-label="${t('lookupPlaceholder', 'Name, city, postal code or ID')}" placeholder="${t('lookupPlaceholder', 'Name, city, postal code or ID')}" autocomplete="off" spellcheck="false">

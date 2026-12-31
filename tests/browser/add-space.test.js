@@ -113,9 +113,14 @@ test('„+“-Formular', { concurrency: 4 }, async t => {
       for (const [n, v] of Object.entries({ street_name: 'Am Kai', street_number: '12', street_ext: 'b', plz: '20457', city: 'Hamburg', country: 'Germany', lat: '53.55' })) await has(n, v);
     }),
 
-    flow('Eintrag ändern und absenden: GitHub öffnet sich nur mit den geänderten Angaben', async ({ page, field, has }) => {
+    flow('Eintrag ändern und absenden: gesendet wird ohne Konto, nur die Änderung; kommt nichts an, bleiben die Eingaben', async ({ page, field, has }) => {
       const one = spaces().find(s => /^[A-Za-z]{6,}$/.test(s.name) && s.link?.url && s.workshops?.length);
-      await page.evaluate(() => { window.open = url => { window.opened = url; return {}; }; });
+      const sent = [];
+      let online = false;
+      await page.route('**/submit/issue.php', route => {
+        if (route.request().method() === 'POST') sent.push(route.request().postDataJSON());
+        return online ? route.fulfill({ status: 201, contentType: 'application/json', body: '{}' }) : route.abort();
+      });
       await page.click('.embed-tab[data-tab="editspace"]');
       await page.fill('.addspace-lookup-input', `${one.ID}`);
       await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter');
@@ -133,10 +138,17 @@ test('„+“-Formular', { concurrency: 4 }, async t => {
       await results.nth(100).waitFor({ state: 'attached' });   // alle Spaces, nicht nur der gewählte
       await field('name').fill(`${one.name} Neu`);
       await page.click('.addspace-submit-btn');
-      await page.waitForFunction(() => window.opened);
-      const url = new URL(await page.evaluate(() => window.opened));
-      assert.equal(url.searchParams.get('title'), `update makerspace: ${one.name} Neu (ID ${one.ID})`);
-      assert.equal(url.searchParams.get('body'), `### Existing ID\n\n${one.ID}\n\n### Name\n\n~~${one.name}~~ → **${one.name} Neu**`);
+      await page.waitForFunction(() => localStorage.getItem('submit-draft'));
+      assert.deepEqual([sent[0].id, sent[0].fields.filter(f => f.value !== f.old).map(f => [f.label, f.old, f.value])], [one.ID, [['Name', one.name, `${one.name} Neu`]]]);
+      await page.click('.embed-tab[data-tab="addspace"]');   // weg und wieder hin: das Formular ist leer, der Entwurf bleibt
+      await page.click('.embed-tab[data-tab="editspace"]');
+      await page.fill('.addspace-lookup-input', `${one.ID}`);
+      await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter');
+      await has('name', `${one.name} Neu`);   // Entwurf wieder eingesetzt
+      online = true;
+      await page.click('.addspace-submit-btn');
+      await page.waitForFunction(() => !localStorage.getItem('submit-draft'));
+      assert.equal(sent.length, 2);
       await page.click('.embed-tab[data-tab="addspace"]');   // zurück zu „add“: leeres Formular
       await has('name', '');
     }),

@@ -34,16 +34,18 @@ before(async () => {
 });
 after(() => { server?.kill(); github?.close(); if (dir) rmSync(dir, { recursive: true, force: true }); });
 
-test('ohne Schlüssel: nicht bereit, nichts wird angenommen', { skip: !hasPhp }, async () => {
-  assert.deepEqual(await (await fetch(url)).json(), { ready: false });
-  assert.equal((await post(data())).status, 503);
+test('ohne Schlüssel: angenommen und vorgemerkt, noch kein Issue', { skip: !hasPhp }, async () => {
+  assert.equal((await post(data())).status, 202);
+  assert.deepEqual(await (await fetch(url)).json(), { waiting: 1 });
+  assert.equal(created.length, 0);
 });
 
 test('mit Schlüssel: Issue nur mit Label „anonym“, Eingaben entschärft, im Admin unter „Von außen“', { skip: !hasPhp }, async () => {
   writeFileSync(join(dir, 'private', 'token.php'), "<?php return 'github_pat_abcdefghij1234567890';\n");
-  assert.deepEqual(await (await fetch(url)).json(), { ready: true });
+  assert.deepEqual(await (await fetch(url)).json(), { waiting: 0 }, 'mit Schlüssel wird das Vorgemerkte nachgereicht');
+  assert.equal(created.length, 1);
   assert.equal((await post(data())).status, 201);
-  const [issue] = created;
+  const issue = created[1];
   assert.deepEqual(issue.labels, ['anonym']);
   assert.equal(issue.title, 'update makerspace: X (ID 5)');
   assert.ok(!issue.body.includes('<b>') && !issue.body.includes('@jemand'));
@@ -59,5 +61,5 @@ test('abgelehnt: Fallenfeld, zu schnell, fremdes Feld, fremde Herkunft, nichts g
   assert.equal((await post(data(), { Origin: 'https://evil.example' })).status, 403);
   const codes = [];
   for (let i = 0; i < 6; i++) codes.push((await post(data())).status);
-  assert.deepEqual(codes, [201, 201, 201, 201, 429, 429]);
+  assert.deepEqual(codes, [201, 201, 201, 429, 429, 429]);
 });

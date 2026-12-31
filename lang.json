@@ -764,16 +764,6 @@
       "uk": "Додайте свій мейкерспейс на makerspac.es, якщо його ще немає на карті. Ми перевіримо й опублікуємо його.<br>Щоб виправити помилки, скористайтеся «Редагувати мейкерспейс».",
       "pl": "Dodaj swój makerspace na makerspac.es, jeśli nie ma go jeszcze na mapie. Sprawdzimy go i opublikujemy.<br>W razie błędów użyj „Edytuj makerspace”."
     },
-    "githubHint": {
-      "de": "Zum Absenden öffnet sich GitHub in einem neuen Tab. Dafür brauchst du ein kostenloses GitHub-Konto.",
-      "en": "To submit, GitHub opens in a new tab. You need a free GitHub account.",
-      "fr": "Pour envoyer, GitHub s’ouvre dans un nouvel onglet. Il te faut un compte GitHub gratuit.",
-      "it": "Per inviare si apre GitHub in una nuova scheda. Serve un account GitHub gratuito.",
-      "nl": "Om te versturen opent GitHub in een nieuw tabblad. Je hebt een gratis GitHub-account nodig.",
-      "da": "Når du sender, åbnes GitHub i en ny fane. Du skal bruge en gratis GitHub-konto.",
-      "uk": "Для надсилання GitHub відкриється в новій вкладці. Потрібен безкоштовний обліковий запис GitHub.",
-      "pl": "Aby wysłać, otworzy się GitHub w nowej karcie. Potrzebujesz darmowego konta GitHub."
-    },
     "countryOther": {
       "de": "sonstiges",
       "en": "other",
@@ -1304,26 +1294,6 @@
       "uk": "Виправлення надіслано",
       "pl": "Wysłano poprawkę"
     },
-    "statusViewIssue": {
-      "de": "Auf GitHub öffnen",
-      "en": "Open on GitHub",
-      "fr": "Ouvrir sur GitHub",
-      "it": "Apri su GitHub",
-      "nl": "Openen op GitHub",
-      "da": "Åbn på GitHub",
-      "uk": "Відкрити на GitHub",
-      "pl": "Otwórz na GitHubie"
-    },
-    "statusGitHubOpened": {
-      "de": "GitHub in neuem Tab geöffnet",
-      "en": "GitHub opened in new tab",
-      "fr": "GitHub ouvert dans un nouvel onglet",
-      "it": "GitHub aperto in una nuova scheda",
-      "nl": "GitHub geopend in nieuw tabblad",
-      "da": "GitHub åbnet i ny fane",
-      "uk": "GitHub відкрито у новій вкладці",
-      "pl": "Otwarto GitHub w nowej karcie"
-    },
     "editTitle": {
       "de": "Makerspace bearbeiten",
       "en": "Edit Makerspace",
@@ -1393,6 +1363,16 @@
       "da": "Forbedr en post",
       "uk": "Покращити запис",
       "pl": "Popraw wpis"
+    },
+    "statusRetry": {
+      "de": "Das hat gerade nicht geklappt. Bitte sende später erneut, deine Eingaben bleiben erhalten.",
+      "en": "That didn’t work right now. Please send again later — your entries are kept.",
+      "fr": "Cela n’a pas fonctionné. Renvoie plus tard, ta saisie est conservée.",
+      "it": "Non ha funzionato. Invia di nuovo più tardi, i dati inseriti restano salvati.",
+      "nl": "Dat lukte nu niet. Verstuur het later opnieuw, je invoer blijft bewaard.",
+      "da": "Det virkede ikke lige nu. Send igen senere, dine indtastninger bliver gemt.",
+      "uk": "Зараз не вдалося. Надішли пізніше ще раз — твої дані збережено.",
+      "pl": "Teraz się nie udało. Wyślij ponownie później, wpisane dane zostaną zachowane."
     },
     "statusAnonymous": {
       "de": "Danke! Wir prüfen ihn.",

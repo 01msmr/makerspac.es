@@ -104,11 +104,12 @@ class DataStore {
     this.menu.toggle();
   }
 
-  /** „Alle löschen“: Favoriten weg, Sprache und Farbschema auf Standard */
+  /** „Alle löschen“: Favoriten und nicht gesendeter Entwurf weg, Sprache und Farbschema auf Standard */
   resetAll() {
     appContext.bookmarks?.clearAllBookmarks();
     localStorage.removeItem(STORE.scheme);
     localStorage.removeItem(STORE.language);
+    localStorage.removeItem(STORE.submitDraft);
     this.setColorScheme('auto');
     this.changeLanguage('de');
   }

@@ -14,6 +14,7 @@ export const STORE = Object.freeze({
   bookmarks: 'makerspace_bookmarks',
   push:      'pushEnabled',
   adminPat:  'admin-pat',
+  submitDraft: 'submit-draft',
 });
 
 /** @typedef {import('./types.js').MakerSpace} MakerSpace */
