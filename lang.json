@@ -662,16 +662,6 @@
     }
   },
   "searchResults": {
-    "of": {
-      "de": "von",
-      "en": "of",
-      "fr": "de",
-      "it": "di",
-      "nl": "van",
-      "da": "af",
-      "uk": "з",
-      "pl": "z"
-    },
     "noResults": {
       "de": "Keine Treffer",
       "en": "No results",
@@ -1905,14 +1895,14 @@
       "pl": "{count} {spaces} do {radius} km"
     },
     "hintTouch": {
-      "de": "Lange tippen: Makerspaces im Umkreis",
+      "de": "lange tippen: makerspaces im umkreis",
       "en": "long press: makerspaces nearby",
       "fr": "appui long : makerspaces à proximité",
       "it": "tocco lungo: makerspace nei dintorni",
       "nl": "lang indrukken: makerspaces in de buurt",
       "da": "langt tryk: makerspaces i nærheden",
       "uk": "довге натискання: мейкерспейси поруч",
-      "pl": "Przytrzymaj: makerspace’y w okolicy"
+      "pl": "przytrzymaj: makerspace’y w okolicy"
     },
     "lcTipNone": {
       "de": "Ort oder PLZ eingeben",
@@ -1983,6 +1973,16 @@
       "da": "I nærheden af mig",
       "uk": "Поруч зі мною",
       "pl": "Blisko mnie"
+    },
+    "offer": {
+      "de": "In deiner Nähe suchen",
+      "en": "Search near you",
+      "fr": "Chercher près de chez vous",
+      "it": "Cerca vicino a te",
+      "nl": "Zoek bij jou in de buurt",
+      "da": "Søg i nærheden",
+      "uk": "Шукати поруч",
+      "pl": "Szukaj w pobliżu"
     },
     "lcNoLocation": {
       "de": "Standort nicht verfügbar",
