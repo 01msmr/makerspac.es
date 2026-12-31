@@ -9,7 +9,7 @@
   flex-direction: column;
   background: var(--bg-color);
   margin: 0 -20px;
-  padding: 0 20px;   /* unten kein eigenes Polster mehr: den Abstand unter dem Senden-Knopf macht allein der Scroll-Bereich (28 px) */
+  padding: 0 var(--sp-8);   /* unten kein eigenes Polster mehr: den Abstand unter dem Senden-Knopf macht allein der Scroll-Bereich (28 px) */
 }
 
 .addspace-form[inert] { opacity: var(--op-disabled); }   /* „edit“ vor der Auswahl: alle Felder sichtbar, noch gesperrt */
@@ -19,7 +19,7 @@
 .addspace-label {
   display: block;
   font-size: var(--fs-s);
-  margin: 12px 0 4px;
+  margin: var(--sp-6) 0 var(--sp-2);
   color: var(--text-color);
 }
 
@@ -27,7 +27,7 @@
   width: 100%;
   min-width: 0;   /* auch ein Datumsfeld wird nie breiter als sein Platz */
   box-sizing: border-box;
-  padding: 8px 12px;
+  padding: var(--sp-4) var(--sp-6);
   border: 1px solid var(--dropdown-border);
   border-radius: var(--radius-small);
   background: var(--dropdown-bg);
@@ -44,7 +44,7 @@
 .addspace-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  gap: var(--sp-6);
   align-items: end;
 }
 
@@ -67,7 +67,7 @@
   height: 200px;
   border-radius: var(--radius-small);
   overflow: hidden;
-  margin-top: 10px;
+  margin-top: var(--sp-5);
   background: var(--dropdown-alt-bg);
 }
 
@@ -83,7 +83,7 @@
   z-index: var(--z-panel);
   display: none;
   align-items: center;
-  gap: 6px;
+  gap: var(--sp-3);
   max-width: calc(100% - 20px);
 }
 
@@ -96,7 +96,7 @@
   font-weight: 700;
   font-size: var(--fs-m);
   line-height: 1.4;
-  padding: 4px 10px;
+  padding: var(--sp-2) var(--sp-5);
   border-radius: var(--radius-mini);
   box-shadow: var(--shadow-s);
   white-space: nowrap;
@@ -166,7 +166,7 @@
 }
 
 .addspace-street-item {
-  padding: 8px 12px;
+  padding: var(--sp-4) var(--sp-6);
   cursor: pointer;
   font-size: var(--fs-s);
   color: var(--text-color);
@@ -184,14 +184,14 @@
 .addspace-checkboxes {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
-  gap: 6px;
-  margin-top: 8px;
+  gap: var(--sp-3);
+  margin-top: var(--sp-4);
 }
 
 .addspace-checkbox-label {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--sp-3);
   font-size: var(--fs-s);
   cursor: pointer;
 }
@@ -199,16 +199,16 @@
 .addspace-submit-row {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: var(--sp-6);
   margin-top: 24px;
-  padding-bottom: 4px;
+  padding-bottom: var(--sp-2);
 }
 
 .addspace-submit-btn {
   background: var(--btn-primary);
   color: white;
   border: none;
-  padding: 10px 24px;
+  padding: var(--sp-5) 24px;
   border-radius: var(--radius-small);
   font-size: var(--fs-m);
   font-weight: 600;
@@ -231,7 +231,7 @@
 /* ── Lookup widget (edit mode) ── */
 
 .addspace-lookup {
-  margin: 12px 0;
+  margin: var(--sp-6) 0;
 }
 
 .addspace-lookup-field {
@@ -266,7 +266,7 @@
 .addspace-lookup-item {
   display: block;
   width: 100%;
-  padding: 9px 14px;
+  padding: var(--sp-4) var(--sp-6);
   text-align: left;
   background: var(--dropdown-bg);
   border: none;
@@ -288,7 +288,7 @@
 
 .addspace-top-area {
   margin: -20px -20px 0;
-  padding: 20px 20px 0.8em;
+  padding: var(--sp-8) var(--sp-8) 0.8em;
   background: var(--bg-color);
 }
 
@@ -304,8 +304,8 @@
 .addspace-enrich-warning {
   font-size: var(--fs-s);
   color: var(--warn-text);
-  margin: 4px 0 8px;
-  padding: 6px 10px;
+  margin: var(--sp-2) 0 var(--sp-4);
+  padding: var(--sp-3) var(--sp-5);
   background: var(--warn-bg);
   border-radius: var(--radius-small);
   border: 1px solid var(--warn-border);

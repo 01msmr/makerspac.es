@@ -52,7 +52,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 10px 14px;
+  padding: var(--sp-5) var(--sp-6);
   border-bottom: 1px solid var(--dropdown-border);
   background: var(--settings-header-bg);
   position: relative;
@@ -62,7 +62,7 @@
 
 .settings-header-notify { flex-wrap: wrap; }
 
-.settings-hint { flex-basis: 100%; margin: 6px 0 0; font-size: var(--fs-s); opacity: var(--op-secondary); }
+.settings-hint { flex-basis: 100%; margin: var(--sp-3) 0 0; font-size: var(--fs-s); opacity: var(--op-secondary); }
 
 /* Hovered Tooltip-Section über Nachbar-Sections heben */
 
@@ -76,7 +76,7 @@
   border-bottom: none;
   /* Titel etwas höher: Versalienmitte (≈ 4,8 px höher) auf die Mitte des Schließen-Knopfs (17 px vom Rand) — Grundlinie des Titels
      liegt dann auf der Unterkante des ×. Der Titel rückt damit nach oben, die Einstellungen darunter folgen 5 px früher. */
-  padding-top: 5px;
+  padding-top: var(--sp-2);
 }
 
 .settings-title-header .settings-header-content span {
@@ -106,7 +106,7 @@
 .settings-header-languages {
   flex-direction: column;
   align-items: stretch;
-  gap: 4px;
+  gap: var(--sp-2);
 }
 
 .settings-header-row {
@@ -128,7 +128,7 @@
 .settings-header-content {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--sp-4);
   font-size: var(--fs-s);
   color: var(--text-color);
   flex-shrink: 0;
@@ -144,7 +144,7 @@
 
 .settings-header-icons {
   display: flex;
-  gap: 4px;
+  gap: var(--sp-2);
   align-items: center;
   flex-wrap: wrap;
   justify-content: flex-end;
@@ -153,7 +153,7 @@
 /* FLAGGEN: Zweite Zeile, gleichmäßig verteilt */
 
 .settings-language-icons {
-  gap: 6px;
+  gap: var(--sp-3);
   width: 100%;
   justify-content: space-between;
   flex-wrap: nowrap;
@@ -180,7 +180,7 @@
   font-size: var(--icon-l);
   width: 28px;
   height: 21px;          /* 4 : 3 wie das Bild: der Flaggenrand liegt direkt an der Flagge */
-  margin-block: 2.5px;   /* Zeile bleibt 28 px hoch */
+  margin-block: var(--sp-1);   /* Zeile bleibt 28 px hoch */
   border-radius: 0;      /* Ecken wie bei allen rechteckigen Flaggen */
   opacity: var(--op-faint);
   padding: 0;
@@ -261,7 +261,7 @@
 }
 
 .sync-dialog h2 {
-  margin: 0 0 20px 0;
+  margin: 0 0 var(--sp-8) 0;
   font-size: var(--fs-l);
   color: var(--text-color);
 }
@@ -275,7 +275,7 @@
 /* Buttons */
 
 .sync-btn {
-  padding: 10px 20px;
+  padding: var(--sp-5) var(--sp-8);
   border: none;
   border-radius: var(--radius-small);
   cursor: pointer;
@@ -284,7 +284,7 @@
   transition: all var(--dur-quick) ease;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--sp-4);
 }
 
 .sync-btn-primary {
@@ -313,7 +313,7 @@
   font-family: var(--font-family);
   display: flex;
   justify-content: center;
-  padding: 20px;
+  padding: var(--sp-8);
   background: var(--qr-bg);
   border-radius: var(--radius-small);
 }
@@ -322,14 +322,14 @@
 
 .sync-actions {
   display: flex;
-  gap: 12px;
+  gap: var(--sp-6);
   justify-content: flex-end;
   margin-top: 25px;
 }
 
 /* „Mehr zu makerspac.es“ am Ende des Settings-Popovers: nur Ergänzungen zu den vorhandenen Zeilen (.settings-header / -content) */
 
-.settings-more-heading { border-bottom: 1px solid var(--dropdown-border); padding-top: 10px; }   /* oben wie unten (nicht die 5px des Titels): Text mittig */
+.settings-more-heading { border-bottom: 1px solid var(--dropdown-border); padding-top: var(--sp-5); }   /* oben wie unten (nicht die 5px des Titels): Text mittig */
 
 /* Trenner zwischen Überschrift und erstem Link (zugeklappt auf Touch: aus, s. .is-collapsed) */
 
@@ -341,7 +341,7 @@
   width: 100%; border-top: none; border-left: none; border-right: none;   /* Button-Rahmen weg; border-bottom kommt von .settings-header */
   font: inherit; text-align: left; cursor: pointer;
   /* Zeilen etwas flacher als die Einstellungs-Zeilen (10 px → 7 px oben/unten); auf Touch 10 px für die Tipp-Fläche */
-  padding-top: 7px; padding-bottom: 7px;
+  padding-top: var(--sp-3); padding-bottom: var(--sp-3);
 }
 
 /* Link-Optik: schwarzer Text (--text-color), blaues Icon (--space-hover), Schriftstärke 600 wie die Namen in der Liste; Überfahren/Fokus wie ein
@@ -376,7 +376,7 @@
 .settings-more-heading.is-collapsed { border-bottom: none; border-radius: 0 0 calc(var(--popover-radius) - 1px) calc(var(--popover-radius) - 1px); }
 
 @media (pointer: coarse) {
-  .settings-more-link { padding-top: 10px; padding-bottom: 10px; }
+  .settings-more-link { padding-top: var(--sp-5); padding-bottom: var(--sp-5); }
 }
 
 /* Fade-in Animation */

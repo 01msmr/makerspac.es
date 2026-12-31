@@ -23,7 +23,7 @@ body {
 #embed-sidebar { pointer-events: none; }
 #embed-sidebar {
   position: absolute; left: calc(1em - var(--embed-pad)); top: calc(1em - var(--embed-pad)); z-index: var(--z-map-ui);
-  display: flex; flex-direction: column; align-items: flex-start; gap: 16px;
+  display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-7);
   max-height: calc(100vh - 2em + var(--embed-pad) * 2 - 14px); overflow: hidden; padding: var(--embed-pad); box-sizing: border-box;
 }
 .no-hover { pointer-events: none; }
@@ -78,7 +78,7 @@ a {
 .friends-dropdown .listing-item {
   scroll-snap-align: start;
   min-height: auto;
-  padding: 7px 10px;
+  padding: var(--sp-3) var(--sp-5);
   box-shadow: none;
   border-bottom: 1px solid var(--dropdown-border);
 }
@@ -164,7 +164,7 @@ a {
 
 /* Header */
 .dropdown-header {
-  padding: 8px 16px;
+  padding: var(--sp-4) var(--sp-7);
   background: var(--grey-40);
   border-radius: var(--radius-card);
   color: white;
@@ -181,10 +181,10 @@ a {
 
 .embed-dropdown .space-item .our-space-pill {
   display: inline-block;
-  padding: 4px 10px;
+  padding: var(--sp-2) var(--sp-5);
   border-radius: var(--radius-card);
   font-size: var(--fs-s);
-  margin-bottom: 6px;
+  margin-bottom: var(--sp-3);
   /* Zustandsfarbe steckt in --status-color (listing-core.js setzt sie je Eintrag: offen/geschlossen/unbekannt/Standard) → EINE Regel statt je Zustand.
    Normal: Statusfarbe als Hintergrund, weißer Text; Active/Hover: invertiert. */
   background: var(--status-fill, var(--space-hover-fill));
@@ -291,7 +291,7 @@ a {
   font-weight: 600;
   font-size: var(--fs-m);
   color: var(--error-text);
-  margin-bottom: 8px;
+  margin-bottom: var(--sp-4);
 }
 
 .error-message {
@@ -356,7 +356,7 @@ a {
 .embed-target-row {
   display: flex;
   align-items: flex-start;
-  gap: 6px;
+  gap: var(--sp-3);
 }
 
 /* ========================================
@@ -395,8 +395,8 @@ a {
 .embed-lang-options {
   display: none;
   align-items: center;
-  gap: 2px;
-  padding: 0 2px;
+  gap: var(--sp-1);
+  padding: 0 var(--sp-1);
 }
 
 .embed-lang-switcher.expanded .embed-lang-options {

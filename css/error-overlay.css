@@ -9,9 +9,9 @@
   border-radius: var(--radius-mini);
   font: var(--fs-s)/1.6 monospace;
 }
-#error-monitor-badge { bottom: 8px; background: var(--error-badge); color: white; padding: 4px 10px; cursor: pointer; user-select: none; }
-#error-monitor-panel { bottom: 36px; max-width: 540px; max-height: 320px; overflow-y: auto; padding: 8px; background: var(--grey-20); color: white; border: 1px solid var(--error-badge); }
-.error-row { margin-bottom: 4px; padding-bottom: 4px; border-bottom: 1px solid var(--grey-40); }
+#error-monitor-badge { bottom: 8px; background: var(--error-badge); color: white; padding: var(--sp-2) var(--sp-5); cursor: pointer; user-select: none; }
+#error-monitor-panel { bottom: 36px; max-width: 540px; max-height: 320px; overflow-y: auto; padding: var(--sp-4); background: var(--grey-20); color: white; border: 1px solid var(--error-badge); }
+.error-row { margin-bottom: var(--sp-2); padding-bottom: var(--sp-2); border-bottom: 1px solid var(--grey-40); }
 .error-time { color: var(--grey-60); }
-.error-clear { margin-top: 4px; padding: 2px 8px; border: none; border-radius: var(--radius-mini); background: var(--error-badge); color: white; cursor: pointer; font: inherit; }
+.error-clear { margin-top: var(--sp-2); padding: var(--sp-1) var(--sp-4); border: none; border-radius: var(--radius-mini); background: var(--error-badge); color: white; cursor: pointer; font: inherit; }
 }

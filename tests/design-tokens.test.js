@@ -144,3 +144,20 @@ test('JavaScript setzt Zustände als Klasse/hidden, Maße als Variable; style.�
   const bad = files.filter(f => !except.test(f)).flatMap(f => read(f).split('\n').map((l, i) => [l, `${f}:${i + 1}`]).filter(([l]) => state.test(l)).map(([, at]) => at));
   assert.deepEqual(bad, []);
 });
+
+const cssFiles = ['css', 'admin'].flatMap(d => readdirSync(new URL(`../${d}/`, import.meta.url)).filter(f => f.endsWith('.css')).map(f => `${d}/${f}`));
+const code = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+
+test('Abstände von 2 bis 20 px nur als Stufe (--sp-1 … --sp-8, tokens.css)', () => {
+  const bad = cssFiles.filter(f => f !== 'css/tokens.css').flatMap(f => [...code(f).matchAll(/(?<![-\w])(?:padding|margin|gap|row-gap|column-gap)(?:-[a-z]+)?\s*:\s*([^;}]+)/g)]
+    .filter(m => { let v = m[1], last; do { last = v; v = v.replace(/[\w-]*\([^()]*\)/g, ''); } while (v !== last);
+      return [...v.matchAll(/(?<![\w.-])(\d*\.?\d+)px/g)].some(n => +n[1] >= 2 && +n[1] <= 20); })
+    .map(m => `${f}: ${m[0]}`));
+  assert.deepEqual(bad, []);
+});
+
+test('Farbwerte (Hex, rgb, hsl) stehen nur in Variablen — auch einmalige', () => {
+  const bad = cssFiles.filter(f => !['css/tokens.css', 'css/main-layout.css', 'css/colors-dark.css'].includes(f))
+    .flatMap(f => [...code(f).replace(/--[\w-]+\s*:[^;{}]*;?/g, '').matchAll(/[\w-]+\s*:[^;{}]*?(?:#[0-9a-fA-F]{3,8}\b|\b(?:rgb|hsl)a?\()[^;}]*/g)].map(m => `${f}: ${m[0]}`));
+  assert.deepEqual(bad, []);
+});

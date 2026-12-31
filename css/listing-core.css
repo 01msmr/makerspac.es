@@ -8,7 +8,7 @@
 
 .listing-item {
   font-family: var(--font-family);
-  padding: 8px 6px;
+  padding: var(--sp-4) var(--sp-3);
   border-top-right-radius: 14px;
   border-bottom-right-radius: 14px;
   cursor: pointer;
@@ -19,7 +19,7 @@
   display: flex;
   flex-direction: row;
   align-items: flex-start;
-  gap: 2px;
+  gap: var(--sp-1);
   transition: none;
   min-height: 70px;
   box-sizing: border-box;
@@ -63,10 +63,10 @@
 /* ID des Eintrags: am Ende der Zeile von PLZ und Ort (die Straße darüber behält die volle Breite), links neben „heute“ und Werkstätten.
    Mit Maus nur am markierten Eintrag (Überfahren, Pfeiltasten);
    sonst nimmt sie keinen Platz, damit nichts ohne Not gekürzt wird. Im Raster steht sie unten rechts (result-list.css) */
-.listing-city-row { display: flex; align-items: baseline; gap: 4px; }
+.listing-city-row { display: flex; align-items: baseline; gap: var(--sp-2); }
 .listing-city-line { flex: 1; min-width: 0; }
 .listing-id {
-  margin-right: 8px;   /* Luft zu „heute“ und Werkstätten */
+  margin-right: var(--sp-4);   /* Luft zu „heute“ und Werkstätten */
   font-size: var(--fs-s);   /* wie PLZ und Ort */
   font-weight: 600;
   font-style: italic;
@@ -87,8 +87,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 2px;
-  padding-bottom: 4px;
+  gap: var(--sp-1);
+  padding-bottom: var(--sp-2);
 }
 
 
@@ -142,7 +142,7 @@
 .listing-item-address {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--sp-2);
 }
 
 .listing-item-address-lines {
@@ -162,8 +162,8 @@
 
 .listing-meeting-today {
   flex-shrink: 0;
-  margin-left: 8px;
-  padding: 3px 6px;
+  margin-left: var(--sp-4);
+  padding: var(--sp-1) var(--sp-3);
   border-radius: var(--radius-small);
   font-size: var(--fs-s);
   background: var(--status-fill, var(--text-color));
@@ -184,7 +184,7 @@
 .listing-workshops {
   flex-shrink: 0;
   margin-left: auto;
-  padding-right: 2px;
+  padding-right: var(--sp-1);
   font-size: var(--fs-m);
   color: var(--status-color, var(--text-color));
   white-space: nowrap;
@@ -199,13 +199,13 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 
 .listing-item .style-icon {
-  margin-right: 4px;
+  margin-right: var(--sp-2);
 }
 
 .listing-item .door-icon-open,
 .listing-item .door-icon-closed,
 .listing-item .door-icon-unknown {
-  margin-right: 4px;
+  margin-right: var(--sp-2);
 }
 
 /* „mit Status“: Tür (Font Awesome „door-closed“, CC BY 4.0) mit zwei Bögen wie an der Maus im Hinweis (nearby-hint.js), Mittelpunkt an der Rundung der Türecke (416,64).

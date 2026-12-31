@@ -34,7 +34,7 @@
   background: var(--microtip-background-color);
   border: 3px solid var(--microtip-border-color);
   box-shadow: var(--shadow-tip);
-  padding: 3px 8px;
+  padding: var(--sp-1) var(--sp-4);
   border-radius: var(--radius-small);
   white-space: pre;
   overflow: hidden;
@@ -53,13 +53,13 @@
 
 /* Pfeilspitze direkt am Element; oben gleicht -4px das Anheben von microtip beim Überfahren aus */
 [role~="tooltip"][data-microtip-position|="top"]::before    { border-top: 8px solid var(--microtip-border-color); border-bottom: 0; margin-bottom: -4px; }
-[role~="tooltip"][data-microtip-position|="top"]::after     { margin-bottom: 3px; }
+[role~="tooltip"][data-microtip-position|="top"]::after     { margin-bottom: var(--sp-1); }
 [role~="tooltip"][data-microtip-position|="bottom"]::before { border-bottom: 8px solid var(--microtip-border-color); border-top: 0; margin-top: 1px; }
-[role~="tooltip"][data-microtip-position|="bottom"]::after  { margin-top: 8px; }
+[role~="tooltip"][data-microtip-position|="bottom"]::after  { margin-top: var(--sp-4); }
 [role~="tooltip"][data-microtip-position="left"]::before    { border-left: 8px solid var(--microtip-border-color); border-right: 0; margin-right: 1px; }
-[role~="tooltip"][data-microtip-position="left"]::after     { margin-right: 8px; }
+[role~="tooltip"][data-microtip-position="left"]::after     { margin-right: var(--sp-4); }
 [role~="tooltip"][data-microtip-position="right"]::before   { border-right: 8px solid var(--microtip-border-color); border-left: 0; margin-left: 1px; }
-[role~="tooltip"][data-microtip-position="right"]::after    { margin-left: 8px; }
+[role~="tooltip"][data-microtip-position="right"]::after    { margin-left: var(--sp-4); }
 
 /* ═══ Demo-Anzeige (Zahnrad selbst: main-layout.css) ═══ */
 /* Demo mode indicator — pill beside the title */
@@ -68,7 +68,7 @@
   width: auto;
   border-radius: var(--radius-pill);
   padding: 0 .75em;
-  gap: 6px;
+  gap: var(--sp-3);
   cursor: default;
   opacity: 1;
   align-self: center;
@@ -195,7 +195,7 @@
 /* ═══ Namensliste beim Überfahren einer Gruppe (cluster-names.js) ═══ */
 .leaflet-tooltip.cluster-names {
   width: max-content;   /* sonst fiele die Liste mit gekürzten Namen auf die Symbolspalte zusammen */
-  padding: 3px;
+  padding: var(--sp-1);
   border: 3px solid transparent;   /* hält nur den Platz, gezeichnet wird er mit dem Kegel (::before) */
   border-radius: var(--radius-card);
   background: none;   /* sonst schiene Leaflets weißer Grund durch; die Fläche malt .cluster-names-body */
@@ -235,9 +235,9 @@
 .cluster-name {
   display: grid;
   grid-template-columns: 16px auto;   /* Türsymbol, Name */
-  gap: 6px;
+  gap: var(--sp-3);
   align-items: center;
-  padding: 2.5px 6px;
+  padding: var(--sp-1) var(--sp-3);
   border-radius: calc(var(--radius-card) - 6px);   /* konzentrisch zum Schild: minus Rand (3) und Abstand (3) */
   cursor: pointer;
 }
@@ -328,7 +328,7 @@
   transform-origin: left top;
   pointer-events: none;   /* Hinweise sind nie klickbar (kein versehentliches Anklicken von Karte/Liste darunter); nur --active (Knopf) ist klickbar */
   user-select: none;
-  padding: 6px 11px;
+  padding: var(--sp-3) var(--sp-5);
   width: max-content;
   max-width: calc(100vw - 40px);   /* viele aktive Filter: umbrechen statt über den Rand (Seite nie breiter als das Gerät) */
   box-sizing: border-box;
@@ -337,7 +337,7 @@
   z-index: var(--z-toast);
 }
 
-.toast-head { display: block; margin: -6px -11px 4px; padding: 2px 11px 5px; background: var(--microtip-border-color); color: var(--microtip-background-color); }
+.toast-head { display: block; margin: -6px calc(-1 * var(--sp-5)) var(--sp-2); padding: var(--sp-1) var(--sp-5) var(--sp-2); background: var(--microtip-border-color); color: var(--microtip-background-color); }
 .toast-list { margin: 0; padding-left: 1.1em; }
 
 .settings-hash-toast.show {
@@ -371,7 +371,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: var(--sp-3);
   max-width: min(80vw, 22rem);
   white-space: normal;
   text-align: center;
@@ -414,7 +414,7 @@
   flex-direction: column;
   align-items: center;
   min-height: 72px;
-  padding: 0 14px 8px;
+  padding: 0 var(--sp-6) var(--sp-4);
   white-space: pre-line;
   text-align: center;
   z-index: var(--z-sheet);
@@ -448,7 +448,7 @@
 .settings-confirm-yes {
   display: inline-block;
   margin-top: 0;
-  padding: 2px 16px;
+  padding: var(--sp-1) var(--sp-7);
   border: 2px solid var(--microtip-color);
   border-radius: var(--radius-mini);
   background: transparent;
@@ -473,7 +473,7 @@
   display: none;
   min-width: 26px;
   height: 26px;
-  padding: 0 6px;
+  padding: 0 var(--sp-3);
   box-sizing: border-box;
   background: var(--backdrop);
   color: white;

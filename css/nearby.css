@@ -18,7 +18,7 @@
   pointer-events: none;
   background: var(--space-hover-fill);
   color: white;
-  padding: 0 5px 0 0;
+  padding: 0 var(--sp-2) 0 0;
   border-radius: var(--radius-panel);
   font-family: var(--font-family);
   font-size: var(--fs-s);
@@ -78,7 +78,7 @@
 
 .hint-icon-wrapper i { line-height: 22px; }   /* Zeile so hoch wie das Schild: Zeichen und Text auf einer Mitte */
 
-.hint-mouse { vertical-align: middle; margin-left: 2px; position: relative; top: -1.5px; }   /* die Linien oben zählen mit: so steht die Maus auf Textmitte */
+.hint-mouse { vertical-align: middle; margin-left: var(--sp-1); position: relative; top: -1.5px; }   /* die Linien oben zählen mit: so steht die Maus auf Textmitte */
 
 .nearby-cursor-hint[data-show="off"] { opacity: 0; }
 .nearby-cursor-hint[data-show="rest"] { opacity: calc(var(--op-hint) / 2); }
@@ -112,7 +112,7 @@
   top: -5px;
   left: 14px;
   min-width: 13px;
-  padding: 0 2px;
+  padding: 0 var(--sp-1);
   box-sizing: border-box;
   border-radius: var(--radius-panel);
   background: white;
@@ -155,16 +155,16 @@
   display: flex;
   flex-direction: column;
   gap: 0;
-  padding: 0 8px;
+  padding: 0 var(--sp-4);
   width: 100%;
   margin: -1px 0;
 }
 .nearby-radius-slider-row {
   display: flex;
-  row-gap: 2px;
+  row-gap: var(--sp-1);
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: var(--sp-4);
   width: 100%;
   font-size: var(--fs-m);
 }
@@ -178,7 +178,7 @@
   border: var(--control-border) solid var(--track-border);
   border-radius: var(--control-height);   /* Halbkreise an den Enden */
   margin: 0;
-  padding: 0 3px;
+  padding: 0 var(--sp-1);
   box-shadow: var(--shadow-track);
   touch-action: none;
   flex: 1 1 auto;
@@ -259,7 +259,7 @@
   translate: -50% -50%;
   cursor: pointer;
   transition: all var(--dur-fast) ease;
-  padding: 0 8px;
+  padding: 0 var(--sp-4);
   border-radius: var(--radius-mini);
   pointer-events: auto;
   color: var(--text-color);
@@ -308,9 +308,9 @@
 
   #suggestions-dropdown .listing-item .listing-dist-pill {
     flex: none;
-    margin-left: 5px;
+    margin-left: var(--sp-2);
     font-weight: 700;
-    padding: 0 5px;
+    padding: 0 var(--sp-2);
     border-radius: var(--radius-small);
     background: white;
     color: var(--status-fill, var(--space-hover-fill));

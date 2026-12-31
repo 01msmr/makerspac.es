@@ -20,7 +20,7 @@
   z-index: 2;
   display: block;
   margin: 0 -20px;   /* volle Fensterbreite: über das Seiten-padding von .embed-modal-scroll hinaus */
-  padding: .55em 20px .3em;
+  padding: .55em var(--sp-8) .3em;
   font-size: var(--fs-l);
   background: var(--bg-color);   /* deckt die darunter scrollenden Einträge ab */
 }

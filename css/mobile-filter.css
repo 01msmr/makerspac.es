@@ -46,7 +46,7 @@
     color: var(--microtip-color);
     border: 3px solid var(--microtip-border-color);
     box-shadow: var(--shadow-tip);
-    padding: 3px 8px;
+    padding: var(--sp-1) var(--sp-4);
     border-radius: var(--radius-small);
     font-size: var(--fs-s);
     font-weight: 600;
@@ -103,8 +103,8 @@
     display: flex;
     align-items: center;
     justify-content: flex-start;
-    gap: 4px;
-    padding-left: 6px;
+    gap: var(--sp-2);
+    padding-left: var(--sp-3);
     height: var(--mf-row-h, 24px);   /* _fitRows() in mobile-filter.js kürzt nur so weit wie nötig */
     flex-shrink: 0;
     border-radius: 0;
@@ -138,8 +138,8 @@
     display: none;
     flex-wrap: wrap;
     align-items: center;
-    gap: 3px;
-    padding: calc(var(--bar-gap) - 3px) 10px var(--bar-gap) 0;   /* links beginnt jede Zeile mit dem Raster; oben zählt der 3-px-Rand der Liste (result-list.css) mit */
+    gap: var(--sp-1);
+    padding: calc(var(--bar-gap) - 3px) var(--sp-5) var(--bar-gap) 0;   /* links beginnt jede Zeile mit dem Raster; oben zählt der 3-px-Rand der Liste (result-list.css) mit */
     background: var(--filterbar-bg);   /* eine Fläche mit dem Umkreis-Regler darüber (nearby.css) */
     box-shadow: calc(-1 * var(--nav-col)) 0 0 var(--filterbar-bg);   /* auch die Zelle links: die Leiste beginnt erst rechts der Knopf-Säule */
   }
@@ -147,7 +147,7 @@
   .mf-chip {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    gap: var(--sp-2);
     box-sizing: border-box;
     height: calc(var(--control-height) + 2 * var(--control-border));   /* außen so hoch wie die Schiene samt Rand */
     background: var(--space-hover-fill);
@@ -170,7 +170,7 @@
 
   /* Orts-Pille des Umkreises: davor die Trefferzahl („3 bei“) */
   /* Beim Start kurz ausgeschrieben (offer-chip.js): gefüllt wie ein Filter, dann wieder nur der Pfeil */
-  .mf-chip-locate.is-offer { width: auto; margin: 0; padding: 0 4px 0 10px; gap: 6px; background: var(--dropdown-bg); color: var(--space-hover); font-size: var(--fs-s); white-space: nowrap; overflow: hidden; }
+  .mf-chip-locate.is-offer { width: auto; margin: 0; padding: 0 var(--sp-2) 0 var(--sp-5); gap: var(--sp-3); background: var(--dropdown-bg); color: var(--space-hover); font-size: var(--fs-s); white-space: nowrap; overflow: hidden; }
   .mf-chip-locate.is-offer .close-btn { font-size: var(--icon-m); }
 
   .mf-chip-label {
@@ -233,7 +233,7 @@
   .mf-row-break { flex-basis: 100%; height: 0; }
   .mf-chip-place { gap: 0; --chip-pad: 4px; }
   .mf-chip-place:not(.mf-chip-round) { width: auto; }   /* mit eingegebenem Ort / PLZ */
-  .mobile-active-filters .mf-chip-place .mf-chip-label:not(:empty) { flex: none; width: 3.2em; margin-left: 2px; text-align: center; font-size: var(--fs-s); }
+  .mobile-active-filters .mf-chip-place .mf-chip-label:not(:empty) { flex: none; width: 3.2em; margin-left: var(--sp-1); text-align: center; font-size: var(--fs-s); }
   /* Während der Regler wächst oder einfährt: nichts bricht um, was rechts hinausgeschoben wird, ist abgeschnitten */
   .mobile-active-filters.is-sliding { flex-wrap: nowrap; clip-path: inset(-40px 0 0 calc(-1 * var(--nav-col))); }
   .mobile-active-filters.is-sliding > :not(.nearby-mobile-panel) { flex-shrink: 0; }
@@ -266,7 +266,7 @@
 /* ── Tablet ── */
 @media (min-width: 600px) and (pointer: coarse) {
   /* Pillen so hoch wie der Umkreis-Regler (nearby.css) */
-  .mf-chip { font-size: var(--fs-l); gap: 6px; --chip-pad: 10px; }
+  .mf-chip { font-size: var(--fs-l); gap: var(--sp-3); --chip-pad: 10px; }
   .mf-chip-locate { padding: 0; font-size: var(--icon-l); }
   .mf-chip .pill-day { font-size: var(--fs-m); }
   .mobile-active-filters .filter-pill-clear-all { width: var(--control-height); height: var(--control-height); }
@@ -301,9 +301,9 @@
 /* Telefon: neben der Pille ist der Regler innen enger (--pill-edge = halbe Pille + 2, nearby-radius.js) */
 @media (max-width: 599px), (max-width: 767px) and (pointer: fine) {
   .mobile-active-filters .nearby-mobile-panel { --pill-edge: 24px; }
-  .mobile-active-filters .nearby-mobile-panel .nearby-radius-slider-container { padding: 0 3px; }
+  .mobile-active-filters .nearby-mobile-panel .nearby-radius-slider-container { padding: 0 var(--sp-1); }
   .mobile-active-filters .nearby-mobile-panel .nearby-radius-track { min-width: 0; padding: 0; }
   .mobile-active-filters .nearby-mobile-panel .nearby-radius-pill { width: 44px; min-width: 44px; }
-  .mobile-active-filters .nearby-mobile-panel .nearby-radius-label { padding: 0 2px; }
+  .mobile-active-filters .nearby-mobile-panel .nearby-radius-label { padding: 0 var(--sp-1); }
   .mobile-active-filters .nearby-mobile-panel .nearby-radius-clickarea { width: 34px; }
 }

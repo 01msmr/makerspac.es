@@ -57,8 +57,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  padding: 12px 16px;
+  gap: var(--sp-4);
+  padding: var(--sp-6) var(--sp-7);
   font-family: var(--font-family);
 }
 
@@ -70,7 +70,7 @@
 
 .no-results-btn {
   min-height: 44px;
-  padding: 0 16px;
+  padding: 0 var(--sp-7);
   border: none;
   border-radius: var(--radius-pill);
   background-color: var(--space-hover-fill);
@@ -81,7 +81,7 @@
 }
 
 .no-results-add {
-  padding: 10px 0;
+  padding: var(--sp-5) 0;
   border: none;
   background: none;
   color: inherit;
@@ -108,7 +108,7 @@
 .country-group-header {
   font-family: var(--font-family);
   font-size: var(--fs-s);
-  padding: 2px 16px;
+  padding: var(--sp-1) var(--sp-7);
   background-color: var(--dropdown-border);   /* Grenze, kein Inhalt: grauer Balken (hell hell-, dunkel dunkelgrau), deutlich vor den Einträgen */
   border-bottom: 2px solid var(--dropdown-border);
   color: var(--text-color);
@@ -124,7 +124,7 @@
 .country-group-header .country-title-content {
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: var(--sp-1);
   flex-grow: 1;
 }
 
@@ -132,10 +132,10 @@
   display: flex;
   border: none;
   outline: none;
-  gap: 3px;
-  padding: 5px 9px 4px 5px;
+  gap: var(--sp-1);
+  padding: var(--sp-2) var(--sp-4) var(--sp-2) var(--sp-2);
   border-radius: var(--radius-pill);
-  margin-left: 2px;
+  margin-left: var(--sp-1);
   cursor: pointer;
 }
 
@@ -165,16 +165,16 @@
   font-size: var(--fs-xs);
   flex-grow: 1;
   text-align: right;
-  padding-right: 4px;
+  padding-right: var(--sp-2);
   margin-left: 0;
   padding-left: 0;
 }
 
-.country-group-header.country-header { justify-content: center; padding-block: 2px; font-size: var(--fs-m); font-weight: 400; line-height: 1.5; }
+.country-group-header.country-header { justify-content: center; padding-block: var(--sp-1); font-size: var(--fs-m); font-weight: 400; line-height: 1.5; }
 /* Länderfilter an: die ganze Zeile blau, wie eine aktive Pille */
 .country-group-header.is-filtered { background-color: var(--space-hover-fill); border-bottom-color: var(--space-hover-fill); color: white; cursor: pointer; }
-.country-header .country-title-content { justify-content: center; gap: 8px; }
-.country-header .country-filter-button { padding: 1px 9px; margin: 0; }
+.country-header .country-title-content { justify-content: center; gap: var(--sp-4); }
+.country-header .country-filter-button { padding: 1px var(--sp-4); margin: 0; }
 .country-header .country-filter-name { text-decoration: underline; text-underline-offset: 4px; }
 .country-header.is-filtered .country-filter-name { text-decoration: none; padding-block: 1px; }
 .country-header .country-title-content .country-count { flex-grow: 0; padding: 0; letter-spacing: 0; }
@@ -283,7 +283,7 @@
     gap: 0;
     --item-icon: 15px;   /* eine Spalte je Seite: links Art und Status, rechts Favorit und ID */
     --item-gap: 2px;
-    padding: 4px 3px;
+    padding: var(--sp-2) var(--sp-1);
     background: var(--status-fill, var(--space-hover-fill));
     color: white;
     overflow: hidden;
@@ -341,7 +341,7 @@
 
 
   #suggestions-dropdown .listing-item-name {
-    padding-bottom: 3px;   /* Stadtzeile auf der Höhe der laufenden Nummer */
+    padding-bottom: var(--sp-1);   /* Stadtzeile auf der Höhe der laufenden Nummer */
     font-size: var(--fs-s);
     gap: 0;
   }
@@ -445,7 +445,7 @@
 /* ── Tablet ── */
 @media (min-width: 600px) and (pointer: coarse) {
   /* 3 Spalten × 4 Zeilen Dropdown-Grid (Portrait) */
-  #suggestions-dropdown .listing-item { height: 44px; padding: 6px 3px; }
+  #suggestions-dropdown .listing-item { height: 44px; padding: var(--sp-3) var(--sp-1); }
   #suggestions-dropdown .listing-item-name { font-size: var(--fs-s); }
 
   #suggestions-dropdown.is-active {

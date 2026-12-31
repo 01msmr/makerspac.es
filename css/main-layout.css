@@ -229,9 +229,9 @@ path.nearby-circle-draggable { fill-opacity: var(--op-faint); }
 .cluster-name.cluster-name-full i { color: inherit; transition: none; }
 /* Titel „23 um München“: liegt auf dem hier breiteren Rand (conePath, band) und bringt selbst keine Fläche mit. Damit er mit dem Rand eins ist, liegt
    unter ihm wie unter dem Rand der Schattenton statt der hellen Fläche: der Schatten ist die um die Titelhöhe nach oben versetzte Fläche */
-.cluster-names-title { position: relative; z-index: 1; height: var(--title-h); margin: -3px -3px 0; color: var(--dropdown-bg); font-weight: 700; line-height: 22px; text-align: center; white-space: nowrap; padding: 0 12px; }
+.cluster-names-title { position: relative; z-index: 1; height: var(--title-h); margin: -3px -3px 0; color: var(--dropdown-bg); font-weight: 700; line-height: 22px; text-align: center; white-space: nowrap; padding: 0 var(--sp-6); }
 .cluster-names-body {
-  margin: 0 -3px -3px; padding: 3px; border-radius: calc(var(--radius-card) - 3px);
+  margin: 0 -3px -3px; padding: var(--sp-1); border-radius: calc(var(--radius-card) - 3px);
   background: color-mix(in srgb, var(--dropdown-bg) 70%, transparent);   /* durchscheinend wie das Popup */
   box-shadow: 0 calc(-1 * var(--title-h)) color-mix(in srgb, var(--shadow-color) 55%, transparent);   /* Ausnahme: gerichtet */
 }
@@ -316,7 +316,7 @@ path.nearby-circle-draggable { fill-opacity: var(--op-faint); }
   display: flex;
   flex-direction: row;
   align-items: stretch;
-  gap: 12px;
+  gap: var(--sp-6);
 }
 .in-iframe .title-bar { display: none; }
 
@@ -403,7 +403,7 @@ path.nearby-circle-draggable { fill-opacity: var(--op-faint); }
   right: calc(1em + 300px + 12px);
   z-index: var(--z-controls);
   display: flex;
-  gap: 6px;
+  gap: var(--sp-3);
   align-items: center;
 }
 
@@ -487,7 +487,7 @@ path.nearby-circle-draggable { fill-opacity: var(--op-faint); }
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: var(--sp-4);
   pointer-events: none;
   z-index: var(--z-hint);
 }
@@ -504,7 +504,7 @@ path.nearby-circle-draggable { fill-opacity: var(--op-faint); }
 }
 
 .loading-overlay-toast {
-  padding: 6px 11px;
+  padding: var(--sp-3) var(--sp-5);
   white-space: nowrap;
   opacity: 0;
   transition: opacity var(--dur-quick), transform var(--dur-base) ease-in;

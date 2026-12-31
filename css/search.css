@@ -112,7 +112,7 @@
 .search-counter.is-pill {
   width: auto;
   min-width: 28px;
-  padding: 0 8px;
+  padding: 0 var(--sp-4);
   border-radius: var(--radius-pill);
 }
 
@@ -265,8 +265,8 @@
     padding-left: 2.2em;
     /* Expanded-Werte (Fokus) – explizit damit die Transition einen TO-Wert hat */
     height: 36px;
-    padding-top: 6px;
-    padding-bottom: 6px;
+    padding-top: var(--sp-3);
+    padding-bottom: var(--sp-3);
     transition: height var(--dur-quick) ease, padding var(--dur-quick) ease, border-color var(--dur-slow);
   }
 
@@ -282,7 +282,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding-bottom: 3px;
+    padding-bottom: var(--sp-1);
     cursor: pointer;
     font-size: 2em;   /* Ausnahme: Zeichen füllt den Knopf */
     position: fixed;                     /* unten links IN der Karte: Oberkante der unteren UI (= Unterkante von #map) */
@@ -335,7 +335,7 @@
     transition: opacity var(--dur-base) ease-in-out;
     width: auto;
     height: 30px;
-    padding: 0 8px;
+    padding: 0 var(--sp-4);
     font-size: var(--fs-m);
     right: 2px;   /* wie oben und unten (36 px hohe Zeile, Zähler 32) */
   }
@@ -356,16 +356,16 @@
     bottom: calc(var(--mobile-ui-height, 0px) + 20px);
     z-index: var(--z-notice);
     align-items: center;
-    gap: 6px;
+    gap: var(--sp-3);
     max-width: calc(100vw - 16px);
     pointer-events: none;
   }
 
-  .map-terms { display: flex; gap: 4px; min-width: 0; }
+  .map-terms { display: flex; gap: var(--sp-2); min-width: 0; }
 
   .map-term {
     max-width: 45vw;
-    padding: 0 10px;
+    padding: 0 var(--sp-5);
     height: 28px;
     line-height: 28px;
     box-sizing: border-box;

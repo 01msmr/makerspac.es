@@ -7,12 +7,12 @@
 
 /* ═══ Leiste ═══ */
 .active-filters-section {
-  padding: 6px 8px;
+  padding: var(--sp-3) var(--sp-4);
   padding-top: 48px;
   margin-top: -40px;
   display: none;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: var(--sp-2);
   background-color: var(--dropdown-bg);
   min-height: 24px;
   border: 1px solid var(--outline-color);
@@ -29,8 +29,8 @@
   font-family: var(--font-family);
   display: inline-flex;
   align-items: center;
-  gap: 2px;
-  padding: 5px 10px 5px 8px;
+  gap: var(--sp-1);
+  padding: var(--sp-2) var(--sp-5) var(--sp-2) var(--sp-4);
   background-color: var(--space-hover-fill);
   color: white;
   border-radius: var(--radius-pill);
@@ -39,7 +39,7 @@
   white-space: nowrap;
   position: relative;
   flex-shrink: 0;
-  height: 16px;
+  height: 18px;   /* mit dem Innenabstand 26 px hoch */
 }
 
 .filter-pill:hover {
@@ -115,7 +115,7 @@ body:has(> .filter-popover) .active-filters-section [role~="tooltip"]::after { o
   border: 3px solid var(--microtip-border-color); border-radius: var(--radius-small); box-shadow: var(--shadow-tip);
   opacity: 0; visibility: hidden;
 }
-.chip-tip > span { padding: 3px 8px; }
+.chip-tip > span { padding: var(--sp-1) var(--sp-4); }
 .chip-tip > .chip-tip-action { background: var(--microtip-border-color); color: var(--microtip-background-color); }
 .chip-tip::after { content: ''; position: absolute; top: calc(100% + 3px); border: 8px solid transparent; border-top-color: var(--microtip-border-color); border-bottom: 0; }
 [data-microtip-position="top-right"] > .chip-tip { left: 0; }
@@ -144,7 +144,7 @@ body:has(> .filter-popover) .active-filters-section [role~="tooltip"]::after { o
 .filter-pill-circle {   /* Farbe der Kreise auf der Karte */
   background-color: var(--popup-text);
   color: var(--dropdown-bg);
-  gap: 5px;
+  gap: var(--sp-2);
 }
 
 .filter-pill-open {
@@ -183,7 +183,7 @@ body:has(> .filter-popover) .active-filters-section [role~="tooltip"]::after { o
   border-radius: 50%;
   background-size: cover;
   background-position: center;
-  margin: -3px 2px -3px -6px;   /* 2 px Luft links, oben und unten */
+  margin: -3px var(--sp-1) -3px -6px;   /* 2 px Luft links, oben und unten */
 }
 
 /* ═══ Auswahl-Menü einer Pille ═══ */
@@ -210,7 +210,7 @@ body:has(> .filter-popover) .active-filters-section [role~="tooltip"]::after { o
 
 .filter-popover-item {
   font-family: var(--font-family);
-  padding: 4px 12px;
+  padding: var(--sp-2) var(--sp-6);
   cursor: pointer;
   font-size: var(--fs-s);
   border-bottom: 1px solid var(--dropdown-border);
@@ -235,7 +235,7 @@ body:has(> .filter-popover) .active-filters-section [role~="tooltip"]::after { o
 .country-total-count {
   color: var(--hover-text-color);
   font-size: var(--fs-s);
-  margin-left: 4px;
+  margin-left: var(--sp-2);
 }
 
 .filter-popover-item.active .country-total-count {
