@@ -1,13 +1,15 @@
 // dropdown-pager.js — Seitenweises Blättern im Dropdown-Grid (Phone/Tablet)
 //
 // Zuständig für: Auffüllen der letzten Zeile (Raster, Nummern, Snap-Punkte: result-list.css), Hoch/Runter-Buttons
-// (1× Seite, 2× 4 Seiten, 3× ein Land zurück / weiter, sonst zum Rand), Mausrad, Fast-Scroll-Erkennung per Touch und die Rand-Indikatoren.
+// (1× Seite, 2× ein Land zurück / weiter, bei nur einem Land 4 Seiten, 3× Anfang / Ende), Mausrad, Fast-Scroll-Erkennung per Touch und die Rand-Indikatoren.
 // Das Filter-Pane und die Chip-Leiste liegen in mobile-filter.js. Grid-Maße: layout-mode.js (`gridSpec`).
 
+import { appContext } from '../shared/app-context.js';
 import { isMobileUI, isTablet, currentGridSpec } from '../shared/layout-mode.js';
 
 const DROPDOWN_ID = 'suggestions-dropdown';
 const FLASH_MS = 1600;
+const FLASH_DELAY_MS = 250;   // der Ländername wartet so lange: folgt ein dritter Tipp, erscheint nur dessen Ansage
 const FLASH_FADE = 120 / FLASH_MS;   // schnell ein und aus
 const NAV_RESET_MS = 600;       // Klick-Zähler/Icon nach dieser Pause zurücksetzen
 const SCROLL_SESSION_MS = 600;  // Fast-Scroll-Session nach dieser Pause beenden
@@ -29,7 +31,7 @@ class DropdownPager {
     this._endRaf = 0;                // geplante Prüfung der Rand-Indikatoren
     this._scrollRaf = null;          // laufende programmatische Scroll-Animation
     this._scrollTarget = null;
-    this._scrollingToEnd = false;    // Triple-Klick-Animation zum Rand läuft
+    this._scrollingToEnd = false;    // Animation zum Rand läuft
     this._tapStart = 0;              // Scroll-Stand vor dem ersten Tipp einer Folge
     this._touchFastDir = null;       // Fast-Scroll bereits ausgelöst (pro Geste einmal)
     this._scrollLastTop = null;
@@ -169,21 +171,40 @@ class DropdownPager {
       this._tapStart = this._scrollTarget ?? dropdownEl()?.scrollTop ?? 0;
       this._scrollPages(sign);
     } else if (count === 2) {
-      this._scrollPages(sign * PAGES_PER_DOUBLE_CLICK);
-    } else { // Triple-Klick: ein Land zurück / weiter (Name kurz über dem Raster); gibt es keines, an den Rand (to-line-Icon während der Animation halten)
-      const dropdown = dropdownEl();
-      const next = dropdown && this._countryStart(dropdown, sign);
-      this._scrollingToEnd = !next;
-      if (!next && icon) icon.className = `fas ${NAV_ICONS[direction][2]}`;
-      if (dropdown) this._smoothScroll(dropdown, next ? next.top : (direction === 'up' ? 0 : dropdown.scrollHeight), direction === 'up' ? 500 : 600);
-      if (next) flashName(dropdown, next.name);
+      // Zweiter Tipp: ein Land zurück / weiter; bei nur einem Land (Länderfilter) mehrere Seiten
+      if ((dropdownEl()?.querySelectorAll('.country-header').length ?? 0) > 1) this._jumpCountry(direction, sign);
+      else this._scrollPages(sign * PAGES_PER_DOUBLE_CLICK);
+    } else {
+      // Dritter Tipp: Anfang / Ende
+      this._jumpEdge(direction);
       this._navClickCounts[direction] = 0;
       this._scheduleNavReset(direction);
       return;
     }
 
-    if (icon) icon.className = `fas ${NAV_ICONS[direction][count - 1]}`;
+    if (icon && !this._scrollingToEnd) icon.className = `fas ${NAV_ICONS[direction][count - 1]}`;
     this._scheduleNavReset(direction);
+  }
+
+  /** Ein Land zurück / weiter vom Stand vor dem ersten Tipp, mit Namen über dem Raster; gibt es keines, an den Rand */
+  _jumpCountry(direction, sign) {
+    const dropdown = dropdownEl();
+    const next = dropdown && this._countryStart(dropdown, sign);
+    if (!next) { this._jumpEdge(direction); return; }
+    this._smoothScroll(dropdown, next.top, direction === 'up' ? 500 : 600);
+    flashName(dropdown, next.name, FLASH_DELAY_MS);
+  }
+
+  /** An Anfang / Ende, mit Ansage über dem Raster; das to-line-Icon bleibt während der Animation */
+  _jumpEdge(direction) {
+    const dropdown = dropdownEl();
+    if (!dropdown) return;
+    this._scrollingToEnd = true;
+    const icon = navIcon(direction);
+    if (icon) icon.className = `fas ${NAV_ICONS[direction][2]}`;
+    this._smoothScroll(dropdown, direction === 'up' ? 0 : dropdown.scrollHeight, direction === 'up' ? 500 : 600);
+    const key = direction === 'up' ? 'listStart' : 'listEnd';
+    flashName(dropdown, appContext.i18n?.t(`searchResults.${key}`) || key);   // sofort; ersetzt eine noch wartende Ansage des Landes
   }
 
   /** Erster Eintrag des Landes gleich davor / danach, vom Stand vor dem ersten Tipp aus; nie reihum. Die Länderzeile selbst ist hier unsichtbar @returns {{top: number, name: string} | null} */
@@ -254,15 +275,15 @@ class DropdownPager {
   }
 }
 
-/** Ländername groß über dem abgedunkelten Raster, blendet von selbst aus */
-function flashName(dropdown, name) {
+/** Ländername bzw. Anfang/Ende groß über dem abgedunkelten Raster, blendet von selbst aus */
+function flashName(dropdown, name, delay = 0) {
   document.querySelector('.grid-flash')?.remove();
   const el = Object.assign(document.createElement('div'), { className: 'grid-flash', textContent: name });
   el.setAttribute('role', 'status');
   const r = dropdown.getBoundingClientRect();
   for (const key of /** @type {const} */ (['left', 'top', 'width', 'height'])) el.style.setProperty(`--flash-${key}`, `${r[key]}px`);
   document.body.append(el);
-  el.animate([{ opacity: 0 }, { opacity: 1, offset: FLASH_FADE }, { opacity: 1, offset: 1 - FLASH_FADE }, { opacity: 0 }], { duration: FLASH_MS, fill: 'forwards' })
+  el.animate([{ opacity: 0 }, { opacity: 1, offset: FLASH_FADE }, { opacity: 1, offset: 1 - FLASH_FADE }, { opacity: 0 }], { duration: FLASH_MS, delay, fill: 'both' })
     .finished.then(() => el.remove(), () => {});
 }
 
