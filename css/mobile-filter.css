@@ -83,13 +83,7 @@
   }
 
   .mf-section-title {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    text-transform: uppercase;
-    font-size: var(--fs-xs);
-    letter-spacing: 0.08em;
-    color: white;
+    color: white;   /* Schriftform: result-list.css */
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;

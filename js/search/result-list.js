@@ -94,32 +94,31 @@ export class ResultList {
     return this.o.listingCore.createItem(location, { showDistance: false, showBookmark: true, showStreet: true, showFlag: false, zfill: this.o.zfill });
   }
 
-  /** Flagge + Land (Klick filtert bzw. hebt den Filter auf); ohne Länderfilter dazu „[n von m]“ und Pfeile zum Nachbarland @param {string} country @param {number} count */
+  /** Flagge + Land (Klick filtert), „[n von m]“ und Pfeile zum Nachbarland; mit Länderfilter nur der Name als stille Überschrift (aufgehoben wird er über die Pille darüber) @param {string} country @param {number} count */
   countryHeader(country, count) {
     const isFiltered = appContext.routingManager?._activeCountryFilter === country;
     const header = document.createElement('div');
     header.className = `country-group-header${isFiltered ? ' is-filtered' : ''}`;
     header.dataset.countryName = country;
-    header.innerHTML = `
+    const name = appContext.i18n?.t(`countries.${country}`) || country;
+    header.innerHTML = isFiltered ? `<span class="country-filter-name">${name}</span>` : `
         <div class="country-title-content">
           <span class="fi fi-${AppConfig.getCountryCode(country)} flag-in-header"></span>
-          <div class="country-filter-button ${isFiltered ? 'country-filter-active' : ''}" data-country="${country}" role="button" tabindex="0" aria-pressed="${isFiltered}">
+          <div class="country-filter-button" data-country="${country}" role="button" tabindex="0">
             <i class="${ICONS.filter} filter-icon-in-header"></i>
-            <span class="country-filter-name">${appContext.i18n?.t(`countries.${country}`) || country}</span>
+            <span class="country-filter-name">${name}</span>
           </div>
-          ${isFiltered ? '' : `<span class="country-count">[${count} ${appContext.i18n?.t('searchResults.of') || 'of'} ${this.o.countInCountry(country)}]</span>`}
+          <span class="country-count">[${count} ${appContext.i18n?.t('searchResults.of') || 'of'} ${this.o.countInCountry(country)}]</span>
         </div>
-        ${isFiltered ? '' : `<div class="country-nav-carets">
+        <div class="country-nav-carets">
           <i class="${ICONS.caretUp} country-nav-caret" data-direction="prev"></i>
           <i class="${ICONS.caretDown} country-nav-caret" data-direction="next"></i>
-        </div>`}
+        </div>
       `;
 
     header.querySelector('.country-filter-button')?.addEventListener('click', (e) => {
       e.stopPropagation();
-      const routing = appContext.routingManager;
-      if (routing?._activeCountryFilter === country) routing.clearAllPillsAndFilters();
-      else routing?.applyCountryFilter(country);
+      appContext.routingManager?.applyCountryFilter(country);
       this.o.focusSearch();
     });
     header.querySelectorAll('.country-nav-caret').forEach(caret => caret.addEventListener('click', (e) => {

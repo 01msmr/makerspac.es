@@ -101,6 +101,16 @@
 /* Herrollen (Pin-Klick): nicht unter die oben haftende Überschrift */
 #suggestions-dropdown .listing-item { scroll-margin-top: 28px; }
 
+/* Stille Überschrift, mittig in Versalien: Filterfenster (Handy) und Länderzeile bei aktivem Länderfilter (Desktop) */
+:is(.mf-section-title, .country-group-header.is-filtered) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-transform: uppercase;
+  font-size: var(--fs-xs);
+  letter-spacing: 0.08em;
+}
+
 /* ═══ Länder-Überschriften ═══ */
 .country-group-header {
   font-family: var(--font-family);
@@ -116,6 +126,8 @@
   justify-content: space-between;
   align-items: center;
 }
+
+.country-group-header.is-filtered { padding-block: 0; line-height: 1.5; }
 
 .country-group-header .country-title-content {
   display: flex;
