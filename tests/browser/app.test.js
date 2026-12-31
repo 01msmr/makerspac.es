@@ -97,6 +97,14 @@ test('Abläufe', { concurrency: 4 }, async t => {
       assert.match(await page.locator('.leaflet-popup #titleurl, .leaflet-popup a[target="_blank"]').first().getAttribute('href'), /^https?:/);
     }),
 
+    flow('Handy: Popup auf der Karte geschlossen, der Listeneintrag ist nicht mehr markiert', PHONE, {}, async page => {
+      await page.locator(ITEMS).first().tap();
+      await page.locator('.leaflet-popup').waitFor();
+      assert.equal(await page.locator(`${ITEMS}.active`).count(), 1);
+      await page.evaluate(() => window.app.map.closePopup());
+      await eventually(async () => assert.equal(await page.locator(`${ITEMS}.active`).count(), 0));
+    }),
+
     flow('Favorit merken: bleibt nach dem Neuladen, eigener Filter zeigt nur ihn', DESKTOP, {}, async page => {
       const item = page.locator(ITEMS).nth(2);
       const id = await item.getAttribute('data-location-id');

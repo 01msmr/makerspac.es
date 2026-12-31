@@ -386,6 +386,7 @@ function _applyPopupCloseHandler(marker) {
       currentStickyMarker = null;
       isPopupSticky = false;
       appContext.searchHeader?.listingCore.setSticky(null);
+      appContext.searchHeader?.listingCore.clearActiveItem();   // Popup zu: auch sein Listeneintrag ist nicht mehr markiert
     }
   });
 }
