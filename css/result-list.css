@@ -234,7 +234,6 @@
     grid-auto-rows: 40px;
     min-height: 120px;
     max-height: 120px;
-    counter-reset: space;
     overflow-y: auto;
     scroll-snap-type: y mandatory;
     scroll-padding-top: 0; /* Desktop-Wert (80px) zurücksetzen */
@@ -267,11 +266,10 @@
   /* Space-Badges: status-color als Hintergrund, weißer Text, keine Ränder */
   #suggestions-dropdown .listing-item {
     min-height: auto;
-    height: 40px;   /* Name + Stadtzeile, keine leere dritte Zeile (die laufende Nummer sitzt in der Stadtzeile) */
-    counter-increment: space;
+    height: 40px;   /* Name + Stadtzeile, keine leere dritte Zeile (die ID sitzt in der Stadtzeile) */
     flex-direction: column;
     gap: 0;
-    --item-icon: 15px;   /* eine Spalte je Seite: links Art und Status, rechts Favorit und Nummer */
+    --item-icon: 15px;   /* eine Spalte je Seite: links Art und Status, rechts Favorit und ID */
     --item-gap: 2px;
     padding: 4px 3px;
     background: var(--status-fill, var(--space-hover-fill));
@@ -302,20 +300,14 @@
   #suggestions-dropdown :nth-child(1 of .listing-item, .mf-ghost-item) { border-top-left-radius: var(--radius-card); }
   #suggestions-dropdown :nth-last-child(1 of .listing-item, .mf-ghost-item) { border-bottom-right-radius: var(--radius-card); }
 
-  /* Laufende Nummer: unten rechts im Badge */
+  /* ID unten rechts im Badge, immer sichtbar (Grundform: listing-core.css) */
   #suggestions-dropdown .listing-item::after {
-    content: counter(space);
-    position: absolute;
-    bottom: 5px;   /* Nummer auf der Grundlinie von PLZ und Stadt */
+    bottom: 5px;   /* auf der Grundlinie von PLZ und Stadt */
     right: 3px;
     min-width: var(--item-icon);
     text-align: center;
-    font-size: var(--fs-xs);
-    font-style: italic;
     color: white;
     opacity: var(--op-secondary);
-    pointer-events: none;
-    line-height: 1;
   }
 
   /* Alle Kind-Elemente: weiß */

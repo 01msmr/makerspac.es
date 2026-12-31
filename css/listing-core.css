@@ -60,6 +60,20 @@
 }
 
 
+/* ID des Eintrags unten rechts: mit Maus nur am markierten Eintrag (Überfahren, Pfeiltasten), im Raster an jedem (result-list.css) */
+.listing-item::after {
+  content: "#" attr(data-location-id);
+  position: absolute;
+  right: 6px;
+  bottom: 3px;
+  font-size: var(--fs-xs);
+  font-style: italic;
+  line-height: 1;
+  pointer-events: none;
+  opacity: 0;
+}
+.listing-item.active::after { opacity: var(--op-secondary); }
+
 /* Content Container */
 .listing-item-content {
   flex-grow: 1;
