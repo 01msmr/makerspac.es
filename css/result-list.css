@@ -429,17 +429,10 @@
     border-top: 1px solid grey;
   }
 
-  #dropdown-nav-up.at-end i {
-    position: absolute;
-    top: 16%;
-    color: var(--grey-40);
-  }
-
-  #dropdown-nav-down.at-end i {
-    position: absolute;
-    bottom: 16%;
-    color: var(--grey-40);
-  }
+  /* Am Anfang / Ende rückt das Zeichen an den äußeren Rand und wird grau; der Weg dorthin ist animiert */
+  .dropdown-nav-btn i { position: absolute; top: 50%; left: 50%; translate: -50% -50%; }
+  #dropdown-nav-up.at-end i { top: 16%; translate: -50% 0; color: var(--grey-40); }
+  #dropdown-nav-down.at-end i { top: 84%; translate: -50% -100%; color: var(--grey-40); }
 
   .dropdown-nav-btn:active {
     background: var(--grey-33);
@@ -452,7 +445,7 @@
 
   /* === NAV-ICON: sanfte Übergänge beim Icon-Wechsel === */
   .dropdown-nav-btn i {
-    transition: opacity var(--dur-fast) ease;
+    transition: opacity var(--dur-fast) ease, top var(--dur-base) ease-in-out, translate var(--dur-base) ease-in-out, color var(--dur-base) ease-in-out;
   }
 }
 
