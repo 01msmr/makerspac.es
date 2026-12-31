@@ -678,20 +678,39 @@
     "weekly": {
       "weekday": 2,
       "time": 1900
-    }
+    },
+    "workshops": [
+      "3d",
+      "electronics",
+      "screenprint",
+      "vr"
+    ]
   },
   "56": {
     "events": "https://hs-flensburg.de/hochschule/organisation/einrichtungen/fablab-ideenreich/veranstaltungen",
     "weekly": {
       "weekday": 3,
       "time": 1500
-    }
+    },
+    "workshops": [
+      "3d",
+      "laser",
+      "textile"
+    ]
   },
   "57": {
     "events": "https://www.mainframe.io/calendar/",
     "spaceapi": {
       "endpoint": "https://status.mainframe.io/api/spaceInfo"
-    }
+    },
+    "workshops": [
+      "3d",
+      "laser",
+      "electronics",
+      "wood",
+      "metal",
+      "textile"
+    ]
   },
   "58": {
     "events": "https://kreativkellerei.de/termine/"
@@ -1474,7 +1493,10 @@
   "156": {
     "spaceapi": {
       "endpoint": "https://lugsaar.de/spaceapi/api.json"
-    }
+    },
+    "workshops": [
+      "coding"
+    ]
   },
   "157": {
     "events": "https://www.ideenw3rk.de/workshops/",
