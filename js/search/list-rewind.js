@@ -8,10 +8,14 @@ const FAR = 3;       // erst ab so vielen Listenhöhen Inhalt: Symbolbild und Sp
 
 // Symbolbild: drei Einträge je Kachel (Symbol, Name, Anschrift, Lesezeichen), senkrecht verwischt; Zeilen oben und unten doppelt → nahtlos.
 // Hier statt in einer CSS-Datei, damit es den Start nicht belastet (erst mit dieser Datei geladen).
-const ROW = "<circle cx='22' cy='24' r='11'/><path d='M44 14h210v16H44zM324 14h14v19h-14z'/><path opacity='.65' d='M44 40h165v9H44zm0 16h125v9H44z'/><path opacity='.4' d='M10 76h340v2H10z'/>";
-const IMAGE = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 240'><filter id='v' filterUnits='userSpaceOnUse' x='0' y='-60' width='360' height='360'>"
-  + "<feGaussianBlur stdDeviation='0 7'/></filter><g filter='url(#v)' fill='gray' opacity='.65'>"
-  + [-80, 0, 80, 160, 240].map(y => `<g transform='translate(0 ${y})'>${ROW}</g>`).join('') + '</g></svg>';
+/** Wert aus tokens.css (ein Bild im data:-Link kann selbst keine Variablen lesen) */
+const token = (/** @type {string} */ name) => getComputedStyle(document.documentElement).getPropertyValue(`--${name}`).trim();
+function image() {
+  const row = `<circle cx='22' cy='24' r='11'/><path d='M44 14h210v16H44zM324 14h14v19h-14z'/><path opacity='${token('op-secondary')}' d='M44 40h165v9H44zm0 16h125v9H44z'/><path opacity='${token('op-muted')}' d='M10 76h340v2H10z'/>`;
+  return "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 240'><filter id='v' filterUnits='userSpaceOnUse' x='0' y='-60' width='360' height='360'>"
+    + `<feGaussianBlur stdDeviation='0 7'/></filter><g filter='url(#v)' fill='${token('grey-47')}' opacity='${token('op-secondary')}'>`
+    + [-80, 0, 80, 160, 240].map(y => `<g transform='translate(0 ${y})'>${row}</g>`).join('') + '</g></svg>';
+}
 
 /**
  * @param {HTMLElement} list @param {() => number} remaining Weg bis zum Ziel, jedes Mal neu gemessen (Einträge bekommen erst beim Zeichnen ihre Höhe)
@@ -25,7 +29,7 @@ export function rewind(list, remaining) {
   veil.className = 'rush-veil';
   veil.setAttribute('aria-hidden', 'true');
   veil.style.cssText = `top:${box.top - at.top + head}px;left:${box.left - at.left + 1}px;width:${box.width - 2}px;height:${box.height - head - 1}px;`
-    + `background:var(--dropdown-bg) url("data:image/svg+xml,${encodeURIComponent(IMAGE)}") 0 0/100% auto repeat-y`;
+    + `background:var(--dropdown-bg) url("data:image/svg+xml,${encodeURIComponent(image())}") 0 0/100% auto repeat-y`;
   if (far) outer.append(veil);
 
   let start = 0, frame = 0, over = false;

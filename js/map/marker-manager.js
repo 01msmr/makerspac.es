@@ -168,7 +168,6 @@ export function createMarkerForLocation(location) {
   const spot = spotKey(location), there = markerBySpot.get(spot);
   if (there) { there.locationIds?.push(location.ID); appContext.markerById.set(location.ID, there); return there; }
 
-  // Pin-Transparenz (settings.pinOpacity) steckt im SVG der Icons, nicht am Marker-Element: sonst würde der Schein mit abgedunkelt
   const marker = L.marker([lat, lng], { icon: icons.defaultIcon });
   // setIcon: gleiches Icon → nichts tun (kein Neuaufbau des Elements, laufende Animation bleibt); sonst danach Pin-Größe neu ableiten
   const rawSetIcon = marker.setIcon.bind(marker);

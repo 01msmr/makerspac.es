@@ -43,7 +43,7 @@
   --op-faint: .25;            /* sehr blass: Platzhalter im Fokus, nicht gewählt, Logo unter offenem Popup */
   --op-disabled: .4;          /* gesperrt */
   --op-muted: .5;             /* gedämpft: Knopf über der Karte in Ruhe; außerhalb des Umkreises oder Filters (Liste und Pins) */
-  --op-secondary: .65;        /* Nebensache: Hinweis, ×, Pfeil, außerhalb des Umkreises */
+  --op-secondary: .65;        /* Nebensache: Hinweis, ×, Pfeil */
   --veil-accent: linear-gradient(rgb(0 0 0 / .3), rgb(0 0 0 / .3));   /* Schleier auf farbigen Knöpfen; auf Flächen: --veil-surface (main-layout.css) */
 
   /* ── Ebenen (z-index): Leaflet-Panes (400–700) bleiben Leaflet; App-eigene Leiter von unten nach oben ── */

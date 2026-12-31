@@ -40,18 +40,17 @@ const CONFIG = AppConfig;
     }
 
     useEvenPopupWidth();
-    const PO = CONFIG.settings.pinOpacity;   // Pin-Transparenz im SVG (nicht am Marker), auf allen Geräten gleich
     LeafletIcons = {
       // Standard Icon (Dark Mode aware)
-      defaultIcon: withHalo(createLeafletIcon(CONFIG.getDefaultIconColor(), 1, PO)),
+      defaultIcon: withHalo(createLeafletIcon(CONFIG.getDefaultIconColor())),
 
       // Highlight Icon: gleiche Farbe wie das Standard-Icon → dasselbe Objekt (setIcon erkennt „unverändert“, kein Neuaufbau)
       get highlightIcon() { return this.defaultIcon; },
 
       // Status Icons
-      greenIcon: withHalo(createLeafletIcon(CONFIG.colours.open, 1, PO)),
-      redIcon: withHalo(createLeafletIcon(CONFIG.colours.closed, 1, PO)),
-      unknownStatusIcon: withHalo(createLeafletIcon(CONFIG.colours.unknown, 1, PO))
+      greenIcon: withHalo(createLeafletIcon(CONFIG.colours.open)),
+      redIcon: withHalo(createLeafletIcon(CONFIG.colours.closed)),
+      unknownStatusIcon: withHalo(createLeafletIcon(CONFIG.colours.unknown))
     };
 
     return LeafletIcons;

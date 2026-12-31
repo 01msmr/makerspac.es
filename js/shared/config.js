@@ -96,7 +96,6 @@ const SETTINGS = {
   listEnterMs:           120,    // Maus von außen auf einen Listeneintrag: Pin erst nach kurzem Verweilen (Darüberwischen löst nichts aus)
   popupDelayMs:           0,      // Popup öffnet sofort (Maus auf einem Listeneintrag; am Pin erst per Klick)
   popupGraceFromListMs: 1500,    // Karenz nach Verlassen eines LISTENEINTRAGS (Weg Dropdown → Pin/Popup ist länger als Pin → Popup); Betreten des Popups macht es sticky
-  pinOpacity:            0.8,    // leichte Transparenz der Pins (alle Geräte; war 0,66); im SVG, nicht am Marker-Element (sonst träfe sie auch den Schein, pin-halo.js)
   haloMinZoom:           14,     // Pin-Halo erst ab diesem Zoom (dichte Stadtkarte; nur einzelne Pins, Cluster haben keinen Halo), 0,8 s Einblenden (CSS)
   hintShrinkMs:           2500,
   hintFadeMs:             1200,
@@ -143,7 +142,6 @@ function getCountryCode(country) {
  * Benötigt Leaflet (L) zur Laufzeit.
  * @param {string} color - Fill-Farbe (CSS-Farbwert)
  * @param {number} [scale=1.0] - Skalierungsfaktor
- * @param {number} [pinOpacity=1] - Deckkraft des Pins; App-Pins: AppConfig.settings.pinOpacity
  * @returns {L.DivIcon}
  */
 // ─── Geometrie des Popup-Pfeils: im Stamm festgelegt, aus dem Aufbau hergeleitet (nicht gemessen) ───────────────────────
@@ -231,14 +229,14 @@ export const POPUP_TIP_HALF = 13;
  */
 export const popupPinMargin = () => popupSideGap() + 20 + POPUP_TIP_HALF + 1;
 
-export function createLeafletIcon(color, scale = 1.0, pinOpacity = 1) {
+export function createLeafletIcon(color, scale = 1.0) {
   const w = 2 * Math.round((25 * scale - 1) / 2) + 1;   // ungerade (25, 31 …): Pin-Mitte auf einer Pixelmitte, s. iconAnchor
   const h = Math.round(41 * scale);
   // Pin: 1 px weißer Rand (direkt im Symbol, außerhalb des schwarzen 1-px-Rands) → löst den Pin von dunklen/bunten Kartenflächen
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 25 41" width="${w}" height="${h}" style="overflow:visible;display:block">` +
-    // Gruppe `pin-body`: Weiß-Unterlage, Füllung, Rand und Punkt blenden gemeinsam durch und werden bei Hover/offenem Popup um die Spitze
+    // Gruppe `pin-body`: Weiß-Unterlage, Füllung, Rand und Punkt werden gemeinsam bei Hover/offenem Popup um die Spitze
     // vergrößert (CSS .pin-big, main-layout.css). Der Schein um den Pin ist ein eigenes Element (map/pin-halo.js)
-    `<g class="pin-body"${pinOpacity < 1 ? ` opacity="${pinOpacity}"` : ''}>` +
+    '<g class="pin-body">' +
     `<path fill="#fff" stroke="#fff" stroke-width="3" stroke-linejoin="round" d="${PIN_PATH}"/>` +
     `<path class="pin-fill" fill="${color}" stroke="#000" stroke-width="1" d="${PIN_PATH}"/>` +
     `<circle fill="#fff" cx="12.5" cy="12.5" r="3"/>` +
