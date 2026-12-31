@@ -506,19 +506,24 @@ export class SearchHeader {
     if (id === location.ID && now - time < DOUBLE_TAP_MS) this.searchBar.value = location.name;
   }
 
+  /** Der Space wird zur Suche: Name im Feld, Liste und Pins nur er @param {MakerSpace} location */
+  showFound(location) {
+    this.searchBar.value = location.name;
+    this.searchFilter.applyPreFilters([location]);
+    this.showOnly([location]);
+  }
+
   /** Desktop @param {MakerSpace} location @param {any} marker */
   _focusOnLocation(location, marker) {
     if (marker) {
       appContext.routingManager?.navigateToLocations([location.ID]);
       this.zoomManager?.map?.flyTo(marker.getLatLng(), ITEM_ZOOM, { duration: 1.0 });
     }
-    this.searchFilter.applyPreFilters([location]);
-    this.searchBar.value = location.name;
+    this.showFound(location);
     // Der Pin steckte in einem Kreis: Jetzt steht er allein. Lag er außerhalb des Ausschnitts, zeichnet ihn Leaflet erst nach der Fahrt
     const open = () => { if (marker && !marker.isPopupOpen() && this.searchBar.value === location.name) this._openPopup(marker); };
     open();
     if (marker && !marker.isPopupOpen()) this.map?.once('moveend', open);
-    this.showOnly([location]);
     const item = this.list?.items[0];
     if (!item) return;
     item.classList.add('active');

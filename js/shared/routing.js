@@ -288,8 +288,8 @@ export class RoutingManager {
   }
 
   /**
-   * Link auf einen Space (Meldung, Push, geteilter Link): wie ein Tipp in der Liste — Karte dorthin, Popup auf. Die Liste wird NICHT auf ihn
-   * eingeschränkt: sonst stünde nur noch er da, ohne erkennbaren Weg zurück, auch nach dem Neuladen.
+   * Link auf einen Space (Meldung, Push, geteilter Link): wird zur Suche nach ihm (Name im Feld, Liste nur er), Karte dorthin, Popup auf.
+   * Zurück führen Suche löschen und „‹“.
    * Kommt er in der aktuellen Liste nicht vor (oder wird die Seite gerade geladen), zeigt sie sein Land — ohne Pin ginge kein Popup auf.
    */
   showSpace(location, isStart = false) {
@@ -302,12 +302,18 @@ export class RoutingManager {
       search._skipAutoZoom = false;
     }
     search.zoomManager?.cancelAutoZoom();
-    if (isTouch()) {
-      search.zoomManager?.resetUserMoved();
-      search.zoomManager?.triggerAutoZoom([location], search._findMarker);
-    } else {
-      this.zoomToLocations([location]);
-    }
+    const enter = () => {
+      search.showFound(location);
+      if (isTouch()) {
+        search.zoomManager?.resetUserMoved();
+        search.zoomManager?.triggerAutoZoom([location], search._findMarker);
+      } else {
+        this.zoomToLocations([location]);
+      }
+    };
+    const record = appContext.mapUtils?.recordStep;
+    if (record) record(appContext.map, enter, () => search.clearSearch(false));
+    else enter();
     setTimeout(() => this.openLocationPopup(location), 500);
   }
 
