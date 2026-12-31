@@ -268,7 +268,11 @@ class MobileFilterUI {
     const track = document.createElement('div');
     track.className = 'mf-sections-track';
 
-    for (const [key, cfg] of Object.entries(this.getCategories())) {
+    // Handy (zwei Blöcke, _applyUnifiedGrid): kurze und lange Listen getrennt, sonst addierten sich ihre Höhen. Die kurzen kommen unten
+    // zum Daumen; innerhalb jedes Blocks gilt die Reihenfolge aus filter-config.js
+    const entries = Object.entries(this.getCategories());
+    const long = (/** @type {[string, unknown]} */ [key]) => this.getOptions(key).length > 5;
+    for (const [key, cfg] of isPhone() && !isTablet() ? [...entries.filter(e => !long(e)), ...entries.filter(long)] : entries) {
       track.appendChild(this.renderSection(key, cfg));
     }
 
