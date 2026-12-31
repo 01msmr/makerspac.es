@@ -141,6 +141,7 @@
   .greeting-text { justify-content: center; gap: 0; padding: 2px 8px 2px 18px; line-height: 1.25; }
   .greeting-close { width: var(--greeting-h); padding: 0; justify-content: center; align-items: center; }
   .greeting-dot { top: calc(var(--greeting-top) + var(--greeting-h) / 2 - 16px); }
+  .greeting-more { border-left: 0; }
   .greeting-edge { margin-inline: 24px; border-radius: 0 0 var(--greeting-h) var(--greeting-h); }
   .greeting-edge + .greeting-edge { margin-inline: 38px; }
 }
