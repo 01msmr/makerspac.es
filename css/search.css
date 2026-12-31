@@ -295,7 +295,7 @@
   }
 
   .map-zoom-out-btn.visible {
-    opacity: var(--op-resting);
+    opacity: var(--op-muted);
     pointer-events: auto;
     transition: opacity var(--dur-slow);
   }

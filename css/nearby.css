@@ -327,7 +327,7 @@
     color: white;
   }
 
-  #suggestions-dropdown .listing-item.is-outside:not(.active) { opacity: var(--op-secondary); }
+  #suggestions-dropdown .listing-item.is-outside:not(.active) { opacity: var(--op-muted); }
   #suggestions-dropdown .listing-item.is-outside:not(.active) .listing-dist-pill { background: transparent; color: inherit; }
 }
 

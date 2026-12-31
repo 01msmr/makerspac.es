@@ -492,7 +492,7 @@ body {
   align-items: center;
   justify-content: center;
   transition: all var(--dur-quick) ease;
-  opacity: var(--op-resting);
+  opacity: var(--op-muted);
 }
 .settings-gear-button-solo:hover {
   opacity: 1;
@@ -521,7 +521,7 @@ body {
 }
 .desktop-rezoom-btn.visible {
   position: static;
-  opacity: var(--op-resting);
+  opacity: var(--op-muted);
   pointer-events: auto;
 }
 .desktop-rezoom-btn:hover {
