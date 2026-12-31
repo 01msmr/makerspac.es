@@ -128,3 +128,10 @@ test('Roboto hat zwei Stärken (400, 600): normaler Text SemiBold, keine 500 und
   assert.doesNotMatch(css, /font-weight:\s*500|Roboto Text/);
   assert.match(read('css/main-layout.css'), /body \{[^}]*font-weight: 600;/);
 });
+
+test('Symbolschrift: nur die Namen „Font Awesome 7“, jede genannte Datei gibt es', () => {
+  const css = read('libs/fontawesome/css/subset.min.css');
+  assert.doesNotMatch(css, /Font Awesome [56]|"FontAwesome"|v4compat/);
+  for (const [, file] of css.matchAll(/url\(\.\.\/webfonts\/([\w.-]+)\)/g))
+    assert.ok(readdirSync(new URL('../libs/fontawesome/webfonts/', import.meta.url)).includes(file), file);
+});
