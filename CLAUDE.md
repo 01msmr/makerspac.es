@@ -45,6 +45,11 @@ Kann ein Browser etwas nicht, fehlt dort die Verzierung, die Funktion bleibt. Au
 Ein Schriftzeichen, ein vorhandenes Icon oder ein Standard-Baustein ist **immer** zu bevorzugen. Individuelle Anpassungen (selbst gezeichnete Formen,
 Pixel-Nachschieben für ein einzelnes Element) zuerst **negativ** bewerten; führt kein Weg daran vorbei, vorher fragen.
 
+### Keine Tricks, wenn es natürlich geht (immer)
+Was der normale Aufbau leisten kann (ein Element an der richtigen Stelle im DOM, Flex/Grid, eine animierte Größe), wird so gebaut. Nie stattdessen:
+Elemente übereinanderschieben, die wie eines aussehen sollen; Kopien („Geister“) echter Elemente; Positionen in JavaScript ausrechnen; CSS, das fremde
+Höhen oder Abstände ausgleicht. Was zusammen eine Zeile ist, ist **ein** Element mit Kindern. Führt kein natürlicher Weg hin, vorher fragen.
+
 ### Einmal definieren, überall aufrufen (immer)
 Kommt ein Baustein ein zweites Mal vor (Knopf, Symbol, Textform, Maß, Regel), gibt es genau **eine** Definition, und alle rufen sie auf; nie abschreiben
 oder nachbauen. Beispiel Schließen-×: `closeButtonHtml()` (`shared/close-button.js`) + `.close-btn` (`css/close-button.css`); ein Fenster setzt nur Größe und Platz (Wächter `tests/close-button.test.js`).

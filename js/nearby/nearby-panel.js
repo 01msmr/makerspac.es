@@ -7,39 +7,25 @@ import { radiusSliderHtml, connectSlider } from './nearby-radius.js';
 
 /** @typedef {import('../shared/types.js').MakerSpace & { distance: number }} NearbySpace */
 
-/** Der Regler rollt aus dem Standort-Pfeil links heraus auf und wieder in ihn zurück; die Zeile selbst bleibt stehen.
- *  Dauer und Verlauf wie beim Vorschlags-Chip (offer-chip.js). Bei „Bewegung reduzieren“ keine Animation.
- *  @param {HTMLElement} el @param {boolean} opening */
-function unroll(el, opening) {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
-  const hidden = { clipPath: 'inset(0 100% 0 0 round 999px)' }, shown = { clipPath: 'inset(0 0% 0 0 round 999px)' };
+/** Der Regler ist ein Element der Filterleiste und wächst aus dem Standort-Pfeil heraus (und zurück). Die Schiene wird dabei selbst länger (beide Enden
+ *  bleiben rund); Werte und Pille stehen von Anfang an auf ihrem Platz (`--run`). Was nach dem Regler in der Zeile steht, schiebt er vor sich her. Dauer und Verlauf wie beim Vorschlags-Chip (offer-chip.js).
+ *  Bei „Bewegung reduzieren“ keine Animation.
+ *  @param {HTMLElement} el @param {HTMLElement | undefined} chip die Länder-Pille, die dem Umkreis weicht bzw. wiederkommt @param {boolean} opening */
+function slide(el, chip, opening) {
+  const bar = el.parentElement;
+  if (!bar || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
+  const width = el.getBoundingClientRect().width, run = el.querySelector('.nearby-radius-track')?.clientWidth;   // gemessen ohne die Pille daneben
+  bar.classList.add('is-sliding');
+  el.style.setProperty('--run', `${run}px`);
+  if (chip) el.after(chip);
   const duration = parseFloat(getComputedStyle(el).getPropertyValue('--dur-base')) * 1000 || 300;
-  return el.animate(opening ? [hidden, shown] : [shown, hidden], { duration, easing: 'ease-in-out', fill: opening ? 'none' : 'forwards' });
-}
-
-/** Der Länderfilter weicht dem Umkreis: eine Kopie seiner Pille wird von der Vorderkante des Reglers hinausgeschoben und beim Schließen wieder geholt.
- *  Gleiche Dauer und gleicher Verlauf wie `unroll`, deshalb bleiben beide beieinander.
- *  Zwischen Reglerkante und Pille bleibt der Abstand, den sie vorher zum Standort-Pfeil hatte.
- *  @param {HTMLElement} panel @param {HTMLElement} body @param {{ node: HTMLElement, rect: DOMRect, gap: number }[]} chips @param {Animation} motion */
-function push(panel, body, chips, motion) {
-  const frame = panel.getBoundingClientRect(), slider = body.getBoundingClientRect();
-  const { duration, easing } = /** @type {EffectTiming} */ (motion.effect?.getTiming() ?? {});
-  const opening = motion.effect?.getComputedTiming().fill !== 'forwards';
-  for (const { node, rect, gap } of chips) {
-    const middle = rect.top + rect.height / 2;
-    if (middle < frame.top || middle > frame.bottom) continue;   // steht in einer eigenen Zeile
-    node.classList.add('mf-pushed');
-    node.style.setProperty('--push-left', `${rect.left - frame.left}px`);
-    node.style.setProperty('--push-top', `${rect.top - frame.top}px`);
-    panel.append(node);
-    // Versatz der Pille, wenn die Kante bei `at` (0 bis 1) steht; sie beginnt, sobald die Kante den alten Abstand erreicht
-    const shift = (/** @type {number} */ at) => Math.max(0, slider.left + at * slider.width + gap - rect.left);
-    const start = Math.max(0.1, Math.min(1, (rect.left - gap - slider.left) / slider.width));   // schon zu nah: weich aufholen
-    const frames = [0, start, 1].map((at, i) => ({ offset: at, translate: `${i ? shift(at) : 0}px` }));
-    const back = frames.map(f => ({ offset: 1 - f.offset, translate: f.translate })).reverse();
-    const move = node.animate(opening ? frames : back, { duration, easing, fill: 'forwards' });
-    if (opening) move.finished.then(() => node.remove(), () => {});   // beim Schließen geht sie mit dem Panel
-  }
+  const gap = getComputedStyle(bar).columnGap;
+  const shut = { flex: '0 0 auto', width: '0px', marginLeft: `-${gap}` }, open = { flex: '0 0 auto', width: `${width}px`, marginLeft: '0px' };
+  const motion = el.animate(opening ? [shut, open] : [open, shut], { duration, easing: 'ease-in-out', fill: opening ? 'none' : 'forwards' });
+  const end = () => { bar.classList.remove('is-sliding'); el.style.removeProperty('--run'); chip?.remove(); };
+  motion.addEventListener('cancel', end);
+  if (opening) motion.addEventListener('finish', end);
+  return motion;
 }
 
 export class NearbyPanel {
@@ -55,19 +41,16 @@ export class NearbyPanel {
     this.body = null;
     /** @type {Animation | null} */
     this.leaving = null;
-    /** @type {{ node: HTMLElement, rect: DOMRect, gap: number }[]} */
-    this.chips = [];
+    /** @type {HTMLElement | undefined} */
+    this.chip = undefined;
   }
 
   /** Vor dem Öffnen: die Länder-Pille merken, solange sie noch steht */
-  rememberChips() {
-    this.chips = [...document.querySelectorAll('.mobile-active-filters .mf-chip[data-key="country"]')].map(chip => {
-      const node = /** @type {HTMLElement} */ (chip.cloneNode(true));
-      node.removeAttribute('data-key');   // das CSS zählt Filter-Pillen an diesem Merkmal
-      node.setAttribute('aria-hidden', 'true');
-      const rect = chip.getBoundingClientRect(), arrow = chip.parentElement?.querySelector('.mf-chip-locate')?.getBoundingClientRect();
-      return { node, rect, gap: Math.max(0, rect.left - (arrow?.right ?? rect.left)) };
-    });
+  rememberChip() {
+    const chip = document.querySelector('.mobile-active-filters .mf-chip[data-key="country"]');
+    this.chip = /** @type {HTMLElement | undefined} */ (chip?.cloneNode(true));
+    this.chip?.removeAttribute('data-key');   // sie ist nur noch Bild: weder Filter noch bedienbar
+    this.chip?.setAttribute('aria-hidden', 'true');
   }
 
   get isOpen() { return this.el !== null; }
@@ -81,25 +64,25 @@ export class NearbyPanel {
       this.el = document.createElement('div');
       this.el.className = 'nearby-mobile-panel';
       this.body = this.el.appendChild(document.createElement('div'));
-      // column-reverse im .search-container: letztes DOM-Kind = optisch oben (an der Karte)
-      document.querySelector('.search-container')?.appendChild(this.el);
+      // eine Zeile mit den Filtern; Pfeil davor und weitere Pillen dahinter setzt mobile-filter.js
+      const bar = document.getElementById('mobile-active-filters');
+      bar?.classList.add('is-shown');
+      bar?.appendChild(this.el);
     }
     const body = /** @type {HTMLElement} */ (this.body);
     body.innerHTML = radiusSliderHtml(this.o.radii, radius, nearest);   // Trefferzahl und × stehen in der Orts-Pille (mobile-filter.js)
     connectSlider(this.el, { radii: this.o.radii, onPick: this.o.onRadius, onGrab: this.o.onGrab });
-    const motion = opening && unroll(body, true);
     const panel = this.el;
-    if (motion) queueMicrotask(() => push(panel, body, this.chips, motion));   // erst wenn die Orts-Pille steht, sitzt die Zeile an ihrem Platz
+    if (opening) queueMicrotask(() => slide(panel, this.chip, true));   // erst wenn die Orts-Pille davor steht, stimmt die Breite
     this.fillList(spaces, radius);
   }
 
-  /** Inhalt hinausrollen, dann `done` (schließt); ein zweiter Aufruf währenddessen tut nichts
-   *  @param {() => void} done @param {boolean} [chipsReturn] kommt der gemerkte Länderfilter wieder? */
-  leave(done, chipsReturn = false) {
+  /** Regler einfahren, dann `done` (schließt); ein zweiter Aufruf währenddessen tut nichts
+   *  @param {() => void} done @param {boolean} [chipReturns] kommt der gemerkte Länderfilter wieder? */
+  leave(done, chipReturns = false) {
     if (this.leaving) return;
-    this.leaving = this.body && unroll(this.body, false);
+    this.leaving = this.el && slide(this.el, chipReturns ? this.chip : undefined, false);
     if (!this.leaving) return done();
-    if (chipsReturn && this.el && this.body) push(this.el, this.body, this.chips, this.leaving);
     this.leaving.finished.then(() => { this.leaving = null; done(); }, () => {});
   }
 

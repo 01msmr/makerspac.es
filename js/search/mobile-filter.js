@@ -565,13 +565,15 @@ class MobileFilterUI {
 
     const near = appContext.nearbyHeader?.panel.isOpen ? appContext.nearbyHeader : null;   // Orts-Pille des Umkreises; beendet wird er im Panel (×)
     const offer = !near && !!appContext.nearbyHeader && !appContext.nearbyHeader.listParts;   // Touch: „Mein Standort“ (mit Maus steht das in der Filterzeile)
+    const slider = near?.panel.el;   // der Regler bleibt stehen (ein Finger kann gerade an ihm ziehen), alles andere wird neu gebaut
+    const empty = () => [...bar.children].forEach(child => { if (child !== slider) child.remove(); });
     // Handy: Die Eingabezeile ist zu, der Suchbegriff steht deshalb als Pille in der Leiste (Tablet: er steht sichtbar im Suchfeld)
     if ((!activeEntries.length && !near && !offer) || !isMobileUI()) {
       bar.classList.remove('is-shown');
-      bar.innerHTML = '';
+      empty();
     } else {
       bar.classList.add('is-shown');
-      bar.innerHTML = '';
+      empty();
 
       // Eine Regel für alle aktiven Filter: ein Tipp auf die Pille schaltet sie aus, wie am Desktop (category-bar.js chip)
       const clearName = (/** @type {string} */ what) => `${appContext.i18n?.t('searchResults.clearFilters') || 'Clear filter'}: ${what}`;
@@ -585,7 +587,7 @@ class MobileFilterUI {
         chip.classList.toggle('mf-chip-round', !place);
         asButton(chip, { name: clearName(place || appContext.i18n?.t('nearbySpaces.lcLocate') || 'near me'), pressed: true });
         chip.addEventListener('click', e => { e.stopPropagation(); near.hide(); });
-        bar.append(chip);
+        bar.prepend(chip);
       }
 
       if (offer) {
@@ -597,6 +599,8 @@ class MobileFilterUI {
         this.offer?.decorate(chip);
         bar.appendChild(chip);
       }
+
+      if (slider && activeEntries.length) bar.append(Object.assign(document.createElement('span'), { className: 'mf-row-break' }));   // weitere Filter darunter
 
       activeEntries.forEach(({ key, cfg, val }) => {
         const statusClass = key === 'doorState' || key === 'circle' ? ` mf-chip-${val}` : '';

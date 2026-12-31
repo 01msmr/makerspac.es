@@ -75,7 +75,7 @@ const PILL_EDGE = 28;
 const DRAG_SLACK = 4;   // px: darunter ist es ein Antippen
 
 /** left-Wert für Stufe `index` von `count` @param {number} index @param {number} count */
-const pillLeft = (index, count) => `calc(var(--pill-edge, ${PILL_EDGE}px) + (100% - 2 * var(--pill-edge, ${PILL_EDGE}px)) * ${index / (count - 1)})`;
+const pillLeft = (index, count) => `calc(var(--pill-edge, ${PILL_EDGE}px) + (var(--run, 100%) - 2 * var(--pill-edge, ${PILL_EDGE}px)) * ${index / (count - 1)})`;   // --run: feste Laufweite, solange die Schiene wächst
 
 /** @param {number} index @param {number} count */
 const clampIndex = (index, count) => Math.max(0, Math.min(index, count - 1));

@@ -166,7 +166,7 @@
   /* „Mein Standort“: nur das Fadenkreuz, wie Pfeile und Lupe in derselben Säule */
   .mf-chip-locate { box-sizing: border-box; width: var(--nav-col); justify-content: center; margin: 0 -3px 0 calc(-1 * var(--nav-col)); padding: 0; background: transparent; color: white; border: 0; font-size: var(--icon-m); }
   /* aus: der weiße Pfeil allein; gleicher Platz und gleiche Breite wie der Kreis (an) */
-  .mf-chip-locate:not(.is-offer) { width: calc(var(--control-height) + 2 * var(--control-border)); margin: 0 max(0px, calc(var(--nav-col) - max(2px, calc((var(--nav-col) - var(--control-height) - 2 * var(--control-border)) / 2)) - var(--control-height) + 2 * var(--control-border) - 3px)) 0 calc(max(2px, calc((var(--nav-col) - var(--control-height) - 2 * var(--control-border)) / 2)) - var(--nav-col)); }
+  .mf-chip-locate:not(.is-offer), .mf-chip-place { width: calc(var(--control-height) + 2 * var(--control-border)); margin: 0 max(0px, calc(var(--nav-col) - max(2px, calc((var(--nav-col) - var(--control-height) - 2 * var(--control-border)) / 2)) - var(--control-height) + 2 * var(--control-border) - 3px)) 0 calc(max(2px, calc((var(--nav-col) - var(--control-height) - 2 * var(--control-border)) / 2)) - var(--nav-col)); }
 
   /* Orts-Pille des Umkreises: davor die Trefferzahl („3 bei“) */
   /* Beim Start kurz ausgeschrieben (offer-chip.js): gefüllt wie ein Filter, dann wieder nur der Pfeil */
@@ -225,15 +225,18 @@
   .mf-chip-label:empty { display: none; }
   /* nur das Symbol (Umkreis-Pfeil, Werkstatt): ein Kreis, wie die aktiven Werte am Desktop */
   .mf-chip-round { justify-content: center; min-width: calc(var(--control-height) + 2 * var(--control-border)); padding: 0; }
-  /* Die Umkreis-Pille steht immer links vor dem Regler, auch wenn darunter eine Zeile mit weiteren Filtern folgt */
-  .search-container:has(.nearby-mobile-panel) .mobile-active-filters:has(.mf-chip-place) { position: relative; overflow: visible; }
-  .search-container:has(.nearby-mobile-panel):not(:has(.mf-chip[data-key])) .mobile-active-filters:has(.mf-chip-place) { height: 0; min-height: 0; padding: 0; }
-  .search-container:has(.nearby-mobile-panel) .mf-chip-place { position: absolute; bottom: calc(100% + 4px); left: calc(max(2px, calc((var(--nav-col) - var(--control-height) - 2 * var(--control-border)) / 2)) - var(--nav-col)); z-index: 1; gap: 0; --chip-pad: 4px; }
-  .search-container:has(.mf-chip-place) .mf-chip-place .mf-chip-label:not(:empty) { flex: none; width: 3.2em; margin-left: 2px; text-align: center; font-size: var(--fs-s); }
-  .search-container:has(.mf-chip-place) :is(.dropdown-wrap, .dropdown-main) { overflow: visible; }
-  .search-container:has(.mf-chip-place) .dropdown-wrap { position: relative; z-index: 1; }   /* die Pille liegt über der Regler-Zeile */
-  .search-container:has(.mf-chip-place) .nearby-mobile-panel { padding-left: calc(max(2px, calc((var(--nav-col) - var(--control-height) - 2 * var(--control-border)) / 2)) + var(--control-height) + 2 * var(--control-border) + 8px); padding-bottom: 2px; }
-  .search-container:has(.mf-chip-place):has(.mf-chip-place .mf-chip-label:not(:empty)) .nearby-mobile-panel { padding-left: calc(max(2px, calc((var(--nav-col) - var(--control-height) - 2 * var(--control-border)) / 2)) + var(--control-height) + 2 * var(--control-border) + 50px); }
+  /* Umkreis: Pfeil (an), Regler und weitere Filter sind eine Leiste; der Regler füllt die erste Zeile, Filter folgen darunter */
+  .mobile-active-filters .nearby-mobile-panel { flex: 1 1 0; min-width: 0; color: white; }
+  .mobile-active-filters:has(.nearby-mobile-panel) { padding-right: 0; }
+  .mf-row-break { flex-basis: 100%; height: 0; }
+  .mf-chip-place { gap: 0; --chip-pad: 4px; }
+  .mf-chip-place:not(.mf-chip-round) { width: auto; }   /* mit eingegebenem Ort / PLZ */
+  .mobile-active-filters .mf-chip-place .mf-chip-label:not(:empty) { flex: none; width: 3.2em; margin-left: 2px; text-align: center; font-size: var(--fs-s); }
+  /* Während der Regler wächst oder einfährt: nichts bricht um, was rechts hinausgeschoben wird, ist abgeschnitten */
+  .mobile-active-filters.is-sliding { flex-wrap: nowrap; clip-path: inset(-40px 0 0 calc(-1 * var(--nav-col))); }
+  .mobile-active-filters.is-sliding > :not(.nearby-mobile-panel) { flex-shrink: 0; }
+  .mobile-active-filters.is-sliding .nearby-mobile-panel { overflow: clip; }
+  .mobile-active-filters.is-sliding .nearby-radius-track { min-width: 0; overflow: clip; }
 
   /* Status-Chip Farben */
   .mf-chip.mf-chip-open   { background: var(--space-open-fill);   }
@@ -294,10 +297,10 @@
 
 /* Telefon: neben der Pille ist der Regler innen enger (--pill-edge = halbe Pille + 2, nearby-radius.js) */
 @media (max-width: 599px), (max-width: 767px) and (pointer: fine) {
-  .search-container:has(.mf-chip-place) .nearby-mobile-panel { --pill-edge: 24px; }
-  .search-container:has(.mf-chip-place) .nearby-mobile-panel .nearby-radius-slider-container { padding: 0 3px; }
-  .search-container:has(.mf-chip-place) .nearby-mobile-panel .nearby-radius-track { min-width: 0; padding: 0; }
-  .search-container:has(.mf-chip-place) .nearby-mobile-panel .nearby-radius-pill { width: 44px; min-width: 44px; }
-  .search-container:has(.mf-chip-place) .nearby-mobile-panel .nearby-radius-label { padding: 0 2px; }
-  .search-container:has(.mf-chip-place) .nearby-mobile-panel .nearby-radius-clickarea { width: 34px; }
+  .mobile-active-filters .nearby-mobile-panel { --pill-edge: 24px; }
+  .mobile-active-filters .nearby-mobile-panel .nearby-radius-slider-container { padding: 0 3px; }
+  .mobile-active-filters .nearby-mobile-panel .nearby-radius-track { min-width: 0; padding: 0; }
+  .mobile-active-filters .nearby-mobile-panel .nearby-radius-pill { width: 44px; min-width: 44px; }
+  .mobile-active-filters .nearby-mobile-panel .nearby-radius-label { padding: 0 2px; }
+  .mobile-active-filters .nearby-mobile-panel .nearby-radius-clickarea { width: 34px; }
 }

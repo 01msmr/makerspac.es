@@ -295,21 +295,10 @@
 
 /* ── Handy, Tablet und schmales Fenster (Mobile-UI) ── */
 @media (max-width: 1024px), (min-width: 600px) and (pointer: coarse) {
-  /* === NEARBY (Mobile): kompaktes Panel fix über der Item-Liste === */
-  .nearby-mobile-panel {
-    background: var(--filterbar-bg);   /* eine Fläche mit der Orts-Pille darunter (mobile-filter.css) */
-    color: white;
-    padding: calc(var(--bar-gap) + 1px) 0 0 calc(var(--nav-col) - 8px);   /* links bündig mit Pille und Liste, rechts die 8 px der Regler-Zeile */
-      /* sichtbar senkrecht überall --bar-gap; die Schiene ist 1 px höher als ihre Zeile, deshalb je 1 px Ausgleich */
-  }
-
-  /* weder Strich noch Schatten zwischen Regler und Pille; der Strich ist auch ohne Umkreis so grau wie die Leiste */
-  .dropdown-wrap:has(.mobile-active-filters .mf-chip) { border-top-color: var(--filterbar-bg); }
-  .search-container:has(.nearby-mobile-panel) .dropdown-wrap { box-shadow: none; }
-  .search-container:has(.nearby-mobile-panel) .mobile-active-filters { padding-top: calc(var(--bar-gap) - 2px); }   /* 3 px Rand der Liste, 1 px Überstand der Schiene */
-  .nearby-mobile-panel .nearby-radius-slider-container { box-sizing: border-box; }   /* sonst steht die Zeile um 16 px nach rechts über */
-  .nearby-mobile-panel { position: relative; box-shadow: var(--shadow-up); clip-path: inset(-40px 0 0 0); }   /* der Schatten zur Karte (result-list.css) rückt an die Oberkante der Fläche */
-  .nearby-mobile-panel .mf-pushed { position: absolute; left: var(--push-left); top: var(--push-top); z-index: 1; margin: 0; pointer-events: none; }   /* nearby-panel.js push() */
+  /* === NEARBY (Mobile): der Regler liegt in der Filterleiste (mobile-filter.css) === */
+  /* der Strich über der Leiste ist so grau wie sie */
+  .dropdown-wrap:has(.mobile-active-filters :is(.mf-chip, .nearby-mobile-panel)) { border-top-color: var(--filterbar-bg); }
+  .nearby-mobile-panel .nearby-radius-slider-container { box-sizing: border-box; margin: 0; }
 
   /* === NEARBY (Mobile): Entfernung am Ende der Ortszeile; im Umkreis gefüllt, außerhalb nur Text und der Eintrag blasser === */
   /* Mit Entfernung nie umbrechen (die zweite Zeile ist abgeschnitten): Reicht der Platz nicht, gibt zuerst die PLZ nach, dann die Stadt */
