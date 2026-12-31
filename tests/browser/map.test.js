@@ -86,14 +86,20 @@ test('Karte', { concurrency: 4 }, async t => {
 
     flow('Vektor-Kacheln: Hell/Dunkel wechselt nur den Filter, die Karte bleibt; die Einstellung geht vor', DESKTOP, async page => {
       await page.waitForSelector('#map .maplibregl-canvas', { state: 'attached' });
+      // Über das Menü, wie ein Mensch: im gebauten Stand (deploy.yml) lassen sich keine Quelldateien laden
+      const choose = async mode => {
+        await page.locator('.settings-gear-button-solo:has(.fa-gear)').click();
+        await page.locator(`[data-mode="${mode}"]`).click();
+        await page.keyboard.press('Escape');
+      };
       const filter = () => page.evaluate(() => { const canvas = document.querySelector('#map .maplibregl-canvas'); window.firstCanvas ??= canvas; return window.firstCanvas === canvas ? getComputedStyle(canvas).filter : 'neu gebaut'; });
       assert.equal(await filter(), 'none');
       await page.emulateMedia({ colorScheme: 'dark' });
       assert.match(await filter(), /^invert\(1\)/);
-      await page.evaluate(async () => (await import('/js/shared/colours.js')).applyColorScheme('light'));
+      await choose('light');
       assert.equal(await filter(), 'none');
       await page.emulateMedia({ colorScheme: 'light' });
-      await page.evaluate(async () => (await import('/js/shared/colours.js')).applyColorScheme('dark'));
+      await choose('dark');
       assert.match(await filter(), /^invert\(1\)/);
     }, { hash: '?tiles=vector' }),
 
