@@ -5,7 +5,7 @@
 //   Network-First → HTML (immer aktuelle Version)
 
 // Strategie-Update: status.json → Network-First (immer aktuell); Rest s.o.
-const VERSION = 'v404'; // Deploy-Bot erhöht sie bei JEDEM Deploy mit geänderten App-Dateien → neues sw.js → Geräte installieren neu + „Veraltet“-Hinweis
+const VERSION = 'v405'; // Deploy-Bot erhöht sie bei JEDEM Deploy mit geänderten App-Dateien → neues sw.js → Geräte installieren neu + „Veraltet“-Hinweis
 const TILES_VERSION = 'v1'; // Kartenkacheln unabhängig von VERSION: ein Deploy löscht sie NICHT (nur bei geänderter Kachel-Strategie von Hand erhöhen)
 const CACHE_STATIC = `ms-static-${VERSION}`;
 const CACHE_DATA = `ms-data-${VERSION}`;
@@ -16,12 +16,12 @@ const STATIC_ASSETS = [
   '/',
   '/index.html',
   // App CSS
-  '/css/tokens-6IZPI2A6.css',
+  '/css/tokens-IHV5QALU.css',
   '/css/main-layout-COFNRFOG.css',
   '/css/colors-dark-RHYVVG5F.css',
   '/css/main-components-WZJLADGP.css',
   '/css/popup-U6C3NPW2.css',
-  '/css/greeting-YJPHZUHU.css',
+  '/css/greeting-4MLH62R6.css',
   '/css/settings-B2L57XRG.css',
   '/css/overlay-IDN5ZC7P.css',
   '/css/space-form-view-6WRNJZ3J.css',
@@ -31,7 +31,7 @@ const STATIC_ASSETS = [
   '/css/search-QCMH7CQA.css',
   '/css/result-list-NKD3FIAP.css',
   '/css/category-bar-5STV65PS.css',
-  '/css/mobile-filter-DZIINRWT.css',
+  '/css/mobile-filter-ZLKTI23N.css',
   '/css/nearby-AEW4NXMW.css',
   '/css/nearest-mode-I2VLYAJG.css',
   '/css/place-picker-OVZS3TZ7.css',
@@ -54,7 +54,7 @@ const STATIC_ASSETS = [
   '/libs/qrcode.min.js',
   // App JS
   '/js/popup-scale-BN3ODREL.js',
-  '/js/favorite-greeting-27HDNMPF.js',
+  '/js/favorite-greeting-6KGF3CA4.js',
   '/js/pill-motion-WSCLR7KO.js',
   '/js/place-picker-6VUM7EF5.js',
   '/js/nearest-mode-X3PI7XPE.js',
@@ -64,7 +64,7 @@ const STATIC_ASSETS = [
   '/js/popup-morph-FQ2P5L6A.js',
   '/js/demo-mode-4LVHMRHS.js',
   '/js/smooth-zoom-D7GJLNYL.js',
-  '/js/map-XZWC75DV.js',
+  '/js/map-IVTOYCR6.js',
   '/js/map/tile-loader-S5UPQJFU.js',
   '/js/chunk-YRL2P3AG.js',
   '/js/extras/update-notice-5DVJHYS5.js',
