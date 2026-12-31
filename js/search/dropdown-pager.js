@@ -1,7 +1,7 @@
 // dropdown-pager.js — Seitenweises Blättern im Dropdown-Grid (Phone/Tablet)
 //
 // Zuständig für: Auffüllen der letzten Zeile (Raster, Nummern, Snap-Punkte: result-list.css), Hoch/Runter-Buttons
-// (1× Seite, 2× ein Land zurück / weiter, bei nur einem Land 4 Seiten, 3× Anfang / Ende), Mausrad und die Rand-Indikatoren.
+// (1× Seite, 2× ein Land zurück / weiter, bei nur einem Land Anfang / Ende, 3× Anfang / Ende), Mausrad und die Rand-Indikatoren.
 // Das Filter-Pane und die Chip-Leiste liegen in mobile-filter.js. Grid-Maße: layout-mode.js (`gridSpec`).
 
 import { appContext } from '../shared/app-context.js';
@@ -12,7 +12,6 @@ const FLASH_MS = 1600;
 const FLASH_DELAY_MS = 250;   // der Ländername wartet so lange: folgt ein dritter Tipp, erscheint nur dessen Ansage
 const FLASH_IN = 120 / FLASH_MS, FLASH_OUT = 60 / FLASH_MS;   // schnell ein, noch schneller aus
 const NAV_RESET_MS = 600;       // Klick-Zähler/Icon nach dieser Pause zurücksetzen
-const PAGES_PER_DOUBLE_CLICK = 4;
 
 // Icon je Klick-Stufe (1 Seite → 4 Seiten → zum Rand)
 const NAV_ICONS = {
@@ -129,9 +128,9 @@ class DropdownPager {
       this._tapStart = this._scrollTarget ?? dropdownEl()?.scrollTop ?? 0;
       this._scrollPages(sign);
     } else if (count === 2) {
-      // Zweiter Tipp: ein Land zurück / weiter; bei nur einem Land (Länderfilter) mehrere Seiten
+      // Zweiter Tipp: ein Land zurück / weiter; bei nur einem Land (Länderfilter) an Anfang / Ende, wie beim dritten
       if ((dropdownEl()?.querySelectorAll('.country-header').length ?? 0) > 1) this._jumpCountry(direction, sign);
-      else this._scrollPages(sign * PAGES_PER_DOUBLE_CLICK);
+      else this._jumpEdge(direction);
     } else {
       // Dritter Tipp: Anfang / Ende
       this._jumpEdge(direction);

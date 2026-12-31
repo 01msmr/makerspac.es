@@ -7,20 +7,14 @@ import { radiusSliderHtml, connectSlider } from './nearby-radius.js';
 
 /** @typedef {import('../shared/types.js').MakerSpace & { distance: number }} NearbySpace */
 
-const SLIDE_MS = 250;   // Reglerzeile gleitet herein und hinaus
-/** Unten ist die Zeile an der Pillenleiste abgeschnitten, oben bleibt der Schatten */
-const HIDDEN = { transform: 'translateY(100%)', clipPath: 'inset(-40px 0 100% 0)' }, SHOWN = { transform: 'translateY(0)', clipPath: 'inset(-40px 0 0% 0)' };
-
-/**
- * Gleiten über der Karte statt Höhe wachsen lassen: so ändert die Karte ihre Größe nur einmal und unsichtbar (kein Ruckeln).
- * Solange es läuft, liegt die Zeile frei über ihrem Platz (`is-sliding`).
- * @param {HTMLElement} el @param {boolean} opening @param {() => void} [done]
- */
-function slide(el, opening, done) {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return done?.();
-  el.classList.add('is-sliding');
-  el.animate(opening ? [HIDDEN, SHOWN] : [SHOWN, HIDDEN], { duration: SLIDE_MS, easing: opening ? 'ease-out' : 'ease-in', fill: 'forwards' })
-    .finished.then(animation => { if (opening) { animation.cancel(); el.classList.remove('is-sliding'); } done?.(); }, () => {});
+/** Der Regler rollt aus dem Standort-Pfeil links heraus auf und wieder in ihn zurück; die Zeile selbst bleibt stehen.
+ *  Dauer und Verlauf wie beim Vorschlags-Chip (offer-chip.js). Bei „Bewegung reduzieren“ keine Animation.
+ *  @param {HTMLElement} el @param {boolean} opening */
+function unroll(el, opening) {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
+  const hidden = { clipPath: 'inset(0 100% 0 0 round 999px)' }, shown = { clipPath: 'inset(0 0% 0 0 round 999px)' };
+  const duration = parseFloat(getComputedStyle(el).getPropertyValue('--dur-base')) * 1000 || 300;
+  return el.animate(opening ? [hidden, shown] : [shown, hidden], { duration, easing: 'ease-in-out', fill: opening ? 'none' : 'forwards' });
 }
 
 export class NearbyPanel {
@@ -32,6 +26,10 @@ export class NearbyPanel {
     this.o = o;
     /** @type {HTMLElement | null} */
     this.el = null;
+    /** Der Inhalt; er bleibt beim Neuaufbau derselbe, damit die Animation durchläuft @type {HTMLElement | null} */
+    this.body = null;
+    /** @type {Animation | null} */
+    this.leaving = null;
   }
 
   get isOpen() { return this.el !== null; }
@@ -39,22 +37,33 @@ export class NearbyPanel {
   /** Öffnen oder aktualisieren @param {{ spaces: NearbySpace[], radius: number, nearest?: number }} view */
   show({ spaces, radius, nearest }) {
     const opening = !this.el;
+    this.leaving?.cancel();   // wieder geöffnet, während er hinausging
+    this.leaving = null;
     if (!this.el) {
       this.el = document.createElement('div');
       this.el.className = 'nearby-mobile-panel';
+      this.body = this.el.appendChild(document.createElement('div'));
       // column-reverse im .search-container: letztes DOM-Kind = optisch oben (an der Karte)
       document.querySelector('.search-container')?.appendChild(this.el);
     }
-    this.el.innerHTML = radiusSliderHtml(this.o.radii, radius, nearest);   // Trefferzahl und × stehen in der Orts-Pille (mobile-filter.js)
+    const body = /** @type {HTMLElement} */ (this.body);
+    body.innerHTML = radiusSliderHtml(this.o.radii, radius, nearest);   // Trefferzahl und × stehen in der Orts-Pille (mobile-filter.js)
     connectSlider(this.el, { radii: this.o.radii, onPick: this.o.onRadius, onGrab: this.o.onGrab });
-    if (opening) slide(this.el, true);
+    if (opening) unroll(body, true);
     this.fillList(spaces, radius);
   }
 
+  /** Inhalt hinausrollen, dann `done` (schließt); ein zweiter Aufruf währenddessen tut nichts @param {() => void} done */
+  leave(done) {
+    if (this.leaving) return;
+    this.leaving = this.body && unroll(this.body, false);
+    if (!this.leaving) return done();
+    this.leaving.finished.then(() => { this.leaving = null; done(); }, () => {});
+  }
+
   close() {
-    const el = this.el;
+    this.el?.remove();
     this.el = null;
-    if (el) slide(el, false, () => el.remove());
   }
 
   /** Alle Spaces nach Entfernung in die normale Liste setzen @param {NearbySpace[]} spaces @param {number} radius */

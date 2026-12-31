@@ -196,6 +196,11 @@ export class NearbyHeader {
 
   hide() {
     if (this.circle.isDragging) return;
+    if (this.panel.isOpen) this.panel.leave(() => this.reset());   // erst rollt der Regler hinaus
+    else this.reset();
+  }
+
+  reset() {
     clearTimeout(this.phoneZoomTimer);
     this.listingCore.clearAllHoverEffects();
     this.listingCore.keyboardIndex = -1;

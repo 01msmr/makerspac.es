@@ -305,10 +305,9 @@
 
   /* weder Strich noch Schatten zwischen Regler und Pille; der Strich ist auch ohne Umkreis so grau wie die Leiste */
   .dropdown-wrap:has(.mobile-active-filters .mf-chip) { border-top-color: var(--filterbar-bg); }
-  .search-container:has(.nearby-mobile-panel:not(.is-sliding)) .dropdown-wrap { box-shadow: none; }
+  .search-container:has(.nearby-mobile-panel) .dropdown-wrap { box-shadow: none; }
   .search-container:has(.nearby-mobile-panel) .mobile-active-filters { padding-top: calc(var(--bar-gap) - 2px); }   /* 3 px Rand der Liste, 1 px Überstand der Schiene */
   .nearby-mobile-panel .nearby-radius-slider-container { box-sizing: border-box; }   /* sonst steht die Zeile um 16 px nach rechts über */
-  .nearby-mobile-panel.is-sliding { position: absolute; left: 0; right: 0; bottom: 100%; pointer-events: none; }   /* nearby-panel.js */
   .nearby-mobile-panel { box-shadow: var(--shadow-up); clip-path: inset(-40px 0 0 0); }   /* der Schatten zur Karte (result-list.css) rückt an die Oberkante der Fläche */
 
   /* === NEARBY (Mobile): Entfernung am Ende der Ortszeile; im Umkreis gefüllt, außerhalb nur Text und der Eintrag blasser === */
