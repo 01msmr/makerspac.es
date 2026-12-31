@@ -89,6 +89,7 @@
   --dur-quick: .2s;
   --dur-base: .3s;
   --dur-slow: .5s;
+  --dur-rewind: .6s;  /* Listenfahrt Ende ↔ Anfang (list-rewind.js) */
 
   --control-height: 26px;   /* Umkreis-Regler und Filter-Pillen gleich hoch; am Tablet größer (unten) */
   --bar-gap: 4px;   /* senkrechter Abstand um Umkreis-Regler und Pillenleiste; am Tablet größer (unten) */

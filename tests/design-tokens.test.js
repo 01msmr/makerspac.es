@@ -116,3 +116,9 @@ test('Deckkraft nur 0, 1 oder als Stufe aus tokens.css (css/ und admin/; Animati
     assert.deepEqual(bad, [], `${f}: opacity ${bad} → var(--op-…)`);
   }
 });
+
+test('Jede Variable, die JavaScript per token(…) liest, steht in tokens.css', () => {
+  const names = [...read('js/search/list-rewind.js').matchAll(/token\('([\w-]+)'\)/g)].map(m => m[1]);
+  assert.ok(names.includes('dur-rewind'));
+  for (const n of names) assert.match(tokens, new RegExp(`--${n}\\s*:`), `--${n} fehlt`);
+});

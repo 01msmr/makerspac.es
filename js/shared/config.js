@@ -277,6 +277,14 @@ const AppConfig = {
   ignoredStylesSet: IGNORED_STYLES_SET,
   filterOrder:      FILTER_ORDER,
   filterOrderSet:   FILTER_ORDER_SET,
+  /** Listenfahrt Ende ↔ Anfang (list-rewind.js); Dauer: --dur-rewind in tokens.css */
+  rewind: {
+    screens: 4,      // so viele Listenhöhen werden von der Strecke gezeigt
+    far: 3,          // erst ab so vielen Listenhöhen Inhalt: Bild und Sprung
+    width: 360,      // Zeichnung des Bildes: Breite, Höhe eines Eintrags, Unschärfe (nur senkrecht)
+    rowHeight: 80,
+    blur: 7,
+  },
 
   // Helper-Funktionen
   getStyleIcon,

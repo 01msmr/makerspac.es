@@ -22,7 +22,6 @@
   margin: 0 -20px;   /* volle Fensterbreite: über das Seiten-padding von .embed-modal-scroll hinaus */
   padding: .55em 20px .3em;
   font-size: var(--fs-l);
-  font-weight: 800;
   background: var(--bg-color);   /* deckt die darunter scrollenden Einträge ab */
 }
 
@@ -38,7 +37,7 @@
 .changes-list-day li:last-child { border-bottom: 0; }
 
 /* Neue Funktion: Zeichen in der Spalte der Nummern, Text wie bei den Spaces */
-.changes-feature { display: grid; grid-template-columns: 2em 1fr; column-gap: .5em; align-items: baseline; margin: 0; padding: .45em 0; font-weight: 600; }
+.changes-feature { display: grid; grid-template-columns: 2em 1fr; column-gap: .5em; align-items: baseline; margin: 0; padding: .45em 0; }
 .changes-feature i { justify-self: end; color: var(--hover-text-color); }
 
 .changes-list-day li {
@@ -66,7 +65,6 @@
   justify-self: start;
   padding: .2em .3em;
   font: inherit;
-  font-weight: 700;
   color: white;
   text-align: left;
   border-radius: .36em;

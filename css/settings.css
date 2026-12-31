@@ -73,7 +73,6 @@
 /* Titel-Zeile */
 
 .settings-title-header {
-  font-weight: 600;
   border-bottom: none;
   /* Titel etwas höher: Versalienmitte (≈ 4,8 px höher) auf die Mitte des Schließen-Knopfs (17 px vom Rand) — Grundlinie des Titels
      liegt dann auf der Unterkante des ×. Der Titel rückt damit nach oben, die Einstellungen darunter folgen 5 px früher. */
@@ -131,7 +130,6 @@
   align-items: center;
   gap: 8px;
   font-size: var(--fs-s);
-  font-weight: 400;
   color: var(--text-color);
   flex-shrink: 0;
 }
@@ -351,7 +349,6 @@
 
 .settings-more-link .settings-header-content {
   color: var(--text-color);
-  font-weight: 600;
 }
 
 .settings-more-link .settings-header-content i { color: var(--space-hover); }

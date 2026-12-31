@@ -69,7 +69,6 @@
 
 /* Name-Zeile */
 .listing-item-name {
-  font-weight: 700;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -154,7 +153,6 @@
   font-size: var(--fs-s);
   background: var(--status-fill, var(--text-color));
   color: white;
-  font-weight: 700;
   white-space: nowrap;
 }
 
@@ -173,7 +171,6 @@
   margin-left: auto;
   padding-right: 2px;
   font-size: var(--fs-m);
-  font-weight: 700;
   color: var(--status-color, var(--text-color));
   white-space: nowrap;
 }

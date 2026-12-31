@@ -133,7 +133,6 @@
   border-radius: var(--radius-pill);
   margin-left: 2px;
   cursor: pointer;
-  font-weight: 700;
 }
 
 .country-filter-button:hover {
@@ -165,7 +164,6 @@
 
 .country-group-header .country-count {
   color: var(--text-color);
-  font-weight: 400;
   font-size: var(--fs-xs);
   flex-grow: 1;
   text-align: right;

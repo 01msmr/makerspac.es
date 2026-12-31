@@ -174,12 +174,6 @@
 }
 
 /* *** weight 600 für Namen *** */
-.space-name-open,
-.space-name-closed,
-.space-name-unknown,
-.space-name-default {
-  font-weight: 600;
-}
 
 /* ═══ Namensliste beim Überfahren einer Gruppe (cluster-names.js) ═══ */
 .leaflet-tooltip.cluster-names {

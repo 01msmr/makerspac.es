@@ -290,7 +290,6 @@ path.nearby-circle-draggable { fill-opacity: var(--op-faint); }
   border-radius: .6em;
   border: .30em dashed rgba(255, 255, 255, .77);
   box-shadow: var(--shadow-panel);
-  font-weight: 700;
   font-size: 1.7em;   /* Ausnahme: Logo */
   transition: box-shadow 0.75s ease-out;
 }
