@@ -246,9 +246,9 @@
   /* Clear-All-Button: exakter Kreis */
   .mobile-active-filters.is-shown { display: flex; }
   .mobile-active-filters .filter-pill-clear-all {
-    width: 24px;
-    height: 24px;
-    min-width: 24px;
+    width: var(--clear-d);
+    height: var(--clear-d);
+    min-width: var(--clear-d);
     padding: 0;
     border-radius: 50%;
     display: inline-flex;

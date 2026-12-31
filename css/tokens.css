@@ -92,6 +92,7 @@
   --dur-rewind: .6s;  /* Listenfahrt Ende ↔ Anfang (list-rewind.js) */
 
   --control-height: 26px;   /* Umkreis-Regler und Filter-Pillen gleich hoch; am Tablet größer (unten) */
+  --clear-d: 24px;          /* runder ×-Knopf: „alle Filter löschen“ und die Meldungs-Pille */
   --bar-gap: 4px;   /* senkrechter Abstand um Umkreis-Regler und Pillenleiste; am Tablet größer (unten) */
   --control-border: 1px;   /* ihr Rand; am Tablet 2 px (unten) */
   --shadow-up: 0 16px 24px 24px rgba(0, 0, 0, 0.65);   /* Schatten der unteren Flächen zur Karte; die 24 px ragen seitlich hinaus, sonst läuft er dort aus. Mit clip-path, sonst fiele er auch nach unten */

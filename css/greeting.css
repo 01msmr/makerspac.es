@@ -135,7 +135,7 @@
   body:has(> .settings-hash-toast:not(.settings-hash-toast--center)) .greeting-stack { display: none; }
 
   /* Meldung als Pille wie die Filter; das × sitzt mittig im runden rechten Ende, dessen Mitte unter dem Zahnrad liegt */
-  .greeting { --greeting-h: 38px; --greeting-circle: 26px; }
+  .greeting { --greeting-h: 38px; --greeting-circle: var(--clear-d); }
   .greeting-stack { right: calc(20px - var(--greeting-h) / 2); }
   .greeting-card { border-radius: var(--greeting-h); min-height: var(--greeting-h); }
   .greeting-text { justify-content: center; gap: 0; padding: 2px 8px 2px 18px; line-height: 1.25; }
