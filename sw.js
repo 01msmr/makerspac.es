@@ -81,6 +81,7 @@ const STATIC_ASSETS = [
   '/js/search/search-pills.js',
   '/js/search/search-header.js',
   '/js/search/category-bar.js',
+  '/js/nearby/offer-chip.js',
   '/js/search/pill-motion.js',
   '/js/search/category-filters.js',
   '/js/search/result-list.js',

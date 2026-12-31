@@ -15,6 +15,8 @@ const CLOSING_TIP_MS        = 1750;
 class MobileFilterUI {
   constructor() {
     this.sheet = null;
+    /** @type {import('../nearby/offer-chip.js').OfferChip | null} */
+    this.offer = null;
     this._autoCloseTimer = null;
     this._toastTimer = null;
     this._resizeHandler = null;
@@ -594,6 +596,7 @@ class MobileFilterUI {
         chip.innerHTML = `<i class="${AppConfig.icons.ui.locationArrow}"></i>`;
         asButton(chip, { name: appContext.i18n?.t('nearbySpaces.lcLocate') || 'near me' });
         chip.addEventListener('click', e => { e.stopPropagation(); appContext.nearbyHeader?.locate(); });
+        this.offer?.decorate(chip);
         bar.appendChild(chip);
       }
 

@@ -171,6 +171,9 @@
   .mf-chip-locate { box-sizing: border-box; width: var(--nav-col); justify-content: center; margin: 0 -3px 0 calc(-1 * var(--nav-col)); padding: 0; background: transparent; color: white; border: 0; font-size: var(--icon-m); }
 
   /* Orts-Pille des Umkreises: davor die Trefferzahl („3 bei“) */
+  /* Beim Start kurz ausgeschrieben (offer-chip.js): gefüllt wie ein Filter, dann wieder nur der Pfeil */
+  .mf-chip-locate.is-offer { width: auto; margin: 0; padding: 0 4px 0 10px; gap: 6px; background: var(--dropdown-bg); color: var(--space-hover); font-size: var(--fs-s); white-space: nowrap; }
+  .mf-chip-locate.is-offer .close-btn { font-size: var(--icon-m); }
   .mf-chip-count { box-sizing: border-box; min-width: var(--nav-col); margin: 0 -3px 0 calc(-1 * var(--nav-col)); padding: 0 2px; text-align: center; color: white; font-size: var(--fs-s); white-space: nowrap; }   /* in der linken Säule, die Pille bündig mit der Liste */
   .mf-chip-go { display: inline-flex; align-items: center; gap: 4px; align-self: stretch; cursor: pointer; }
 

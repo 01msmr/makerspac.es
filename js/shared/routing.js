@@ -3,9 +3,17 @@ import { appContext } from './app-context.js';
 import AppConfig from './config.js';
 import { showToast } from './toast.js';
 import { zfill } from '../map/marker-manager.js';
-import { isTouch } from './layout-mode.js';
+import { isPhone, isTouch } from './layout-mode.js';
 import { citySlug, countryFromLanguages, houseNumber, slug } from './place.js';
 import { FILTER_LINKS, filtersFromLink } from '../search/filter-config.js';
+
+function blinkFilterChips() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  for (const chip of document.querySelectorAll('#mobile-active-filters .mf-chip[data-key]')) {   // aufleuchten: kurz zur Hälfte Weiß
+    const rest = getComputedStyle(chip).backgroundColor;
+    chip.animate({ backgroundColor: [rest, `color-mix(in srgb, white 50%, ${rest})`, rest] }, { duration: 750, iterations: 2, easing: 'ease-in-out' });
+  }
+}
 
 export class RoutingManager {
   constructor(styleFilterManager, searchManager, json) {
@@ -107,7 +115,10 @@ export class RoutingManager {
       if (selected?.has(value)) lines.set(category, [...(lines.get(category) || []), label(category, value)]);
     }
     const text = [...lines.values()].map(l => l.join(' • ')).filter(Boolean);
-    if (text.length) showToast(`<strong class="toast-head">${appContext.i18n?.t('filter.active') || ''}</strong><ul class="toast-list">${text.map(line => `<li>${line}</li>`).join('')}</ul>`);
+    if (!text.length) return;
+    // Handy: die Filter stehen als Chips da; sie blinken zweimal statt einer Meldung
+    if (isPhone()) { setTimeout(blinkFilterChips, 600); return; }
+    showToast(`<strong class="toast-head">${appContext.i18n?.t('filter.active') || ''}</strong><ul class="toast-list">${text.map(line => `<li>${line}</li>`).join('')}</ul>`);
   }
 
   /** @param {string} hash @param {boolean} isStart Adresse beim Laden der Seite @returns {number|undefined} ID, wenn der Link genau einen Space zeigt */

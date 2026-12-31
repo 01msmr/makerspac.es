@@ -145,6 +145,10 @@ const CONFIG = AppConfig;
     const mobileFilterUI = new MobileFilterUI();
     mobileFilterUI.init();
     appContext.mobileFilterUI = mobileFilterUI;
+    appContext.waitFor('app').then(async () => {
+      const { OfferChip } = await import('./nearby/offer-chip.js');
+      mobileFilterUI.offer = new OfferChip(() => mobileFilterUI.updateChipBar());
+    });
 
     appContext.ready('app');
 
