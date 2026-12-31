@@ -8,7 +8,7 @@ import { appContext } from '../shared/app-context.js';
 import { isMobileUI, isTablet, currentGridSpec } from '../shared/layout-mode.js';
 
 const DROPDOWN_ID = 'suggestions-dropdown';
-const FLASH_MS = 800;
+const FLASH_MS = 1600;
 const FLASH_DELAY_MS = 250;   // der Ländername wartet so lange: folgt ein dritter Tipp, erscheint nur dessen Ansage
 const FLASH_IN = 120 / FLASH_MS, FLASH_OUT = 60 / FLASH_MS;   // schnell ein, noch schneller aus
 const NAV_RESET_MS = 600;       // Klick-Zähler/Icon nach dieser Pause zurücksetzen
