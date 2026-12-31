@@ -68,13 +68,13 @@ export class NearbyHint {
 
   hide() {
     clearTimeout(this.fadeTimer);   // sonst holte ihn das Verblassen zurück
-    this.show('0');
+    this.show('off');
   }
 
-  /** @param {'0' | '0.4' | '0.8'} opacity Text und Kreis gemeinsam; in Ruhe halb so deckend wie beim Bewegen */
-  show(opacity) {
-    this.el.style.opacity = opacity;
-    this.ring.classList.toggle('is-on', opacity !== '0');
+  /** @param {'off' | 'rest' | 'move'} state Text und Kreis gemeinsam; in Ruhe halb so deckend wie beim Bewegen */
+  show(state) {
+    this.el.dataset.show = state;
+    this.ring.classList.toggle('is-on', state !== 'off');
   }
 
   /** Solange die Zoom-Anzeige an der Maus hängt (zoom-manager.js) @param {boolean} isSuspended */
@@ -105,9 +105,9 @@ export class NearbyHint {
     const settingsOpen = document.querySelector('.settings-switcher .settings-popover:not(.is-hidden, .is-closing)');
     if (!isOverMap || settingsOpen || this.isSuppressed()) { this.hide(); return; }
 
-    this.show('0.8');
+    this.show('move');
     clearTimeout(this.fadeTimer);
-    this.fadeTimer = setTimeout(() => { if (!this.isSuppressed()) this.show('0.4'); }, AppConfig.settings.hintFadeMs);
+    this.fadeTimer = setTimeout(() => { if (!this.isSuppressed()) this.show('rest'); }, AppConfig.settings.hintFadeMs);
 
     // Maus war länger still: wieder in voller Länge zeigen
     if (this.inactive) {

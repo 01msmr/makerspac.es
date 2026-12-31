@@ -279,6 +279,14 @@ git push                                    → Deploy (CI baut data/ automatisc
 
 ## CSS-Konventionen
 
+### Was steht in CSS, was in JavaScript (Wächter `tests/design-tokens.test.js`)
+| Was | Wo |
+|---|---|
+| Aussehen und Zustände | CSS; JS setzt nur Klasse, `data-…` oder `hidden` |
+| Gemessene Maße (einmal beim Öffnen) | JS übergibt eine Variable (`--at-x`, `--at-y`, `--list-h`, `--shift`, `--grow-origin` …), CSS bestimmt die Verwendung |
+| Werte je Bewegung (Maus, Finger, Scrollen) | JS direkt, möglichst `transform`/`translate`; nie als Variable auf große Behälter (Vererbung) |
+
+
 ### CSS Custom Properties (hell in `main-layout.css`, dunkel in `colors-dark.css`)
 
 | Variable | Bedeutung |

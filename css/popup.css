@@ -55,6 +55,7 @@
 }
 
 .leaflet-popup-content-wrapper {
+  translate: calc(-1 * var(--tip-dx, 0px)) 0;   /* am Kartenrand zur Seite gerückt (popup-place.js) */
   overflow: visible;
   z-index: var(--z-popup);
   width: auto;
@@ -143,6 +144,7 @@
 .popup-peek {
   --radius-panel: 17px;   /* halbe Höhe: halbrunde Enden für Fläche, Rand, Schatten und Unschärfe */
 }
+.leaflet-popup { transform-origin: var(--grow-origin, 0 0); }
 .popup-peek .leaflet-popup-content-wrapper { min-width: 72px; }   /* gerade Kante für die Spitze */
 .popup-peek .leaflet-popup-content {
   margin: 6px 14px;

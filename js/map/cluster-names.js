@@ -192,12 +192,12 @@ function showNames(map, { icon, latlng, spaces, onPick }) {
 
   const shift = base;
   const y = height / 2 - shift, x = hasRoom ? -(CONE + radius) : width + CONE + radius;
-  element.style.translate = `0 ${shift}px`;
+  element.style.setProperty('--shift', `${shift}px`);
   element.style.setProperty('--cone-direction', hasRoom ? 'to right' : 'to left');
   element.style.setProperty('--cone', conePath({ x, y }, radius, width, height, title.offsetHeight));
 
   // wächst aus der Kreismitte heraus; erst nach dem Messen
-  element.style.transformOrigin = `${x}px ${y}px`;
+  element.style.setProperty('--grow-origin', `${x}px ${y}px`);
   element.style.setProperty('--from', `${element.style.transform} scale(0.1)`);
   element.classList.add('is-growing');
   element.addEventListener('animationend', () => element.classList.remove('is-growing'), { once: true });

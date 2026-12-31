@@ -191,14 +191,14 @@ class MobileFilterUI {
     track.style.removeProperty('--mf-row-h');
     const rows = new Set(), titleRows = new Set();
     track.querySelectorAll('.mf-section-title, .mf-opt-item, .mf-ghost-cell').forEach(el => {
-      const r = el.style.gridRow; rows.add(r);
+      const r = el.style.getPropertyValue('--row'); rows.add(r);
       if (el.classList.contains('mf-section-title')) titleRows.add(r);
     });
     const items = rows.size - titleRows.size;
     if (!items) return;
     const titleH = track.querySelector('.mf-section-title')?.offsetHeight || 21;
     const viewH = window.visualViewport?.height ?? window.innerHeight;   // sichtbare Höhe, nicht Layout-Höhe
-    const avail = viewH - (parseFloat(overlay.style.bottom) || 0);
+    const avail = viewH - (parseFloat(overlay.style.getPropertyValue('--sheet-bottom')) || 0);
     const fixed = 2 + (rows.size - 1) + titleRows.size * titleH;   // Track-Padding + Gitterlinien + Titelzeilen
     const h = Math.max(MIN, Math.min(MAX, Math.floor((avail - fixed) / items)));
     if (h < MAX) track.style.setProperty('--mf-row-h', h + 'px');

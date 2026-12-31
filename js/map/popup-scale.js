@@ -55,7 +55,7 @@ function scale(element, leaving, duration = AppConfig.settings.popupScaleMs) {
   const fade = leaving ? null : element.getAnimations().find(a => /** @type {any} */ (a).transitionProperty === 'opacity');
   const box = element.getBoundingClientRect(), point = tip.getBoundingClientRect(), shift = L.DomUtil.getPosition(element) ?? { x: 0, y: 0 };
   const apex = element.classList.contains('popup-flipped') ? point.top : point.bottom;
-  element.style.transformOrigin = `${shift.x + point.left + point.width / 2 - box.left}px ${shift.y + apex - box.top}px`;
+  element.style.setProperty('--grow-origin', `${shift.x + point.left + point.width / 2 - box.left}px ${shift.y + apex - box.top}px`);
   return element.animate([{ scale: SMALL }, { scale: 1 }], {
     id: ID, duration, easing: 'ease-out',
     direction: leaving ? 'reverse' : 'normal', fill: leaving ? 'forwards' : 'backwards',

@@ -38,7 +38,6 @@ export function adjustPopupPosition(popup, map, { pan = true, tight = false, sid
 
   // Reset. Ein laufendes Wachsen (popup-scale.js) endet hier: gemessen wird das ganze Popup
   el.getAnimations?.().forEach(animation => { if (animation.id === 'popup-scale') animation.cancel(); });
-  wrapper.style.transform = '';
   el.style.removeProperty('--tip-dx');
   el.classList.remove('popup-flipped');
   el.classList.toggle('popup-tight', tight);
@@ -154,7 +153,6 @@ export function adjustPopupPosition(popup, map, { pan = true, tight = false, sid
   if (pan && (dx || dy)) map.panBy([dx, dy], { animate: true, duration: 0.3 });   // EIN Aufruf: ein zweiter bräche den ersten ab
 
   if (shift !== 0) {
-    wrapper.style.transform = `translateX(${shift}px)`;
     // Der Pfeil bleibt am Marker, das Popup wandert: die Pfeilmitte liegt jetzt −shift neben der Wrapper-Mitte → der Ausschnitt in der Randlinie folgt (popup.css, ::after-Maske)
     el.style.setProperty('--tip-dx', `${-shift}px`);   // am Popup, nicht an der Fläche: die Unschärfe-Ebene (.leaflet-popup::before) braucht den Wert auch
   }

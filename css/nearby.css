@@ -80,6 +80,9 @@
 
 .hint-mouse { vertical-align: middle; margin-left: 2px; position: relative; top: -1.5px; }   /* die Linien oben zählen mit: so steht die Maus auf Textmitte */
 
+.nearby-cursor-hint[data-show="off"] { opacity: 0; }
+.nearby-cursor-hint[data-show="rest"] { opacity: calc(var(--op-hint) / 2); }
+.nearby-cursor-hint[data-show="move"] { opacity: var(--op-hint); }
 .nearby-cursor-hint.icon-only {
   max-width: 22px;
   padding-right: 0;

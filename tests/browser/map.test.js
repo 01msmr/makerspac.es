@@ -982,7 +982,7 @@ test('Karte', { concurrency: 4 }, async t => {
           buttons: [...list.querySelectorAll('.cluster-more:not([hidden])')].map(button => (button.classList.contains('is-up') ? '↑' : '↓')).join(''), zoom: window.app.map.getZoom() };
       });
       // Kegel am Kreis: rechts wie links vom Kreis sitzt die gekürzte Liste richtig
-      const offCircle = circle => page.locator(LIST).evaluate((list, y) => Math.round(Math.abs(list.getBoundingClientRect().top + parseFloat(list.style.transformOrigin.split(' ')[1]) - y)), circle.y);
+      const offCircle = circle => page.locator(LIST).evaluate((list, y) => Math.round(Math.abs(list.getBoundingClientRect().top + parseFloat(getComputedStyle(list).transformOrigin.split(' ')[1]) - y)), circle.y);
       for (const [i, total] of counts.entries()) {
         const at = await center(circles.nth(i));
         await openList(at);

@@ -235,7 +235,7 @@ path.nearby-circle-draggable { fill-opacity: var(--op-faint); }
   background: color-mix(in srgb, var(--dropdown-bg) 70%, transparent);   /* durchscheinend wie das Popup */
   box-shadow: 0 calc(-1 * var(--title-h)) color-mix(in srgb, var(--shadow-color) 55%, transparent);   /* Ausnahme: gerichtet */
 }
-.cluster-names { --title-h: 24px; }
+.cluster-names { --title-h: 24px; translate: 0 var(--shift, 0px); transform-origin: var(--grow-origin); }
 /* Mehr als zwölf Spaces (paged): Fenster über zwölf Zeilen, Knöpfe oben und unten darauf, wo es weitergeht */
 .cluster-names-page { position: relative; }
 .cluster-names-view { height: var(--page-h, auto); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
