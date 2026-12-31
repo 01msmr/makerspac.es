@@ -5,7 +5,7 @@
 //   Network-First → HTML (immer aktuelle Version)
 
 // Strategie-Update: status.json → Network-First (immer aktuell); Rest s.o.
-const VERSION = 'v391'; // Deploy-Bot erhöht sie bei JEDEM Deploy mit geänderten App-Dateien → neues sw.js → Geräte installieren neu + „Veraltet“-Hinweis
+const VERSION = 'v392'; // Deploy-Bot erhöht sie bei JEDEM Deploy mit geänderten App-Dateien → neues sw.js → Geräte installieren neu + „Veraltet“-Hinweis
 const TILES_VERSION = 'v1'; // Kartenkacheln unabhängig von VERSION: ein Deploy löscht sie NICHT (nur bei geänderter Kachel-Strategie von Hand erhöhen)
 const CACHE_STATIC = `ms-static-${VERSION}`;
 const CACHE_DATA = `ms-data-${VERSION}`;
@@ -30,7 +30,7 @@ const STATIC_ASSETS = [
   '/css/listing-core-AOWYVET5.css',
   '/css/search-QCMH7CQA.css',
   '/css/result-list-NOCBS6G2.css',
-  '/css/category-bar-7TRG6VKS.css',
+  '/css/category-bar-YG6DX5PH.css',
   '/css/mobile-filter-Y7EGDH6T.css',
   '/css/nearby-IYWAWXE4.css',
   '/css/nearest-mode-EYNYKXNF.css',
@@ -53,29 +53,29 @@ const STATIC_ASSETS = [
   // → not precached here; SW caches them on first fetch via cacheFirst fallback
   '/libs/qrcode.min.js',
   // App JS
-  '/js/place-picker-D23KFXBA.js',
-  '/js/nearest-mode-ZSLUFF4R.js',
-  '/js/nearby-header-NKZ3JAK7.js',
-  '/js/chunk-ENBAM4US.js',
-  '/js/popup-morph-F6T6G4NK.js',
+  '/js/place-picker-DSPEFRST.js',
+  '/js/nearest-mode-4B4MMDGL.js',
+  '/js/nearby-header-XZ7Z253P.js',
+  '/js/chunk-7MJ5LHUX.js',
+  '/js/popup-morph-ZHJDY3Y4.js',
   '/js/demo-mode-4LVHMRHS.js',
   '/js/smooth-zoom-D7GJLNYL.js',
-  '/js/popup-scale-6DDGS7VN.js',
+  '/js/popup-scale-BZM653UQ.js',
   '/js/favorite-greeting-27HDNMPF.js',
-  '/js/map-ZFJY2PBZ.js',
+  '/js/map-RWCMAFH3.js',
   '/js/map/tile-loader-S5UPQJFU.js',
   '/js/chunk-YRL2P3AG.js',
   '/js/extras/update-notice-BFUFXTVM.js',
-  '/js/embed-overlay-RLZLFAX4.js',
+  '/js/embed-overlay-4BYNLHDO.js',
   '/js/chunk-S5NBMGUI.js',
   '/js/push-notify-KWXFOWOZ.js',
-  '/js/settings-menu-SCZFC2FW.js',
-  '/js/chunk-AVEDN6ZP.js',
+  '/js/settings-menu-2OMERP73.js',
+  '/js/chunk-FBVZEKEB.js',
   '/js/chunk-ZEXQWXQS.js',
   '/js/chunk-LGYCSCDF.js',
   '/js/error-overlay-EPEKCJMT.js',
-  '/js/list-rewind-S6PHDOLF.js',
-  '/js/chunk-AYQ2WPB6.js',
+  '/js/list-rewind-S7MBO33N.js',
+  '/js/chunk-MYQM7GEC.js',
   '/js/chunk-766QOMGU.js',
   '/js/chunk-CN47TJKD.js',
   '/js/embed-loader.js',
