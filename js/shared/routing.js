@@ -50,7 +50,7 @@ export class RoutingManager {
 
     if (detectedCountry) {
       this._showPlace({ country: detectedCountry });
-      this._filterToast(appContext.i18n?.t('filter.autoDetected') || '', [this._inCountry(detectedCountry)]);
+      this._announceFilters();   // ein erkanntes Land ist ein aktiver Filter: derselbe Hinweis wie bei einem Link
     } else {
       this._showPlace();
     }
@@ -93,17 +93,7 @@ export class RoutingManager {
     else this.updateAddress(true);
   }
 
-  /** Ort mit Verhältniswort: je Land ganz ausgeschrieben („in der Schweiz“, „aux Pays-Bas“) */
-  _inCountry(country) {
-    return appContext.i18n?.get?.(`countriesIn.${country}`) || this.searchManager?.filters?.label('country', country) || country;
-  }
-
-  /** Hinweis beim Start: Kopfzeile, darunter Listenpunkte — gleich für Link-Filter und erkanntes Land */
-  _filterToast(head, lines) {
-    showToast(`<strong class="toast-head">${head}</strong><ul class="toast-list">${lines.map(line => `<li>${line}</li>`).join('')}</ul>`);
-  }
-
-  /** Beim Laden eines Links kurz nennen, was gefiltert ist („aktive Filter“ als Kopf, darunter je Filterart ein Listenpunkt: „in Deutschland“ / „offen“ / „Laser • Holz“) — sonst wirkt eine kurze Liste wie die ganze Karte. */
+  /** Beim Start kurz nennen, was gefiltert ist („aktive Filter“ als Kopf, darunter je Filterart ein Listenpunkt: „in Deutschland“ / „offen“ / „Laser • Holz“) — sonst wirkt eine kurze Liste wie die ganze Karte. */
   _announceFilters() {
     if (this._isOnLocationRoute) return;   // einzelner Space oder alte Favoriten-Liste
     const label = (category, value) => this.searchManager?.filters?.label(category, value) || value;
@@ -111,13 +101,13 @@ export class RoutingManager {
     // Ort mit Verhältniswort: je Land ganz ausgeschrieben („in der Schweiz“, „aux Pays-Bas“), für Städte eine Vorlage
     const translated = (/** @type {string} */ path) => appContext.i18n?.get?.(path);
     const country = this._activeCountryFilter, city = this._linkCity;
-    const place = country ? this._inCountry(country) : city && (translated('filter.inPlace')?.replace('{place}', city) || city);
+    const place = country ? translated(`countriesIn.${country}`) || label('country', country) : city && (translated('filter.inPlace')?.replace('{place}', city) || city);
     const lines = new Map([['place', place ? [place] : []]]);
     for (const { value, category } of FILTER_LINKS.values()) {
       if (selected?.has(value)) lines.set(category, [...(lines.get(category) || []), label(category, value)]);
     }
     const text = [...lines.values()].map(l => l.join(' • ')).filter(Boolean);
-    if (text.length) this._filterToast(appContext.i18n?.t('filter.active') || '', text);
+    if (text.length) showToast(`<strong class="toast-head">${appContext.i18n?.t('filter.active') || ''}</strong><ul class="toast-list">${text.map(line => `<li>${line}</li>`).join('')}</ul>`);
   }
 
   /** @param {string} hash @param {boolean} isStart Adresse beim Laden der Seite @returns {number|undefined} ID, wenn der Link genau einen Space zeigt */
