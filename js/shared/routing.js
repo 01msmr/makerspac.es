@@ -3,7 +3,7 @@ import { appContext } from './app-context.js';
 import AppConfig from './config.js';
 import { showToast } from './toast.js';
 import { zfill } from '../map/marker-manager.js';
-import { isPhone, isTouch } from './layout-mode.js';
+import { isTouch } from './layout-mode.js';
 import { citySlug, countryFromLanguages, houseNumber, slug } from './place.js';
 import { FILTER_LINKS, filtersFromLink } from '../search/filter-config.js';
 
@@ -116,8 +116,8 @@ export class RoutingManager {
     }
     const text = [...lines.values()].map(l => l.join(' • ')).filter(Boolean);
     if (!text.length) return;
-    // Handy: die Filter stehen als Chips da; sie blinken zweimal statt einer Meldung
-    if (isPhone()) { setTimeout(blinkFilterChips, 600); return; }
+    // Handy und Tablet: die Filter stehen als Chips da; sie leuchten zweimal statt einer Meldung
+    if (isTouch()) { setTimeout(blinkFilterChips, 600); return; }
     showToast(`<strong class="toast-head">${appContext.i18n?.t('filter.active') || ''}</strong><ul class="toast-list">${text.map(line => `<li>${line}</li>`).join('')}</ul>`);
   }
 

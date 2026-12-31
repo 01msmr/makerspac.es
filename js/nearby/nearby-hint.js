@@ -35,6 +35,7 @@ export class NearbyHint {
 
     this.el = document.createElement('div');
     this.el.className = 'nearby-cursor-hint';
+    this.el.dataset.show = 'off';   // erst die Maus zeigt ihn: sonst klebte er oben links (am Tablet für immer)
     this.el.innerHTML = `
       <div class="hint-icon-wrapper">
         <i class="${AppConfig.icons.ui.locationArrow}"></i>

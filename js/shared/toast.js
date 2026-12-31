@@ -17,12 +17,13 @@ export function hideToast() {
 
 /**
  * Zeigt einen Toast. Standard: unter dem Logo, linksbündig, blendet nach 3 s aus; ein laufender Toast wird wiederverwendet.
- * Optionen: `quiet` (zurückhaltend statt gelb, für Nebensachen), `center` (mittig auf der Seite), `sticky` (kein Ausblenden), `action` (Knopf, invertiert, optional mit führendem Symbol `icon`).
+ * Optionen: `quiet` (zurückhaltend statt gelb, für Nebensachen), `center` (mittig auf der Seite), `sticky` (kein Ausblenden), `action` (Knopf, invertiert, optional mit führendem Symbol `icon`),
+ * `ms` (Dauer), `above` (statt unter dem Logo: über dem obersten dieser Elemente, z. B. den Leisten unten am Handy).
  * @param {string} html feste, eigene Texte (kein Nutzerinhalt)
- * @param {{ quiet?: boolean, center?: boolean, sticky?: boolean, action?: { label: string, icon?: string, onClick: () => void } }} [opts]
+ * @param {{ quiet?: boolean, center?: boolean, sticky?: boolean, ms?: number, above?: (Element|null|undefined)[], action?: { label: string, icon?: string, onClick: () => void } }} [opts]
  */
 export function showToast(html, opts = {}) {
-  const { center = false, sticky = false, quiet = false, action = null } = opts;
+  const { center = false, sticky = false, quiet = false, action = null, ms = HIDE_AFTER_MS, above = null } = opts;
   /** @type {(HTMLElement & { _hideTimer?: ReturnType<typeof setTimeout>, _removeTimer?: ReturnType<typeof setTimeout> })|null} */
   let toast = center ? (centerToast?.isConnected ? centerToast : null) : document.querySelector(`.${TOAST_CLASS}:not(.${TOAST_CLASS}--center)`);
   if (toast) {
@@ -65,6 +66,11 @@ export function showToast(html, opts = {}) {
     toast.appendChild(btn);
     toast.classList.add(`${TOAST_CLASS}--active`);   // Knopf muss klickbar sein (sonst pointer-events: none)
   }
+  const bars = above?.map(el => el?.getBoundingClientRect()).filter(r => r?.height);
+  if (bars?.length) {
+    toast.style.setProperty('--at-x', `${Math.max(...bars.map(r => r.left), 8)}px`);
+    toast.style.setProperty('--at-y', `${Math.min(...bars.map(r => r.top)) - toast.offsetHeight - 8}px`);
+  }
   requestAnimationFrame(() => toast.classList.add('show'));
 
   if (sticky) return;
@@ -72,5 +78,5 @@ export function showToast(html, opts = {}) {
     toast.classList.remove('show');
     toast.classList.add('zoom-out');
     toast._removeTimer = setTimeout(() => toast.remove(), FADE_MS);
-  }, HIDE_AFTER_MS);
+  }, ms);
 }
