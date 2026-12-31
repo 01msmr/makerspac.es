@@ -89,14 +89,14 @@ export class SettingsMenu {
     const circle = { width: `${size}px`, height: `${size}px`, minWidth: '0px', borderRadius: `${size / 2}px`, borderColor: getComputedStyle(gear).borderTopColor };
     el.style.setProperty('--menu-width', `${el.clientWidth}px`);
     el.classList.add('is-morphing');
-    // Öffnen: erst sehr schnell in die Breite, dann in die Höhe, leicht überlappt; Schließen: beides zugleich
+    // Öffnen: erst sehr schnell in die Breite, dann in die Höhe, leicht überlappt; Schließen: dasselbe rückwärts
     const { height, ...wide } = full;
-    this.morph = back ? el.animate([full, circle], { duration: MORPH_MS, easing: 'ease-out' }) : el.animate([
+    this.morph = el.animate([
       { ...circle, offset: 0, easing: 'ease-out' },
       { height: circle.height, offset: WIDE_AT - OVERLAP, easing: 'ease-out' },
       { ...wide, offset: WIDE_AT },
       { ...wide, height, offset: 1 },
-    ], { duration: MORPH_MS });
+    ], { duration: MORPH_MS, direction: back ? 'reverse' : 'normal' });
     this.morph.finished.then(() => { el.classList.remove('is-morphing'); done?.(); }, () => {});   // abgebrochen: der nächste Aufruf räumt auf
   }
 

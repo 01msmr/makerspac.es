@@ -176,7 +176,7 @@
   height: var(--control-height);
   background: var(--track-bg);
   border: var(--control-border) solid rgba(88, 160, 122, 1);
-  border-radius: var(--radius-card);
+  border-radius: var(--control-height);   /* Halbkreise an den Enden */
   margin: 0;
   padding: 0 3px;
   box-shadow: 1px 3px 9px rgba(0, 0, 0, 0.4) inset;
@@ -192,7 +192,7 @@
   transform: translate(-50%, -50%);
   background: var(--space-hover-fill);
   color: white;
-  border-radius: var(--radius-modal);
+  border-radius: var(--control-height);
   font-size: var(--fs-xs);
   font-weight: 700;
   cursor: grab;
@@ -341,9 +341,8 @@
 /* ── Tablet: Regler so hoch wie die Filter-Pillen (mobile-filter.css) ── */
 @media (min-width: 600px) and (pointer: coarse) {
   .nearby-mobile-panel { --pill-edge: 40px; }
-  .nearby-mobile-panel .nearby-radius-track { border-radius: var(--control-height); }
   .nearby-mobile-panel .nearby-radius-label { font-size: var(--fs-m); }
-  .nearby-mobile-panel .nearby-radius-pill { width: 76px; min-width: 76px; border-radius: var(--control-height); font-size: var(--fs-m); }
+  .nearby-mobile-panel .nearby-radius-pill { width: 76px; min-width: 76px; font-size: var(--fs-m); }
   .nearby-mobile-panel .nearby-radius-clickarea { width: 56px; }
   #suggestions-dropdown .listing-item .listing-bookmark { position: relative; }
   #suggestions-dropdown .listing-item .listing-bookmark::after { content: ''; position: absolute; inset: -14px -12px; }   /* Tippfläche 44 px, das Zeichen bleibt */
