@@ -102,7 +102,7 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       });
       assert.ok(Math.abs(dx) < 1 && Math.abs(dy) < 1 && Math.abs(left - 13) < 1, `das × sitzt wie bei den anderen links über dem Symbol: ${dx} ${dy} ${left}`);
       const menu = page.locator('.filter-popover[data-pill-category="radius"]');
-      const pick = async km => { await pill.click(); await menu.locator('.filter-popover-item', { hasText: new RegExp(`^${km} km`) }).click(); };
+      const pick = async km => { await page.click('.filter-knob[data-category="radius"]'); await menu.locator('.filter-popover-item', { hasText: new RegExp(`^${km} km`) }).click(); };
       /** abgewählt heißt ganz aus: kein Ort, kein Kreis, keine Entfernungen, wieder nach Ländern */
       const gone = async () => {
         await until(async () => assert.equal(await page.locator('.radius-header, .listing-km, .filter-pill-radius.filter-pill-active, .nearby-circle-draggable, .nearest-on').count(), 0));
@@ -139,7 +139,7 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
         };
         watch();
       });
-      await pill.click();
+      await page.click('.filter-knob[data-category="radius"]');
       await menu.locator('.filter-popover-item', { hasText: /^\d+ km/ }).first().click();   // die kleinste angebotene Größe: nah heran
       await page.waitForTimeout(1200);
       await pick(65);
@@ -210,7 +210,7 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       await unmoved(chosen, 'Filtern zoomt nicht');
 
       // Menü der Fadenkreuz-Pille: Standort, Größen; die gewählte Zeile lässt alles, wie es ist
-      await pill.click();
+      await page.click('.filter-knob[data-category="radius"]');
       assert.equal(await menu.locator('input').count(), 0, 'Orte gibt man in die große Suche ein');
       assert.match(await menu.innerText(), /In meiner Nähe/);
       await menu.locator('.filter-popover-item.active', { hasText: ' km' }).click();

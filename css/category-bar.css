@@ -93,8 +93,35 @@ body:has(> .filter-popover) .active-filters-section [role~="tooltip"]::after { o
   background-color: var(--space-hover-fill);
 }
 
-/* Platz einer Kategorie, die gerade filtert (ihre Pille steht in der zweiten Zeile) */
-.filter-pill.filter-pill-slot { opacity: var(--op-disabled); background-color: var(--filter-idle-bg); cursor: default; pointer-events: none; }
+/* Knöpfe und gewählte Werte sind echte Kreise (26 px wie die Höhe der Pillen) */
+.filter-pill.filter-pill-round {
+  box-sizing: border-box;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  justify-content: center;
+  border-radius: 50%;
+}
+
+.filter-pill.filter-pill-round > i:first-child { width: auto; margin: 0; }
+.filter-pill.filter-pill-round > .flag-in-pill { margin: 0; }
+.pill-day { font-size: var(--fs-xs); font-weight: 600; }
+.filter-pill-active:hover > .pill-day { visibility: hidden; }
+
+/* Merkliste ohne Maus: das × erschiene sonst gleich nach dem Antippen */
+@media (hover: none) {
+  .filter-knob .pill-clear-x { display: none; }
+}
+
+/* Entfernter Kreis, während er schrumpft (category-bar.js) */
+.filter-pill.filter-pill-leaving {
+  position: fixed;
+  left: var(--at-x);
+  top: var(--at-y);
+  margin: 0;
+  z-index: var(--z-notice);
+  pointer-events: none;
+}
 
 .filter-pill-circle {   /* Farbe der Kreise auf der Karte */
   background-color: var(--popup-text);
@@ -113,9 +140,6 @@ body:has(> .filter-popover) .active-filters-section [role~="tooltip"]::after { o
 .filter-pill.filter-pill-clear-all {
   background-color: var(--filter-idle-bg);   /* wie eine Pille ohne Auswahl, hell wie dunkel */
   color: var(--filter-idle-text);
-  width: 26px;          /* Kreis so hoch wie die Pillen: 16px Inhalt + 5px oben und unten */
-  padding: 5px 0;
-  justify-content: center;
   cursor: pointer;
 }
 

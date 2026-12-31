@@ -8,12 +8,11 @@ before(async () => { [browser, site] = await Promise.all([launch(), serve()]); }
 after(async () => { await browser?.close(); site?.close(); });
 
 const ITEM = '#suggestions-dropdown .listing-item[data-location-id]';
-const pill = key => `.active-filters-section .filter-pill[data-category="${key}"]`;
+const knob = key => `.filter-knob[data-category="${key}"]`, chip = key => `.filter-pill[data-value][data-category="${key}"]`;   // oben der Knopf, unten die Wahl
 const option = (page, n) => page.locator('.filter-popover .filter-popover-item').nth(n);
 const count = page => page.locator(ITEM).count();
-const isActive = (page, key) => page.locator(`${pill(key)}.filter-pill-active`).count();
-/** Land abwählen: bei nur diesem einen Filter gibt es kein „alles löschen“, sein × liegt über dem Symbol */
-const dropCountry = async page => { await page.hover(pill('country')); await page.click(`${pill('country')} .pill-clear-x`); };
+/** Land abwählen: bei nur diesem einen Filter gibt es kein „alles löschen“, sein Kreis hebt es auf */
+const dropCountry = page => page.click(chip('country'));
 async function until(check, ms = 8000) {
   for (const end = Date.now() + ms; ;) {
     try { return await check(); } catch (e) { if (Date.now() > end) throw e; await new Promise(r => setTimeout(r, 100)); }
@@ -80,83 +79,89 @@ test('Such-Kopf', { concurrency: 4 }, async t => {
     flow('Filter-Leiste: Auswahl, Mehrfachauswahl, einzeln und ganz löschen', DESKTOP, async page => {
       assert.equal(await page.locator('.filter-pill-clear-all').count(), 0, 'ein Filter (Land): sein × genügt');
       const all = await count(page);
-      assert.deepEqual(await page.locator('.active-filters-section .filter-pill[data-category]').evaluateAll(l => l.map(e => e.dataset.category)),
-        ['radius', 'doorState', 'style', 'weekly', 'workshops', 'bookmarks', 'country']);   // das Land filtert schon: zweite Zeile
-      assert.equal(await page.locator('.filter-pill-slot + .filter-pill[data-category="doorState"]').count(), 1, 'sein Platz vorn bleibt, ausgegraut');
+      assert.deepEqual(await page.locator('.active-filters-section [data-category]').evaluateAll(l => l.map(e => e.dataset.category)),
+        ['radius', 'country', 'doorState', 'style', 'weekly', 'workshops', 'bookmarks', 'country']);   // alle Knöpfe, dahinter das gewählte Land
 
-      await page.click(pill('workshops'));
+      await page.click(knob('workshops'));
       await option(page, 0).click();
       await until(async () => assert.ok(await count(page) < all));
       const one = await count(page);
       const spot = async q => page.locator(q).boundingBox();
-      const [idle, clear, chosen] = [await spot(pill('style')), await spot('.filter-pill-clear-all'), await spot(pill('workshops'))];
+      await page.waitForTimeout(400);   // die Kreise wachsen noch
+      const [idle, clear, chosen] = [await spot(knob('workshops')), await spot('.filter-pill-clear-all'), await spot(chip('workshops'))];
       assert.ok(chosen.y > idle.y + 20 && Math.abs(clear.y - chosen.y) < 1 && clear.x < chosen.x, 'was filtert, steht in der zweiten Zeile hinter „alles löschen“');
-      const look = () => page.locator(pill('workshops')).evaluate(el => {
+      assert.deepEqual([Math.round(chosen.width), Math.round(chosen.height), Math.round(idle.width)], [26, 26, 26], 'echte Kreise');
+      const look = () => page.locator(chip('workshops')).evaluate(el => {
         const mid = q => { const r = el.querySelector(q).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; };
         const [a, b] = [mid('.pill-clear-x'), mid(':scope > i:first-child')];
         return { shown: getComputedStyle(el.querySelector('.pill-clear-x')).opacity, off: Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1])) };
       });
       await page.mouse.move(300, 700);
-      assert.equal((await look()).shown, '0', 'ohne Maus: das Symbol der Kategorie');
-      await page.hover(pill('workshops'));
+      assert.equal((await look()).shown, '0', 'ohne Maus: das Symbol des Werts');
+      await page.hover(chip('workshops'));
       const hovered = await look();
       assert.equal(hovered.shown, '1');
       assert.ok(hovered.off < 1.5, `das × liegt über dem Symbol: ${hovered.off}`);
-      await page.click(pill('workshops'));
+      await page.click(knob('workshops'));
       assert.equal(await page.locator('.filter-popover .active').count(), 1);
       await option(page, 1).click();
-      await until(async () => assert.equal(await page.locator(pill('workshops')).count(), 2, 'eine Pille je Werkstatt'));
+      await until(async () => assert.equal(await page.locator(chip('workshops')).count(), 2, 'ein Kreis je Werkstatt'));
       assert.ok(await count(page) <= one, 'zwei Werkstätten = beide vorhanden');
-      await page.hover(`${pill('workshops')} >> nth=1`);
-      await page.click(`${pill('workshops')} >> nth=1 >> .pill-clear-x`);   // das × nimmt nur diese eine
-      await until(async () => assert.equal(await page.locator(pill('workshops')).count(), 1));
+      await page.click(`${chip('workshops')} >> nth=1`);   // der Kreis nimmt nur diese eine
+      await until(async () => assert.equal(await page.locator(chip('workshops')).count(), 1));
 
-      await page.click(pill('style'));   // Einzelauswahl: der zweite Wert ersetzt den ersten
+      await page.click(knob('style'));   // Einzelauswahl: der zweite Wert ersetzt den ersten
       await option(page, 0).click();
-      await until(async () => assert.equal(await isActive(page, 'style'), 1));
-      const first = await page.locator(pill('style')).innerText();
-      await page.click(pill('style'));
+      await until(async () => assert.equal(await page.locator(chip('style')).count(), 1));
+      const first = await page.locator(chip('style')).getAttribute('data-value');
+      await page.click(knob('style'));
       await option(page, 1).click();
-      await until(async () => assert.notEqual(await page.locator(pill('style')).innerText(), first));
-      assert.doesNotMatch(await page.locator(pill('style')).innerText(), /\+/);
+      await until(async () => assert.notEqual(await page.locator(chip('style')).getAttribute('data-value'), first));
+      assert.equal(await page.locator(chip('style')).count(), 1);
 
-      await page.hover(pill('style'));
-      await page.click(`${pill('style')} .pill-clear-x`);
-      await until(async () => assert.deepEqual([await isActive(page, 'style'), await isActive(page, 'workshops')], [0, 1]));
+      await page.click(knob('weekly'));
+      await option(page, 0).click();
+      await until(async () => assert.equal(await page.locator(`${chip('weekly')} .pill-day`).innerText(), 'MO'));
+      await page.click(knob('weekly'));
+      await option(page, 7).click();   // „mit Treffen“: der Kalender
+      await until(async () => assert.equal(await page.locator(`${chip('weekly')} .fa-calendar-day`).count(), 1));
+      await page.click(chip('weekly'));
+
+      await page.click(chip('style'));
+      await until(async () => assert.deepEqual([await page.locator(chip('style')).count(), await page.locator(chip('workshops')).count()], [0, 1]));
       await page.click('.filter-pill-clear-all');
-      await until(async () => assert.deepEqual([await isActive(page, 'workshops'), await isActive(page, 'country'), await count(page) > all], [0, 0, true]));
+      await until(async () => assert.deepEqual([await page.locator('.filter-pill-active[data-value]').count(), await count(page) > all], [0, true]));
     }),
 
     flow('Filter-Popover: zweiter Klick und Klick daneben schließen; das × der Pille hebt auf; Wochentag markiert heute', DESKTOP, async page => {
       const pop = page.locator('.filter-popover');
-      await page.click(pill('weekly'));
+      await page.click(knob('weekly'));
       assert.equal(await pop.locator('.filter-popover-item').count(), 8, 'sieben Tage · irgendein Tag');
       assert.equal(await pop.locator('.fa-calendar-day[aria-label="heute"]').count(), 1, 'heute');
-      await page.click(pill('weekly'));
+      await page.click(knob('weekly'));
       await pop.waitFor({ state: 'detached' });
-      await page.click(pill('doorState'));
+      await page.click(knob('doorState'));
       await page.waitForTimeout(150);
       await page.mouse.click(300, 700);
       await pop.waitFor({ state: 'detached' });
-      await page.click(pill('doorState'));
-      await page.click(pill('bookmarks'));   // eine andere Pille, die den Klick für sich behält: das Menü ist sofort zu
+      await page.click(knob('doorState'));
+      await page.click(knob('bookmarks'));   // eine andere Pille, die den Klick für sich behält: das Menü ist sofort zu
       assert.equal(await pop.count(), 0);
-      await page.click(pill('bookmarks'));
-      await page.click(pill('doorState'));
+      await page.click(knob('bookmarks'));
+      await page.click(knob('doorState'));
       await page.locator('#suggestions-dropdown').hover();
       await page.mouse.wheel(0, 200);        // Blättern in der Liste schließt ebenso
       await pop.waitFor({ state: 'detached' });
 
       if (await page.locator('.nearby-popover').count()) await page.keyboard.press('Escape');
-      await page.click(pill('doorState'));
+      await page.click(knob('doorState'));
       await option(page, 0).click();
-      await until(async () => assert.equal(await page.locator(`${pill('doorState')}.filter-pill-open`).count(), 1));
-      await page.click(pill('doorState'));
+      await until(async () => assert.equal(await page.locator(`${chip('doorState')}.filter-pill-open`).count(), 1));
+      await page.click(knob('doorState'));
       assert.equal(await pop.locator('.filter-popover-item.active').count(), 1);
-      await page.keyboard.press('Escape');
-      await page.hover(pill('doorState'));
-      await page.click(`${pill('doorState')} .pill-clear-x`);   // aufheben: das × an der Pille
-      await until(async () => assert.equal(await isActive(page, 'doorState'), 0));
+      await page.click(knob('doorState'));   // das Menü liegt über der zweiten Zeile: erst zu
+      await page.click(chip('doorState'));   // aufheben: der Kreis
+      await until(async () => assert.equal(await page.locator(chip('doorState')).count(), 0));
     }),
 
     flow('Trefferliste ohne Land: nach Größe sortiert, Pfeile springen zum nächsten Land, Klick auf das Land filtert', DESKTOP, async page => {
@@ -171,7 +176,7 @@ test('Such-Kopf', { concurrency: 4 }, async t => {
       await until(async () => assert.ok(await page.evaluate(() => document.querySelector('#suggestions-dropdown').scrollTop) > 1000));
       await page.locator(`.country-filter-button[data-country="${second}"]`).click();
       await until(async () => assert.equal(await count(page), sizes[1]));
-      assert.equal(await isActive(page, 'country'), 1);
+      assert.equal(await page.locator(chip('country')).count(), 1);
     }),
 
     flow('Trefferliste: die Länder-Zeile bleibt oben, bis die nächste sie ablöst; Pfeile führen hin und zurück', DESKTOP, async page => {

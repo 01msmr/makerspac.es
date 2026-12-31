@@ -214,7 +214,7 @@ test('Abläufe', { concurrency: 4 }, async t => {
       await page.mouse.click(500, 420, { button: 'right' });
       const pill = page.locator('.filter-pill-radius'), km = async () => Number(/(\d+) km/.exec(await pill.innerText())?.[1]);
       await eventually(async () => assert.ok(await km() > 0));
-      await pill.click();
+      await page.click('.filter-knob[data-category="radius"]');
       const choice = page.locator('.filter-popover-item:not(.active)', { hasText: / km/ }).first(), other = parseInt(await choice.innerText(), 10);
       await choice.click();
       await eventually(async () => assert.equal(await km(), other));

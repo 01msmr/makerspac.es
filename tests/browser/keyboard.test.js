@@ -43,7 +43,7 @@ test('Tastatur und Vorlese-Programme', { concurrency: 4 }, async t => {
     }))),
 
     flow('Filter nur mit Tastatur: Enter öffnet, Pfeil wandert, Enter wählt; Escape schließt und kehrt zur Pille zurück', DESKTOP, async page => {
-      const pill = page.locator('.filter-pill[data-category="workshops"]'), popover = page.locator('.filter-popover');
+      const pill = page.locator('.filter-knob[data-category="workshops"]'), popover = page.locator('.filter-popover');
       await pill.press('Enter');
       await popover.waitFor();
       await page.keyboard.press('Escape');
@@ -53,7 +53,7 @@ test('Tastatur und Vorlese-Programme', { concurrency: 4 }, async t => {
       await popover.waitFor();
       await page.keyboard.press('ArrowDown');
       await page.keyboard.press('Enter');
-      await until(async () => assert.equal(await pill.getAttribute('aria-pressed'), 'true'));
+      await until(async () => assert.equal(await page.locator('.filter-pill[data-value][data-category="workshops"]').count(), 1));
     }),
 
     flow('Cursor: Eine Kartenfahrt nimmt ihn niemandem weg; nach jedem Klick blinkt er wieder im Suchfeld; Tippen geht immer', DESKTOP, async page => {
@@ -68,7 +68,7 @@ test('Tastatur und Vorlese-Programme', { concurrency: 4 }, async t => {
       };
       const nearby = page.locator('.filter-pill-radius.filter-pill-active'), search = page.locator('#search-bar');
 
-      await page.locator('.filter-pill[data-category="workshops"]').press('Enter');
+      await page.locator('.filter-knob[data-category="workshops"]').press('Enter');
       await until(async () => assert.match(await active(), /filter-popover-item/));
       await ride();
       assert.match(await active(), /filter-popover-item/);

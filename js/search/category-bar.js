@@ -35,33 +35,47 @@ function setTooltip(el, text) {
   el.setAttribute('role', 'tooltip');
 }
 
+/** „MO“, „TU“ … in der gewählten Sprache; 0 = Sonntag @param {number} day */
+function shortDay(day) {
+  const lang = appContext.i18n?.currentLang || 'en';
+  const name = new Intl.DateTimeFormat(lang, { weekday: 'short', timeZone: 'UTC' }).format(Date.UTC(2024, 0, 7 + day));   // 7.1.2024 war ein Sonntag
+  return name.replace('.', '').slice(0, 2).toLocaleUpperCase(lang);
+}
+
 export class CategoryBar {
   /**
    * @param {{ filters: import('./category-filters.js').CategoryFilters, before: HTMLElement,
    *           countInCountry: (country: string) => number, onClearAll: () => void, focusSearch: () => void }} o  before = Element, vor dem die Leiste steht
    */
-  constructor(o) { this.o = o; /** weitere Kategorien vorn in der Leiste (nearest-mode.js) @type {typeof BAR} */ this.extra = []; }
+  constructor(o) {
+    this.o = o;
+    /** weitere Kategorien vorn in der Leiste (nearest-mode.js) @type {typeof BAR} */ this.extra = [];
+    /** Bewegung der Kreise: nachgeladen, beim Start bewegt sich nichts @type {typeof import('./pill-motion.js') | null} */ this.motion = null;
+    import('./pill-motion.js').then(m => { this.motion = m; });
+  }
 
   /** Leiste neu aufbauen (nach jeder Änderung von Auswahl, Sprache oder Favoriten) */
   render() {
     const { filters, before, onClearAll } = this.o;
     const parent = /** @type {HTMLElement} */ (before.parentElement);
-    parent.querySelector('.active-filters-section')?.remove();
+    const old = parent.querySelector('.active-filters-section');
+    const moved = this.motion?.places(old);
+    old?.remove();
 
     const bar = element('div', 'active-filters-section');
-    // Mehrfachauswahl: eine Pille je Wert, wie am Handy (mobile-filter.js)
-    const pills = [...this.extra, ...BAR].flatMap(category => {
-      const values = filters.isMulti(category.key) ? filters.active(category.key) : [];
-      return values.length > 1 ? values.map(value => this.pill(category, value)) : [this.pill(category)];
-    });
-    if (filters.active('circle').length) pills.push(this.circlePill());
-    const active = pills.filter(pill => pill.classList.contains('filter-pill-active'));
+    const categories = [...this.extra, ...BAR];
+    // zweite Zeile: je gewähltem Wert ein Kreis, der Umkreis mit Ort und km als Text; die Merkliste schaltet oben an ihrem Platz
+    const active = categories.filter(c => c.key !== 'bookmarks').flatMap(category => filters.active(category.key)
+      .map(value => (category.key === 'radius' ? this.pill(category) : this.chip(category, value))));
+    if (filters.active('circle').length) active.push(this.circlePill());
     active.sort((a, b) => filters.rank(a.dataset.category ?? '', a.dataset.value) - filters.rank(b.dataset.category ?? '', b.dataset.value));
-    // erste Zeile: was noch zur Wahl steht; jede Kategorie behält ihren Platz, eine aktive steht dort ausgegraut
-    const rows = [[...this.extra, ...BAR].map(category => pills.find(pill => pill.dataset.category === category.key && !active.includes(pill)) ?? this.slot(category))];
-    if (active.length) {                                          // zweite Zeile: was gerade filtert
-      if (active.length > 1) {   // „alles löschen“ davor erst, wenn es mehr entfernt als das × an der einen Pille
-        const clearAll = element('div', 'filter-pill filter-pill-clear-all', onClearAll);
+    active.forEach(pill => { pill.dataset.anim = `${pill.dataset.category}:${pill.dataset.value ?? ''}`; });
+    // erste Zeile: die Knöpfe, immer alle am selben Platz
+    const rows = [categories.map(category => this.knob(category))];
+    if (active.length) {
+      if (active.length > 1) {   // „alles löschen“ davor erst, wenn es mehr entfernt als der eine Kreis
+        const clearAll = element('div', 'filter-pill filter-pill-round filter-pill-clear-all', onClearAll);
+        clearAll.dataset.anim = 'clear-all';
         setTooltip(clearAll, appContext.i18n?.t('filter.clearAll') || 'Clear all filters');
         asButton(clearAll);
         clearAll.innerHTML = `<i class="${ICONS.close}"></i>`;
@@ -74,6 +88,40 @@ export class CategoryBar {
       row.forEach((pill, i) => { pill.dataset.microtipPosition = i < 3 ? 'top-right' : 'top-left'; bar.append(pill); });
     });
     parent.insertBefore(bar, before);
+    if (old && moved) this.motion?.animate(bar, moved);
+  }
+
+  /** Knopf der ersten Zeile: öffnet die Auswahl und bleibt, wie er ist; die Merkliste ist selbst der Filter und zeigt ihn @param {typeof BAR[number]} category */
+  knob(category) {
+    const bookmarks = category.key === 'bookmarks';
+    const pill = this.pill(category, bookmarks ? undefined : null);
+    pill.classList.add('filter-pill-round', 'filter-knob');
+    // der gestrichelte Umkreis heißt „ohne Ort“: mit Ort steht seine Pille unten
+    if (category.key === 'radius' && this.o.filters.active('radius').length) pill.classList.remove('filter-pill-radius');
+    if (bookmarks && pill.classList.contains('filter-pill-active')) pill.appendChild(element('i', `${ICONS.close} pill-clear-x`));   // nur Hinweis, der Klick schaltet ohnehin
+    return pill;
+  }
+
+  /** Ein gewählter Wert als Kreis: Flagge, Wochentag oder Symbol; Klick hebt genau ihn auf @param {typeof BAR[number]} category @param {string} value */
+  chip({ key, icon }, value) {
+    const { filters } = this.o;
+    const chip = element('div', 'filter-pill filter-pill-round filter-pill-active',
+      () => { if (filters.isMulti(key)) filters.deselect(key, value); else filters.clear(key); });
+    chip.dataset.category = key;
+    chip.dataset.value = value;
+    if (key === 'doorState') chip.classList.add(`filter-pill-${value}`);
+    const label = filters.label(key, value);
+    setTooltip(chip, label);
+    asButton(chip, { name: `${label}, ${appContext.i18n?.t('searchResults.clearFilters') || 'Clear filter'}` });
+    chip.innerHTML = `${this.chipHtml(key, value, icon)}<i class="${ICONS.close} pill-clear-x"></i>`;
+    return chip;
+  }
+
+  /** @param {string} key @param {string} value @param {string} categoryIcon */
+  chipHtml(key, value, categoryIcon) {
+    if (key === 'country') return `<span class="fi fi-${AppConfig.getCountryCode(value)} flag-in-pill"></span>`;
+    if (key === 'weekly') return value === WEEKLY_ANY ? `<i class="${categoryIcon}"></i>` : `<span class="pill-day">${shortDay(Number(value))}</span>`;
+    return `<i class="${this.o.filters.icon(key, value) || categoryIcon}"></i>`;
   }
 
   /** Angeklickter Kreis: „7 um Dresden“; Klick hebt ihn auf, Liste und Karte zeigen wieder alles */
@@ -87,45 +135,28 @@ export class CategoryBar {
     return pill;
   }
 
-  /** Platzhalter einer aktiven Kategorie: sieht aus wie ihre Pille ohne Auswahl, ausgegraut und ohne Funktion @param {typeof BAR[number]} category */
-  slot({ icon }) {
-    const slot = element('div', 'filter-pill filter-pill-passive filter-pill-slot');
-    slot.setAttribute('aria-hidden', 'true');
-    slot.innerHTML = `<i class="${icon}"></i>`;
-    return slot;
-  }
-
-  /** @param {typeof BAR[number]} category @param {string} [value] nur dieser Wert (Mehrfachauswahl) */
-  pill({ key, icon, label, fallback }, value) {
+  /** Pille einer Kategorie (Knopf, Umkreis, Merkliste) @param {typeof BAR[number]} category @param {null} [none] null = ohne Auswahl zeigen */
+  pill({ key, icon, label, fallback }, none) {
     const { filters } = this.o;
-    const active = value ? [value] : filters.active(key);
+    const active = none === null ? [] : filters.active(key);
     const isBookmarks = key === 'bookmarks';
     const name = appContext.i18n?.t(`filter.${label}`) || fallback;
 
     const pill = element('div', `filter-pill ${active.length ? 'filter-pill-active' : 'filter-pill-passive'}`,
-      () => { if (isBookmarks) filters.select('bookmarks', 'bookmarked'); else this.togglePopover(pill, key); });
+      () => { if (isBookmarks) filters.select('bookmarks', 'bookmarked'); else if (active.length) filters.clear(key); else this.togglePopover(pill, key); });   // oben wird gewählt, unten aufgehoben
     pill.dataset.category = key;
-    if (value) pill.dataset.value = value;
     const hint = (appContext.i18n?.t('filter.tooltip') || '{name}').replace('{name}', name);   // „Favoriten-Filter“
     setTooltip(pill, isBookmarks ? `${hint} (${appContext.bookmarks?.getCount() || 0})` : hint);
     asButton(pill, { pressed: active.length > 0 });
-    pill.innerHTML = active.length && !isBookmarks ? this.activeHtml(key, active, icon) : `<i class="${icon}"></i>`;   // ohne Auswahl: Name nur im Tooltip
+    pill.innerHTML = active.length ? this.activeHtml(key, icon) : `<i class="${icon}"></i>`;   // ohne Auswahl: Name nur im Tooltip
     if (!active.length || isBookmarks) return pill;
 
-    if (key === 'doorState') pill.classList.add(`filter-pill-${active[0]}`);
-    pill.appendChild(element('i', `${ICONS.close} pill-clear-x`, () => { if (value) filters.deselect(key, value); else filters.clear(key); }));   // erst beim Überfahren, über dem Symbol (CSS)
+    pill.appendChild(element('i', `${ICONS.close} pill-clear-x`, () => filters.clear(key)));   // erst beim Überfahren, über dem Symbol (CSS)
     return pill;
   }
 
-  /** Symbol + gewählter Wert @param {string} key @param {string[]} active @param {string} categoryIcon */
-  activeHtml(key, active, categoryIcon) {
-    const { filters } = this.o, [value] = active;
-    if (key === 'country') {
-      const code = AppConfig.getCountryCode(value);
-      return `<span class="fi fi-${code} flag-in-pill"></span> ${code.toUpperCase()}`;
-    }
-    return `<i class="${filters.icon(key, value) || categoryIcon}"></i> ${filters.label(key, value)}`;
-  }
+  /** Inhalt mit Auswahl: das Symbol; die Umkreis-Pille ergänzt Ort und km (nearest-bar.js) @param {string} _key @param {string} categoryIcon */
+  activeHtml(_key, categoryIcon) { return `<i class="${categoryIcon}"></i>`; }
 
   // ── Auswahl ─────────────────────────────────────────────────────────────
 
