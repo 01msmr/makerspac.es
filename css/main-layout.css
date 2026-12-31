@@ -326,7 +326,7 @@ path.nearby-circle-draggable { fill-opacity: var(--op-faint); }
   background-color: var(--title-background);
   padding: .25em .2em .25em .50em;
   border-radius: .6em;
-  border: .30em dashed rgba(255, 255, 255, .77);
+  border: .30em dashed var(--white-77);
   box-shadow: var(--shadow-panel);
   font-size: 1.7em;   /* Ausnahme: Logo */
   transition: box-shadow 0.75s ease-out;

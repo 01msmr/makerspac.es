@@ -224,7 +224,7 @@
 }
 
 .settings-icon-btn.settings-icon-danger:hover {
-  background: rgba(221, 68, 68, 0.1);
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
 }
 
 /* ===================================

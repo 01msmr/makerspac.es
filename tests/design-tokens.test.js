@@ -139,7 +139,7 @@ test('Symbolschrift: nur die Namen „Font Awesome 7“, jede genannte Datei gib
 test('JavaScript setzt Zustände als Klasse/hidden, Maße als Variable; style.… nur für Werte je Bild (transform, translate, opacity …)', () => {
   const files = ['js', 'admin'].flatMap(d => readdirSync(new URL(`../${d}/`, import.meta.url), { recursive: true }).filter(f => f.endsWith('.js')).map(f => `${d}/${f}`));
   // Ausnahmen: Fehleranzeige (muss ohne CSS laufen), embed-loader (fremde Seiten), Leaflet-Ebenen und -Popup
-  const except = /error-overlay\.js$|embed-loader\.js$/;
+  const except = /embed-loader\.js$/;
   const state = /\.style\.(display|visibility|pointerEvents|cursor|overflow|position|transition|scrollSnapType|flexShrink|background|color|boxSizing|grid\w+|transformOrigin|cssText)\s*=|Object\.assign\([\w.]+\.style\b(?!, \{ font)/;
   const bad = files.filter(f => !except.test(f)).flatMap(f => read(f).split('\n').map((l, i) => [l, `${f}:${i + 1}`]).filter(([l]) => state.test(l)).map(([, at]) => at));
   assert.deepEqual(bad, []);

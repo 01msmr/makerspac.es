@@ -24,7 +24,7 @@
 @media (pointer: coarse), (max-width: 1099px) { #sp-split, #sp-pane, .inline-open { display: none !important; } #sp-main, #inbox { min-width: 0; } }   /* ohne Seitenfenster darf die Karte schmal sein (Phone/Tablet) */
 .sp-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin: .75rem 0 .25rem; }
 /* Entscheiden-Buttons: Vollfarbe, weiße fette Schrift (Farbe leicht abgedunkelt → Kontrast auch bei Orange und im Dark Mode) */
-.sp-actions button { color: #fff; font-weight: 700; border-color: transparent; font-size: var(--fs-l); padding: .65rem 1.4rem; border-radius: var(--radius-small); }
+.sp-actions button { color: white; font-weight: 700; border-color: transparent; font-size: var(--fs-l); padding: .65rem 1.4rem; border-radius: var(--radius-small); }
 .sp-actions button[data-tone="ok"] { background: var(--space-open); }
 .sp-actions button[data-tone="no"] { background: var(--space-closed); }
 .sp-actions button[data-tone="warn"] { background: var(--space-unknown); }
@@ -34,7 +34,7 @@
 .sp-actions button:disabled { filter: grayscale(1); opacity: var(--op-disabled); }
 .sp-actions button:hover:not(:disabled) { filter: brightness(1.12); }
 .sp-actions button kbd { font-size: var(--fs-m); padding: .1rem .5rem; }
-.sp-actions button kbd { background: #fff; border-color: #fff; font-weight: 700; }   /* Tasten-Kürzel invertiert: Farbe des Knopfes auf weißem Grund */
+.sp-actions button kbd { background: white; border-color: white; font-weight: 700; }   /* Tasten-Kürzel invertiert: Farbe des Knopfes auf weißem Grund */
 .sp-actions button[data-tone="ok"] kbd { color: var(--space-open); }
 .sp-actions button[data-tone="warn"] kbd { color: var(--space-unknown); }
 .sp-actions button[data-tone="no"] kbd { color: var(--space-closed); }
@@ -60,7 +60,7 @@
 /* Name und Links zur Prüfung in Textfarbe (hell wie dunkel gut lesbar); der Unterstrich zeigt den Link */
 .extern a { color: var(--text-color); text-underline-offset: 3px; }
 /* Name = Link zur Webseite: gefüllt wie ein Knopf, hell wie dunkel */
-:is(.sp-title a, a.ext-open[href]) { display: inline-block; padding: .15em .7em; border-radius: var(--radius-pill); background: var(--focus-color); color: #fff; text-decoration: none; overflow-wrap: anywhere; }
+:is(.sp-title a, a.ext-open[href]) { display: inline-block; padding: .15em .7em; border-radius: var(--radius-pill); background: var(--focus-color); color: white; text-decoration: none; overflow-wrap: anywhere; }
 :is(.sp-title a, a.ext-open)[href]::after { content: "\f08e"; margin-left: .45em; font-family: "Font Awesome 7 Free"; font-weight: 900; font-size: var(--icon-s); vertical-align: .25em; }   /* externer Link: Pfeil rechts oben (Icon-Subset) */
 :is(.sp-title a, a.ext-open)[href]:hover { filter: brightness(1.12); }
 .sp-title a[href] { padding: .3rem .8rem; }
@@ -187,7 +187,7 @@
 :is(#sp-rows, .sp-rows) .inp .ev-change tr.old td { background: color-mix(in srgb, var(--space-closed) 12%, transparent); }
 :is(#sp-rows, .sp-rows) .inp .ev-change tr.new td { background: color-mix(in srgb, var(--space-open) 18%, transparent); }
 :is(#sp-rows, .sp-rows) .inp .ev-table .ev-head td { font-size: var(--fs-s); font-weight: 600; color: var(--hover-text-color); }
-:is(#sp-rows, .sp-rows) .inp .ev-table tr.warn td { background: rgba(255, 200, 0, .25); }
+:is(#sp-rows, .sp-rows) .inp .ev-table tr.warn td { background: var(--warn-bg); }
 :is(#sp-rows, .sp-rows) .inp .ev-problem { margin: .4rem 0; padding: .4rem .6rem; border-left: 3px solid var(--space-closed); background: var(--dropdown-bg); }
 :is(#sp-rows, .sp-rows) .inp .ev-hint { margin: .3rem 0 0; font-size: var(--fs-s); color: var(--hover-text-color); }
 

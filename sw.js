@@ -61,6 +61,7 @@ const STATIC_ASSETS = [
   '/js/shared/app-context.js',
   '/js/shared/error-monitor.js',
   '/js/shared/error-overlay.js',
+  '/css/error-overlay.css',
   '/js/shared/colours.js',
   '/js/data/workshop-types.js',
   '/js/search/filter-config.js',

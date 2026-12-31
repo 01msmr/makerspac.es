@@ -7,6 +7,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 
 const BASELINE = {
   'css/category-bar.css': { important: 0, hex: 0 },
+  'css/error-overlay.css': { important: 0, hex: 0 },
   'css/embed.css': { important: 1, hex: 0 },
   'css/greeting.css': { important: 0, hex: 0 },
   'css/listing-core.css': { important: 0, hex: 0 },

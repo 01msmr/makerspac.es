@@ -175,11 +175,11 @@
   position: relative;
   height: var(--control-height);
   background: var(--track-bg);
-  border: var(--control-border) solid rgba(88, 160, 122, 1);
+  border: var(--control-border) solid var(--track-border);
   border-radius: var(--control-height);   /* Halbkreise an den Enden */
   margin: 0;
   padding: 0 3px;
-  box-shadow: 1px 3px 9px rgba(0, 0, 0, 0.4) inset;
+  box-shadow: var(--shadow-track);
   touch-action: none;
   flex: 1 1 auto;
   min-width: 228px;  /* darunter läge ein Pfeil der Pille auf dem Nachbarwert */

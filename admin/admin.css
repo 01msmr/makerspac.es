@@ -121,7 +121,7 @@ body.swap :is(#spaces-view, #in-layout, .sp-title) { visibility: hidden; }
 #inbox li.card { list-style: none; }
 #inbox:has(.card) { border: 0; background: none; padding: 0; overflow: visible; }   /* wie im Reiter „Spaces“: nur die Karte, kein zweiter Rahmen */
 #inbox li.foreign { margin: .75rem 0; padding: .75rem; border-left: 6px solid var(--space-unknown); list-style: none; }
-.sender { background: var(--space-unknown); color: #fff; border-radius: var(--radius-mini); padding: 0 .4em; font-weight: 700; white-space: nowrap; }
+.sender { background: var(--space-unknown); color: white; border-radius: var(--radius-mini); padding: 0 .4em; font-weight: 700; white-space: nowrap; }
 .card.has-extern { border: 3px solid var(--space-unknown); }
 tr.extern-actions > td { border-bottom: 4px solid var(--space-unknown); padding-bottom: .6rem; }
 .sp-rows { border-collapse: collapse; width: 100%; margin-top: .4rem; }

@@ -148,7 +148,7 @@ a {
 /* 3. OPTIONAL: Text-Details (Adresse) bei Highlight ebenfalls weiß machen */
 .embed-dropdown .space-item.active .listing-item-details,
 .embed-dropdown .space-item:not(.active):hover .listing-item-details {
-  color: rgba(255, 255, 255, 0.9);
+  color: var(--white-90);
 }
 
 

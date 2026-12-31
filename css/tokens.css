@@ -35,6 +35,9 @@
   /* ── Schatten: zwei Stufen (Farbe: main-layout.css) ── */
   --shadow-s: 0 1px 4px rgba(0, 0, 0, 0.3);      /* liegt: Knöpfe, Marken */
   --shadow-m: 0 4px 12px var(--shadow-color);     /* schwebt: Popup, Karten, Dialoge */
+  --shadow-track: 1px 3px 9px rgb(0 0 0 / .4) inset;   /* vertieft: Umkreis-Schiene */
+  --shadow-tab: inset 0 -2px 6px rgb(0 0 0 / .2);      /* zurückliegender Reiter */
+  --shadow-field: inset 0 3px 14px rgb(0 0 0 / .53);   /* vertieft: Formular */
   --panel-blur: 16px 9px;   /* große Flächen */
   --shadow-panel: 5px -3px var(--panel-blur) var(--shadow-color);   /* Logo, Suche, Liste */
   --shadow-tip: 3px 1px 10px 3px var(--microtip-shadow-color);
@@ -81,6 +84,13 @@
   --backdrop: rgba(0, 0, 0, 0.6);   /* Abdunklung hinter Dialogen */
   --error-text: #d32f2f;            /* Fehlermeldung der Einbettung */
   --sync-hover: #0099cc;            /* Sync-Knopf unter der Maus */
+  --white-90: rgb(255 255 255 / .9);   /* fast weiße Schrift oder Fläche */
+  --white-77: rgb(255 255 255 / .77);  /* Rahmen ums Zoomziel */
+  --white-70: rgb(255 255 255 / .7);   /* Nebenschrift auf farbiger Fläche */
+  --white-20: rgb(255 255 255 / .2);   /* aufhellen unter der Maus */
+  --black-50: rgb(0 0 0 / .5);         /* abgedunkelte Fläche hinter weißer Schrift */
+  --track-border: rgb(88 160 122);     /* Rand der Umkreis-Schiene */
+  --warn-bg: rgb(255 200 0 / .25);     /* Zeile mit Warnung (Review-Seite) */
   --map-water: #aad3df;   /* Karte vor dem Laden der Kacheln (Handy/Tablet) */
 
   /* ── Dauern (transition/animation) ──────────────────── */

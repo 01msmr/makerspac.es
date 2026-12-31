@@ -260,7 +260,7 @@
   /* Länder-Sprung (dreifach tippen): Anfang eines Landes als Rastpunkt, Name kurz über dem Raster */
   #suggestions-dropdown > .grid-country-start { scroll-snap-align: start; }
   .grid-flash { position: fixed; left: var(--flash-left); top: var(--flash-top); width: var(--flash-width); height: var(--flash-height); z-index: var(--z-toast); display: flex; align-items: center; justify-content: center; pointer-events: none;
-    background: rgb(0 0 0 / 50%); color: white; font-size: var(--fs-xl); }
+    background: var(--black-50); color: white; font-size: var(--fs-xl); }
 
   /* SVG-Objekte im Dropdown ausblenden */
   .no-results { color: white; }   /* schwarze Fläche in Hell und Dunkel */
@@ -308,7 +308,7 @@
     border-radius: 0;
   }
 
-  #suggestions-dropdown .mf-ghost-item { background: rgb(85 85 85); }
+  #suggestions-dropdown .mf-ghost-item { background: var(--grey-33); }
   #suggestions-dropdown :nth-child(1 of .listing-item, .mf-ghost-item) { border-top-left-radius: var(--radius-card); }
   #suggestions-dropdown :nth-last-child(1 of .listing-item, .mf-ghost-item) { border-bottom-right-radius: var(--radius-card); }
 

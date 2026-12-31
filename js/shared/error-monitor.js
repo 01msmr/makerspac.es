@@ -4,6 +4,7 @@
 // Logs abrufbar via: errorMonitor.getLogs() / errorMonitor.exportLogs()
 
 import { appContext } from './app-context.js';
+import { ensureCss } from '../overlay/overlay-loader.js';
 
 const MAX_LOGS = 50;
 
@@ -23,7 +24,7 @@ class ErrorMonitor {
     window.addEventListener('error', e => this.#record('uncaught', e.error || e));
     window.addEventListener('unhandledrejection', e => this.#record('promise', e.reason));
 
-    if (this.#isDev()) import('./error-overlay.js').then(m => { this.#redraw = m.showErrors(this); });
+    if (this.#isDev()) import('./error-overlay.js').then(m => { this.#redraw = m.showErrors(this, ensureCss); });
   }
 
   #isDev() {
