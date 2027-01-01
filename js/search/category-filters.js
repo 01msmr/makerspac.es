@@ -98,6 +98,7 @@ export class CategoryFilters {
     if (key === 'circle') { appContext.searchHeader?.leaveCircle(); return; }
     if (key === 'country') {
       appContext.routingManager?.clearAllPillsAndFilters();
+      appContext.regions?.up();
       return;
     }
     this.setAll(key, false);

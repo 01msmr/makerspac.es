@@ -178,14 +178,15 @@ function openCluster(cluster) {
 }
 
 /** Kreis oder Region als Filter setzen und hineinfahren. `leave` räumt vorher weg, was nicht daneben stehen darf; `undo` stellt es bei „‹“ wieder her
- *  @param {{ latlngs: any[], ids: number[], mark?: { html: string, name: string, code?: string }, leave?: () => void, undo?: () => void }} group */
-export function openGroup({ latlngs, ids, mark, leave, undo }) {
-  const bounds = L.latLngBounds(latlngs);
+ *  @param {{ latlngs: any[], ids: number[], mark?: { html: string, name: string, code?: string, up?: () => void }, leave?: () => void, undo?: () => void, bounds?: any }} group `bounds`: Grenzen statt der Pins */
+export function openGroup({ latlngs, ids, mark, leave, undo, bounds: borders }) {
+  const bounds = borders ?? L.latLngBounds(latlngs);
   const { zoomManager } = appContext.searchHeader;
   recordStep(map, () => {
     leave?.();
     appContext.searchHeader.showCircle(ids, mark);   // vor dem Messen: ändert die freie Kartenfläche
-    const { center, zoom } = zoomManager.fitView(bounds, latlngs);
+    const { center, zoom } = zoomManager.fitView(bounds, borders ? null : latlngs);
+    if (borders) { zoomManager.flyToArea(bounds, null, center, zoom); return; }
     const enough = Math.max(CITY_ZOOM, map.getZoom() + 1, separatingZoom(latlngs));   // näher als nötig verlöre man die Umgebung
     zoomManager.flyToArea(bounds, latlngs, center, Math.min(Math.max(zoom, map.getZoom() + 1), enough));
   }, undo);

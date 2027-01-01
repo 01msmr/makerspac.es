@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { groupsOf, layoutOf } from '../js/map/region-layer.js';
+import { borderPoints, groupsOf, layoutOf } from '../js/map/region-layer.js';
 import { COUNTRY } from '../js/shared/place.js';
 import { isRegionCommand, toggleRegions } from '../js/search/commands.js';
 
@@ -47,4 +47,13 @@ test('Haben die Länder keinen Platz, steht eine Europa-Marke für alle, auch Ni
   assert.equal(only.group.spaces.length, 5);
   assert.deepEqual(only.group.codes.sort(), ['AT', 'CH', 'DE']);
   assert.ok(readFileSync('libs/flag-icons/flags/4x3/eu.svg', 'utf8').includes('<svg'));
+});
+
+test('Die betretene Ebene zeigt ihre Kinder auch eng; Übersee zählt nicht zu den Grenzen', () => {
+  const list = [...spaces, space(5, 'Switzerland', 'CH-ZH', 47.4, 8.5)];
+  const at = open => layoutOf(groupsOf(list, COUNTRY), () => ({ x: 0, y: 0 }), [], open).map(i => i.group.code).sort();
+  assert.deepEqual(at('EU'), ['AT', 'CH', 'DE']);
+  assert.ok(at('DE').some(code => code.startsWith('DE-')));
+  const ring = (long, lat) => [[long, lat], [long + 1, lat + 1]];
+  assert.deepEqual(borderPoints([{ type: 'MultiPolygon', coordinates: [[ring(2, 46)], [ring(-61, 4)]] }]), [[46, 2], [47, 3]]);
 });

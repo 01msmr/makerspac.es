@@ -295,8 +295,10 @@ export class SearchHeader {
 
   /** Kreis aufheben: Liste und Ausschnitt zeigen wieder, was darüber gilt — der laufende Umkreis, sonst alles, was zum Filter passt */
   leaveCircle() {
+    const up = /** @type {any} */ (this.searchFilter.circle)?.mark?.up;
     this.restoreCircle(null);
     this.zoomManager?.resetUserMoved();
+    if (up) return up();   // Regionenmarke: eine Ebene hinauf
     if (appContext.nearbyHeader?.isActive()) appContext.nearbyHeader.reactivate();
     else this.reZoom();   // sofort, nicht erst nach der Eingabepause
   }

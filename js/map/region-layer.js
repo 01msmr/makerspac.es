@@ -1,11 +1,12 @@
 // region-layer.js — Probe hinter ?regio=1 bzw. /regio: weit draußen zeigen Länder (Flagge) und Regionen (Kürzel, ISO 3166-2) ihre Anzahl
-// über den gewohnten Kreisen und Pins; ab CLUSTERS_FROM stehen nur noch diese. Ein Tipp ist ein Filter wie Kreis oder Land.
+// über den gewohnten Kreisen und Pins; ab CLUSTERS_FROM stehen nur noch diese. Wie Cluster und Sub-Cluster: ein Tipp ist ein Filter und fährt in die Grenzen,
+// dort stehen die Marken der Ebene darunter (Europa → Länder → Regionen); Zurück, Wegnehmen oder Herauszoomen führt wieder hinauf.
 // Ohne den Schalter wird die Datei nie geladen. Keine Importe: alles kommt als `deps`, sonst zerschnitte der Bau das Startpaket.
 
 export const CLUSTERS_FROM = 8;   // ab dieser Zoomstufe keine Marken mehr, nur Kreise und Pins
 /** Länder, deren Regionen Buchstaben-Kürzel haben (Österreichs AT-1 … AT-9 sagen nichts: dort bleibt die Flagge) */
 const WITH_STATES = new Set(['DE', 'CH']);
-const HEIGHT = 22, BADGE = 32, DIGIT = 8, PILL = 14, MAX_OVERLAPS = 1, GAP = 2, RINGS = 4, CLOSEST = 11, LINE_ZOOM = 6;
+const HEIGHT = 22, BADGE = 32, DIGIT = 8, PILL = 10, MAX_OVERLAPS = 1, GAP = 2, RINGS = 4, CLOSEST = 11, LINE_ZOOM = 6;
 
 /** Spaces → je Land und je Region ein Eintrag (Mitte = Mittel der Orte) @param {any[]} spaces @param {Record<string, { code: string }>} countryCodes */
 export function groupsOf(spaces, countryCodes) {
@@ -48,18 +49,30 @@ function freeSpot(box, taken) {
   return best;
 }
 
+/** Nur das europäische Stammland zählt zu den Grenzen (sonst reichte Frankreich bis Übersee, Spanien bis zu den Kanaren) */
+const inEurope = ([long, lat]) => lat > 34 && lat < 72 && long > -11 && long < 41;
+
+/** Alle Grenzpunkte als [Breite, Länge] @param {{ type: string, coordinates: any[] }[]} geometries */
+export function borderPoints(geometries) {
+  const rings = geometries.flatMap(g => (g.type === 'Polygon' ? [g.coordinates] : g.coordinates)).map(polygon => polygon[0]);
+  return rings.filter(ring => inEurope(ring[0])).flatMap(ring => ring.map(([long, lat]) => [lat, long]));
+}
+
 /**
  * Was bei diesem Maßstab steht: je Land seine Regionen, wenn sie Platz haben, sonst die höhere Ebene (das Land); haben auch die Länder keinen Platz, Europa. Keine Marke verdeckt einen Kreis,
  * einen Pin oder eine andere Marke, solange in der Nähe Platz ist.
  * @param {ReturnType<typeof groupsOf>} countries @param {(latlng: number[]) => { x: number, y: number }} project
  * @param {{ x: number, y: number, w: number, h: number }[]} [obstacles] Kreise und Pins (Mitte, Breite, Höhe)
+ * @param {string | null} [open] gerade betretene Ebene: 'EU' zeigt die Länder, ein Länderkürzel seine Regionen, auch wenn es eng ist
  */
-export function layoutOf(countries, project, obstacles = []) {
+export function layoutOf(countries, project, obstacles = [], open = null) {
   const at = group => { const { x, y } = project(group.latlng); return { group, x, y, w: width(group), h: HEIGHT }; };
   const crowded = marks => marks.reduce((n, a, i) => n + marks.slice(i + 1).filter(b => gap(a, b) < 0).length, 0) > MAX_OVERLAPS;
-  const items = crowded(countries.map(at)) ? [at(europeOf(countries))] : countries.flatMap(country => {
+  const entered = open === 'EU' || countries.some(c => c.code === open);
+  const items = !entered && crowded(countries.map(at)) ? [at(europeOf(countries))] : countries.flatMap(country => {
     const states = country.states.map(at);
-    return states.length && !crowded(states) ? states : [at(country)];
+    const split = states.length && open !== 'EU' && (open === country.code || !crowded(states));
+    return split ? states : [at(country)];
   });
   const taken = [...obstacles];
   return items.sort((a, b) => b.group.spaces.length - a.group.spaces.length).map(item => {
@@ -72,11 +85,12 @@ export function layoutOf(countries, project, obstacles = []) {
 /**
  * @param {any} app appContext, Phase „app“
  * @param {{ countries: Record<string, { code: string }>, css: Promise<unknown>, touch: boolean, recordStep: (map: any, enter: () => void, undo?: () => void) => void,
- *   openGroup: (group: { latlngs: any[], ids: number[], mark: { html: string, name: string, code: string }, leave: () => void, undo?: () => void }) => void }} deps
+ *   openGroup: (group: { latlngs: any[], ids: number[], mark: { html: string, name: string, code: string, up: () => void }, leave: () => void, undo?: () => void, bounds: any }) => void }} deps
  */
 export async function initRegions(app, deps) {
   const map = app.map, searchFilter = app.searchHeader.searchFilter;
-  const [names] = await Promise.all([fetch('data/region-names.json').then(r => r.json()), deps.css]);
+  const json = url => fetch(url).then(r => r.json());
+  const [names, shapes] = await Promise.all([json('data/region-names.json'), json('data/region-shapes.json'), deps.css]);
   map.createPane('regions').style.zIndex = '650';   // über den Pins (600)
   map.createPane('regionShape').style.zIndex = '450';   // Grenze: über der Karte, unter Schein und Pins
   const layer = L.layerGroup().addTo(map);
@@ -86,64 +100,81 @@ export async function initRegions(app, deps) {
     : names[app.i18n.currentLang]?.[group.code] ?? names.en[group.code] ?? group.code);
   /** Das Zeichen einer Gruppe, auf der Karte und im Filter-Chip dasselbe: Flagge (libs/flag-icons) oder Kürzel */
   const badge = group => (group.country || group.europe ? `<span class="fi fi-${group.code.toLowerCase()} regio-badge"></span>` : `<b class="regio-badge regio-code">${group.code.split('-')[1]}</b>`);
-  const shown = () => { const ids = searchFilter.lastFilteredIds; return ids ? app.locations.filter(s => ids.has(s.ID)) : app.locations; };
+  /** Was die Liste zeigt; in einem Kreis bzw. einer Region nur deren Spaces */
+  const shown = () => { const ids = searchFilter.lastFilteredIds, circle = searchFilter.circle; return app.locations.filter(s => (!ids || ids.has(s.ID)) && (!circle || circle.has(s.ID))); };
+
+  const codeOfCountry = name => deps.countries[name]?.code.toUpperCase();
+  const countryOf = code => Object.keys(deps.countries).find(name => codeOfCountry(name) === code);
+  const allCodes = () => groupsOf(app.locations, deps.countries).map(c => c.code);
+  /** Ausschnitt, der die Grenzen dieser Länder oder Regionen ganz zeigt @param {string[]} codes */
+  function borders(codes) {
+    const bounds = L.latLngBounds(borderPoints(codes.map(code => shapes[code]).filter(Boolean)));
+    return { bounds, ...app.searchHeader.zoomManager.fitView(bounds, null, CLOSEST) };
+  }
+  /** @param {string[]} codes */
+  function flyInto(codes) {
+    const { bounds, center, zoom } = borders(codes);
+    app.searchHeader.zoomManager.cancelAutoZoom();
+    app.searchHeader.zoomManager.flyToArea(bounds, null, center, zoom);
+  }
+
+  /** Die betretene Ebene, abgelesen aus Filter und Maßstab: ein gewähltes Land ab seinem Grenz-Ausschnitt, Europa genau dort */
+  function entered() {
+    const country = codeOfCountry(app.searchHeader.filters.active('country')[0]);
+    if (app.searchHeader.searchFilter.circle) return null;
+    const code = country ?? 'EU', { zoom } = borders(country ? [country] : allCodes()), now = map.getZoom();
+    return now >= zoom - 0.5 && (country || now <= zoom + 0.5) ? code : null;
+  }
+
+  // Eine Ebene hinauf, wenn der Chip weggenommen wird (CategoryFilters bzw. leaveCircle rufen das)
+  app.regions = { up: () => flyInto(allCodes()) };
 
   function open(group) {
     highlight(null);
-    const latlngs = group.spaces.map(s => L.latLng(s.loc.lat, s.loc.long));
-    const search = app.searchHeader, { filters, zoomManager } = search;
-    if (group.europe) {   // ganz oben heißt: kein Land, keine Region
-      const bounds = L.latLngBounds(latlngs), target = zoomManager.fitView(bounds, latlngs, CLOSEST);
-      const before = filters.active('country')[0], chosen = searchFilter.circle;
-      return deps.recordStep(map, () => {
-        search.restoreCircle(null);
-        if (before) filters.clear('country');
-        let zoom = Math.max(target.zoom, map.getZoom() + 1);   // so nah, dass die Länder Platz haben
-        const countries = groupsOf(group.spaces, deps.countries);
-        while (zoom < CLOSEST && layoutOf(countries, p => map.project(p, zoom))[0].group.europe) zoom += 0.5;
-        zoomManager.flyToArea(bounds, latlngs, target.center, zoom);
-      }, () => { if (before) filters.select('country', before); search.restoreCircle(chosen); });
-    }
-    // Es ist immer nur EINE Marke gewählt, Land oder Region; „‹“ stellt die vorige wieder her
+    const search = app.searchHeader, { filters } = search;
     const country = filters.active('country')[0], circle = searchFilter.circle;
     const back = () => {
       if (country) filters.select('country', country); else if (filters.active('country').length) filters.clear('country');
       search.restoreCircle(circle);
     };
+    // Es ist immer nur EINE Marke gewählt, Land oder Region; „‹“ stellt die vorige wieder her
+    if (group.europe) {
+      return deps.recordStep(map, () => {
+        search.restoreCircle(null);
+        if (country) filters.clear('country');
+        flyInto(group.codes);
+      }, back);
+    }
     if (!group.country) {
-      return deps.openGroup({ latlngs, ids: group.spaces.map(s => s.ID), mark: { html: badge(group), name: nameOf(group), code: group.code },
-        leave: () => { if (country) filters.clear('country'); }, undo: country ? back : undefined });
+      const parent = group.code.split('-')[0];
+      const up = () => { filters.select('country', countryOf(parent)); flyInto([parent]); };
+      return deps.openGroup({ latlngs: group.spaces.map(s => L.latLng(s.loc.lat, s.loc.long)), ids: group.spaces.map(s => s.ID), bounds: borders([group.code]).bounds,
+        mark: { html: badge(group), name: nameOf(group), code: group.code, up }, leave: () => { if (country) filters.clear('country'); }, undo: country ? back : undefined });
     }
     // Über die Marke betreten = ein Schritt für „‹“ (über die Filterleiste gewählt: nur ein Filter, kein Schritt)
-    if (country !== group.country) {
-      return deps.recordStep(map, () => { search.restoreCircle(null); filters.select('country', group.country); }, back);
-    }
-    if (circle) search.restoreCircle(null);
-    // Land schon gewählt, aber seine Regionen haben noch keinen Platz: näher heran
-    const bounds = L.latLngBounds(latlngs), { center, zoom } = zoomManager.fitView(bounds, latlngs, CLOSEST);
-    deps.recordStep(map, () => zoomManager.flyToArea(bounds, latlngs, center, Math.max(zoom, map.getZoom() + 1)));
+    deps.recordStep(map, () => {
+      search.restoreCircle(null);
+      if (country !== group.country) filters.select('country', group.country);
+      flyInto([group.code]);
+    }, country === group.country && !circle ? undefined : back);
   }
 
-  // Grenzen (Natural Earth, erst beim ersten Gebrauch geladen): unter der Maus als Fläche, bei aktivem Filter als Linie
-  let shapes;
+  // Grenzen (Natural Earth): unter der Maus als Fläche, bei Marken als Linie
   /** @param {any} target LayerGroup @param {string} code @param {string} className */
-  async function draw(target, code, className) {
-    const geometry = (await (shapes ??= fetch('data/region-shapes.json').then(r => r.json())))[code];
-    if (geometry) target.addLayer(L.geoJSON(geometry, { pane: 'regionShape', interactive: false, style: { className } }));
+  function draw(target, code, className) {
+    if (shapes[code]) target.addLayer(L.geoJSON(shapes[code], { pane: 'regionShape', interactive: false, style: { className } }));
   }
   const hover = L.layerGroup().addTo(map), edges = L.layerGroup().addTo(map);
   /** @param {string | null} code */
   function highlight(code) {
     hover.clearLayers();
-    const now = L.layerGroup().addTo(hover);   // ein später geladenes Ergebnis landet in der schon entfernten Gruppe
-    if (code) draw(now, code, 'regio-shape');
+    if (code) draw(hover, code, 'regio-shape');
   }
-  /** Alle Grenzen, solange Marken stehen: Länder dick, Regionen darin dünner @param {any[]} groups was gerade eine Marke hat */
-  function outline(groups) {
+  /** Alle Grenzen, solange Marken stehen (die gewählte Region auch danach): Länder dick, Regionen darin dünner @param {string[]} codes */
+  function outline(codes) {
     edges.clearLayers();
     map.getContainer().style.setProperty('--regio-line', `${2 ** (map.getZoom() - LINE_ZOOM)}px`);   // wächst genau wie der Maßstab
-    const now = L.layerGroup().addTo(edges);
-    for (const code of new Set(groups.flatMap(g => g.codes ?? [g.code.split('-')[0], g.code]))) draw(now, code, code.includes('-') ? 'regio-edge' : 'regio-edge regio-edge-country');
+    for (const code of new Set(codes)) draw(edges, code, code.includes('-') ? 'regio-edge' : 'regio-edge regio-edge-country');
   }
   /** Kürzel zum Chip einer Region oder eines Landes @param {Element} chip */
   const codeOf = chip => (chip.getAttribute('data-category') === 'country'
@@ -173,14 +204,22 @@ export async function initRegions(app, deps) {
     return { x: p.x - ax + w / 2, y: p.y - ay + h / 2, w, h };
   });
 
+  /** Der Kartenrand zählt auch als belegt, sonst wichen Marken aus dem Bild hinaus */
+  function walls() {
+    const { x: w, y: h } = map.getSize(), far = 4000;
+    return [[-far / 2, h / 2, far, far], [w + far / 2, h / 2, far, far], [w / 2, -far / 2, far, far], [w / 2, h + far / 2, far, far]].map(([x, y, bw, bh]) => ({ x, y, w: bw, h: bh }));
+  }
+
   function render() {
-    const on = map.getZoom() < CLUSTERS_FROM;   // auch mit gewählter Marke: so wechselt man direkt zur nächsten
+    const level = entered();
+    const on = map.getZoom() < CLUSTERS_FROM || (!!level && level !== 'EU' && map.getZoom() <= borders([level]).zoom + 0.5);   // kleine Länder passen erst nah ganz hinein
     map.getContainer().classList.toggle('regio-on', on);
     layer.clearLayers();
     highlight(null);
-    const items = on ? layoutOf(groupsOf(shown(), deps.countries), latlng => map.latLngToContainerPoint(latlng), drawn()) : [];
+    const items = on ? layoutOf(groupsOf(shown(), deps.countries), latlng => map.latLngToContainerPoint(latlng), [...drawn(), ...walls()], level) : [];
     for (const item of items) layer.addLayer(marker(item));
-    outline(items.map(item => item.group));
+    const chosen = searchFilter.circle?.mark?.code;
+    outline([...items.flatMap(({ group }) => group.codes ?? [group.code.split('-')[0], group.code]), ...(chosen ? [chosen] : [])]);
   }
 
   map.on('zoomend', render);
