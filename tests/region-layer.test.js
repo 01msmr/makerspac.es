@@ -38,3 +38,13 @@ test('„/regio“ im Suchfeld schaltet um und behält die übrige Adresse', () 
   assert.equal(go(''), '/?regio=1#/germany');
   assert.equal(go('?regio=1'), '/#/germany');
 });
+
+test('Haben die Länder keinen Platz, steht eine Europa-Marke für alle, auch Nicht-EU', () => {
+  const list = [...spaces, space(5, 'Switzerland', 'CH-ZH', 47.4, 8.5)];
+  const [only, ...rest] = layoutOf(groupsOf(list, COUNTRY), () => ({ x: 0, y: 0 }));
+  assert.equal(rest.length, 0);
+  assert.equal(only.group.code, 'EU');
+  assert.equal(only.group.spaces.length, 5);
+  assert.deepEqual(only.group.codes.sort(), ['AT', 'CH', 'DE']);
+  assert.ok(readFileSync('libs/flag-icons/flags/4x3/eu.svg', 'utf8').includes('<svg'));
+});

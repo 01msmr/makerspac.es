@@ -177,16 +177,18 @@ function openCluster(cluster) {
   openGroup({ latlngs: markers.map(marker => marker.getLatLng()), ids: markers.flatMap(idsOf) });
 }
 
-/** Kreis oder Region als Filter setzen und hineinfahren @param {{ latlngs: any[], ids: number[], mark?: { html: string, name: string, code?: string } }} group */
-export function openGroup({ latlngs, ids, mark }) {
+/** Kreis oder Region als Filter setzen und hineinfahren. `leave` räumt vorher weg, was nicht daneben stehen darf; `undo` stellt es bei „‹“ wieder her
+ *  @param {{ latlngs: any[], ids: number[], mark?: { html: string, name: string, code?: string }, leave?: () => void, undo?: () => void }} group */
+export function openGroup({ latlngs, ids, mark, leave, undo }) {
   const bounds = L.latLngBounds(latlngs);
   const { zoomManager } = appContext.searchHeader;
   recordStep(map, () => {
+    leave?.();
     appContext.searchHeader.showCircle(ids, mark);   // vor dem Messen: ändert die freie Kartenfläche
     const { center, zoom } = zoomManager.fitView(bounds, latlngs);
     const enough = Math.max(CITY_ZOOM, map.getZoom() + 1, separatingZoom(latlngs));   // näher als nötig verlöre man die Umgebung
     zoomManager.flyToArea(bounds, latlngs, center, Math.min(Math.max(zoom, map.getZoom() + 1), enough));
-  });
+  }, undo);
 }
 
 /** Zoom, ab dem auch die zwei nächsten Pins eine Fingerbreite auseinander liegen @param {any[]} latlngs */
