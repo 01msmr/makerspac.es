@@ -4,12 +4,11 @@ import { candidateMap, addressPinButton } from './candidate-map.js';
 import { countryCode, citiesOfPostcode } from '../js/overlay/address-lookup.js';
 import { linkTextOf } from '../js/shared/submission-check.js';
 import { WORKSHOP_TYPES } from '../js/data/workshop-types.js';
-import { COUNTRIES, ISSUE_LABELS, TIMES } from '../js/shared/space-fields.js';
-import { SPACE_STYLES } from '../js/search/filter-config.js';
+import { TIMES } from '../js/shared/space-fields.js';
 import { withScheme } from '../js/shared/submission-check.js';
 import { WEEKDAY_CHOICES, senderOf, degrees } from './admin-lib.js';
 import { pageLink } from './pane.js';
-import { isImportantEmpty } from './spaces-lib.js';
+import { isImportantEmpty, sameValue } from './spaces-lib.js';
 
 const URL_KEYS = new Set(['calendar', 'spaceapi', 'website']);
 
@@ -140,31 +139,12 @@ export function markChanged(tr, sp) {
 }
 
 // ─── Die Seite eines Space: eine Reihenfolge, ein Aufbau ─────────────────
-/** Grunddaten: [Zeile, Feld im Issue, Beschriftung, heutiger Wert, Auswahl]. Danach folgen die Eigenschaften (spaces-lib FIELDS). */
-export const BASE = [
-  ['name', ISSUE_LABELS.name, 'Name', s => s.name],
-  ['website', ISSUE_LABELS.url, 'Website', s => s.link?.url],
-  ['linkText', ISSUE_LABELS.url_text, 'Linktext', s => s.link?.text],
-  ['country', ISSUE_LABELS.country, 'Land', s => s.loc?.country, [...COUNTRIES, 'other']],   // Adresse in der Reihenfolge des Formulars: vom Groben zum Genauen
-  ['plz', ISSUE_LABELS.plz, 'PLZ', s => s.loc?.plz],
-  ['city', ISSUE_LABELS.city, 'Ort', s => s.loc?.city],
-  ['street', ISSUE_LABELS.street_name, 'Straße', s => s.loc?.street?.name],
-  ['number', ISSUE_LABELS.street_number, 'Nr.', s => s.loc?.street?.number],
-  ['ext', ISSUE_LABELS.street_ext, 'Adress\u00ADzusatz', s => s.loc?.street?.ext],
-  ['lat', ISSUE_LABELS.lat, 'Breite', s => degrees(s.loc?.lat)],
-  ['long', ISSUE_LABELS.long, 'Länge', s => degrees(s.loc?.long)],
-  ['style', ISSUE_LABELS.style, 'Stil', s => s.style, SPACE_STYLES],
-];
-export const ADDRESS = new Set(['street', 'number', 'plz', 'city', 'country']);
-
 export const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 export const isHttp = u => /^https?:\/\/\S+$/.test(u || '');
 export const openLink = (url, text = '') => el('a', { href: url, target: '_blank', rel: 'noopener noreferrer', textContent: text, className: 'ext-open' });
 /** Häkchen, die selbst die Entscheidung sind: ohne „übernehmen“ daneben */
 export const isSwitch = key => key === 'disabled' || key === 'sharesWith';
 export const isRemoval = (key, v) => (key === 'workshops' || key === 'sharesWith' ? !v.length : key === 'weekly' ? v.day === 'none' : key === 'disabled' ? v === true : v === '');
-const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-
 /** Dieselbe Seite im Seitenfenster; steht hinter dem eigentlichen Link (ohne Seitenfenster blendet CSS ihn aus) */
 const inlineLink = (url, title) => pageLink('inline', url, title, 'pane-link inline-open');
 
@@ -282,7 +262,7 @@ export function editRow({ key, title, options = null, today, value = today, spac
   const include = el('input', { type: 'checkbox', checked: true, ariaLabel: `${title} übernehmen` }), word = el('span'), box = el('label', {}, include, word);
   if (check && !isSwitch(key)) inc.append(box);   // „aktiv“ ist selbst die Entscheidung; „übernehmen“ daneben widerspräche ihm
   linkHeading(tr, key);
-  const changed = () => !same(readValue(tr), today);
+  const changed = () => !sameValue(key, readValue(tr), today);   // Listen ohne Reihenfolge
   const paint = () => {
     if (key === 'weekly') syncWeeklyTime(tr);
     const diff = changed(), removed = diff && space && isRemoval(key, readValue(tr));

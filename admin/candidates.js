@@ -2,7 +2,8 @@
 // Pflicht: Name, Website, Adresse (Straße, PLZ, Ort) und Koordinaten (Pin auf der Karte); fehlt davon etwas, wird sie aus den Koordinaten vorgeschlagen (Photon/OpenStreetMap).
 // Schreibt NUR Issues (Text + Label „ok“, oder schließen); die ID vergibt erst tools/apply-newspace-issues.js beim Übernehmen.
 import { isoDate } from '../js/shared/submission-check.js';
-import { BASE, el, openLink, editRow, activeFirst, headRow } from './rows.js';
+import { BASE } from './external-lib.js';
+import { el, openLink, editRow, activeFirst, headRow } from './rows.js';
 import { FIELD, fillRates } from './spaces-lib.js';
 import { actionBar, actionForKey } from './actions.js';
 import { swap } from './swap.js';

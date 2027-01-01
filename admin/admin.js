@@ -5,7 +5,7 @@ import { externalRows } from './external.js';
 import { spacePage } from './space-page.js';
 import { fillRates } from './spaces-lib.js';
 import {
-  REPO, AUTO_APPLY_COUNT, autoApplyDelay,
+  REPO, PROBLEM_LABEL, AUTO_APPLY_COUNT, autoApplyDelay,
   parseSpaceapiIssue, parseWorkshopIssue, parseCalendarIssue, parseWeeklyIssue, parseDisabledIssue, parseNewSpaceIssue, NEW_LABEL,
   itemPage,
   INBOX_GROUPS, groupInbox, senderOf, roleFromPermissions, auditComment, failedRuns, stuckOk, isFormIssue } from './admin-lib.js';
@@ -14,7 +14,7 @@ import { renderCandidates } from './candidates.js';
 import { paneEnabled, loadPane, clearPane, movePane, pageLink } from './pane.js';
 import { initSpaces, activate as spacesActivate, deactivate as spacesDeactivate, openCount as spacesOpenCount, openSpace, reload as spacesReload } from './spaces.js';
 import { STORE } from '../js/shared/app-context.js';
-import { ISSUE_KINDS, APPLY_WORKFLOW } from '../js/shared/issue-patterns.js';
+import { ISSUE_KINDS, APPLY_WORKFLOW, hasLabel } from '../js/shared/issue-patterns.js';
 
 // Status-Farben (--space-open/-closed/-unknown) aus colours.js (SSOT), reagiert auf Dark Mode
 applyCssColours();
@@ -225,7 +225,7 @@ const el = (tag, className, kids) => { const e = Object.assign(document.createEl
 
 async function refreshNew(restored) {
   await loadInbox();
-  state.inboxItems = state.inboxItems.filter(i => !state.decidedNew.has(i.number) || i.labels?.some(l => l.name === 'problem'));
+  state.inboxItems = state.inboxItems.filter(i => !state.decidedNew.has(i.number) || hasLabel(i, PROBLEM_LABEL));
   if (restored && !state.inboxItems.some(i => i.number === restored.number)) state.inboxItems.push(restored);   // GitHubs Liste hinkt manchmal nach
   updateBar();
   if (state.list === 'add') renderList('add'); else showList('add');

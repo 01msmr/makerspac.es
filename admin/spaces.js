@@ -10,9 +10,9 @@ import { applyEnrichment } from '../js/data/enrichment-merge.js';
 import { swap } from './swap.js';
 import { spacePage } from './space-page.js';
 import { paneEnabled, loadPane, clearPane, movePane, initPane, pageLink } from './pane.js';
-import { REPO, formatEditDate, detectFromText, problemReason, liveCompareRows, evidenceByType, weakEvidence, sourceLinks } from './admin-lib.js';
+import { REPO, PROBLEM_LABEL, formatEditDate, detectFromText, problemReason, liveCompareRows, evidenceByType, weakEvidence, sourceLinks } from './admin-lib.js';
 import { WORKSHOP_TYPES } from '../js/data/workshop-types.js';
-import { ISSUE_KINDS } from '../js/shared/issue-patterns.js';
+import { ISSUE_KINDS, hasLabel } from '../js/shared/issue-patterns.js';
 import {
   FIELDS, currentValue, proposalValue, displayValue, isEmptyValue, sameValue, isImportantEmpty, fillRates,
   groupBySpace, buildQueue, planDecision, lockedSpaces, spaceLock, spaceLabel, findSpaceId,
@@ -111,7 +111,7 @@ async function loadIssues() {
   for (const issue of await listIssues('')) {
     const id = externalUpdate(issue);
     // GitHubs Liste hinkt manchmal nach: eben Entschiedenes nicht wieder anzeigen
-    if (id == null || !state.locations.has(id) || (state.decidedExtern.has(issue.number) && !issue.labels?.some(l => l.name === 'problem'))) continue;
+    if (id == null || !state.locations.has(id) || (state.decidedExtern.has(issue.number) && !hasLabel(issue, PROBLEM_LABEL))) continue;
     const g = state.groups.get(id) ?? { spaceId: id, proposals: {} };
     (g.extern ??= []).push(issue);
     state.groups.set(id, g);

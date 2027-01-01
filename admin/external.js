@@ -2,60 +2,11 @@
 // „Übernehmen“ schreibt die (geprüften, ggf. korrigierten) Werte in das Issue und setzt add-space/update-space: den Rest macht der
 // vorhandene Workflow. Nichts Fremdes wird selbsttätig geladen; Links öffnen nur auf Klick in einem neuen Tab. Nur textContent.
 
-import { WORKSHOP_TYPES } from '../js/data/workshop-types.js';
-import { WEEKDAY_NAMES } from '../js/data/date-utils.js';
-import { FIELD, currentValue } from './spaces-lib.js';
-import { ADDRESS, BASE, el, editRow, activeFirst, headRow } from './rows.js';
-import { pairIncomplete, submissionProblems } from '../js/shared/submission-check.js';
-import { formBoxes, formEdits, sentValue, rewriteFormBody, PROBLEM_LABEL } from './admin-lib.js';
-import { REPO } from '../js/shared/issue-patterns.js';
-import { hasLabel } from '../js/shared/issue-patterns.js';
-import { ISSUE_LABELS as L, ISSUE_SECTIONS as S } from '../js/shared/space-fields.js';
-
-
-const CHECK_TITLES = { plz: 'PLZ', number: 'Hausnummer', lat: 'Breite', long: 'Länge', url: 'Website', spaceapi: 'SpaceAPI', events: 'Kalender', time: 'Uhrzeit', founded: 'Gründung' };
-
-/** Dieselben Zeilen wie die eigene Seite (spaces.js) → ihre Felder im Issue */
-const PAGE = { workshops: ['Workshops'], calendar: [L.events_url], spaceapi: [L.spaceapi], weekly: [L.weekly_weekday, L.weekly_time], init: [L.founded], disabled: [L.closed] };
-
-/** Zeilenwert → [Feld im Issue, Wert] */
-function bodyValues(key, headings, value) {
-  if (key === 'workshops') return [[headings[0], new Set(value.map(k => WORKSHOP_TYPES[k]?.label ?? k))]];
-  if (key === 'weekly') return [[headings[0], value.day === 'none' || !value.day ? '' : WEEKDAY_NAMES[value.day]], [headings[1], value.day === 'none' ? '' : value.time]];
-  if (key === 'disabled') return [[headings[0], value ? 'yes' : '']];
-  return [[headings[0], value]];
-}
-
-/** Alle Zeilen der Seite in fester Reihenfolge: Grunddaten, dann die Eigenschaften */
-const rowFields = space => [
-  ...BASE.map(([key, label, title, get, options]) => ({ key, headings: [label], title, options, today: String(space ? get(space) ?? '' : '') })),
-  ...Object.entries(PAGE).map(([key, headings]) => ({ key, headings, title: FIELD[key].label, today: currentValue(key, space ?? {}), page: true })),
-];
-
-/** Stand nach der Übernahme, je Zeile */
-const resultOf = fields => key => { const row = fields.find(f => f.key === key)?.row; return row && row.include.checked ? row.value() : fields.find(f => f.key === key)?.today; };
-
-/** Was geht ins Issue (Eingesendetes, abgewählt = null, und selbst Geändertes) — oder warum noch nicht. */
-function collect(fields, { isNew }) {
-  const values = new Map(), used = new Set(), result = resultOf(fields);
-  for (const { key, headings, row } of fields) {
-    if (!row || !(row.sent || (row.include.checked && row.changed()))) continue;
-    for (const [label, value] of bodyValues(key, headings, row.value())) values.set(label, row.include.checked ? value : null);
-    if (row.include.checked) used.add(key);
-  }
-  if (!used.size) return { values, error: 'Nichts ausgewählt.' };
-  // dieselbe Prüfung wie im Formular: lieber hier anhalten als später abgewiesen werden
-  const changed = key => (used.has(key) ? result(key) : '') || undefined;
-  const missing = result('disabled') && !isNew ? [] : BASE.filter(([key]) => ADDRESS.has(key) && !String(result(key)).trim()).map(([, , title]) => title);
-  if (missing.length) return { values, error: `Adresse unvollständig: ${missing.join(', ')}` };
-  if (isNew && !result('style')) return { values, error: 'Stil fehlt' };   // der Platzhalter ist keine Angabe
-  const week = result('weekly');
-  if (used.has('weekly') && week.day !== 'none' && pairIncomplete(week.day, week.time)) return { values, error: 'Treffen: Wochentag und Uhrzeit nur zusammen' };
-  if ((used.has('website') || used.has('linkText') || isNew) && pairIncomplete(result('website'), result('linkText'))) return { values, error: 'Website und Anzeigetext nur zusammen' };
-  const bad = submissionProblems({ country: result('country'), plz: changed('plz'), number: changed('number'), lat: changed('lat'), long: changed('long'),
-    url: changed('website'), spaceapi: changed('spaceapi'), events: changed('calendar'), founded: changed('init') });
-  return { values, error: bad.length ? `Bitte prüfen: ${bad.map(k => CHECK_TITLES[k]).join(', ')}` : '' };
-}
+import { ADDRESS, readFields, rowFields, collect } from './external-lib.js';
+import { el, editRow, activeFirst, headRow } from './rows.js';
+import { rewriteFormBody, PROBLEM_LABEL } from './admin-lib.js';
+import { REPO, hasLabel } from '../js/shared/issue-patterns.js';
+import { ISSUE_SECTIONS as S } from '../js/shared/space-fields.js';
 
 /**
  * Die Grunddaten-Zeilen der eigenen Seite (spaces.js): gleicher Aufbau wie in einer Einsendung.
@@ -84,8 +35,6 @@ export function ownBaseRows(space) {
  * @returns {{ trs: HTMLTableRowElement[], accept: Function, reject: Function }} Kopfzeile + eine Zeile je Angabe; die Knöpfe stellt die Seite (space-page.js)
  */
 export function externalRows(item, space, ctx) {
-  const edits = new Map(formEdits(item.body).map(e => [e.label, e]));
-  const boxes = formBoxes(item.body);
   const full = headRow(item, !space);
   // Wiedervorlage: die Übernahme ist gescheitert → Grund direkt an der Einsendung
   const failed = hasLabel(item, PROBLEM_LABEL);
@@ -97,16 +46,13 @@ export function externalRows(item, space, ctx) {
       .catch(err => { why.textContent = `❌ Nicht übernommen – Grund nicht lesbar: ${err.message}`; });
   }
 
-  const fields = rowFields(space);
+  const fields = readFields(item.body, space);
   for (const f of fields) {
-    const value = sentValue(f.key, f.headings, edits, boxes, f.today), sent = value !== undefined;
-    f.row = editRow({ ...f, space: !!space, check: !!space, sent,   // neuer Space: nichts abzuwählen, wie bei den Kandidaten
-      value: sent ? value : f.today,
+    f.row = editRow({ ...f, space: !!space, check: !!space,   // neuer Space: nichts abzuwählen, wie bei den Kandidaten
       hint: space && ADDRESS.has(f.key) && !f.today ? 'Fehlt' : '' });
     f.row.tr.classList.add('extern');
   }
   const rows = fields.filter(f => f.row).map(f => f.row.tr);
-  const result = resultOf(fields);
 
   const run = async (kind, work) => {
     ctx.busy(true);
