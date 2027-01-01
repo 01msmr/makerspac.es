@@ -2,7 +2,7 @@ import AppConfig from '../shared/config.js';
 import { appContext } from '../shared/app-context.js';
 import { todayWeekday } from '../data/date-utils.js';
 import { WEEKLY_ANY, STATUS_ANY } from './filter-config.js';
-import { isMobileUI, isTablet, isPhone, isTouch } from '../shared/layout-mode.js';
+import { isMobileUI, isTablet, isPhone, isTouch, afterPaint } from '../shared/layout-mode.js';
 import { asButton } from '../shared/keyboard.js';
 import { DropdownPager } from './dropdown-pager.js';
 import { valueHtml } from './category-bar.js';
@@ -104,9 +104,9 @@ class MobileFilterUI {
     this._fitRows();
 
     // Slide-in Animation
-    requestAnimationFrame(() => requestAnimationFrame(() => {
+    afterPaint(() => {
       this.sheet?.querySelector('.mf-sheet')?.classList.add('mf-sheet-open');
-    }));
+    });
 
     // Tippen auf Overlay-Hintergrund → schließen
     this.sheet.addEventListener('click', e => {

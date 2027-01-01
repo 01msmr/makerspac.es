@@ -7,7 +7,7 @@
 
 import AppConfig from '../shared/config.js';
 import { appContext } from '../shared/app-context.js';
-import { isPhone, isTouch, safeTop } from '../shared/layout-mode.js';
+import { isPhone, isTouch, safeTop, afterPaint } from '../shared/layout-mode.js';
 import { showToast } from '../shared/toast.js';
 import { onLongPress } from './long-press.js';
 import { SearchCircle } from './nearby-circle.js';
@@ -339,7 +339,7 @@ export class NearbyHeader {
   fitCircle() {
     const { zoomManager } = appContext;
     // Das Panel wurde gerade eingehängt → --mobile-ui-height stimmt erst nach dem ResizeObserver
-    requestAnimationFrame(() => requestAnimationFrame(() => {
+    afterPaint(() => {
       if (!this.circle.layer || !zoomManager) return;
       const center = { lat: this.center?.lat ?? 0, lng: this.center?.lon ?? 0 };
       const scope = circleScope(center, this.radius, this.spacesWithin(this.radius));
@@ -350,6 +350,6 @@ export class NearbyHeader {
       zoomManager._userMoved = false;
       this.map.once('moveend', () => { zoomManager._isAutoZooming = false; });
       this.map.flyTo(view.center, view.zoom, { duration: 0.7 });   // flyTo: der Kreis zeichnet unterwegs mit
-    }));
+    });
   }
 }

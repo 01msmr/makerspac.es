@@ -9,7 +9,7 @@ import { appContext } from '../shared/app-context.js';
 import { isAdminCommand, openAdminTab } from './admin-shortcut.js';
 import { CategoryBar } from './category-bar.js';
 import { CategoryFilters } from './category-filters.js';
-import { isMobileUI, isPhone, isTouch, DOUBLE_TAP_MS } from '../shared/layout-mode.js';
+import { isMobileUI, isPhone, isTouch, DOUBLE_TAP_MS, afterPaint } from '../shared/layout-mode.js';
 import { rollInStep } from '../map/connection-line.js';
 import { ResultList } from './result-list.js';
 import { SearchCounter } from './search-counter.js';
@@ -372,7 +372,8 @@ export class SearchHeader {
       this._renderResults(locations, idMatch);
       // NACH der Liste: Der ZoomManager rechnet deren Fläche aus dem nutzbaren Kartenbereich heraus
       if (!shouldZoom) return;
-      if (this._zoomNow) { this._zoomNow = false; this.reZoom(); } else this.triggerAutoZoom(locationsForZoom);
+      // Filter weg: ohne Eingabepause, aber erst nach dem Zeichnen der neuen Liste — sonst verschluckt ihr Aufbau den Anfang der Fahrt
+      if (this._zoomNow) { this._zoomNow = false; afterPaint(() => this.reZoom()); } else this.triggerAutoZoom(locationsForZoom);
     });
   }
 

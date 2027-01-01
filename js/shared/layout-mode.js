@@ -70,3 +70,7 @@ export function placePopover(anchor, size, viewport, { gap = 8, margin = 8 } = {
 
 /** Schweif der Verbindungslinie, von der Listenkante nach links (connection-line.js); Popups halten ihn frei (popup-place.js) */
 export const TAIL_WIDTH = 82;
+
+/** Erst weiter, wenn das eben Geänderte einmal gezeichnet ist: Das erste Bild kommt noch VOR dem Zeichnen, das zweite danach. Für Übergänge
+ *  und Kartenfahrten, die sonst mitten in Layout und Zeichnen starten (sie laufen nach der Uhr, der Anfang fiele weg). @param {() => void} fn */
+export const afterPaint = fn => { requestAnimationFrame(() => requestAnimationFrame(() => fn())); };
