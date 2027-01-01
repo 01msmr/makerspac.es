@@ -1,0 +1,46 @@
+// tests/browser/admin-rows.test.js — der Durchlauf durch die ECHTEN Eingabefelder des Admin (ohne Anmeldung und GitHub: nur die Module der Seite)
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { launch, openPage, serve, DESKTOP } from './_site.js';
+import { planAdd, planUpdate } from '../../tools/lib/submission.js';
+import { COUNTRIES, WEEKDAYS, TIMES } from '../../js/shared/space-fields.js';
+import { SPACE_STYLES } from '../../js/search/filter-config.js';
+import { TODAY, SENT, OLD, ENTRY, body, assertArrived } from '../_submission.js';
+
+let browser, site, page;
+before(async () => {
+  [browser, site] = await Promise.all([launch(), serve()]);
+  page = await openPage(browser, site.url, DESKTOP, { hash: 'admin/' });
+});
+after(async () => { await browser?.close(); site?.close(); });
+
+/** Wie external.js: Zeilen bauen, dann „Übernehmen“ → was in den Feldern steht und der neue Issue-Text */
+const accept = (text, space) => page.evaluate(async ([text, space, base]) => {
+  const [lib, rows, admin] = await Promise.all(['external-lib', 'rows', 'admin-lib'].map(m => import(`${base}/admin/${m}.js`)));
+  const fields = lib.readFields(text, space);
+  for (const f of fields) f.row = rows.editRow({ ...f, space: !!space, check: !!space });
+  const { values, error } = lib.collect(fields, { isNew: !space });
+  return { error, shown: Object.fromEntries(fields.map(f => [f.key, f.row.value()])), text: admin.rewriteFormBody(text, values) };
+}, [text, space, site.url]);
+
+test('neuer Space und Änderung kommen durch die Eingabefelder vollständig in den Daten an', async () => {
+  const added = await accept(body(null), null), updated = await accept(body(10, OLD), ENTRY);
+  assert.equal(added.error + updated.error, '');
+  assertArrived(planAdd(added.text, [], {}, { today: TODAY }));
+  assertArrived(planUpdate(updated.text, [ENTRY], {}, { today: TODAY }));
+});
+
+test('jeden Wert, den das Formular zur Auswahl stellt, nimmt das Admin-Feld an', async () => {
+  const choices = [
+    ['country', 'country', [...COUNTRIES, 'other'], v => v],
+    ['style', 'style', SPACE_STYLES, v => v],
+    ['weekly_weekday', 'weekly', WEEKDAYS, (v, shown) => (shown.day === '' ? '' : WEEKDAYS[(Number(shown.day) + 6) % 7])],
+    ['weekly_time', 'weekly', TIMES, (v, shown) => shown.time],
+  ];
+  for (const [field, row, values, read] of choices) {
+    for (const value of values) {
+      const { shown } = await accept(body(null, null, { ...SENT, [field]: value }), null);
+      assert.equal(read(shown[row], shown[row]), value, `${field} = ${value}`);
+    }
+  }
+});
