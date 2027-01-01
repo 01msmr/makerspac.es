@@ -31,6 +31,8 @@ class DropdownPager {
     this._scrollTarget = null;
     this._scrollingToEnd = false;    // Animation zum Rand läuft
     this._tapStart = 0;              // Scroll-Stand vor dem ersten Tipp einer Folge
+    /** @type {number | null} Land des letzten Länder-Sprungs (Platz in der Liste); Wischen und neue Liste vergessen es */
+    this._atCountry = null;
   }
 
   init() {
@@ -46,6 +48,7 @@ class DropdownPager {
       const ghostOnly = mutations.every(m =>
         /** @type {Element[]} */ ([...m.addedNodes, ...m.removedNodes]).every(node => node.classList?.contains('mf-ghost-item')));
       if (ghostOnly) return;
+      this._atCountry = null;
       this.fillLastRow(dropdown);
       this._resetNavClick('up', false);
       this._resetNavClick('down', false);
@@ -62,6 +65,7 @@ class DropdownPager {
       this._scrollPages(e.deltaY > 0 ? 1 : -1);
     }, { passive: false });
 
+    dropdown.addEventListener('touchstart', () => { this._atCountry = null; }, { passive: true });
     dropdown.addEventListener('touchend', () => this._updateEndIndicators(), { passive: true });
     dropdown.addEventListener('scroll', () => this._updateEndIndicators(), { passive: true });
 
@@ -149,6 +153,7 @@ class DropdownPager {
     const next = dropdown && this._countryStart(dropdown, sign);
     if (!next) { this._jumpEdge(direction); return; }
     closePopups();
+    this._atCountry = next.index;
     this._smoothScroll(dropdown, next.top, direction === 'up' ? 500 : 600);
     flashName(dropdown, next.name, FLASH_DELAY_MS);
   }
@@ -166,14 +171,19 @@ class DropdownPager {
     flashName(dropdown, appContext.i18n?.t(`searchResults.${key}`) || key);   // sofort; ersetzt eine noch wartende Ansage des Landes
   }
 
-  /** Erster Eintrag des Landes gleich davor / danach, vom Stand vor dem ersten Tipp aus; nie reihum. Die Länderzeile selbst ist hier unsichtbar @returns {{top: number, name: string} | null} */
+  /** Erster Eintrag des Landes gleich davor / danach, vom Stand vor dem ersten Tipp aus; nie reihum. Die Länderzeile selbst ist hier unsichtbar.
+   *  Die letzten Länder passen zusammen auf den letzten Bildschirm und teilen sich den Stand ganz unten: dort zählt ab dem letzten Sprung Land für Land.
+   *  @returns {{top: number, name: string, index: number} | null} */
   _countryStart(dropdown, sign) {
     const zero = dropdown.getBoundingClientRect().top - dropdown.scrollTop, from = this._tapStart ?? 0;
-    const max = dropdown.scrollHeight - dropdown.clientHeight;   // die letzten Länder kommen nicht bis ganz nach oben
-    const starts = [...dropdown.querySelectorAll('.country-header + .listing-item')].map(el => ({
+    const max = dropdown.scrollHeight - dropdown.clientHeight;
+    const starts = [...dropdown.querySelectorAll('.country-header + .listing-item')].map((el, index) => ({
+      index,
       top: Math.min(max, Math.round(el.getBoundingClientRect().top - zero)),
       name: el.previousElementSibling?.querySelector('.country-filter-name')?.textContent ?? '',
     }));
+    const last = this._atCountry === null ? undefined : starts[this._atCountry];
+    if (last && Math.abs(last.top - from) <= currentGridSpec().rowH / 2) return starts[last.index + sign] ?? null;
     return (sign > 0 ? starts.find(s => s.top > from + 1) : starts.reverse().find(s => s.top < from - 1)) ?? null;
   }
 
