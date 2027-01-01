@@ -5,7 +5,7 @@
 //   Network-First → HTML (immer aktuelle Version)
 
 // Strategie-Update: status.json → Network-First (immer aktuell); Rest s.o.
-const VERSION = 'v426'; // Deploy-Bot erhöht sie bei JEDEM Deploy mit geänderten App-Dateien → neues sw.js → Geräte installieren neu + „Veraltet“-Hinweis
+const VERSION = 'v427'; // Deploy-Bot erhöht sie bei JEDEM Deploy mit geänderten App-Dateien → neues sw.js → Geräte installieren neu + „Veraltet“-Hinweis
 const TILES_VERSION = 'v1'; // Kartenkacheln unabhängig von VERSION: ein Deploy löscht sie NICHT (nur bei geänderter Kachel-Strategie von Hand erhöhen)
 const CACHE_STATIC = `ms-static-${VERSION}`;
 const CACHE_DATA = `ms-data-${VERSION}`;
@@ -56,26 +56,27 @@ const STATIC_ASSETS = [
   // → not precached here; SW caches them on first fetch via cacheFirst fallback
   '/libs/qrcode.min.js',
   // App JS
+  '/js/smooth-zoom-D7GJLNYL.js',
   '/js/popup-scale-Y7NZWJWO.js',
   '/js/favorite-greeting-K4KTK4CW.js',
   '/js/pill-motion-KLJUNTDW.js',
   '/js/place-picker-OQSJROEM.js',
   '/js/nearest-mode-N2KJ5BCR.js',
-  '/js/nearby-header-2GYSZIJS.js',
+  '/js/nearby-header-47CFS3FG.js',
   '/js/chunk-MEX2TPFG.js',
   '/js/offer-chip-PQYFQQ2S.js',
   '/js/popup-morph-NVJWUBEO.js',
+  '/js/region-layer-3DZQBZKK.js',
   '/js/demo-mode-SZUS4XP5.js',
-  '/js/smooth-zoom-D7GJLNYL.js',
-  '/js/map-MADCZRBV.js',
+  '/js/map-2KHSE3OH.js',
   '/js/map/tile-loader-S5UPQJFU.js',
   '/js/chunk-YRL2P3AG.js',
   '/js/extras/update-notice-JX3T76IG.js',
-  '/js/embed-overlay-4BLGVTFF.js',
+  '/js/embed-overlay-OEFU2QSO.js',
   '/js/chunk-S5NBMGUI.js',
   '/js/push-notify-KWXFOWOZ.js',
-  '/js/settings-menu-76YCUYVR.js',
-  '/js/chunk-22AXL5IB.js',
+  '/js/settings-menu-LP6GEVTD.js',
+  '/js/chunk-F65QWLKJ.js',
   '/js/chunk-YBX7HN32.js',
   '/js/chunk-LGYCSCDF.js',
   '/js/error-overlay-FWAWSBYG.js',
@@ -83,6 +84,7 @@ const STATIC_ASSETS = [
   '/js/chunk-WJDCIRZV.js',
   '/js/chunk-YH2ALMYA.js',
   '/js/chunk-2J2OB4GX.js',
+  '/css/regions-XENEZR4U.css',
   '/css/error-overlay-HRRM74EN.css',
   '/js/embed-loader.js',
   // Fonts
