@@ -196,10 +196,13 @@ export async function initRegions(app, deps) {
   }
 
   /** Die betretene Ebene, abgelesen aus Filter und Maßstab: ein gewähltes Land ab seinem Grenz-Ausschnitt, Europa genau dort */
+  /** Gewählte Region: als Marke oder als Stufe über dem gewählten Kreis */
+  const region = () => /** @type {any} */ (searchFilter.circle)?.mark?.code ?? /** @type {any} */ (searchFilter.circle)?.within?.code;
+
   function entered() {
     const country = codeOfCountry(app.searchHeader.filters.active('country')[0]);
     const circle = app.searchHeader.searchFilter.circle;
-    if (circle) return circle.mark?.code.split('-')[0] ?? null;   // gewählte Region: ihr Land ist betreten, sonst stünde es wieder als Fläche darüber
+    if (circle) return region()?.split('-')[0] ?? null;   // gewählte Region: ihr Land ist betreten, sonst stünde es wieder als Fläche darüber
     const code = country ?? 'EU', { zoom } = borders(country ? [country] : allCodes()), now = map.getZoom();
     return now >= zoom - 0.5 && (country || now <= zoom + 0.5) ? code : null;
   }
@@ -318,10 +321,11 @@ export async function initRegions(app, deps) {
   function crumbs() {
     if (!ready()) return null;
     const search = app.searchHeader, { filters } = search;
-    const country = filters.active('country')[0], region = searchFilter.circle?.mark?.code;
-    const countryCode = region ? region.split('-')[0] : codeOfCountry(country);
+    const country = filters.active('country')[0], code = region();
+    const cluster = !!searchFilter.circle && !(/** @type {any} */ (searchFilter.circle).mark);   // angetippter Kreis: die Stufe darunter
+    const countryCode = code ? code.split('-')[0] : codeOfCountry(country);
     const countries = groupsOf(app.locations, deps.countries);
-    const current = region ? countries.find(c => c.code === countryCode)?.states.find(s => s.code === region) : countries.find(c => c.code === countryCode);
+    const current = code ? countries.find(c => c.code === countryCode)?.states.find(s => s.code === code) : countries.find(c => c.code === countryCode);
     const group = current ?? europeOf(countries);
     const bar = Object.assign(document.createElement('div'), { className: 'region-crumbs' });
     bar.dataset.anim = 'crumbs';
@@ -330,30 +334,35 @@ export async function initRegions(app, deps) {
       el.addEventListener('click', e => { e.stopPropagation(); onClick(el); });
       return el;
     };
-    /** Höhere Ebene: nur ihre Flagge */
+    /** Höhere Ebene: kurz — Länder ihre Flagge, Regionen ihr Kürzel */
     const ancestor = (code, name, onClick) => {
-      const el = button('region-crumb', `<span class="regio-name" aria-hidden="true">${name}</span><span class="fi fi-${code.toLowerCase()}"></span>`, onClick);
+      const short = code.includes('-') ? `<span>${shortCode(code)}</span>` : `<span class="fi fi-${code.toLowerCase()}"></span>`;
+      const el = button('region-crumb', `<span class="regio-name" aria-hidden="true">${name}</span>${short}`, onClick);
       el.setAttribute('aria-label', name);
       return el;
     };
-    const step = () => Object.assign(document.createElement('span'), { className: 'region-crumb-step', textContent: '›' });
     const toEurope = () => { if (country) filters.clear('country'); else { search.restoreCircle(null); flyInto(allCodes()); } };
-    if (current) bar.append(ancestor('EU', europeName(), toEurope), step());
-    if (current && region) bar.append(ancestor(countryCode, nameOf(countries.find(c => c.code === countryCode)), () => filters.clear('circle')), step());
+    const inCircle = !!current && cluster;   // dann steht der Kreis ausgeschrieben am Ende, alles davor kurz
+    if (inCircle) bar.dataset.circle = code ? 'region' : 'country';
+    else if (code) bar.dataset.circle = 'mark';
+    if (current) bar.append(ancestor('EU', europeName(), toEurope));
+    if (current && code) bar.append(ancestor(countryCode, nameOf(countries.find(c => c.code === countryCode)), () => (inCircle ? stepUp(code) : filters.clear('circle'))));
+    if (inCircle) bar.append(ancestor(group.code, nameOf(group), () => filters.clear('circle')));
     const chip = Object.assign(document.createElement('span'), { className: 'region-crumb region-crumb-current' });
-    chip.dataset.code = current ? group.code : '';
-    if (current) { chip.dataset.category = region ? 'circle' : 'country'; chip.dataset.value = region ?? country; }
-    chip.append(button('region-crumb-name', `<span></span> <span class="region-crumb-more" aria-hidden="true">▾</span>`, el => {
-      const siblings = region ? countries.find(c => c.code === countryCode).states : countries;
+    chip.dataset.code = current && !inCircle ? group.code : '';
+    if (current) { chip.dataset.category = code || inCircle ? 'circle' : 'country'; chip.dataset.value = inCircle ? 'circle' : code ?? country; }
+    if (inCircle) chip.append(Object.assign(document.createElement('span'), { className: 'region-crumb-label', innerHTML: filters.label('circle', 'circle') }));
+    else chip.append(button('region-crumb-name', `<span></span> <span class="region-crumb-more" aria-hidden="true">▾</span>`, el => {
+      const siblings = code ? countries.find(c => c.code === countryCode).states : countries;
       app.searchHeader.categoryBar.popover(el, 'region', [...siblings].sort((a, b) => nameOf(a).localeCompare(nameOf(b), app.i18n.currentLang)).map(g => ({
         html: `${badge(g)} <span>${nameOf(g)}</span> <span class="country-total-count">(${g.spaces.length})</span>`,
         active: g.code === group.code, pick: () => open(g),
       })));
     }));
-    chip.querySelector('.region-crumb-name span').textContent = nameOf(group);
+    if (!inCircle) chip.querySelector('.region-crumb-name span').textContent = nameOf(group);
     if (current) {
-      const close = button('region-crumb-x', '<i class="fas fa-xmark"></i>', () => filters.clear(region ? 'circle' : 'country'));
-      app.searchHeader.categoryBar.removeTip(close, nameOf(group));
+      const close = button('region-crumb-x', '<i class="fas fa-xmark"></i>', () => filters.clear(code || inCircle ? 'circle' : 'country'));
+      app.searchHeader.categoryBar.removeTip(close, inCircle ? filters.spoken('circle', 'circle') : nameOf(group));
       chip.append(close);
     }
     bar.append(chip);
@@ -367,7 +376,7 @@ export async function initRegions(app, deps) {
   });
 
   /** Gewähltes Land bzw. Region: außerhalb davon ist es dunkel */
-  const selected = () => searchFilter.circle?.mark?.code ?? (searchFilter.circle ? undefined : codeOfCountry(app.searchHeader.filters.active('country')[0]));
+  const selected = () => region() ?? (searchFilter.circle ? undefined : codeOfCountry(app.searchHeader.filters.active('country')[0]));
 
   const polygons = geometry => (geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates);
   /** Umschließt die gewählte Fläche den Teil von `inner`, in dem der Ort liegt? Ja, wenn die beiden fast die ganze Grenze teilen
@@ -548,7 +557,7 @@ export async function initRegions(app, deps) {
     items = on ? layoutOf(groupsOf(spaces, deps.countries), latlng => map.latLngToContainerPoint(latlng), occupied, level, overview ? { ...shape, ...near } : shape) : [];
     const own = selected(), marked = items.filter(item => !item.hidden && item.group.code !== own);   // die gewählte Fläche braucht keine Marke mehr
     for (const item of marked) { const pin = marker(item); markers.set(item.group.code, pin); layer.addLayer(pin); }
-    const chosen = searchFilter.circle?.mark?.code;
+    const chosen = region();
     shade(selected());
     outline([...items.flatMap(({ group }) => group.codes ?? [group.code.split('-')[0], group.code]), ...(chosen ? [chosen] : [])]);
   }

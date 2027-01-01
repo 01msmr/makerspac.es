@@ -903,16 +903,16 @@ test('Karte', { concurrency: 4 }, async t => {
       const all = await listed();
       const pins = () => page.evaluate(() => window.app.searchHeader.searchFilter._visibleMarkerIds.size);
       const allPins = await pins();
-      for (const goBack of [() => page.locator('.filter-pill-circle').click(), () => page.keyboard.press('Escape')]) {
+      for (const goBack of [() => page.locator('.region-crumb-x:visible').click(), () => page.keyboard.press('Escape')]) {
         const circle = page.locator('.marker-cluster', { hasText: /^9 / }).first();
         await circle.click();
         await until(async () => assert.equal(await listed(), 9));
-        assert.match(await page.locator('.filter-pill-circle').innerText(), /^9 (in|um) \p{L}+/u);
+        assert.match(await page.locator('.region-crumb-label:visible').innerText(), /^9 (in|um) \p{L}+/u);
         assert.equal(await pins(), allPins);
         assert.ok(await settledZoom(page) > start + 1);
         await goBack();
         await until(async () => assert.equal(await listed(), all));
-        assert.equal(await page.locator('.filter-pill-circle').count(), 0);
+        assert.equal(await page.locator('.region-crumb-label:visible').count(), 0);
         await until(async () => assert.ok(Math.abs(await zoom(page) - start) < 0.05, 'alter Ausschnitt'));
         await settledZoom(page);
       }

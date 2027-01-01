@@ -143,7 +143,7 @@ export class CategoryBar {
     const chosen = categories.filter(c => c.key !== 'bookmarks' && !(crumbs && c.key === 'country'));
     const active = chosen.flatMap(category => filters.active(category.key)
       .map(value => (category.key === 'radius' ? this.pill(category) : this.chip(category, value))));
-    if (filters.active('circle').length && !(crumbs && appContext.searchFilter?.circle?.mark)) active.push(this.circlePill());
+    if (filters.active('circle').length && !crumbs?.dataset.circle) active.push(this.circlePill());
     active.sort((a, b) => filters.rank(a.dataset.category ?? '', a.dataset.value) - filters.rank(b.dataset.category ?? '', b.dataset.value));
     active.forEach(pill => { pill.dataset.anim = `${pill.dataset.category}:${pill.dataset.value ?? ''}`; });
     // erste Zeile: die Knöpfe, immer alle am selben Platz

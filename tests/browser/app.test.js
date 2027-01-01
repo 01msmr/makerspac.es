@@ -215,6 +215,24 @@ test('Abläufe', { concurrency: 4 }, async t => {
       await eventually(async () => assert.ok((await page.locator('.embed-overlay input').evaluateAll(l => l.map(e => e.value))).some(v => v === one.name)));
     }),
 
+    flow('Regionen: ein Kreis in der Region steht als Stufe darunter, × führt zur Region zurück', PHONE, {}, async page => {
+      const row = () => page.locator('.region-crumbs:visible > *').evaluateAll(all => all.map(e => e.getAttribute('aria-label') ?? e.textContent.trim()));
+      await page.locator('.regio-pin', { hasText: /TH\d/ }).click();
+      await page.waitForFunction(() => window.app.searchHeader.searchFilter.circle?.mark?.code === 'DE-TH');
+      await settledZoom(page);
+      const at = await page.evaluate(() => {   // ein Kreis, dessen Spaces alle in der Region liegen, als Punkt auf der Seite
+        const { app } = window, inside = app.searchHeader.searchFilter.circle, base = app.map.getContainer().getBoundingClientRect();
+        const cluster = app.clusterGroup._featureGroup.getLayers().find(l => l.getAllChildMarkers?.().every(m => (m.locationIds ?? [m.locationId]).every(id => inside.has(id))));
+        const p = app.map.latLngToContainerPoint(cluster.getLatLng());
+        return { x: base.x + p.x, y: base.y + p.y };
+      });
+      await page.touchscreen.tap(at.x, at.y);
+      await eventually(async () => assert.equal(await page.evaluate(() => window.app.searchHeader.searchFilter.circle?.within?.code), 'DE-TH'));
+      await eventually(async () => assert.equal((await row()).length, 4, 'Europa › Land › Region › Kreis'));
+      await page.locator('.region-crumb-x:visible').click();
+      await eventually(async () => assert.equal(await page.evaluate(() => window.app.searchHeader.searchFilter.circle?.mark?.code), 'DE-TH'));
+    }),
+
     flow('Rechtsklick auf die Karte: Umkreis sortiert die Liste, Radius ändern', DESKTOP, { hash: `#/germany/${BIG.toLowerCase()}` }, async page => {
       await page.locator('.leaflet-popup, .leaflet-marker-icon').first().waitFor();
       await settledZoom(page);   // während der Fahrt träfe der Klick jedes Mal einen anderen Ort

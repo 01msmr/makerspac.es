@@ -289,13 +289,17 @@ export class SearchHeader {
   /** Kreis angeklickt: Liste auf seine Spaces einschränken; hinfahren macht map-clusters.js @param {number[]} ids @param {{ html: string, name: string, code?: string }} [mark] Zeichen einer Region (region-layer.js) */
   showCircle(ids, mark = undefined) {
     this.zoomManager?.cancelAutoZoom();
-    this.searchFilter.circle = Object.assign(new Set(ids), { mark });
+    const before = /** @type {any} */ (this.searchFilter.circle);
+    const within = !mark && before && ids.every(id => before.has(id)) ? before.mark ?? before.within : undefined;   // Kreis in einer Region: sie bleibt die Stufe darüber
+    this.searchFilter.circle = Object.assign(new Set(ids), { mark, within });
     this._filterWithoutZoom();
   }
 
   /** Kreis aufheben: Liste und Ausschnitt zeigen wieder, was darüber gilt — der laufende Umkreis, sonst alles, was zum Filter passt */
   leaveCircle() {
-    const up = /** @type {any} */ (this.searchFilter.circle)?.mark?.up;
+    const { mark, within } = /** @type {any} */ (this.searchFilter.circle) ?? {};
+    if (within && appContext.mapUtils?.stepBack?.()) return;   // Kreis in einer Region: zurück zu ihr, nicht ganz hinaus
+    const up = mark?.up;
     this.restoreCircle(null);
     this.zoomManager?.resetUserMoved();
     if (up) return up();   // Regionenmarke: eine Ebene hinauf

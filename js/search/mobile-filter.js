@@ -531,7 +531,7 @@ class MobileFilterUI {
     const crumbs = appContext.regions?.crumbs() ?? null;
     if (crumbs) for (let i = activeEntries.length - 1; i >= 0; i--) {
       const { key } = activeEntries[i];
-      if (key === 'country' || (key === 'circle' && appContext.searchFilter?.circle?.mark)) activeEntries.splice(i, 1);   // stehen in den Brotkrumen
+      if (key === 'country' || (key === 'circle' && crumbs.dataset.circle)) activeEntries.splice(i, 1);   // stehen in den Brotkrumen
     }
     const rank = (/** @type {{ key: string, val: string }} */ e) => appContext.searchHeader?.filters.rank(e.key, e.val) ?? 0;
     activeEntries.sort((a, b) => rank(a) - rank(b));   // Land vorn, Neues rechts (category-filters.js)
