@@ -4,7 +4,7 @@ import { candidateMap, addressPinButton } from './candidate-map.js';
 import { countryCode, citiesOfPostcode } from '../js/overlay/address-lookup.js';
 import { linkTextOf } from '../js/shared/submission-check.js';
 import { WORKSHOP_TYPES } from '../js/data/workshop-types.js';
-import { TIMES } from '../js/shared/space-fields.js';
+import { REQUIRED_FIELDS, TIMES } from '../js/shared/space-fields.js';
 import { withScheme } from '../js/shared/submission-check.js';
 import { WEEKDAY_CHOICES, senderOf, degrees } from './admin-lib.js';
 import { pageLink } from './pane.js';
@@ -229,7 +229,7 @@ export function withDerived(trs, { toast }) {
 export function markGaps(trs, rates) {
   for (const tr of trs) {
     if (!tr.dataset.key) continue;
-    const gap = !tr.classList.contains('differs') && isImportantEmpty(tr.dataset.key, readValue(tr), rates);
+    const gap = !tr.classList.contains('differs') && (tr.dataset.missing === 'true' ? !readValue(tr) : isImportantEmpty(tr.dataset.key, readValue(tr), rates));
     tr.classList.toggle('gap', gap);
     if (gap) tr.classList.remove('same');
   }
@@ -307,6 +307,8 @@ export function editRow({ key, title, options = null, today, value = today, spac
     box.hidden = !sent && !diff;
     syncInclude(tr);
   };
+  // Pflichtfeld geleert und verlassen → der bisherige Wert steht wieder da (vor `paint`, das sieht den Stand danach)
+  if (REQUIRED_FIELDS.has(key)) tr.addEventListener('change', () => { if (today && !readValue(tr)) writeValue(tr, today); });
   tr.addEventListener('input', paint); tr.addEventListener('change', paint);
   paint();
   /** Nach dem Setzen von außen (Ausfüllen aus den Koordinaten) */

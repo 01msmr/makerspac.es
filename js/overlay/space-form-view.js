@@ -28,10 +28,10 @@ const requiredText = (name, text, attrs = '') => `
 
 const spaceInfo = () => `
   ${heading(t('sectionSpaceInfo'))}
-  ${requiredText('name', t('labelName'), `placeholder="${t('namePlaceholder')}"`)}
   ${label(ti('filter.style'), '', 'style')}
   <select id="space-style" name="style" class="addspace-input" required><option value="" disabled selected hidden>${t('stylePlaceholder')}</option>${
     options(SPACE_STYLES.map(style => [style, ti(styleTextKey(style)) || style]))}</select>
+  ${requiredText('name', t('labelName'), `placeholder="${t('namePlaceholder')}"`)}
   ${label(t('labelWebsite'), '', 'url')}
   <input type="url" id="space-url" name="url" class="addspace-input" required placeholder="https://">
   ${requiredText('url_text', t('labelLinkText'))}`;

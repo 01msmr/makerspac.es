@@ -83,18 +83,13 @@
 .row-hint { display: block; margin-bottom: .3rem; font-size: var(--fs-s); color: var(--hover-text-color); }
 .row-hint a { color: inherit; }
 .row-hint strong { color: var(--space-open); }
-.cur-label { display: block; font-weight: 700; color: var(--space-closed); }
+.cur-label { display: block; font-weight: 700; color: var(--hover-text-color); }
 /* geänderte Eingabe (gegenüber dem aktuellen Stand): grüner Rahmen — nur das, was sich wirklich ändert */
-:is(#sp-rows, .sp-rows) .chg { box-shadow: 0 0 0 2px var(--space-open); border-radius: var(--radius-small); }
 .ws-checks label.chg { padding: 0 .3rem; box-shadow: none; font-weight: 600; }
-.ws-checks label.add { background: color-mix(in srgb, var(--space-open) 28%, transparent); outline: 2px solid var(--space-open); }     /* hinzugefügt / erkannt: deutlich grün */
-.ws-checks label.del { background: color-mix(in srgb, var(--space-closed) 22%, transparent); outline: 2px solid var(--space-closed); text-decoration: line-through; }   /* entfernt: rot */
 .ws-checks label { border-radius: var(--radius-small); }
 /* wichtige leere Eigenschaft: leicht gelb */
-:is(#sp-rows, .sp-rows) tr.gap td, :is(#sp-rows, .sp-rows) tr.gap th { background: color-mix(in srgb, var(--space-unknown) 14%, transparent); }
 :is(#sp-rows, .sp-rows) tr.gap th::after { content: " ○"; color: var(--space-unknown); }
 /* geändert: rot = alt · grün = neu */
-:is(#sp-rows, .sp-rows) tr.differs td.inp { box-shadow: inset 3px 0 0 var(--space-open); background: color-mix(in srgb, var(--space-open) 5.4%, transparent);}   /* Vorschlagsbereich: 66 % blasser (vorher 16 %) */
 /* verschachtelte Beleg-Tabellen: nicht von den Alt-Regeln `tr.differs td:nth-child(2/3)` (rot/grün, fett) einfärben lassen */
 :is(#sp-rows, .sp-rows) .inp .ev-table td { background: transparent; box-shadow: none; }
 :is(#sp-rows, .sp-rows) td.inp { min-width: 0; }
@@ -162,10 +157,9 @@
 :is(#sp-rows, .sp-rows) tr[data-key] > td.cur { grid-area: cur; font-size: var(--fs-s); overflow-wrap: anywhere; }
 :is(#sp-rows, .sp-rows) tr[data-key] > td.inp { grid-area: inp; align-self: start; }
 :is(#sp-rows, .sp-rows) tr[data-key] > td.inc { grid-area: inc; align-self: start; display: flex; align-items: center; justify-content: center; height: var(--field-h); padding: 0; }
-/* abgewählt: nichts davon wird übernommen */
-:is(#sp-rows, .sp-rows) tr.skipped > :is(th, td.cur, td.inp) { opacity: var(--op-faint); }
+/* abgewählt: nichts davon wird übernommen; was bleibt, ist „Bisher“ — blau und voll sichtbar */
+:is(#sp-rows, .sp-rows) tr.skipped > :is(th, td.inp) { opacity: var(--op-faint); }
 :is(#sp-rows, .sp-rows) td.inc input { margin: 0; }
-:is(#sp-rows, .sp-rows) tr.differs td.cur { box-shadow: inset 3px 0 0 var(--space-closed); background: color-mix(in srgb, var(--space-closed) 12%, transparent); }
 
 /* Belege & Prüfhinweise */
 :is(#sp-rows, .sp-rows) .inp details { margin: .4rem 0; padding: .3rem .6rem; border: var(--dropdown-line); border-radius: var(--radius-small); }
@@ -181,8 +175,6 @@
 :is(#sp-rows, .sp-rows) .inp .ev-change { width: auto; margin: .5rem 0; }
 :is(#sp-rows, .sp-rows) .inp .ev-change td { padding: .25rem .6rem; }
 :is(#sp-rows, .sp-rows) .inp .ev-change td:first-child { font-weight: 700; white-space: nowrap; }
-:is(#sp-rows, .sp-rows) .inp .ev-change tr.old td { background: color-mix(in srgb, var(--space-closed) 12%, transparent); }
-:is(#sp-rows, .sp-rows) .inp .ev-change tr.new td { background: color-mix(in srgb, var(--space-open) 18%, transparent); }
 :is(#sp-rows, .sp-rows) .inp .ev-table .ev-head td { font-size: var(--fs-s); font-weight: 600; color: var(--hover-text-color); }
 :is(#sp-rows, .sp-rows) .inp .ev-table tr.warn td { background: var(--warn-bg); }
 :is(#sp-rows, .sp-rows) .inp .ev-problem { margin: .4rem 0; padding: .4rem .6rem; border-left: 3px solid var(--space-closed); background: var(--dropdown-bg); }
@@ -197,8 +189,6 @@
   .sp-actions button kbd { position: absolute; left: .4rem; top: 50%; transform: translateY(-50%); margin: 0; font-size: var(--fs-s); padding: .05rem .35rem; }
 }
 /* Gelöschtes genauso deutlich wie Geändertes, in Rot: Spalte, Rahmen und durchgestrichener alter Wert */
-:is(#sp-rows, .sp-rows) tr.differs.removed td:nth-child(3) { background: color-mix(in srgb, var(--space-closed) 16%, transparent); box-shadow: inset 3px 0 0 var(--space-closed); }
-:is(#sp-rows, .sp-rows) tr.removed .chg { box-shadow: 0 0 0 2px var(--space-closed); }
 :is(#sp-rows, .sp-rows) tr.removed .row-hint { color: var(--space-closed); font-weight: 700; }
 :is(#sp-rows, .sp-rows) tr.removed td.cur { text-decoration: line-through; }
 /* „Bisher“ nur, wo sich etwas ändert: sonst stünde der Wert doppelt da */
@@ -279,12 +269,7 @@
 /* Pillen: jede Wahlmöglichkeit (Radiobutton, Häkchen) und jedes Feld; gewählt bzw. geändert = farbig gefüllt, grün = neu, rot = fällt weg */
 #sp-mode label, .off-check label, :is(#sp-rows, .sp-rows) .ws-checks label { padding: .25rem .7rem; border: var(--dropdown-line); border-radius: var(--radius-pill); }
 #sp-mode label:has(input:checked) { border-color: var(--focus-color); background: color-mix(in srgb, var(--focus-color) 28%, transparent); }
-.off-check label:has(input[value="aktiv"]:checked) { border-color: var(--space-open); background: color-mix(in srgb, var(--space-open) 28%, transparent); }
-.off-check label:has(input[value="inaktiv"]:checked) { border-color: var(--space-closed); background: color-mix(in srgb, var(--space-closed) 28%, transparent); }
-:is(#sp-rows, .sp-rows) tr[data-key] :is(input, select).chg, :is(#sp-rows, .sp-rows) tr[data-key] .ws-checks label.chg { border-color: var(--space-open); }
-:is(#sp-rows, .sp-rows) tr[data-key].removed :is(input, select).chg, :is(#sp-rows, .sp-rows) tr[data-key] .ws-checks label.chg:not(.add) { border-color: var(--space-closed); }
 @media (max-width: 599px), (max-width: 767px) and (pointer: fine) { #sp-mode label { padding: .2rem .3rem .2rem .2rem; gap: .1rem; font-size: var(--fs-s); } #bar > #sp-mode { gap: .15rem; } #sp-mode input { width: .9rem; height: .9rem; } }   /* Handy: sechs Pillen in einer Zeile */
-:is(#sp-rows, .sp-rows) tr[data-key].differs > td.inp, :is(#sp-rows, .sp-rows) tr[data-key].differs.removed > td.inp { background: none; box-shadow: none; }   /* die Pille zeigt die Änderung, keine zweite Farbe dahinter */
 @media (max-width: 599px), (max-width: 767px) and (pointer: fine) { :is(#sp-rows, .sp-rows) tr[data-key="weekly"] td.inp :is(div, span):has(> select) { flex-wrap: wrap; } :is(#sp-rows, .sp-rows) tr[data-key="weekly"] td.inp select { min-width: 0; max-width: 100%; padding-inline: .6rem; } }
 :root { --content-w: 36rem; }
 :root { --card-w: calc(var(--content-w) + 2 * var(--card-pad) + 2px); }
@@ -331,9 +316,6 @@ th > .inline-open:not([href]) { display: none; }
 :is(#sp-rows, .sp-rows) select:not([multiple]) { appearance: base-select; padding-inline: .65rem; min-width: 0; align-items: center; gap: .35rem; }
 :is(#sp-rows, .sp-rows) select::picker-icon { content: "\f107"; font-family: "Font Awesome 7 Free"; font-weight: 900; font-size: var(--icon-m); line-height: 1; }   /* der klassische Winkel (Icon-Subset, fa-angle-down) */
 .sp-map button { margin: .15rem 0 .35rem; }
-/* Feld-Hintergrund immer gleich (hell weiß, dunkel die Feldfarbe): kein Zeilen-, Lücken- oder Sperr-Ton scheint durch; Änderungen zeigt der Rahmen */
-:is(#sp-rows, .sp-rows) tr[data-key] td.inp :is(input:not([type="checkbox"], [type="radio"]), textarea, select) { background-color: var(--dropdown-bg); }
-:is(#sp-rows, .sp-rows) tr[data-key] .ws-checks label:not(.add, .del) { background-color: var(--dropdown-bg); }
 :is(#sp-rows, .sp-rows) .ws-checks label { padding-inline: .35rem; gap: .2rem; min-width: 0; }
 :is(#sp-rows, .sp-rows) .ws-checks input { margin: 0; flex: none; }
 :is(#sp-rows, .sp-rows) select:has(option:checked[value=""]) { color: var(--hover-text-color); }   /* Platzhalter wie in den Textfeldern grau */
@@ -341,11 +323,11 @@ th > .inline-open:not([href]) { display: none; }
 .derive { margin: .15rem 0 0; font-size: var(--fs-s); }
 :is(#sp-rows, .sp-rows) .ws-checks label { padding-inline: .65rem .25rem; gap: .45rem; font-size: var(--fs-s); }   /* auch „screenprint“ passt in ein Fünftel */
 @media (max-width: 599px), (max-width: 767px) and (pointer: fine) { :is(#sp-rows, .sp-rows) .ws-checks { grid-template-columns: repeat(auto-fill, minmax(6.4rem, 1fr)); } }   /* Handy: so viele, wie das längste Wort zulässt */
-:is(#sp-rows, .sp-rows) tr[data-key][data-key].differs > td.cur { padding-left: .5rem; }   /* Abstand zum roten Strich */
 :is(#sp-rows, .sp-rows) tr.follows[data-key] { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "th cur" "inp inp"; }
 :is(#sp-rows, .sp-rows) tr.follows[data-key] > td.inc { display: none; }
 /* Paare: feste Anteile, zusammen genau eine Zeile (auf jedem Gerät) */
 :is(#sp-rows, .sp-rows) tr:is([data-key="plz"], [data-key="city"], [data-key="street"], [data-key="number"], [data-key="lat"], [data-key="long"])[data-key] { flex: 0 0 50%; box-sizing: border-box; }
+:is(#sp-rows, .sp-rows) tr:is([data-key="plz"], [data-key="street"], [data-key="lat"])[data-key] { padding-right: .6rem; }   /* der Streifen des rechten Felds ragt .5rem herüber */
 :is(#sp-rows, .sp-rows) tr[data-key="plz"][data-key] { flex-basis: 38%; }
 :is(#sp-rows, .sp-rows) tr[data-key="city"][data-key] { flex-basis: 62%; }
 :is(#sp-rows, .sp-rows) tr[data-key="street"][data-key] { flex-basis: 66%; }
@@ -382,4 +364,16 @@ body.sp-wide :is(#sp-rows, .sp-rows) > tbody.col-b > tr.sp-section > th { margin
 :is(#sp-rows, .sp-rows) td.inc input:not(:checked) { opacity: var(--op-disabled); }
 :is(#sp-rows, .sp-rows) tr.dropped > td.inc input { opacity: 1; outline: 3px solid var(--space-closed); border-radius: var(--radius-mini); }
 :is(#sp-rows, .sp-rows) td.inc input:disabled { cursor: default; }
+/* ── Markierungen: EINE Gestaltung (Füllung, Rahmen, Form). Eine Stelle, die etwas markiert, setzt nur die Farbe --mark: grün neu/geändert, rot entfernt, blau bleibt („Bisher“ bei abgewählt), orange fehlt ── */
+:is(#sp-rows, .sp-rows) { --mark-fill: 45%; }
+:is(#sp-rows, .sp-rows) :is(.chg, .ws-checks label.add, .off-check label:has(input[value="aktiv"]:checked), .ev-change tr.new td) { --mark: var(--space-open); }
+:is(#sp-rows, .sp-rows) :is(tr.removed .chg, .ws-checks label.del, .off-check label:has(input[value="inaktiv"]:checked)) { --mark: var(--space-closed); }
+:is(#sp-rows, .sp-rows) tr[data-key].skipped > td.cur { --mark: var(--focus-color); }
+:is(#sp-rows, .sp-rows) tr[data-key].skipped > td.inp :is(.chg, .ws-checks label.add, .ws-checks label.del) { --mark: initial; text-decoration: none; }   /* wirkt nicht → nicht markiert */
+:is(#sp-rows, .sp-rows) tr[data-key].gap td.inp :is(input:not([type="checkbox"], [type="radio"]), textarea, select) { --mark: var(--space-unknown); }
+:is(#sp-rows, .sp-rows) :is(tr[data-key] td.inp :is(input:not([type="checkbox"], [type="radio"]), textarea, select), .ws-checks label, .off-check label, tr[data-key].skipped > td.cur, .ev-change tr.new td) { background-color: color-mix(in srgb, var(--mark, var(--dropdown-bg)) var(--mark-fill), var(--dropdown-bg)); border-color: var(--mark, var(--dropdown-border)); box-shadow: none; }
+:is(#sp-rows, .sp-rows) .ws-checks label.del { text-decoration: line-through; }
+:is(#sp-rows, .sp-rows) tr[data-key].skipped > td.cur { border: 1px solid var(--mark); border-radius: var(--radius-small); }
+:is(#sp-rows, .sp-rows) tr[data-key].differs > td.cur { background: none; box-shadow: none; }   /* „Bisher“ ist nur Auskunft: ohne Farbe */
+:is(#sp-rows, .sp-rows) tr[data-key].differs > td.inp { background: none; box-shadow: none; }   /* die Zellenfarbe aus admin.css entfällt: das Feld selbst zeigt es */
 }

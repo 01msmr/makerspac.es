@@ -137,14 +137,14 @@ export function groupBySpace(issuesByKind) {
 }
 
 /**
- * Reihenfolge der Spaces: mit offenen Vorschlägen (in `mode`: nur Spaces mit Vorschlag für diese Eigenschaft),
+ * Reihenfolge der Spaces: mit offenen Vorschlägen oder unvollständiger Adresse (`incomplete`) (in `mode`: nur Spaces mit Vorschlag für diese Eigenschaft),
  * viele Vorschläge zuerst, dann nach ID; „später“ verschobene danach (in der Reihenfolge des Verschiebens);
  * ganz am Ende Spaces, die gerade ein anderer Prüfer bearbeitet (`locked`).
  * @param {Map} groups @param {string[]} later spaceIds, älteste zuerst @param {string} mode 'all' | Eigenschaft
  * @param {Set<number>} [locked] spaceIds in Bearbeitung durch andere
  */
 export function buildQueue(groups, later = [], mode = 'all', locked = new Set()) {
-  const open = [...groups.values()].filter(g => (mode === 'all' ? Object.keys(g.proposals).length || g.extern?.length : g.proposals[mode]));
+  const open = [...groups.values()].filter(g => (mode === 'all' ? Object.keys(g.proposals).length || g.extern?.length || g.incomplete?.length : g.proposals[mode]));
   const rank = id => later.indexOf(id);
   const free = open.filter(g => !locked.has(g.spaceId));
   const fresh = free.filter(g => rank(g.spaceId) < 0).sort((a, b) => Number(!!b.extern?.length) - Number(!!a.extern?.length) || Object.keys(b.proposals).length - Object.keys(a.proposals).length || a.spaceId - b.spaceId);

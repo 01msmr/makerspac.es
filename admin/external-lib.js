@@ -15,8 +15,8 @@ export const fieldTitle = key => (FIELD_TEXT[key] ? tr(FIELD_TEXT[key]) : FIELD[
 
 /** Grunddaten: [Zeile, Feld im Issue, heutiger Wert, Auswahl]. Danach folgen die Eigenschaften (spaces-lib FIELDS). */
 export const BASE = [
-  ['name', L.name, s => s.name],
   ['style', L.style, s => s.style, SPACE_STYLES],
+  ['name', L.name, s => s.name],
   ['website', L.url, s => s.link?.url],
   ['linkText', L.url_text, s => s.link?.text],
   ['country', L.country, s => s.loc?.country, [...COUNTRIES, 'other']],   // Adresse in der Reihenfolge des Formulars: vom Groben zum Genauen
@@ -29,6 +29,8 @@ export const BASE = [
   ['long', L.long, s => degrees(s.loc?.long)],
 ];
 export const ADDRESS = new Set(['street', 'number', 'plz', 'city', 'country']);
+/** Zeilen der Adresse, die bei einem Space leer sind (ohne sie weist die Übernahme jede Änderung ab) → er steht unter „Spaces“ zum Bearbeiten an */
+export const missingAddress = space => BASE.filter(([key, , get]) => ADDRESS.has(key) && !String(get(space) ?? '').trim()).map(([key]) => key);
 
 /** Schlüssel der Formularprüfung → Zeile, deren Name genannt wird */
 const CHECK_ROW = { url: 'website', events: 'calendar', founded: 'init' };

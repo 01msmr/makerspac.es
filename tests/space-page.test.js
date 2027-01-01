@@ -16,3 +16,9 @@ test('Abschnitte der Seite (Freitext, Spalten, Karte) baut nur space-page.js', (
     for (const part of [/\bfreeText\(/, /\bcolumns\(/, /\bwithMap\(/]) assert.ok(!part.test(code), `${name}: ${part}`);
   }
 });
+
+test('Markierungen haben EINE Gestaltung: Füllung und Rahmenfarbe nur über --mark', () => {
+  const css = read('spaces.css');
+  const own = css.replace(/(box-shadow|background): none;?/g, '').split('\n').filter(l => /(\.chg|label\.add|label\.del|\.gap|\.differs)[^{]*\{[^}]*(background|border-color|outline|box-shadow):/.test(l) && !l.includes('var(--mark'));
+  assert.deepEqual(own, []);
+});

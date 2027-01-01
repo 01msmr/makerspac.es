@@ -28,7 +28,7 @@ const QUEUE_DIR       = PRIVATE_DIR . '/queue';
 const MAX_QUEUE       = 200;
 const FLUSH_AT_ONCE   = 3;
 const ALLOWED_ORIGINS = ['https://makerspac.es', 'https://www.makerspac.es'];
-const LABELS = ['Name', 'Style', 'Website (URL)', 'Link display text', 'Country', 'City', 'Postal code', 'Street', 'Street number', 'Address addition', 'Latitude', 'Longitude',
+const LABELS = ['Style', 'Name', 'Website (URL)', 'Link display text', 'Country', 'City', 'Postal code', 'Street', 'Street number', 'Address addition', 'Latitude', 'Longitude',
     'Weekly open day (optional)', 'Weekly open time (optional)',
     'SpaceAPI Endpoint (optional)', 'Event calendar URL (optional)', 'Founded (optional)', 'Space closed (optional)'];
 

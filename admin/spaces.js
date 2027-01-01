@@ -4,10 +4,10 @@
 import { actionForKey } from './actions.js';
 import { externalRows, ownBaseRows } from './external.js';
 import { DAY_OPTIONS, currentText, buildInputs, syncWeeklyTime, readValue, writeValue, markChanged, rowShell, includeBox, syncInclude, el, isHttp, curValue, linkHeading, isRemoval, activeFirst, isSwitch } from './rows.js';
-import { fieldTitle } from './external-lib.js';
+import { fieldTitle, missingAddress } from './external-lib.js';
 import { spaceAndMates } from '../js/data/same-spot.js';
 import { externalUpdate } from './admin-lib.js';
-import { applyEnrichment } from '../js/data/enrichment-merge.js';
+import { applyEnrichment, isActive } from '../js/data/enrichment-merge.js';
 import { swap } from './swap.js';
 import { spacePage } from './space-page.js';
 import { paneEnabled, loadPane, clearPane, movePane, initPane, pageLink } from './pane.js';
@@ -82,7 +82,7 @@ const finishExtern = id => async (done, kind) => {
   if (state.undo.length > 12) state.undo.shift();
   const g = state.groups.get(id);
   g.extern = g.extern.filter(i => i.number !== done.number);
-  const next = g.extern.length || Object.keys(g.proposals).length ? id : state.queue[state.queue.indexOf(id) + 1];
+  const next = g.extern.length || Object.keys(g.proposals).length || g.incomplete ? id : state.queue[state.queue.indexOf(id) + 1];
   state.pinned = null;
   if (kind === 'reject') toast(`${name}: Einsendung #${done.number} verworfen`, 'ok', { withUndo: true, onUndo: undo });
   await swap(() => { rebuild(next); ctx.onChange?.(); show(); });
@@ -94,8 +94,8 @@ let bar = null;
 const canUndo = () => { const top = state.undo.at(-1); return !!top && !(top.extern && top.records[0].type === 'ok'); };
 function syncBar() {
   if (!bar) return;
-  const g = state.groups.get(state.current), open = !!g && (Object.keys(g.proposals).length > 0 || !!g.extern?.length);
-  bar.enable('later', open); bar.enable('reject', open); bar.enable('undo', canUndo());
+  const g = state.groups.get(state.current), proposed = !!g && (Object.keys(g.proposals).length > 0 || !!g.extern?.length);
+  bar.enable('later', proposed || !!g?.incomplete); bar.enable('reject', proposed); bar.enable('undo', canUndo());
   syncOk();
 }
 /** „übernehmen“ (y) erst, wenn sich etwas ändert: Vorschlag, Einsendung oder eigene Eingabe */
@@ -116,6 +116,12 @@ async function loadIssues() {
     const g = state.groups.get(id) ?? { spaceId: id, proposals: {} };
     (g.extern ??= []).push(issue);
     state.groups.set(id, g);
+  }
+  // Unvollständige Adresse: ohne Vorschlag offen (eine Einsendung dazu steht schon an und geht vor)
+  for (const [id, loc] of state.locations) {
+    const missing = isActive(loc) ? missingAddress(loc) : [], g = state.groups.get(id) ?? { spaceId: id, proposals: {} };
+    if (!missing.length || g.extern?.length) continue;
+    state.groups.set(id, Object.assign(g, { incomplete: missing }));
   }
 }
 
@@ -363,12 +369,14 @@ function show(restore = null) {
   // Dieselbe Reihenfolge wie in einer Einsendung: Grunddaten, dann die Eigenschaften
   state.base = item ? null : ownBaseRows(applyEnrichment(state.locations.get(id), state.enrichment[String(id)]));
   const baseRows = state.base?.rows.map(r => r.tr) ?? [];
+  const gaps = state.groups.get(id)?.incomplete ?? [];
+  for (const tr of baseRows) tr.dataset.missing = String(gaps.includes(tr.dataset.key));
   if (state.mode !== 'all') for (const tr of baseRows) tr.dataset.off = 'true';
   const loc = state.locations.get(id)?.loc, stored = loc?.lat && loc?.long ? [Number(loc.lat), Number(loc.long)] : null;
   page.show({
     name: `#${id} ${sp.name}`,   // „Inaktiv“ zeigt das Schild daneben (spaces.css)
     url: sp.website,
-    sub: [l.loc?.city, l.loc?.country, `Stand ${formatEditDate(l.dates?.['space.edited.latest'])}`].filter(Boolean).join(' · '),
+    sub: [gaps.length && `Adresse unvollständig: ${gaps.map(fieldTitle).join(', ')}`, l.loc?.city, l.loc?.country, `Stand ${formatEditDate(l.dates?.['space.edited.latest'])}`].filter(Boolean).join(' · '),
     trs: state.extern?.trs ?? activeFirst([...baseRows, ...trs]),
     stored, rates: state.rates, freeId: sp.id, issue: sp.proposals.workshops?.number, alive: () => state.current === id, gh, toast,
   });
@@ -440,6 +448,7 @@ async function decide(kind) {
   if (state.undo.length > 12) state.undo.shift();
   const g = state.groups.get(sp.id);
   for (const a of done) if (g && a.number) for (const k of Object.keys(g.proposals)) if (g.proposals[k].number === a.number) delete g.proposals[k];   // (altes kombiniertes Issue hängt an Weekly UND Gründung)
+  if (g && base) delete g.incomplete;   // Ergänzung ist eingereicht
   ctx.bumpOk(done.filter(a => a.type !== 'reject' && a.key !== 'Grunddaten').length);
   const count = t => done.filter(a => a.type === t).length;
   const next = state.queue[state.queue.indexOf(sp.id) + 1];

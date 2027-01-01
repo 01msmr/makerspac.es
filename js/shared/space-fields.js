@@ -11,7 +11,7 @@ export const COUNTRIES = Object.keys(POSTCODE_FORMATS);
  *  Überschriften im Issue je Formularfeld: Formular, Übernahme und Admin nennen sie nur hierüber.
  *  submit/issue.php und die Issue-Vorlage können nicht importieren; tests/single-source.test.js hält sie gleich. */
 export const ISSUE_LABELS = {
-  name: 'Name', style: 'Style', url: 'Website (URL)', url_text: 'Link display text', country: 'Country', plz: 'Postal code', city: 'City', street_name: 'Street', street_number: 'Street number',
+  style: 'Style', name: 'Name', url: 'Website (URL)', url_text: 'Link display text', country: 'Country', plz: 'Postal code', city: 'City', street_name: 'Street', street_number: 'Street number',
   street_ext: 'Address addition', lat: 'Latitude', long: 'Longitude',
   weekly_weekday: 'Weekly open day', weekly_time: 'Weekly open time',
   spaceapi: 'SpaceAPI Endpoint', events_url: 'Event calendar URL', founded: 'Founded', closed: 'Space closed',
@@ -24,6 +24,8 @@ export const FIELD_TEXT = {
   workshops: 'filter.workshops', weekly: 'addMakerspace.sectionMeeting', time: 'addMakerspace.labelTime',
   spaceapi: 'addMakerspace.labelSpaceAPI', calendar: 'addMakerspace.labelEventsUrl', init: 'addMakerspace.labelFounded',
 };
+/** Pflichtangaben (Zeilenschlüssel wie FIELD_TEXT): im Formular `required`; im Admin kommt beim Leeren der bisherige Wert zurück */
+export const REQUIRED_FIELDS = new Set(['name', 'style', 'website', 'linkText', 'country', 'plz', 'city', 'street', 'number', 'lat', 'long']);
 /** Abschnitte ohne eigenes Formularfeld */
 export const ISSUE_SECTIONS = { id: 'Existing ID', workshops: 'Workshop types', submitted: 'Workshops submitted' };
 const OPTIONAL_FIELDS = new Set(['weekly_weekday', 'weekly_time', 'spaceapi', 'events_url', 'founded', 'closed']);

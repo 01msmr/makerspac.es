@@ -7,13 +7,6 @@ body:
       value: |
         ### Thanks for the new entry. 💛
         Please fill all fields correctly - SpaceAPI is helpful, but optional
-  - type: input
-    id: name
-    attributes:
-      label: Name
-      placeholder: "title of your makerspace"
-    validations:
-      required: true
   - type: dropdown
     id: style
     attributes:
@@ -23,6 +16,13 @@ body:
         - "for youth"
         - "for students"
         - "commercial"
+    validations:
+      required: true
+  - type: input
+    id: name
+    attributes:
+      label: Name
+      placeholder: "title of your makerspace"
     validations:
       required: true
   - type: input

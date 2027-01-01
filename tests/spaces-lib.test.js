@@ -335,3 +335,13 @@ test('Beleg-Tabellen in den Eigenschaftszeilen: das Zeilen-Raster gilt nur für 
   assert.match(css, /:is\(#sp-rows, \.sp-rows\) tr\[data-key\] \{ display: grid;/);
   assert.ok(!/(#sp-rows|\.sp-rows\)) tr \{ display: grid;/.test(css));
 });
+
+test('unvollständige Adresse: der Space steht ohne Vorschlag zum Bearbeiten an', async () => {
+  const { missingAddress } = await import('../admin/external-lib.js');
+  const loc = { ID: 179, loc: { country: 'Germany', plz: '1', city: 'x', street: { name: 'y', number: '' } } };
+  assert.deepEqual(missingAddress(loc), ['number']);
+  const { buildQueue } = await import('../admin/spaces-lib.js');
+  const groups = new Map([[179, { spaceId: 179, proposals: {}, incomplete: ['number'] }], [5, { spaceId: 5, proposals: {} }]]);
+  assert.deepEqual(buildQueue(groups), [179]);
+  assert.deepEqual(buildQueue(groups, [], 'weekly'), [], 'nur unter „Alles“');
+});

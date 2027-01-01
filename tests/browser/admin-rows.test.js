@@ -69,3 +69,16 @@ test('neuer Space (Einsendung, Kandidat): gar keine Häkchen, auch nicht an leer
   }, site.url);
   assert.deepEqual(boxes, []);
 });
+
+test('geleertes Pflichtfeld: der bisherige Wert kommt zurück, ein freiwilliges bleibt leer', async () => {
+  const got = await page.evaluate(async base => {
+    const rows = await import(`${base}/admin/rows.js`);
+    return ['number', 'ext'].map(key => {
+      const row = rows.editRow({ key, title: key, today: '12' }), input = row.tr.querySelector('.inp input');
+      document.body.appendChild(document.createElement('table')).append(row.tr);
+      input.value = ''; input.dispatchEvent(new Event('change', { bubbles: true }));
+      return input.value;
+    });
+  }, site.url);
+  assert.deepEqual(got, ['12', '']);
+});
