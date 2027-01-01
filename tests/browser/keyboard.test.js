@@ -63,6 +63,8 @@ test('Tastatur und Vorlese-Programme', { concurrency: 4 }, async t => {
       const openNearby = async () => {   // Rechtsklick (gilt überall auf der Karte), sobald sie steht
         const view = () => page.evaluate(() => `${window.app.map.getCenter()} ${window.app.map.getZoom()}`);
         for (let before = '', now = await view(); before !== now;) { before = now; await page.waitForTimeout(900); now = await view(); }
+        await page.evaluate(() => { if (window.app.map.getZoom() < 9) window.app.map.setZoom(9, { animate: false }); });   // in der Übersicht mit Länder-Marken ist der Rechtsklick gesperrt; erst zoomen, wenn die Karte steht
+        await page.waitForFunction(() => !window.app.regions?.holds());
         await page.mouse.click(400, 400, { button: 'right' });
         await nearby.waitFor();
       };

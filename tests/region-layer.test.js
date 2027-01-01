@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { topLevel } from '../tools/lib/iso-regions.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { borderPoints, contains, shortCode, groupsOf, layoutOf } from '../js/map/region-layer.js';
+import { borderPoints, clusterScale, contains, fitLabel, shortCode, groupsOf, layoutOf } from '../js/map/region-layer.js';
 import { COUNTRY } from '../js/shared/place.js';
 import { isRegionCommand } from '../js/search/commands.js';
 
@@ -11,9 +11,11 @@ const space = (ID, country, region, lat, long) => ({ ID, region, loc: { country,
 const spaces = [space(1, 'Germany', 'DE-BY', 48, 11), space(2, 'Germany', 'DE-HH', 53.5, 10), space(3, 'Germany', 'DE-BE', 52.5, 13.4), space(4, 'Austria', 'AT-9', 48.2, 16.4)];
 const codes = scale => layoutOf(groupsOf(spaces, COUNTRY), ([lat, long]) => ({ x: long * scale, y: -lat * scale })).map(i => i.group.code).sort();
 
-test('Regionen nur, wenn sie Platz haben, sonst das Land; Österreich bleibt beim Land', () => {
-  assert.deepEqual(codes(100), ['AT', 'DE-BE', 'DE-BY', 'DE-HH']);
-  assert.deepEqual(codes(1), ['AT', 'DE']);
+test('Oberste Ebene nur Länder; Regionen erst, wenn ein Land als einziges gewählt ist und sie Platz haben', () => {
+  assert.deepEqual(codes(100), ['AT', 'DE']);
+  const germany = groupsOf(spaces, COUNTRY).filter(c => c.code === 'DE');
+  const at = zoom => layoutOf(germany, ([lat, long]) => ({ x: long * zoom, y: lat * zoom })).map(m => m.group.code).sort();
+  assert.deepEqual([at(100), at(1)], [['DE-BE', 'DE-BY', 'DE-HH'], ['DE']]);
 });
 
 test('Marken weichen einander, Kreisen und Pins aus, zur Seite mit dem meisten Platz', () => {
@@ -84,4 +86,17 @@ test('ISO 3166-2: Tieferes und Abgelöstes führt zur gültigen ersten Ebene, Un
     metadata: '<subdivisionAlias type="plds" replacement="pl02"/><subdivisionAlias type="lud" replacement="lucl ludi"/>',
   });
   assert.deepEqual(['IT-AO', 'PL-DS', 'AT-9', 'LU-D'].map(top), ['IT-23', 'PL-02', 'AT-9', null]);
+});
+
+test('Kreise neben den Marken: weit draußen kleiner, nie unter lesbar, nie größer als nah', () => {
+  assert.deepEqual([4, 5, 6.5, 8].map(z => +clusterScale(z).toFixed(2)), [.55, .55, .67, .67]);
+});
+
+test('Name in der Fläche: so groß wie möglich, ausweichend, nie kleiner als lesbar', () => {
+  const box = { x: 100, y: 100, w: 200, h: 100 };
+  const inside = (x, y, w, h) => x - w / 2 >= 0 && x + w / 2 <= 200 && y - h / 2 >= 50 && y + h / 2 <= 150;
+  const free = fitLabel(box, 4, inside), half = fitLabel(box, 4, (x, y, w, h) => inside(x, y, w, h) && x + w / 2 <= 100);
+  assert.deepEqual([free.x, free.y, Math.round(free.size)], [100, 100, 50]);
+  assert.ok(half.size < free.size && half.x < 100);
+  assert.equal(fitLabel(box, 4, () => false).size, 16);
 });

@@ -63,6 +63,7 @@ export class NearbyHint {
   point(target) {
     [this.restTimer, this.fadeTimer, this.shrinkTimer].forEach(clearTimeout);
     this.el.classList.add('is-up');
+    this.el.classList.remove('icon-only');   // sonst bliebe die Trefferzahl neben dem Pfeil stehen
     target.closest('.leaflet-container')?.classList.add('is-back');
     this.el.dataset.show = 'move';
     this.ring.classList.remove('is-on', 'is-pulsing');
@@ -120,6 +121,7 @@ export class NearbyHint {
     // Gewählte Region, Maus im Dunkeln: der Mauszeiger ist der Zurück-Pfeil (region-layer.js), statt „Rechtsklick“
     if (appContext.regions?.leadsUp(e)) { this.el.style.translate = `${e.clientX}px ${e.clientY}px`; this.point(target); return; }
     this.unpoint();
+    if (appContext.regions?.holds()) { this.hide(); return; }   // Regionen-Navigation: kein Umkreis per Maus, also auch kein Hinweis darauf
 
     this.show('move');
     clearTimeout(this.fadeTimer);

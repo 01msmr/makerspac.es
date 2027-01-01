@@ -66,7 +66,7 @@ export class AppContext extends EventTarget {
   /** @type {import('../nearby/nearby-header.js').NearbyHeader | null} */ nearbyHeader = null;
   /** @type {import('../search/mobile-filter.js').MobileFilterUI | null} */ mobileFilterUI = null;
   /** @type {import('./routing.js').RoutingManager | null} */ routingManager = null;
-  /** Länder und Regionen (region-layer.js, nachgeladen) @type {{ up: () => void, crumbs: () => HTMLElement | null, toggle: () => void, leadsUp: (event: MouseEvent) => boolean } | null} */ regions = null;
+  /** Länder und Regionen (region-layer.js, nachgeladen) @type {{ up: () => void, crumbs: () => HTMLElement | null, toggle: () => void, leadsUp: (event: MouseEvent) => boolean, holds: () => boolean } | null} */ regions = null;
 
   // ─── Lifecycle ────────────────────────────────────────────────────────────
   /** @type {AppPhase} */

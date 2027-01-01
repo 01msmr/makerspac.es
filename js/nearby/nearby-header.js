@@ -84,7 +84,9 @@ export class NearbyHeader {
     const showAt = (/** @type {any} */ e) => this.showAtCursor(e.latlng.lat, e.latlng.lng);
 
     // Zeitfenster statt „nicht auf Touch“: Der Rechtsklick mit der Maus am Touch-Laptop funktioniert so weiter
-    map.on('contextmenu', (/** @type {any} */ e) => { if (!afterLongPress() && !appContext.regions?.leadsUp(e.originalEvent)) showAt(e); });
+    // Solange Länder-/Regionen-Marken stehen, setzt weder Rechtsklick noch langes Tippen einen Umkreis (der Knopf bleibt)
+    const blocked = (/** @type {any} */ e) => !!appContext.regions && (appContext.regions.holds() || (!!e && appContext.regions.leadsUp(e)));
+    map.on('contextmenu', (/** @type {any} */ e) => { if (!afterLongPress() && !blocked(e.originalEvent)) showAt(e); });
 
     map.on('singletap', (/** @type {any} */ e) => {   // Klick bzw. einzelner Tipp: Doppeltippen zoomt nur (map-gestures.js)
       if (afterLongPress() || appContext.mapUtils?.groupJustOpened()) return;
@@ -100,6 +102,7 @@ export class NearbyHeader {
       const container = map.getContainer();
       onLongPress(container, (x, y) => {
         this.lastLongPress = Date.now();
+        if (blocked()) return;
         const { left, top } = container.getBoundingClientRect();
         const { lat, lng } = map.containerPointToLatLng(L.point(x - left, y - top));
         this.showAtCursor(lat, lng);

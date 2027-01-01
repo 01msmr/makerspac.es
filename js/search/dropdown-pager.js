@@ -255,7 +255,7 @@ function closePopups() {
 /** Ländername bzw. Anfang/Ende groß über dem abgedunkelten Raster, blendet von selbst aus */
 function flashName(dropdown, name, delay = 0) {
   document.querySelector('.grid-flash')?.remove();
-  const el = Object.assign(document.createElement('div'), { className: 'grid-flash flash-label', textContent: name });
+  const el = Object.assign(document.createElement('div'), { className: 'grid-flash', textContent: name });
   el.setAttribute('role', 'status');
   const r = dropdown.getBoundingClientRect();
   for (const key of /** @type {const} */ (['left', 'top', 'width', 'height'])) el.style.setProperty(`--flash-${key}`, `${r[key]}px`);

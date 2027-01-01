@@ -218,6 +218,13 @@ test('Abläufe', { concurrency: 4 }, async t => {
     flow('Rechtsklick auf die Karte: Umkreis sortiert die Liste, Radius ändern', DESKTOP, { hash: `#/germany/${BIG.toLowerCase()}` }, async page => {
       await page.locator('.leaflet-popup, .leaflet-marker-icon').first().waitFor();
       await settledZoom(page);   // während der Fahrt träfe der Klick jedes Mal einen anderen Ort
+      await page.evaluate(() => window.app.map.setZoom(6, { animate: false }));   // Übersicht: dort stehen die Marken
+      await page.waitForFunction(() => window.app.regions?.holds());
+      await page.mouse.click(500, 420, { button: 'right' });
+      await page.waitForTimeout(500);
+      assert.equal(await page.locator('.filter-pill-radius.filter-pill-active').count(), 0, 'solange Länder-/Regionen-Marken stehen, setzt der Rechtsklick keinen Umkreis');
+      await page.evaluate(() => window.app.map.setZoom(9, { animate: false }));   // ab hier stehen keine Marken mehr
+      await page.waitForFunction(() => !window.app.regions.holds());
       await page.mouse.click(500, 420, { button: 'right' });
       const pill = page.locator('.filter-pill-radius'), km = async () => Number(/(\d+) km/.exec(await pill.innerText())?.[1]);
       await eventually(async () => assert.ok(await km() > 0));

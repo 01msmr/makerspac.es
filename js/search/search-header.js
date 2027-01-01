@@ -183,7 +183,7 @@ export class SearchHeader {
       e.preventDefault();
       if (this.searchBar.value) this.clearSearch();
       else if (!document.querySelector('.leaflet-popup') && this.searchFilter.circle) { if (!appContext.mapUtils?.stepBack?.()) this.leaveCircle(); }
-      else {   // Popup am Pin, auch das per ↑/↓ geöffnete (Leaflet schließt nur, wenn die Karte selbst den Fokus hat)
+      else if (document.querySelector('.leaflet-popup') || !appContext.mapUtils?.stepBack?.()) {   // Esc wie „‹“   // Popup am Pin, auch das per ↑/↓ geöffnete (Leaflet schließt nur, wenn die Karte selbst den Fokus hat)
         appContext.mapUtils?.clearStickyPopup();
         const item = this.listingCore.currentHoverItem, location = item && this.listingCore.getLocationFromItem(item);
         if (location) this.listingCore.removeHoverEffects(location);   // Linie und großer Pin weg, der Platz in der Liste bleibt

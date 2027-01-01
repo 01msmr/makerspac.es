@@ -82,7 +82,7 @@
 
 /* Zurück-Pfeil als Mauszeiger (gewählte Region, Maus außerhalb): nur das Zeichen */
 .nearby-cursor-hint:not(.is-up) .hint-back, .nearby-cursor-hint.is-up > :not(.hint-back) { display: none; }
-.nearby-cursor-hint.is-up { background: none; box-shadow: none; border: 0; padding: 0; margin: 0; transform: translate(-50%, -50%); color: var(--region-line); font-size: var(--fs-xl); }
+.nearby-cursor-hint.is-up { background: none; box-shadow: none; border: 0; padding: 0; margin: 0; transform: translate(-50%, -50%); color: white; font-size: var(--fs-xl); }
 .leaflet-container.is-back, .leaflet-container.is-back .leaflet-interactive { cursor: none; }
 .nearby-cursor-hint[data-show="off"] { opacity: 0; }
 .nearby-cursor-hint[data-show="rest"] { opacity: calc(var(--op-hint) / 2); }
