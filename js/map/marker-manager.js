@@ -84,17 +84,12 @@ function handleNavigationClick(event, location) {
 
 
 function openMap(service, lat, long) {
-  let url;
-  if (service === 'google') {
-    url = `https://www.google.com/maps/dir/?api=1&destination=${lat},${long}`;
-  } else if (service === 'apple') {
-    url = `http://maps.apple.com/?daddr=${lat},${long}`;
-  } else if (service === 'osm') {
-    url = `https://www.openstreetmap.org/directions?to=${lat},${long}`;
-  } else {
-    url = `https://www.google.com/maps/dir/?api=1&destination=${lat},${long}`;
-  }
-  window.open(url, '_blank');
+  const urls = {
+    google: `https://www.google.com/maps/dir/?api=1&destination=${lat},${long}`,
+    apple: `http://maps.apple.com/?daddr=${lat},${long}`,
+    osm: `https://www.openstreetmap.org/directions?to=${lat},${long}`,
+  };
+  window.open(urls[service] || urls.google, '_blank');
 }
 // +++ END: NAVIGATION LINK FUNCTIONS +++
 

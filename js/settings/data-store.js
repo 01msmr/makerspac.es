@@ -5,6 +5,7 @@ import { appContext, STORE } from '../shared/app-context.js';
 import { consent } from './datasync.js';
 import { ensureCss } from '../overlay/overlay-loader.js';
 import { showToast } from '../shared/toast.js';
+import { resolveLanguage } from '../shared/i18n.js';
 import { isTouch } from '../shared/layout-mode.js';
 import { applyCssColours, applyColorScheme } from '../shared/colours.js';
 
@@ -26,39 +27,10 @@ class DataStore {
     try { if (localStorage.getItem(STORE.push) === '1') import('./push-notify.js').then(m => m.initSync()).catch(() => {}); } catch { /* kein localStorage */ }
   }
 
-  // ✅ Hole Übersetzungen aus i18n (lang.json)
+  /** Text aus lang.json → settings; vor dem Laden leer (i18n.load ruft danach refreshUI) */
   t(key) {
-    if (appContext.i18n && appContext.i18n.t) {
-      const translation = appContext.i18n.t(`settings.${key}`);
-      if (translation === `settings.${key}`) {
-        return this.getFallbackTranslation(key);
-      }
-      return translation;
-    }
-    return this.getFallbackTranslation(key);
-  }
-
-  getFallbackTranslation(key) {
-    const fallbacks = {
-      title: 'Einstellungen',
-      language: 'Sprache',
-      colorScheme: 'Farbschema',
-      clustering: 'Orte clustern',
-      clusteringOn: 'aktivieren',
-      clusteringOff: 'deaktivieren',
-      mapService: 'Navigation mit',
-      light: 'Hell',
-      auto: 'Automatisch',
-      dark: 'Dunkel',
-      bookmarks: 'Favoriten',
-      share: 'Teilen',
-      import: 'Importieren',
-      deleteAll: 'Alle löschen',
-      confirmDelete: 'Alle Favoriten löschen?',
-      aboutLink: 'Über Makerspaces ›',
-      embedLink: 'Karte einbetten ›'
-    };
-    return fallbacks[key] || key;
+    const path = `settings.${key}`, text = appContext.i18n?.t(path);
+    return text && text !== path ? text : '';
   }
 
 
@@ -111,7 +83,7 @@ class DataStore {
     localStorage.removeItem(STORE.language);
     localStorage.removeItem(STORE.submitDraft);
     this.setColorScheme('auto');
-    this.changeLanguage('de');
+    this.changeLanguage(resolveLanguage(null, navigator.languages));
   }
 
   // Color Scheme
