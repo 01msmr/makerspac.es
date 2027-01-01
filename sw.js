@@ -5,7 +5,7 @@
 //   Network-First → HTML (immer aktuelle Version)
 
 // Strategie-Update: status.json → Network-First (immer aktuell); Rest s.o.
-const VERSION = 'v427'; // Deploy-Bot erhöht sie bei JEDEM Deploy mit geänderten App-Dateien → neues sw.js → Geräte installieren neu + „Veraltet“-Hinweis
+const VERSION = 'v428'; // Deploy-Bot erhöht sie bei JEDEM Deploy mit geänderten App-Dateien → neues sw.js → Geräte installieren neu + „Veraltet“-Hinweis
 const TILES_VERSION = 'v1'; // Kartenkacheln unabhängig von VERSION: ein Deploy löscht sie NICHT (nur bei geänderter Kachel-Strategie von Hand erhöhen)
 const CACHE_STATIC = `ms-static-${VERSION}`;
 const CACHE_DATA = `ms-data-${VERSION}`;
@@ -19,10 +19,10 @@ const STATIC_ASSETS = [
   '/',
   '/index.html',
   // App CSS
-  '/css/tokens-UC4QNR5M.css',
-  '/css/main-layout-V3XGLYEN.css',
+  '/css/tokens-ZF5JG2FW.css',
+  '/css/main-layout-7LQELCCO.css',
   '/css/colors-dark-RHYVVG5F.css',
-  '/css/main-components-LDPDFTFR.css',
+  '/css/main-components-GMUNSHJM.css',
   '/css/popup-6Y6GQLU4.css',
   '/css/greeting-GCDLOQ7U.css',
   '/css/settings-W2G65AJ7.css',
@@ -31,7 +31,7 @@ const STATIC_ASSETS = [
   '/css/changes-panel-J7BQGPWS.css',
   '/css/main-responsive-BFR736D7.css',
   '/css/listing-core-NWUHVFS2.css',
-  '/css/search-XS6BKW7Y.css',
+  '/css/search-SEIG2L3H.css',
   '/css/result-list-IJLGHUDZ.css',
   '/css/category-bar-3SWATPRP.css',
   '/css/mobile-filter-PT3VH4W6.css',
@@ -39,7 +39,6 @@ const STATIC_ASSETS = [
   '/css/nearest-mode-U2KKNT3P.css',
   '/css/place-picker-EQ3J43R3.css',
   '/css/close-button-Y2GDAPDU.css',
-  '/css/search-pills-EH3XCJF7.css',
   // Libs CSS
   '/libs/leaflet/leaflet.css',
   '/libs/leaflet-markercluster/MarkerCluster.css',
@@ -60,15 +59,15 @@ const STATIC_ASSETS = [
   '/js/popup-scale-Y7NZWJWO.js',
   '/js/favorite-greeting-K4KTK4CW.js',
   '/js/pill-motion-KLJUNTDW.js',
-  '/js/place-picker-OQSJROEM.js',
+  '/js/place-picker-WEM54ARV.js',
   '/js/nearest-mode-N2KJ5BCR.js',
-  '/js/nearby-header-47CFS3FG.js',
+  '/js/nearby-header-KPGS4GBO.js',
   '/js/chunk-MEX2TPFG.js',
   '/js/offer-chip-PQYFQQ2S.js',
   '/js/popup-morph-NVJWUBEO.js',
   '/js/region-layer-3DZQBZKK.js',
   '/js/demo-mode-SZUS4XP5.js',
-  '/js/map-2KHSE3OH.js',
+  '/js/map-PTP3KSCB.js',
   '/js/map/tile-loader-S5UPQJFU.js',
   '/js/chunk-YRL2P3AG.js',
   '/js/extras/update-notice-JX3T76IG.js',
