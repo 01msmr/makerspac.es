@@ -1,0 +1,19 @@
+# actionlint (samt shellcheck vom Runner) prüft alle Workflows, bevor GitHub sie zum ersten Mal ausführt.
+# Genutzt von validate.yml (PRs) und deploy.yml (direkte Pushes auf main). Neue Version: Nummer und Prüfsumme zusammen ändern.
+
+name: "Lint workflows"
+description: "Workflows mit actionlint prüfen"
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        VERSION: "1.7.12"
+        SHA256: "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8"
+      run: |
+        FILE="$RUNNER_TEMP/actionlint.tar.gz"
+        curl -sSfL --retry 3 -o "$FILE" "https://github.com/rhysd/actionlint/releases/download/v$VERSION/actionlint_${VERSION}_linux_amd64.tar.gz"
+        echo "$SHA256  $FILE" | sha256sum -c -
+        tar -xzf "$FILE" -C "$RUNNER_TEMP" actionlint
+        "$RUNNER_TEMP/actionlint" -color

@@ -71,5 +71,5 @@ jobs:
         env:
           FAILED: ${{ steps.apply.outputs.failed }}
         run: |
-          echo "::error::Fehlgeschlagen: $FAILED (siehe Schritt „Alle Arten übernehmen“)."
+          echo "::error::Fehlgeschlagen: $FAILED (siehe Schritt Alle Arten übernehmen)."
           exit 1

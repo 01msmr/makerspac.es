@@ -141,3 +141,9 @@ test('Logik steht in Skripten unter tools/, nicht im YAML (nur dort erreichen si
     }
   }
 });
+
+test('actionlint läuft vor dem Veröffentlichen und bei PRs, mit fester Version und Prüfsumme', () => {
+  for (const f of ['deploy.yml', 'validate.yml']) assert.match(read(`.github/workflows/${f}`), /uses: \.\/\.github\/actions\/lint-workflows/, f);
+  const action = read('.github/actions/lint-workflows/action.yml');
+  assert.match(action, /VERSION: "\d+\.\d+\.\d+"[\s\S]*SHA256: "[0-9a-f]{64}"[\s\S]*sha256sum -c/);
+});

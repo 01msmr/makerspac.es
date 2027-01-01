@@ -37,6 +37,9 @@ jobs:
         id: plan
         run: node tools/deploy-steps.js plan
 
+      - name: Workflows prüfen (actionlint)
+        uses: ./.github/actions/lint-workflows
+
       - name: Dev-Abhängigkeiten (typescript, @types/*) für den Typ-Check
         run: npm install --no-audit --no-fund --no-package-lock
 
