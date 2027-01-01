@@ -34,7 +34,7 @@ if (enrichedCount > 0) {
 // Andere Schreibweisen des Orts für die Suche (GeoNames, aus der eingecheckten Ortstabelle): „PL Gdańsk“ → Danzig, Danzica …
 const { alias } = JSON.parse(readFileSync(path.join(ROOT, 'data', 'plz.json'), 'utf8'));
 // Region nach ISO 3166-2 aus der PLZ (eingecheckte Tabelle, tools/build-regions.js)
-const { plz: regionOf } = JSON.parse(readFileSync(path.join(ROOT, 'data', 'regions.json'), 'utf8'));
+const { plz: regionOf, names: regionNames } = JSON.parse(readFileSync(path.join(ROOT, 'data', 'regions.json'), 'utf8'));
 const locations = merged.map(loc => {
   const code = COUNTRY_CODES[loc.loc?.country]?.toUpperCase();
   const cityAlt = code && loc.loc.city ? cityAltOf(alias, code, loc.loc.city) : [];
@@ -48,6 +48,7 @@ mkdirSync(outDir, { recursive: true });
 
 writeFileSync(path.join(outDir, 'spaces-all.json'), JSON.stringify(locations));
 console.log(`✅ data/spaces-all.json      (${locations.length} Spaces)`);
+writeFileSync(path.join(outDir, 'region-names.json'), JSON.stringify(regionNames));   // lange Namen für die Karte (ohne die PLZ-Tabelle)
 
 // Orphan-Erkennung: IDs in loc-enrichment.json die keine locations.json-Entsprechung haben
 const locationIds = new Set(rawLocations.map(l => String(l.ID)));

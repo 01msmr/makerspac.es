@@ -45,6 +45,8 @@ function shortDay(day) {
 /** Inhalt des runden Knopfs für einen gewählten Wert (Desktop-Leiste und Mobile-Chips): Flagge, Wochentag oder Symbol
  *  @param {string} key @param {string} value @param {string} categoryIcon @param {string} [flagClass] */
 export function valueHtml(key, value, categoryIcon, flagClass = 'flag-in-pill') {
+  const mark = key === 'circle' && appContext.searchFilter?.circle?.mark;
+  if (mark) return mark.html;
   if (key === 'country') return `<span class="fi fi-${AppConfig.getCountryCode(value)} ${flagClass}"></span>`;
   if (key === 'weekly' && value !== WEEKLY_ANY) return `<span class="pill-day">${shortDay(Number(value))}</span>`;
   return `<i class="${(key !== 'weekly' && appContext.searchHeader?.filters.icon(key, value)) || categoryIcon}"></i>`;
@@ -137,7 +139,7 @@ export class CategoryBar {
     const pill = element('div', 'filter-pill filter-pill-active filter-pill-circle', () => filters.clear('circle'));
     pill.dataset.category = 'circle';
     setTooltip(pill, tr('searchResults.clearFilters'));
-    asButton(pill, { name: `${filters.label('circle', 'circle')}, ${pill.getAttribute('aria-label')}` });
+    asButton(pill, { name: `${filters.spoken('circle', 'circle')}, ${pill.getAttribute('aria-label')}` });
     pill.innerHTML = `${filters.label('circle', 'circle')} <i class="${ICONS.close}"></i>`;
     return pill;
   }

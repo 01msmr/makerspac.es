@@ -577,7 +577,7 @@ class MobileFilterUI {
         chip.dataset.key = key;
         chip.innerHTML = valueHtml(key, val, cfg.icon, 'mf-country-flag');
 
-        asButton(chip, { name: clearName(this.translateValue(key, val)) });
+        asButton(chip, { name: clearName(appContext.searchHeader?.filters.spoken(key, val) ?? val) });
         chip.addEventListener('click', e => {
           e.stopPropagation();
           if (appContext.searchHeader?.filters.isMulti(key)) appContext.searchHeader.filters.deselect(key, val);

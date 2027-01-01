@@ -45,6 +45,8 @@ Kann ein Browser etwas nicht, fehlt dort die Verzierung, die Funktion bleibt. Au
 Ein Schriftzeichen, ein vorhandenes Icon oder ein Standard-Baustein ist **immer** zu bevorzugen. Individuelle Anpassungen (selbst gezeichnete Formen,
 Pixel-Nachschieben für ein einzelnes Element) zuerst **negativ** bewerten; führt kein Weg daran vorbei, vorher fragen.
 
+Flaggen **nie** selbst malen (kein CSS-Verlauf, kein eigenes SVG): nur `libs/flag-icons` (`fi fi-xx`). Vor jedem neuen Zeichen in `libs/` nachsehen.
+
 ### Keine Tricks, wenn es natürlich geht (immer)
 Was der normale Aufbau leisten kann (ein Element an der richtigen Stelle im DOM, Flex/Grid, eine animierte Größe), wird so gebaut. Nie stattdessen:
 Elemente übereinanderschieben, die wie eines aussehen sollen; Kopien („Geister“) echter Elemente; Positionen in JavaScript ausrechnen; CSS, das fremde

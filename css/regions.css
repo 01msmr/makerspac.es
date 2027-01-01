@@ -1,0 +1,12 @@
+/* layer:app */
+@layer app {
+/* Probe ?regio=1 (js/map/region-layer.js): Länder- und Regionenmarken statt der Kreise; Flaggen aus libs/flag-icons */
+.regio-on :is(.leaflet-marker-pane, .leaflet-shadow-pane) { display: none; }
+.regio-pin { position: absolute; display: flex; width: max-content; transform: translate(-50%, -50%); filter: drop-shadow(var(--shadow-s)); cursor: pointer; }
+.regio-pin .regio-badge { box-sizing: border-box; width: 32px; height: 22px; background-size: cover; border: 1px solid var(--text-color); }
+.regio-code { display: block; font-style: normal; line-height: 20px; text-align: center; background: var(--dropdown-bg); color: var(--text-color); }
+.regio-pin .regio-code { background: var(--dropdown-bg); }
+.regio-count { box-sizing: border-box; height: 22px; line-height: 22px; min-width: 1.6rem; padding: 0 var(--sp-6) 0 var(--sp-4); border-radius: 0 var(--radius-pill) var(--radius-pill) 0; font-size: var(--fs-s); text-align: center; background: var(--text-color); color: var(--dropdown-bg); }
+.regio-tip { font-size: var(--fs-l); color: var(--text-color); background: var(--dropdown-bg); border: var(--dropdown-line); }
+.filter-pill .regio-code, .mf-chip .regio-code { background: none; color: inherit; }
+}

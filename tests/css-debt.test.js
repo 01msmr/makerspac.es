@@ -17,6 +17,7 @@ const BASELINE = {
   'css/main-responsive.css': { important: 0, hex: 0 },
   'css/mobile-filter.css': { important: 0, hex: 0 },
   'css/close-button.css': { important: 0, hex: 0 },
+  'css/regions.css': { important: 0, hex: 0 },
   'css/nearby.css': { important: 4, hex: 1 },
   'css/nearest-mode.css': { important: 0, hex: 0 },
   'css/place-picker.css': { important: 0, hex: 0 },

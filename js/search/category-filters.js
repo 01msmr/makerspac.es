@@ -122,8 +122,14 @@ export class CategoryFilters {
   /** „9 in Hamburg“, „7 um Dresden“, ohne bekannte Stadt „2 in dieser Gegend“ */
   circleLabel() {
     const { circle, lastFilteredLocations, lastOnMap } = this.getSearchFilter();
+    if (circle.mark) return circle.mark.html;   // Region: ihr Zeichen von der Karte
     const spaces = [...circle].map(id => appContext.locationById.get(id));
     return groupLabel(spaces, lastFilteredLocations.length, tr, escapeHtml, lastOnMap);
+  }
+
+  /** Name zum Vorlesen und für Hinweise (das Zeichen einer Region hat keinen Text) @param {string} key @param {string} value */
+  spoken(key, value) {
+    return (key === 'circle' && this.getSearchFilter().circle?.mark?.name) || this.label(key, value);
   }
 
   /** Symbol eines Werts (null = das Symbol der Kategorie nehmen) @param {string} key @param {string} value @returns {string | null} */

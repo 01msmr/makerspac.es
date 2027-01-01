@@ -57,6 +57,8 @@ const STATIC_ASSETS = [
   '/libs/qrcode.min.js',
   // App JS
   '/js/map/tile-loader.js',
+  '/js/map/region-layer.js',
+  '/css/regions.css',
   '/js/data/data-preload.js',
   '/js/shared/toast.js',
   '/js/shared/host.js',

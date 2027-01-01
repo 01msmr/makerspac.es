@@ -5,6 +5,8 @@
 /** @typedef {import('./shared/types.js').MakerSpace} MakerSpace */
 
 import { statusColorVar } from './shared/colours.js';
+import { COUNTRY } from './shared/place.js';
+import { isTouch } from './shared/layout-mode.js';
 import { appContext } from './shared/app-context.js';
 import { bookmarkManager } from './data/bookmark-manager.js';
 import AppConfig from './shared/config.js';
@@ -16,19 +18,20 @@ import { errorMonitor } from './shared/error-monitor.js';
 import { I18n } from './shared/i18n.js';
 import { initApp, initializeLeafletIcons } from './main.js';
 import { initMapButtons, stepBack, recordStep } from './map/map-buttons.js';
-import { initClusters, isClusteringEnabled, rebuildClusters, revealPin, setClusterHits, toggleClustering, groupJustOpened } from './map/map-clusters.js';
+import { initClusters, openGroup, isClusteringEnabled, rebuildClusters, revealPin, setClusterHits, toggleClustering, groupJustOpened } from './map/map-clusters.js';
 import { initGestures } from './map/map-gestures.js';
 import { initTiles } from './map/map-tiles.js';
 import { createMap } from './map/map-view.js';
 import { createMarkerForLocation, getAllMarkers, initMarkerManager, updateMarkerIconForLocation, zfill } from './map/marker-manager.js';
 import { markerStateManager } from './map/marker-state.js';
-import { initOverlayTrigger, openEditFromUrl, preloadStyles } from './overlay/overlay-loader.js';
+import { initOverlayTrigger, openEditFromUrl, ensureCss, preloadStyles } from './overlay/overlay-loader.js';
 import { RoutingManager } from './shared/routing.js';
 import { StaticSpaceAPI } from './data/spaceapi-static.js';
 import { loadMaplibreIfNeeded } from './map/tile-loader.js';
 import { zoomManager } from './map/zoom-manager.js';
 
 const MARKERS_PER_FRAME = 50;
+const REGIONS = new URLSearchParams(location.search).has('regio');   // Probe: Regionenmarken (/regio leitet hierher um, .htaccess)
 
 errorMonitor.init();
 initKeyboard();
@@ -128,6 +131,7 @@ const init = async () => {
     initGestures(map, appContext.clusterGroup);
     initMapButtons(map);
     loadExtrasWhenIdle();
+    if (REGIONS) appContext.waitFor('app').then(() => import('./map/region-layer.js')).then(({ initRegions }) => initRegions(appContext, { countries: COUNTRY, openGroup, touch: isTouch(), css: ensureCss('css/regions.css') })).catch(error => console.warn('Regionen:', error));
   } catch (error) {
     console.error('⛔ A critical error occurred during app initialization:', error);
     loadMaplibreIfNeeded().catch(() => {}); // ohne Pins kommt das Gate nie → Kacheln trotzdem laden

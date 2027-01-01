@@ -174,10 +174,15 @@ function openCluster(cluster) {
   hideNames();
   clearStickyPopup();
   /** @type {any[]} */ const markers = cluster.getAllChildMarkers();
-  const latlngs = markers.map(marker => marker.getLatLng()), bounds = cluster.getBounds();
+  openGroup({ latlngs: markers.map(marker => marker.getLatLng()), ids: markers.flatMap(idsOf) });
+}
+
+/** Kreis oder Region als Filter setzen und hineinfahren @param {{ latlngs: any[], ids: number[], mark?: { html: string, name: string } }} group */
+export function openGroup({ latlngs, ids, mark }) {
+  const bounds = L.latLngBounds(latlngs);
   const { zoomManager } = appContext.searchHeader;
   recordStep(map, () => {
-    appContext.searchHeader.showCircle(markers.flatMap(idsOf));   // vor dem Messen: ändert die freie Kartenfläche
+    appContext.searchHeader.showCircle(ids, mark);   // vor dem Messen: ändert die freie Kartenfläche
     const { center, zoom } = zoomManager.fitView(bounds, latlngs);
     const enough = Math.max(CITY_ZOOM, map.getZoom() + 1, separatingZoom(latlngs));   // näher als nötig verlöre man die Umgebung
     zoomManager.flyToArea(bounds, latlngs, center, Math.min(Math.max(zoom, map.getZoom() + 1), enough));
@@ -216,6 +221,7 @@ function openOnNearTap() {
 
 /** Nächste Gruppe, deren Mitte höchstens eine halbe Fingerbreite entfernt ist @param {any} point */
 function clusterNear(point) {
+  if (map.getContainer().classList.contains('regio-on')) return null;   // dort stehen Regionenmarken (region-layer.js)
   let nearest = null, reach = FINGER_PX / 2;
   clusterGroup._featureGroup.eachLayer((/** @type {any} */ layer) => {
     const distance = layer.getChildCount ? point.distanceTo(map.latLngToContainerPoint(layer.getLatLng())) : Infinity;
