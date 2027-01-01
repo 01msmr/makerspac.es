@@ -4,7 +4,7 @@ import { candidateMap, addressPinButton } from './candidate-map.js';
 import { countryCode, citiesOfPostcode } from '../js/overlay/address-lookup.js';
 import { linkTextOf } from '../js/shared/submission-check.js';
 import { WORKSHOP_TYPES } from '../js/data/workshop-types.js';
-import { REQUIRED_FIELDS, TIMES } from '../js/shared/space-fields.js';
+import { TIMES } from '../js/shared/space-fields.js';
 import { withScheme } from '../js/shared/submission-check.js';
 import { WEEKDAY_CHOICES, senderOf, degrees } from './admin-lib.js';
 import { pageLink } from './pane.js';
@@ -251,8 +251,6 @@ export function syncInclude(tr) {
   if (!box) return;
   const needs = t => t.classList.contains('differs') || t.dataset.proposal === '1';
   if (group.length > 1) box.closest('label').hidden = !group.some(needs);
-  if (group.some(t => t.dataset.must === 'true' && needs(t))) Object.assign(box, { checked: true, disabled: true, title: 'Pflichtfeld: bisher leer, nicht abwählbar' });
-  else if (box.disabled && lead.dataset.off !== 'true') Object.assign(box, { disabled: false, title: 'übernehmen' });
   const skipped = !box.closest('label').hidden && !box.checked;
   for (const t of group) {
     const own = t.querySelector('td.inc input');
@@ -290,7 +288,7 @@ export function rowShell(key, title) {
  */
 export function editRow({ key, title, options = null, today, value = today, space = true, sent = false, hint = '', check = true }) {
   const { tr, cur, inp, inc } = rowShell(key, title);
-  Object.assign(tr.dataset, { proposal: sent ? '1' : '0', off: 'false', must: String(REQUIRED_FIELDS.has(key) && !String(today).trim()) });
+  Object.assign(tr.dataset, { proposal: sent ? '1' : '0', off: 'false' });
   if (space) cur.append(el('small', { className: 'cur-label', textContent: 'Bisher' }), ' ', curValue(key, today, currentText(key, today), title));
   const note = el('small', { className: 'row-hint' });
   inp.append(buildInputs(key, value, options, title), note);   // die Eingabe ist immer die erste Zeile (auf Höhe der Überschrift)
