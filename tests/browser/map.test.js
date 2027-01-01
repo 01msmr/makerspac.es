@@ -852,7 +852,7 @@ test('Karte', { concurrency: 4 }, async t => {
       const start = await circles();
       const home = async () => { await settledZoom(page); await page.evaluate(([c, z]) => window.app.map.setView(c, z, { animate: false }), view); };
       const sameAsStart = why => until(async () => assert.equal(await circles(), start, why));
-      await page.evaluate(() => document.querySelector('.pill-clear-x').click());   // alle Länder
+      await page.evaluate(() => document.querySelector('.region-crumb-x').click());   // alle Länder
       await home();
       await page.evaluate(() => window.app.routingManager.applyCountryFilter('Germany'));
       await home();

@@ -149,7 +149,7 @@ export class CategoryBar {
     // erste Zeile: die Knöpfe, immer alle am selben Platz
     const rows = [categories.map(category => this.knob(category))];
     if (active.length) {
-      if (active.length > 1) {   // „alles löschen“ davor erst, wenn es mehr entfernt als der eine Kreis
+      if (active.length + (crumbs?.querySelector('.region-crumb-x') ? 1 : 0) > 1) {   // „alles löschen“ davor erst, wenn es mehr entfernt als der eine Kreis
         const clearAll = element('div', 'filter-pill filter-pill-round filter-pill-clear-all', onClearAll);
         clearAll.dataset.anim = 'clear-all';
         setTooltip(clearAll, tr('filter.clearAll'));

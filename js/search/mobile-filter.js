@@ -536,7 +536,7 @@ class MobileFilterUI {
     const rank = (/** @type {{ key: string, val: string }} */ e) => appContext.searchHeader?.filters.rank(e.key, e.val) ?? 0;
     activeEntries.sort((a, b) => rank(a) - rank(b));   // Land vorn, Neues rechts (category-filters.js)
 
-    const near = appContext.nearbyHeader?.panel.isOpen ? appContext.nearbyHeader : null;   // Orts-Pille des Umkreises; beendet wird er im Panel (×)
+    const near = appContext.nearbyHeader?.panel?.isOpen ? appContext.nearbyHeader : null;   // Orts-Pille des Umkreises; beendet wird er im Panel (×)
     const offer = !near && !!appContext.nearbyHeader && !appContext.nearbyHeader.listParts;   // Touch: „Mein Standort“ (mit Maus steht das in der Filterzeile)
     const slider = near?.panel.el;   // der Regler bleibt stehen (ein Finger kann gerade an ihm ziehen), alles andere wird neu gebaut
     const empty = () => [...bar.children].forEach(child => { if (child !== slider) child.remove(); });
@@ -597,7 +597,7 @@ class MobileFilterUI {
 
 
       // „Alles löschen“ vorn, erst ab zwei Pillen dieser Zeile; der Umkreis steht getrennt am Regler und hat seinen eigenen Ausschalter
-      if (activeEntries.length > 1) {
+      if (activeEntries.length + (crumbs?.querySelector('.region-crumb-x') ? 1 : 0) > 1) {
         const clearAll = document.createElement('span');
         clearAll.className = 'filter-pill filter-pill-clear-all mf-clear-all-btn';
         clearAll.setAttribute('role', 'tooltip');

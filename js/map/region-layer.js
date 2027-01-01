@@ -128,7 +128,7 @@ export async function initRegions(app, deps) {
   map.createPane('regionShape').style.zIndex = '450';   // Grenze: über der Karte, unter Schein und Pins
   const layer = L.layerGroup().addTo(map);
 
-  const europeName = () => new Intl.DisplayNames(app.i18n.currentLang, { type: 'region' }).of('150');   // 150 = Europa (UN M.49), Namen aus CLDR
+  const europeName = () => app.i18n.get('countries.Europe');
   const nameOf = group => (group.europe ? europeName() : group.country ? app.i18n.get(`countries.${group.country}`) || group.country
     : names[app.i18n.currentLang]?.[group.code] ?? names.en[group.code] ?? group.code);
   /** Langer Name, beim Überfahren direkt links an Marke bzw. Flagge (CSS) */
@@ -271,15 +271,35 @@ export async function initRegions(app, deps) {
     if (el && !el.contains(/** @type {Node} */ (e.relatedTarget))) highlight([]);
   });
 
-  // Tipp in eine Fläche = Tipp auf ihre Marke. Pins, Kreise, Marken, Popups und der Umkreis haben Vorrang; Doppelklick und -tipp zoomen nur
+  /** Gewähltes Land bzw. Region: außerhalb davon ist es dunkel */
+  const selected = () => searchFilter.circle?.mark?.code ?? (searchFilter.circle ? undefined : codeOfCountry(app.searchHeader.filters.active('country')[0]));
+
+  /** Eine Ebene hinauf als „‹“-Schritt: von der Region ins Land, vom Land nach Europa @param {string} code */
+  function stepUp(code) {
+    const search = app.searchHeader, { filters } = search;
+    const country = filters.active('country')[0], circle = searchFilter.circle, parent = code.split('-')[0];
+    deps.recordStep(map, () => {
+      if (!code.includes('-')) { filters.clear('country'); return; }   // fliegt selbst nach Europa (regions.up)
+      search.restoreCircle(null);
+      filters.select('country', countryOf(parent));
+      flyInto([parent]);
+    }, () => {
+      if (country) filters.select('country', country); else if (filters.active('country').length) filters.clear('country');
+      search.restoreCircle(circle);
+    });
+  }
+
+  // Tipp in eine Fläche = Tipp auf ihre Marke, ins Dunkle = eine Ebene hinauf. Pins, Kreise, Marken, Popups und der Umkreis haben Vorrang; Doppelklick und -tipp zoomen nur
   let waiting;
   map.on('dblclick zoomstart movestart', () => clearTimeout(waiting));
   map.on('singletap', (/** @type {any} */ e) => {
     clearTimeout(waiting);
     if (!ready() || e.closedPopup || e.originalEvent.target.closest('.leaflet-marker-icon, .search-container')) return;
     if (app.mapUtils?.groupJustOpened() || app.nearbyHeader?.circle?.contains(e.latlng)) return;
-    const group = areaAt(e.latlng);
-    if (group) waiting = setTimeout(() => open(group), deps.touch ? 0 : deps.delay);   // mit Maus: erst wenn kein Doppelklick folgt
+    const code = selected(), outside = !!code && !!shapes[code] && !contains(shapes[code], e.latlng);
+    const group = outside ? null : areaAt(e.latlng);
+    const act = outside ? () => stepUp(code) : group && group.code !== code ? () => open(group) : null;
+    if (act) waiting = setTimeout(act, deps.touch ? 0 : deps.delay);   // mit Maus: erst wenn kein Doppelklick folgt
   });
   if (!deps.touch) {
     map.on('mousemove', (/** @type {any} */ e) => {
@@ -295,7 +315,7 @@ export async function initRegions(app, deps) {
     const html = `<span class="regio-pin">${nameTag(group)}${badge(group)}<span class="regio-count">${n}</span><span class="visually-hidden"> ${app.i18n.spacesWord(n)}, ${nameOf(group)}</span></span>`;
     const m = L.marker(map.containerPointToLatLng([x, y]), { pane: 'regions', riseOnHover: true, icon: L.divIcon({ className: 'regio-marker', html, iconSize: [0, 0] }) });
     m.on('mouseover', () => highlight(codesOf(group)));
-    m.on('mouseout', () => highlight(null));
+    m.on('mouseout', () => highlight([]));
     m.on('click', () => open(group));
     return m;
   }
@@ -309,7 +329,10 @@ export async function initRegions(app, deps) {
   /** Der Kartenrand zählt auch als belegt, sonst wichen Marken aus dem Bild hinaus */
   function walls() {
     const { x: w, y: h } = map.getSize(), far = 4000;
-    return [[-far / 2, h / 2, far, far], [w + far / 2, h / 2, far, far], [w / 2, -far / 2, far, far], [w / 2, h + far / 2, far, far]].map(([x, y, bw, bh]) => ({ x, y, w: bw, h: bh }));
+    const base = map.getContainer().getBoundingClientRect();
+    const controls = [...document.querySelectorAll('.title-bar, .search-container, .settings-switcher, #map-zoom-out-btn')].map(el => el.getBoundingClientRect()).filter(r => r.width && r.height)
+      .map(r => ({ x: r.x - base.x + r.width / 2, y: r.y - base.y + r.height / 2, w: r.width, h: r.height }));
+    return [...controls, ...[[-far / 2, h / 2, far, far], [w + far / 2, h / 2, far, far], [w / 2, -far / 2, far, far], [w / 2, h + far / 2, far, far]].map(([x, y, bw, bh]) => ({ x, y, w: bw, h: bh }))];
   }
 
   const leads = L.layerGroup().addTo(map);
@@ -361,7 +384,7 @@ export async function initRegions(app, deps) {
     for (const item of items) if (item.anchor) leads.addLayer(arrow(item.anchor, item));
     for (const item of items) layer.addLayer(marker(item));
     const chosen = searchFilter.circle?.mark?.code;
-    shade(chosen ?? (searchFilter.circle ? undefined : codeOfCountry(app.searchHeader.filters.active('country')[0])));
+    shade(selected());
     outline([...items.flatMap(({ group }) => group.codes ?? [group.code.split('-')[0], group.code]), ...(chosen ? [chosen] : [])]);
   }
 
@@ -373,6 +396,7 @@ export async function initRegions(app, deps) {
   async function toggle() {
     if (deps.enabled()) await load();
     render();
+    if (!data) return;   // nie angeschaltet (etwa die eingefrorene Hintergrund-Karte): an den Filterzeilen gibt es nichts zu ändern
     app.searchHeader.categoryBar?.render();
     app.mobileFilterUI?.updateChipBar?.();
   }

@@ -131,7 +131,8 @@ const init = async () => {
     initMapButtons(map);
     loadExtrasWhenIdle();
     appContext.waitFor('app').then(() => import('./map/region-layer.js')).then(({ initRegions }) => initRegions(appContext, {
-      countries: COUNTRY, openGroup, recordStep, touch: isTouch(), delay: DOUBLE_TAP_MS, enabled: regions.on, toggle: () => regions.set(!regions.on()), css: ensureCss('css/regions.css'),
+      countries: COUNTRY, openGroup, recordStep, touch: isTouch(), delay: DOUBLE_TAP_MS, enabled: () => window === window.top && regions.on(),   // nicht auf der eingefrorenen Hintergrund-Karte (iFrame)
+      toggle: () => regions.set(!regions.on()), css: ensureCss('css/regions.css'),
     })).catch(error => console.warn('Regionen:', error));
   } catch (error) {
     console.error('⛔ A critical error occurred during app initialization:', error);
