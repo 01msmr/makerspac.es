@@ -71,8 +71,8 @@ Für **jede** Art von Optimierung (Tempo, Ruckeln, Laden, Speicher, Größe, Lay
 ### Beispiel: Liste und Karte ändern sich gemeinsam — eine Zeitregel
 Reihenfolge für **jeden** Auslöser (Tippen, Filter setzen/wegnehmen, Kreis, „‹“, neue Wege): 1. Liste und Pins neu, 2. zeichnen, 3. Karte fahren.
 - Fahrten nur über den `ZoomManager` (`_whenPainted`), nie eigenes `flyTo` (Wächter `tests/map-flights.test.js`). Die Eingabepause gilt nur beim Tippen.
-- Lange Listen entstehen in Portionen (`result-list.js`, `CHUNK`); wer Anfang bis Ende braucht, ruft `complete()` bzw. schickt `COMPLETE_LIST`.
-- Ruckelt etwas: erst **alle** Wege, die dasselbe tun, mit gedrosselter CPU messen (längstes Bild während der Fahrt), dann die gemeinsame Stelle ändern.
+- Lange Listen: erst 60 Einträge (`result-list.js`, `CHUNK`), der Rest in einem Stück, wenn Karte und Pins stehen; wer Anfang bis Ende braucht, ruft `complete()` bzw. schickt `COMPLETE_LIST`.
+- Ruckelt etwas: erst **alle** Wege, die dasselbe tun, mit gedrosselter CPU messen (alle Hänger zählen, solange sich etwas bewegt: Fahrt UND Pin-Animation — das längste Bild allein verbirgt viele kurze), dann die gemeinsame Stelle ändern.
 
 ### Farben
 Nie Hex-Farben in JS (`AppConfig.colours.*`) und nicht in CSS, wenn eine Variable passt. **Hell und Dunkel immer gespiegelt ändern.** Alles Weitere: `.claude/rules/farben-css.md`.

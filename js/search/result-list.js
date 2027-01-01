@@ -30,6 +30,8 @@ function groupByCountry(locations) {
 
 /** Einträge je Portion: am Handy 10 Seiten (2 × 3) */
 const CHUNK = 60;
+/** So lange laufen nach einer Kartenfahrt noch die Pins zu ihren Gruppen (Leaflet.markercluster) */
+const PINS_MOVE_MS = 350;
 
 export class ResultList {
   /**
@@ -78,10 +80,10 @@ export class ResultList {
     this._bind = this._last = undefined;
     this._append(CHUNK);
     this._bind = listingCore.setupItemListeners(this.el, { onItemClick, connectionWeight: AppConfig.settings.connectionWeightSearch });
+    this._appendWhenStill();
   }
 
-  /** Die nächsten Einträge anhängen; der Rest folgt eine Portion je Bild — sonst steht bei langen Listen solange jede Bewegung
-   *  @param {number} count */
+  /** Die nächsten Einträge anhängen @param {number} count */
   _append(count) {
     const rest = this._rest, { listingCore } = this.o;
     // Liste inzwischen anders belegt (z. B. „In der Nähe“): nichts mehr dazu
@@ -92,9 +94,18 @@ export class ResultList {
     this._bind?.(nodes.filter(node => node.classList.contains('listing-item')));
     // Popup noch offen: Linie und Tastaturplatz am neuen Eintrag
     if (listingCore.stickyId != null && nodes.some(n => n.dataset.locationId === String(listingCore.stickyId))) listingCore.setSticky(listingCore.stickyId);
-    // Während einer Kartenfahrt ruht der Aufbau, sonst ruckelt sie
-    const next = () => { if (rest !== this._rest) return; if (appContext.zoomManager?._isAutoZooming) afterPaint(next); else this._append(CHUNK); };
-    if (rest.length) afterPaint(next);
+  }
+
+  /** Der Rest in einem Stück, sobald Karte und Pins stehen: dann sieht man den Aufbau nicht. Häppchen je Bild ruckelten sichtbar. */
+  _appendWhenStill() {
+    const rest = this._rest;
+    if (!rest.length) return;
+    const wait = () => {
+      if (rest !== this._rest) return;
+      if (appContext.zoomManager?._isAutoZooming) afterPaint(wait);
+      else setTimeout(() => { if (rest === this._rest) this.complete(); }, PINS_MOVE_MS);
+    };
+    afterPaint(wait);
   }
 
   /** Alle noch fehlenden Einträge sofort */
