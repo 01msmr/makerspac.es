@@ -26,7 +26,6 @@
   --sp-1: 2px;  --sp-2: 4px;  --sp-3: 6px;  --sp-4: 8px;  --sp-5: 10px;  --sp-6: 12px;  --sp-7: 16px;  --sp-8: 20px;  --sp-9: 24px;
 
   /* Schrift: 11 · 13 · 16 · 20 · 28 px zur Browser-Grundschrift; sonst nur 1em */
-  --flag-edge: white;   /* Rand um Flaggen-Chips, hell wie dunkel gleich */
   --fs-xs: .6875rem;
   --fs-s: .8125rem;
   --fs-m: 1rem;
@@ -81,6 +80,7 @@
   --grey-47: #777;
   --grey-60: #999;
   --flag-border: 1px solid var(--grey-60);   /* jede Flagge: Karte, Liste, Filter, Popup, Einstellungen, Einbettung */
+  --flag-edge: 1px solid white;   /* Flagge in den Brotkrumen: auf der dunklen Filterleiste */
   --grey-67: #aaa;
   --grey-80: #ccc;
   --grey-87: #ddd;
