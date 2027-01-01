@@ -43,11 +43,11 @@
 .regio-on .marker-cluster > div { scale: var(--regio-cluster); }
 /* Brotkrumen: eckig und hell, damit sie sich von den runden, dunklen Filter-Chips klar unterscheiden */
 .region-crumbs { display: flex; align-items: center; gap: var(--sp-1); }
-.region-crumb { display: flex; align-items: center; height: 24px; padding: 0 var(--sp-3); font: 600 var(--fs-m) var(--font-family); color: var(--text-color); background: var(--dropdown-bg); border: 1px solid var(--text-color); border-radius: 0; cursor: pointer; }
+.region-crumb { display: flex; align-items: center; height: 24px; padding: 0 var(--sp-3); font: 600 var(--fs-m) var(--font-family); color: var(--text-color); background: var(--dropdown-bg); border: 0; border-radius: 0; cursor: pointer; }
 .filter-popover-item .regio-badge { width: 20px; height: 15px; flex: none; }
-/* Flaggen-Chip: die Flagge IST der Chip, mit dünnem weißem Rand */
-.region-crumb-flag { width: 32px; padding: 0; border-color: var(--flag-edge); }
-.region-crumb-flag .fi { width: 100%; height: 100%; background-size: cover; }
+/* Flaggen-Chip: nur die Flagge mit dünnem weißem Rand (wie an den Marken), kein Kasten darum */
+.region-crumb-flag { padding: 0; background: none; }
+.region-crumb-flag .fi { box-sizing: border-box; width: 32px; height: 22px; background-size: cover; border: 1px solid var(--flag-edge); }
 .filter-popover-item .regio-code { width: auto; min-width: 26px; padding-inline: var(--sp-2); height: auto; line-height: 16px; border: 1px solid currentColor; background: none; color: inherit; font-size: var(--fs-xs); display: inline-block; text-align: center; }
 .region-crumb-current { padding: 0; cursor: default; }
 .region-crumb-label { padding: 0 var(--sp-3); white-space: nowrap; }
