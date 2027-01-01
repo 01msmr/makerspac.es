@@ -10,6 +10,15 @@ class ConsentManager {
 // Globale Instanz
 export const consent = new ConsentManager();
 
+/** Länder und Regionen auf Karte und Filterzeile: an, bis jemand sie abschaltet (Einstellungen, „/regio“) */
+export const regions = {
+  on: () => consent.get(STORE.regions) !== 'off',
+  set(on) {
+    if (on) consent.remove(STORE.regions); else consent.set(STORE.regions, 'off');
+    document.dispatchEvent(new Event('regionsToggled'));
+  },
+};
+
 export const REMOVED_KEY = 'makerspace_bookmarks_removed';
 
 // Umzugslink (#s=<Farbe><Sprache>-<Favoriten>, QR-Code/Sicherung) übernehmen, bevor BookmarkManager und i18n lesen; danach verschwindet er

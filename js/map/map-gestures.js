@@ -17,7 +17,7 @@ export function initGestures(map, clusterGroup) {
     const popup = keep ? null : stickyPopup();
     onSingleTap(() => {
       if (!keep) clearStickyPopup();
-      map.fire('singletap', { latlng: e.latlng, originalEvent: e.originalEvent });   // „In der Nähe“ (nearby-header.js)
+      map.fire('singletap', { latlng: e.latlng, originalEvent: e.originalEvent, closedPopup: !!popup });   // „In der Nähe“ (nearby-header.js), Regionen (region-layer.js)
     }, popup ? () => {
       // Sofort zeigen, dass der Tipp ankam (popup-scale.js); geschlossen wird erst, wenn kein zweiter folgt
       map.fire('popupdismiss', { popup, duration: DOUBLE_TAP_MS });

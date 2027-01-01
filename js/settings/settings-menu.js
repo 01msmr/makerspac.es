@@ -2,7 +2,7 @@
 // Lazy: data-store.js lädt es beim ersten Klick auf das Zahnrad. HTML: settings-view.js · Dialoge: settings-dialogs.js · Zustand: data-store.js
 
 import { appContext } from '../shared/app-context.js';
-import { consent } from './datasync.js';
+import { consent, regions } from './datasync.js';
 import { openOverlayTab } from '../overlay/overlay-loader.js';
 import { isTouch, reducedMotion } from '../shared/layout-mode.js';
 import { hideToast } from '../shared/toast.js';
@@ -111,6 +111,7 @@ export class SettingsMenu {
     this.markActive('mode', consent.get('color-scheme') || 'auto');
     this.markActive('nav', consent.get('mapService') || 'osm');
     this.markActive('cluster', (appContext.mapUtils?.isClusteringEnabled() ?? true) ? 'on' : 'off');
+    this.markActive('regions', regions.on() ? 'on' : 'off');
     this.refreshNotifications().catch(() => {});
   }
 
@@ -139,6 +140,7 @@ export class SettingsMenu {
     this.onPick('lang', code => store.changeLanguage(code));
     this.onPick('mode', mode => { store.setColorScheme(mode); this.markActive('mode', mode); });
     this.onPick('cluster', value => { appContext.mapUtils?.toggleClustering(value === 'on'); this.refresh(); });
+    this.onPick('regions', value => { regions.set(value === 'on'); this.refresh(); });
     this.onPick('nav', service => this.setNavigationService(service));
     this.onPick('push', value => this.setNotifications(value === 'on'));
     this.onPick('action', (action, button) => {

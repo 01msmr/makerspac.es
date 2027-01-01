@@ -31,14 +31,5 @@ export function openAdminTab(win = window) {
   return true;
 }
 
-// „/regio“ im Suchfeld: Regionenmarken (js/map/region-layer.js) ein- bzw. ausschalten; der Schalter steht in der Adresse, also neu laden
-/** @param {unknown} value */
+// „/regio“ im Suchfeld schaltet Länder und Regionen ein bzw. aus, wie der Schalter in den Einstellungen
 export const isRegionCommand = value => /^\/regio\/?$/i.test(String(value ?? '').trim());
-
-/** @param {Pick<Location, 'search' | 'hash' | 'pathname' | 'assign'>} [loc] */
-export function toggleRegions(loc = location) {
-  const params = new URLSearchParams(loc.search);
-  if (params.has('regio')) params.delete('regio'); else params.set('regio', '1');
-  const query = params.toString();
-  loc.assign(loc.pathname + (query ? `?${query}` : '') + loc.hash);
-}

@@ -2,7 +2,7 @@
 // Das Menü selbst (viel DOM) liegt in settings-menu.js und wird erst beim ersten Öffnen geladen.
 
 import { appContext, STORE, tr } from '../shared/app-context.js';
-import { consent } from './datasync.js';
+import { consent, regions } from './datasync.js';
 import { ensureCss } from '../overlay/overlay-loader.js';
 import { showToast } from '../shared/toast.js';
 import { resolveLanguage } from '../shared/i18n.js';
@@ -76,6 +76,7 @@ class DataStore {
     localStorage.removeItem(STORE.scheme);
     localStorage.removeItem(STORE.language);
     localStorage.removeItem(STORE.submitDraft);
+    regions.set(true);
     this.setColorScheme('auto');
     this.changeLanguage(resolveLanguage(null, navigator.languages));
   }

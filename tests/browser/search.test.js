@@ -80,7 +80,8 @@ test('Such-Kopf', { concurrency: 4 }, async t => {
       assert.equal(await page.locator('.filter-pill-clear-all').count(), 0, 'ein Filter (Land): sein × genügt');
       const all = await count(page);
       assert.deepEqual(await page.locator('.active-filters-section [data-category]').evaluateAll(l => l.map(e => e.dataset.category)),
-        ['radius', 'country', 'doorState', 'style', 'weekly', 'workshops', 'bookmarks', 'country']);   // alle Knöpfe, dahinter das gewählte Land
+        ['radius', 'country', 'doorState', 'style', 'weekly', 'workshops', 'bookmarks']);   // alle Knöpfe
+      assert.equal(await page.locator('.region-crumb-current[data-category="country"]').count(), 1, 'dahinter das gewählte Land als Brotkrume');
 
       await page.click(knob('workshops'));
       await option(page, 0).click();

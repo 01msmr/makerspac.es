@@ -1,14 +1,33 @@
 /* layer:app */
 @layer app {
-/* Probe ?regio=1 (js/map/region-layer.js): Länder- und Regionenmarken über Kreisen und Pins; Flaggen aus libs/flag-icons */
-.regio-edge { stroke: var(--text-color); stroke-width: var(--regio-line); stroke-linejoin: round; fill: none; }
+/* Länder und Regionen (js/map/region-layer.js): Marken und Grenzen auf der Karte, Brotkrumen in der Filterzeile; Flaggen aus libs/flag-icons */
+.regio-edge { stroke: var(--region-line); stroke-width: var(--regio-line); stroke-linejoin: round; fill: none; }
 .regio-edge-country { stroke-width: calc(var(--regio-line) * 2); }
+.regio-lead { stroke: var(--text-color); stroke-width: 1.5; stroke-linecap: round; fill: none; }
+/* Langer Name: direkt links an Marke bzw. Flagge, gleich hoch, über allem */
+.regio-name { position: absolute; top: 0; bottom: 0; right: 100%; display: none; align-items: center; white-space: nowrap; padding: 0 var(--sp-6); font: 600 var(--fs-s) var(--font-family); background: var(--text-color); color: var(--dropdown-bg); border-radius: var(--radius-pill) 0 0 var(--radius-pill); pointer-events: none; }
+@media (hover: hover) { .regio-pin:hover .regio-name, .region-crumb:hover > .regio-name { display: flex; } }
+.region-crumb { position: relative; }
 .regio-shape { stroke: none; fill: var(--space-hover-fill); fill-opacity: var(--op-faint); }
 .regio-pin { position: absolute; display: flex; width: max-content; transform: translate(-50%, -50%); filter: drop-shadow(var(--shadow-s)); cursor: pointer; }
 .regio-pin .regio-badge { box-sizing: border-box; width: 32px; height: 22px; background-size: cover; border: 1px solid var(--text-color); }
 .regio-code { display: block; font-size: var(--fs-s); font-style: normal; line-height: 20px; text-align: center; background: var(--dropdown-bg); color: var(--text-color); }
 .regio-pin .regio-code { background: var(--dropdown-bg); font-size: var(--fs-m); }
 .regio-count { box-sizing: border-box; height: 22px; line-height: 22px; min-width: 1.35rem; padding: 0 var(--sp-4) 0 var(--sp-2); border-radius: 0 var(--radius-pill) var(--radius-pill) 0; font-size: var(--fs-s); text-align: center; background: var(--text-color); color: var(--dropdown-bg); }
-.regio-tip { font-size: var(--fs-l); color: var(--text-color); background: var(--dropdown-bg); border: var(--dropdown-line); }
-.filter-pill .regio-code, .mf-chip .regio-code { background: none; color: inherit; }
+.regio-on .marker-cluster { filter: opacity(var(--op-muted)); }   /* Kreise treten hinter die Marken zurück */
+.regio-on .marker-cluster:hover { filter: none; }
+.regio-area { cursor: pointer; }
+/* Brotkrumen: eckig und hell, damit sie sich von den runden, dunklen Filter-Chips klar unterscheiden */
+.region-crumbs { display: flex; align-items: center; gap: var(--sp-4); }
+.region-crumb { display: flex; align-items: center; height: 28px; padding: 0 var(--sp-6); font: 600 var(--fs-s) var(--font-family); color: var(--text-color); background: var(--dropdown-bg); border: 1px solid var(--text-color); border-radius: var(--radius-mini); cursor: pointer; }
+.region-crumb .fi, .filter-popover-item .regio-badge { width: 20px; height: 15px; flex: none; }
+.filter-popover-item .regio-code { width: 26px; height: auto; line-height: 16px; border: 1px solid currentColor; background: none; color: inherit; font-size: var(--fs-xs); display: inline-block; text-align: center; }
+.region-crumb-step { color: var(--dropdown-bg); font-size: var(--fs-m); }
+.region-crumb-current { padding: 0; cursor: default; }
+.region-crumb-current button { height: 100%; padding: 0 var(--sp-6); font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+.region-crumb-current .region-crumb-x { position: relative; border-left: 1px solid var(--text-color); }
+.region-crumb-more { opacity: var(--op-secondary); }
+@media (hover: hover) { .region-crumb-x:hover > .chip-tip, .region-crumb-x:focus-visible > .chip-tip { opacity: 1; visibility: visible; } }
+.region-crumb-x > .chip-tip { right: 0; }
+.region-crumb-x > .chip-tip::after { right: 2px; }
 }

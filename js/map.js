@@ -6,13 +6,13 @@
 
 import { statusColorVar } from './shared/colours.js';
 import { COUNTRY } from './shared/place.js';
-import { isTouch } from './shared/layout-mode.js';
+import { isTouch, DOUBLE_TAP_MS } from './shared/layout-mode.js';
 import { appContext } from './shared/app-context.js';
 import { bookmarkManager } from './data/bookmark-manager.js';
 import AppConfig from './shared/config.js';
 import { fetchEarly } from './data/data-preload.js';
 import { dataStore } from './settings/data-store.js';
-import { consent } from './settings/datasync.js';
+import { consent, regions } from './settings/datasync.js';
 import { initKeyboard } from './shared/keyboard.js';
 import { errorMonitor } from './shared/error-monitor.js';
 import { I18n } from './shared/i18n.js';
@@ -31,7 +31,6 @@ import { loadMaplibreIfNeeded } from './map/tile-loader.js';
 import { zoomManager } from './map/zoom-manager.js';
 
 const MARKERS_PER_FRAME = 50;
-const REGIONS = new URLSearchParams(location.search).has('regio');   // Probe: Regionenmarken (/regio leitet hierher um, .htaccess)
 
 errorMonitor.init();
 initKeyboard();
@@ -131,7 +130,9 @@ const init = async () => {
     initGestures(map, appContext.clusterGroup);
     initMapButtons(map);
     loadExtrasWhenIdle();
-    if (REGIONS) appContext.waitFor('app').then(() => import('./map/region-layer.js')).then(({ initRegions }) => initRegions(appContext, { countries: COUNTRY, openGroup, touch: isTouch(), recordStep, css: ensureCss('css/regions.css') })).catch(error => console.warn('Regionen:', error));
+    appContext.waitFor('app').then(() => import('./map/region-layer.js')).then(({ initRegions }) => initRegions(appContext, {
+      countries: COUNTRY, openGroup, recordStep, touch: isTouch(), delay: DOUBLE_TAP_MS, enabled: regions.on, toggle: () => regions.set(!regions.on()), css: ensureCss('css/regions.css'),
+    })).catch(error => console.warn('Regionen:', error));
   } catch (error) {
     console.error('⛔ A critical error occurred during app initialization:', error);
     loadMaplibreIfNeeded().catch(() => {}); // ohne Pins kommt das Gate nie → Kacheln trotzdem laden

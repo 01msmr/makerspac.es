@@ -96,6 +96,10 @@ export const menuHtml = t => [
     { data: 'data-cluster="on"', icon: 'fas fa-circle-nodes', key: 'clusteringOn', pos: 'bottom' },
     { data: 'data-cluster="off"', icon: 'fas fa-location-dot', key: 'clusteringOff' },
   ]),
+  row(t, 'fa-map', 'regions', [
+    { data: 'data-regions="on"', icon: 'fas fa-map', key: 'regionsOn', pos: 'bottom' },
+    { data: 'data-regions="off"', icon: 'fas fa-xmark', key: 'regionsOff' },
+  ]),
   row(t, 'fa-route', 'mapService', [
     { data: 'data-nav="osm"', icon: 'fas fa-map', name: 'OpenStreetMap', pos: 'bottom' },
     { data: 'data-nav="google"', icon: 'fab fa-google', name: 'Google Maps', pos: 'bottom' },

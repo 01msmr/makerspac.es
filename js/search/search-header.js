@@ -6,7 +6,7 @@
 /** @typedef {import('../shared/types.js').MakerSpace} MakerSpace */
 
 import { appContext, tr } from '../shared/app-context.js';
-import { isAdminCommand, openAdminTab, isRegionCommand, toggleRegions, matchCommands } from './commands.js';
+import { isAdminCommand, openAdminTab, isRegionCommand, matchCommands } from './commands.js';
 import { CategoryBar } from './category-bar.js';
 import { CategoryFilters } from './category-filters.js';
 import { isMobileUI, isPhone, isTouch, DOUBLE_TAP_MS } from '../shared/layout-mode.js';
@@ -119,7 +119,7 @@ export class SearchHeader {
   _onInput() {
     // „/admin“: Admin-Review sofort in neuem Tab (wie „/demo“, ohne Enter). Geblockt → Text bleibt, Enter öffnet (handleGlobalKeydown)
     if (isAdminCommand(this.searchBar.value) && openAdminTab()) { this.clearSearch(); return; }
-    if (isRegionCommand(this.searchBar.value)) { this.clearSearch(); toggleRegions(); return; }
+    if (isRegionCommand(this.searchBar.value)) { this.clearSearch(); appContext.regions?.toggle(); return; }
     const value = this.searchBar.value;
     if (matchCommands(value).length) { this.offerPlaces(); return; }   // angefangener Befehl: Auswahl am Feld, keine Suche, die Karte bleibt
     this.handleSearchInput();

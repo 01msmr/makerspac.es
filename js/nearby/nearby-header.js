@@ -93,9 +93,7 @@ export class NearbyHeader {
         if (!map._popup?.isOpen() && !classList.contains('leaflet-marker-icon')) this.reactivate();   // mit offenem Popup schließt der Tipp nur das
         return;
       }
-      if (isPhone()) return;   // Handy: ein neuer Umkreis nur durch langes Tippen; die Karte bleibt für Popups und Verschieben frei
-      if (classList.contains('leaflet-container') || classList.contains('maplibregl-canvas')) showAt(e);
-      else this.hide();
+      // Ein neuer Umkreis nur per Rechtsklick, langem Tippen oder Knopf; der einfache Klick gehört Popups und Regionen
     });
 
     if (isTouch()) {

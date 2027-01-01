@@ -1,10 +1,10 @@
-// Probe ?regio=1: Gruppen und Platzregel der Länder-/Regionenmarken (ohne Karte)
+// Länder und Regionen: Gruppen und Platzregel der Länder-/Regionenmarken (ohne Karte)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { borderPoints, groupsOf, layoutOf } from '../js/map/region-layer.js';
+import { borderPoints, contains, groupsOf, layoutOf } from '../js/map/region-layer.js';
 import { COUNTRY } from '../js/shared/place.js';
-import { isRegionCommand, toggleRegions } from '../js/search/commands.js';
+import { isRegionCommand } from '../js/search/commands.js';
 
 const space = (ID, country, region, lat, long) => ({ ID, region, loc: { country, lat, long } });
 const spaces = [space(1, 'Germany', 'DE-BY', 48, 11), space(2, 'Germany', 'DE-HH', 53.5, 10), space(3, 'Germany', 'DE-BE', 52.5, 13.4), space(4, 'Austria', 'AT-9', 48.2, 16.4)];
@@ -32,11 +32,8 @@ test('die Namensdatei geht mit online (publish-live.sh GENERATED)', () => {
   assert.match(readFileSync('tools/publish-live.sh', 'utf8'), /^GENERATED=\([^)]*data\/region-names\.json/m);
 });
 
-test('„/regio“ im Suchfeld schaltet um und behält die übrige Adresse', () => {
+test('„/regio“ im Suchfeld wird als Befehl erkannt', () => {
   assert.ok(isRegionCommand(' /Regio ') && !isRegionCommand('regio'));
-  const go = search => { let to; toggleRegions({ pathname: '/', search, hash: '#/germany', assign: u => { to = u; } }); return to; };
-  assert.equal(go(''), '/?regio=1#/germany');
-  assert.equal(go('?regio=1'), '/#/germany');
 });
 
 test('Haben die Länder keinen Platz, steht eine Europa-Marke für alle, auch Nicht-EU', () => {
@@ -56,4 +53,21 @@ test('Die betretene Ebene zeigt ihre Kinder auch eng; Übersee zählt nicht zu d
   assert.ok(at('DE').some(code => code.startsWith('DE-')));
   const ring = (long, lat) => [[long, lat], [long + 1, lat + 1]];
   assert.deepEqual(borderPoints([{ type: 'MultiPolygon', coordinates: [[ring(2, 46)], [ring(-61, 4)]] }]), [[46, 2], [47, 3]]);
+});
+
+test('Fläche: innen, außen, Loch; ausweichen nur, wo erlaubt', () => {
+  const square = (a, b) => [[a, a], [b, a], [b, b], [a, b]];
+  const shape = { type: 'Polygon', coordinates: [square(0, 10), square(4, 6)] };
+  assert.ok(contains(shape, { lat: 2, lng: 2 }) && !contains(shape, { lat: 5, lng: 5 }) && !contains(shape, { lat: 12, lng: 2 }));
+  const circle = { x: 0, y: 0, w: 40, h: 40 };
+  const placed = layoutOf(groupsOf(spaces, COUNTRY), () => ({ x: 0, y: 0 }), [circle], null, { inside: () => false, outside: () => false });
+  assert.ok(placed.every(item => item.x === 0 && item.y === 0));
+});
+
+test('Gebiet kleiner als die Marke: sie steht außen, mit Pfeilziel; die kleine Fläche bleibt frei', () => {
+  const area = { x: 0, y: 0, w: 20, h: 20 };
+  const outside = (group, box) => Math.abs(box.x) > (area.w + box.w) / 2 || Math.abs(box.y) > (area.h + box.h) / 2;
+  const [mark] = layoutOf(groupsOf([spaces[0]], COUNTRY), () => ({ x: 0, y: 0 }), [], null, { area: () => area, outside });
+  assert.deepEqual(mark.anchor, { x: 0, y: 0 });
+  assert.ok(outside(null, mark));
 });

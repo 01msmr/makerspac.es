@@ -528,6 +528,11 @@ class MobileFilterUI {
     const categories = { circle: { icon: 'fas fa-circle' }, ...this.getCategories() };
     const activeEntries = Object.keys(categories).flatMap(key =>
       (appContext.searchHeader?.filters.active(key) ?? []).map(val => ({ key, cfg: categories[key], val })));
+    const crumbs = appContext.regions?.crumbs() ?? null;
+    if (crumbs) for (let i = activeEntries.length - 1; i >= 0; i--) {
+      const { key } = activeEntries[i];
+      if (key === 'country' || (key === 'circle' && appContext.searchFilter?.circle?.mark)) activeEntries.splice(i, 1);   // stehen in den Brotkrumen
+    }
     const rank = (/** @type {{ key: string, val: string }} */ e) => appContext.searchHeader?.filters.rank(e.key, e.val) ?? 0;
     activeEntries.sort((a, b) => rank(a) - rank(b));   // Land vorn, Neues rechts (category-filters.js)
 
@@ -536,7 +541,7 @@ class MobileFilterUI {
     const slider = near?.panel.el;   // der Regler bleibt stehen (ein Finger kann gerade an ihm ziehen), alles andere wird neu gebaut
     const empty = () => [...bar.children].forEach(child => { if (child !== slider) child.remove(); });
     // Handy: Die Eingabezeile ist zu, der Suchbegriff steht deshalb als Pille in der Leiste (Tablet: er steht sichtbar im Suchfeld)
-    if ((!activeEntries.length && !near && !offer) || !isMobileUI()) {
+    if ((!activeEntries.length && !near && !offer && !crumbs) || !isMobileUI()) {
       bar.classList.remove('is-shown');
       empty();
     } else {
@@ -569,6 +574,8 @@ class MobileFilterUI {
       }
 
       if (slider && activeEntries.length) bar.append(Object.assign(document.createElement('span'), { className: 'mf-row-break' }));   // weitere Filter darunter
+
+      if (crumbs) bar.append(crumbs);
 
       activeEntries.forEach(({ key, cfg, val }) => {
         const statusClass = key === 'doorState' || key === 'circle' ? ` mf-chip-${val}` : '';

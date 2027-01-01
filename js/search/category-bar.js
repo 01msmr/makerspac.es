@@ -63,6 +63,54 @@ export function valueHtml(key, value, categoryIcon, flagClass = 'flag-in-pill') 
   return `<i class="${(key !== 'weekly' && appContext.searchHeader?.filters.icon(key, value)) || categoryIcon}"></i>`;
 }
 
+/** Das Auswahlfenster an einer Pille; zweiter Klick auf dieselbe schließt
+ *  @param {HTMLElement} anchor @param {string} key @param {{ html: string, active: boolean, pick: () => void }[]} entries */
+function openPopover(anchor, key, entries) {
+  const wasOpen = document.querySelector(`.filter-popover[data-pill-category="${key}"]`);
+  document.querySelectorAll('.filter-popover').forEach(p => p.remove());
+  if (wasOpen) return;
+  const popover = element('div', 'filter-popover');
+  popover.dataset.pillCategory = key;
+  for (const { html, active, pick } of entries) {
+    const item = element('div', `filter-popover-item${active ? ' active' : ''}`, () => { pick(); popover.remove(); });
+    item.innerHTML = html;
+    asButton(item, { pressed: active });
+    popover.appendChild(item);
+  }
+  document.body.appendChild(popover);
+  placeAt(popover, anchor);
+  closeOnOutsideClick(popover, anchor);
+  arrowKeys(popover, () => { popover.remove(); anchor.focus(); });
+  if (anchor.matches(':focus-visible')) /** @type {HTMLElement} */ (popover.querySelector('.active') ?? popover.firstElementChild).focus();   // mit der Tastatur geöffnet
+}
+
+/** @param {HTMLElement} popover @param {HTMLElement} pill */
+function placeAt(popover, pill) {
+  const rect = pill.getBoundingClientRect();
+  popover.style.setProperty('--at-w', `${rect.width}px`);
+  // Bei left/top 0 messen (CSS), sonst drückt der rechte Rand das Popover zusammen
+  const pos = placePopover(rect, { width: popover.offsetWidth, height: popover.offsetHeight },
+    { width: document.documentElement.clientWidth, height: window.innerHeight });
+  popover.style.setProperty('--at-x', `${pos.left}px`);
+  popover.style.setProperty('--at-y', `${pos.top}px`);
+  popover.style.setProperty('--list-h', `${pos.maxHeight}px`);
+}
+
+/** @param {HTMLElement} popover @param {HTMLElement} pill */
+function closeOnOutsideClick(popover, pill) {
+  // In der Erfassungsphase: greift auch, wo ein Knopf den Klick für sich behält (andere Pille, ×, Überschriften); auch Blättern in der Liste schließt
+  const events = ['click', 'wheel'];
+  const onAct = (/** @type {Event} */ e) => {
+    const target = /** @type {Element} */ (e.target);
+    if (popover.isConnected && (popover.contains(target) || pill.contains(target))) return;
+    events.forEach(type => document.removeEventListener(type, onAct, true));
+    if (!popover.isConnected) return;   // schon geschlossen (Pille oder Auswahl)
+    popover.remove();
+    if (e.type === 'click' && !target.closest('.active-filters-section, input')) this.o.focusSearch();
+  };
+  events.forEach(type => document.addEventListener(type, onAct, { capture: true, passive: true }));
+}
+
 export class CategoryBar {
   /**
    * @param {{ filters: import('./category-filters.js').CategoryFilters, before: HTMLElement,
@@ -75,6 +123,11 @@ export class CategoryBar {
     import('./pill-motion.js').then(m => { this.motion = m; });
   }
 
+  /** Auswahlfenster und Lösch-Sprechblase auch für die Brotkrumen (region-layer.js, importfrei) */
+  popover = openPopover;
+  placeAt = placeAt;
+  removeTip = removeTip;
+
   /** Leiste neu aufbauen (nach jeder Änderung von Auswahl, Sprache oder Favoriten) */
   render() {
     const { filters, before, onClearAll } = this.o;
@@ -86,9 +139,11 @@ export class CategoryBar {
     const bar = element('div', 'active-filters-section');
     const categories = [...this.extra, ...BAR];
     // zweite Zeile: je gewähltem Wert ein Kreis, der Umkreis mit Ort und km als Text; die Merkliste schaltet oben an ihrem Platz
-    const active = categories.filter(c => c.key !== 'bookmarks').flatMap(category => filters.active(category.key)
+    const crumbs = appContext.regions?.crumbs() ?? null;   // Länder und Regionen: eine Brotkrumen-Zeile statt ihrer Chips
+    const chosen = categories.filter(c => c.key !== 'bookmarks' && !(crumbs && c.key === 'country'));
+    const active = chosen.flatMap(category => filters.active(category.key)
       .map(value => (category.key === 'radius' ? this.pill(category) : this.chip(category, value))));
-    if (filters.active('circle').length) active.push(this.circlePill());
+    if (filters.active('circle').length && !(crumbs && appContext.searchFilter?.circle?.mark)) active.push(this.circlePill());
     active.sort((a, b) => filters.rank(a.dataset.category ?? '', a.dataset.value) - filters.rank(b.dataset.category ?? '', b.dataset.value));
     active.forEach(pill => { pill.dataset.anim = `${pill.dataset.category}:${pill.dataset.value ?? ''}`; });
     // erste Zeile: die Knöpfe, immer alle am selben Platz
@@ -102,8 +157,9 @@ export class CategoryBar {
         clearAll.innerHTML = `<i class="${ICONS.close}"></i>`;
         active.unshift(clearAll);
       }
-      rows.push(active);
     }
+    if (crumbs) active.unshift(crumbs);
+    if (active.length) rows.push(active);
     rows.forEach((row, n) => {
       if (n) bar.append(element('div', 'filter-row-break'));
       row.forEach((pill, i) => { pill.dataset.microtipPosition = i < 3 ? 'top-right' : 'top-left'; bar.append(pill); });
@@ -175,27 +231,9 @@ export class CategoryBar {
 
   /** @param {HTMLElement} pill @param {string} key */
   togglePopover(pill, key) {
-    const wasOpen = document.querySelector(`.filter-popover[data-pill-category="${key}"]`);
-    document.querySelectorAll('.filter-popover').forEach(p => p.remove());
-    if (wasOpen) return;   // zweiter Klick auf dieselbe Pille schließt
-
     const { filters, focusSearch } = this.o;
-    const popover = element('div', 'filter-popover');
-    popover.dataset.pillCategory = key;
-    const choose = (/** @type {() => void} */ action) => () => { action(); popover.remove(); focusSearch(); };
-
     const active = filters.active(key);
-    filters.options(key).forEach(option => {
-      const item = element('div', `filter-popover-item${active.includes(option) ? ' active' : ''}`, choose(() => filters.toggle(key, option)));
-      item.innerHTML = this.optionHtml(key, option);
-      asButton(item, { pressed: active.includes(option) });
-      popover.appendChild(item);
-    });
-    document.body.appendChild(popover);
-    this.placeAt(popover, pill);
-    this.closeOnOutsideClick(popover, pill);
-    arrowKeys(popover, () => { popover.remove(); pill.focus(); });
-    if (pill.matches(':focus-visible')) /** @type {HTMLElement} */ (popover.querySelector('.active') ?? popover.firstElementChild).focus();   // mit der Tastatur geöffnet
+    openPopover(pill, key, filters.options(key).map(option => ({ html: this.optionHtml(key, option), active: active.includes(option), pick: () => { filters.toggle(key, option); focusSearch(); } })));
   }
 
   /** @param {string} key @param {string} option */
@@ -215,32 +253,5 @@ export class CategoryBar {
       : filters.icon(key, option) || (key === 'weekly' ? 'fas' : null);              // andere Tage: nur der Platz dafür
     const name = isToday ? ` role="img" aria-label="${tr('weekly.today')}"` : '';   // Vorleseprogramme
     return (icon ? `<i class="${icon}"${name} style="margin-right: 8px; width: 20px; text-align: center;"></i>` : '') + label;
-  }
-
-  /** @param {HTMLElement} popover @param {HTMLElement} pill */
-  placeAt(popover, pill) {
-    const rect = pill.getBoundingClientRect();
-    popover.style.setProperty('--at-w', `${rect.width}px`);
-    // Bei left/top 0 messen (CSS), sonst drückt der rechte Rand das Popover zusammen
-    const pos = placePopover(rect, { width: popover.offsetWidth, height: popover.offsetHeight },
-      { width: document.documentElement.clientWidth, height: window.innerHeight });
-    popover.style.setProperty('--at-x', `${pos.left}px`);
-    popover.style.setProperty('--at-y', `${pos.top}px`);
-    popover.style.setProperty('--list-h', `${pos.maxHeight}px`);
-  }
-
-  /** @param {HTMLElement} popover @param {HTMLElement} pill */
-  closeOnOutsideClick(popover, pill) {
-    // In der Erfassungsphase: greift auch, wo ein Knopf den Klick für sich behält (andere Pille, ×, Überschriften); auch Blättern in der Liste schließt
-    const events = ['click', 'wheel'];
-    const onAct = (/** @type {Event} */ e) => {
-      const target = /** @type {Element} */ (e.target);
-      if (popover.isConnected && (popover.contains(target) || pill.contains(target))) return;
-      events.forEach(type => document.removeEventListener(type, onAct, true));
-      if (!popover.isConnected) return;   // schon geschlossen (Pille oder Auswahl)
-      popover.remove();
-      if (e.type === 'click' && !target.closest('.active-filters-section, input')) this.o.focusSearch();
-    };
-    events.forEach(type => document.addEventListener(type, onAct, { capture: true, passive: true }));
   }
 }

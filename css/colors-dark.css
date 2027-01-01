@@ -48,6 +48,7 @@
   --filter-idle-bg: var(--grey-27); --filter-idle-text: var(--grey-67);
   --filter-grid: var(--grey-33); --filter-head-bg: var(--grey-27); --filter-head-bg-set: var(--grey-47);
   --attribution-bg: rgba(26, 26, 26, 0.8); --attribution-text: var(--grey-67); --attribution-link: var(--space-hover);
+  --region-line: var(--grey-67);
   --btn-primary: var(--space-hover-fill); --veil-surface: linear-gradient(rgb(255 255 255 / .2), rgb(255 255 255 / .2));
   --brand-text: var(--space-hover); --shot-light: none; --shot-dark: block;
 }

@@ -13,6 +13,7 @@ export const STORE = Object.freeze({
   scheme:    'color-scheme',
   bookmarks: 'makerspace_bookmarks',
   push:      'pushEnabled',
+  regions:   'regions',
   adminPat:  'admin-pat',
   submitDraft: 'submit-draft',
 });
@@ -65,7 +66,7 @@ export class AppContext extends EventTarget {
   /** @type {import('../nearby/nearby-header.js').NearbyHeader | null} */ nearbyHeader = null;
   /** @type {import('../search/mobile-filter.js').MobileFilterUI | null} */ mobileFilterUI = null;
   /** @type {import('./routing.js').RoutingManager | null} */ routingManager = null;
-  /** Nur mit ?regio=1 (region-layer.js) @type {{ up: () => void } | null} */ regions = null;
+  /** Länder und Regionen (region-layer.js, nachgeladen) @type {{ up: () => void, crumbs: () => HTMLElement | null, toggle: () => void } | null} */ regions = null;
 
   // ─── Lifecycle ────────────────────────────────────────────────────────────
   /** @type {AppPhase} */
