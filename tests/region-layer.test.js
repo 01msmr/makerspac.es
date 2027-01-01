@@ -100,3 +100,16 @@ test('Name in der Fläche: so groß wie möglich, ausweichend, nie kleiner als l
   assert.ok(half.size < free.size && half.x < 100);
   assert.equal(fitLabel(box, 4, () => false).size, 16);
 });
+
+test('Außen: höchstens kurz und seitlich; ohne Platz keine Marke, und keine verdeckt eine andere', () => {
+  const area = { x: 0, y: 0, w: 20, h: 20 }, one = groupsOf([spaces[0]], COUNTRY);
+  const far = layoutOf(one, () => ({ x: 0, y: 0 }), [], null, { area: () => area, outside: (g, box) => Math.abs(box.x) > 400 });
+  assert.ok(far[0].hidden && !far[0].anchor);
+  const heap = layoutOf(groupsOf(spaces, COUNTRY), () => ({ x: 0, y: 0 }), [], null, { inside: () => false, outside: () => false });
+  assert.equal(heap.filter(m => !m.hidden).length, 1);
+});
+
+test('Beim Verschieben: Marken nur für Flächen im Bild', () => {
+  const marks = layoutOf(groupsOf(spaces, COUNTRY), () => ({ x: 0, y: 0 }), [], null, { where: group => (group.code === 'AT' ? null : { x: 0, y: 0 }) });
+  assert.deepEqual(marks.map(m => m.group.code), ['DE']);
+});

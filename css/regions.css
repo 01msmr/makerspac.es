@@ -14,9 +14,15 @@
 .regio-title { position: absolute; transform: translate(-50%, -50%); width: max-content; font-size: var(--regio-title-size, var(--fs-xl)); line-height: 1.1; font-weight: 600; color: var(--text-color); text-shadow: 0 0 var(--sp-4) var(--dropdown-bg), 0 0 var(--sp-2) var(--dropdown-bg); pointer-events: none; }   /* Ausnahme: Größe nach der Fläche (fitLabel) */
 .regio-title.is-leaving { opacity: 0; transition: opacity var(--dur-fast) ease-in var(--dur-base); }   /* Fahrt 0,6 s: ab der Hälfte */
 .regio-tail { position: absolute; left: 100%; top: 50%; width: 1px; height: 1px; overflow: visible; pointer-events: none; fill: var(--text-color); }
-/* Unter der Maus wie bei der Liste: gerade Kante, der Schweif öffnet sich auf die volle Höhe */
-.regio-pin:hover:has(.regio-tail) .regio-count { border-radius: 0; }
-.regio-pin:hover .regio-tail-fill { scale: 1 1.57; }
+/* Mit Schweif keine Rundung: er setzt in voller Höhe an der geraden Kante an, wie bei der Liste */
+.regio-pin:has(.regio-tail) .regio-count { border-radius: 0; }
+.regio-zooming .regio-tail { visibility: hidden; }
+/* Gespiegelt (Ziel links von der Marke): Anzahl, Schweif und Linie links, der lange Name rechts */
+.regio-pin.is-mirrored { flex-direction: row-reverse; }
+.is-mirrored .regio-count { border-radius: var(--radius-pill) 0 0 var(--radius-pill); padding: 0 var(--sp-2) 0 var(--sp-4); }
+.is-mirrored .regio-name { right: auto; left: 100%; border-radius: 0 var(--radius-pill) var(--radius-pill) 0; }
+.is-mirrored .regio-tail { left: auto; right: 100%; transform: scaleX(-1); }
+.regio-pin.is-mirrored:has(.regio-tail) .regio-count { border-radius: 0; }
 .regio-tail-line { fill: none; stroke: var(--text-color); stroke-width: 2; }
 /* Langer Name: direkt links an Marke bzw. Flagge, gleich hoch, über allem */
 .regio-name { position: absolute; top: 0; bottom: 0; right: 100%; display: none; align-items: center; white-space: nowrap; padding: 0 var(--sp-6); font: 600 var(--fs-s) var(--font-family); background: var(--text-color); color: var(--dropdown-bg); border-radius: var(--radius-pill) 0 0 var(--radius-pill); pointer-events: none; }
