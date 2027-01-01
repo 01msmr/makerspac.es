@@ -81,7 +81,6 @@
 | `map-gestures.js` | Klick/Rechtsklick ins Leere schließt das Popup (Touch: erst, wenn innerhalb 0,3 s kein zweiter Tipp folgt; `popupdismiss`/`popupstay` lassen das Popup solange schon schrumpfen) und meldet `singletap` für „In der Nähe“; Touch: Doppeltippen (1 Finger hinein, 2 heraus); Doppeltippen und ziehen zoomt stufenlos (runter hinein) | `initGestures` |
 | `map-buttons.js` | Knopf „‹“ (Phone unten links in der Karte, Desktop neben dem Zahnrad): nach dem Verschieben zurück zum Ausschnitt, sonst einen Kreis zurück (Ausschnitt + Liste; Verlauf gilt nur, solange Kreis und Filter unverändert sind; `map-clusters.js` meldet jeden Schritt an `recordStep`, Esc ruft `stepBack`), Logo-Klick setzt alles zurück | `initMapButtons`, `recordStep`, `stepBack` |
 | `marker-state.js` | Leaf: Zustand je Pin (Hover am Pin/Listeneintrag, Timer); `onChange` → Pin-Größe | `markerStateManager` |
-| `pin-halo.js` | Schein um den Pin ab Stadt-Zoom (eigene Ebene unter Pins und Linie) | `withHalo`, `initPinHalo` |
 | `connection-line.js` | Schweif und Linie vom überfahrenen Listeneintrag, sonst vom Eintrag des fest offenen Popups (`setSticky`, dort gehen ↑/↓ weiter), zum Pin (ein SVG: Fläche + Strich); folgt der Karte selbst, beim Wechsel des Eintrags sitzt der Schweif sofort dort, das Pin-Ende gleitet zum nächsten Pin (`glideRest`: so lange wartet `listing-core` mit dem Popup) (Desktop) | `initConnectionLine` (legt `linePane` an), `connect`, `disconnect`; `tailPath`, `linePath`, `guidePoints` (rein, getestet) |
 | `app-context.js` | Lifecycle-Phasen, Shared State; `tr()` = Text aus lang.json (keine Ersatztexte im Code) | `appContext` (import) |
 | `main.js` | Orchestrierung, Leaflet-Icons, Module verknüpfen | `initApp()`, `appContext.mobileFilterUI`, `appContext.nearbyHeader` |
@@ -355,19 +354,16 @@ Eigene `window`-Variablen gibt es nur noch eine: `window.app` = `appContext`, f�
 (Wächter `tests/no-globals.test.js`). Die Typprüfung (`jsconfig.json`, `globals.d.ts`) meldet nichts und muss bei null bleiben (`tests/typecheck.test.js`) — sie findet
 umbenannte oder vergessene Felder, bevor jemand sie im Browser bemerkt.
 
-### Schein um den Pin (Halo), Pins, Umkreis und Linie: die Ebenen
+### Pins, Umkreis und Linie: die Ebenen
 | Ebene | z-index | Inhalt |
 |---|---|---|
-| Leaflets Schatten-Ebene | 500 | Schein (`pin-halo.js`) |
 | Leaflets Pin-Ebene | 600 | Pins und Kreise |
 | `nearby` | 640 | Suchkreis „In der Nähe“ (`nearby-circle.js`): über Pins und Kreisen |
 | `linePane` | 645 | Linie zwischen Listeneintrag und Pin mit Schweif (`connection-line.js`) |
 | `linePinPane` | 648 | der Pin, an dem die Linie gerade endet; ohne Linie ist er zurück in der Pin-Ebene |
 | Schilder, Popups | 650, 700 | Namensliste am Kreis, Popup und Namensschild |
 
-- **Schein:** `withHalo(icon)` gibt ihn als Leaflet-Schatten mit (`icon.createShadow`), ein SVG-Kreis mit Verlauf, 220 px, mittig hinter dem Pin-Kopf (Lage: `.pin-halo-box` in `main-layout.css`). Früher steckte er im Pin-SVG und lag damit über der Linie und über Nachbar-Pins. **SVG statt CSS-Verlauf:** ein `span` mit `z-index:-1`, Farbfunktion im Verlauf und `visibility`-Übergang war auf iOS-Safari nicht zu sehen.
-- Farbe `--pin-halo-color` (hell 25 % Schwarz, dunkel 25 % Weiß), Deckkraft je Stützstelle aus `haloOpacity` (Smoothstep 0,7 → 0, ohne Knick). Sichtbar nur mit `.halo-on` am Karten-Container: `initPinHalo` schaltet bei `zoomend` ab `haloMinZoom` (14, wie `disableClusteringAtZoom`). Einblenden 0,8 s, Ausblenden 0,4 s. Beim Farbwechsel des Pins bleibt das Element.
-- **Pin-Transparenz** (`AppConfig.settings.pinOpacity`) steckt als `<g opacity>` im Pin-SVG, nicht als `opacity`-Option am `L.marker`: die gäbe Leaflet auch an den Schein weiter. Die weiße 1-px-Kontur liegt ebenfalls im Pin-SVG.
+- **Pin-Transparenz** (`AppConfig.settings.pinOpacity`) steckt als `<g opacity>` im Pin-SVG, nicht als `opacity`-Option am `L.marker`. Die weiße 1-px-Kontur liegt ebenfalls im Pin-SVG.
 
 ### Linie vom Listeneintrag zum Pin (`connection-line.js`, Desktop)
 Früher vier Teile (Eintrag, zwei SVG-Schweife, SVG-Linie), heute zwei: der Eintrag und **ein** `<svg class="connection-line">` in `linePane` mit zwei Pfaden: der Schweif als gefüllte Fläche, die Linie als Strich (`stroke-width` = Liniendicke, Farbe über `currentColor`).

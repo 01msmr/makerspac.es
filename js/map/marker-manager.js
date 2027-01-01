@@ -21,7 +21,6 @@ import { consent } from '../settings/datasync.js';
 import { markerStateManager } from './marker-state.js';
 import { buildPopupHTML } from './popup-builder.js';
 import { spotKey, idsOf, statusSpace } from '../data/same-spot.js';
-import { initPinHalo } from './pin-halo.js';
 import { initConnectionLine } from './connection-line.js';
 import { adjustPopupPosition } from './popup-place.js';
 import { onRealHover } from '../shared/pointer.js';
@@ -478,7 +477,6 @@ export function initMarkerManager({ map: mapInstance, icons: iconsRef }) {
   map = mapInstance;
   icons = iconsRef;
 
-  initPinHalo(map);
   initConnectionLine(map);
   // Fährt die Karte zum Pin (Adresse, Listenklick, Zoom), passt die beim Öffnen gewählte Verschiebung nicht mehr → neu einpassen.
   // Nach dem Ziehen von Hand nicht: das Popup soll dort bleiben, wo man es hingeschoben hat.

@@ -4,7 +4,6 @@
 import { asButton } from './shared/keyboard.js';
 import { ensureCss } from './overlay/overlay-loader.js';
 import AppConfig, { createLeafletIcon, useEvenPopupWidth } from './shared/config.js';
-import { withHalo } from './map/pin-halo.js';
 import { ListingCore } from './search/listing-core.js';
 import { SearchFilter } from './search/search-filter.js';
 import { SearchHeader } from './search/search-header.js';
@@ -42,15 +41,15 @@ const CONFIG = AppConfig;
     useEvenPopupWidth();
     LeafletIcons = {
       // Standard Icon (Dark Mode aware)
-      defaultIcon: withHalo(createLeafletIcon(CONFIG.getDefaultIconColor())),
+      defaultIcon: createLeafletIcon(CONFIG.getDefaultIconColor()),
 
       // Highlight Icon: gleiche Farbe wie das Standard-Icon → dasselbe Objekt (setIcon erkennt „unverändert“, kein Neuaufbau)
       get highlightIcon() { return this.defaultIcon; },
 
       // Status Icons
-      greenIcon: withHalo(createLeafletIcon(CONFIG.colours.open)),
-      redIcon: withHalo(createLeafletIcon(CONFIG.colours.closed)),
-      unknownStatusIcon: withHalo(createLeafletIcon(CONFIG.colours.unknown))
+      greenIcon: createLeafletIcon(CONFIG.colours.open),
+      redIcon: createLeafletIcon(CONFIG.colours.closed),
+      unknownStatusIcon: createLeafletIcon(CONFIG.colours.unknown)
     };
 
     return LeafletIcons;

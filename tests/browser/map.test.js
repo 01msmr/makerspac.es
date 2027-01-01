@@ -680,14 +680,6 @@ test('Karte', { concurrency: 4 }, async t => {
         assert.deepEqual(rows[0], rows[1], service);
         assert.equal(rows[0].align, 'left');
       }
-      await until(async () => assert.equal(await page.evaluate(id => getComputedStyle(window.app.markerById.get(id)._shadow.querySelector('.pin-halo')).opacity, id), '1', 'Schein bei hohem Zoom'));
-      const layers = await page.evaluate(id => {
-        const pin = window.app.markerById.get(id), level = el => Number(getComputedStyle(el.closest('.leaflet-pane:not(svg)')).zIndex), centre = el => { const box = el.getBoundingClientRect(); return [box.left + box.width / 2, box.top]; };
-        const head = pin._icon.querySelector('svg').getBoundingClientRect(), halo = pin._shadow.getBoundingClientRect();
-        return { halo: level(pin._shadow), line: level(document.querySelector('.connection-line')), pin: level(pin._icon), off: [centre(pin._shadow)[0] - centre(pin._icon)[0], halo.top + halo.height / 2 - head.top - 12.5] };
-      }, id);
-      assert.ok(layers.halo < layers.line && layers.line < layers.pin, JSON.stringify(layers));
-      assert.ok(layers.off.every(d => Math.abs(d) <= 0.5), `Schein mittig hinter dem Pin-Kopf: ${layers.off}`);
     }),
 
     flow('Desktop: Von Eintrag zu Eintrag gleiten Schweif und Linie zum nächsten Pin', DESKTOP, async page => {

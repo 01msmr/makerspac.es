@@ -1,5 +1,5 @@
-// tests/marker-halo.test.js — Schein um den Pin (pin-halo.js: SVG-Kreis mit Radialverlauf, fest 220 px, 70 % → 0 % nichtlinear ohne Knick, ab Zoom 14, 0,8 s Einblenden) und 1-px-Außenrand am Pin
-// Läuft mit: node --test tests/marker-halo.test.js
+// tests/pin-geometry.test.js — Pin-Symbol (1-px-Außenrand) und Popup-Pfeil
+// Läuft mit: node --test tests/pin-geometry.test.js
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -12,19 +12,9 @@ global.localStorage = { getItem: () => null, setItem: noop, removeItem: noop };
 Object.defineProperty(global, 'navigator', { value: { languages: ['de-DE'], language: 'de-DE' }, writable: true });
 global.L = { divIcon: o => o };
 
-let createLeafletIcon, AppConfig, cfg, halo;
-before(async () => { const m = await import('../js/shared/config.js'); cfg = m; createLeafletIcon = m.createLeafletIcon; AppConfig = m.default; halo = await import('../js/map/pin-halo.js'); });
+let createLeafletIcon, AppConfig, cfg;
+before(async () => { const m = await import('../js/shared/config.js'); cfg = m; createLeafletIcon = m.createLeafletIcon; AppConfig = m.default; });
 const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
-
-test('1: Schein: eigenes Element in Leaflets Schatten-Ebene (unter Linie und Pins), fest 220 px, mittig hinter dem Pin-Kopf', () => {
-  assert.match(halo.HALO_SVG, /class="leaflet-marker-shadow pin-halo-box"/);
-  assert.match(halo.HALO_SVG, /<radialGradient id="pin-halo-g">(?:<stop class="pin-halo-s" offset="[\d.]+" stop-opacity="[\d.]+"\/>){5}<\/radialGradient>/);
-  const icon = halo.withHalo(createLeafletIcon('#000')), old = {};
-  assert.equal(icon.createShadow(old), old, 'Farbwechsel des Pins: dasselbe Element, kein neues Einblenden');
-  // Mitte des Pin-Kopfs (12,5 | 12,5) ab dem Marker-Punkt (iconAnchor), minus halbe Größe
-  const [ax, ay] = icon.iconAnchor;
-  assert.ok(read('css/main-layout.css').includes(`.pin-halo-box { width: 220px; height: 220px; margin: ${12.5 - ay - 110}px 0 0 ${12.5 - ax - 110}px; }`));
-});
 
 test('1c: Popup-Pfeil im Stamm hergeleitet: Spitze fällt auf den Anker, Anker = Oberkante des GROSSEN Pins, gespiegelt = Spitze des großen Pins', () => {
   const { POPUP_GEOMETRY, POPUP_OFFSET, PIN_GEOMETRY, PIN_BIG_SCALE, popupAnchorY, popupFlipGap } = cfg;
@@ -50,21 +40,4 @@ test('1c: Popup-Pfeil im Stamm hergeleitet: Spitze fällt auf den Anker, Anker =
   assert.match(read('js/embed.js'), /closeButton: false, offset: POPUP_OFFSET \}\);/);
   assert.match(read('js/map/popup-place.js'), /const FLIP_GAP = popupFlipGap\(pinHeight \/ 41\);/);
   assert.match(read('js/map/popup-place.js'), /flipDy = markerScreenY - popupRect\.top \+ FLIP_GAP;/);
-});
-
-test('3: Zoom-Schwelle 14 — Klasse .halo-on wird am Karten-Container gesetzt', () => {
-  assert.equal(AppConfig.settings.haloMinZoom, 14);
-  const mm = read('js/map/pin-halo.js');
-  assert.match(mm, /classList\.toggle\('halo-on', map\.getZoom\(\) >= AppConfig\.settings\.haloMinZoom\)/);
-  assert.match(mm, /map\.on\('zoomend', syncHalo\)/);
-});
-
-test('Halo-Verlauf: Mitte 0,7, Rand 0, Steigung 0 an beiden Enden (kein Knick), monoton fallend', () => {
-  const f = halo.haloOpacity, e = 1e-4;
-  assert.equal(halo.HALO_PEAK, 0.7);
-  assert.equal(f(0), 0.7); assert.ok(Math.abs(f(1)) < 1e-12);
-  assert.ok(Math.abs((f(e) - f(0)) / e) < 1e-3, 'Steigung in der Mitte ≈ 0');
-  assert.ok(Math.abs((f(1) - f(1 - e)) / e) < 1e-3, 'Steigung am Rand ≈ 0');
-  for (let i = 1; i <= 100; i++) assert.ok(f(i / 100) < f((i - 1) / 100));
-  assert.ok(Math.abs(f(0.5) - 0.35) < 1e-12);
 });

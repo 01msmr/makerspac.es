@@ -63,7 +63,6 @@
   /* Kartenfarbe vor dem Laden der Kacheln = Hintergrund des OpenFreeMap-Stils „liberty“ (#f8f4f0); Dark: durch --map-filter */
   --map-placeholder: #f8f4f0;
   --map-filter: none;   /* dunkle Karte = dieselben Kacheln mit Filter */
-  --pin-halo-color: rgb(191, 191, 191);
   --text-color: black;
   --search-outline: var(--border-color);         /* Rand um die Such-Pille (Ruhe / aktives Dropdown); Dark Mode: wie --outline-color */
   --search-outline-active: var(--text-color);
@@ -168,26 +167,10 @@ button, input, select, textarea { font-weight: inherit; }
   border: none;
 }
 
-/* Schein um den Pin (pin-halo.js): eigenes Element unter Linie und Pins, Mitte des Kreises = Mitte des Pin-Kopfs (0,5 | −28,5 px ab der Pin-Spitze).
-   25 % Grau, hell im Light-, dunkel im Dark Mode. Nur bei hohem Zoom (.halo-on am Karten-Container): dort blendet er über 0,8 s ein, bei niedrigem zügig aus. */
-.pin-halo-box { width: 220px; height: 220px; margin: -138.5px 0 0 -109.5px; }
 :root { --close-hover-bg: #e53935; }   /* Schließen-Knopf (.close-btn): beim Überfahren roter Kreis */
-.pin-halo-s { stop-color: var(--pin-halo-color); }   /* Deckkraft je Stützstelle als stop-opacity-Attribut (pin-halo.js haloOpacity) */
-.pin-halo {
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity var(--dur-base) ease;
-}
-.halo-on .pin-halo {
-  opacity: 1;
-  transition: opacity .8s ease-out;
-}
-@media (prefers-reduced-motion: reduce) {
-  .pin-halo, .halo-on .pin-halo { transition: none; }
-}
 
 /* Pin groß: Maus auf dem Pin oder dem Listeneintrag, Popup offen (.pin-big; marker-manager.js syncPinBig).
-   Skalierung um die Pin-SPITZE (bleibt am Ort), nur der Pin-Körper, der Schein bleibt fest. Faktor = PIN_BIG_SCALE (config.js), muss zum
+   Skalierung um die Pin-SPITZE (bleibt am Ort), nur der Pin-Körper. Faktor = PIN_BIG_SCALE (config.js), muss zum
    Popup-Anker passen. Spaces ohne SpaceAPI (.pin-nostatus) färben sich dabei in die Hover-Farbe, mit derselben schnellen Animation. */
 .ms-marker-icon .pin-body { transform-box: view-box; transform-origin: 12.5px 39px; transition: transform var(--dur-fast) ease-out; }
 .ms-marker-icon.pin-big .pin-body { transform: scale(1.4); }

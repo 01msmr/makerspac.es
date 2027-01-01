@@ -136,7 +136,6 @@ const STATIC_ASSETS = [
   '/js/map/map-tiles.js',
   '/js/map/map-view.js',
   '/js/map/marker-state.js',
-  '/js/map/pin-halo.js',
   '/js/map/connection-line.js',
   '/js/map/marker-manager.js',
   '/js/shared/routing.js',

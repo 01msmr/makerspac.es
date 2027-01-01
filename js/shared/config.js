@@ -89,7 +89,6 @@ const SETTINGS = {
   listEnterMs:           120,    // Maus von außen auf einen Listeneintrag: Pin erst nach kurzem Verweilen (Darüberwischen löst nichts aus)
   popupDelayMs:           0,      // Popup öffnet sofort (Maus auf einem Listeneintrag; am Pin erst per Klick)
   popupGraceFromListMs: 1500,    // Karenz nach Verlassen eines LISTENEINTRAGS (Weg Dropdown → Pin/Popup ist länger als Pin → Popup); Betreten des Popups macht es sticky
-  haloMinZoom:           14,     // Pin-Halo erst ab diesem Zoom (dichte Stadtkarte; nur einzelne Pins, Cluster haben keinen Halo), 0,8 s Einblenden (CSS)
   hintShrinkMs:           2500,
   hintFadeMs:             1200,
   inactivityMs:           5000,
@@ -228,7 +227,7 @@ export function createLeafletIcon(color, scale = 1.0) {
   // Pin: 1 px weißer Rand (direkt im Symbol, außerhalb des schwarzen 1-px-Rands) → löst den Pin von dunklen/bunten Kartenflächen
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 25 41" width="${w}" height="${h}" style="overflow:visible;display:block">` +
     // Gruppe `pin-body`: Weiß-Unterlage, Füllung, Rand und Punkt werden gemeinsam bei Hover/offenem Popup um die Spitze
-    // vergrößert (CSS .pin-big, main-layout.css). Der Schein um den Pin ist ein eigenes Element (map/pin-halo.js)
+    // vergrößert (CSS .pin-big, main-layout.css)
     '<g class="pin-body">' +
     `<path fill="#fff" stroke="#fff" stroke-width="3" stroke-linejoin="round" d="${PIN_PATH}"/>` +
     `<path class="pin-fill" fill="${color}" stroke="#000" stroke-width="1" d="${PIN_PATH}"/>` +
