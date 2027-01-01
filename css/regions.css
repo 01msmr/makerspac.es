@@ -37,8 +37,8 @@
 .regio-code { display: block; font-size: var(--fs-s); font-style: normal; line-height: 20px; text-align: center; background: var(--dropdown-bg); color: var(--text-color); }
 .regio-pin .regio-code { width: auto; min-width: 32px; padding-inline: var(--sp-2); background: var(--dropdown-bg); font-size: var(--fs-m); }
 .regio-count { box-sizing: border-box; height: 22px; line-height: 22px; min-width: 1.35rem; padding: 0 var(--sp-4) 0 var(--sp-2); border-radius: 0 var(--radius-pill) var(--radius-pill) 0; font-size: var(--fs-s); text-align: center; background: var(--text-color); color: var(--dropdown-bg); }
-.regio-on .marker-cluster { filter: opacity(var(--op-muted)); }   /* Kreise treten hinter die Marken zurück */
-.regio-on .marker-cluster:hover { filter: none; }
+.regio-on .marker-cluster { filter: opacity(var(--op-hint)); }   /* Kreise treten leicht hinter die Marken zurück */
+.regio-on .marker-cluster:is(:hover, .regio-inside) { filter: none; }   /* in der gewählten Fläche ungedimmt */
 .regio-area { cursor: pointer; }
 .regio-on .marker-cluster > div { scale: var(--regio-cluster); }
 /* Brotkrumen: eckig und hell, damit sie sich von den runden, dunklen Filter-Chips klar unterscheiden */

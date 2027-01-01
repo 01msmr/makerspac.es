@@ -290,15 +290,16 @@ export class SearchHeader {
   showCircle(ids, mark = undefined) {
     this.zoomManager?.cancelAutoZoom();
     const before = /** @type {any} */ (this.searchFilter.circle);
-    const within = !mark && before && ids.every(id => before.has(id)) ? before.mark ?? before.within : undefined;   // Kreis in einer Region: sie bleibt die Stufe darüber
-    this.searchFilter.circle = Object.assign(new Set(ids), { mark, within });
+    // Kreis in einer Region (mindestens zur Hälfte darin, er darf über die Grenze reichen): sie bleibt die Stufe darüber
+    const parent = !mark && before && ids.filter(id => before.has(id)).length * 2 >= ids.length ? (before.mark ? before : before.parent) : undefined;
+    this.searchFilter.circle = Object.assign(new Set(ids), { mark, parent, within: parent?.mark });
     this._filterWithoutZoom();
   }
 
   /** Kreis aufheben: Liste und Ausschnitt zeigen wieder, was darüber gilt — der laufende Umkreis, sonst alles, was zum Filter passt */
   leaveCircle() {
-    const { mark, within } = /** @type {any} */ (this.searchFilter.circle) ?? {};
-    if (within && appContext.mapUtils?.stepBack?.()) return;   // Kreis in einer Region: zurück zu ihr, nicht ganz hinaus
+    const { mark, parent } = /** @type {any} */ (this.searchFilter.circle) ?? {};
+    if (parent) { if (!appContext.mapUtils?.stepBack?.()) this.restoreCircle(parent); return; }   // Kreis in einer Region: nur diese Stufe zu
     const up = mark?.up;
     this.restoreCircle(null);
     this.zoomManager?.resetUserMoved();

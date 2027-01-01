@@ -301,6 +301,7 @@ export async function initRegions(app, deps) {
   /** Kurz nach dem Wählen bleibt der Name stehen */
   function flash(group) {
     flashes.clearLayers();
+    if (deps.touch) return;   // am Handy/Tablet verdeckt der große Name die Karte; er steht ohnehin in der Filterzeile
     const label = title(group.code, nameOf(group), group.latlng);
     flashes.addLayer(label);
     map.once('zoomstart', () => label.getElement()?.firstElementChild?.classList.add('is-leaving'));   // zur halben Fahrt zügig weg (CSS)
@@ -559,6 +560,8 @@ export async function initRegions(app, deps) {
     for (const item of marked) { const pin = marker(item); markers.set(item.group.code, pin); layer.addLayer(pin); }
     const chosen = region();
     shade(selected());
+    const active = shapes[selected() ?? ''];
+    for (const l of app.clusterGroup._featureGroup.getLayers()) l._icon?.classList.toggle('regio-inside', !!active && contains(active, l.getLatLng()));
     outline([...items.flatMap(({ group }) => group.codes ?? [group.code.split('-')[0], group.code]), ...(chosen ? [chosen] : [])]);
   }
 
