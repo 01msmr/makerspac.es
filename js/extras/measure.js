@@ -57,6 +57,7 @@ export function initMeasure({ map }, without = '') {
     if (runs.length > RUNS) runs.shift();
     show();
   }
+  let frame = 0;   // nur EINE Bildschleife: sonst zählt eine abgelöste Fahrt die Bilder der neuen doppelt
   const tick = () => {
     if (!run) return;
     const now = performance.now(), dt = now - run.last;
@@ -68,7 +69,7 @@ export function initMeasure({ map }, without = '') {
       run.slow.push(`  ${Math.round(now - run.t0)} ms: ${Math.round(dt)} ms, Zoom ${map.getZoom().toFixed(2)} | ${what || '–'}`);
     }
     events = {};
-    if (now < run.ends) requestAnimationFrame(tick);
+    if (now < run.ends) frame = requestAnimationFrame(tick);
     else finish();
   };
   function record() {
@@ -78,7 +79,8 @@ export function initMeasure({ map }, without = '') {
     const now = performance.now();
     events = {};
     run = { t0: now, last: now, from: map.getZoom(), ends: Infinity, frames: 0, longest: 0, slow: [] };
-    requestAnimationFrame(tick);
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(tick);
   }
   map.on('movestart', record);
   map.on('moveend', () => { if (run) run.ends = performance.now() + TAIL_MS; });
