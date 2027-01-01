@@ -337,7 +337,7 @@ export async function initRegions(app, deps) {
     /** Höhere Ebene: kurz — Länder ihre Flagge, Regionen ihr Kürzel */
     const ancestor = (code, name, onClick) => {
       const short = code.includes('-') ? `<span>${shortCode(code)}</span>` : `<span class="fi fi-${code.toLowerCase()}"></span>`;
-      const el = button('region-crumb', `<span class="regio-name" aria-hidden="true">${name}</span>${short}`, onClick);
+      const el = button(code.includes('-') ? 'region-crumb' : 'region-crumb region-crumb-flag', `<span class="regio-name" aria-hidden="true">${name}</span>${short}`, onClick);
       el.setAttribute('aria-label', name);
       return el;
     };

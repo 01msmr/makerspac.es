@@ -26,6 +26,7 @@
   --sp-1: 2px;  --sp-2: 4px;  --sp-3: 6px;  --sp-4: 8px;  --sp-5: 10px;  --sp-6: 12px;  --sp-7: 16px;  --sp-8: 20px;  --sp-9: 24px;
 
   /* Schrift: 11 · 13 · 16 · 20 · 28 px zur Browser-Grundschrift; sonst nur 1em */
+  --flag-edge: white;   /* Rand um Flaggen-Chips, hell wie dunkel gleich */
   --fs-xs: .6875rem;
   --fs-s: .8125rem;
   --fs-m: 1rem;
