@@ -118,11 +118,14 @@ export function layoutOf(countries, project, obstacles = [], open = null, { area
   }));
   const taken = [...obstacles, ...small.values()];   // kleine Flächen bleiben frei
   const placed = [];
+  /** Stützpunkte der Linie zwischen Marke und Ziel: sie belegen Platz, damit keine Marke darauf liegt und keine Linie unter einer Marke durchläuft */
+  const along = (a, b) => [.25, .5, .75].map(t => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, w: 4, h: 4 }));
   return seen.sort((a, b) => b.group.spaces.length - a.group.spaces.length).map(item => {
     let spot = small.has(item.group) ? null : freeSpot(item, taken, box => inside(item.group, box), RINGS);
     if (!spot || spot.room < 0) {
       // Außen nur kurz und deutlich seitlich vom Ziel: lange oder zurücklaufende Linien verwirren mehr, als sie helfen
-      const out = box => { const dx = Math.abs(item.x - box.x) - box.w / 2; return dx >= LINE_MIN && Math.hypot(dx, item.y - box.y) <= LINE_MAX && outside(item.group, box); };
+      const out = box => { const dx = Math.abs(item.x - box.x) - box.w / 2; return dx >= LINE_MIN && Math.hypot(dx, item.y - box.y) <= LINE_MAX && outside(item.group, box)
+        && along(box, item).every(point => placed.every(other => gap(point, other) >= 0)); };
       const left = freeSpot(item, taken, box => box.x < item.x && out(box), 2 * RINGS);   // links vom Ziel: ungespiegelt
       const beside = left && left.room >= 0 ? left : freeSpot(item, taken, out, 2 * RINGS);
       if (beside && beside.room >= 0) spot = { ...beside, anchor: { x: item.x, y: item.y } };
@@ -130,7 +133,7 @@ export function layoutOf(countries, project, obstacles = [], open = null, { area
     // Kreise darf eine Marke notfalls überdecken, eine andere Marke nie: dann bleibt sie weg (die Fläche ist weiter antippbar)
     const hidden = (!spot && small.has(item.group)) || placed.some(other => gap(spot ?? item, other) < 0);
     spot = hidden ? { ...item, hidden } : spot ?? item;
-    if (!hidden) { taken.push(spot); placed.push(spot); }
+    if (!hidden) { taken.push(spot, ...(spot.anchor ? along(spot, spot.anchor) : [])); placed.push(spot); }
     return spot;
   });
 }
@@ -526,6 +529,8 @@ export async function initRegions(app, deps) {
     markers.clear();
     announce();
     highlight([]);
+    // Oberste Ebene ohne Schweife und Linien: die Flagge nennt das Land schon. Die Marke steht an ihrem Ort und weicht nur anderen Marken aus
+    const near = { area: () => null, inside: () => true, outside: () => false };
     const shape = {
       area: group => (group.europe || !shapes[group.code] ? null : screenBox(group.code)),
       // Ort der Marke: der Schwerpunkt ihrer Spaces; liegt er außerhalb des Bildes, die Mitte des sichtbaren Teils
@@ -540,7 +545,7 @@ export async function initRegions(app, deps) {
       outside: (group, { x, y, w, h }) => !group.europe && !!shapes[group.code]
         && [[0, 0], [-w / 2, -h / 2], [w / 2, -h / 2], [-w / 2, h / 2], [w / 2, h / 2], [0, -h / 2], [0, h / 2]].every(([dx, dy]) => !within(group.code, x + dx, y + dy)),
     };
-    items = on ? layoutOf(groupsOf(spaces, deps.countries), latlng => map.latLngToContainerPoint(latlng), occupied, level, shape) : [];
+    items = on ? layoutOf(groupsOf(spaces, deps.countries), latlng => map.latLngToContainerPoint(latlng), occupied, level, overview ? { ...shape, ...near } : shape) : [];
     const own = selected(), marked = items.filter(item => !item.hidden && item.group.code !== own);   // die gewählte Fläche braucht keine Marke mehr
     for (const item of marked) { const pin = marker(item); markers.set(item.group.code, pin); layer.addLayer(pin); }
     const chosen = searchFilter.circle?.mark?.code;
