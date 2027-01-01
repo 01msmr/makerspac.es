@@ -66,6 +66,7 @@ class ListingCore {
     this.popupPans = true;         // false: ein Popup rückt die Karte nie (nearest-mode.js)
     this.hoverOpensPopup = true;   // false: nur Linie und Pin (nearest-mode.js)
     this.isDropdownHovering = false;
+    /** @type {Map<number, { html: string, template: HTMLTemplateElement }>} */ this._parsed = new Map();
 
     // Mutual Exclusion zwischen Maus und Tastatur
     this.lastInputMethod = null;
@@ -170,7 +171,7 @@ class ListingCore {
     
 
     // Item-HTML zusammenbauen
-    item.innerHTML = `
+    const html = `
       <div class="listing-item-content">
         <div class="listing-item-name">
           <span class="${nameClass}">${styleIconHtml}${AppConfig.escapeHtml(location.name)}</span>
@@ -191,8 +192,20 @@ class ListingCore {
       </div>
     `;
 
-
+    item.append(this._content(location.ID, html));
     return item;
+  }
+
+  /** Markup je Space nur einmal zerlegen, dann kopieren (ein Filterwechsel baut alle Einträge neu). Geändertes Markup (Status, Sprache, Merkzeichen) wird neu zerlegt.
+   *  @param {number} id @param {string} html */
+  _content(id, html) {
+    let known = this._parsed.get(id);
+    if (known?.html !== html) {
+      const template = document.createElement('template');
+      template.innerHTML = html;
+      this._parsed.set(id, known = { html, template });
+    }
+    return known.template.content.cloneNode(true);
   }
 
   /**
