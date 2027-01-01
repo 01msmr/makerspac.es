@@ -148,6 +148,7 @@ const STATIC_ASSETS = [
   '/js/map/smooth-zoom.js',
   '/js/map/popup-scale.js',
   '/js/settings/push-notify.js',   // lazy (Einstellungen → Benachrichtigungen)
+  '/js/extras/measure.js',   // vorübergehend (?messen)
   '/js/extras/favorite-greeting.js',   // lazy (Begrüßungskarten + Glocke, map.js)
   '/js/shared/submission-check.js',   // lazy (Formular)
   '/js/shared/space-fields.js',       // lazy (Formular)
