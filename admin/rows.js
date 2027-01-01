@@ -251,7 +251,8 @@ export function syncInclude(tr) {
   if (!box) return;
   const needs = t => t.classList.contains('differs') || t.dataset.proposal === '1';
   if (group.length > 1) box.closest('label').hidden = !group.some(needs);
-  if (group.some(t => t.dataset.must === 'true' && needs(t))) { box.closest('label').hidden = true; box.checked = true; }   // bisher leeres Pflichtfeld: nichts abzuwählen, also kein Häkchen
+  if (group.some(t => t.dataset.must === 'true' && needs(t))) Object.assign(box, { checked: true, disabled: true, title: 'Pflichtfeld: bisher leer, nicht abwählbar' });
+  else if (box.disabled && lead.dataset.off !== 'true') Object.assign(box, { disabled: false, title: 'übernehmen' });
   const skipped = !box.closest('label').hidden && !box.checked;
   for (const t of group) {
     const own = t.querySelector('td.inc input');

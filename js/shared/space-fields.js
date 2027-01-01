@@ -24,7 +24,7 @@ export const FIELD_TEXT = {
   workshops: 'filter.workshops', weekly: 'addMakerspace.sectionMeeting', time: 'addMakerspace.labelTime',
   spaceapi: 'addMakerspace.labelSpaceAPI', calendar: 'addMakerspace.labelEventsUrl', init: 'addMakerspace.labelFounded',
 };
-/** Pflichtangaben (Zeilenschlüssel wie FIELD_TEXT): im Formular `required`; im Admin ohne Häkchen, solange bisher nichts eingetragen ist */
+/** Pflichtangaben (Zeilenschlüssel wie FIELD_TEXT): im Formular `required`; im Admin nicht abwählbar, solange bisher nichts eingetragen ist */
 export const REQUIRED_FIELDS = new Set(['name', 'style', 'website', 'linkText', 'country', 'plz', 'city', 'street', 'number', 'lat', 'long']);
 /** Abschnitte ohne eigenes Formularfeld */
 export const ISSUE_SECTIONS = { id: 'Existing ID', workshops: 'Workshop types', submitted: 'Workshops submitted' };
