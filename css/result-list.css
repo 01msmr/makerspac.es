@@ -105,6 +105,9 @@
 }
 
 /* ═══ Länder-Überschriften ═══ */
+/* Großer Name über abgedunkelter Fläche: Länder-Sprung im Raster (dropdown-pager.js) und Land/Region auf der Karte (region-layer.js) */
+.flash-label { background: var(--black-50); color: white; font-size: var(--fs-xl); }
+
 .country-group-header {
   font-family: var(--font-family);
   font-size: var(--fs-s);
@@ -261,8 +264,7 @@
 
   /* Länder-Sprung (dreifach tippen): Anfang eines Landes als Rastpunkt, Name kurz über dem Raster */
   #suggestions-dropdown > .grid-country-start { scroll-snap-align: start; }
-  .grid-flash { position: fixed; left: var(--flash-left); top: var(--flash-top); width: var(--flash-width); height: var(--flash-height); z-index: var(--z-toast); display: flex; align-items: center; justify-content: center; pointer-events: none;
-    background: var(--black-50); color: white; font-size: var(--fs-xl); }
+  .grid-flash { position: fixed; left: var(--flash-left); top: var(--flash-top); width: var(--flash-width); height: var(--flash-height); z-index: var(--z-toast); display: flex; align-items: center; justify-content: center; pointer-events: none; }
 
   /* SVG-Objekte im Dropdown ausblenden */
   .no-results { color: white; }   /* schwarze Fläche in Hell und Dunkel */
