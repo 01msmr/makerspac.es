@@ -41,9 +41,9 @@ function candidateRows(d) {
     row('disabled', FIELD.disabled.label, d.disabled === true),
     ...BASE.map(([key, , title, , options]) => row(key, title, typeof d[key] === 'number' ? number(d[key]) : String(d[key] ?? ''), options)),
     row('workshops', FIELD.workshops.label, d.workshops),
-    row('calendar', FIELD.calendar.label, d.events, undefined, 'events'),
-    row('spaceapi', FIELD.spaceapi.label, d.spaceapi),
     row('weekly', FIELD.weekly.label, { day: d.weekday || '', time: d.time || '' }, undefined, 'weekday'),
+    row('spaceapi', FIELD.spaceapi.label, d.spaceapi),
+    row('calendar', FIELD.calendar.label, d.events, undefined, 'events'),
     row('init', FIELD.init.label, isoDate(String(d.init || ''))),
   ];
 }

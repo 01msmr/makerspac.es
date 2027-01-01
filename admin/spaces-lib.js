@@ -23,9 +23,9 @@ const IMPORTANT_THRESHOLD = 0.35;       // Eigenschaft bei mehr als 35 % der Spa
 /** Eigenschaften in Anzeigereihenfolge; key = Art (Kind) */
 export const FIELDS = [
   { key: 'workshops', label: 'Workshops', parse: parseWorkshopIssue },
-  { key: 'calendar', label: 'Kalender', parse: parseCalendarIssue },
-  { key: 'spaceapi', label: 'SpaceAPI', parse: parseSpaceapiIssue },
   { key: 'weekly', label: 'Wöchentliches Treffen', parse: parseWeeklyIssue },
+  { key: 'spaceapi', label: 'SpaceAPI', parse: parseSpaceapiIssue },
+  { key: 'calendar', label: 'Kalender', parse: parseCalendarIssue },
   { key: 'init', kind: 'weekly', label: 'Gründung', parse: parseWeeklyIssue, suffix: ' (Gründung)' },   // eigenes Issue mit nur `space.init`
   { key: 'disabled', label: 'Aktiv', parse: parseDisabledIssue, noMode: true },   // Häkchen je Space; keine eigene Bearbeiten-Auswahl
   { key: 'sharesWith', label: 'teilt Räume', parse: parseSharesIssue, noMode: true },   // nur bei gleichem Pin angeboten

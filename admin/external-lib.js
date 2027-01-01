@@ -12,6 +12,7 @@ import { SPACE_STYLES } from '../js/search/filter-config.js';
 /** Grunddaten: [Zeile, Feld im Issue, Beschriftung, heutiger Wert, Auswahl]. Danach folgen die Eigenschaften (spaces-lib FIELDS). */
 export const BASE = [
   ['name', L.name, 'Name', s => s.name],
+  ['style', L.style, 'Stil', s => s.style, SPACE_STYLES],
   ['website', L.url, 'Website', s => s.link?.url],
   ['linkText', L.url_text, 'Linktext', s => s.link?.text],
   ['country', L.country, 'Land', s => s.loc?.country, [...COUNTRIES, 'other']],   // Adresse in der Reihenfolge des Formulars: vom Groben zum Genauen
@@ -22,14 +23,13 @@ export const BASE = [
   ['ext', L.street_ext, 'Adress\u00ADzusatz', s => s.loc?.street?.ext],
   ['lat', L.lat, 'Breite', s => degrees(s.loc?.lat)],
   ['long', L.long, 'Länge', s => degrees(s.loc?.long)],
-  ['style', L.style, 'Stil', s => s.style, SPACE_STYLES],
 ];
 export const ADDRESS = new Set(['street', 'number', 'plz', 'city', 'country']);
 
 const CHECK_TITLES = { plz: 'PLZ', number: 'Hausnummer', lat: 'Breite', long: 'Länge', url: 'Website', spaceapi: 'SpaceAPI', events: 'Kalender', time: 'Uhrzeit', founded: 'Gründung' };
 
 /** Dieselben Zeilen wie die eigene Seite (spaces.js) → ihre Felder im Issue */
-const PAGE = { workshops: ['Workshops'], calendar: [L.events_url], spaceapi: [L.spaceapi], weekly: [L.weekly_weekday, L.weekly_time], init: [L.founded], disabled: [L.closed] };
+const PAGE = { workshops: ['Workshops'], weekly: [L.weekly_weekday, L.weekly_time], spaceapi: [L.spaceapi], calendar: [L.events_url], init: [L.founded], disabled: [L.closed] };
 
 /** Zeilenwert → [Feld im Issue, Wert] */
 function bodyValues(key, headings, value) {

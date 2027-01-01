@@ -15,6 +15,31 @@ body:
     validations:
       required: true
   - type: dropdown
+    id: style
+    attributes:
+      label: Style
+      options:
+        - "for all"
+        - "for youth"
+        - "for students"
+        - "commercial"
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: Website (URL)
+      placeholder: "your makerspace homepage url"
+    validations:
+      required: true
+  - type: input
+    id: url_text
+    attributes:
+      label: Link display text
+      placeholder: "short form of url - e.g. toolbox-bodensee.de"
+    validations:
+      required: true
+  - type: dropdown
     id: country
     attributes:
       label: Country
@@ -78,17 +103,6 @@ body:
       placeholder: "9.3995537 - longitude w/ point"
     validations:
       required: true
-  - type: dropdown
-    id: style
-    attributes:
-      label: Style
-      options:
-        - "for all"
-        - "for youth"
-        - "for students"
-        - "commercial"
-    validations:
-      required: true
   - type: checkboxes
     id: workshops
     attributes:
@@ -111,20 +125,6 @@ body:
         - label: "screen printing"
         - label: "ceramics"
         # END workshop-options
-  - type: input
-    id: url
-    attributes:
-      label: Website (URL)
-      placeholder: "your makerspace homepage url"
-    validations:
-      required: true
-  - type: input
-    id: url_text
-    attributes:
-      label: Link display text
-      placeholder: "short form of url - e.g. toolbox-bodensee.de"
-    validations:
-      required: true
   - type: dropdown
     id: weekly_weekday
     attributes:
