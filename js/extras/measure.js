@@ -25,7 +25,7 @@ export function initMeasure({ map }, without = '') {
   }).observe(el, { childList: true, subtree });
   watch(map.getPane('markerPane'), 'Pins');
   watch(document.getElementById('suggestions-dropdown'), 'Liste', true);
-  if (off.includes('pins')) map.getPane('markerPane').hidden = true;
+  if (off.includes('pins')) map.getPane('markerPane').style.opacity = '0';   // durchsichtig, aber antippbar: Kreise zoomen weiter
 
   // MapLibre kommt nach den Pins: bis dahin bei jeder Fahrt erneut versuchen
   /** @type {any} */ let gl = null;
