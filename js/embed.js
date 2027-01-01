@@ -253,8 +253,7 @@ class EmbedMapExtended {
     const state = spaceState(space);
     const statusIconHtml = state === 'none' ? `<i class="${STATUS_ICONS.unknown} door-icon-unknown" style="opacity:0"></i>` : `<i class="${STATUS_ICONS[state]} door-icon-${state}"></i>`;
     const statusClass = `space-${state.replace('none', 'default')}`;
-    const styleClass2 = AppConfig.getStyleIcon(space.style?.toLowerCase() || '');
-    const styleIconHtml = styleClass2 ? `<i class="${styleClass2} style-icon"></i> ` : '';
+    const styleIconHtml = `<i class="${AppConfig.getListIcon(space.style)} style-icon"></i> `;
     const item = document.createElement('div');
     item.className = `space-item listing-item ${statusClass} ${isTarget ? 'target' : ''}`;
     item.style.setProperty('--status-color', statusColorVar(space));

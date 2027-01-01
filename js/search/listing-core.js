@@ -223,17 +223,12 @@ class ListingCore {
   }
 
   /**
-   * Generiert das Style-Icon HTML (FontAwesome-Klasse als `<i>`).
+   * Symbol der Kategorie als `<i>` (ohne Kategorie: der Pin, AppConfig.getListIcon)
    * @param {MakerSpace} location
-   * @returns {string} HTML-String oder ''
+   * @returns {string}
    */
   getStyleIconHtml(location) {
-    const locationStyle = location.style ? location.style.toLowerCase() : '';
-    const styleIconClass = AppConfig.getStyleIcon(locationStyle);
-    if (styleIconClass) {
-      return `<i class="${styleIconClass} style-icon" title="${location.style || ''}"></i> `;
-    }
-    return '';
+    return `<i class="${AppConfig.getListIcon(location.style)} style-icon" title="${location.style || ''}"></i> `;
   }
 
   /**

@@ -280,6 +280,8 @@ const AppConfig = {
 
   // Helper-Funktionen
   getStyleIcon,
+  /** Symbol eines Eintrags in Listen: seine Kategorie, ohne Kategorie der Pin @param {string | undefined} style */
+  getListIcon: style => getStyleIcon(style ?? '') || ICONS.ui.marker,
   getWorkshopIcon,
   getWorkshopsTooltip,
   getSortedWorkshops,
