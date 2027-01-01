@@ -28,16 +28,14 @@ jobs:
         with:
           fetch-depth: 0   # alle Commits (Vergleichsbasis, Änderungsprotokoll)
 
-      - name: Basis-SHA ermitteln (Stand von main, der zuletzt in live ging)
-        id: base
-        run: |
-          BASE=""
-          if git fetch --quiet origin live; then
-            BASE=$(git log -1 --format='%(trailers:key=Quelle,valueonly)' FETCH_HEAD | tr -d '[:space:]')
-          fi
-          if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then BASE=$(git rev-parse HEAD~1); fi
-          echo "Basis: $BASE"
-          echo "sha=$BASE" >> $GITHUB_OUTPUT
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      # Logik aller Entscheidungen: tools/deploy-steps.js (getestet)
+      - name: Vergleichsbasis und Testumfang
+        id: plan
+        run: node tools/deploy-steps.js plan
 
       - name: Dev-Abhängigkeiten (typescript, @types/*) für den Typ-Check
         run: npm install --no-audit --no-fund --no-package-lock
@@ -55,55 +53,23 @@ jobs:
 
       # Die gebaute Website (genau so geht sie online, ADR-016) im echten Chrome bedienen wie ein Besucher.
       # Zweiter Versuch, weil ein ausgelasteter Runner einzelne Wartezeiten reißen kann.
-      # Entfällt, wenn seit dem letzten Stand nur Farben, Deckkraft oder Texte geändert wurden (tools/only-values.js; spart rund 90 s).
+      # Entfällt, wenn seit dem letzten Stand nur Farben, Deckkraft oder Texte geändert wurden (tools/only-values.js; spart rund 90 s)
+      # oder die Nachricht des obersten Commits „[ohne-tests]“ enthält.
       - name: Website bauen, Abläufe im Browser prüfen (npm run test:browser)
+        if: steps.plan.outputs.browser == 'true'
         env:
           SITE_DIR: ${{ runner.temp }}/site
         run: |
-          # Weiche: „[ohne-tests]“ in der Nachricht des obersten Commits lässt die Browser-Tests weg (Daten- und Unit-Tests oben laufen immer)
-          if git log -1 --format=%B | grep -qF '[ohne-tests]'; then echo "::notice::Browser-Tests übersprungen ([ohne-tests])"; exit 0; fi
-          if node tools/only-values.js ${{ steps.base.outputs.sha }}; then exit 0; fi
           mkdir "$SITE_DIR"
           DRY_RUN=1 OUT="$SITE_DIR" tools/publish-live.sh > /dev/null
           npm run test:browser || npm run test:browser
 
       - name: SW-Version erhöhen (bei jedem Deploy mit geänderten App-Dateien)
-        run: |
-          # Jedes neue sw.js (Byte-Unterschied) löst auf den Geräten Install + Precache + „Veraltet“-Hinweis aus (Standard-SW-Update).
-          # Nur wenn sich Dateien änderten, die der Service Worker ausliefert — reine Daten-/Doku-/Tool-/Admin-Änderungen brauchen keinen neuen SW.
-          APP=$(git diff --name-only ${{ steps.base.outputs.sha }} HEAD -- . \
-            | grep -vE '^(\.github/|_OLD/|data/|tools/|tests/|docs/|admin/|adr/|AI logs/|images/origin/|\.claude/|\.vscode/|_design/)' \
-            | grep -vE '\.(md|py|afdesign)$|^(sw\.js|robots\.txt|locations\.json|loc-enrichment\.json|enrichment\.json|status\.json|package(-lock)?\.json)$' || true)
-          if [ -n "$APP" ]; then
-            CURRENT=$(sed -n "s/const VERSION = 'v\([0-9]*\)'.*/\1/p" sw.js)
-            NEW=$((CURRENT + 1))
-            sed -i "s/const VERSION = 'v${CURRENT}'/const VERSION = 'v${NEW}'/" sw.js
-            git config user.name "github-actions[bot]"
-            git config user.email "github-actions[bot]@users.noreply.github.com"
-            git add sw.js
-            git commit -m "bump SW version v${CURRENT} → v${NEW} [skip ci]"
-            git push
-            echo "✅ SW version bumped: v${CURRENT} → v${NEW}"
-          else
-            echo "ℹ️ Keine App-Dateien geändert — SW-Version bleibt"
-          fi
+        run: node tools/deploy-steps.js bump-sw ${{ steps.plan.outputs.base }}
 
       # Fertige Website als Branch `live` (ADR-013): Netcup/Plesk holt ihn per GitHub-Webhook ab, kein Upload von hier.
       - name: Branch live aktualisieren
         run: tools/publish-live.sh
 
       - name: Prüfen, ob der Stand online ist
-        run: |
-          git fetch --quiet origin live
-          WANT=$(git show FETCH_HEAD:version.txt | head -1)
-          MISS=0   # Netcup antwortet manchen Runnern gar nicht: nach 3 leeren Antworten in Folge aufhören (≤ 45 s statt 6 min)
-          for _ in $(seq 1 24); do
-            GOT=$(curl --silent --max-time 10 "https://makerspac.es/version.txt?$RANDOM" | head -1 || true)
-            if [ "$GOT" = "$WANT" ]; then echo "✅ online: $WANT"; exit 0; fi
-            if [ -z "$GOT" ]; then MISS=$((MISS + 1)); else MISS=0; fi
-            if [ "$MISS" -ge 3 ]; then break; fi
-            sleep 5
-          done
-          if [ -z "$GOT" ]; then echo "::warning::Server vom Runner aus nicht erreichbar, Auslieferung ungeprüft"; exit 0; fi
-          echo "::error::Nicht online: erwartet $WANT, Server hat $(printf '%.40s' "$GOT"). Webhook (GitHub → Settings → Webhooks) und Plesk → Git prüfen, dort „Jetzt Pull ausführen“."
-          exit 1
+        run: node tools/deploy-steps.js check-live

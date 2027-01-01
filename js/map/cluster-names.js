@@ -6,7 +6,7 @@
 
 import AppConfig from '../shared/config.js';
 import { statusColorVar } from '../shared/colours.js';
-import { appContext } from '../shared/app-context.js';
+import { appContext, tr } from '../shared/app-context.js';
 import { groupLabel } from '../shared/place.js';
 import { onRealHover } from '../shared/pointer.js';
 
@@ -154,7 +154,7 @@ function showNames(map, { icon, latlng, spaces, onPick }) {
   const pages = rows.length > MAX_NAMES ? paged(rows) : null;
   const title = document.createElement('div');
   title.className = 'cluster-names-title';
-  title.textContent = groupLabel(spaces, spaces.length, key => appContext.i18n?.t(key), undefined, appContext.searchFilter?.lastOnMap);
+  title.textContent = groupLabel(spaces, spaces.length, tr, undefined, appContext.searchFilter?.lastOnMap);
   const body = document.createElement('div');   // die helle Fläche: beginnt unter dem Titel
   body.className = 'cluster-names-body';
   body.append(...(pages ? [pages.box] : rows));

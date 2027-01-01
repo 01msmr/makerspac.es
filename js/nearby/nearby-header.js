@@ -6,7 +6,7 @@
 /** @typedef {import('./nearby-panel.js').NearbySpace} NearbySpace */
 
 import AppConfig from '../shared/config.js';
-import { appContext } from '../shared/app-context.js';
+import { appContext, tr } from '../shared/app-context.js';
 import { isPhone, isTouch, safeTop } from '../shared/layout-mode.js';
 import { showToast } from '../shared/toast.js';
 import { onLongPress } from './long-press.js';
@@ -159,7 +159,7 @@ export class NearbyHeader {
 
   /** „Mein Standort“: auf rund 1 km gerundet (genauer geht nichts an den Ortsdienst), nicht gespeichert. Der Browser fragt beim ersten Mal @param {() => void} [found] */
   locate(found = () => {}) {
-    const failed = () => showToast(appContext.i18n?.t('nearbySpaces.lcNoLocation') || '', { quiet: true });
+    const failed = () => showToast(tr('nearbySpaces.lcNoLocation'), { quiet: true });
     if (!navigator.geolocation) return failed();
     navigator.geolocation.getCurrentPosition(({ coords }) => this.startOwn(Math.round(coords.latitude * 100) / 100, Math.round(coords.longitude * 100) / 100) ?? found(),
       failed, { maximumAge: LOCATION_MAX_AGE_MS, timeout: 10000 });

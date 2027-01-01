@@ -16,10 +16,11 @@ const REFRESH_MS = 60_000;
 const MAX_EDGES = 2;                  // Stapelkanten unter der Karte
 
 /** Englischer Rückfall, falls die Sprachdatei fehlt (Texte je Sprache: lang.json → greeting) */
-const FALLBACK = { in: 'in', now: 'now', more: 'more', close: 'Close', h: 'h', min: 'min', bell: { one: 'Today: 1 reminder', other: 'Today: {n} reminders' } };
-const textFor = (/** @type {string|undefined} */ lang) => /** @type {typeof FALLBACK} */ (appContext.i18n?.get('greeting', lang) || FALLBACK);
+/** @typedef {{ in: string, now: string, more: string, close: string, h: string, min: string, bell: { one: string, other: string } }} GreetingText */
+/** Läuft erst nach dem Start (map.js), die Sprachdatei ist dann geladen */
+const textFor = (/** @type {string|undefined} */ lang) => /** @type {GreetingText} */ (appContext.i18n?.get('greeting', lang) ?? appContext.i18n?.get('greeting', 'en'));
 /** Beschriftung des Kreises für Vorleseprogramme: „Heute 3 Meldungen“ */
-const countText = (/** @type {typeof FALLBACK} */ t, /** @type {number} */ n) => (n === 1 ? t.bell.one : t.bell.other).replace('{n}', String(n));
+const countText = (/** @type {GreetingText} */ t, /** @type {number} */ n) => (n === 1 ? t.bell.one : t.bell.other).replace('{n}', String(n));
 
 // ── reine Helfer (getestet) ──────────────────────────────────────────────────────────────────────────────────────────────────────────────
 

@@ -1,5 +1,5 @@
 // routing.js (ES MODULE)
-import { appContext } from './app-context.js';
+import { appContext, tr } from './app-context.js';
 import AppConfig from './config.js';
 import { showToast } from './toast.js';
 import { zfill } from '../map/marker-manager.js';
@@ -108,7 +108,7 @@ export class RoutingManager {
     }
     const text = [...lines.values()].map(l => l.join(' • ')).filter(Boolean);
     if (!text.length) return;
-    showToast(`<strong class="toast-head">${appContext.i18n?.t('filter.active') || ''}</strong><ul class="toast-list">${text.map(line => `<li>${line}</li>`).join('')}</ul>`);
+    showToast(`<strong class="toast-head">${tr('filter.active')}</strong><ul class="toast-list">${text.map(line => `<li>${line}</li>`).join('')}</ul>`);
   }
 
   /** @param {string} hash @param {boolean} isStart Adresse beim Laden der Seite @returns {number|undefined} ID, wenn der Link genau einen Space zeigt */

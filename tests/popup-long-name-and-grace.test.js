@@ -16,6 +16,7 @@ test('Mobile Filter-Chips sind Kreise mit demselben Inhalt wie am Desktop', () =
 });
 
 import { componentsCss } from './_css.js';
+import { installI18n } from './_i18n.js';
 import { SUPPORTED_LANGS } from '../js/shared/i18n.js';
 
 test('Popup: drei Spalten Werkstätten; bei langen Namen und auf schmalen Bildschirmen weniger, nie breiter als der Bildschirm', async () => {
@@ -26,6 +27,7 @@ test('Popup: drei Spalten Werkstätten; bei langen Namen und auf schmalen Bildsc
 });
 
 test('Workshop-Tooltip am Listeneintrag: ab 8 Einträgen zweispaltig; per Tabulator statt Multicol (WebKit)', async () => {
+  installI18n();
   const { workshopsTooltipVars, getWorkshopsTooltip } = await import('../js/data/workshop-types.js');
   const n = k => Array.from({ length: k }, (_, i) => `w${i}`);
   // 10 px je Zeichen: einspaltig zählt die Überschrift; zweispaltig jede Spalte für sich, rechts beginnt nach Spalte 1 + Lücke

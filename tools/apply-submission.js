@@ -13,6 +13,7 @@ import { ISSUE_LABELS, ISSUE_SECTIONS } from '../js/shared/space-fields.js';
 import { validateEntry } from './lib/validate-locations.js';
 import { validateEnrichment } from './lib/validate-enrichment.js';
 import { isMain } from './lib/run.js';
+import { setOutput } from './lib/actions.js';
 
 /** Nur Einsendungen aus dem Formular (Überschriften); mit ID = Änderung. @returns {''|'add'|'update'} */
 export function submissionKind(body) {
@@ -42,12 +43,6 @@ export function applySubmission(kind, body, root, today) {
   return { id: result.id, name: result.name };
 }
 
-/** Schritt-Ausgabe für GitHub Actions; der Wert stammt aus dem Issue: Begrenzer statt `name=wert`, damit nichts weitere Ausgaben setzt */
-function output(name, value) {
-  const mark = `EOF_${Math.random().toString(36).slice(2)}`;
-  if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `${name}<<${mark}\n${value}\n${mark}\n`);
-}
-
 function main() {
   const today = Number(new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }).format(new Date()).replaceAll('-', ''));
   const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -56,16 +51,16 @@ function main() {
     if (process.argv[2] === 'check') {
       const kind = submissionKind(body);
       if (kind) planSubmission(kind, body, root, today);
-      output('kind', kind);
+      setOutput('kind', kind);
       console.log(kind ? `✅ Einsendung (${kind}) vollständig` : 'Keine Formular-Einsendung');
       return;
     }
     const { id, name } = applySubmission(process.argv[2], body, root, today);
-    output('space_id', id);
-    output('space_name', name.replace(/\s+/g, ' '));
+    setOutput('space_id', id);
+    setOutput('space_name', name.replace(/\s+/g, ' '));
     console.log(`✅ ID ${id} eingetragen`);
   } catch (err) {
-    output('error', err.message);
+    setOutput('error', err.message);
     console.log(err.message);
     process.exit(1);
   }

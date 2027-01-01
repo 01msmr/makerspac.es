@@ -1,7 +1,7 @@
 // data-store.js - Einstellungen: Zustand (Sprache, Farbschema), Knöpfe oben rechts, Umzugslink.
 // Das Menü selbst (viel DOM) liegt in settings-menu.js und wird erst beim ersten Öffnen geladen.
 
-import { appContext, STORE } from '../shared/app-context.js';
+import { appContext, STORE, tr } from '../shared/app-context.js';
 import { consent } from './datasync.js';
 import { ensureCss } from '../overlay/overlay-loader.js';
 import { showToast } from '../shared/toast.js';
@@ -29,8 +29,7 @@ class DataStore {
 
   /** Text aus lang.json → settings; vor dem Laden leer (i18n.load ruft danach refreshUI) */
   t(key) {
-    const path = `settings.${key}`, text = appContext.i18n?.t(path);
-    return text && text !== path ? text : '';
+    return tr(`settings.${key}`);
   }
 
 
@@ -165,10 +164,10 @@ class DataStore {
         this._lastHashToastTime = now;
 
         if (isRapid) {
-          const msg = this.t('linkCopiedNew') || '<b>neuen</b> Settings-Link kopiert';
+          const msg = this.t('linkCopiedNew');
           showToast(msg);
         } else {
-          const msg = this.t('linkCopied') || 'Für Lesezeichen: Settings-Link kopiert';
+          const msg = this.t('linkCopied');
           showToast(msg);
         }
       } catch (err) {

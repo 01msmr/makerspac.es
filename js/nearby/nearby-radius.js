@@ -2,7 +2,7 @@
 // nearby-radius.js - Umkreis-Regler (Schiene mit Pille) für Popover und Phone-Panel: HTML, Ziehen, Klicken, Pfeile.
 // Kennt weder Karte noch Liste; meldet nur den gewählten Wert.
 
-import { appContext } from '../shared/app-context.js';
+import { appContext, tr } from '../shared/app-context.js';
 import AppConfig, { PIN_WIDTH, PIN_GEOMETRY } from '../shared/config.js';
 
 // ── Regeln des Umkreises: EINE Definition für Maus, Handy und Tablet ──
@@ -83,10 +83,10 @@ const clampIndex = (index, count) => Math.max(0, Math.min(index, count - 1));
 
 /** @param {number[]} radii @param {number} current @param {number} [nearest] Entfernung zum nächsten Space: kleinere Umkreise sind leer und stehen blass da */
 export function radiusSliderHtml(radii, current, nearest = 0) {
-  const t = (/** @type {string} */ k) => appContext.i18n?.t(`nearbySpaces.${k}`);
+  const t = (/** @type {string} */ k) => tr(`nearbySpaces.${k}`);
   const index = radii.indexOf(current);
   return `
-    <div class="nearby-radius-slider-container" role="group" aria-label="${t('radius') || 'Umkreis'} (km)">
+    <div class="nearby-radius-slider-container" role="group" aria-label="${t('radius')} (km)">
       <div class="nearby-radius-slider-row">
         <div class="nearby-radius-track">
           <div class="nearby-radius-labels">

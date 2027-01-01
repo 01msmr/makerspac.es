@@ -48,15 +48,6 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Argumente zusammenbauen
-        id: args
-        run: |
-          ARGS="--${{ inputs.mode }}"
-          if [ "${{ inputs.missing }}" = "true" ]; then ARGS="$ARGS --missing"; fi
-          if [ -n "${{ inputs.limit }}" ]; then ARGS="$ARGS --limit ${{ inputs.limit }}"; fi
-          if [ -n "${{ inputs.id }}" ]; then ARGS="$ARGS --id ${{ inputs.id }}"; fi
-          echo "args=$ARGS" >> $GITHUB_OUTPUT
-
       - name: Label sicherstellen
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -65,5 +56,9 @@ jobs:
       - name: Crawler ausführen
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: node tools/workshop-crawler.js ${{ steps.args.outputs.args }}
+          MODE: ${{ inputs.mode }}
+          MISSING: ${{ inputs.missing }}
+          LIMIT: ${{ inputs.limit }}
+          SPACE_ID: ${{ inputs.id }}
+        run: node tools/run-crawler.js workshop
 

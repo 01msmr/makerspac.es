@@ -2,7 +2,7 @@
 // offer-chip.js — Handy/Tablet, beim Start: der Standort-Chip der Chip-Leiste zeigt sich kurz mit Text („In deiner Nähe suchen ×“).
 // Jede andere Aktion oder 8 s, und er ist wieder nur der Pfeil. Wiederkehr: benutzt nie, × nach 30 Tagen, ignoriert am nächsten Tag.
 
-import { appContext } from '../shared/app-context.js';
+import { appContext, tr } from '../shared/app-context.js';
 import { closeButtonHtml } from '../shared/close-button.js';
 import { showToast } from '../shared/toast.js';
 import { reducedMotion } from '../shared/layout-mode.js';
@@ -85,16 +85,16 @@ export class OfferChip {
     if (!this.isOn) return;
     chip.classList.add('is-offer');
     const label = document.createElement('span');
-    label.textContent = appContext.i18n?.t('nearbySpaces.offer') || 'search near you';
+    label.textContent = tr('nearbySpaces.offer');
     chip.append(label);
-    chip.insertAdjacentHTML('beforeend', closeButtonHtml(appContext.i18n?.t('sync.close') || 'close', ''));
+    chip.insertAdjacentHTML('beforeend', closeButtonHtml(tr('sync.close'), ''));
     chip.setAttribute('aria-label', label.textContent);
     chip.addEventListener('click', (e) => {
       e.stopImmediatePropagation();
       if ((/** @type {Element} */ (e.target)).closest('.close-btn')) { remember(Date.now() + SNOOZE_MS); this.end(); return; }
       remember('never');
       this.end();
-      appContext.nearbyHeader?.locate(() => setTimeout(() => showToast(appContext.i18n?.t('nearbySpaces.hintTouch') || '', {
+      appContext.nearbyHeader?.locate(() => setTimeout(() => showToast(tr('nearbySpaces.hintTouch'), {
         quiet: true, ms: SHOW_MS, above: [appContext.nearbyHeader?.panel.el, document.getElementById('mobile-active-filters')],   // unten, über allen Leisten
       }), TIP_MS));
     }, true);

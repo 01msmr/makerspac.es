@@ -24,11 +24,4 @@ runs:
         LABEL: ${{ inputs.label }}
         REASON: ${{ inputs.reason }}
         LOG: ${{ inputs.log }}
-      run: |
-        reason="$REASON"
-        if [ -z "$reason" ] && [ -f "$LOG" ]; then reason=$(grep -E '^\s*(•|✖|not ok)' "$LOG" | sed 's/^\s*//' | head -n 8); fi
-        [ -n "$reason" ] || reason="Der Ablauf ist abgebrochen (siehe Reiter „Probleme“)."
-        printf '❌ Nicht übernommen:\n\n%s\n' "$reason" > "$RUNNER_TEMP/reject.md"
-        gh issue comment "$ISSUE" --body-file "$RUNNER_TEMP/reject.md" --repo "$GITHUB_REPOSITORY"
-        gh label create problem --color B60205 --repo "$GITHUB_REPOSITORY" 2>/dev/null || true
-        gh issue edit "$ISSUE" --add-label problem --remove-label "$LABEL" --repo "$GITHUB_REPOSITORY"
+      run: node tools/reject-submission.js

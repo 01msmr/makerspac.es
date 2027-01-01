@@ -161,7 +161,7 @@ export function initSpaceEditor(panel) {
     showEmptyForm();
     requestAnimationFrame(() => form.querySelector('.embed-h3')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));   // Abstand oben: scroll-margin-top im CSS
     fillFromSpace(form, space);
-    submitBtn.textContent = t('submitCorrectionBtn', 'Submit correction');
+    submitBtn.textContent = t('submitCorrectionBtn');
 
     const mine = edit;
     const data = await loadEnrichment();
@@ -176,10 +176,10 @@ export function initSpaceEditor(panel) {
 
   /** Modus kommt vom Reiter: „edit“ zeigt erst die Suche, das Formular nach der Auswahl */
   function setEditMode(on, { focus = true } = {}) {
-    subline.innerHTML = brand(on ? t('editSub', 'Improve a listing') : t('tabSub', 'Your space on the map'));
+    subline.innerHTML = brand(on ? t('editSub') : t('tabSub'));
     intro.innerHTML = brand(on
-      ? t('editIntro', 'If you’ve found a mistake or information is missing, you can suggest a change.<br>We’ll check it and put it on the map.')
-      : t('tabIntro', 'Submit your makerspace to makerspac.es. We’ll review and publish it.'));
+      ? t('editIntro')
+      : t('tabIntro'));
     lookup.hidden = !on;
     find('.addspace-closed').hidden = !on;
     if (on) {
@@ -191,7 +191,7 @@ export function initSpaceEditor(panel) {
     lookupInput.value = '';
     results.hide();
     enrichWarning.hidden = true;
-    submitBtn.textContent = t('submitBtn', 'Send suggestion');
+    submitBtn.textContent = t('submitBtn');
     showEmptyForm();
     restoreDraft(form, null);
   }

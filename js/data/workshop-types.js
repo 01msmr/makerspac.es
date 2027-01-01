@@ -3,7 +3,7 @@
 // Übersetzungen: lang.json unter workshops.*
 
 /** @typedef {import('../shared/types.js').WorkshopType} WorkshopType */
-import { appContext } from '../shared/app-context.js';
+import { appContext, tr } from '../shared/app-context.js';
 
 
 /** `label` = englischer Name in Add-/Update-Formular, GitHub-Issue-Vorlage und der Übernahme (tools/lib/submission.js) (Übersetzungen der Oberfläche: lang.json).
@@ -53,7 +53,7 @@ export function getSortedWorkshops(workshops) {
 }
 
 /** Namen in der eingestellten Sprache @param {string[]} workshops @returns {string[]} */
-export const getWorkshopNames = workshops => workshops.map(w => appContext.i18n?.t('workshops.' + w) || w);
+export const getWorkshopNames = workshops => workshops.map(w => tr(`workshops.${w}`) || w);
 
 /**
  * Spalten der Werkstätten im Popup: drei, auf schmalen Bildschirmen und bei langen Namen so viele, wie nebeneinander passen. Jede Spalte ist so breit wie ihr längster Name.
@@ -75,7 +75,7 @@ export function workshopColumns(names, viewport = globalThis.innerWidth, measure
  * @returns {{heading: string, names: string[]}}
  */
 export function getWorkshopsTooltipParts(workshops) {
-  const header = appContext.i18n?.t('filter.workshops') || 'Werkstätten';
+  const header = tr('filter.workshops');
   return { heading: `${workshops.length} ${header}`.replace(/ /g, '\u00A0'), names: getWorkshopNames(workshops) };
 }
 

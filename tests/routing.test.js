@@ -259,8 +259,8 @@ test('Beim Laden eines Links: kurzer Hinweis auf Ort und aktive Filter; bei eine
   assert.equal(say('#/'), undefined);
   assert.equal(say('#/germany/berlin/2/x'), undefined);
   const before = appContext.i18n;
-  appContext.i18n = /** @type {any} */ ({ t: key => key, get: path => ({ 'countriesIn.Switzerland': 'in der Schweiz', 'filter.inPlace': 'in {place}' })[path] });
-  assert.equal(say('#/switzerland'), list('filter.active', 'in der Schweiz'));
+  appContext.i18n = /** @type {any} */ ({ t: key => (key === 'filter.active' ? 'Aktive Filter' : key), get: path => ({ 'countriesIn.Switzerland': 'in der Schweiz', 'filter.inPlace': 'in {place}' })[path] });
+  assert.equal(say('#/switzerland'), list('Aktive Filter', 'in der Schweiz'));
   assert.match(say('#/germany/berlin?mon'), /<li>in Berlin<\/li>/);
   appContext.i18n = before;
   document.createElement = create;

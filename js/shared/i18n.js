@@ -161,26 +161,7 @@ export class I18n {
 
   // ✅ NEUE Methode: Übersetze UI-Elemente
   translateUI() {
-    this.translateAddMakerspace();
     this.translateTitleTools();
-  }
-
-  translateAddMakerspace() {
-    const addMakerspace = document.querySelector('.add-makerspace');
-    if (!addMakerspace) return;
-
-    // Nur Texte übersetzen, URLs bleiben im HTML
-    const h2Title = addMakerspace.querySelector('h2');
-    if (h2Title) h2Title.innerHTML = `+ ${this.t('addMakerspace.title')} 💛`;
-
-    const btn1 = addMakerspace.querySelector('.btn-1');
-    if (btn1) btn1.textContent = this.t('addMakerspace.byGoogleForms');
-
-    const btn2 = addMakerspace.querySelector('.btn-2');
-    if (btn2) btn2.textContent = this.t('addMakerspace.byGithub');
-
-    const btn3 = addMakerspace.querySelector('.btn-3');
-    if (btn3) btn3.textContent = this.t('addMakerspace.embed');
   }
 
   translateTitleTools() {

@@ -9,7 +9,7 @@
 // Nutzt nur Vorhandenes: Methoden des Such-Kopfs und der Filterleiste werden hier ergänzt.
 // Teile: nearest-map.js (Kreis und Ausschnitt), nearest-list.js (Zählen, Liste), nearest-bar.js (Filterzeile); hier Zustand, Ablauf, Auslöser.
 
-import { appContext } from '../shared/app-context.js';
+import { appContext, tr } from '../shared/app-context.js';
 import { BEYOND, fitView, isVisible, keptRadius } from './nearby-radius.js';
 import { radiusView } from './nearest-map.js';
 import { radiusCounts, radiusList } from './nearest-list.js';
@@ -40,7 +40,7 @@ export function enable(header) {
   const styles = ensureCss('css/nearest-mode.css');
   const search = /** @type {any} */ (appContext.searchHeader), filter = /** @type {any} */ (appContext.searchFilter);
   const { filters, categoryBar: bar, list } = search;
-  const t = (/** @type {string} */ k) => appContext.i18n?.t(`nearbySpaces.${k}`) || k;
+  const t = (/** @type {string} */ k) => tr(`nearbySpaces.${k}`);
   const root = document.documentElement;
   (map.getPane('nearby') || map.createPane('nearby')).style.zIndex = String(NEARBY_PANE_Z);   // unter den Pins: sie bleiben bedienbar
 

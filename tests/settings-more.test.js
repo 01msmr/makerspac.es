@@ -63,6 +63,6 @@ test('Schreibweise: alle Beschriftungen der fünf Bereiche klein (alle Sprachen,
 
 test('Overlay-Titel = Überschrift des Bereichs in den Einstellungen („Mehr zu makerspac.es“, settings.moreTitle, 7 Sprachen)', () => {
   const o = read('js/overlay/embed-overlay.js');
-  assert.match(o, /<h2>\$\{brand\(ts\('moreTitle', 'more on makerspac\.es'\)\)\}<\/h2>/);
+  assert.match(o, /<h2>\$\{brand\(ts\('moreTitle'\)\)\}<\/h2>/);
   assert.ok(!o.includes('<h2>📍 makerspac.es</h2>'));
 });

@@ -56,6 +56,10 @@ oder nachbauen. Beispiel Schließen-×: `closeButtonHtml()` (`shared/close-butto
 
 **Funktion nie uneinheitlich** (Stufen, Schwellen, Zoom-Regeln, Startwerte): eine Definition für alle Geräte; eine Abweichung je Gerät nur nach Rückfrage.
 
+### „Das lohnt sich nicht“ nicht vorschnell (immer)
+Das Urteil stimmte hier selten. Nichts allein wegen „viele Stellen“, „Kleinigkeit“ oder geschätzt kleinem Nutzen weglassen: erst messen oder nachsehen, dann den Aufwand
+und den Gewinn in einem Satz nennen und es im Zweifel tun bzw. anbieten.
+
 ### Erst das Gemeinsame, dann die Unterschiede
 Zeigt oder tut eine neue Anforderung etwas, das es ähnlich schon gibt (Ansicht, Formular, Ablauf): **vor** der ersten Änderung alle Stellen suchen, die dasselbe tun, den gemeinsamen Baustein
 festlegen und nur die Unterschiede als Parameter ergänzen; die abgelöste Technik im selben Schritt entfernen. Nicht eine Ansicht nach der anderen nachbessern.

@@ -44,15 +44,15 @@ function showOverlay(tab, editId) {
   overlay.className = 'embed-overlay';
   overlay.setAttribute('role', 'dialog');
   overlay.setAttribute('aria-modal', 'true');
-  overlay.setAttribute('aria-label', ts('moreTitle', 'more on makerspac.es'));
+  overlay.setAttribute('aria-label', ts('moreTitle'));
   overlay.innerHTML = `
     <div class="embed-modal">
       <div class="embed-modal-header">
         <div class="embed-modal-header-text">
-          <h2>${brand(ts('moreTitle', 'more on makerspac.es'))}</h2>
+          <h2>${brand(ts('moreTitle'))}</h2>
           ${tabBar()}
         </div>
-        ${closeButtonHtml(ts('close', 'close'), 'embed-close-btn')}
+        ${closeButtonHtml(ts('close'), 'embed-close-btn')}
       </div>
       <hr class="embed-modal-divider">
       <div class="embed-modal-scroll">

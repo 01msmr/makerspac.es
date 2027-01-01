@@ -1,7 +1,7 @@
 // @ts-check
 // category-bar.js - Filter-Leiste unter dem Suchfeld (Desktop/Tablet): eine Pille je Kategorie, Klick öffnet die Auswahl. Logik: category-filters.js
 
-import { appContext } from '../shared/app-context.js';
+import { appContext, tr } from '../shared/app-context.js';
 import AppConfig from '../shared/config.js';
 import { todayWeekday } from '../data/date-utils.js';
 import { WEEKLY_ANY, STATUS_ANY } from './filter-config.js';
@@ -12,12 +12,12 @@ const { ui: ICONS } = AppConfig.icons;
 
 /** Symbol und Name je Kategorie; Name = filter.<label> in lang.json. Die Reihenfolge kommt aus filter-config.js */
 const LOOK = {
-  country:   { icon: ICONS.flag,           label: 'country',   fallback: 'Country' },
-  doorState: { icon: ICONS.doorOpen,       label: 'status',    fallback: 'Status' },
-  style:     { icon: ICONS.peopleGroup,    label: 'style',     fallback: 'Style' },
-  workshops: { icon: ICONS.workshops,      label: 'workshops', fallback: 'Werkstätten' },
-  weekly:    { icon: ICONS.calendarDay,    label: 'weekly',    fallback: 'Meeting' },
-  bookmarks: { icon: ICONS.bookmarkFilled, label: 'bookmarks', fallback: 'Bookmarks' },
+  country:   { icon: ICONS.flag,           label: 'country' },
+  doorState: { icon: ICONS.doorOpen,       label: 'status' },
+  style:     { icon: ICONS.peopleGroup,    label: 'style' },
+  workshops: { icon: ICONS.workshops,      label: 'workshops' },
+  weekly:    { icon: ICONS.calendarDay,    label: 'weekly' },
+  bookmarks: { icon: ICONS.bookmarkFilled, label: 'bookmarks' },
 };
 const BAR = Object.keys(AppConfig.filterCategories).map(key => ({ key, ...LOOK[/** @type {keyof typeof LOOK} */ (key)] }));
 
@@ -84,7 +84,7 @@ export class CategoryBar {
       if (active.length > 1) {   // „alles löschen“ davor erst, wenn es mehr entfernt als der eine Kreis
         const clearAll = element('div', 'filter-pill filter-pill-round filter-pill-clear-all', onClearAll);
         clearAll.dataset.anim = 'clear-all';
-        setTooltip(clearAll, appContext.i18n?.t('filter.clearAll') || 'Clear all filters');
+        setTooltip(clearAll, tr('filter.clearAll'));
         asButton(clearAll);
         clearAll.innerHTML = `<i class="${ICONS.close}"></i>`;
         active.unshift(clearAll);
@@ -120,7 +120,7 @@ export class CategoryBar {
     if (key === 'doorState') chip.classList.add(`filter-pill-${value}`);
     const label = filters.label(key, value);
     const what = (key === 'country' && appContext.i18n?.get(`countriesIn.${value}`)) || label;   // „in Deutschland“
-    const action = appContext.i18n?.t('searchResults.clear') || 'clear';
+    const action = tr('searchResults.clear');
     asButton(chip, { name: `${what} ${action}` });
     chip.innerHTML = `${valueHtml(key, value, icon)}<i class="${ICONS.close} pill-clear-x"></i>`;
     // Sprechblase aus zwei Teilen: eine microtip-Blase (::after) kann nur eine Farbe
@@ -136,23 +136,23 @@ export class CategoryBar {
     const { filters } = this.o;
     const pill = element('div', 'filter-pill filter-pill-active filter-pill-circle', () => filters.clear('circle'));
     pill.dataset.category = 'circle';
-    setTooltip(pill, appContext.i18n?.t('searchResults.clearFilters') || 'Clear filter');
+    setTooltip(pill, tr('searchResults.clearFilters'));
     asButton(pill, { name: `${filters.label('circle', 'circle')}, ${pill.getAttribute('aria-label')}` });
     pill.innerHTML = `${filters.label('circle', 'circle')} <i class="${ICONS.close}"></i>`;
     return pill;
   }
 
   /** Pille einer Kategorie (Knopf, Umkreis, Merkliste) @param {typeof BAR[number]} category @param {null} [none] null = ohne Auswahl zeigen */
-  pill({ key, icon, label, fallback }, none) {
+  pill({ key, icon, label }, none) {
     const { filters } = this.o;
     const active = none === null ? [] : filters.active(key);
     const isBookmarks = key === 'bookmarks';
-    const name = appContext.i18n?.t(`filter.${label}`) || fallback;
+    const name = tr(`filter.${label}`);
 
     const pill = element('div', `filter-pill ${active.length ? 'filter-pill-active' : 'filter-pill-passive'}`,
       () => { if (isBookmarks) filters.select('bookmarks', 'bookmarked'); else if (active.length) filters.clear(key); else this.togglePopover(pill, key); });   // oben wird gewählt, unten aufgehoben
     pill.dataset.category = key;
-    const hint = (appContext.i18n?.t('filter.tooltip') || '{name}').replace('{name}', name);   // „Favoriten-Filter“
+    const hint = tr('filter.tooltip').replace('{name}', name);   // „Favoriten-Filter“
     setTooltip(pill, isBookmarks ? `${hint} (${appContext.bookmarks?.getCount() || 0})` : hint);
     asButton(pill, { pressed: active.length > 0 });
     pill.innerHTML = active.length ? this.activeHtml(key, icon) : `<i class="${icon}"></i>`;   // ohne Auswahl: Name nur im Tooltip
@@ -207,7 +207,7 @@ export class CategoryBar {
     const icon = key === 'doorState' && option !== STATUS_ANY ? AppConfig.getStatusIcon(option === 'open')
       : isToday ? AppConfig.icons.ui.calendarDay                                     // heute: Kalendertag vorn
       : filters.icon(key, option) || (key === 'weekly' ? 'fas' : null);              // andere Tage: nur der Platz dafür
-    const name = isToday ? ` role="img" aria-label="${appContext.i18n?.t('weekly.today') || 'heute'}"` : '';   // Vorleseprogramme
+    const name = isToday ? ` role="img" aria-label="${tr('weekly.today')}"` : '';   // Vorleseprogramme
     return (icon ? `<i class="${icon}"${name} style="margin-right: 8px; width: 20px; text-align: center;"></i>` : '') + label;
   }
 

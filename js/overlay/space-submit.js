@@ -118,8 +118,8 @@ function addressComplaint(form) {
   const { plz, street_number: number, country } = form.elements;
   if (!plz) return null;
   plz.value = normalizePostcode(plz.value, country.value);
-  if (plz.value && !isPostcode(plz.value, country.value)) { plz.focus(); return t('statusPostcode', 'Postal code format, e.g. {example}').replace('{example}', POSTCODE_FORMATS[country.value][1]); }
-  if (!isHouseNumber(number.value.trim())) { number.focus(); return t('statusHouseNumber', 'Street number: digits only — letters and ranges go into the address addition.'); }
+  if (plz.value && !isPostcode(plz.value, country.value)) { plz.focus(); return t('statusPostcode').replace('{example}', POSTCODE_FORMATS[country.value][1]); }
+  if (!isHouseNumber(number.value.trim())) { number.focus(); return t('statusHouseNumber'); }
   return null;
 }
 
@@ -141,29 +141,29 @@ function valueComplaint(form) {
   const { weekly_weekday: day, weekly_time: time } = form.elements;
   if (day && time && pairIncomplete(day.value, time.value)) {
     (day.value ? time : day).focus();
-    return t('statusMeetingPair', 'Regular meetup: please give weekday and time together.');
+    return t('statusMeetingPair');
   }
   const values = Object.fromEntries(Object.entries(CHECKED).map(([key, name]) => [key, form.elements[name]?.value.trim()]));
   const names = submissionProblems(values).map(key => CHECKED[key]);
   if (!names.length) return null;
   form.elements[names[0]].focus();
   const labels = names.map(name => form.querySelector(`label[for="space-${name}"]`)?.firstChild?.textContent.trim() || name);
-  return t('statusInvalid', 'Please check: {fields}').replace('{fields}', labels.join(', '));
+  return t('statusInvalid').replace('{fields}', labels.join(', '));
 }
 
 /** Fehlt etwas? → Hinweistext, sonst null */
 function complaint(form, isUpdate, openedAt) {
-  if (!isUpdate && Date.now() - openedAt < MIN_FILL_MS) return t('statusTooFast', 'Please take a moment to fill in the form completely.');
+  if (!isUpdate && Date.now() - openedAt < MIN_FILL_MS) return t('statusTooFast');
   // Website und Anzeigetext: beide Pflicht; fehlt nur eines, sagt der Hinweis, dass sie zusammengehören
   const { url, url_text: text } = form.elements;
   if (pairIncomplete(url.value.trim(), text.value.trim())) {
     (url.value.trim() ? text : url).focus();
-    return t('statusLinkPair', 'Website and link display text belong together — both are required.');
+    return t('statusLinkPair');
   }
   const missing = ['name', 'lat', 'long', 'url', 'url_text', ...(form.elements.closed?.checked ? [] : ['street_name', 'street_number', 'plz', 'city']), ...(isUpdate ? [] : ['style'])].filter(name => !form.elements[name].value.trim());
   if (!missing.length) return addressComplaint(form) ?? valueComplaint(form);
   if (missing.join() === 'style') form.elements.style.focus();   // nur der Stil fehlt (startet bewusst ohne Vorauswahl)
-  return t('statusRequired', 'Please fill in all required fields.');
+  return t('statusRequired');
 }
 
 /**
@@ -184,7 +184,7 @@ export async function submitSpace(form, edit, openedAt) {
   const title = isUpdate ? `update makerspace: ${name} (ID ${edit.space.ID})` : `neuer Makerspace: ${name}`;
   const data = collect(form, edit);
   const body = buildIssueBody(data);
-  const done = isUpdate ? t('statusCorrectionSuccess', 'Correction submitted') : t('statusSuccess', 'Submitted');
+  const done = isUpdate ? t('statusCorrectionSuccess') : t('statusSuccess');
 
   // Mit Admin-Token (FGT/PAT aus /admin/, gleicher Browser): Issue direkt anlegen — kein GitHub-Login/-Tab nötig.
   // Die Workflows (validate-makerspace-issue → update-makerspace-pr / add-makerspace-pr) laufen wie bei jedem Issue.
@@ -195,7 +195,7 @@ export async function submitSpace(form, edit, openedAt) {
       const issue = await createIssueWithToken(token, title, body);
       const link = Object.assign(document.createElement('a'), { href: issue.html_url, target: '_blank', rel: 'noopener', textContent: `#${issue.number} ↗` });
       // Abkürzung in den Admin: dort dieselbe Karte mit „übernehmen“ wie bei Einsendungen von außen
-      const apply = Object.assign(document.createElement('a'), { href: isUpdate ? `admin/?space=${edit.space.ID}` : 'admin/?list=add', target: '_blank', rel: 'noopener', textContent: t('applyNow', 'Apply now') });
+      const apply = Object.assign(document.createElement('a'), { href: isUpdate ? `admin/?space=${edit.space.ID}` : 'admin/?list=add', target: '_blank', rel: 'noopener', textContent: t('applyNow') });
       status.replaceChildren(`✅ ${done} — Issue `, link, ' · ', apply);
       dropDraft(data.id);
       return;
@@ -210,13 +210,13 @@ export async function submitSpace(form, edit, openedAt) {
   try {
     await sendAnonymously({ ...data, elapsed: Date.now() - openedAt, hp: form.elements['hp_url'].value });
     dropDraft(data.id);
-    status.textContent = `✅ ${done} — ${t('statusAnonymous', 'Thank you! We’ll check it.')}`;
+    status.textContent = `✅ ${done} — ${t('statusAnonymous')}`;
   } catch (err) {
     console.warn('Einsendung nicht angenommen:', err.message);
     saveDraft(form, data.id);
     status.textContent = err.rejected
-      ? t('statusRejected', 'This submission was not accepted. Please check your entries — they are kept.')
-      : t('statusRetry', 'That didn’t work right now. Please send again later — your entries are kept.');
+      ? t('statusRejected')
+      : t('statusRetry');
   } finally {
     button.disabled = false;
   }

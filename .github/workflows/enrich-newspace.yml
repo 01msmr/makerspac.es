@@ -41,7 +41,4 @@ jobs:
           MODE: ${{ inputs.mode }}
           LIMIT: ${{ inputs.limit }}
           FORCE: ${{ inputs.force }}
-        run: |
-          ARGS=(--limit "$LIMIT"); if [ "$MODE" = "apply" ]; then ARGS+=(--apply); fi
-          if [ "$FORCE" = "true" ]; then ARGS+=(--force); fi
-          node tools/enrich-newspace-issues.js "${ARGS[@]}"
+        run: node tools/run-crawler.js enrich-newspace

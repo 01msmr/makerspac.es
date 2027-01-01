@@ -108,3 +108,12 @@ export class AppContext extends EventTarget {
 }
 
 export const appContext = new AppContext();
+
+/**
+ * Text aus lang.json in der gewählten Sprache; '' solange (oder falls) es ihn nicht gibt. Ersatztexte im Code gibt es nicht
+ * (Wächter tests/texts-only-lang.test.js). Daten wie Länder- oder Werkstattnamen: `tr(…) || wert`.
+ */
+export function tr(/** @type {string} */ path) {
+  const text = appContext.i18n?.t(path);
+  return text && text !== path ? text : '';
+}

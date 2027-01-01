@@ -3,7 +3,7 @@
 
 /** @typedef {import('../shared/types.js').MakerSpace} MakerSpace */
 
-import { appContext } from '../shared/app-context.js';
+import { appContext, tr } from '../shared/app-context.js';
 import AppConfig from '../shared/config.js';
 import { getWorkshopNames, workshopColumns } from '../data/workshop-types.js';
 import { isWeeklyToday } from '../data/date-utils.js';
@@ -23,7 +23,7 @@ const TRANSLATED_STYLES = new Set([...SPACE_STYLES, STUDENTS_YOUTH]);
 export function buildPopupHTML(location, opts = {}) {
   const spaces = spaceAndMates(location, opts.all ?? appContext.locationById.values());
   const shared = spaces.some(a => spaces.some(b => a !== b && sharesRooms(a, b)));   // nur, wenn im Admin angehakt
-  return (shared ? `<div class="popup-shared"><b>${appContext.i18n?.t('popup.sharedRooms') ?? ''}</b></div>` : '') + spaces.map(space => spaceBlock(space, opts)).join('');
+  return (shared ? `<div class="popup-shared"><b>${tr('popup.sharedRooms')}</b></div>` : '') + spaces.map(space => spaceBlock(space, opts)).join('');
 }
 
 /**
@@ -37,7 +37,7 @@ export function buildPopupHTML(location, opts = {}) {
 function spaceBlock(space, opts = {}) {
   const location = forHtml(space);
   const { bookmarkManager = null, editable = false } = opts;
-  const t = (key) => appContext.i18n ? appContext.i18n.t(key) : '';
+  const t = tr;
 
   const state = spaceState(location);
   const statusColor = statusColorVar(location);

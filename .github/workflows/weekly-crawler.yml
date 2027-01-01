@@ -53,11 +53,8 @@ jobs:
       - name: Crawler ausführen
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          ARGS=""
-          # Cron-Läufe haben keine Eingaben (leer) → create-issues; nur ein ausdrückliches dry-run legt nichts an
-          if [ "${{ inputs.mode }}" != "dry-run" ]; then ARGS="$ARGS --create-issues"; fi
-          if [ -n "${{ inputs.limit }}" ]; then ARGS="$ARGS --limit ${{ inputs.limit }}"; fi
-          if [ -n "${{ inputs.id }}" ]; then ARGS="$ARGS --id ${{ inputs.id }}"; fi
-          echo "Running: node tools/weekly-crawler.js $ARGS"
-          node tools/weekly-crawler.js $ARGS
+          MODE: ${{ inputs.mode }}
+          LIMIT: ${{ inputs.limit }}
+          SPACE_ID: ${{ inputs.id }}
+          EVENT: ${{ github.event_name }}
+        run: node tools/run-crawler.js weekly

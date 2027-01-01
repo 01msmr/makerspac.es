@@ -51,12 +51,9 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           MODE: ${{ inputs.mode }}
           SPACE_ID: ${{ inputs.id }}
-        run: |
-          ARGS=()
-          # Cron-Läufe haben keine Eingaben (leer) → create-issues; nur ein ausdrückliches dry-run legt nichts an
-          if [ "$MODE" != "dry-run" ]; then ARGS+=(--create-issues); fi
-          if [ -n "$SPACE_ID" ]; then ARGS+=(--id "$SPACE_ID"); fi
-          node tools/dead-site-crawler.js "${ARGS[@]}"
+          EVENT: ${{ github.event_name }}
+        run: node tools/run-crawler.js dead-site
+
       - name: Gezählte Tage speichern
         if: inputs.mode != 'dry-run'
         uses: actions/cache/save@v4

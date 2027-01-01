@@ -1,5 +1,5 @@
 import AppConfig from '../shared/config.js';
-import { appContext } from '../shared/app-context.js';
+import { appContext, tr } from '../shared/app-context.js';
 import { todayWeekday } from '../data/date-utils.js';
 import { WEEKLY_ANY, STATUS_ANY } from './filter-config.js';
 import { isMobileUI, isTablet, isPhone, isTouch, afterPaint } from '../shared/layout-mode.js';
@@ -64,10 +64,9 @@ class MobileFilterUI {
   }
 
   getCategories() {
-    const names = { bookmarks: ['bookmarks', 'Favoriten'], style: ['style', 'Style'], doorState: ['status', 'Status'], weekly: ['weekly', 'Meeting'], workshops: ['workshops', 'Werkstätten'], country: ['country', 'Land'] };
+    const names = { bookmarks: 'bookmarks', style: 'style', doorState: 'status', weekly: 'weekly', workshops: 'workshops', country: 'country' };
     return Object.fromEntries(Object.entries(AppConfig.filterCategories).map(([key, { icon }]) => {
-      const [label, fallback] = names[/** @type {keyof typeof names} */ (key)];
-      return [key, { icon, label: appContext.i18n?.t(`filter.${label}`) || fallback }];
+      return [key, { icon, label: tr(`filter.${names[/** @type {keyof typeof names} */ (key)]}`) }];
     }));
   }
 
@@ -320,7 +319,7 @@ class MobileFilterUI {
         // heute der Kalendertag, sonst leerer Platz; „mit Treffen“ Kreispfeile
         const isToday = opt !== WEEKLY_ANY && parseInt(opt) === todayWeekday();
         const day = icon(isToday ? AppConfig.icons.ui.calendarDay : filters?.icon(key, opt) || 'fas', 'day');
-        if (isToday) { day.setAttribute('role', 'img'); day.setAttribute('aria-label', appContext.i18n?.t('weekly.today') || 'heute'); }   // Vorleseprogramme
+        if (isToday) { day.setAttribute('role', 'img'); day.setAttribute('aria-label', tr('weekly.today')); }   // Vorleseprogramme
         return day;
       }
       default: return null;
@@ -419,7 +418,7 @@ class MobileFilterUI {
     const header = appContext.nearbyHeader, near = header?.panel.isOpen ? header : null;
     item.classList.toggle('mf-opt-active', !!near);
     item.setAttribute('aria-pressed', String(!!near));
-    /** @type {HTMLElement} */ (item.lastElementChild).textContent = near && (near.label || near.address?.city) ? near.pillPlace() : appContext.i18n?.t('nearbySpaces.lcLocate') || 'near me';
+    /** @type {HTMLElement} */ (item.lastElementChild).textContent = near && (near.label || near.address?.city) ? near.pillPlace() : tr('nearbySpaces.lcLocate');
   }
 
   _resetAutoClose() {
@@ -444,7 +443,7 @@ class MobileFilterUI {
       const rect = pane.getBoundingClientRect();
       const tip = document.createElement('div');
       tip.className = 'mf-closing-tip';
-      tip.textContent = appContext.i18n?.t('filter.closingPane') || '… closing filter pane …';
+      tip.textContent = tr('filter.closingPane');
       tip.style.setProperty('--at-y', `${Math.round(rect.top + rect.height / 2)}px`);
       document.body.appendChild(tip);
       this._closingTip = tip;
@@ -516,7 +515,7 @@ class MobileFilterUI {
   }
 
   translateValue(key, value) {
-    if (key === 'bookmarks') return appContext.i18n?.t('filter.bookmarks') || 'Favoriten';
+    if (key === 'bookmarks') return tr('filter.bookmarks');
     // Delegate to SearchHeader's canonical translation (avoids duplication)
     return appContext.searchHeader?.filters.label(key, value) ?? value;
   }
@@ -545,7 +544,7 @@ class MobileFilterUI {
       empty();
 
       // Eine Regel für alle aktiven Filter: ein Tipp auf die Pille schaltet sie aus, wie am Desktop (category-bar.js chip)
-      const clearName = (/** @type {string} */ what) => `${appContext.i18n?.t('searchResults.clearFilters') || 'Clear filter'}: ${what}`;
+      const clearName = (/** @type {string} */ what) => `${tr('searchResults.clearFilters')}: ${what}`;
 
       if (near) {   // Umschalter: gefüllt = an (mit eingegebener PLZ / Ort), der Pfeil ohne Füllung = aus (unten)
         const chip = document.createElement('span');
@@ -554,7 +553,7 @@ class MobileFilterUI {
         const place = !near.isOwn && (near.label || near.address?.city) ? near.pillPlace() : '';
         /** @type {HTMLElement} */ (chip.lastElementChild).textContent = place;
         chip.classList.toggle('mf-chip-round', !place);
-        asButton(chip, { name: clearName(place || appContext.i18n?.t('nearbySpaces.lcLocate') || 'near me'), pressed: true });
+        asButton(chip, { name: clearName(place || tr('nearbySpaces.lcLocate')), pressed: true });
         chip.addEventListener('click', e => { e.stopPropagation(); near.hide(); });
         bar.prepend(chip);
       }
@@ -563,7 +562,7 @@ class MobileFilterUI {
         const chip = document.createElement('span');
         chip.className = 'mf-chip mf-chip-locate';
         chip.innerHTML = `<i class="${AppConfig.icons.ui.locationArrow}"></i>`;
-        asButton(chip, { name: appContext.i18n?.t('nearbySpaces.lcLocate') || 'near me', pressed: false });
+        asButton(chip, { name: tr('nearbySpaces.lcLocate'), pressed: false });
         chip.addEventListener('click', e => { e.stopPropagation(); appContext.nearbyHeader?.locate(); });
         this.offer?.decorate(chip);
         bar.appendChild(chip);
@@ -596,7 +595,7 @@ class MobileFilterUI {
         clearAll.className = 'filter-pill filter-pill-clear-all mf-clear-all-btn';
         clearAll.setAttribute('role', 'tooltip');
         clearAll.setAttribute('data-microtip-position', 'top-left');
-        clearAll.setAttribute('aria-label', appContext.i18n?.t('filter.clearAll') || 'clear all filters');
+        clearAll.setAttribute('aria-label', tr('filter.clearAll'));
         asButton(clearAll);
         clearAll.innerHTML = `<i class="${AppConfig.icons.ui.close}"></i>`;
         clearAll.addEventListener('click', e => {

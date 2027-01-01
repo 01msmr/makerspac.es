@@ -20,7 +20,7 @@ export function extendFilterBar(ctx, { choose, end, previewOn, hidePreview }) {
     ? `<span>${ctx.t('lcUpTo').replace('{km}', option)}</span> <span class="country-total-count">(${ctx.totalWithin(Number(option))})</span>` : old(key, option)));
 
   // Fadenkreuz-Pille vorn in der Filterzeile
-  bar.extra.push({ key: 'radius', icon: AppConfig.icons.ui.locationArrow, label: 'radius', fallback: 'radius' });
+  bar.extra.push({ key: 'radius', icon: AppConfig.icons.ui.locationArrow, label: 'radius' });
   extend(bar, 'pill', (old, category, value) => {
     const pill = old(category, value);
     if (category.key !== 'radius') return pill;

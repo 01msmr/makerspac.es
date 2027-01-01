@@ -2,6 +2,7 @@
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { installI18n } from './_i18n.js';
 
 const noop = () => {};
 global.location = { hash: '', hostname: 'localhost', search: '' };
@@ -14,6 +15,7 @@ global.L = { divIcon: o => o };
 const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 let setPillValue, radiusSliderHtml;
 before(async () => {
+  installI18n();
   ({ setPillValue, radiusSliderHtml } = await import('../js/nearby/nearby-radius.js'));
 });
 

@@ -3,14 +3,14 @@
 // Die Suche selbst filtert unverändert. Lazy aus search-header.js (ab dem 2. Zeichen).
 
 import AppConfig from '../shared/config.js';
-import { appContext } from '../shared/app-context.js';
+import { appContext, tr } from '../shared/app-context.js';
 import { load, parseQuery, plain, suggest } from '../nearby/place-table.js';
 
 /** @typedef {import('../nearby/place-table.js').Hit} Hit */
 
 const PAGE = 10;   // so viele Orte sind zu sehen; Rollen springt um so viele
 const MIN_PAGE = 3;
-const t = (/** @type {string} */ key) => appContext.i18n?.t(`nearbySpaces.${key}`) || key;
+const t = (/** @type {string} */ key) => tr(`nearbySpaces.${key}`);
 
 /** Länder, deren Orte zuerst kommen: das gefilterte, sonst das um die Kartenmitte */
 function preferred() {

@@ -7,10 +7,9 @@ import { appContext } from '../shared/app-context.js';
 import { showToast } from '../shared/toast.js';
 
 /** Englischer Rückfall, falls die Sprachdatei fehlt (Texte je Sprache: lang.json → updateNotice) */
-const FALLBACK = { outdated: 'Outdated', hint: 'new version available', opened: 'opened', reload: 'Reload' };
-
 /** @param {string} [lang] */
-export const updateText = lang => /** @type {typeof FALLBACK} */ (appContext.i18n?.get('updateNotice', lang) || FALLBACK);
+export const updateText = lang => /** @type {{ outdated: string, hint: string, opened: string, reload: string } | undefined} */ (
+  appContext.i18n?.get('updateNotice', lang) ?? appContext.i18n?.get('updateNotice', 'en'));
 
 /**
  * Alter des Tabs als Text („vor 3 Std.“); unter einer Minute leer.
@@ -47,6 +46,7 @@ export function initUpdateNotice(reg) {
     shown = true;
     const lang = appContext.i18n?.currentLang || (navigator.language || 'en').slice(0, 2);
     const tx = updateText(lang);
+    if (!tx) { shown = false; setTimeout(show, 2000); return; }   // Sprachdatei noch unterwegs
     showToast(`<strong>${tx.outdated}</strong><span>${toastSubtitle(Date.now() - openedAt, lang)}</span>`, {
       center: true, sticky: true, // Der neue Service Worker ist installiert und aktiv (skipWaiting) → ein normales Neuladen liefert den neuen Stand; Reset nur noch als Notausgang (Admin)
       action: { label: tx.reload, icon: 'fas fa-rotate', onClick: () => location.reload() },

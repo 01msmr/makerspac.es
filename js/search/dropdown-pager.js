@@ -5,7 +5,7 @@
 // Das Filter-Pane und die Chip-Leiste liegen in mobile-filter.js. Grid-Maße: layout-mode.js (`gridSpec`).
 
 import { COMPLETE_LIST } from './listing-core.js';
-import { appContext } from '../shared/app-context.js';
+import { appContext, tr } from '../shared/app-context.js';
 import { isMobileUI, isTablet, currentGridSpec } from '../shared/layout-mode.js';
 
 const DROPDOWN_ID = 'suggestions-dropdown';
@@ -170,7 +170,7 @@ class DropdownPager {
     if (icon) icon.className = `fas ${NAV_ICONS[direction][2]}`;
     this._smoothScroll(dropdown, direction === 'up' ? 0 : dropdown.scrollHeight, direction === 'up' ? 500 : 600);
     const key = direction === 'up' ? 'listStart' : 'listEnd';
-    flashName(dropdown, appContext.i18n?.t(`searchResults.${key}`) || key);   // sofort; ersetzt eine noch wartende Ansage des Landes
+    flashName(dropdown, tr(`searchResults.${key}`));   // sofort; ersetzt eine noch wartende Ansage des Landes
   }
 
   /** Erster Eintrag des Landes gleich davor / danach, vom Stand vor dem ersten Tipp aus; nie reihum. Die Länderzeile selbst ist hier unsichtbar.

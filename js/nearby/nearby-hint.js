@@ -1,7 +1,7 @@
 // @ts-check
 // nearby-hint.js - Hinweis am Mauszeiger („Makerspaces im Umkreis [rechte Maustaste]“) mit gestricheltem Vorschaukreis: folgt der Maus, schrumpft zum Symbol, verblasst
 
-import { appContext } from '../shared/app-context.js';
+import { appContext, tr } from '../shared/app-context.js';
 import AppConfig from '../shared/config.js';
 import { isTouch } from '../shared/layout-mode.js';
 
@@ -15,8 +15,8 @@ const RIGHT_CLICK = '<svg class="hint-mouse" viewBox="0 -4.6 16.6 22.6" width="1
 /** Mit Maus und Treffern: „3 [Pin] bis 10 km [Maus]“, der Pin steht für „Makerspaces“ (als HTML, nur eigene Texte und Zahlen) @param {{ count: number, radius: number }} [found] */
 function hintText(found) {
   const { i18n } = appContext;
-  if (isTouch()) return i18n?.t('nearbySpaces.hintTouch') || 'Lange tippen: Makerspaces im Umkreis';
-  if (!found?.count || !i18n) return `${i18n?.t('nearbySpaces.hint') || 'Makerspaces im Umkreis'} ${RIGHT_CLICK}`;
+  if (isTouch()) return tr('nearbySpaces.hintTouch');
+  if (!found?.count || !i18n) return `${tr('nearbySpaces.hint')} ${RIGHT_CLICK}`;
   const pin = `<i class="${AppConfig.icons.ui.marker} fa-width-auto" aria-hidden="true"></i><span class="visually-hidden">${i18n.spacesWord(found.count)}</span>`;
   return i18n.t('nearbySpaces.hintCount').replace('{count}', String(found.count)).replace('{spaces}', pin).replace('{radius}', String(found.radius)) + ` ${RIGHT_CLICK}`;
 }

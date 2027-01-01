@@ -3,7 +3,7 @@ import { statusColorVar, statusFillVar, spaceState, STATUS_ICONS } from '../shar
 import AppConfig from '../shared/config.js';
 import { workshopsTooltipVars } from '../data/workshop-types.js';
 import { bookmarkManager } from '../data/bookmark-manager.js';
-import { appContext } from '../shared/app-context.js';
+import { appContext, tr } from '../shared/app-context.js';
 import { isWeeklyToday } from '../data/date-utils.js';
 import { isPhone, isTouch, reducedMotion } from '../shared/layout-mode.js';
 import { announce } from '../shared/keyboard.js';
@@ -84,15 +84,14 @@ class ListingCore {
    */
   _t() {
     if (!this._i18nCache || !appContext.i18n) {
-      const t = (k, fb) => appContext.i18n ? appContext.i18n.t(k) : fb;
       this._i18nCache = {
-        spaceOpen:           t('tooltips.spaceOpen', ''),
-        spaceClosed:         t('tooltips.spaceClosed', ''),
-        spaceUnknown:        t('tooltips.spaceUnknown', ''),
-        weeklyToday:         t('weekly.today', 'heute'),
-        weeklyTooltip:       t('weekly.tooltip', 'wöchentliches Treffen'),
-        weeklyTimeSuffix:    t('weekly.timeSuffix', ' Uhr'),
-        weeklyEventsCalendar:t('weekly.eventsCalendar', 'events calendar'),
+        spaceOpen:           tr('tooltips.spaceOpen'),
+        spaceClosed:         tr('tooltips.spaceClosed'),
+        spaceUnknown:        tr('tooltips.spaceUnknown'),
+        weeklyToday:         tr('weekly.today'),
+        weeklyTooltip:       tr('weekly.tooltip'),
+        weeklyTimeSuffix:    tr('weekly.timeSuffix'),
+        weeklyEventsCalendar:tr('weekly.eventsCalendar'),
       };
     }
     return this._i18nCache;

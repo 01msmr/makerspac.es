@@ -1,6 +1,6 @@
 // embed.js - Präzise Zentrierung mit Sidebar-Offset
 
-import { appContext } from './shared/app-context.js';
+import { appContext, tr } from './shared/app-context.js';
 import { I18n, LANGUAGES, SUPPORTED_LANGS } from './shared/i18n.js';
 import AppConfig, { PIN_PATH, createLeafletIcon, POPUP_OFFSET, useEvenPopupWidth, OSM_TILES } from './shared/config.js';
 import { buildPopupHTML } from './map/popup-builder.js';
@@ -268,11 +268,11 @@ class EmbedMapExtended {
     // Weekly Meeting Badge
     let meetingHtml = '';
     if (isWeeklyToday(space)) {
-      const _t = (k) => appContext.i18n ? appContext.i18n.t(k) : '';
-      const todayLabel = _t('weekly.today') || 'heute';
-      const weeklyTooltip = _t('weekly.tooltip') || 'wöchentliches Treffen';
+      const _t = tr;
+      const todayLabel = _t('weekly.today');
+      const weeklyTooltip = _t('weekly.tooltip');
       const timeStr = String(space.weekly.time).padStart(4, '0').replace(/(\d{2})(\d{2})/, '$1:$2');
-      const timeSuffix = _t('weekly.timeSuffix') || '';
+      const timeSuffix = _t('weekly.timeSuffix');
       meetingHtml = `<span class="listing-meeting-today" aria-label="◷ ${timeStr}${timeSuffix} — ${weeklyTooltip}" role="tooltip" data-microtip-position="bottom-left"><i class="fas fa-calendar-day"></i> ${todayLabel}</span>`;
     }
 

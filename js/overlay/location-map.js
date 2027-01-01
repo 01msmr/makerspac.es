@@ -19,7 +19,7 @@ function createAddressChip(mapEl) {
   const button = document.createElement('button');
   button.className = 'addspace-map-addr-btn';
   button.type = 'button';
-  button.textContent = t('useAddress', 'use address');
+  button.textContent = t('useAddress');
   chip.append(text, button);
   mapEl.appendChild(chip);
   L.DomEvent.disableClickPropagation(chip);

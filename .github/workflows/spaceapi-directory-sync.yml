@@ -49,14 +49,7 @@ jobs:
       - name: Run Directory Sync
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          ARGS=""
-          # Cron-Lauf hat keine inputs → Issues erstellen
-          if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ inputs.mode }}" = "create-issues" ]; then
-            ARGS="$ARGS --create-issues"
-          fi
-          if [ -n "${{ inputs.id }}" ] && [ "${{ inputs.id }}" != "0" ]; then
-            ARGS="$ARGS --id ${{ inputs.id }}"
-          fi
-          echo "Running: node tools/spaceapi-directory-sync.js $ARGS"
-          node tools/spaceapi-directory-sync.js $ARGS
+          MODE: ${{ inputs.mode }}
+          SPACE_ID: ${{ inputs.id }}
+          EVENT: ${{ github.event_name }}
+        run: node tools/run-crawler.js spaceapi-directory

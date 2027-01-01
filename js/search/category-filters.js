@@ -2,7 +2,7 @@
 // category-filters.js - Filter nach Kategorie (Favoriten, Art, Status, Treffen, Werkstätten, Land): was ist aktiv, wählen, löschen, Name, Symbol.
 // Kein DOM. Genutzt von category-bar.js (Desktop/Tablet) und mobile-filter.js (Handy-Pane, Chips); erreichbar als searchHeader.filters.
 
-import { appContext } from '../shared/app-context.js';
+import { appContext, tr } from '../shared/app-context.js';
 import AppConfig from '../shared/config.js';
 import { escapeHtml, groupLabel } from '../shared/place.js';
 import { WEEKLY_ANY, STATUS_ANY, STUDENTS_YOUTH, styleTextKey } from './filter-config.js';
@@ -116,14 +116,14 @@ export class CategoryFilters {
   label(key, value) {
     if (key === 'circle') return this.circleLabel();
     const path = LABEL_KEYS[value] ?? `${LABEL_SECTIONS[key]}.${value}`;
-    return appContext.i18n?.t(path) || value;
+    return tr(path) || value;
   }
 
   /** „9 in Hamburg“, „7 um Dresden“, ohne bekannte Stadt „2 in dieser Gegend“ */
   circleLabel() {
     const { circle, lastFilteredLocations, lastOnMap } = this.getSearchFilter();
     const spaces = [...circle].map(id => appContext.locationById.get(id));
-    return groupLabel(spaces, lastFilteredLocations.length, key => appContext.i18n?.t(key), escapeHtml, lastOnMap);
+    return groupLabel(spaces, lastFilteredLocations.length, tr, escapeHtml, lastOnMap);
   }
 
   /** Symbol eines Werts (null = das Symbol der Kategorie nehmen) @param {string} key @param {string} value @returns {string | null} */

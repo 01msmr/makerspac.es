@@ -60,58 +60,15 @@ jobs:
         with:
           fail-on-error: 'false'
 
-      # Direkt auf main committen (wie die Apply-Workflows): Die Daten sind eben geprüft (validate-data), ein Bot-PR hätte
-      # nur einen sinnlosen zweiten Check ausgelöst (roter Haken ohne Jobs, ADR-007). Nachweis = Commit + Kommentar am Issue.
-      - name: Commit nach main
-        id: commit
+      # Commit nach main, Deploy, Rückmeldung am Issue: tools/finish-submission.js (getestet)
+      - name: Übernehmen und melden
         if: steps.validate.outputs.ok == 'true'
         env:
-          SPACE_NAME: ${{ steps.update_script.outputs.space_name }}
-          SPACE_ID: ${{ steps.update_script.outputs.space_id }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ISSUE: ${{ github.event.issue.number }}
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add locations.json loc-enrichment.json
-          if git diff --staged --quiet; then
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-          else
-            git commit -m "Update makerspace: $SPACE_NAME (ID $SPACE_ID) — Issue #$ISSUE"
-            git pull --rebase origin main
-            git push
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-            echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-          fi
-
-      # GITHUB_TOKEN-Pushes lösen keinen Deploy aus → Deploy hier explizit starten
-      - name: Trigger Deploy
-        if: steps.commit.outputs.changed == 'true'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh workflow run deploy.yml --repo ${{ github.repository }}
-
-      - name: Feedback Comment + Close Issue
-        if: steps.commit.outputs.changed == 'true'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # Name stammt aus dem Issue: nur als Variable, nie in die Befehlszeile eingesetzt
           SPACE_NAME: ${{ steps.update_script.outputs.space_name }}
           SPACE_ID: ${{ steps.update_script.outputs.space_id }}
-        run: |
-          gh issue comment ${{ github.event.issue.number }} \
-            --body "✅ Update für **$SPACE_NAME** (ID \`$SPACE_ID\`) wurde geprüft, nach main übernommen ([Commit ${{ steps.commit.outputs.sha }}](https://github.com/${{ github.repository }}/commit/${{ steps.commit.outputs.sha }})) und der Deploy wurde gestartet." \
-            --repo ${{ github.repository }}
-          gh issue close ${{ github.event.issue.number }} --reason completed --repo ${{ github.repository }}
-
-      - name: Keine Änderung nötig
-        if: steps.commit.outputs.changed == 'false'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          gh issue comment ${{ github.event.issue.number }} \
-            --body "ℹ️ Die Angaben entsprechen bereits dem Stand in main — es gab nichts zu übernehmen." \
-            --repo ${{ github.repository }}
-          gh issue close ${{ github.event.issue.number }} --reason completed --repo ${{ github.repository }}
+        run: node tools/finish-submission.js update
 
       - name: Ungültige Daten = Fehlschlag
         if: steps.validate.outputs.ok != 'true'

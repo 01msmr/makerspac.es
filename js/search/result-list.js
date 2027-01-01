@@ -3,7 +3,7 @@
 
 import { COMPLETE_LIST } from './listing-core.js';
 import { asButton } from '../shared/keyboard.js';
-import { appContext } from '../shared/app-context.js';
+import { appContext, tr } from '../shared/app-context.js';
 import AppConfig from '../shared/config.js';
 import { isMobileUI, isPhone, afterPaint } from '../shared/layout-mode.js';
 import { openOverlayTab } from '../overlay/overlay-loader.js';
@@ -114,7 +114,7 @@ export class ResultList {
   /** Kein Treffer: sagen, woran es liegt, und den Weg heraus anbieten (nur Knöpfe, die auch etwas ändern) */
   emptyMessage() {
     const { getTerms, hasFilters, clearAll } = this.o;
-    const t = (/** @type {string} */ key) => appContext.i18n?.t(`searchResults.${key}`) || key;
+    const t = (/** @type {string} */ key) => tr(`searchResults.${key}`);
     const box = Object.assign(document.createElement('div'), { className: 'no-results' });
     box.setAttribute('role', 'status');
     const terms = getTerms();
@@ -146,7 +146,7 @@ export class ResultList {
     const header = document.createElement('div');
     header.className = `country-group-header country-header${isFiltered ? ' is-filtered' : ''}`;
     header.dataset.countryName = country;
-    const name = appContext.i18n?.t(`countries.${country}`) || country;
+    const name = tr(`countries.${country}`) || country;
     const caret = (/** @type {string} */ icon, /** @type {string} */ direction) => `<span class="country-nav-carets"><i class="${icon} country-nav-caret" data-direction="${direction}"></i></span>`;
     header.innerHTML = isFiltered ? `<span class="country-filter-name">${name}</span>` : `
         ${caret(ICONS.caretUp, 'prev')}
@@ -160,7 +160,7 @@ export class ResultList {
       `;
 
     if (isFiltered) {
-      asButton(header, { name: `${appContext.i18n?.t('searchResults.clearFilters') || 'Clear filter'}: ${name}`, pressed: true });
+      asButton(header, { name: `${tr('searchResults.clearFilters')}: ${name}`, pressed: true });
       header.addEventListener('click', (e) => {
         e.stopPropagation();
         appContext.searchHeader?.filters.clear('country');
