@@ -80,7 +80,7 @@ test('Fetch-Handler: Daten-URL als Navigation (Accept text/html) → Daten-Weg, 
     handler({ request: { method: 'GET', url, headers: { get: () => 'text/html,application/xhtml+xml,*/*' } }, respondWith: p => { result = p; } });
     return result;
   };
-  for (const path of ['/data/spaces-all.json', '/data/changes.json', '/data/lang.de.json', '/locations.json']) {
+  for (const path of ['/data/spaces-all.json', '/data/changes.json', '/data/lang.de.json', '/locations.json', '/loc-enrichment.json']) {
     assert.equal((await respond('https://x' + path)).body, 'NEU', path);
   }
   assert.equal(await respond('https://x/'), 'ALT', 'echte HTML-Seiten bleiben SWR (Cache zuerst)');

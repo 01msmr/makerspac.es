@@ -162,6 +162,7 @@ const STATIC_ASSETS = [
 ];
 
 const DATA_URLS = [
+  '/loc-enrichment.json',
   '/locations.json',
   '/status.json',
   '/data/spaces-all.json',
