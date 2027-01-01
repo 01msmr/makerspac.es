@@ -97,7 +97,7 @@ export class ResultList {
   }
 
   /** Land, mittig in Versalien. Ohne Länderfilter: Name unterstrichen (Klick filtert), Trefferzahl, Pfeile zum Nachbarland ganz außen.
-   *  Mit Länderfilter: die ganze Zeile blau, ein Klick hebt ihn auf. @param {string} country @param {number} count */
+   *  Mit Länderfilter: die ganze Zeile schwarz, ein Klick hebt ihn auf. @param {string} country @param {number} count */
   countryHeader(country, count) {
     const isFiltered = appContext.routingManager?._activeCountryFilter === country;
     const header = document.createElement('div');

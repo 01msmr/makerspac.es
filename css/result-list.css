@@ -171,8 +171,8 @@
 }
 
 .country-group-header.country-header { justify-content: center; padding-block: var(--sp-1); font-size: var(--fs-m); font-weight: 400; line-height: 1.5; }
-/* Länderfilter an: die ganze Zeile blau, wie eine aktive Pille */
-.country-group-header.is-filtered { background-color: var(--space-hover-fill); border-bottom-color: var(--space-hover-fill); color: white; cursor: pointer; }
+/* Länderfilter an: die ganze Zeile schwarz (dunkel: grau), wie eine gewählte Überschrift im Filterfenster */
+.country-group-header.is-filtered { background-color: var(--filter-head-bg-set); border-bottom-color: var(--filter-head-bg-set); color: white; cursor: pointer; }
 .country-header .country-title-content { justify-content: center; gap: var(--sp-4); }
 .country-header .country-filter-button { padding: 1px var(--sp-4); margin: 0; }
 .country-header .country-filter-name { text-decoration: underline; text-underline-offset: 4px; }
