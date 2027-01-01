@@ -80,6 +80,7 @@ const STATIC_ASSETS = [
   '/js/map/zoom-manager.js',
   '/js/search/search-filter.js',
   '/js/search/search-cursor.js',
+  '/js/search/search-suggestions.js',
   '/js/search/search-pills.js',
   '/js/search/search-header.js',
   '/js/search/category-bar.js',

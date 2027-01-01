@@ -14,6 +14,7 @@ import { rollInStep } from '../map/connection-line.js';
 import { ResultList } from './result-list.js';
 import { SearchCounter } from './search-counter.js';
 import { keepCursorInSearch } from './search-cursor.js';
+import { offerSuggestions } from './search-suggestions.js';
 import { SearchPillsManager } from './search-pills.js';
 import { ensureCss } from '../overlay/overlay-loader.js';
 import { markerStateManager } from '../map/marker-state.js';
@@ -116,6 +117,7 @@ export class SearchHeader {
     this.searchBar.addEventListener('focus', () => { this._valueBeforeCommand = this.searchBar.value; this.handleSearchFocus(); });
     this.searchBar.addEventListener('blur', () => this.handleSearchBlur());
     this._watchKeyboard();
+    offerSuggestions(this.searchBar, () => this.json);
     // Filter-Button: Blur soll die Leiste nicht einklappen
     document.getElementById('filter-toggle-btn')?.addEventListener('pointerdown', () => { this._filterBtnDown = true; });
   }
