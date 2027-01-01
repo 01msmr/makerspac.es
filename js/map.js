@@ -4,10 +4,9 @@
 
 /** @typedef {import('./shared/types.js').MakerSpace} MakerSpace */
 
-import { tailPath } from './map/connection-line.js';
 import { statusColorVar } from './shared/colours.js';
 import { COUNTRY } from './shared/place.js';
-import { isTouch, DOUBLE_TAP_MS, TAIL_WIDTH } from './shared/layout-mode.js';
+import { isTouch, DOUBLE_TAP_MS } from './shared/layout-mode.js';
 import { appContext } from './shared/app-context.js';
 import { bookmarkManager } from './data/bookmark-manager.js';
 import AppConfig from './shared/config.js';
@@ -133,7 +132,7 @@ const init = async () => {
     loadExtrasWhenIdle();
     appContext.waitFor('app').then(() => import('./map/region-layer.js')).then(({ initRegions }) => initRegions(appContext, {
       countries: COUNTRY, openGroup, recordStep, touch: isTouch(), delay: DOUBLE_TAP_MS, enabled: () => window === window.top && regions.on(),   // nicht auf der eingefrorenen Hintergrund-Karte (iFrame)
-      toggle: () => regions.set(!regions.on()), css: ensureCss('css/regions.css'), tail: { path: (h, w) => tailPath(0, 0, h, w), width: TAIL_WIDTH },
+      toggle: () => regions.set(!regions.on()), css: ensureCss('css/regions.css'),
     })).catch(error => console.warn('Regionen:', error));
   } catch (error) {
     console.error('⛔ A critical error occurred during app initialization:', error);

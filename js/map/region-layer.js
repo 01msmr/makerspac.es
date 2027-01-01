@@ -6,7 +6,7 @@
 export const CLUSTERS_FROM = 8;   // ab dieser Zoomstufe keine Marken mehr, nur Kreise und Pins
 /** Kürzel auf Marke und Chip: der Teil nach dem Land („BY“); besteht er aus Ziffern, der ganze ISO-Code („AT-9“), damit er nicht wie eine Anzahl aussieht @param {string} code */
 export const shortCode = code => { const part = code.split('-')[1]; return /^\d+$/.test(part) ? code : part; };
-const HEIGHT = 22, BADGE = 32, DIGIT = 8, PILL = 10, MAX_OVERLAPS = 1, GAP = 2, RINGS = 4, CLOSEST = 11, LINE_ZOOM = 7, FLASH_MS = 1200, LABEL_MIN = 16, LABEL_MAX = 72, CLUSTER_ROOM = .75, TAIL_SCALE = .45, LINE_MIN = 42, LINE_MAX = 100, TAIL_BOW = 8, TAIL_TUCK = 1, SHARED_BORDER = .7;
+const HEIGHT = 22, BADGE = 32, DIGIT = 8, PILL = 10, MAX_OVERLAPS = 1, GAP = 2, RINGS = 4, CLOSEST = 11, LINE_ZOOM = 7, FLASH_MS = 1200, LABEL_MIN = 16, LABEL_MAX = 72, CLUSTER_ROOM = .75, SHARED_BORDER = .7;
 
 /** Spaces → je Land und je Region ein Eintrag (Mitte = Mittel der Orte) @param {any[]} spaces @param {Record<string, { code: string }>} countryCodes */
 export function groupsOf(spaces, countryCodes) {
@@ -93,15 +93,15 @@ export function borderPoints(geometries) {
 
 /**
  * Was bei diesem Maßstab steht: das gewählte Land mit seinen Regionen, sonst die Länder; haben auch die Länder keinen Platz, Europa.
- * Keine Marke verdeckt einen Kreis, einen Pin oder eine andere Marke, solange in der Nähe Platz ist. Sie steht in ihrem Gebiet; ist das kleiner als sie
- * oder innen nichts frei, steht sie außen und zeigt mit einem kleinen Schweif darauf (`anchor`), wie in Kartenwerken.
+ * Eine Marke steht nur in ihrer Fläche, ohne Schweif und Linie; passt sie dort nicht, ohne eine andere Marke zu verdecken, bleibt sie weg
+ * (die Fläche ist weiter antippbar). Kreisen und Pins weicht sie aus, solange in der Nähe Platz ist, notfalls überdeckt sie sie.
  * @param {ReturnType<typeof groupsOf>} countries @param {(latlng: number[]) => { x: number, y: number }} project
  * @param {{ x: number, y: number, w: number, h: number }[]} [obstacles] Kreise und Pins (Mitte, Breite, Höhe)
  * @param {string | null} [open] gerade betretene Ebene: 'EU' zeigt die Länder, ein Länderkürzel seine Regionen, auch wenn es eng ist
- * @param {{ area?: (group: any) => ({ x: number, y: number, w: number, h: number } | null), inside?: (group: any, box: any) => boolean, outside?: (group: any, box: any) => boolean, where?: (group: any) => ({ x: number, y: number } | null) }} [shape]
- *   Fläche auf dem Bild (Rechteck) und ob ein Rechteck darin bzw. ganz daneben liegt; `where`: Ort der Marke, null = Fläche nicht im Bild
+ * @param {{ inside?: (group: any, box: any) => boolean, where?: (group: any) => ({ x: number, y: number } | null) }} [shape]
+ *   `inside`: passt die Marke an dieser Stelle in ihre Fläche? `where`: Ort der Marke, null = Fläche nicht im Bild
  */
-export function layoutOf(countries, project, obstacles = [], open = null, { area = () => null, inside = () => true, outside = () => true, where = group => project(group.latlng) } = {}) {
+export function layoutOf(countries, project, obstacles = [], open = null, { inside = () => true, where = group => project(group.latlng) } = {}) {
   const at = group => { const { x, y } = where(group) ?? project(group.latlng); return { group, x, y, w: width(group), h: HEIGHT }; };
   const crowded = marks => marks.reduce((n, a, i) => n + marks.slice(i + 1).filter(b => gap(a, b) < 0).length, 0) > MAX_OVERLAPS;
   const entered = open === 'EU' || countries.some(c => c.code === open);
@@ -112,35 +112,19 @@ export function layoutOf(countries, project, obstacles = [], open = null, { area
     return split ? states : [at(country)];
   });
   const seen = items.filter(item => where(item.group));   // nur was im Bild ist, bekommt eine Marke und belegt Platz
-  const small = new Map(seen.flatMap(item => {
-    const box = area(item.group);
-    return box && (box.w < item.w * 1.3 || box.h < item.h * 2) ? [[item.group, box]] : [];
-  }));
-  const taken = [...obstacles, ...small.values()];   // kleine Flächen bleiben frei
-  const placed = [];
-  /** Stützpunkte der Linie zwischen Marke und Ziel: sie belegen Platz, damit keine Marke darauf liegt und keine Linie unter einer Marke durchläuft */
-  const along = (a, b) => [.25, .5, .75].map(t => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, w: 4, h: 4 }));
+  const taken = [...obstacles], placed = [];
   return seen.sort((a, b) => b.group.spaces.length - a.group.spaces.length).map(item => {
-    let spot = small.has(item.group) ? null : freeSpot(item, taken, box => inside(item.group, box), RINGS);
-    if (!spot || spot.room < 0) {
-      // Außen nur kurz und deutlich seitlich vom Ziel: lange oder zurücklaufende Linien verwirren mehr, als sie helfen
-      const out = box => { const dx = Math.abs(item.x - box.x) - box.w / 2; return dx >= LINE_MIN && Math.hypot(dx, item.y - box.y) <= LINE_MAX && outside(item.group, box)
-        && along(box, item).every(point => placed.every(other => gap(point, other) >= 0)); };
-      const left = freeSpot(item, taken, box => box.x < item.x && out(box), 2 * RINGS);   // links vom Ziel: ungespiegelt
-      const beside = left && left.room >= 0 ? left : freeSpot(item, taken, out, 2 * RINGS);
-      if (beside && beside.room >= 0) spot = { ...beside, anchor: { x: item.x, y: item.y } };
-    }
-    // Kreise darf eine Marke notfalls überdecken, eine andere Marke nie: dann bleibt sie weg (die Fläche ist weiter antippbar)
-    const hidden = (!spot && small.has(item.group)) || placed.some(other => gap(spot ?? item, other) < 0);
-    spot = hidden ? { ...item, hidden } : spot ?? item;
-    if (!hidden) { taken.push(spot, ...(spot.anchor ? along(spot, spot.anchor) : [])); placed.push(spot); }
+    const spot = freeSpot(item, taken, box => inside(item.group, box) && placed.every(other => gap(box, other) >= 0), RINGS);
+    if (!spot) return { ...item, hidden: true };
+    taken.push(spot);
+    placed.push(spot);
     return spot;
   });
 }
 
 /**
  * @param {any} app appContext, Phase „app“
- * @param {{ countries: Record<string, { code: string }>, css: Promise<unknown>, tail: { path: (h: number, w: number) => string, width: number }, touch: boolean, delay: number, enabled: () => boolean, toggle: () => void, recordStep: (map: any, enter: () => void, undo?: () => void) => void,
+ * @param {{ countries: Record<string, { code: string }>, css: Promise<unknown>, touch: boolean, delay: number, enabled: () => boolean, toggle: () => void, recordStep: (map: any, enter: () => void, undo?: () => void) => void,
  *   openGroup: (group: { latlngs: any[], ids: number[], mark: { html: string, name: string, code: string, up: () => void }, leave: () => void, undo?: () => void, bounds: any }) => void }} deps
  */
 export async function initRegions(app, deps) {
@@ -450,8 +434,7 @@ export async function initRegions(app, deps) {
     const { group } = targetAt(e.latlng);
     if (group) { highlight(codesOf(group)); announce(group.code, nameOf(group), group.latlng); }
   });
-  map.on('zoomstart', () => { highlight([]); announce(); map.getContainer().classList.add('regio-zooming'); });   // Linien zeigten währenddessen daneben
-  map.on('moveend', () => map.getContainer().classList.remove('regio-zooming'));
+  map.on('zoomstart', () => { highlight([]); announce(); });
   if (!deps.touch) {
     map.on('mousemove', (/** @type {any} */ e) => {
       const icon = e.originalEvent.target.closest('.leaflet-marker-icon');
@@ -463,10 +446,9 @@ export async function initRegions(app, deps) {
     map.on('mouseout', () => { highlight([]); announce(); });
   }
 
-  function marker({ group, x, y, w, anchor }) {
+  function marker({ group, x, y }) {
     const n = group.spaces.length;
-    const mirrored = !!anchor && anchor.x < x;   // Ziel links: Marke gespiegelt, der Schweif zeigt immer zum Ziel (CSS)
-    const html = `<span class="regio-pin${mirrored ? ' is-mirrored' : ''}">${nameTag(group)}${badge(group)}<span class="regio-count">${n}</span><span class="visually-hidden"> ${app.i18n.spacesWord(n)}, ${nameOf(group)}</span>${anchor ? tail(Math.abs(anchor.x - x) - w / 2, anchor.y - y) : ''}</span>`;
+    const html = `<span class="regio-pin">${nameTag(group)}${badge(group)}<span class="regio-count">${n}</span><span class="visually-hidden"> ${app.i18n.spacesWord(n)}, ${nameOf(group)}</span></span>`;
     const m = L.marker(map.containerPointToLatLng([x, y]), { pane: 'regions', riseOnHover: true, icon: L.divIcon({ className: 'regio-marker', html, iconSize: [0, 0] }) });
     m.on('mouseover', () => { announce(); highlight(codesOf(group)); });   // an der Marke steht ihr Name links daneben
     m.on('mouseout', () => highlight([]));
@@ -490,14 +472,6 @@ export async function initRegions(app, deps) {
     return [...controls, ...[[-far / 2, h / 2, far, far], [w + far / 2, h / 2, far, far], [w / 2, -far / 2, far, far], [w / 2, h + far / 2, far, far]].map(([x, y, bw, bh]) => ({ x, y, w: bw, h: bh }))];
   }
 
-  /** Außen stehende Marke: kleiner Schweif an der Anzahl (gegenüber dem langen Namen; bei gespiegelter Marke spiegelt das CSS alles; dieselbe Form wie bei der Liste, `tailPath`),
-   *  Linie und Punkt in der Fläche. Gehört zur Marke, wandert also mit ihr @param {number} x Ziel, ab dem rechten Rand der Marke @param {number} y ab ihrer Mitte */
-  function tail(x, y) {
-    const { path, width } = deps.tail, end = width * TAIL_SCALE - TAIL_TUCK, bend = Math.max(Math.abs(x - end) / 2, 24);
-    const bow = Math.abs(y) < TAIL_BOW ? y - TAIL_BOW : y;   // auch waagerecht leicht gebogen
-    return `<svg class="regio-tail" aria-hidden="true"><path class="regio-tail-fill" d="${path(HEIGHT / 2, 1)}" transform="translate(${-TAIL_TUCK} 0) scale(${-TAIL_SCALE} 1)"/>`
-      + `<path class="regio-tail-line" d="M${end} 0C${end + bend} 0 ${x > end ? x - bend : x + bend} ${bow} ${x} ${y}"/><circle cx="${x}" cy="${y}" r="5"/></svg>`;
-  }
 
   const dim = L.layerGroup().addTo(map);
   /** Alles außerhalb des gewählten Landes bzw. der Region abdunkeln: die Welt mit der Fläche als Loch (gerade-ungerade, Enklaven bleiben dunkel) @param {string | undefined} code */
@@ -539,10 +513,9 @@ export async function initRegions(app, deps) {
     markers.clear();
     announce();
     highlight([]);
-    // Oberste Ebene ohne Schweife und Linien: die Flagge nennt das Land schon. Die Marke steht an ihrem Ort und weicht nur anderen Marken aus
-    const near = { area: () => null, inside: () => true, outside: () => false };
+    // Oberste Ebene: die Flagge nennt das Land schon, auch wenn die Marke über seine Grenze ragt. Sie steht an ihrem Ort und weicht nur anderen Marken aus
+    const near = { inside: () => true };
     const shape = {
-      area: group => (group.europe || !shapes[group.code] ? null : screenBox(group.code)),
       // Ort der Marke: der Schwerpunkt ihrer Spaces; liegt er außerhalb des Bildes, die Mitte des sichtbaren Teils
       where: group => {
         const p = map.latLngToContainerPoint(group.latlng), size = map.getSize();
@@ -551,9 +524,9 @@ export async function initRegions(app, deps) {
         if (box.w <= 0 || box.h <= 0) return null;
         return p.x >= 0 && p.y >= 0 && p.x <= size.x && p.y <= size.y ? p : L.point(box.x, box.y);
       },
-      inside: (group, { x, y }) => group.europe || !shapes[group.code] || within(group.code, x, y),
-      outside: (group, { x, y, w, h }) => !group.europe && !!shapes[group.code]
-        && [[0, 0], [-w / 2, -h / 2], [w / 2, -h / 2], [-w / 2, h / 2], [w / 2, h / 2], [0, -h / 2], [0, h / 2]].every(([dx, dy]) => !within(group.code, x + dx, y + dy)),
+      // In der Fläche: Mitte und die Mitten der vier Seiten (alle Ecken wäre bei zackigen Grenzen zu streng)
+      inside: (group, { x, y, w, h }) => group.europe || !shapes[group.code]
+        || [[0, 0], [-w / 2, 0], [w / 2, 0], [0, -h / 2], [0, h / 2]].every(([dx, dy]) => within(group.code, x + dx, y + dy)),
     };
     items = on ? layoutOf(groupsOf(spaces, deps.countries), latlng => map.latLngToContainerPoint(latlng), occupied, level, overview ? { ...shape, ...near } : shape) : [];
     const own = selected(), marked = items.filter(item => !item.hidden && item.group.code !== own);   // die gewählte Fläche braucht keine Marke mehr

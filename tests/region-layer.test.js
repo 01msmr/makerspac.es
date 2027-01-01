@@ -58,21 +58,11 @@ test('Die betretene Ebene zeigt ihre Kinder auch eng; Übersee zählt nicht zu d
   assert.deepEqual(borderPoints([{ type: 'MultiPolygon', coordinates: [[ring(2, 46)], [ring(-61, 4)]] }]), [[46, 2], [47, 3]]);
 });
 
-test('Fläche: innen, außen, Loch; ausweichen nur, wo erlaubt', () => {
-  const square = (a, b) => [[a, a], [b, a], [b, b], [a, b]];
-  const shape = { type: 'Polygon', coordinates: [square(0, 10), square(4, 6)] };
-  assert.ok(contains(shape, { lat: 2, lng: 2 }) && !contains(shape, { lat: 5, lng: 5 }) && !contains(shape, { lat: 12, lng: 2 }));
-  const circle = { x: 0, y: 0, w: 40, h: 40 };
-  const placed = layoutOf(groupsOf(spaces, COUNTRY), () => ({ x: 0, y: 0 }), [circle], null, { inside: () => false, outside: () => false });
-  assert.ok(placed.every(item => item.x === 0 && item.y === 0));
-});
-
-test('Gebiet kleiner als die Marke: sie steht außen, mit Pfeilziel; die kleine Fläche bleibt frei', () => {
-  const area = { x: 0, y: 0, w: 20, h: 20 };
-  const outside = (group, box) => Math.abs(box.x) > (area.w + box.w) / 2 || Math.abs(box.y) > (area.h + box.h) / 2;
-  const [mark] = layoutOf(groupsOf([spaces[0]], COUNTRY), () => ({ x: 0, y: 0 }), [], null, { area: () => area, outside });
-  assert.deepEqual(mark.anchor, { x: 0, y: 0 });
-  assert.ok(outside(null, mark));
+test('Marken nur in ihrer Fläche: passt sie nirgends, bleibt sie weg; keine verdeckt eine andere', () => {
+  const heap = layoutOf(groupsOf(spaces, COUNTRY), () => ({ x: 0, y: 0 }), [], null, { inside: () => false });
+  assert.ok(heap.every(m => m.hidden));
+  const marks = layoutOf(groupsOf(spaces, COUNTRY), () => ({ x: 0, y: 0 }), [], null, { inside: (g, { x, y }) => x === 0 && y === 0 });
+  assert.equal(marks.filter(m => !m.hidden).length, 1);
 });
 
 test('Kürzel nur aus der Norm: Buchstaben allein, Ziffern mit Land', () => {
@@ -99,14 +89,6 @@ test('Name in der Fläche: so groß wie möglich, ausweichend, nie kleiner als l
   assert.deepEqual([free.x, free.y, Math.round(free.size)], [100, 100, 50]);
   assert.ok(half.size < free.size && half.x < 100);
   assert.equal(fitLabel(box, 4, () => false).size, 16);
-});
-
-test('Außen: höchstens kurz und seitlich; ohne Platz keine Marke, und keine verdeckt eine andere', () => {
-  const area = { x: 0, y: 0, w: 20, h: 20 }, one = groupsOf([spaces[0]], COUNTRY);
-  const far = layoutOf(one, () => ({ x: 0, y: 0 }), [], null, { area: () => area, outside: (g, box) => Math.abs(box.x) > 400 });
-  assert.ok(far[0].hidden && !far[0].anchor);
-  const heap = layoutOf(groupsOf(spaces, COUNTRY), () => ({ x: 0, y: 0 }), [], null, { inside: () => false, outside: () => false });
-  assert.equal(heap.filter(m => !m.hidden).length, 1);
 });
 
 test('Beim Verschieben: Marken nur für Flächen im Bild', () => {
