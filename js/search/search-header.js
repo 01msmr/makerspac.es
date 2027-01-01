@@ -6,7 +6,7 @@
 /** @typedef {import('../shared/types.js').MakerSpace} MakerSpace */
 
 import { appContext } from '../shared/app-context.js';
-import { isAdminCommand, openAdminTab } from './admin-shortcut.js';
+import { isAdminCommand, openAdminTab, isRegionCommand, toggleRegions } from './admin-shortcut.js';
 import { CategoryBar } from './category-bar.js';
 import { CategoryFilters } from './category-filters.js';
 import { isMobileUI, isPhone, isTouch, DOUBLE_TAP_MS } from '../shared/layout-mode.js';
@@ -122,10 +122,11 @@ export class SearchHeader {
     document.getElementById('filter-toggle-btn')?.addEventListener('pointerdown', () => { this._filterBtnDown = true; });
   }
 
-  /** Eingabe im Suchfeld: erst Befehle (/admin, /zoom), sonst suchen */
+  /** Eingabe im Suchfeld: erst Befehle (/admin, /regio, /zoom), sonst suchen */
   _onInput() {
     // „/admin“: Admin-Review sofort in neuem Tab (wie „/demo“, ohne Enter). Geblockt → Text bleibt, Enter öffnet (handleGlobalKeydown)
     if (isAdminCommand(this.searchBar.value) && openAdminTab()) { this.clearSearch(); return; }
+    if (isRegionCommand(this.searchBar.value)) { this.clearSearch(); toggleRegions(); return; }
     // „/zoom“: Zoom-Anzeige ein/aus (Zahl am Mauszeiger/Berührpunkt, Chip „zoom“ in Suchleiste bzw. Karte, bis er entfernt wird).
     // Beim Tippen („/“, „/z“, …) und beim Absenden bleibt die Suche unberührt: kein Filter, kein Auto-Zoom (die Karte bleibt, wo sie ist).
     const value = this.searchBar.value;

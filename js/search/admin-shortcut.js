@@ -19,3 +19,15 @@ export function openAdminTab(win = window) {
   try { tab.opener = null; } catch { /* cross-origin nicht möglich — hier gleiche Origin, nur zur Sicherheit */ }
   return true;
 }
+
+// „/regio“ im Suchfeld: Regionenmarken (js/map/region-layer.js) ein- bzw. ausschalten; der Schalter steht in der Adresse, also neu laden
+/** @param {unknown} value */
+export const isRegionCommand = value => /^\/regio\/?$/i.test(String(value ?? '').trim());
+
+/** @param {Pick<Location, 'search' | 'hash' | 'pathname' | 'assign'>} [loc] */
+export function toggleRegions(loc = location) {
+  const params = new URLSearchParams(loc.search);
+  if (params.has('regio')) params.delete('regio'); else params.set('regio', '1');
+  const query = params.toString();
+  loc.assign(loc.pathname + (query ? `?${query}` : '') + loc.hash);
+}
