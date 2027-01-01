@@ -241,7 +241,7 @@ export function columns(trs) {
   return ['col-full', 'col-a', 'col-b', 'col-full col-end'].map(name => el('tbody', { className: name }, ...trs.filter(tr => part(tr) === name))).filter(b => b.childElementCount);
 }
 
-/** „übernehmen“ ist nur das Häkchen vor der Zeile (ohne Wort); abgewählt ist der Inhalt gesperrt und sehr blass */
+/** „übernehmen“ ist nur das Häkchen vor der Zeile (ohne Wort); abgewählt ist die Zeile sehr blass, jede Eingabe setzt das Häkchen wieder */
 export function includeBox(title, checked = true) {
   const include = el('input', { type: 'checkbox', checked, title: 'übernehmen', ariaLabel: `${title} übernehmen` });
   return { include, box: el('label', {}, include) };
@@ -257,7 +257,6 @@ export function syncInclude(tr) {
     if (own) own.checked = box.checked;
     t.classList.toggle('skipped', skipped);
     t.classList.toggle('dropped', skipped && group.some(g => g.dataset.proposal === '1'));   // Eingesendetes bzw. Vorgeschlagenes ginge verloren
-    t.querySelector('td.inp').inert = skipped;
   }
 }
 
@@ -279,6 +278,10 @@ export function rowShell(key, title) {
   const tr = el('tr'), cur = el('td', { className: 'cur' }), inp = el('td', { className: 'inp' }), inc = el('td', { className: 'inc' });
   tr.dataset.key = key;
   tr.append(el('th', { textContent: title }), cur, inp, inc);
+  tr.addEventListener('input', e => {   // zuerst angemeldet: wer danach liest, sieht das gesetzte Häkchen
+    const box = inp.contains(/** @type {Node} */ (e.target)) && (tr.pair?.[0] ?? tr).querySelector('td.inc input');
+    if (box) box.checked = true;
+  });
   return { tr, cur, inp, inc };
 }
 
