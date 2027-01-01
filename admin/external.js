@@ -4,50 +4,32 @@
 
 import { WORKSHOP_TYPES } from '../js/data/workshop-types.js';
 import { WEEKDAY_NAMES } from '../js/data/date-utils.js';
-import { timeText } from '../js/shared/space-fields.js';
 import { FIELD, currentValue } from './spaces-lib.js';
-import { DAY_OPTIONS as DAY_CHOICES, ADDRESS, BASE, el, editRow, activeFirst, headRow, degrees } from './rows.js';
-import { pairIncomplete, submissionProblems, withScheme, isoDate } from '../js/shared/submission-check.js';
-import { formBoxes, formEdits, rewriteFormBody, PROBLEM_LABEL } from './admin-lib.js';
+import { ADDRESS, BASE, el, editRow, activeFirst, headRow } from './rows.js';
+import { pairIncomplete, submissionProblems } from '../js/shared/submission-check.js';
+import { formBoxes, formEdits, sentValue, rewriteFormBody, PROBLEM_LABEL } from './admin-lib.js';
 import { REPO } from '../js/shared/issue-patterns.js';
 import { hasLabel } from '../js/shared/issue-patterns.js';
 import { ISSUE_LABELS as L, ISSUE_SECTIONS as S } from '../js/shared/space-fields.js';
 
 
-/** Beschriftung im Formular („laser cutting“) → Schlüssel in den Daten („laser“) */
-const workshopKey = name => Object.keys(WORKSHOP_TYPES).find(key => WORKSHOP_TYPES[key].label.toLowerCase() === name.trim().toLowerCase()) ?? name;
 const CHECK_TITLES = { plz: 'PLZ', number: 'Hausnummer', lat: 'Breite', long: 'Länge', url: 'Website', spaceapi: 'SpaceAPI', events: 'Kalender', time: 'Uhrzeit', founded: 'Gründung' };
 
 /** Dieselben Zeilen wie die eigene Seite (spaces.js) → ihre Felder im Issue */
 const PAGE = { workshops: ['Workshops'], calendar: [L.events_url], spaceapi: [L.spaceapi], weekly: [L.weekly_weekday, L.weekly_time], init: [L.founded], disabled: [L.closed] };
 
-/** Eingesendeter Wert in der Form der Zeile (`today` füllt, was beim Treffen nicht eingesendet wurde) */
-function submittedValue(key, labels, edits, boxes, today) {
-  const text = label => { const v = edits.get(label)?.value ?? ''; return v === '(leer)' || v === '(keine)' ? '' : v; };
-  if (key === 'workshops') return boxes.filter(b => b.checked).map(b => workshopKey(b.name));
-  if (key === 'calendar' || key === 'spaceapi' || key === 'website') return withScheme(text(labels[0]));
-  if (key === 'init') return isoDate(text(labels[0]));
-  if (key === 'disabled') return text(labels[0]) === 'yes';
-  if (key === 'weekly') {
-    const [day, time] = labels, code = DAY_CHOICES.find(([c]) => c !== 'none' && WEEKDAY_NAMES[c] === text(day))?.[0] ?? '';
-    if (edits.has(day) && !code) return { day: 'none', time: '' };
-    return { day: edits.has(day) ? code : today.day, time: edits.has(time) ? timeText(text(time)) : today.time };
-  }
-  return key === 'lat' || key === 'long' ? degrees(text(labels[0])) : text(labels[0]);
-}
-
 /** Zeilenwert → [Feld im Issue, Wert] */
-function bodyValues(key, labels, value) {
-  if (key === 'workshops') return [[labels[0], new Set(value.map(k => WORKSHOP_TYPES[k]?.label ?? k))]];
-  if (key === 'weekly') return [[labels[0], value.day === 'none' || !value.day ? '' : WEEKDAY_NAMES[value.day]], [labels[1], value.day === 'none' ? '' : value.time]];
-  if (key === 'disabled') return [[labels[0], value ? 'yes' : '']];
-  return [[labels[0], value]];
+function bodyValues(key, headings, value) {
+  if (key === 'workshops') return [[headings[0], new Set(value.map(k => WORKSHOP_TYPES[k]?.label ?? k))]];
+  if (key === 'weekly') return [[headings[0], value.day === 'none' || !value.day ? '' : WEEKDAY_NAMES[value.day]], [headings[1], value.day === 'none' ? '' : value.time]];
+  if (key === 'disabled') return [[headings[0], value ? 'yes' : '']];
+  return [[headings[0], value]];
 }
 
 /** Alle Zeilen der Seite in fester Reihenfolge: Grunddaten, dann die Eigenschaften */
 const rowFields = space => [
-  ...BASE.map(([key, label, title, get, options]) => ({ key, labels: [label], title, options, today: String(space ? get(space) ?? '' : '') })),
-  ...Object.entries(PAGE).map(([key, labels]) => ({ key, labels, title: FIELD[key].label, today: currentValue(key, space ?? {}), page: true })),
+  ...BASE.map(([key, label, title, get, options]) => ({ key, headings: [label], title, options, today: String(space ? get(space) ?? '' : '') })),
+  ...Object.entries(PAGE).map(([key, headings]) => ({ key, headings, title: FIELD[key].label, today: currentValue(key, space ?? {}), page: true })),
 ];
 
 /** Stand nach der Übernahme, je Zeile */
@@ -56,9 +38,9 @@ const resultOf = fields => key => { const row = fields.find(f => f.key === key)?
 /** Was geht ins Issue (Eingesendetes, abgewählt = null, und selbst Geändertes) — oder warum noch nicht. */
 function collect(fields, { isNew }) {
   const values = new Map(), used = new Set(), result = resultOf(fields);
-  for (const { key, labels, row } of fields) {
+  for (const { key, headings, row } of fields) {
     if (!row || !(row.sent || (row.include.checked && row.changed()))) continue;
-    for (const [label, value] of bodyValues(key, labels, row.value())) values.set(label, row.include.checked ? value : null);
+    for (const [label, value] of bodyValues(key, headings, row.value())) values.set(label, row.include.checked ? value : null);
     if (row.include.checked) used.add(key);
   }
   if (!used.size) return { values, error: 'Nichts ausgewählt.' };
@@ -89,7 +71,7 @@ export function ownBaseRows(space) {
       if (!base.some(f => f.row.include.checked && f.row.changed())) return null;
       const { values, error } = collect(fields, { isNew: false });
       // bisherige Werte mitschreiben, damit das Issue „alt → neu“ zeigt
-      const before = fields.filter(f => !f.page && values.has(f.labels[0])).map(f => `### ${f.labels[0]}\n\n~~${f.today || '_empty_'}~~ → **${f.today}**`);
+      const before = fields.filter(f => !f.page && values.has(f.headings[0])).map(f => `### ${f.headings[0]}\n\n~~${f.today || '_empty_'}~~ → **${f.today}**`);
       return error ? { error } : { body: rewriteFormBody([`### ${S.id}\n\n${space.ID}`, ...before].join('\n\n'), values) };
     },
   };
@@ -117,9 +99,9 @@ export function externalRows(item, space, ctx) {
 
   const fields = rowFields(space);
   for (const f of fields) {
-    const sent = f.labels.some(l => edits.has(l));
+    const value = sentValue(f.key, f.headings, edits, boxes, f.today), sent = value !== undefined;
     f.row = editRow({ ...f, space: !!space, check: !!space, sent,   // neuer Space: nichts abzuwählen, wie bei den Kandidaten
-      value: sent ? submittedValue(f.key, f.labels, edits, boxes, f.today) : f.today,
+      value: sent ? value : f.today,
       hint: space && ADDRESS.has(f.key) && !f.today ? 'Fehlt' : '' });
     f.row.tr.classList.add('extern');
   }

@@ -2,13 +2,13 @@
 // Pflicht: Name, Website, Adresse (Straße, PLZ, Ort) und Koordinaten (Pin auf der Karte); fehlt davon etwas, wird sie aus den Koordinaten vorgeschlagen (Photon/OpenStreetMap).
 // Schreibt NUR Issues (Text + Label „ok“, oder schließen); die ID vergibt erst tools/apply-newspace-issues.js beim Übernehmen.
 import { isoDate } from '../js/shared/submission-check.js';
-import { BASE, el, openLink, editRow, activeFirst, headRow, degrees } from './rows.js';
+import { BASE, el, openLink, editRow, activeFirst, headRow } from './rows.js';
 import { FIELD, fillRates } from './spaces-lib.js';
 import { actionBar, actionForKey } from './actions.js';
 import { swap } from './swap.js';
 import { spacePage } from './space-page.js';
 import { paneEnabled, loadPane, clearPane } from './pane.js';
-import { REPO, parseNewSpaceIssue, cleanSpaceData, newSpaceBody, newSpaceErrors, newSpaceNeighbours, addressFromPhoton, OK_LABEL } from './admin-lib.js';
+import { REPO, parseNewSpaceIssue, cleanSpaceData, newSpaceBody, newSpaceErrors, newSpaceNeighbours, addressFromPhoton, OK_LABEL, degrees } from './admin-lib.js';
 
 const found = new Map();   // Issue-Nummer → Anschrift aus den Koordinaten (je Seitenaufruf nur eine Abfrage)
 

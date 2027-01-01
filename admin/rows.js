@@ -7,7 +7,7 @@ import { WORKSHOP_TYPES } from '../js/data/workshop-types.js';
 import { COUNTRIES, ISSUE_LABELS, TIMES } from '../js/shared/space-fields.js';
 import { SPACE_STYLES } from '../js/search/filter-config.js';
 import { withScheme } from '../js/shared/submission-check.js';
-import { WEEKDAY_CHOICES, senderOf } from './admin-lib.js';
+import { WEEKDAY_CHOICES, senderOf, degrees } from './admin-lib.js';
 import { pageLink } from './pane.js';
 import { isImportantEmpty } from './spaces-lib.js';
 
@@ -15,8 +15,6 @@ const URL_KEYS = new Set(['calendar', 'spaceapi', 'website']);
 
 // „kein weekly“ (wöchentliches Treffen entfernen) steht zuerst; „–“ = keine Info (nichts ändern) bleibt die Vorauswahl
 export const DAY_OPTIONS = [['none', 'kein weekly'], ['', 'Wochentag'], ...WEEKDAY_CHOICES];   // '' = Platzhalter, keine gültige Angabe
-/** Koordinaten immer mit derselben Stellenzahl (7 ≈ 1 cm); Leeres und Unlesbares bleibt, wie es ist */
-export const degrees = v => { const n = Number(String(v ?? '').trim().replace(',', '.') || NaN); return Number.isFinite(n) ? n.toFixed(7) : v; };
 export const dayName = d => DAY_OPTIONS.find(([v]) => v === d)?.[1] ?? '–';
 export function currentText(key, v) {
   if (key === 'workshops') return v.length ? v.join(', ') : '';

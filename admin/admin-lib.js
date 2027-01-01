@@ -1,7 +1,7 @@
 // admin/admin-lib.js — pure Funktionen der Review-Seite (kein DOM, kein fetch → testbar)
 
-import { submissionProblems, withScheme } from '../js/shared/submission-check.js';
-import { INIT_PLACEHOLDER, ISSUE_SECTIONS } from '../js/shared/space-fields.js';
+import { submissionProblems, withScheme, isoDate } from '../js/shared/submission-check.js';
+import { INIT_PLACEHOLDER, ISSUE_SECTIONS, timeText } from '../js/shared/space-fields.js';
 import { SPACE_STYLES } from '../js/search/filter-config.js';
 import { WORKSHOP_TYPES } from '../js/data/workshop-types.js';
 import { WEEKDAY_NAMES } from '../js/data/date-utils.js';
@@ -12,6 +12,9 @@ import { readSpaceapi, readWorkshops, readCalendar, readWeekly, readDisabled, re
 import { hostOf } from '../js/shared/host.js';
 export { REPO, OK_LABEL, PROBLEM_LABEL };
 
+
+/** Koordinaten immer mit derselben Stellenzahl (7 ≈ 1 cm); Leeres und Unlesbares bleibt, wie es ist */
+export const degrees = v => { const n = Number(String(v ?? '').trim().replace(',', '.') || NaN); return Number.isFinite(n) ? n.toFixed(7) : v; };
 
 /** YYYYMMDD (Zahl) → „YYYY-MM-DD“, sonst „–“ */
 export function formatEditDate(n) {
@@ -505,6 +508,29 @@ export function externalUpdate(item) {
 
 /** Die Werkstatt-Häkchen einer Einsendung (alle, angehakt oder nicht) */
 export const formBoxes = body => [...String(body ?? '').matchAll(/^- \[([ x])\] (.+)$/gim)].map(m => ({ name: m[2].trim(), checked: m[1] !== ' ' }));
+
+/** Beschriftung im Formular („laser cutting“) → Schlüssel in den Daten („laser“) */
+const workshopKey = name => Object.keys(WORKSHOP_TYPES).find(key => WORKSHOP_TYPES[key].label.toLowerCase() === name.trim().toLowerCase()) ?? name;
+
+/**
+ * Eingesendeter Wert in der Form der Admin-Zeile; undefined = nicht eingesendet. `headings` = Überschriften der Zeile im Issue,
+ * `edits` = Map aus formEdits, `today` füllt, was beim Treffen nicht eingesendet wurde.
+ */
+export function sentValue(key, headings, edits, boxes, today) {
+  if (!headings.some(h => edits.has(h))) return undefined;
+  const text = heading => { const v = edits.get(heading)?.value ?? ''; return v === '(leer)' || v === '(keine)' ? '' : v; };
+  const [first, second] = headings;
+  if (key === 'workshops') return boxes.filter(b => b.checked).map(b => workshopKey(b.name));
+  if (key === 'calendar' || key === 'spaceapi' || key === 'website') return withScheme(text(first));
+  if (key === 'init') return isoDate(text(first));
+  if (key === 'disabled') return text(first) === 'yes';
+  if (key === 'weekly') {
+    const index = WEEKDAY_NAMES.indexOf(text(first)), day = index < 0 ? '' : String(index);
+    if (edits.has(first) && !day) return { day: 'none', time: '' };
+    return { day: edits.has(first) ? day : today.day, time: edits.has(second) ? timeText(text(second)) : today.time };
+  }
+  return key === 'lat' || key === 'long' ? degrees(text(first)) : text(first);
+}
 
 /** Werkstätten als Checkbox-Liste, wie das Formular sie schreibt */
 const boxLines = on => Object.values(WORKSHOP_TYPES).map(({ label }) => `- [${on.has(label) ? 'x' : ' '}] ${label}`).join('\n');
