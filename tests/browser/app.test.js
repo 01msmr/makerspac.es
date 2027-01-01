@@ -128,7 +128,7 @@ test('Abläufe', { concurrency: 4 }, async t => {
         await cards.first().waitFor();
         assert.deepEqual([await cards.count(), await page.locator('.greeting-edge').count(), await page.locator('.greeting-more').innerText()], [1, 2, '+2']);
         await page.waitForFunction(() => document.querySelector('.greeting-stack').getAnimations().length === 0);   // Einblendung zu Ende: vorher sitzt sie 10 px höher
-        const [stack, logo, gear] = [await box('.greeting-stack'), await box('.title'), await box('.settings-gear-button-solo:not(.desktop-rezoom-btn)')];
+        const [stack, logo, gear] = [await box('.greeting-stack'), await box('.title'), await box('.settings-button')];
         for (const other of [logo, gear]) {
           assert.ok(stack.x >= other.x + other.width || stack.x + stack.width <= other.x || stack.y >= other.y + other.height, `Meldung überlappt: ${JSON.stringify([stack, other])}`);
         }

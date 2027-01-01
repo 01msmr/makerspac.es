@@ -443,9 +443,16 @@ path.nearby-circle-draggable { fill-opacity: var(--op-faint); }
 .desktop-rezoom-btn:hover {
   opacity: 1;
 }
-.settings-gear-button-solo.desktop-rezoom-btn:hover i {
+.settings-gear-button-solo.desktop-rezoom-btn:hover i,
+.settings-gear-button-solo.regio-button:hover i {
   transform: none;
 }
+
+/* Regionen-Knopf: an = kräftig, aus = blasses Symbol */
+.regio-button[hidden] { display: none; }
+.settings-gear-button-solo.settings-button,
+.regio-button[aria-pressed="true"] { opacity: 1; }   /* Zahnrad wie der eingeschaltete Kartenknopf */
+.regio-button[aria-pressed="false"] i { opacity: var(--op-muted); }
 
 /* Quellenzeile der Karte */
 .leaflet-container .leaflet-control-attribution { background: var(--attribution-bg); color: var(--attribution-text); }

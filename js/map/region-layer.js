@@ -508,7 +508,7 @@ export async function initRegions(app, deps) {
     if (!ready()) {
       items = []; last = '';
       layer.clearLayers(); outline([]); shade(undefined); highlight([]);
-      map.getContainer().classList.remove('regio-on');
+      map.getContainer().classList.remove('regio-on', 'regio-overview');
       return;
     }
     const level = entered();
@@ -516,7 +516,9 @@ export async function initRegions(app, deps) {
     map.getContainer().classList.toggle('regio-on', on);
     map.getContainer().style.setProperty('--regio-cluster', String(clusterScale(map.getZoom())));
     // Mehrere Anlässe je Fahrt: gleiche Ansicht, gleiche Pins und Treffer = nichts neu zu rechnen
-    const occupied = on ? [...drawn(), ...walls()] : [], spaces = on ? shown() : [];
+    const overview = on && !searchFilter.circle && !app.searchHeader.filters.active('country')[0] && map.getZoom() <= borders(allCodes()).zoom + 0.5;   // oberste Ebene: nur Marken, Kreise und Pins weg (CSS)
+    map.getContainer().classList.toggle('regio-overview', overview);
+    const occupied = on ? [...(overview ? [] : drawn()), ...walls()] : [], spaces = on ? shown() : [];
     const now = JSON.stringify([map.getZoom(), map.getCenter(), level, app.i18n.currentLang, selected(), spaces.map(s => s.ID), occupied.map(o => [Math.round(o.x), Math.round(o.y), o.w])]);
     if (now === last) return;
     last = now;

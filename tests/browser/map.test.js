@@ -113,7 +113,7 @@ test('Karte', { concurrency: 4 }, async t => {
 
     // In der installierten App liegt die Statusleiste über der Karte, im Browser-Tab nicht: dort bliebe sonst oben ein leerer Streifen
     ...[['installierte App', SAFE_TOP, 60], ['Browser-Tab', 0, 16]].map(([name, safeTop, y]) => flow(`Handy, ${name}: Logo und Zahnrad nutzen den Platz oben`, PHONE, async page => {
-      const [logo, gear] = await page.evaluate(() => ['.title-bar a', '.settings-gear-button-solo'].map(s => {
+      const [logo, gear] = await page.evaluate(() => ['.title-bar a', '.settings-button'].map(s => {
         const r = document.querySelector(s).getBoundingClientRect(); return { left: r.left, right: innerWidth - r.right, middle: (r.top + r.bottom) / 2, bar: Math.round(document.querySelector(s).closest('.title-bar, .settings-switcher').getBoundingClientRect().top) };
       }));
       assert.deepEqual([logo.bar, gear.bar], [y, y]);

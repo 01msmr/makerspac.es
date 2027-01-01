@@ -17,6 +17,8 @@
 /* Mit Schweif keine Rundung: er setzt in voller Höhe an der geraden Kante an, wie bei der Liste */
 .regio-pin:has(.regio-tail) .regio-count { border-radius: 0; }
 .regio-zooming .regio-tail { visibility: hidden; }
+/* Oberste Ebene: die Marken zählen schon, Kreise und Pins darunter sagten dasselbe noch einmal */
+.regio-overview :is(.leaflet-marker-pane, .leaflet-shadow-pane) { visibility: hidden; }
 /* Gespiegelt (Ziel links von der Marke): Anzahl, Schweif und Linie links, der lange Name rechts */
 .regio-pin.is-mirrored { flex-direction: row-reverse; }
 .is-mirrored .regio-count { border-radius: var(--radius-pill) 0 0 var(--radius-pill); padding: 0 var(--sp-2) 0 var(--sp-4); }

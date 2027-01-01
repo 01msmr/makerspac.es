@@ -14,6 +14,8 @@ class DataStore {
     this.container = null;
     /** @type {HTMLButtonElement | null} Zahnrad */
     this.gearButton = null;
+    /** @type {(() => void) | undefined} */
+    this.showRegionButton = undefined;
     /** @type {import('./settings-menu.js').SettingsMenu | null} */
     this.menu = null;
     this.init();
@@ -38,7 +40,7 @@ class DataStore {
     this.container.className = 'settings-switcher';
 
     const settingsButton = document.createElement('button');
-    settingsButton.className = 'settings-gear-button-solo';
+    settingsButton.className = 'settings-gear-button-solo settings-button';
     settingsButton.innerHTML = '<i class="fas fa-gear"></i>';
     settingsButton.setAttribute('aria-label', this.t('title'));
     settingsButton.setAttribute('role', 'tooltip');
@@ -59,8 +61,24 @@ class DataStore {
     }
 
     this.gearButton = settingsButton;
-    this.container.appendChild(settingsButton);
+    this.container.append(this.createRegionButton(), settingsButton);
     document.body.appendChild(this.container);
+  }
+
+  /** Länder und Regionen an/aus, direkt auf der Karte: immer dasselbe Symbol, kräftig = an, blass = aus (nicht im iFrame: dort gibt es keine) */
+  createRegionButton() {
+    const button = Object.assign(document.createElement('button'), { className: 'settings-gear-button-solo regio-button', innerHTML: '<i class="fas fa-map"></i>', hidden: window !== window.top });
+    button.setAttribute('role', 'tooltip');
+    button.setAttribute('data-microtip-position', 'left');
+    const show = () => {
+      button.setAttribute('aria-pressed', String(regions.on()));
+      button.setAttribute('aria-label', this.t('regions'));
+    };
+    this.showRegionButton = show;
+    button.addEventListener('click', (e) => { e.stopPropagation(); regions.set(!regions.on()); });
+    document.addEventListener('regionsToggled', show);
+    show();
+    return button;
   }
 
   async toggleSettingsPopover() {
@@ -120,6 +138,7 @@ class DataStore {
       searchBar.placeholder = appContext.i18n.t('searchPlaceholder');
     }
     this.gearButton?.setAttribute('aria-label', this.t('title'));   // Tooltip auch bei geschlossenem Menü
+    this.showRegionButton?.();
     if (this.menu?.isOpen) this.menu.refresh();
   }
 
