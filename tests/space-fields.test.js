@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { COUNTRIES, SPACE_STYLES, TIMES, WEEKDAYS, timeText } from '../js/shared/space-fields.js';
+import { COUNTRIES, TIMES, WEEKDAYS, timeText } from '../js/shared/space-fields.js';
+import { SPACE_STYLES } from '../js/search/filter-config.js';
 import { COUNTRY } from '../js/shared/place.js';
 
 const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');

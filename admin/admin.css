@@ -17,10 +17,10 @@ body { overflow: auto; }
 body { display: flex; flex-direction: column; font-size: var(--fs-s); background: var(--dropdown-alt-bg); }
 
 /* ── Kopfzeile + Reiter ───────────────────────────────────────────── */
-#bar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; flex-wrap: wrap; gap: .5rem .75rem; padding: .5rem 1rem; border-bottom: 1px solid var(--dropdown-border); background: var(--dropdown-bg); }
+#bar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; flex-wrap: wrap; gap: .5rem .75rem; padding: .5rem 1rem; border-bottom: var(--dropdown-line); background: var(--dropdown-bg); }
 .grow { flex: 1; }
 #counter { color: var(--text-color); }   /* „x / n“: schwarz (Textfarbe), fett */
-#me { padding: .1rem .55rem; border: 1px solid var(--dropdown-border); border-radius: var(--radius-pill); font-size: var(--fs-s); color: var(--hover-text-color); white-space: nowrap; }
+#me { padding: .1rem .55rem; border: var(--dropdown-line); border-radius: var(--radius-pill); font-size: var(--fs-s); color: var(--hover-text-color); white-space: nowrap; }
 #tabs { display: flex; flex-wrap: wrap; gap: .25rem; }
 #tabs button { border-radius: var(--radius-pill); }
 /* Zählerabzeichen am Reiter (statt „Name (n)“): schmaler; leere Reiter blass */
@@ -31,18 +31,18 @@ body { display: flex; flex-direction: column; font-size: var(--fs-s); background
 #tab-spaces[aria-pressed="true"] { display: none; }   /* im Spaces-Reiter überflüssig; nur als Rückweg aus Listen/Probleme sichtbar */
 #tabs button[aria-pressed="true"] { border-color: var(--focus-color); font-weight: 700; box-shadow: inset 0 0 0 1px var(--focus-color); }
 
-button, input { font: inherit; color: var(--text-color); background: var(--dropdown-bg); border: 1px solid var(--dropdown-border); border-radius: var(--radius-small); padding: .3rem .75rem; }
+button, input { font: inherit; color: var(--text-color); background: var(--dropdown-bg); border: var(--dropdown-line); border-radius: var(--radius-small); padding: .3rem .75rem; }
 input[type="radio"], input[type="checkbox"] { padding: 0; }   /* iOS rechnet den Innenabstand auch hier und rückt den Text ab */
 button { cursor: pointer; }
 button:hover:not(:disabled) { background: var(--dropdown-alt-bg); }
 button:disabled { opacity: var(--op-disabled); cursor: default; }
 button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--focus-color); outline-offset: 1px; }
-kbd { border: 1px solid var(--dropdown-border); border-radius: var(--radius-small); padding: 0 .3rem; background: var(--dropdown-alt-bg); font-size: var(--fs-s); }
+kbd { border: var(--dropdown-line); border-radius: var(--radius-small); padding: 0 .3rem; background: var(--dropdown-alt-bg); font-size: var(--fs-s); }
 
 /* Übernehmen = grün hervorgehoben */
 #apply { border-color: var(--space-open); background: color-mix(in srgb, var(--space-open) 16%, var(--dropdown-bg)); }
 
-#login, #done { margin: 1rem; padding: 1rem; background: var(--dropdown-bg); border: 1px solid var(--dropdown-border); border-radius: var(--radius-small); }
+#login, #done { margin: 1rem; padding: 1rem; background: var(--dropdown-bg); border: var(--dropdown-line); border-radius: var(--radius-small); }
 #login input[type="password"], #login input[type="text"] { width: min(32rem, 100%); box-sizing: border-box; }
 #login-form { display: grid; gap: .35rem; max-width: 32rem; }
 #login-form label { font-size: var(--fs-s); color: var(--hover-text-color); }
@@ -62,7 +62,7 @@ tr.warn td:nth-child(2), tr.warn td:nth-child(3) { background: color-mix(in srgb
 tr.warn th::after { content: " ⚠"; color: var(--space-unknown); }
 
 /* ── Listen-Reiter + Probleme ─────────────────────────────── */
-#inbox { margin: .75rem 0; padding: 1rem; overflow: auto; background: var(--dropdown-bg); border: 1px solid var(--dropdown-border); border-radius: var(--radius-small); }
+#inbox { margin: .75rem 0; padding: 1rem; overflow: auto; background: var(--dropdown-bg); border: var(--dropdown-line); border-radius: var(--radius-small); }
 #inbox ul { margin: 0; padding-left: 1.2rem; }
 #inbox li { margin: .25rem 0; }
 #inbox .meta { color: var(--hover-text-color); }
@@ -70,7 +70,7 @@ tr.warn th::after { content: " ⚠"; color: var(--space-unknown); }
 
 /* ── Toasts: grün = ok · rot = abgelehnt/Fehler · gelb = angepasst/später ── */
 #toasts { position: fixed; right: 1rem; bottom: 1rem; z-index: 100; display: flex; flex-direction: column; gap: .5rem; max-width: min(26rem, calc(100vw - 2rem)); }
-.toast { display: flex; align-items: center; gap: .75rem; justify-content: space-between; padding: .6rem .8rem; border-radius: var(--radius-small); background: var(--dropdown-bg); color: var(--text-color); border: 1px solid var(--dropdown-border); border-left: 5px solid var(--focus-color); box-shadow: var(--shadow-m); animation: toast-in var(--dur-quick) ease-out; }
+.toast { display: flex; align-items: center; gap: .75rem; justify-content: space-between; padding: .6rem .8rem; border-radius: var(--radius-small); background: var(--dropdown-bg); color: var(--text-color); border: var(--dropdown-line); border-left: 5px solid var(--focus-color); box-shadow: var(--shadow-m); animation: toast-in var(--dur-quick) ease-out; }
 .toast[data-tone="ok"] { border-left-color: var(--space-open); background: color-mix(in srgb, var(--space-open) 12%, var(--dropdown-bg)); }
 .toast[data-tone="no"] { border-left-color: var(--space-closed); background: color-mix(in srgb, var(--space-closed) 12%, var(--dropdown-bg)); }
 .toast[data-tone="warn"] { border-left-color: var(--space-unknown); background: color-mix(in srgb, var(--space-unknown) 14%, var(--dropdown-bg)); }

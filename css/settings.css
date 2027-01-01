@@ -53,7 +53,7 @@
   justify-content: space-between;
   align-items: center;
   padding: var(--sp-5) var(--sp-6);
-  border-bottom: 1px solid var(--dropdown-border);
+  border-bottom: var(--dropdown-line);
   background: var(--settings-header-bg);
   position: relative;
 }
@@ -329,7 +329,7 @@
 
 /* „Mehr zu makerspac.es“ am Ende des Settings-Popovers: nur Ergänzungen zu den vorhandenen Zeilen (.settings-header / -content) */
 
-.settings-more-heading { border-bottom: 1px solid var(--dropdown-border); padding-top: var(--sp-5); }   /* oben wie unten (nicht die 5px des Titels): Text mittig */
+.settings-more-heading { border-bottom: var(--dropdown-line); padding-top: var(--sp-5); }   /* oben wie unten (nicht die 5px des Titels): Text mittig */
 
 /* Trenner zwischen Überschrift und erstem Link (zugeklappt auf Touch: aus, s. .is-collapsed) */
 

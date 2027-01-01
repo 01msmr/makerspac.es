@@ -14,7 +14,7 @@ import { renderCandidates } from './candidates.js';
 import { paneEnabled, loadPane, clearPane, movePane, pageLink } from './pane.js';
 import { initSpaces, activate as spacesActivate, deactivate as spacesDeactivate, openCount as spacesOpenCount, openSpace, reload as spacesReload } from './spaces.js';
 import { STORE } from '../js/shared/app-context.js';
-import { ISSUE_KINDS } from '../js/shared/issue-patterns.js';
+import { ISSUE_KINDS, APPLY_WORKFLOW } from '../js/shared/issue-patterns.js';
 
 // Status-Farben (--space-open/-closed/-unknown) aus colours.js (SSOT), reagiert auf Dark Mode
 applyCssColours();
@@ -26,7 +26,6 @@ const $ = id => document.getElementById(id);
 /** Alle Vorschlags-Arten; nur freigegebene (ok) zählen für „Übernehmen“ */
 const PARSERS = [parseSpaceapiIssue, parseWorkshopIssue, parseCalendarIssue, parseWeeklyIssue, parseDisabledIssue, parseNewSpaceIssue];
 const PROPOSAL_LABELS = [...new Set(Object.values(ISSUE_KINDS).map(k => k.label))];
-const APPLY_WORKFLOW = 'apply-all-issues.yml'; // übernimmt ALLE Arten in einem Lauf (1 Commit, 1 Deploy)
 let autoTimer = null;
 const LAST_APPLY_KEY = 'admin-last-apply';
 let lastStart = 0;   // letzter Start der Übernahme aus diesem Tab

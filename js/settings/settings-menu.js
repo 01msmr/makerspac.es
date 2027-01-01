@@ -4,7 +4,7 @@
 import { appContext } from '../shared/app-context.js';
 import { consent } from './datasync.js';
 import { openOverlayTab } from '../overlay/overlay-loader.js';
-import { isTouch } from '../shared/layout-mode.js';
+import { isTouch, reducedMotion } from '../shared/layout-mode.js';
 import { hideToast } from '../shared/toast.js';
 import { menuHtml } from './settings-view.js';
 import { showQrDialog, confirmAt } from './settings-dialogs.js';
@@ -83,7 +83,7 @@ export class SettingsMenu {
     this.morph?.cancel();
     el.classList.remove('is-morphing');
     const size = gear.offsetWidth, width = el.offsetWidth;
-    if (!size || !width || matchMedia('(prefers-reduced-motion: reduce)').matches) { done?.(); return; }
+    if (!size || !width || reducedMotion()) { done?.(); return; }
     const style = getComputedStyle(el);
     const full = { width: `${width}px`, height: `${el.offsetHeight}px`, minWidth: '0px', borderRadius: style.borderTopLeftRadius, borderColor: style.borderTopColor };
     const circle = { width: `${size}px`, height: `${size}px`, minWidth: '0px', borderRadius: `${size / 2}px`, borderColor: getComputedStyle(gear).borderTopColor };

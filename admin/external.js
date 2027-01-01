@@ -11,6 +11,7 @@ import { pairIncomplete, submissionProblems, withScheme, isoDate } from '../js/s
 import { formBoxes, formEdits, rewriteFormBody, PROBLEM_LABEL } from './admin-lib.js';
 import { REPO } from '../js/shared/issue-patterns.js';
 import { hasLabel } from '../js/shared/issue-patterns.js';
+import { ISSUE_LABELS as L, ISSUE_SECTIONS as S } from '../js/shared/space-fields.js';
 
 
 /** Beschriftung im Formular („laser cutting“) → Schlüssel in den Daten („laser“) */
@@ -18,7 +19,7 @@ const workshopKey = name => Object.keys(WORKSHOP_TYPES).find(key => WORKSHOP_TYP
 const CHECK_TITLES = { plz: 'PLZ', number: 'Hausnummer', lat: 'Breite', long: 'Länge', url: 'Website', spaceapi: 'SpaceAPI', events: 'Kalender', time: 'Uhrzeit', founded: 'Gründung' };
 
 /** Dieselben Zeilen wie die eigene Seite (spaces.js) → ihre Felder im Issue */
-const PAGE = { workshops: ['Workshops'], calendar: ['Event calendar URL'], spaceapi: ['SpaceAPI Endpoint'], weekly: ['Weekly open day', 'Weekly open time'], init: ['Founded'], disabled: ['Space closed'] };
+const PAGE = { workshops: ['Workshops'], calendar: [L.events_url], spaceapi: [L.spaceapi], weekly: [L.weekly_weekday, L.weekly_time], init: [L.founded], disabled: [L.closed] };
 
 /** Eingesendeter Wert in der Form der Zeile (`today` füllt, was beim Treffen nicht eingesendet wurde) */
 function submittedValue(key, labels, edits, boxes, today) {
@@ -89,7 +90,7 @@ export function ownBaseRows(space) {
       const { values, error } = collect(fields, { isNew: false });
       // bisherige Werte mitschreiben, damit das Issue „alt → neu“ zeigt
       const before = fields.filter(f => !f.page && values.has(f.labels[0])).map(f => `### ${f.labels[0]}\n\n~~${f.today || '_empty_'}~~ → **${f.today}**`);
-      return error ? { error } : { body: rewriteFormBody([`### Existing ID\n\n${space.ID}`, ...before].join('\n\n'), values) };
+      return error ? { error } : { body: rewriteFormBody([`### ${S.id}\n\n${space.ID}`, ...before].join('\n\n'), values) };
     },
   };
 }

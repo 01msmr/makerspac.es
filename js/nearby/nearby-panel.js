@@ -4,6 +4,7 @@
 import AppConfig from '../shared/config.js';
 import { appContext } from '../shared/app-context.js';
 import { radiusSliderHtml, connectSlider } from './nearby-radius.js';
+import { reducedMotion } from '../shared/layout-mode.js';
 
 /** @typedef {import('../shared/types.js').MakerSpace & { distance: number }} NearbySpace */
 
@@ -13,7 +14,7 @@ import { radiusSliderHtml, connectSlider } from './nearby-radius.js';
  *  @param {HTMLElement} el @param {HTMLElement | undefined} chip die Länder-Pille, die dem Umkreis weicht bzw. wiederkommt @param {boolean} opening */
 function slide(el, chip, opening) {
   const bar = el.parentElement;
-  if (!bar || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
+  if (!bar || reducedMotion()) return null;
   const width = el.getBoundingClientRect().width, run = el.querySelector('.nearby-radius-track')?.clientWidth;   // gemessen ohne die Pille daneben
   bar.classList.add('is-sliding');
   el.style.setProperty('--run', `${run}px`);

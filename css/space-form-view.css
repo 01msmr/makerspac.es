@@ -28,7 +28,7 @@
   min-width: 0;   /* auch ein Datumsfeld wird nie breiter als sein Platz */
   box-sizing: border-box;
   padding: var(--sp-4) var(--sp-6);
-  border: 1px solid var(--dropdown-border);
+  border: var(--dropdown-line);
   border-radius: var(--radius-small);
   background: var(--dropdown-bg);
   color: var(--text-color);
@@ -157,7 +157,7 @@
   right: 0;
   z-index: var(--z-local-menu);
   background: var(--dropdown-bg);
-  border: 1px solid var(--dropdown-border);
+  border: var(--dropdown-line);
   border-top: none;
   border-radius: 0 0 var(--radius-small) var(--radius-small);
   max-height: 180px;
@@ -256,7 +256,7 @@
   right: 0;
   z-index: 10;
   background: var(--dropdown-bg);
-  border: 1px solid var(--dropdown-border);
+  border: var(--dropdown-line);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-m);
   max-height: 260px;
@@ -270,7 +270,7 @@
   text-align: left;
   background: var(--dropdown-bg);
   border: none;
-  border-bottom: 1px solid var(--dropdown-border);
+  border-bottom: var(--dropdown-line);
   color: var(--space-hover);
   font-family: var(--font-family);
   font-size: var(--fs-l);

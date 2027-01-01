@@ -3,6 +3,7 @@
 // Reine Verzierung: hängt an popupopen/popupclose (Leaflet) und popupdismiss/popupstay (map-gestures.js) und ändert nichts am Öffnen und Schließen. Den Wechsel flach ↔ ganz bewegt popup-morph.js.
 
 import AppConfig from '../shared/config.js';
+import { reducedMotion } from '../shared/layout-mode.js';
 
 const SMALL = 0;   // ganz in die Spitze hinein
 const ID = 'popup-scale';
@@ -51,7 +52,7 @@ function scale(element, leaving, duration = AppConfig.settings.popupScaleMs) {
   element.getAnimations().forEach(animation => { if (animation.id === ID) animation.cancel(); });
   const tip = element.querySelector('.leaflet-popup-tip');
   if (!tip || !element.isConnected || element.matches('.popup-growing, .popup-shrinking, .is-waiting')) return;
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (reducedMotion()) return;
   // Fester Punkt ist die Pfeilspitze. `scale` wirkt vor Leaflets Verschiebung (transform), darum zählt sie zum Ursprung dazu.
   // Gewartet wird wie beim laufenden Einblenden (popup.css: erst schrumpft das alte), auch wenn das alte inzwischen weg ist
   const fade = leaving ? null : element.getAnimations().find(a => /** @type {any} */ (a).transitionProperty === 'opacity');

@@ -7,6 +7,7 @@
 import AppConfig, { POPUP_OFFSET } from '../shared/config.js';
 import { doorIcon } from './cluster-names.js';
 import { adjustPopupPosition } from './popup-place.js';
+import { reducedMotion } from '../shared/layout-mode.js';
 
 /** Schützt vor Doppelklicks: So lange nach dem Öffnen schließt ein Klick auf den Pin nicht, und so lange reagieren Links und Knöpfe im Popup nicht: ein zweiter Klick träfe sonst, was gerade darunter auftaucht */
 export const CLICK_GUARD_MS = 400;
@@ -98,7 +99,7 @@ const boxOf = (/** @type {HTMLElement} */ element) => /** @type {HTMLElement} */
 
 /** Bewegung zwischen flachem und ganzem Popup, nachgeladen beim ersten flachen: Am Handy braucht sie niemand @type {typeof import('./popup-morph.js').morph | null} */ let morph = null;
 
-const canMove = () => morph && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const canMove = () => morph && !reducedMotion();
 
 /** Schrumpfendes Abbild des eben geschlossenen Popups @type {HTMLElement | null} */ let ghost = null;
 

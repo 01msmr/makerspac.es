@@ -7,7 +7,7 @@
 
 import { submissionProblems } from '../js/shared/submission-check.js';
 import { ISSUE_KINDS } from '../js/shared/issue-patterns.js';
-import { TIME_STEP_MINUTES } from '../js/shared/space-fields.js';
+import { TIME_STEP_MINUTES, INIT_PLACEHOLDER } from '../js/shared/space-fields.js';
 import {
   parseSpaceapiIssue, parseWorkshopIssue, parseCalendarIssue, parseWeeklyIssue, parseDisabledIssue, replaceDisabled, parseSharesIssue, replaceShares,
   replaceEndpoint, replaceWorkshops, replaceEvents, replaceWeekly,
@@ -18,7 +18,6 @@ import { extractWeeklyCandidates, pickWeekly, extractInit, isInitPlaceholder } f
 import { applyEnrichment } from '../js/data/enrichment-merge.js';
 import { markOriginal } from '../tools/lib/crawl-original.js';
 
-export const PLACEHOLDER_INIT = 20010000;     // „keine Gründung bekannt“ in locations.json
 const IMPORTANT_THRESHOLD = 0.35;       // Eigenschaft bei mehr als 35 % der Spaces gefüllt → leer wird hervorgehoben
 
 /** Eigenschaften in Anzeigereihenfolge; key = Art (Kind) */
@@ -38,7 +37,7 @@ export const FIELDS = [
 const REMOVABLE = new Set(['workshops', 'calendar', 'disabled', 'sharesWith']);
 export const FIELD = Object.fromEntries(FIELDS.map(f => [f.key, f]));
 
-const ymd = n => (n && n !== PLACEHOLDER_INIT ? formatEditDate(n) : '');
+const ymd = n => (n && n !== INIT_PLACEHOLDER ? formatEditDate(n) : '');
 
 /** Formwert aus dem aktuellen Stand (locations.json + loc-enrichment.json, verschmolzen wie die Karte) */
 export function currentValue(key, loc, enr) {
@@ -188,7 +187,7 @@ export function fillRates(locations, enrichment) {
     if (e.events) c.calendar++;
     if (e.spaceapi?.endpoint) c.spaceapi++;
     if (e.weekly?.time) c.weekly++;
-    if (l.dates?.['space.init'] && l.dates['space.init'] !== PLACEHOLDER_INIT) c.init++;
+    if (l.dates?.['space.init'] && l.dates['space.init'] !== INIT_PLACEHOLDER) c.init++;
   }
   return Object.fromEntries(Object.entries(c).map(([k, v]) => [k, v / n]));
 }

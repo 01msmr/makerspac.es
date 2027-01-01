@@ -22,6 +22,9 @@ export const isMobileUI = () => matches(MOBILE_UI_QUERY);
 export const isTablet = () => matches(TABLET_QUERY);
 export const isPhone = () => matches(PHONE_QUERY);
 
+/** Wunsch des Geräts nach wenig Bewegung: dann ohne Fahrten und Animationen */
+export const reducedMotion = () => matches('(prefers-reduced-motion: reduce)');
+
 /** Höhe von Statusleiste/Dynamic Island über der Karte (px; 0, wenn der Browser sie selbst freihält) — CSS `--safe-top` in tokens.css */
 export const safeTop = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--safe-top')) || 0;
 

@@ -80,7 +80,7 @@ a {
   min-height: auto;
   padding: var(--sp-3) var(--sp-5);
   box-shadow: none;
-  border-bottom: 1px solid var(--dropdown-border);
+  border-bottom: var(--dropdown-line);
 }
 
 .embed-dropdown.is-active {
@@ -168,7 +168,7 @@ a {
   background: var(--grey-40);
   border-radius: var(--radius-card);
   color: white;
-  border-bottom: 1px solid var(--dropdown-border);
+  border-bottom: var(--dropdown-line);
   position: sticky;
   top: 0;
   z-index: 10;

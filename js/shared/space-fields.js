@@ -7,7 +7,23 @@ import { WEEKDAY_NAMES } from '../data/date-utils.js';
 
 /** Länder = alle, für die es ein PLZ-Muster gibt (dazu im Formular „other“) */
 export const COUNTRIES = Object.keys(POSTCODE_FORMATS);
-export const SPACE_STYLES = ['for all', 'for youth', 'for students', 'commercial'];
+/** Überschriften im Issue je Formularfeld: Formular, Übernahme und Admin nennen sie nur hierüber.
+ *  submit/issue.php und die Issue-Vorlage können nicht importieren; tests/single-source.test.js hält sie gleich. */
+export const ISSUE_LABELS = {
+  name: 'Name', country: 'Country', plz: 'Postal code', city: 'City', street_name: 'Street', street_number: 'Street number',
+  street_ext: 'Address addition', lat: 'Latitude', long: 'Longitude', style: 'Style',
+  url: 'Website (URL)', url_text: 'Link display text', weekly_weekday: 'Weekly open day', weekly_time: 'Weekly open time',
+  spaceapi: 'SpaceAPI Endpoint', events_url: 'Event calendar URL', founded: 'Founded', closed: 'Space closed',
+};
+/** Abschnitte ohne eigenes Formularfeld */
+export const ISSUE_SECTIONS = { id: 'Existing ID', workshops: 'Workshop types', submitted: 'Workshops submitted' };
+const OPTIONAL_FIELDS = new Set(['weekly_weekday', 'weekly_time', 'spaceapi', 'events_url', 'founded', 'closed']);
+/** [Überschrift samt „(optional)“, Formularfeld] in der Reihenfolge der Vorlage */
+export const ISSUE_FIELDS = Object.entries(ISSUE_LABELS).map(([name, label]) => [OPTIONAL_FIELDS.has(name) ? `${label} (optional)` : label, name]);
+
+/** „keine Gründung bekannt“ in locations.json (`dates['space.init']`) */
+export const INIT_PLACEHOLDER = 20010000;
+
 /** Werte im Issue, Montag zuerst */
 export const WEEKDAYS = [...WEEKDAY_NAMES.slice(1), WEEKDAY_NAMES[0]];
 

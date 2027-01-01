@@ -1,6 +1,6 @@
 // space-editor.js — Verhalten des Formulars: „add“ (leer) oder „edit“ (Space suchen, auswählen, vorbelegt ändern)
 
-import { selectValue, timeText } from '../shared/space-fields.js';
+import { selectValue, timeText, INIT_PLACEHOLDER } from '../shared/space-fields.js';
 import { brand } from '../shared/place.js';
 import { appContext } from '../shared/app-context.js';
 import AppConfig from '../shared/config.js';
@@ -93,8 +93,8 @@ function prefillLinkText(form) {
 }
 
 function fillFromSpace(form, { name, style, loc, link, dates }) {
-  const init = dates?.['space.init'];   // 20010000 = unbekannt
-  if (init && init !== 20010000) form.elements.founded.value = isoDate(String(init));
+  const init = dates?.['space.init'];   // INIT_PLACEHOLDER = unbekannt
+  if (init && init !== INIT_PLACEHOLDER) form.elements.founded.value = isoDate(String(init));
   setFields(form, {
     name, style, city: loc?.city, plz: plzText(loc), country: loc?.country,
     street_name: loc?.street?.name, street_number: loc?.street?.number, street_ext: loc?.street?.ext,

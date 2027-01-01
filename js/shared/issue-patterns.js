@@ -16,6 +16,8 @@ export const RE_REPLACE = /\*\*Modus:\*\*\s*ersetzen/i;
 export const RE_CONFIDENCE = /\|\s*(high|medium|low)\s*\|/i;
 
 export const REPO = '01msmr/makerspac.es';
+/** Übernimmt alle Vorschlagsarten in einem Lauf (Admin „Übernehmen“ und Cron) */
+export const APPLY_WORKFLOW = 'apply-all-issues.yml';
 export const OK_LABEL = 'ok';
 export const PROBLEM_LABEL = 'problem';   // gesetzt von den Apply-Skripten, wenn ein Vorschlag nicht übernommen werden konnte
 

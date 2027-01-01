@@ -4,7 +4,7 @@
 // Beim Wechsel zum nächsten Eintrag sitzt der Schweif sofort an ihm (er darf der Liste nie nachlaufen); nur das Ende am Pin gleitet zum nächsten Pin.
 // Rand und Schatten der Liste liegen über der Karte. Dieses Stück malt der Listenrahmen selbst (::after, main-components.css) mit derselben Form (--tail).
 
-import { isMobileUI, isPhone, isTouch, TAIL_WIDTH } from '../shared/layout-mode.js';
+import { isMobileUI, isPhone, isTouch, TAIL_WIDTH, reducedMotion } from '../shared/layout-mode.js';
 
 const LINE_PANE = 'linePane';
 const LINE_PANE_Z = 645;              // über Pins (600) und Umkreis „In der Nähe“ (640)
@@ -210,7 +210,7 @@ function glided(box, to) {
 /** Zum neuen Pin hingleiten, falls eben noch eine Verbindung stand */
 function startGlide() {
   const from = current ? shown : gone && performance.now() - gone.at < GAP_MS ? gone.pose : null;
-  glide = from && !window.matchMedia('(prefers-reduced-motion: reduce)').matches ? { from, start: performance.now() } : null;
+  glide = from && !reducedMotion() ? { from, start: performance.now() } : null;
   const own = glide;
   const step = () => { if (own && glide === own) { draw(); requestAnimationFrame(step); } };
   if (own) requestAnimationFrame(step);

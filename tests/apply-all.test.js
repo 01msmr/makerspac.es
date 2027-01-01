@@ -65,7 +65,7 @@ test('5: Apply-Skripte schließen nie direkt, sondern über closeOrDefer', () =>
 
 test('6: Admin und Cron starten apply-all (nicht die Einzel-Workflows)', () => {
   const admin = read('admin/admin.js');
-  assert.match(admin, /APPLY_WORKFLOW = 'apply-all-issues\.yml'/);
+  assert.match(admin, /import \{[^}]*\bAPPLY_WORKFLOW\b[^}]*\} from '\.\.\/js\/shared\/issue-patterns\.js'/);
   assert.ok(!/k\.workflow|k\.mode/.test(admin));
   assert.ok(existsSync(new URL('../.github/workflows/apply-all-issues.yml', import.meta.url)));
 });

@@ -5,7 +5,7 @@
 import { appContext } from '../shared/app-context.js';
 import AppConfig from '../shared/config.js';
 import { escapeHtml, groupLabel } from '../shared/place.js';
-import { WEEKLY_ANY, STATUS_ANY } from './filter-config.js';
+import { WEEKLY_ANY, STATUS_ANY, STUDENTS_YOUTH, styleTextKey } from './filter-config.js';
 
 /** 'circle' = angeklickter Kreis der Karte, nur abwählbar @typedef {'circle'|'bookmarks'|'style'|'doorState'|'weekly'|'workshops'|'country'} CategoryKey */
 
@@ -13,7 +13,7 @@ const CATEGORIES = AppConfig.filterCategories;
 
 /** Wert → Schlüssel in lang.json (Werte ohne Eintrag: `<Bereich>.<Wert>`) @type {Record<string, string>} */
 const LABEL_KEYS = {
-  'for all': 'style.forAll', 'for students & youth': 'style.forStudentsAndYouth', commercial: 'style.commercial',
+  'for all': styleTextKey('for all'), [STUDENTS_YOUTH]: styleTextKey(STUDENTS_YOUTH), commercial: styleTextKey('commercial'),
   open: 'doorState.open', closed: 'doorState.closed', [STATUS_ANY]: 'doorState.any',
   [WEEKLY_ANY]: 'weekdays.any', bookmarked: 'filter.bookmarks',
 };

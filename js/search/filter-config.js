@@ -11,6 +11,16 @@ import { WORKSHOP_TYPES } from '../data/workshop-types.js';
 export const WEEKLY_ANY = 'weekly-any';
 export const STATUS_ANY = 'status-any';
 
+/** Wählbare Stile eines Space (Formular, Admin) */
+export const SPACE_STYLES = ['for all', 'for youth', 'for students', 'commercial'];
+/** Zusammengefasster Filter, zugleich Altwert in den Daten */
+export const STUDENTS_YOUTH = 'for students & youth';
+const STUDENTS_COMMERCIAL = 'for students // commercial';
+/** Werte, die in locations.json noch stehen dürfen, aber nicht mehr wählbar sind */
+export const LEGACY_STYLES = [STUDENTS_YOUTH, STUDENTS_COMMERCIAL, 'unknown'];
+/** Stil → Schlüssel in lang.json (`style.forStudentsAndYouth`) */
+export const styleTextKey = style => `style.${style.replace('&', 'and').replace(/ (\w)/g, (_, c) => c.toUpperCase())}`;
+
 /** @type {Record<string, { icon: string, options: string[], iconOnly?: boolean, multiSelect?: boolean }>} */
 export const FILTER_CATEGORIES = {
   // Die Reihenfolge hier ist die der Filter-Leiste (category-bar.js) und des Filters am Handy (mobile-filter.js)
@@ -24,7 +34,7 @@ export const FILTER_CATEGORIES = {
   },
   style: {
     icon: 'fas fa-people-group',
-    options: ['for all', 'for students & youth', 'commercial'],
+    options: ['for all', STUDENTS_YOUTH, 'commercial'],
   },
   weekly: {
     icon: 'fas fa-calendar-day',
@@ -44,7 +54,7 @@ export const FILTER_CATEGORIES = {
 
 /** Namen in der Adresse, wo der Filterwert selbst nicht taugt (Werkstätten heißen wie ihr Schlüssel: laser, 3d, …) */
 const LINK_NAMES = {
-  'for all': 'for-all', 'for students & youth': 'for-students',
+  'for all': 'for-all', [STUDENTS_YOUTH]: 'for-students',
   [STATUS_ANY]: 'status', [WEEKLY_ANY]: 'weekly', bookmarked: 'fav',
   1: 'mon', 2: 'tue', 3: 'wed', 4: 'thu', 5: 'fri', 6: 'sat', 0: 'sun',
 };
@@ -60,8 +70,8 @@ const LINK_ALIASES = { 'for-youth': 'for-students' };
 
 /** Ein Filter findet auch diese Werte aus den Daten (ein Space kann zu zwei Filtern gehören) @type {Record<string, string[]>} */
 export const STYLE_MATCHES = {
-  'for students & youth': ['for youth', 'for students', 'for students & youth', 'for students // commercial'],
-  commercial: ['commercial', 'for students // commercial'],
+  [STUDENTS_YOUTH]: ['for youth', 'for students', STUDENTS_YOUTH, STUDENTS_COMMERCIAL],
+  commercial: ['commercial', STUDENTS_COMMERCIAL],
 };
 
 /**
@@ -84,14 +94,14 @@ export const IGNORED_STYLES = [
   'STYLE_STYLE',
   'for youth',
   'for students',
-  'for students // commercial',
+  STUDENTS_COMMERCIAL,
 ];
 /** Set-Version für O(1)-Lookup in hot paths */
 export const IGNORED_STYLES_SET = new Set(IGNORED_STYLES);
 
 /** Feste Anzeigereihenfolge für Style-Filter-Pills. */
 export const FILTER_ORDER = [
-  'for all', 'for students & youth', 'commercial', 'open', 'closed',
+  'for all', STUDENTS_YOUTH, 'commercial', 'open', 'closed',
 ];
 /** Set-Version für O(1)-Lookup in hot paths */
 export const FILTER_ORDER_SET = new Set(FILTER_ORDER);
@@ -101,7 +111,7 @@ const STYLE_ICONS = {
   'for all':              'fas fa-people-group',
   'for students':         'fas fa-graduation-cap',
   'for youth':            'fas fa-child',
-  'for students & youth': 'fas fa-graduation-cap',
+  [STUDENTS_YOUTH]: 'fas fa-graduation-cap',
   'commercial':           'fas fa-money-bill-wave',
 };
 

@@ -5,7 +5,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { planAdd, planUpdate, submittedValues } from '../tools/lib/submission.js';
 import { applySubmission } from '../tools/apply-submission.js';
-import { buildIssueBody, ISSUE_FIELDS } from '../js/overlay/space-submit.js';
+import { buildIssueBody } from '../js/overlay/space-submit.js';
+import { ISSUE_FIELDS } from '../js/shared/space-fields.js';
 import { validateEntry } from '../tools/lib/validate-locations.js';
 import { validateEnrichment } from '../tools/lib/validate-enrichment.js';
 

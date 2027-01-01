@@ -2,8 +2,8 @@
 // Wochentag-Konvention wie date-utils.js: 0 = Sonntag … 6 = Samstag. Uhrzeit als HHMM.
 // Nur Konfidenz 'high' wird vorgeschlagen; alles andere erscheint nur im Dry-Run-Bericht.
 import { MONTHS } from './months.js';
+import { INIT_PLACEHOLDER } from '../../js/shared/space-fields.js';
 
-export const INIT_PLACEHOLDER = 20010000;
 
 const DAYS = [
   [1, ['montag', 'monday']], [2, ['dienstag', 'tuesday']], [3, ['mittwoch', 'wednesday']],

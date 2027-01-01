@@ -7,19 +7,11 @@ import { pairIncomplete, submissionProblems, withScheme } from '../shared/submis
 import { POSTCODE_FORMATS, isHouseNumber, isPostcode, normalizePostcode } from '../shared/place.js';
 import { REPO } from '../shared/issue-patterns.js';
 import { STORE } from '../shared/app-context.js';
+import { ISSUE_FIELDS, ISSUE_SECTIONS } from '../shared/space-fields.js';
 
 /** @typedef {{ space: { ID: number } | null, workshopsAvailable: boolean, snapshot: Record<string, string> | null }} EditState space-editor.js; space = null → neuer Space */
 
 const MIN_FILL_MS = 3000;   // schneller füllt kein Mensch das Formular aus
-
-/** Feldnamen im Issue (Aufbau der Issue-Vorlage) → Feld im Formular; submit/issue.php kennt dieselbe Liste */
-export const ISSUE_FIELDS = [
-  ['Name', 'name'], ['Country', 'country'], ['Postal code', 'plz'], ['City', 'city'], ['Street', 'street_name'], ['Street number', 'street_number'],
-  ['Address addition', 'street_ext'], ['Latitude', 'lat'], ['Longitude', 'long'], ['Style', 'style'],
-  ['Website (URL)', 'url'], ['Link display text', 'url_text'], ['Weekly open day (optional)', 'weekly_weekday'], ['Weekly open time (optional)', 'weekly_time'],
-  ['SpaceAPI Endpoint (optional)', 'spaceapi'], ['Event calendar URL (optional)', 'events_url'],
-  ['Founded (optional)', 'founded'], ['Space closed (optional)', 'closed'],
-];
 
 /** Formularinhalt: bei einer Änderung mit altem Stand (`old`); `workshops` = null, wenn unverändert oder nicht ladbar */
 function collect(form, { space, workshopsAvailable, snapshot }) {
@@ -45,10 +37,10 @@ export function buildIssueBody({ id, fields, workshops, workshopsSubmitted }) {
   });
   const boxes = workshops ? workshops.map(w => `- [${w.checked ? 'x' : ' '}] ${w.name}`).join('\n') : (!isCorrection && !workshopsSubmitted ? '_No response_' : null);
   const lines = [
-    id ? `### Existing ID\n\n${id}` : null,
+    id ? `### ${ISSUE_SECTIONS.id}\n\n${id}` : null,
     ...list.slice(0, 10),
-    boxes && `### Workshop types (optional)\n\n${boxes}`,
-    isCorrection ? null : `### Workshops submitted\n\n${workshopsSubmitted ? 'yes' : 'no'}`,
+    boxes && `### ${ISSUE_SECTIONS.workshops} (optional)\n\n${boxes}`,
+    isCorrection ? null : `### ${ISSUE_SECTIONS.submitted}\n\n${workshopsSubmitted ? 'yes' : 'no'}`,
     ...list.slice(10),
   ].filter(Boolean);
 

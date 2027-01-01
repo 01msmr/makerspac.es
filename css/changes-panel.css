@@ -47,7 +47,7 @@
   column-gap: .5em;
   align-items: baseline;
   padding: .45em 0;
-  border-bottom: 1px solid var(--dropdown-border);
+  border-bottom: var(--dropdown-line);
 }
 
 .changes-list-day li::before {

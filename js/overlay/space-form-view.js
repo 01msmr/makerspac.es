@@ -1,6 +1,7 @@
 // space-form-view.js — Aufbau des Formulars „add space“ / „edit space“ (nur HTML, kein Verhalten)
 
-import { COUNTRIES, SPACE_STYLES, TIMES, WEEKDAYS } from '../shared/space-fields.js';
+import { COUNTRIES, TIMES, WEEKDAYS } from '../shared/space-fields.js';
+import { SPACE_STYLES, styleTextKey } from '../search/filter-config.js';
 import { brand } from '../shared/place.js';
 import { WORKSHOP_TYPES } from '../data/workshop-types.js';
 import { t, ti } from './overlay-texts.js';
@@ -9,7 +10,6 @@ import { t, ti } from './overlay-texts.js';
 export const WORKSHOPS = Object.entries(WORKSHOP_TYPES).map(([key, { label }]) => [label, key]);
 
 /** Art → Schlüssel in lang.json (`for all` → `forAll`) */
-const styleKey = style => style.replace(/ (\w)/g, (_, c) => c.toUpperCase());
 
 // ─── Bausteine ────────────────────────────────────────────────────────────────
 
@@ -31,7 +31,7 @@ const spaceInfo = () => `
   ${requiredText('name', t('labelName', 'Name'), `placeholder="${t('namePlaceholder', 'Your Makerspace Name')}"`)}
   ${label(ti('filter.style', 'Style'), '', 'style')}
   <select id="space-style" name="style" class="addspace-input" required><option value="" disabled selected hidden>${t('stylePlaceholder', '— please choose —')}</option>${
-    options(SPACE_STYLES.map(style => [style, ti(`style.${styleKey(style)}`, style)]))}</select>
+    options(SPACE_STYLES.map(style => [style, ti(styleTextKey(style), style)]))}</select>
   ${label(t('labelWebsite', 'Website'), '', 'url')}
   <input type="url" id="space-url" name="url" class="addspace-input" required placeholder="https://">
   ${requiredText('url_text', t('labelLinkText', 'Link display text'))}`;

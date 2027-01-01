@@ -16,7 +16,7 @@
   background-color: var(--dropdown-bg);
   min-height: 24px;
   border: 1px solid var(--outline-color);
-  border-bottom: 1px solid var(--dropdown-border);
+  border-bottom: var(--dropdown-line);
   border-radius: var(--radius-panel) var(--radius-panel) 0 0;
 }
 
@@ -200,7 +200,7 @@ body:has(> .filter-popover) .active-filters-section [role~="tooltip"]::after { o
   white-space: nowrap;
   overscroll-behavior: contain;
   background-color: var(--dropdown-bg);
-  border: 1px solid var(--dropdown-border);
+  border: var(--dropdown-line);
   border-radius: var(--radius-small);
   min-width: var(--at-w, 150px);
   max-height: var(--list-h, none);
@@ -214,7 +214,7 @@ body:has(> .filter-popover) .active-filters-section [role~="tooltip"]::after { o
   padding: var(--sp-2) var(--sp-6);
   cursor: pointer;
   font-size: var(--fs-s);
-  border-bottom: 1px solid var(--dropdown-border);
+  border-bottom: var(--dropdown-line);
   color: var(--text-color);
   background-color: var(--dropdown-bg);
 }

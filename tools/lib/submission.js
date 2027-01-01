@@ -5,7 +5,7 @@ import { cleanSpaceData, formBoxes, newSpaceEnrichment, newSpaceEntry, newSpaceE
 import { WEEKDAY_NAMES } from '../../js/data/date-utils.js';
 import { WORKSHOP_TYPES } from '../../js/data/workshop-types.js';
 import { normalizePostcode } from '../../js/shared/place.js';
-import { timeText } from '../../js/shared/space-fields.js';
+import { INIT_PLACEHOLDER, ISSUE_LABELS as L, ISSUE_SECTIONS as S, timeText } from '../../js/shared/space-fields.js';
 import { isoDate, pairIncomplete, submissionProblems, withScheme } from '../../js/shared/submission-check.js';
 
 const PROBLEM_TITLES = { plz: 'PLZ', number: 'Hausnummer', lat: 'Breite', long: 'Länge', url: 'Website', spaceapi: 'SpaceAPI', events: 'Kalender-URL', time: 'Uhrzeit', founded: 'Gründung' };
@@ -42,11 +42,11 @@ const fail = message => { throw new Error(message); };
 export function planAdd(body, locations, enrichment, { today }) {
   const v = submittedValues(body), get = label => v.get(label) ?? '';
   const data = cleanSpaceData({
-    name: get('Name'), country: get('Country'), city: get('City'), plz: get('Postal code'), street: get('Street'), number: get('Street number'),
-    ext: get('Address addition'), lat: get('Latitude'), long: get('Longitude'), style: get('Style'), website: get('Website (URL)'),
-    linkText: get('Link display text'), init: get('Founded') && isoDate(get('Founded')), weekday: weekdayCode(get('Weekly open day')),
-    time: get('Weekly open time') && timeText(get('Weekly open time')), events: get('Event calendar URL'), spaceapi: get('SpaceAPI Endpoint'),
-    workshops: workshopKeys(get('Workshop types')), disabled: get('Space closed') === 'yes',
+    name: get(L.name), country: get(L.country), city: get(L.city), plz: get(L.plz), street: get(L.street_name), number: get(L.street_number),
+    ext: get(L.street_ext), lat: get(L.lat), long: get(L.long), style: get(L.style), website: get(L.url),
+    linkText: get(L.url_text), init: get(L.founded) && isoDate(get(L.founded)), weekday: weekdayCode(get(L.weekly_weekday)),
+    time: get(L.weekly_time) && timeText(get(L.weekly_time)), events: get(L.events_url), spaceapi: get(L.spaceapi),
+    workshops: workshopKeys(get(S.workshops)), disabled: get(L.closed) === 'yes',
   });
   data.plz = normalizePostcode(data.plz, data.country);
   const errors = newSpaceErrors(data, locations);
@@ -62,36 +62,36 @@ export function planAdd(body, locations, enrichment, { today }) {
 /** Änderung: nur eingesendete Felder. @returns {{locations: object[], enrichment: object, id: number, name: string}} — wirft mit dem Grund */
 export function planUpdate(body, locations, enrichment, { today }) {
   const v = submittedValues(body), get = label => v.get(label) ?? '';
-  const id = Number.parseInt(get('Existing ID'), 10);
+  const id = Number.parseInt(get(S.id), 10);
   if (!id) fail('ID des Space fehlt oder ist ungültig');
   const index = locations.findIndex(l => l.ID === id);
   if (index < 0) fail(`Einen Space mit ID ${id} gibt es nicht`);
   // ein eingesendetes, aber leeres Feld des Paars wäre sonst still ignoriert
-  if (['Website (URL)', 'Link display text'].some(label => v.has(label) && !v.get(label))) fail(LINK_PAIR);
+  if ([L.url, L.url_text].some(label => v.has(label) && !v.get(label))) fail(LINK_PAIR);
   const space = structuredClone(locations[index]);
-  const closing = get('Space closed') === 'yes';
+  const closing = get(L.closed) === 'yes';
   space.loc.street ??= {};
   space.link ??= {};
 
-  const country = get('Country') || space.loc.country;
+  const country = get(L.country) || space.loc.country;
   const changed = {
-    country, plz: get('Postal code') && normalizePostcode(get('Postal code'), country), number: get('Street number'),
-    lat: get('Latitude'), long: get('Longitude'), url: withScheme(get('Website (URL)')), spaceapi: withScheme(get('SpaceAPI Endpoint')),
-    events: withScheme(get('Event calendar URL')), time: get('Weekly open time'), founded: get('Founded') && isoDate(get('Founded')),
+    country, plz: get(L.plz) && normalizePostcode(get(L.plz), country), number: get(L.street_number),
+    lat: get(L.lat), long: get(L.long), url: withScheme(get(L.url)), spaceapi: withScheme(get(L.spaceapi)),
+    events: withScheme(get(L.events_url)), time: get(L.weekly_time), founded: get(L.founded) && isoDate(get(L.founded)),
   };
   const bad = submissionProblems(changed);
   if (bad.length) fail(`Bitte prüfen: ${bad.map(k => PROBLEM_TITLES[k]).join(', ')}`);
 
   // Grunddaten: Leeres überschreibt nichts — außer beim Adresszusatz, den man entfernen können muss
-  space.name = get('Name') || space.name;
-  space.style = get('Style') || space.style;
-  Object.assign(space.link, changed.url && { url: changed.url }, get('Link display text') && { text: get('Link display text') });
-  Object.assign(space.loc, { country }, get('City') && { city: get('City') }, changed.plz && { plz: changed.plz },
+  space.name = get(L.name) || space.name;
+  space.style = get(L.style) || space.style;
+  Object.assign(space.link, changed.url && { url: changed.url }, get(L.url_text) && { text: get(L.url_text) });
+  Object.assign(space.loc, { country }, get(L.city) && { city: get(L.city) }, changed.plz && { plz: changed.plz },
     changed.lat && { lat: Number(changed.lat.replace(',', '.')) }, changed.long && { long: Number(changed.long.replace(',', '.')) });
-  Object.assign(space.loc.street, get('Street') && { name: get('Street') }, changed.number && { number: changed.number }, v.has('Address addition') && { ext: get('Address addition') });
-  space.dates = { ...space.dates, 'space.edited.latest': today, ...(v.has('Founded') && { 'space.init': changed.founded ? Number(changed.founded.replaceAll('-', '')) : 20010000 }) };
+  Object.assign(space.loc.street, get(L.street_name) && { name: get(L.street_name) }, changed.number && { number: changed.number }, v.has(L.street_ext) && { ext: get(L.street_ext) });
+  space.dates = { ...space.dates, 'space.edited.latest': today, ...(v.has(L.founded) && { 'space.init': changed.founded ? Number(changed.founded.replaceAll('-', '')) : INIT_PLACEHOLDER }) };
   if (closing) space.disabled = true;   // deaktivieren, nicht löschen
-  else if (v.has('Space closed')) delete space.disabled;   // im Admin wieder aktiviert
+  else if (v.has(L.closed)) delete space.disabled;   // im Admin wieder aktiviert
 
   // Vollständige Adresse ist Pflicht (eine reine Schließungs-Meldung braucht keine)
   const missing = [['Straße', space.loc.street.name], ['Hausnummer', space.loc.street.number], ['PLZ', space.loc.plz], ['Ort', space.loc.city], ['Land', space.loc.country]]
@@ -100,13 +100,13 @@ export function planUpdate(body, locations, enrichment, { today }) {
 
   // Zusatzdaten: ein eingesendetes, leeres Feld entfernt die Angabe
   const more = structuredClone(enrichment[id] ?? {});
-  if (v.has('Workshop types')) { const keys = workshopKeys(get('Workshop types')); if (keys.length) more.workshops = keys; else delete more.workshops; }
-  if (v.has('SpaceAPI Endpoint')) { if (changed.spaceapi) more.spaceapi = { endpoint: changed.spaceapi }; else delete more.spaceapi; }
-  if (v.has('Event calendar URL')) { if (changed.events) more.events = changed.events; else delete more.events; }
-  if (v.has('Weekly open day') || v.has('Weekly open time')) {
-    const day = v.has('Weekly open day') ? weekdayCode(get('Weekly open day')) : (more.weekly ? String(more.weekly.weekday) : '');
-    const time = v.has('Weekly open time') ? Number(timeText(get('Weekly open time')).replace(':', '')) : (more.weekly?.time ?? 0);
-    if (v.has('Weekly open day') && !day) delete more.weekly;   // „keins“
+  if (v.has(S.workshops)) { const keys = workshopKeys(get(S.workshops)); if (keys.length) more.workshops = keys; else delete more.workshops; }
+  if (v.has(L.spaceapi)) { if (changed.spaceapi) more.spaceapi = { endpoint: changed.spaceapi }; else delete more.spaceapi; }
+  if (v.has(L.events_url)) { if (changed.events) more.events = changed.events; else delete more.events; }
+  if (v.has(L.weekly_weekday) || v.has(L.weekly_time)) {
+    const day = v.has(L.weekly_weekday) ? weekdayCode(get(L.weekly_weekday)) : (more.weekly ? String(more.weekly.weekday) : '');
+    const time = v.has(L.weekly_time) ? Number(timeText(get(L.weekly_time)).replace(':', '')) : (more.weekly?.time ?? 0);
+    if (v.has(L.weekly_weekday) && !day) delete more.weekly;   // „keins“
     else if (!day || !time) fail('Treffen: Wochentag und Uhrzeit gehören zusammen');
     else more.weekly = { weekday: Number(day), time };
   }

@@ -5,7 +5,7 @@ import { workshopsTooltipVars } from '../data/workshop-types.js';
 import { bookmarkManager } from '../data/bookmark-manager.js';
 import { appContext } from '../shared/app-context.js';
 import { isWeeklyToday } from '../data/date-utils.js';
-import { isPhone, isTouch } from '../shared/layout-mode.js';
+import { isPhone, isTouch, reducedMotion } from '../shared/layout-mode.js';
 import { announce } from '../shared/keyboard.js';
 import { houseNumber } from '../shared/place.js';
 import { connect, disconnect, glideRest } from '../map/connection-line.js';
@@ -634,7 +634,7 @@ class ListingCore {
     const way = delta();
     if (!way) return;
     // Weiter Sprung (Umbruch Ende ↔ Anfang): die ganze Fahrt zeigen, aber gerafft. In Listen mit Rasten springt jeder Zwischenschritt zurück.
-    if (rewind && Math.abs(way) > containerRect.height && style.scrollSnapType === 'none' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (rewind && Math.abs(way) > containerRect.height && style.scrollSnapType === 'none' && !reducedMotion()) {
       this._stopRewind = rewind(container, delta);
       return;
     }

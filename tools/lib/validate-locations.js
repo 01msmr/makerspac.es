@@ -6,7 +6,8 @@
 // Oder als Teil von: npm run validate
 
 import { POSTCODE_FORMATS, isHouseNumber, isPostcode } from '../../js/shared/place.js';
-import { SPACE_STYLES } from '../../js/shared/space-fields.js';
+import { INIT_PLACEHOLDER } from '../../js/shared/space-fields.js';
+import { LEGACY_STYLES, SPACE_STYLES } from '../../js/search/filter-config.js';
 import { BOUNDS } from '../../js/shared/submission-check.js';
 import { readFileSync } from 'fs';
 import { fileURLToPath, pathToFileURL } from 'url';
@@ -19,15 +20,13 @@ const locationsPath = path.join(__dirname, '..', '..', 'locations.json');
 
 const VALID_STYLES = new Set([
   ...SPACE_STYLES,
-  // Übergangs-Werte (akzeptiert, aber deprecated)
-  'for students & youth', 'for students // commercial', 'unknown',
+  ...LEGACY_STYLES,   // Übergangs-Werte (akzeptiert, aber deprecated)
 ]);
 
 // Erlaubte Top-Level-Felder (alles andere gehört ins Enrichment bzw. ist unbekannt)
 const ALLOWED_FIELDS = new Set(['name', 'ID', 'loc', 'style', 'link', 'dates', 'disabled', 'sharesWith']);
 const ENRICHMENT_FIELDS = new Set(['workshops', 'events', 'spaceapi', 'weekly']);
-// dates: space.init (Gründung, optional, 20010000 = unbekannt) · space.edited.latest (zuletzt bearbeitet, Pflicht), beide YYYYMMDD
-const PLACEHOLDER_INIT = 20010000;
+// dates: space.init (Gründung, optional, INIT_PLACEHOLDER = unbekannt) · space.edited.latest (zuletzt bearbeitet, Pflicht), beide YYYYMMDD
 const LEGACY_DATE_KEYS = { 'datacheck.latest': 'space.edited.latest', init: 'space.init' };
 
 /** YYYYMMDD als echtes Datum (ganze Zahl, 8 Ziffern) */
@@ -117,8 +116,8 @@ export function validateEntry(entry, index) {
     if (!isValidDate(d['space.edited.latest'])) {
       errors.push(`${loc}: "dates.space.edited.latest" fehlt oder ist kein gültiges Datum YYYYMMDD (ist: ${JSON.stringify(d['space.edited.latest'])})`);
     }
-    if (d['space.init'] !== undefined && d['space.init'] !== PLACEHOLDER_INIT && !isValidDate(d['space.init'])) {
-      errors.push(`${loc}: "dates.space.init" ist kein gültiges Datum YYYYMMDD (ist: ${JSON.stringify(d['space.init'])}; ${PLACEHOLDER_INIT} = unbekannt)`);
+    if (d['space.init'] !== undefined && d['space.init'] !== INIT_PLACEHOLDER && !isValidDate(d['space.init'])) {
+      errors.push(`${loc}: "dates.space.init" ist kein gültiges Datum YYYYMMDD (ist: ${JSON.stringify(d['space.init'])}; ${INIT_PLACEHOLDER} = unbekannt)`);
     }
     for (const k of Object.keys(d)) {
       if (k === 'space.init' || k === 'space.edited.latest') continue;

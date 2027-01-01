@@ -1,3 +1,4 @@
+import { reducedMotion } from '../shared/layout-mode.js';
 // @ts-check
 // pill-motion.js — Bewegung in der zweiten Zeile der Filter-Leiste (category-bar.js lädt es nach dem Start)
 
@@ -9,7 +10,7 @@ export function places(bar) {
 
 /** Neue Kreise wachsen, entfernte schrumpfen, die übrigen rutschen zur selben Zeit nach @param {HTMLElement} bar @param {ReturnType<typeof places>} before */
 export function animate(bar, before) {
-  if (!bar.offsetWidth || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!bar.offsetWidth || reducedMotion()) return;
   const duration = parseFloat(getComputedStyle(bar).getPropertyValue('--dur-quick')) * 1000 || 0;
   const timing = { duration, easing: 'ease-out' };
   for (const [id, now] of places(bar)) {

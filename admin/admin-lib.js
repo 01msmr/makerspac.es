@@ -1,7 +1,8 @@
 // admin/admin-lib.js — pure Funktionen der Review-Seite (kein DOM, kein fetch → testbar)
 
 import { submissionProblems, withScheme } from '../js/shared/submission-check.js';
-import { SPACE_STYLES } from '../js/shared/space-fields.js';
+import { INIT_PLACEHOLDER, ISSUE_SECTIONS } from '../js/shared/space-fields.js';
+import { SPACE_STYLES } from '../js/search/filter-config.js';
 import { WORKSHOP_TYPES } from '../js/data/workshop-types.js';
 import { WEEKDAY_NAMES } from '../js/data/date-utils.js';
 import { detectTypesLoose } from '../js/data/workshop-keywords.js';
@@ -176,7 +177,7 @@ export function newSpaceEntry(data, id, today) {
     style: d.style,
     ...(d.disabled ? { disabled: true } : {}),
     ...(d.website ? { link: { url: d.website, text: d.linkText || d.website.replace(/^https?:\/\/(www\.)?/, '').split('/')[0] } } : {}),
-    dates: { 'space.init': initNumber(d.init) || 20010000, 'space.edited.latest': today },
+    dates: { 'space.init': initNumber(d.init) || INIT_PLACEHOLDER, 'space.edited.latest': today },
   };
 }
 
@@ -513,13 +514,13 @@ const boxLines = on => Object.values(WORKSHOP_TYPES).map(({ label }) => `- [${on
  * Felder, die nicht vorkommen, bleiben unberührt.
  */
 export function rewriteFormBody(body, values) {
-  const isNew = !/^### Existing ID$/m.test(body);
+  const isNew = !new RegExp(`^### ${ISSUE_SECTIONS.id}$`, 'm').test(body);
   const clean = v => String(v).replace(/[\r\n]+/g, ' ').replace(/~~|\*\*|→/g, '').trim();
   const [intro, ...parts] = String(body ?? '').split(/^(?=### )/m);
   const present = new Set();
   const text = intro + parts.map(part => {
     const head = part.split('\n', 1)[0];
-    const name = head.slice(4).trim().replace(/ \(optional\)$/, ''), label = name === 'Workshop types' ? 'Workshops' : name;
+    const name = head.slice(4).trim().replace(/ \(optional\)$/, ''), label = name === ISSUE_SECTIONS.workshops ? 'Workshops' : name;
     present.add(label);
     if (!values.has(label)) return part;
     const value = values.get(label), text = part.slice(head.length).trim();
@@ -530,7 +531,7 @@ export function rewriteFormBody(body, values) {
   }).join('').trimEnd();
   // Im Admin ergänzt (fehlende Adressteile eines Eintrags): Abschnitt anhängen
   const added = [...values].filter(([label, value]) => !present.has(label) && (value instanceof Set || (typeof value === 'string' && (clean(value) || !isNew))))
-    .map(([label, value]) => (value instanceof Set ? `### Workshop types (optional)\n\n${boxLines(value)}` : `### ${label}\n\n${isNew ? clean(value) : `~~_empty_~~ → **${clean(value) || '_empty_'}**`}`));
+    .map(([label, value]) => (value instanceof Set ? `### ${ISSUE_SECTIONS.workshops} (optional)\n\n${boxLines(value)}` : `### ${label}\n\n${isNew ? clean(value) : `~~_empty_~~ → **${clean(value) || '_empty_'}**`}`));
   return [text, ...added].join('\n\n');
 }
 
@@ -539,8 +540,8 @@ export function formEdits(body) {
   return String(body ?? '').split(/^### /m).slice(1).flatMap(part => {
     const [head, ...rest] = part.split('\n');
     const label = head.trim().replace(/ \(optional\)$/, ''), text = rest.join('\n').trim();
-    if (!text || text === '_No response_' || label === 'Existing ID' || label === 'Workshops submitted') return [];
-    if (label === 'Workshop types') {
+    if (!text || text === '_No response_' || label === ISSUE_SECTIONS.id || label === ISSUE_SECTIONS.submitted) return [];
+    if (label === ISSUE_SECTIONS.workshops) {
       const on = [...text.matchAll(/^- \[x\] (.+)$/gim)].map(m => m[1].trim());
       return [{ label: 'Workshops', old: null, value: on.join(', ') || '(keine)' }];
     }

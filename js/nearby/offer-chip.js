@@ -5,6 +5,7 @@
 import { appContext } from '../shared/app-context.js';
 import { closeButtonHtml } from '../shared/close-button.js';
 import { showToast } from '../shared/toast.js';
+import { reducedMotion } from '../shared/layout-mode.js';
 
 const KEY = 'nearbyOffer';        // „never“ oder der Zeitpunkt, ab dem er wieder darf
 const SHOW_MS = 8000;             // so lange steht auch der Hinweis danach
@@ -18,7 +19,7 @@ const remember = (value) => { try { localStorage.setItem(KEY, String(value)); } 
 /** Aufklappen (`shrink` = false) oder Einklappen zwischen Pfeil und Text; der Ruhezustand wird am Chip selbst gemessen
  *  @param {HTMLElement} chip @param {boolean} shrink */
 function morph(chip, shrink) {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
+  if (reducedMotion()) return null;
   const read = () => {
     const s = getComputedStyle(chip);
     return { width: `${chip.getBoundingClientRect().width}px`, marginLeft: s.marginLeft, marginRight: s.marginRight, paddingLeft: s.paddingLeft, paddingRight: s.paddingRight, backgroundColor: s.backgroundColor, color: s.color };

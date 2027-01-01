@@ -7,7 +7,7 @@
 //        node tools/auto-apply-check.js --dry-run # nur anzeigen
 
 import { autoApplyDelay } from '../admin/admin-lib.js';
-import { ISSUE_KINDS, isOk } from '../js/shared/issue-patterns.js';
+import { ISSUE_KINDS, isOk, APPLY_WORKFLOW } from '../js/shared/issue-patterns.js';
 import { ROOT, gh, isMain } from './lib/run.js';
 
 /** @returns {{ count: number, lastOkAt: number, delay: number|null }} */
@@ -20,7 +20,7 @@ export function decide(issues, now = Date.now(), prefix = ISSUE_KINDS.spaceapi.p
 /** Titel-Präfix je Art; alle Arten werden gemeinsam übernommen (apply-all-issues.yml: 1 Commit, 1 Deploy) */
 export const KINDS = [['SpaceAPI', 'spaceapi'], ['Workshops', 'workshops'], ['Kalender', 'calendar'], ['Treffen', 'weekly'], ['Deaktiviert', 'disabled'], ['Neue Spaces', 'newSpace']]
   .map(([name, kind]) => ({ name, prefix: ISSUE_KINDS[kind].prefix }));
-export const APPLY_WORKFLOW = 'apply-all-issues.yml';
+export { APPLY_WORKFLOW };
 
 /** Entscheidung über ALLE Arten zusammen: Summe der ok-Issues, jüngste Änderung. */
 export function decideAll(issues, now = Date.now(), kinds = KINDS) {

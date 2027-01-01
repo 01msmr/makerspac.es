@@ -161,3 +161,9 @@ test('Farbwerte (Hex, rgb, hsl) stehen nur in Variablen — auch einmalige', () 
     .flatMap(f => [...code(f).replace(/--[\w-]+\s*:[^;{}]*;?/g, '').matchAll(/[\w-]+\s*:[^;{}]*?(?:#[0-9a-fA-F]{3,8}\b|\b(?:rgb|hsl)a?\()[^;}]*/g)].map(m => `${f}: ${m[0]}`));
   assert.deepEqual(bad, []);
 });
+
+test('Trennlinie der Listen und Felder nur als --dropdown-line', () => {
+  const offenders = ['css', 'admin'].flatMap(dir => readdirSync(new URL(`../${dir}`, import.meta.url)).filter(f => f.endsWith('.css')).map(f => `${dir}/${f}`))
+    .filter(f => f !== 'css/main-layout.css' && readFileSync(new URL(`../${f}`, import.meta.url), 'utf8').includes('1px solid var(--dropdown-border)'));
+  assert.deepEqual(offenders, []);
+});

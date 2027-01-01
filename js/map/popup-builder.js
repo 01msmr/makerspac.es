@@ -10,14 +10,10 @@ import { isWeeklyToday } from '../data/date-utils.js';
 import { spaceAndMates, sharesRooms } from '../data/same-spot.js';
 import { houseNumber } from '../shared/place.js';
 import { spaceState, statusColorVar, STATUS_ICONS } from '../shared/colours.js';
+import { SPACE_STYLES, STUDENTS_YOUTH, styleTextKey } from '../search/filter-config.js';
 
-const styleTranslationMap = {
-  'for all':              'style.forAll',
-  'for students':         'style.forStudents',
-  'for youth':            'style.forYouth',
-  'for students & youth': 'style.forStudentsAndYouth',
-  'commercial':           'style.commercial'
-};
+/** Stile mit Übersetzung; andere stehen, wie sie sind */
+const TRANSLATED_STYLES = new Set([...SPACE_STYLES, STUDENTS_YOUTH]);
 
 /**
  * Popup eines Pins: liegen mehrere Einträge darauf, stehen sie alphabetisch untereinander in EINEM Popup.
@@ -51,7 +47,7 @@ function spaceBlock(location, opts = {}) {
   const styleIconClass = AppConfig.getStyleIcon(locationStyle);
   let styleIconHtml = '';
   if (styleIconClass) {
-    const translatedStyle = t(styleTranslationMap[locationStyle]) || location.style;
+    const translatedStyle = (TRANSLATED_STYLES.has(locationStyle) && t(styleTextKey(locationStyle))) || location.style;
     styleIconHtml = `<span aria-label="${translatedStyle}" role="tooltip" data-microtip-position="top"><i class="${styleIconClass}"></i></span>`;
   }
 

@@ -4,7 +4,8 @@ import { candidateMap, addressPinButton } from './candidate-map.js';
 import { countryCode, citiesOfPostcode } from '../js/overlay/address-lookup.js';
 import { linkTextOf } from '../js/shared/submission-check.js';
 import { WORKSHOP_TYPES } from '../js/data/workshop-types.js';
-import { COUNTRIES, SPACE_STYLES, TIMES } from '../js/shared/space-fields.js';
+import { COUNTRIES, ISSUE_LABELS, TIMES } from '../js/shared/space-fields.js';
+import { SPACE_STYLES } from '../js/search/filter-config.js';
 import { withScheme } from '../js/shared/submission-check.js';
 import { WEEKDAY_CHOICES, senderOf } from './admin-lib.js';
 import { pageLink } from './pane.js';
@@ -143,18 +144,18 @@ export function markChanged(tr, sp) {
 // ─── Die Seite eines Space: eine Reihenfolge, ein Aufbau ─────────────────
 /** Grunddaten: [Zeile, Feld im Issue, Beschriftung, heutiger Wert, Auswahl]. Danach folgen die Eigenschaften (spaces-lib FIELDS). */
 export const BASE = [
-  ['name', 'Name', 'Name', s => s.name],
-  ['website', 'Website (URL)', 'Website', s => s.link?.url],
-  ['linkText', 'Link display text', 'Linktext', s => s.link?.text],
-  ['country', 'Country', 'Land', s => s.loc?.country, [...COUNTRIES, 'other']],   // Adresse in der Reihenfolge des Formulars: vom Groben zum Genauen
-  ['plz', 'Postal code', 'PLZ', s => s.loc?.plz],
-  ['city', 'City', 'Ort', s => s.loc?.city],
-  ['street', 'Street', 'Straße', s => s.loc?.street?.name],
-  ['number', 'Street number', 'Nr.', s => s.loc?.street?.number],
-  ['ext', 'Address addition', 'Adress\u00ADzusatz', s => s.loc?.street?.ext],
-  ['lat', 'Latitude', 'Breite', s => degrees(s.loc?.lat)],
-  ['long', 'Longitude', 'Länge', s => degrees(s.loc?.long)],
-  ['style', 'Style', 'Stil', s => s.style, SPACE_STYLES],
+  ['name', ISSUE_LABELS.name, 'Name', s => s.name],
+  ['website', ISSUE_LABELS.url, 'Website', s => s.link?.url],
+  ['linkText', ISSUE_LABELS.url_text, 'Linktext', s => s.link?.text],
+  ['country', ISSUE_LABELS.country, 'Land', s => s.loc?.country, [...COUNTRIES, 'other']],   // Adresse in der Reihenfolge des Formulars: vom Groben zum Genauen
+  ['plz', ISSUE_LABELS.plz, 'PLZ', s => s.loc?.plz],
+  ['city', ISSUE_LABELS.city, 'Ort', s => s.loc?.city],
+  ['street', ISSUE_LABELS.street_name, 'Straße', s => s.loc?.street?.name],
+  ['number', ISSUE_LABELS.street_number, 'Nr.', s => s.loc?.street?.number],
+  ['ext', ISSUE_LABELS.street_ext, 'Adress\u00ADzusatz', s => s.loc?.street?.ext],
+  ['lat', ISSUE_LABELS.lat, 'Breite', s => degrees(s.loc?.lat)],
+  ['long', ISSUE_LABELS.long, 'Länge', s => degrees(s.loc?.long)],
+  ['style', ISSUE_LABELS.style, 'Stil', s => s.style, SPACE_STYLES],
 ];
 export const ADDRESS = new Set(['street', 'number', 'plz', 'city', 'country']);
 
