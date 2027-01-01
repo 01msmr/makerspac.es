@@ -6,27 +6,32 @@ import { WEEKDAY_NAMES } from '../js/data/date-utils.js';
 import { FIELD, currentValue } from './spaces-lib.js';
 import { degrees, formBoxes, formEdits, sentValue } from './admin-lib.js';
 import { pairIncomplete, submissionProblems } from '../js/shared/submission-check.js';
-import { COUNTRIES, ISSUE_LABELS as L } from '../js/shared/space-fields.js';
+import { COUNTRIES, FIELD_TEXT, ISSUE_LABELS as L } from '../js/shared/space-fields.js';
+import { tr } from '../js/shared/app-context.js';
 import { SPACE_STYLES } from '../js/search/filter-config.js';
 
-/** Grunddaten: [Zeile, Feld im Issue, Beschriftung, heutiger Wert, Auswahl]. Danach folgen die Eigenschaften (spaces-lib FIELDS). */
+/** Name einer Zeile: derselbe Text wie im Formular; was es dort nicht gibt („Aktiv“, „teilt Räume“), heißt wie in spaces-lib */
+export const fieldTitle = key => (FIELD_TEXT[key] ? tr(FIELD_TEXT[key]) : FIELD[key].label);
+
+/** Grunddaten: [Zeile, Feld im Issue, heutiger Wert, Auswahl]. Danach folgen die Eigenschaften (spaces-lib FIELDS). */
 export const BASE = [
-  ['name', L.name, 'Name', s => s.name],
-  ['style', L.style, 'Stil', s => s.style, SPACE_STYLES],
-  ['website', L.url, 'Website', s => s.link?.url],
-  ['linkText', L.url_text, 'Linktext', s => s.link?.text],
-  ['country', L.country, 'Land', s => s.loc?.country, [...COUNTRIES, 'other']],   // Adresse in der Reihenfolge des Formulars: vom Groben zum Genauen
-  ['plz', L.plz, 'PLZ', s => s.loc?.plz],
-  ['city', L.city, 'Ort', s => s.loc?.city],
-  ['street', L.street_name, 'Straße', s => s.loc?.street?.name],
-  ['number', L.street_number, 'Nr.', s => s.loc?.street?.number],
-  ['ext', L.street_ext, 'Adress\u00ADzusatz', s => s.loc?.street?.ext],
-  ['lat', L.lat, 'Breite', s => degrees(s.loc?.lat)],
-  ['long', L.long, 'Länge', s => degrees(s.loc?.long)],
+  ['name', L.name, s => s.name],
+  ['style', L.style, s => s.style, SPACE_STYLES],
+  ['website', L.url, s => s.link?.url],
+  ['linkText', L.url_text, s => s.link?.text],
+  ['country', L.country, s => s.loc?.country, [...COUNTRIES, 'other']],   // Adresse in der Reihenfolge des Formulars: vom Groben zum Genauen
+  ['plz', L.plz, s => s.loc?.plz],
+  ['city', L.city, s => s.loc?.city],
+  ['street', L.street_name, s => s.loc?.street?.name],
+  ['number', L.street_number, s => s.loc?.street?.number],
+  ['ext', L.street_ext, s => s.loc?.street?.ext],
+  ['lat', L.lat, s => degrees(s.loc?.lat)],
+  ['long', L.long, s => degrees(s.loc?.long)],
 ];
 export const ADDRESS = new Set(['street', 'number', 'plz', 'city', 'country']);
 
-const CHECK_TITLES = { plz: 'PLZ', number: 'Hausnummer', lat: 'Breite', long: 'Länge', url: 'Website', spaceapi: 'SpaceAPI', events: 'Kalender', time: 'Uhrzeit', founded: 'Gründung' };
+/** Schlüssel der Formularprüfung → Zeile, deren Name genannt wird */
+const CHECK_ROW = { url: 'website', events: 'calendar', founded: 'init' };
 
 /** Dieselben Zeilen wie die eigene Seite (spaces.js) → ihre Felder im Issue */
 const PAGE = { workshops: ['Workshops'], weekly: [L.weekly_weekday, L.weekly_time], spaceapi: [L.spaceapi], calendar: [L.events_url], init: [L.founded], disabled: [L.closed] };
@@ -41,8 +46,8 @@ function bodyValues(key, headings, value) {
 
 /** Alle Zeilen der Seite in fester Reihenfolge: Grunddaten, dann die Eigenschaften */
 export const rowFields = space => [
-  ...BASE.map(([key, label, title, get, options]) => ({ key, headings: [label], title, options, today: String(space ? get(space) ?? '' : '') })),
-  ...Object.entries(PAGE).map(([key, headings]) => ({ key, headings, title: FIELD[key].label, today: currentValue(key, space ?? {}), page: true })),
+  ...BASE.map(([key, label, get, options]) => ({ key, headings: [label], title: fieldTitle(key), options, today: String(space ? get(space) ?? '' : '') })),
+  ...Object.entries(PAGE).map(([key, headings]) => ({ key, headings, title: fieldTitle(key), today: currentValue(key, space ?? {}), page: true })),
 ];
 
 /** Stand nach der Übernahme, je Zeile */
@@ -59,7 +64,7 @@ export function collect(fields, { isNew }) {
   if (!used.size) return { values, error: 'Nichts ausgewählt.' };
   // dieselbe Prüfung wie im Formular: lieber hier anhalten als später abgewiesen werden
   const changed = key => (used.has(key) ? result(key) : '') || undefined;
-  const missing = result('disabled') && !isNew ? [] : BASE.filter(([key]) => ADDRESS.has(key) && !String(result(key)).trim()).map(([, , title]) => title);
+  const missing = result('disabled') && !isNew ? [] : BASE.filter(([key]) => ADDRESS.has(key) && !String(result(key)).trim()).map(([key]) => fieldTitle(key));
   if (missing.length) return { values, error: `Adresse unvollständig: ${missing.join(', ')}` };
   if (isNew && !result('style')) return { values, error: 'Stil fehlt' };   // der Platzhalter ist keine Angabe
   const week = result('weekly');
@@ -67,7 +72,7 @@ export function collect(fields, { isNew }) {
   if ((used.has('website') || used.has('linkText') || isNew) && pairIncomplete(result('website'), result('linkText'))) return { values, error: 'Website und Anzeigetext nur zusammen' };
   const bad = submissionProblems({ country: result('country'), plz: changed('plz'), number: changed('number'), lat: changed('lat'), long: changed('long'),
     url: changed('website'), spaceapi: changed('spaceapi'), events: changed('calendar'), founded: changed('init') });
-  return { values, error: bad.length ? `Bitte prüfen: ${bad.map(k => CHECK_TITLES[k]).join(', ')}` : '' };
+  return { values, error: bad.length ? `Bitte prüfen: ${bad.map(k => fieldTitle(CHECK_ROW[k] ?? k)).join(', ')}` : '' };
 }
 
 /** Zeilen einer Einsendung: `sent` = eingesendet, `value` = was in der Zeile steht (sonst der heutige Wert) */

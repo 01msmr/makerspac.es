@@ -4,7 +4,7 @@ import { candidateMap, addressPinButton } from './candidate-map.js';
 import { countryCode, citiesOfPostcode } from '../js/overlay/address-lookup.js';
 import { linkTextOf } from '../js/shared/submission-check.js';
 import { WORKSHOP_TYPES } from '../js/data/workshop-types.js';
-import { TIMES } from '../js/shared/space-fields.js';
+import { REQUIRED_FIELDS, TIMES } from '../js/shared/space-fields.js';
 import { withScheme } from '../js/shared/submission-check.js';
 import { WEEKDAY_CHOICES, senderOf, degrees } from './admin-lib.js';
 import { pageLink } from './pane.js';
@@ -241,6 +241,41 @@ export function columns(trs) {
   return ['col-full', 'col-a', 'col-b', 'col-full col-end'].map(name => el('tbody', { className: name }, ...trs.filter(tr => part(tr) === name))).filter(b => b.childElementCount);
 }
 
+/** „übernehmen“ ist nur das Häkchen vor der Zeile (ohne Wort); abgewählt ist der Inhalt gesperrt und sehr blass */
+export function includeBox(title, checked = true) {
+  const include = el('input', { type: 'checkbox', checked, title: 'übernehmen', ariaLabel: `${title} übernehmen` });
+  return { include, box: el('label', {}, include) };
+}
+export function syncInclude(tr) {
+  const group = tr.pair ?? [tr], [lead] = group, box = lead.querySelector('td.inc input');
+  if (!box) return;
+  const needs = t => t.classList.contains('differs') || t.dataset.proposal === '1';
+  if (group.length > 1) box.closest('label').hidden = !group.some(needs);
+  if (group.some(t => t.dataset.must === 'true' && needs(t))) Object.assign(box, { checked: true, disabled: true, title: 'Pflichtfeld: bisher leer, nicht abwählbar' });
+  else if (box.disabled && lead.dataset.off !== 'true') Object.assign(box, { disabled: false, title: 'übernehmen' });
+  const skipped = !box.closest('label').hidden && !box.checked;
+  for (const t of group) {
+    const own = t.querySelector('td.inc input');
+    if (own) own.checked = box.checked;
+    t.classList.toggle('skipped', skipped);
+    t.classList.toggle('dropped', skipped && group.some(g => g.dataset.proposal === '1'));   // Eingesendetes bzw. Vorgeschlagenes ginge verloren
+    t.querySelector('td.inp').inert = skipped;
+  }
+}
+
+/** Felder, die nebeneinander in einer Zeile stehen: EIN Häkchen ganz vorn (beim ersten) entscheidet für beide */
+const PAIRS = [['plz', 'city'], ['street', 'number'], ['lat', 'long']];
+export function withPairs(trs) {
+  for (const keys of PAIRS) {
+    const group = keys.map(key => trs.find(tr => tr.dataset.key === key));
+    if (group.some(tr => !tr?.querySelector('td.inc input'))) continue;
+    group[1].classList.add('follows');
+    for (const tr of group) tr.pair = group;
+    syncInclude(group[0]);
+  }
+  return trs;
+}
+
 /** Gerüst jeder Zeile: Name · bisher · Eingabe · Häkchen */
 export function rowShell(key, title) {
   const tr = el('tr'), cur = el('td', { className: 'cur' }), inp = el('td', { className: 'inp' }), inc = el('td', { className: 'inc' });
@@ -255,11 +290,11 @@ export function rowShell(key, title) {
  */
 export function editRow({ key, title, options = null, today, value = today, space = true, sent = false, hint = '', check = true }) {
   const { tr, cur, inp, inc } = rowShell(key, title);
-  Object.assign(tr.dataset, { proposal: sent ? '1' : '0', off: 'false' });
-  if (space) cur.append(el('small', { className: 'cur-label', textContent: 'Bisher' }), curValue(key, today, currentText(key, today), title));
+  Object.assign(tr.dataset, { proposal: sent ? '1' : '0', off: 'false', must: String(REQUIRED_FIELDS.has(key) && !String(today).trim()) });
+  if (space) cur.append(el('small', { className: 'cur-label', textContent: 'Bisher' }), ' ', curValue(key, today, currentText(key, today), title));
   const note = el('small', { className: 'row-hint' });
   inp.append(buildInputs(key, value, options, title), note);   // die Eingabe ist immer die erste Zeile (auf Höhe der Überschrift)
-  const include = el('input', { type: 'checkbox', checked: true, ariaLabel: `${title} übernehmen` }), word = el('span'), box = el('label', {}, include, word);
+  const { include, box } = includeBox(title);
   if (check && !isSwitch(key)) inc.append(box);   // „aktiv“ ist selbst die Entscheidung; „übernehmen“ daneben widerspräche ihm
   linkHeading(tr, key);
   const changed = () => !sameValue(key, readValue(tr), today);   // Listen ohne Reihenfolge
@@ -272,7 +307,7 @@ export function editRow({ key, title, options = null, today, value = today, spac
     }
     note.textContent = removed ? (key === 'disabled' ? 'Wird deaktiviert' : 'Wird entfernt') : hint;
     box.hidden = !sent && !diff;
-    word.textContent = 'übernehmen';
+    syncInclude(tr);
   };
   tr.addEventListener('input', paint); tr.addEventListener('change', paint);
   paint();

@@ -16,6 +16,16 @@ export const ISSUE_LABELS = {
   weekly_weekday: 'Weekly open day', weekly_time: 'Weekly open time',
   spaceapi: 'SpaceAPI Endpoint', events_url: 'Event calendar URL', founded: 'Founded', closed: 'Space closed',
 };
+/** Beschriftung je Feld (Schlüssel in lang.json): Formular und Admin zeigen denselben Text. Links das Formularfeld, im Admin auch die Zeile dazu */
+export const FIELD_TEXT = {
+  name: 'addMakerspace.labelName', style: 'filter.style', website: 'addMakerspace.labelWebsite', linkText: 'addMakerspace.labelLinkText',
+  country: 'filter.country', plz: 'addMakerspace.labelPostalCode', city: 'addMakerspace.labelCity', street: 'addMakerspace.labelStreet',
+  number: 'addMakerspace.labelStreetNo', ext: 'addMakerspace.labelAddressAddition', lat: 'addMakerspace.labelLatitude', long: 'addMakerspace.labelLongitude',
+  workshops: 'filter.workshops', weekly: 'addMakerspace.sectionMeeting', time: 'addMakerspace.labelTime',
+  spaceapi: 'addMakerspace.labelSpaceAPI', calendar: 'addMakerspace.labelEventsUrl', init: 'addMakerspace.labelFounded',
+};
+/** Pflichtangaben (Zeilenschlüssel wie FIELD_TEXT): im Formular `required`; im Admin nicht abwählbar, solange bisher nichts eingetragen ist */
+export const REQUIRED_FIELDS = new Set(['name', 'style', 'website', 'linkText', 'country', 'plz', 'city', 'street', 'number', 'lat', 'long']);
 /** Abschnitte ohne eigenes Formularfeld */
 export const ISSUE_SECTIONS = { id: 'Existing ID', workshops: 'Workshop types', submitted: 'Workshops submitted' };
 const OPTIONAL_FIELDS = new Set(['weekly_weekday', 'weekly_time', 'spaceapi', 'events_url', 'founded', 'closed']);

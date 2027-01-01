@@ -72,7 +72,7 @@
 :is(#sp-rows, .sp-rows) td.cur { color: var(--hover-text-color); }
 :is(#sp-rows, .sp-rows) td.cur .none { opacity: var(--op-secondary); }
 :is(#sp-rows, .sp-rows) tr[data-off="true"] { display: none !important; }   /* Auswahl ≠ „Alles“: nur die gewählte Eigenschaft zeigen */
-:is(#sp-rows, .sp-rows) :is(input[type="text"], textarea.url), :is(#sp-rows, .sp-rows) input[type="url"], :is(#sp-rows, .sp-rows) input[type="time"], :is(#sp-rows, .sp-rows) input[type="date"], :is(#sp-rows, .sp-rows) select { width: 100%; max-width: 30rem; box-sizing: border-box; }
+:is(#sp-rows, .sp-rows) :is(input[type="text"], textarea.url), :is(#sp-rows, .sp-rows) input[type="url"], :is(#sp-rows, .sp-rows) input[type="time"], :is(#sp-rows, .sp-rows) input[type="date"], :is(#sp-rows, .sp-rows) select { width: 100%; box-sizing: border-box; }
 :is(#sp-rows, .sp-rows) select { font: inherit; color: var(--text-color); background: var(--dropdown-bg); border: var(--dropdown-line); border-radius: var(--radius-small); padding: .3rem .5rem; width: auto; }
 .weekly-in { display: flex; flex-direction: column; gap: .35rem; }
 .weekly-in .line { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
@@ -98,8 +98,6 @@
 /* verschachtelte Beleg-Tabellen: nicht von den Alt-Regeln `tr.differs td:nth-child(2/3)` (rot/grün, fett) einfärben lassen */
 :is(#sp-rows, .sp-rows) .inp .ev-table td { background: transparent; box-shadow: none; }
 :is(#sp-rows, .sp-rows) td.inp { min-width: 0; }
-:is(#sp-rows, .sp-rows) td.inc label { display: inline-flex; align-items: center; gap: .35rem; white-space: nowrap; }
-:is(#sp-rows, .sp-rows) td.inc label.rej { color: var(--space-closed); font-weight: 600; }
 .sp-msg:not(:empty) { white-space: pre-line; padding: .4rem .6rem; border-radius: var(--radius-small); background: color-mix(in srgb, var(--space-unknown) 16%, transparent); }
 .sp-keys { color: var(--hover-text-color); font-size: var(--fs-s); }
 
@@ -157,18 +155,17 @@
 }
 
 /* [data-key]: nur Eigenschaftszeilen — die Zeilen der eingebetteten Beleg-Tabellen bleiben normale Tabellenzeilen */
-/* Desktop: links eine schmale Spalte mit Eigenschaft, „Aktuell“ und „übernehmen“ untereinander; Eingaben und Belege bekommen den ganzen Rest */
-@media (min-width: 600px) and (pointer: coarse), (min-width: 768px) and (pointer: fine) {
-  :is(#sp-rows, .sp-rows) tr[data-key] { display: grid; grid-template-columns: 5.6rem minmax(0, 1fr); grid-template-areas: ". cur" "th inp" "inc inp"; grid-template-rows: auto auto 1fr; column-gap: .5rem; padding: .15rem 0; }
-  :is(#sp-rows, .sp-rows) th, :is(#sp-rows, .sp-rows) td { border: 0; width: auto; min-width: 0; }
-  :is(#sp-rows, .sp-rows) th { grid-area: th; padding: .2rem 0 .2rem .25rem; font-size: var(--fs-s); white-space: normal; }
-  :is(#sp-rows, .sp-rows) td.cur { grid-area: cur; padding: 0 .5rem; font-size: var(--fs-s); word-break: break-word; }
-  :is(#sp-rows, .sp-rows) td.inp { grid-area: inp; }
-  :is(#sp-rows, .sp-rows) td.inc { grid-area: inc; padding-inline: .15rem 0; font-size: var(--fs-s); word-break: normal; }
-  :is(#sp-rows, .sp-rows) td.inc label { white-space: normal; gap: .2rem; }
-  :is(#sp-rows, .sp-rows) td.inc input { margin: 0; }
-  :is(#sp-rows, .sp-rows) tr.differs td.cur { box-shadow: inset 3px 0 0 var(--space-closed); background: color-mix(in srgb, var(--space-closed) 12%, transparent); }
-}
+/* Jede Angabe auf jedem Gerät gleich: vorn das Häkchen („übernehmen“), Name · „Bisher“ klein über der Eingabe (lange Namen haben Platz) */
+:is(#sp-rows, .sp-rows) tr[data-key] { display: grid; grid-template-columns: 1.4rem auto minmax(0, 1fr); grid-template-areas: ". th cur" "inc inp inp"; grid-template-rows: auto 1fr; column-gap: .3rem; align-items: center; padding: .15rem 0; }
+:is(#sp-rows, .sp-rows) tr[data-key] > :is(th, td) { display: block; border: 0; width: auto; min-width: 0; padding: 0 .25rem; }
+:is(#sp-rows, .sp-rows) tr[data-key] > th { grid-area: th; font-size: var(--fs-s); white-space: normal; }
+:is(#sp-rows, .sp-rows) tr[data-key] > td.cur { grid-area: cur; font-size: var(--fs-s); overflow-wrap: anywhere; }
+:is(#sp-rows, .sp-rows) tr[data-key] > td.inp { grid-area: inp; align-self: start; }
+:is(#sp-rows, .sp-rows) tr[data-key] > td.inc { grid-area: inc; align-self: start; display: flex; align-items: center; justify-content: center; height: var(--field-h); padding: 0; }
+/* abgewählt: nichts davon wird übernommen */
+:is(#sp-rows, .sp-rows) tr.skipped > :is(th, td.cur, td.inp) { opacity: var(--op-faint); }
+:is(#sp-rows, .sp-rows) td.inc input { margin: 0; }
+:is(#sp-rows, .sp-rows) tr.differs td.cur { box-shadow: inset 3px 0 0 var(--space-closed); background: color-mix(in srgb, var(--space-closed) 12%, transparent); }
 
 /* Belege & Prüfhinweise */
 :is(#sp-rows, .sp-rows) .inp details { margin: .4rem 0; padding: .3rem .6rem; border: var(--dropdown-line); border-radius: var(--radius-small); }
@@ -221,19 +218,9 @@
   #sp-find-box { flex: 1 1 0; }
   .card { margin: .25rem 0; padding: .4rem; }
   .sp-free, :is(#sp-rows, .sp-rows) { clear: both; }
-  /* eine Angabe: Name | Inhalt | Häkchen; ohne Vorschlag genau eine Zeile (der heutige Wert steht schon im Feld) */
-  :is(#sp-rows, .sp-rows) tr[data-key] { display: grid; grid-template-columns: 5.9rem minmax(0, 1fr); align-items: center; column-gap: .3rem; padding: .1rem 0; }
-  :is(#sp-rows, .sp-rows) tr[data-key] > * { padding: 0; min-width: 0; }
-  :is(#sp-rows, .sp-rows) tr[data-key] th { grid-area: 2 / 1; font-size: var(--fs-s); white-space: normal; overflow-wrap: anywhere; }
-  :is(#sp-rows, .sp-rows) tr[data-key] td.cur { grid-area: 1 / 2; font-size: var(--fs-s); overflow-wrap: anywhere; }
-  :is(#sp-rows, .sp-rows) tr[data-key] td.cur .cur-label { display: inline; margin-right: .35rem; }
-  :is(#sp-rows, .sp-rows) tr[data-key] td.inp { grid-area: 2 / 2; }
-  :is(#sp-rows, .sp-rows) tr[data-key] td.inc { grid-area: 3 / 1; align-self: start; font-size: var(--fs-xs); }   /* unter dem Namen: der Inhalt behält die Breite */
   :is(#sp-rows, .sp-rows) .row-hint { margin: 0 0 .15rem; }
   :is(#sp-rows, .sp-rows) :is(input[type="text"], textarea.url), :is(#sp-rows, .sp-rows) input[type="date"], :is(#sp-rows, .sp-rows) select { padding-block: .2rem; min-height: 32px; }
   :is(#sp-rows, .sp-rows) .weekly-in .line { flex-wrap: nowrap; }
-  /* Werkstätten über die ganze Breite, drei bis vier je Zeile */
-  :is(#sp-rows, .sp-rows) tr[data-key="workshops"][data-proposal][data-off] td.inp { grid-area: 3 / 1 / 4 / -1; }
   :is(#sp-rows, .sp-rows) .ws-checks input { width: 1.05rem; height: 1.05rem; margin: 0; }
   :is(#sp-rows, .sp-rows) .ws-checks label { gap: .2rem; min-height: 28px; }
   /* Belege: „Bisher“/„Neu“ samt Wert je in einer Zeile */
@@ -241,9 +228,7 @@
   :is(#sp-rows, .sp-rows) .inp .ev-change td { padding: .1rem .3rem; }
   :is(#sp-rows, .sp-rows) .inp details { margin: .2rem 0; font-size: var(--fs-s); }
   :is(#sp-rows, .sp-rows) .off-check { font-size: var(--fs-s); padding: 0; }
-  :is(#sp-rows, .sp-rows) tr[data-key][data-wide="true"][data-proposal][data-off] td.inp { grid-area: 3 / 1 / 4 / -1; }
   :is(#sp-rows, .sp-rows) tr[data-key] td.inc input { width: 1.05rem; height: 1.05rem; margin: 0; }
-  :is(#sp-rows, .sp-rows) tr[data-key] td.inc label { gap: .15rem; white-space: normal; }
   /* Freitext: eine Zeile Feld, darunter beide Knöpfe nebeneinander */
   .ws-free { margin: .5rem 0 .25rem; padding: 0; border: 0; }
   .ws-free > label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -260,12 +245,6 @@
 /* Schlank (zwei Tabs nebeneinander am Laptop); nur kurze Paare stehen nebeneinander und brechen bei Platzmangel um */
 :is(#sp-rows, .sp-rows), :is(#sp-rows, .sp-rows) tbody { display: flex; flex-wrap: wrap; align-content: flex-start; max-width: var(--content-w); }
 :is(#sp-rows, .sp-rows) tr { flex: 1 1 100%; min-width: 0; }
-:is(#sp-rows, .sp-rows) tr:is([data-key="street"], [data-key="number"], [data-key="plz"], [data-key="city"], [data-key="lat"], [data-key="long"]) { flex: 0 0 50%; box-sizing: border-box; }
-:is(#sp-rows, .sp-rows) tr[data-key="street"] { flex-basis: 74%; }
-:is(#sp-rows, .sp-rows) tr[data-key="number"] { flex-basis: 26%; }
-:is(#sp-rows, .sp-rows) tr:is([data-key="street"], [data-key="plz"], [data-key="lat"]) { padding-right: .6rem; }
-:is(#sp-rows, .sp-rows) tr:is([data-key="number"], [data-key="city"], [data-key="long"]) { grid-template-columns: fit-content(6rem) minmax(0, 1fr); }
-@media (max-width: 599px), (max-width: 767px) and (pointer: fine) { :is(#sp-rows, .sp-rows) tr:is([data-key="number"], [data-key="city"], [data-key="long"])[data-key] td.inc { grid-area: 3 / 1 / 4 / -1; } }   /* „übernehmen“ darunter, sonst bliebe kein Platz */
 .inline-open { display: inline-block; margin-left: .35em; padding: .1em .6em; border: var(--dropdown-line); border-radius: var(--radius-pill); color: var(--text-color); text-decoration: none;}   /* öffnet im Seitenfenster */
 .inline-open:not([href]) { display: none; }
 .inline-open[aria-pressed="true"] { background: var(--dropdown-alt-bg); font-weight: 700; }
@@ -279,18 +258,10 @@
 :is(#sp-rows, .sp-rows) :is(:is(input[type="text"], textarea.url), input[type="url"], input[type="date"], select, .chg, .ws-checks label),
 :is(#sp-rows, .sp-rows) tr.removed .chg, #sp-find { border-radius: var(--radius-pill); }
 :is(#sp-rows, .sp-rows) :is(:is(input[type="text"], textarea.url), input[type="url"], input[type="date"], select) { padding-inline: .8rem; }
-:is(#sp-rows, .sp-rows) tr[data-key="lat"] { flex-basis: 55%; }
-:is(#sp-rows, .sp-rows) tr[data-key="city"] { flex: 1 1 0; }
-:is(#sp-rows, .sp-rows) tr[data-key="plz"] { flex: 0 0 12rem; }   /* eine PLZ hat höchstens 7 Zeichen */
-:is(#sp-rows, .sp-rows) tr[data-key="long"] { flex-basis: 45%; }
-/* Überschrift und (erstes) Formularfeld stehen auf einer Höhe: ein Feldmaß, die erste Textzeile darin mittig */
+/* ein Feldmaß */
 :is(#sp-rows, .sp-rows) { --field-h: 2.4rem; }
 :is(#sp-rows, .sp-rows) .inp :is(:is(input[type="text"], textarea.url), input[type="url"], input[type="date"], select) { height: var(--field-h); min-height: var(--field-h); box-sizing: border-box; }
 :is(#sp-rows, .sp-rows) .inp .off-check { min-height: var(--field-h); }
-:is(#sp-rows, .sp-rows) tr[data-key] th { align-self: start; }
-:is(#sp-rows, .sp-rows) tr[data-key] td.inp { padding-top: 0; align-self: start; }
-:is(#sp-rows, .sp-rows) tr[data-key] th { padding-top: calc((var(--field-h) - 1lh) / 2); }
-:is(#sp-rows, .sp-rows) tr[data-key="workshops"] th { padding-top: 0; }
 :is(#sp-rows, .sp-rows) .row-hint { margin: .2rem 0 0; }
 /* aktiv/inaktiv: erste Zeile, ohne Bezeichner und „Bisher“ (der gewählte Knopf ist der Stand) */
 :is(#sp-rows, .sp-rows) tr[data-key="disabled"][data-key] { display: block; }
@@ -319,9 +290,6 @@
 :root { --card-w: calc(var(--content-w) + 2 * var(--card-pad) + 2px); }
 /* Eine Breite für alles: Karte, Suche, Kopfzeile; Zeilen, Freitext und Knöpfe enden an derselben Kante */
 #sp-card, .card:has(.sp-rows) { max-width: var(--content-w); }
-:is(#sp-rows, .sp-rows) tr[data-key][data-key] > td.inp { padding-right: 0; }
-@media (min-width: 600px) and (pointer: coarse), (min-width: 768px) and (pointer: fine) {
-}
 @media (pointer: fine) and (min-width: 1100px) {   /* Seitenfenster in voller Höhe; der Trenner bleibt ziehbar. Die Seite hält ihm den Platz frei */
   :root { --pane-w: var(--sp-pane-w, calc(100vw - var(--card-w) - 3.5rem)); }
   body:has(#spaces-view:not([hidden]) #sp-pane, #in-layout:not([hidden]) #sp-pane) { padding-right: calc(var(--pane-w) + 18px + .5rem); }
@@ -353,13 +321,10 @@ body.sp-wide :is(#sp-rows, .sp-rows) > tbody.col-b { flex: 0 0 33rem; box-sizing
 .sp-before { stroke: var(--text-color); fill: var(--hover-text-color); }
 /* „inline →“ öffnet im Seitenfenster: eigene Zeile mit Abstand zum externen Link */
 .inline-open::after { content: " →"; }
-th > .inline-open { display: block; width: fit-content; margin: .55rem 0 0 .2rem; }
+th > .inline-open { margin-left: .2rem; }
 th > .inline-open:not([href]) { display: none; }
 /* Kopfzeile mit Zähler und Suche: ein Strich grenzt sie ab (Hintergrundfarben tragen schon die Zeilen) */
 @media (max-width: 599px), (max-width: 767px) and (pointer: fine) {
-  :is(#sp-rows, .sp-rows) tr[data-key="street"] { flex-basis: 76%; }
-  :is(#sp-rows, .sp-rows) tr[data-key="number"] { flex-basis: 24%; }
-  :is(#sp-rows, .sp-rows) tr:is([data-key="lat"], [data-key="long"]) { flex-basis: 100%; padding-right: 0; grid-template-columns: 5.9rem minmax(0, 1fr); }
 }
 /* Auswahllisten: der umgestaltbare Standard (base-select) hält auch beim Pfeil den Innenabstand ein; die Liste selbst bleibt die des Systems.
    Browser ohne ihn zeigen den gewohnten Pfeil, die Funktion ist dieselbe. */
@@ -374,23 +339,24 @@ th > .inline-open:not([href]) { display: none; }
 :is(#sp-rows, .sp-rows) select:has(option:checked[value=""]) { color: var(--hover-text-color); }   /* Platzhalter wie in den Textfeldern grau */
 /* „aus … übernehmen“: unter dem Feld, das es füllt */
 .derive { margin: .15rem 0 0; font-size: var(--fs-s); }
-/* Workshops über die ganze Zeile (Name darüber), damit fünf je Zeile Platz haben */
-:is(#sp-rows, .sp-rows) tr[data-key="workshops"][data-key][data-proposal][data-off] { grid-template-columns: minmax(0, 1fr); grid-template-areas: "cur" "th" "inp" "inc"; grid-template-rows: auto; }
-:is(#sp-rows, .sp-rows) tr[data-key="workshops"][data-key][data-proposal][data-off] > :is(th, td) { grid-area: auto; }
-:is(#sp-rows, .sp-rows) tr[data-key="workshops"][data-key] > td.cur { order: -1; }
-:is(#sp-rows, .sp-rows) tr[data-key][data-key] { align-content: start; }   /* Paare (PLZ · Ort) stehen auf einer Höhe, auch wenn eines höher ist */
 :is(#sp-rows, .sp-rows) .ws-checks label { padding-inline: .65rem .25rem; gap: .45rem; font-size: var(--fs-s); }   /* auch „screenprint“ passt in ein Fünftel */
 @media (max-width: 599px), (max-width: 767px) and (pointer: fine) { :is(#sp-rows, .sp-rows) .ws-checks { grid-template-columns: repeat(auto-fill, minmax(6.4rem, 1fr)); } }   /* Handy: so viele, wie das längste Wort zulässt */
 :is(#sp-rows, .sp-rows) tr[data-key][data-key].differs > td.cur { padding-left: .5rem; }   /* Abstand zum roten Strich */
+:is(#sp-rows, .sp-rows) tr.follows[data-key] { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "th cur" "inp inp"; }
+:is(#sp-rows, .sp-rows) tr.follows[data-key] > td.inc { display: none; }
+/* Paare: feste Anteile, zusammen genau eine Zeile (auf jedem Gerät) */
+:is(#sp-rows, .sp-rows) tr:is([data-key="plz"], [data-key="city"], [data-key="street"], [data-key="number"], [data-key="lat"], [data-key="long"])[data-key] { flex: 0 0 50%; box-sizing: border-box; }
+:is(#sp-rows, .sp-rows) tr[data-key="plz"][data-key] { flex-basis: 38%; }
+:is(#sp-rows, .sp-rows) tr[data-key="city"][data-key] { flex-basis: 62%; }
+:is(#sp-rows, .sp-rows) tr[data-key="street"][data-key] { flex-basis: 66%; }
+:is(#sp-rows, .sp-rows) tr[data-key="number"][data-key] { flex-basis: 34%; }
+:is(#sp-rows, .sp-rows) tr:is([data-key="plz"], [data-key="city"], [data-key="street"], [data-key="number"], [data-key="lat"], [data-key="long"])[data-key] > td.cur { overflow-wrap: break-word; font-size: var(--fs-xs); }
 :is(#sp-rows, .sp-rows) tr.sp-free-row > td { display: block; width: 100%; box-sizing: border-box; border: 0; padding: 0; }
 :is(#sp-rows, .sp-rows) tr.sp-section > th { display: block; width: 100%; box-sizing: border-box; border: 0; padding: .35rem .25rem; text-align: left; font-size: var(--fs-s); font-weight: 700; color: var(--dropdown-bg); background: var(--text-color); box-shadow: -.5rem 0 0 var(--text-color), .5rem 0 0 var(--text-color); }   /* markanter Balken (dunkel gespiegelt) */   /* Ausnahme: Füllung bis an den Kartenrand */
 :is(#sp-rows, .sp-rows) > tbody.col-b > tr.sp-section > th { margin-top: .6rem; }
 body.sp-wide :is(#sp-rows, .sp-rows) > tbody.col-b > tr.sp-section > th { margin-top: 0; }
 :is(#sp-rows, .sp-rows) > tbody:not(:has(> tr[data-key]:not([data-off="true"]))) > tr.sp-section { display: none; }   /* „Bearbeiten“ nur eine Eigenschaft: keine leere Überschrift */
-:is(#sp-rows, .sp-rows) tr[data-key="plz"][data-key] { flex: 0 0 auto; grid-template-columns: 5.6rem auto; }   /* PLZ überall gleich: so breit wie die längste PLZ, der Ort bekommt den Rest */
 :is(#sp-rows, .sp-rows) tr[data-key="plz"][data-key] td.inp input { width: calc(7ch + 1.6rem + 2px); }   /* feste Mindestlänge: so lang wie die längste PLZ der Daten („1234 AB“) */
-@media (max-width: 599px), (max-width: 767px) and (pointer: fine) { :is(#sp-rows, .sp-rows) tr[data-key="plz"][data-key] { grid-template-columns: 5.9rem auto; } }   /* Bezeichnerspalte wie die übrigen Zeilen */
-:is(#sp-rows, .sp-rows) tr[data-key="city"][data-key] { flex: 1 1 6.5rem; min-width: 0; }
 /* Kopfzeile „Spaces“, alle Breiten: Auswahl links eng beieinander; Zähler, Prüfer, Stand, ↻ und Suche daneben, soweit Platz ist */
 #sp-modebar { display: none; }   /* nur Warteplatz für Auswahl und Suche, solange ein anderer Reiter offen ist */
 #bar.spaces-head > #sp-mode { flex: 0 1 auto; display: flex; flex-wrap: nowrap; justify-content: flex-start; gap: .25rem; margin: 0; border: 0; padding: 0; min-width: 0; }
@@ -407,4 +373,13 @@ body.sp-wide :is(#sp-rows, .sp-rows) > tbody.col-b > tr.sp-section > th { margin
   #bar.spaces-head > #tabs { order: 5; flex: 0 1 auto; }
   #bar.spaces-head > #me { display: none; }
 }
+
+/* Die Häkchen-Spalte bleibt über die ganze Höhe frei: was kein Häkchen hat, beginnt dahinter */
+.card:has(.sp-rows) { --check-col: 1.7rem; }
+.card:has(.sp-rows) .sp-head, :is(#sp-rows, .sp-rows) tr.sp-section > th, :is(#sp-rows, .sp-rows) tr:is(.sp-map, .sp-free-row) > td, :is(#sp-rows, .sp-rows) tr[data-key="disabled"][data-key], .card:has(.sp-rows) .sp-msg { box-sizing: border-box; padding-left: var(--check-col); }
+/* das Häkchen selbst: groß, gewählt grün, abgewählt blass; rot umrandet nur, wenn damit Inhalt wegfiele */
+:is(#sp-rows, .sp-rows) td.inc input[type="checkbox"] { width: 1.3rem; height: 1.3rem; margin: 0; cursor: pointer; }
+:is(#sp-rows, .sp-rows) td.inc input:not(:checked) { opacity: var(--op-disabled); }
+:is(#sp-rows, .sp-rows) tr.dropped > td.inc input { opacity: 1; outline: 3px solid var(--space-closed); border-radius: var(--radius-mini); }
+:is(#sp-rows, .sp-rows) td.inc input:disabled { cursor: default; }
 }

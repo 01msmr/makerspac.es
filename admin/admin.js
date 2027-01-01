@@ -13,7 +13,8 @@ import { applyCssColours } from '../js/shared/colours.js';
 import { renderCandidates } from './candidates.js';
 import { paneEnabled, loadPane, clearPane, movePane, pageLink } from './pane.js';
 import { initSpaces, activate as spacesActivate, deactivate as spacesDeactivate, openCount as spacesOpenCount, openSpace, reload as spacesReload } from './spaces.js';
-import { STORE } from '../js/shared/app-context.js';
+import { STORE, appContext } from '../js/shared/app-context.js';
+import { I18n } from '../js/shared/i18n.js';
 import { ISSUE_KINDS, APPLY_WORKFLOW, hasLabel } from '../js/shared/issue-patterns.js';
 
 // Status-Farben (--space-open/-closed/-unknown) aus colours.js (SSOT), reagiert auf Dark Mode
@@ -495,4 +496,8 @@ initSpaces({
   onChange: () => updateBar(),
 });
 
+// Feldnamen wie im Formular (lang.json); der Admin ist deutsch, unabhängig von der Sprache der Karte
+appContext.i18n = new I18n();
+await appContext.i18n.load('../lang.json');
+await appContext.i18n.setLanguage('de');
 if (token) start(); else $('login').hidden = false;

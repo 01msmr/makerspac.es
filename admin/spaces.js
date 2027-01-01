@@ -3,7 +3,8 @@
 // Daten schreibt ausschließlich der Apply-Workflow (adr/006).
 import { actionForKey } from './actions.js';
 import { externalRows, ownBaseRows } from './external.js';
-import { DAY_OPTIONS, currentText, buildInputs, syncWeeklyTime, readValue, writeValue, markChanged, rowShell, el, isHttp, curValue, linkHeading, isRemoval, activeFirst, isSwitch } from './rows.js';
+import { DAY_OPTIONS, currentText, buildInputs, syncWeeklyTime, readValue, writeValue, markChanged, rowShell, includeBox, syncInclude, el, isHttp, curValue, linkHeading, isRemoval, activeFirst, isSwitch } from './rows.js';
+import { fieldTitle } from './external-lib.js';
 import { spaceAndMates } from '../js/data/same-spot.js';
 import { externalUpdate } from './admin-lib.js';
 import { applyEnrichment } from '../js/data/enrichment-merge.js';
@@ -271,29 +272,23 @@ function evidenceFor(key, sp) {
 function updateRow(tr, sp) {
   const key = tr.dataset.key, hasProposal = tr.dataset.proposal === '1';
   if (key === 'weekly') syncWeeklyTime(tr);
-  const value = readValue(tr), cb = tr.querySelector('.inc input'), label = tr.querySelector('.inc label'), txt = label.querySelector('span');
+  const value = readValue(tr), cb = tr.querySelector('.inc input'), label = tr.querySelector('.inc label');
   const base = hasProposal ? displayValue(key, sp.proposals[key]) : sp.current[key];
   const changed = !sameValue(key, value, base);
   // Handy: eine eingetragene Adresse bekommt die ganze Breite statt abgeschnitten neben dem Namen zu stehen
   tr.dataset.wide = String((key === 'calendar' || key === 'spaceapi') && !!value);
   tr.classList.toggle('differs', changed || (hasProposal && !sameValue(key, displayValue(key, sp.proposals[key]), sp.current[key])));
   markChanged(tr, sp);
-  if (hasProposal) {
-    const removing = key === 'weekly' && value.day === 'none';
-    txt.textContent = removing ? 'Weekly wird entfernt' : (key === 'workshops' && !value.length ? 'nichts über\u00ADnehmen' : 'über\u00ADnehmen');   // \u00AD = Trennstelle für die schmale linke Spalte
-    label.classList.toggle('rej', !cb.checked || removing);
-  } else if (isSwitch(key)) {   // das Häkchen ist selbst die Eingabe → kein zweites „übernehmen“-Häkchen
+  if (isSwitch(key)) {   // das Häkchen ist selbst die Eingabe → kein zweites „übernehmen“-Häkchen
     label.hidden = true; cb.checked = changed;
-  } else {
+  } else if (!hasProposal) {
     const diff = !sameValue(key, value, sp.current[key]);
     label.hidden = !diff;
     if (diff && !tr._wasDiff) cb.checked = true;   // neu angefangene Änderung: Häkchen automatisch an
     tr._wasDiff = diff;
-    const removing = key === 'weekly' && value.day === 'none';
-    txt.textContent = removing ? 'Weekly wird entfernt' : isEmptyValue(key, value) ? 'entfernen' : 'neu anlegen';
-    label.classList.toggle('rej', removing);
     tr.classList.toggle('gap', !diff && isImportantEmpty(key, value, state.rates));
   }
+  syncInclude(tr);
   tr.classList.toggle('removed', tr.classList.contains('differs') && isRemoval(key, value));
   tr.classList.toggle('same', !tr.classList.contains('differs') && !tr.classList.contains('gap'));   // Unverändertes tritt zurück, wie in jeder Space-Ansicht
 }
@@ -310,34 +305,31 @@ const matesOf = loc => spaceAndMates(loc, state.locations.values()).filter(l => 
 
 function buildRow(f, sp, restore) {
   const p = sp.proposals[f.key];
-  const { tr, cur, inp, inc } = rowShell(f.key, f.label.replace('Wöchentliches', 'Wöchent\u00ADliches'));
+  const { tr, cur, inp, inc } = rowShell(f.key, fieldTitle(f.key));
   tr.dataset.proposal = p ? '1' : '0';
   tr.dataset.number = p ? String(p.number) : '';
   const ct = currentText(f.key, sp.current[f.key]);
-  cur.append(curValue(f.key, sp.current[f.key], ct, f.label));
+  cur.append(curValue(f.key, sp.current[f.key], ct, fieldTitle(f.key)));
   const initial = restore?.[f.key]?.value ?? (p ? withoutWeak(f.key, displayValue(f.key, p), sp) : sp.current[f.key]);
-  const inputs = buildInputs(f.key, initial, f.key === 'sharesWith' ? matesOf(sp.loc).map(l => [l.ID, `mit #${l.ID} ${l.name}`]) : null, f.label);
+  const inputs = buildInputs(f.key, initial, f.key === 'sharesWith' ? matesOf(sp.loc).map(l => [l.ID, `mit #${l.ID} ${l.name}`]) : null, fieldTitle(f.key));
   if (p) {
     const hint = document.createElement('small'); hint.className = 'row-hint';
     const a = Object.assign(document.createElement('a'), { href: p.url, target: '_blank', rel: 'noopener noreferrer', textContent: `#${p.number}`, className: 'ext-open' });
     hint.append(el('strong', { textContent: PROPOSED }), ' · Vorschlag ', a, p.confidence ? ` · ${p.confidence}` : '');
     inp.append(hint);
   }
-  cur.prepend(el('small', { className: 'cur-label', textContent: NOW }));
+  cur.prepend(el('small', { className: 'cur-label', textContent: NOW }), ' ');
   inp.prepend(inputs);   // Eingabe zuerst (Höhe der Überschrift), darunter „Neu · Vorschlag“
   linkHeading(tr, f.key, f.key === 'weekly' ? p?.website : '');   // beim Treffen: die Fundstelle
   inp.append(...evidenceFor(f.key, sp));   // Belege direkt unter dem jeweiligen Vorschlag
-  const label = document.createElement('label');
-  const cb = Object.assign(document.createElement('input'), { type: 'checkbox', checked: restore?.[f.key] ? restore[f.key].include : !!p });
-  label.append(cb, Object.assign(document.createElement('span'), { textContent: '' }));
-  inc.append(label);
+  inc.append(includeBox(fieldTitle(f.key), restore?.[f.key] ? restore[f.key].include : !!p).box);
   const off = state.mode !== 'all' && state.mode !== f.key;
   tr.dataset.off = String(off);
   tr.querySelectorAll('input, select, textarea, button').forEach(el => { el.disabled = off; });
   if (f.key === 'weekly') syncWeeklyTime(tr);
   tr.addEventListener('input', () => updateRow(tr, sp));
   tr.addEventListener('change', () => updateRow(tr, sp));
-  if (!p) { tr._wasDiff = restore?.[f.key] ? true : false; label.hidden = true; }
+  if (!p) { tr._wasDiff = restore?.[f.key] ? true : false; inc.querySelector('label').hidden = true; }
   updateRow(tr, sp);
   return tr;
 }

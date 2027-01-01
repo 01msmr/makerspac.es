@@ -2,9 +2,9 @@
 // Pflicht: Name, Website, Adresse (Straße, PLZ, Ort) und Koordinaten (Pin auf der Karte); fehlt davon etwas, wird sie aus den Koordinaten vorgeschlagen (Photon/OpenStreetMap).
 // Schreibt NUR Issues (Text + Label „ok“, oder schließen); die ID vergibt erst tools/apply-newspace-issues.js beim Übernehmen.
 import { isoDate } from '../js/shared/submission-check.js';
-import { BASE } from './external-lib.js';
+import { BASE, fieldTitle } from './external-lib.js';
 import { el, openLink, editRow, activeFirst, headRow } from './rows.js';
-import { FIELD, fillRates } from './spaces-lib.js';
+import { fillRates } from './spaces-lib.js';
 import { actionBar, actionForKey } from './actions.js';
 import { swap } from './swap.js';
 import { spacePage } from './space-page.js';
@@ -38,13 +38,13 @@ function candidateRows(d) {
   const row = (key, title, value, options, found = key) => editRow({ key, title, options, value, today: value, space: false, check: false, hint: hint(found) });
   const number = n => (Number.isNaN(n) ? '' : degrees(n));
   return [
-    row('disabled', FIELD.disabled.label, d.disabled === true),
-    ...BASE.map(([key, , title, , options]) => row(key, title, typeof d[key] === 'number' ? number(d[key]) : String(d[key] ?? ''), options)),
-    row('workshops', FIELD.workshops.label, d.workshops),
-    row('weekly', FIELD.weekly.label, { day: d.weekday || '', time: d.time || '' }, undefined, 'weekday'),
-    row('spaceapi', FIELD.spaceapi.label, d.spaceapi),
-    row('calendar', FIELD.calendar.label, d.events, undefined, 'events'),
-    row('init', FIELD.init.label, isoDate(String(d.init || ''))),
+    row('disabled', fieldTitle('disabled'), d.disabled === true),
+    ...BASE.map(([key, , , options]) => row(key, fieldTitle(key), typeof d[key] === 'number' ? number(d[key]) : String(d[key] ?? ''), options)),
+    row('workshops', fieldTitle('workshops'), d.workshops),
+    row('weekly', fieldTitle('weekly'), { day: d.weekday || '', time: d.time || '' }, undefined, 'weekday'),
+    row('spaceapi', fieldTitle('spaceapi'), d.spaceapi),
+    row('calendar', fieldTitle('calendar'), d.events, undefined, 'events'),
+    row('init', fieldTitle('init'), isoDate(String(d.init || ''))),
   ];
 }
 
@@ -103,7 +103,7 @@ async function complete(item, report, check) {
   if (view.rows.street.value() && address.street !== view.rows.street.value()) delete address.number;
   const filled = Object.entries(address).filter(([key]) => view.rows[key] && !view.rows[key].value());
   for (const [key, value] of filled) view.rows[key].set(value);
-  if (filled.length) report(`Aus den Koordinaten ergänzt: ${filled.map(([key]) => BASE.find(f => f[0] === key)[2]).join(', ')} — bitte kurz prüfen.`);
+  if (filled.length) report(`Aus den Koordinaten ergänzt: ${filled.map(([key]) => fieldTitle(key)).join(', ')} — bitte kurz prüfen.`);
   check();
 }
 
