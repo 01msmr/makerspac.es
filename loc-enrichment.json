@@ -818,6 +818,21 @@
       "textile"
     ]
   },
+  "65": {
+    "workshops": [
+      "ceramics",
+      "cnc",
+      "laser",
+      "metal",
+      "textile",
+      "wood"
+    ],
+    "events": "https://www.hafven.de/programm/",
+    "weekly": {
+      "weekday": 5,
+      "time": 1800
+    }
+  },
   "66": {
     "events": "https://hannover.ccc.de/calendar.ics",
     "spaceapi": {
@@ -2277,7 +2292,19 @@
     }
   },
   "236": {
-    "events": "https://www.makeraustria.at/events"
+    "events": "https://www.makeraustria.at/events",
+    "workshops": [
+      "3d",
+      "ceramics",
+      "cnc",
+      "laser",
+      "metal",
+      "wood"
+    ],
+    "weekly": {
+      "weekday": 5,
+      "time": 1800
+    }
   },
   "237": {
     "events": "https://www.handwerkstadt.org/termine",
