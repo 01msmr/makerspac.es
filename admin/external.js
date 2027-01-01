@@ -117,7 +117,7 @@ export function externalRows(item, space, ctx) {
 
   const fields = rowFields(space);
   for (const f of fields) {
-    const sent = f.key === 'workshops' ? edits.has('Workshops') : edits.has(f.query);
+    const sent = f.labels.some(l => edits.has(l));
     f.row = editRow({ ...f, space: !!space, check: !!space, sent,   // neuer Space: nichts abzuwählen, wie bei den Kandidaten
       value: sent ? submittedValue(f.key, f.labels, edits, boxes, f.today) : f.today,
       hint: space && ADDRESS.has(f.key) && !f.today ? 'Fehlt' : '' });
