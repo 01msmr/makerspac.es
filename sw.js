@@ -1,15 +1,18 @@
 // Service Worker – makerspac.es
 // Strategie:
 //   Cache-First  → Libs, Fonts, Icons, CSS (statische Assets)
-//   Netz zuerst  → Daten-JSON (spaces-all/locations/changes): nach einem Deploy sofort frisch, Cache nur offline / bei Netz > 2 s
+//   Daten-JSON   → sofort aus dem Cache, im Hintergrund nachladen; haben sie sich geändert, zeigt die Seite „Veraltet“ (ADR-020)
 //   Network-First → HTML (immer aktuelle Version)
 
 // Strategie-Update: status.json → Network-First (immer aktuell); Rest s.o.
-const VERSION = 'v419'; // Deploy-Bot erhöht sie bei JEDEM Deploy mit geänderten App-Dateien → neues sw.js → Geräte installieren neu + „Veraltet“-Hinweis
+const VERSION = 'v420'; // Deploy-Bot erhöht sie bei JEDEM Deploy mit geänderten App-Dateien → neues sw.js → Geräte installieren neu + „Veraltet“-Hinweis
 const TILES_VERSION = 'v1'; // Kartenkacheln unabhängig von VERSION: ein Deploy löscht sie NICHT (nur bei geänderter Kachel-Strategie von Hand erhöhen)
 const CACHE_STATIC = `ms-static-${VERSION}`;
 const CACHE_DATA = `ms-data-${VERSION}`;
 const CACHE_TILES = `ms-tiles-${TILES_VERSION}`;
+const TILES_MAX = 300;   // grob 40–100 MB (eine Kachel hat 130–800 KB); ohne Grenze wuchs der Cache mit jedem Ausschnitt, und bei vollem Speicher verwirft der Browser alles der Seite
+const TILE_PATH = /\/\d+\/\d+\/\d+\.(pbf|png)$/;   // …/z/x/y — nicht die Schriften (…/0-255.pbf)
+let newTiles = 0;
 
 const STATIC_ASSETS = [
   // HTML
@@ -64,15 +67,15 @@ const STATIC_ASSETS = [
   '/js/popup-morph-M5SGHA4S.js',
   '/js/demo-mode-4LVHMRHS.js',
   '/js/smooth-zoom-D7GJLNYL.js',
-  '/js/map-ELM5YKRU.js',
+  '/js/map-KFA7YOXV.js',
   '/js/map/tile-loader-S5UPQJFU.js',
   '/js/chunk-YRL2P3AG.js',
-  '/js/extras/update-notice-5DVJHYS5.js',
-  '/js/embed-overlay-YRP2542N.js',
+  '/js/extras/update-notice-VZWUZA2V.js',
+  '/js/embed-overlay-4A3OCQRD.js',
   '/js/chunk-S5NBMGUI.js',
   '/js/push-notify-KWXFOWOZ.js',
-  '/js/settings-menu-ZT5RD5KY.js',
-  '/js/chunk-6I2K3XNQ.js',
+  '/js/settings-menu-G475NTXL.js',
+  '/js/chunk-AMPY7JCP.js',
   '/js/chunk-YBX7HN32.js',
   '/js/chunk-LGYCSCDF.js',
   '/js/error-overlay-FWAWSBYG.js',
@@ -145,20 +148,10 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
   const path = url.pathname;
 
-  // 1a. MapLibre Style-JSON → SWR (bleibt aktuell, Karte startet offline sofort)
-  //     MapLibre Vector Tiles → Cache-First (ändert sich selten, Bandbreite schonen)
-  if (url.hostname.includes('tiles.openfreemap.org')) {
-    if (url.pathname.startsWith('/styles/')) {
-      event.respondWith(staleWhileRevalidate(request, CACHE_TILES));
-    } else {
-      event.respondWith(cacheFirst(request, CACHE_TILES));
-    }
-    return;
-  }
-
-  // 1b. OSM Raster Tiles (Fallback für Low-Memory / kein WebGL) → Cache-First
-  if (url.hostname === 'tile.openstreetmap.org') {
-    event.respondWith(cacheFirst(request, CACHE_TILES));
+  // 1. Kartenserver (Vektor: openfreemap, Raster-Rückfall: OSM): Kacheln → Cache-First mit Obergrenze (ihre Adresse nennt den Stand, sie ändern
+  //    sich nie). Alles andere (Stil, Kachelverzeichnis /planet, Schriften) → SWR: /planet nennt den neuen Kartenstand, Cache-First fror ihn ein.
+  if (url.hostname.includes('tiles.openfreemap.org') || url.hostname === 'tile.openstreetmap.org') {
+    event.respondWith(TILE_PATH.test(path) ? tileFirst(request) : staleWhileRevalidate(request, CACHE_TILES));
     return;
   }
 
@@ -182,10 +175,10 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // JSON-Daten → Netz zuerst (Stale-While-Revalidate zeigte nach einem Deploy erst beim 2. Laden die neuen Daten);
-  // Cache nur als Rückfall (offline / Netz zu langsam). DATA_URLS: exakte Pfad-Matches; zusätzlich die Sprachdateien /data/lang.<L>[.<bundle>].json per Regex
+  // JSON-Daten → Cache zuerst, dahinter erneuern und bei Änderung melden (cacheThenReport, ADR-020).
+  // DATA_URLS: exakte Pfad-Matches; zusätzlich die Sprachdateien /data/lang.<L>[.<bundle>].json per Regex
   if (DATA_URLS.some(u => path.endsWith(u)) || /^\/data\/lang(?:\.[a-z]+){1,2}\.json$/.test(path)) {
-    event.respondWith(networkFirstFresh(request, CACHE_DATA));
+    event.respondWith(cacheThenReport(event, CACHE_DATA));
     return;
   }
 
@@ -215,6 +208,21 @@ async function cacheFirst(request, cacheName) {
   return await caches.match(request) ?? response ?? Response.error();
 }
 
+async function tileFirst(request) {
+  const cache = await caches.open(CACHE_TILES);
+  const cached = await cache.match(request);
+  if (cached) return cached;
+  const response = await cacheFirst(request, CACHE_TILES);
+  if (newTiles++ % 50 === 0) trimTiles(cache).catch(() => {});   // nicht je Kachel: keys() liest alle Einträge
+  return response;
+}
+
+/** Die ältesten Kacheln über der Grenze löschen (keys() liefert in Ablage-Reihenfolge) */
+async function trimTiles(cache) {
+  const tiles = (await cache.keys()).filter(r => TILE_PATH.test(new URL(r.url).pathname));
+  await Promise.all(tiles.slice(0, Math.max(0, tiles.length - TILES_MAX)).map(r => cache.delete(r)));
+}
+
 async function networkFirst(request, cacheName) {
   try {
     const response = await fetch(request);
@@ -228,27 +236,41 @@ async function networkFirst(request, cacheName) {
   }
 }
 
+/** Fenster, die aus dem Cache Daten bekamen, die inzwischen überholt sind */
+const outdated = new Set();
+const DATA_CHANGED = { type: 'data-changed' };
+
 /**
- * Daten: immer beim Server nachfragen (cache: 'no-cache' umgeht auch den HTTP-Cache, ETag/304 hält es billig).
- * Gibt es schon eine Kopie, gilt das Netz höchstens `timeoutMs`; danach (oder offline/Fehler) kommt die Kopie, und die
- * frische Antwort aktualisiert den Cache trotzdem noch.
+ * Daten: die Kopie sofort, dahinter beim Server nachfragen (cache: 'no-cache' umgeht auch den HTTP-Cache, ETag/304 hält es billig).
+ * Weicht die Antwort ab, erfährt es das Fenster (update-notice.js). Ohne Kopie wartet es aufs Netz.
  */
-async function networkFirstFresh(request, cacheName, timeoutMs = 2000) {
+async function cacheThenReport(event, cacheName) {
+  const { request } = event;
   const cache = await caches.open(cacheName);
-  const fresh = fetch(request, { cache: 'no-cache' }).then(response => {
-    if (response.ok) cache.put(request, response.clone());
+  const cached = await cache.match(request);
+  const before = cached?.clone();   // jetzt: die Seite liest `cached` selbst leer
+  const fresh = fetch(request, { cache: 'no-cache' }).then(async response => {
+    if (!response.ok) return response;
+    const copy = response.clone();
+    const changed = before && await before.text() !== await response.clone().text();
+    await cache.put(request, copy);
+    if (changed) {
+      outdated.add(event.clientId);
+      (await self.clients.get(event.clientId))?.postMessage(DATA_CHANGED);
+    }
     return response;
   });
-  fresh.catch(() => {}); // Fehler nach einem Timeout nicht als unbehandelt melden
-  const cached = await cache.match(request);
   // Noch keine Kopie genau dieser Adresse: aufs Netz warten; offline hilft bei Sprachdateien notfalls die vorige Fassung (?v=…, data-preload.js withTexts)
   if (!cached) return fresh.catch(async () => await cache.match(request, { ignoreSearch: true }) ?? Response.error());
-  try {
-    return await Promise.race([fresh, new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), timeoutMs))]);
-  } catch {
-    return cached;
-  }
+  event.waitUntil(fresh.catch(() => {}));
+  return cached;
 }
+
+// Die Seite lädt update-notice.js erst nach den Daten und fragt deshalb nach, ob ihr etwas entgangen ist
+self.addEventListener('message', event => {
+  const source = /** @type {any} */ (event.source);   // hier immer ein Fenster (mit id)
+  if (event.data?.type === 'data-changed?' && source && outdated.has(source.id)) source.postMessage(DATA_CHANGED);
+});
 
 async function staleWhileRevalidate(request, cacheName) {
   const cache = await caches.open(cacheName);
