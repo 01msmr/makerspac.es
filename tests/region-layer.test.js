@@ -23,3 +23,7 @@ test('Flaggen kommen aus libs/flag-icons, nie selbst gemalt', () => {
   assert.doesNotMatch(readFileSync('css/regions.css', 'utf8'), /gradient|#[0-9a-f]{3}/i);
   assert.match(readFileSync('js/map/region-layer.js', 'utf8'), /class="fi fi-/);
 });
+
+test('die Namensdatei geht mit online (publish-live.sh GENERATED)', () => {
+  assert.match(readFileSync('tools/publish-live.sh', 'utf8'), /^GENERATED=\([^)]*data\/region-names\.json/m);
+});
