@@ -20,10 +20,17 @@ let isCalm = false;
 const FINGER_PX = 44;
 const PIN_TAP_MS = 350;   // so lange nach dem Tippen auf einen Pin gehört der map-click noch dazu
 
+let pinsBelow = 0;   // darunter keine Kreise, nur kleine Pins: dort stehen die Regionenmarken (region-layer.js)
+/** @param {number} zoom */
+export function setPinsOnlyBelow(zoom) {
+  pinsBelow = zoom;
+  rebuildClusters(new Set(clusterGroup.getLayers()));
+  shrinkCrowded();
+}
 export const isClusteringEnabled = () => isEnabled;
 
 /** Weit draußen bündeln; ab SMALL_FROM nur noch, was praktisch am selben Ort steht — was sich bloß berührt, wird klein (shrinkCrowded) @param {number} zoom */
-const clusterRadius = zoom => (zoom >= SMALL_FROM ? STACK_PX : isCalm || zoom >= 8 ? OVERLAP_PX : 50);
+const clusterRadius = zoom => (zoom < pinsBelow ? 1 : zoom >= SMALL_FROM ? STACK_PX : isCalm || zoom >= 8 ? OVERLAP_PX : 50);
 
 /**
  * Pin klein, wenn ein anderer näher als eine Pinbreite steht (Spitze bleibt am Ort). Aus den Orten gerechnet, nicht aus dem, was gerade gezeichnet ist:
@@ -31,10 +38,11 @@ const clusterRadius = zoom => (zoom >= SMALL_FROM ? STACK_PX : isCalm || zoom >=
  * @param {any} marker @param {any[]} [all] alle Pins der Gruppe
  */
 function shrink(marker, all = clusterGroup.getLayers()) {
-  if (!marker._icon || marker.getChildCount) return;
+  if (!marker._icon) return;
+  if (marker.getChildCount) { marker._icon.classList.toggle('is-small', map.getZoom() < pinsBelow); return; }   // Stapel als Pin (clusterIcon)
   const zoom = map.getZoom(), at = map.project(marker.getLatLng(), zoom);
-  marker._icon.classList.toggle('is-small', Math.round(zoom) >= SMALL_FROM
-    && all.some(other => other !== marker && at.distanceTo(map.project(other.getLatLng(), zoom)) < PIN_WIDTH));
+  marker._icon.classList.toggle('is-small', zoom < pinsBelow || (Math.round(zoom) >= SMALL_FROM
+    && all.some(other => other !== marker && at.distanceTo(map.project(other.getLatLng(), zoom)) < PIN_WIDTH)));
 }
 function shrinkCrowded() {
   const all = clusterGroup.getLayers();
@@ -82,6 +90,7 @@ export function revealPin(marker) {
 
 /** Größe = Verhalten: Nur die kleinen nennen unter der Maus ihre Namen, die größeren fahren nur hinein (Mauszeiger: Lupe) @param {any} cluster */
 function clusterIcon(cluster) {
+  if (cluster._zoom < pinsBelow) return cluster.getAllChildMarkers()[0].options.icon;   // Regionenansicht: keine zweite Zahl, ein Pin
   const count = cluster.getChildCount();
   const [name, size] = count > 19 ? ['large', 52] : count > MAX_NAMES ? ['medium', 36] : ['small', 28];
   return new L.DivIcon({ html: `<div>${count}<span class="visually-hidden"> ${appContext.i18n?.spacesWord(count) || 'makerspaces'}</span></div>`, className: `marker-cluster marker-cluster-${name}`, iconSize: [size, size] });
@@ -177,7 +186,7 @@ function openCluster(cluster) {
   openGroup({ latlngs: markers.map(marker => marker.getLatLng()), ids: markers.flatMap(idsOf) });
 }
 
-/** Kreis oder Region als Filter setzen und hineinfahren @param {{ latlngs: any[], ids: number[], mark?: { html: string, name: string } }} group */
+/** Kreis oder Region als Filter setzen und hineinfahren @param {{ latlngs: any[], ids: number[], mark?: { html: string, name: string, code?: string } }} group */
 export function openGroup({ latlngs, ids, mark }) {
   const bounds = L.latLngBounds(latlngs);
   const { zoomManager } = appContext.searchHeader;
@@ -221,7 +230,6 @@ function openOnNearTap() {
 
 /** Nächste Gruppe, deren Mitte höchstens eine halbe Fingerbreite entfernt ist @param {any} point */
 function clusterNear(point) {
-  if (map.getContainer().classList.contains('regio-on')) return null;   // dort stehen Regionenmarken (region-layer.js)
   let nearest = null, reach = FINGER_PX / 2;
   clusterGroup._featureGroup.eachLayer((/** @type {any} */ layer) => {
     const distance = layer.getChildCount ? point.distanceTo(map.latLngToContainerPoint(layer.getLatLng())) : Infinity;

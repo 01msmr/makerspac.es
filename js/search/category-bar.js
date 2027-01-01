@@ -35,6 +35,17 @@ function setTooltip(el, text) {
   el.setAttribute('role', 'tooltip');
 }
 
+/** Sprechblase eines Chips, dessen Klick ihn entfernt: was er ist, dahinter abgesetzt „löschen“. Zwei Teile, eine microtip-Blase (::after) kann nur eine Farbe
+ *  @param {HTMLElement} chip @param {string} what */
+function removeTip(chip, what) {
+  const action = tr('searchResults.clear');
+  asButton(chip, { name: `${what} ${action}` });
+  const tip = element('span', 'chip-tip');
+  tip.setAttribute('aria-hidden', 'true');
+  tip.append(Object.assign(element('span', ''), { textContent: what }), Object.assign(element('span', 'chip-tip-action'), { textContent: action }));
+  chip.append(tip);
+}
+
 /** „MO“, „TU“ … in der gewählten Sprache; 0 = Sonntag @param {number} day */
 function shortDay(day) {
   const lang = appContext.i18n?.currentLang || 'en';
@@ -122,14 +133,8 @@ export class CategoryBar {
     if (key === 'doorState') chip.classList.add(`filter-pill-${value}`);
     const label = filters.label(key, value);
     const what = (key === 'country' && appContext.i18n?.get(`countriesIn.${value}`)) || label;   // „in Deutschland“
-    const action = tr('searchResults.clear');
-    asButton(chip, { name: `${what} ${action}` });
     chip.innerHTML = `${valueHtml(key, value, icon)}<i class="${ICONS.close} pill-clear-x"></i>`;
-    // Sprechblase aus zwei Teilen: eine microtip-Blase (::after) kann nur eine Farbe
-    const tip = element('span', 'chip-tip');
-    tip.setAttribute('aria-hidden', 'true');
-    tip.append(Object.assign(element('span', ''), { textContent: what }), Object.assign(element('span', 'chip-tip-action'), { textContent: action }));
-    chip.append(tip);
+    removeTip(chip, what);
     return chip;
   }
 
@@ -138,9 +143,8 @@ export class CategoryBar {
     const { filters } = this.o;
     const pill = element('div', 'filter-pill filter-pill-active filter-pill-circle', () => filters.clear('circle'));
     pill.dataset.category = 'circle';
-    setTooltip(pill, tr('searchResults.clearFilters'));
-    asButton(pill, { name: `${filters.spoken('circle', 'circle')}, ${pill.getAttribute('aria-label')}` });
     pill.innerHTML = `${filters.label('circle', 'circle')} <i class="${ICONS.close}"></i>`;
+    removeTip(pill, filters.spoken('circle', 'circle').replace(/<[^>]*>/g, ''));   // „9 in Hamburg“ bringt Auszeichnung mit
     return pill;
   }
 

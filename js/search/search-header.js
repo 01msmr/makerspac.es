@@ -286,7 +286,7 @@ export class SearchHeader {
     this.focusSearchBarIfDesktop();
   }
 
-  /** Kreis angeklickt: Liste auf seine Spaces einschränken; hinfahren macht map-clusters.js @param {number[]} ids @param {{ html: string, name: string }} [mark] Zeichen einer Region (region-layer.js) */
+  /** Kreis angeklickt: Liste auf seine Spaces einschränken; hinfahren macht map-clusters.js @param {number[]} ids @param {{ html: string, name: string, code?: string }} [mark] Zeichen einer Region (region-layer.js) */
   showCircle(ids, mark = undefined) {
     this.zoomManager?.cancelAutoZoom();
     this.searchFilter.circle = Object.assign(new Set(ids), { mark });

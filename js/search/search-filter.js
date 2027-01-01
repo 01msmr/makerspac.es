@@ -44,7 +44,7 @@ class SearchFilter {
     this.selectedStyles = new Set();
     this.styleStats = new Map();
     this.preFilteredLocations = null;
-    /** Angeklickter Kreis der Karte: Die Liste zeigt nur seine Spaces, auf der Karte bleiben auch die übrigen Pins @type {(Set<number> & { mark?: { html: string, name: string } }) | null} */
+    /** Angeklickter Kreis der Karte: Die Liste zeigt nur seine Spaces, auf der Karte bleiben auch die übrigen Pins @type {(Set<number> & { mark?: { html: string, name: string, code?: string } }) | null} */
     this.circle = null;
 
     // Marker-Visibility-Tracking für diff-basiertes updateMarkers()

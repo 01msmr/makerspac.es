@@ -13,7 +13,7 @@ const updateButtons = () => updates.forEach(update => update());
 /** Filter und Suche, zu denen der Verlauf gehört */
 const filterState = () => {
   const search = appContext.searchHeader;
-  return JSON.stringify([search.searchBar?.value ?? '', [...search.searchFilter.selectedStyles], appContext.nearbyHeader?.placeKey?.() ?? '']);
+  return JSON.stringify([search.searchBar?.value ?? '', [...search.searchFilter.selectedStyles], appContext.nearbyHeader?.placeKey?.() ?? '', appContext.routingManager?._activeCountryFilter ?? '']);
 };
 
 /** Neue Suche, neuer Filter, × am Chip oder Logo: Der Verlauf gilt nicht mehr */
@@ -28,7 +28,7 @@ const SAME_STEP_MS = 1500;
 /**
  * Merkt den Stand vor einer Änderung des Ausschnitts (Kreis, Umkreisgröße).
  * @param {any} map @param {() => void} enter führt sie aus
- * @param {(() => void) | null} [undo] stellt zurück, was nicht Ausschnitt oder Kreis ist (Umkreisgröße)
+ * @param {(() => void) | null} [undo] stellt zurück, was nicht Ausschnitt oder Kreis ist (Umkreisgröße, über eine Regionenmarke gewähltes Land)
  */
 export function recordStep(map, enter, undo = null) {
   const filter = appContext.searchHeader.searchFilter;
