@@ -4,6 +4,7 @@
 // (1× Seite, 2× ein Land zurück / weiter, bei nur einem Land Anfang / Ende, 3× Anfang / Ende), Mausrad und die Rand-Indikatoren.
 // Das Filter-Pane und die Chip-Leiste liegen in mobile-filter.js. Grid-Maße: layout-mode.js (`gridSpec`).
 
+import { COMPLETE_LIST } from './listing-core.js';
 import { appContext } from '../shared/app-context.js';
 import { isMobileUI, isTablet, currentGridSpec } from '../shared/layout-mode.js';
 
@@ -122,6 +123,7 @@ class DropdownPager {
 
   _navClick(direction) {
     if (!isMobileUI()) return;
+    dropdownEl()?.dispatchEvent(new Event(COMPLETE_LIST));   // Sprünge brauchen die ganze Liste
     clearTimeout(this._navClickTimers[direction]);
     const count = (this._navClickCounts[direction] || 0) + 1;
     this._navClickCounts[direction] = count;

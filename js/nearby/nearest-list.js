@@ -64,6 +64,7 @@ export function radiusList(ctx, { choose, previewOn }) {
   /** Gezeigte Liste nach Entfernung mit Sprungmarken. Stellt nur um: die Einträge und ihre Zuhörer bleiben */
   const split = () => {
     if (!ctx.at) return;
+    list.complete();   // sortiert wird die ganze Liste
     const { lat, lng } = ctx.at;
     list.el.querySelectorAll('.country-group-header:not(.id-match-header)').forEach((/** @type {Element} */ h) => h.remove());
     const exact = list.el.querySelector('.id-match-header')?.nextElementSibling;   // Treffer über die ID bleibt ganz oben

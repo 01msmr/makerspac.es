@@ -1,6 +1,7 @@
 // @ts-check
 // result-list.js - Trefferliste unter der Suche (#suggestions-dropdown): Einträge nach Ländern gruppiert, Länder-Überschriften, Höhe
 
+import { COMPLETE_LIST } from './listing-core.js';
 import { asButton } from '../shared/keyboard.js';
 import { appContext } from '../shared/app-context.js';
 import AppConfig from '../shared/config.js';
@@ -27,6 +28,9 @@ function groupByCountry(locations) {
   return [...groups].sort((a, b) => b[1].length - a[1].length);
 }
 
+/** Einträge je Portion: am Handy 10 Seiten (2 × 3) */
+const CHUNK = 60;
+
 export class ResultList {
   /**
    * @param {HTMLElement} el
@@ -36,6 +40,8 @@ export class ResultList {
    */
   constructor(el, o) {
     this.el = el;
+    /** Noch nicht gebaute Einträge und Überschriften @type {(() => HTMLElement)[]} */ this._rest = [];
+    el.addEventListener(COMPLETE_LIST, () => this.complete());
     this.o = o;
   }
 
@@ -51,22 +57,45 @@ export class ResultList {
     }
     this.el.querySelectorAll('.listing-item, .country-group-header, .id-match-separator, .no-results').forEach(el => el.remove());
     listingCore.resetKeyboardNavigation();
+    this._rest = [];
     if (!idMatch && !locations.length) { this.el.appendChild(this.emptyMessage()); return; }
 
-    const fragment = document.createDocumentFragment();
+    /** @type {(() => HTMLElement)[]} */
+    const parts = [];
     if (idMatch) {
-      const header = document.createElement('div');
-      header.className = 'country-group-header id-match-header';
-      header.innerHTML = '<span class="country-title-content">exact ID found:</span>';
-      fragment.append(header, this.item(idMatch));
+      parts.push(() => {
+        const header = document.createElement('div');
+        header.className = 'country-group-header id-match-header';
+        header.innerHTML = '<span class="country-title-content">exact ID found:</span>';
+        return header;
+      }, () => this.item(idMatch));
     }
     for (const [country, group] of groupByCountry(locations)) {
-      fragment.append(this.countryHeader(country, group.length), ...group.map(location => this.item(location)));
+      parts.push(() => this.countryHeader(country, group.length), ...group.map(location => () => this.item(location)));
     }
-    this.el.appendChild(fragment);
-    listingCore.setupItemListeners(this.el, { onItemClick, connectionWeight: AppConfig.settings.connectionWeightSearch });
-    if (listingCore.stickyId != null) listingCore.setSticky(listingCore.stickyId);   // Popup noch offen: Linie und Tastaturplatz am neuen Eintrag
+    this._rest = parts;
+    this._bind = this._last = undefined;
+    this._append(CHUNK);
+    this._bind = listingCore.setupItemListeners(this.el, { onItemClick, connectionWeight: AppConfig.settings.connectionWeightSearch });
   }
+
+  /** Die nächsten Einträge anhängen; der Rest folgt eine Portion je Bild — sonst steht bei langen Listen solange jede Bewegung
+   *  @param {number} count */
+  _append(count) {
+    const rest = this._rest, { listingCore } = this.o;
+    // Liste inzwischen anders belegt (z. B. „In der Nähe“): nichts mehr dazu
+    if (!rest.length || (this._last && !this._last.isConnected)) return;
+    const nodes = rest.splice(0, count).map(part => part());
+    this.el.append(...nodes);
+    this._last = nodes[nodes.length - 1];
+    this._bind?.(nodes.filter(node => node.classList.contains('listing-item')));
+    // Popup noch offen: Linie und Tastaturplatz am neuen Eintrag
+    if (listingCore.stickyId != null && nodes.some(n => n.dataset.locationId === String(listingCore.stickyId))) listingCore.setSticky(listingCore.stickyId);
+    if (rest.length) requestAnimationFrame(() => { if (rest === this._rest) this._append(CHUNK); });
+  }
+
+  /** Alle noch fehlenden Einträge sofort */
+  complete() { this._append(Infinity); }
 
   /** Kein Treffer: sagen, woran es liegt, und den Weg heraus anbieten (nur Knöpfe, die auch etwas ändern) */
   emptyMessage() {
@@ -93,7 +122,7 @@ export class ResultList {
 
   /** @param {MakerSpace} location */
   item(location) {
-    return this.o.listingCore.createItem(location, { showDistance: false, showBookmark: true, showStreet: true, showFlag: false, zfill: this.o.zfill });
+    return this.o.listingCore.createItem(location, { zfill: this.o.zfill });
   }
 
   /** Land, mittig in Versalien. Ohne Länderfilter: Name unterstrichen (Klick filtert), Trefferzahl, Pfeile zum Nachbarland ganz außen.

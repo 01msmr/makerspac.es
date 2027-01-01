@@ -41,6 +41,9 @@ const isDesktopNonTouch = () => !isPhone() && !(isTouch());
 /** Die Fahrt beim Umbruch (list-rewind.js), geladen bei der ersten Pfeiltaste @type {typeof import('./list-rewind.js').rewind | null} */
 let rewind = null;
 
+/** Ereignis am Listen-Container: noch fehlende Einträge jetzt bauen (wer Anfang bis Ende braucht, schickt es vorher) */
+export const COMPLETE_LIST = 'completelist';
+
 /**
  * Gemeinsame Rendering- und Interaktions-Logik für Listing-Items.
  * Wird von SearchHeader (Suchdropdown) und NearbyHeader (Nearby-Popover) geteilt.
@@ -320,6 +323,7 @@ class ListingCore {
    * @param {HTMLElement} container - Der Container mit den Items
    */
   navigateDropdown(direction, container) {
+    container.dispatchEvent(new Event(COMPLETE_LIST));   // ↑ vom ersten Eintrag springt zum letzten: erst alle da
     const items = container.querySelectorAll('.listing-item');
     if (items.length === 0) return;
 
@@ -838,7 +842,7 @@ class ListingCore {
 
     const tap = this._bindTap(container, onItemClick);
 
-    container.querySelectorAll('.listing-item').forEach(item => {
+    const bind = items => items.forEach(item => {
       const locationId = parseInt(item.dataset.locationId);
       const location = appContext.locationById.get(locationId);
       if (!location) return;
@@ -862,6 +866,8 @@ class ListingCore {
       // Bookmarks
       bookmarkManager.initializeBookmarkListeners(item);
     });
+    bind(container.querySelectorAll('.listing-item'));
+    return bind;   // für Einträge, die später dazukommen (Portionen, result-list.js); die Zuhörer am Container stehen schon
   }
 }
 
