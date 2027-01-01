@@ -124,6 +124,7 @@ export async function initRegions(app, deps) {
   const ready = () => deps.enabled() && !!shapes;
   map.createPane('regions').style.zIndex = '650';   // über den Pins (600)
   map.createPane('regionLead').style.zIndex = '640';   // Pfeil einer außen stehenden Marke
+  map.createPane('regionDim').style.zIndex = '420';   // Umgebung der Auswahl abgedunkelt: über der Karte, unter Grenzen und Pins
   map.createPane('regionShape').style.zIndex = '450';   // Grenze: über der Karte, unter Schein und Pins
   const layer = L.layerGroup().addTo(map);
 
@@ -320,10 +321,21 @@ export async function initRegions(app, deps) {
     return L.polyline(lines.map(line => line.map(point => map.containerPointToLatLng(point))), { pane: 'regionLead', interactive: false, className: 'regio-lead' });
   }
 
+  const dim = L.layerGroup().addTo(map);
+  /** Alles außerhalb des gewählten Landes bzw. der Region abdunkeln: die Welt mit der Fläche als Loch (gerade-ungerade, Enklaven bleiben dunkel) @param {string | undefined} code */
+  function shade(code) {
+    dim.clearLayers();
+    const geometry = code && shapes[code];
+    if (!geometry) return;
+    const world = [[-90, -360], [90, -360], [90, 360], [-90, 360]];
+    const rings = (geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates).flat();
+    dim.addLayer(L.polygon([world, ...rings.map(ring => ring.map(([long, lat]) => [lat, long]))], { pane: 'regionDim', interactive: false, className: 'regio-dim' }));
+  }
+
   function render() {
     if (!ready()) {
       items = [];
-      layer.clearLayers(); edges.clearLayers(); leads.clearLayers(); highlight([]);
+      layer.clearLayers(); edges.clearLayers(); leads.clearLayers(); dim.clearLayers(); highlight([]);
       map.getContainer().classList.remove('regio-on');
       return;
     }
@@ -349,6 +361,7 @@ export async function initRegions(app, deps) {
     for (const item of items) if (item.anchor) leads.addLayer(arrow(item.anchor, item));
     for (const item of items) layer.addLayer(marker(item));
     const chosen = searchFilter.circle?.mark?.code;
+    shade(chosen ?? (searchFilter.circle ? undefined : codeOfCountry(app.searchHeader.filters.active('country')[0])));
     outline([...items.flatMap(({ group }) => group.codes ?? [group.code.split('-')[0], group.code]), ...(chosen ? [chosen] : [])]);
   }
 
@@ -360,7 +373,8 @@ export async function initRegions(app, deps) {
   async function toggle() {
     if (deps.enabled()) await load();
     render();
-    app.searchHeader.afterFilterChange();
+    app.searchHeader.categoryBar?.render();
+    app.mobileFilterUI?.updateChipBar?.();
   }
   document.addEventListener('regionsToggled', () => { toggle().catch(error => console.warn('Regionen:', error)); });
   await toggle();

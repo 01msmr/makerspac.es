@@ -12,7 +12,8 @@ const knob = key => `.filter-knob[data-category="${key}"]`, chip = key => `.filt
 const option = (page, n) => page.locator('.filter-popover .filter-popover-item').nth(n);
 const count = async page => { await wholeList(page); return page.locator(ITEM).count(); };
 /** Land abwählen: bei nur diesem einen Filter gibt es kein „alles löschen“, sein Kreis hebt es auf */
-const dropCountry = page => page.click(chip('country'));
+const COUNTRY_CRUMB = '.region-crumb-current[data-category="country"]';   // das gewählte Land steht in den Brotkrumen
+const dropCountry = page => page.click(`${COUNTRY_CRUMB} .region-crumb-x`);
 async function until(check, ms = 8000) {
   for (const end = Date.now() + ms; ;) {
     try { return await check(); } catch (e) { if (Date.now() > end) throw e; await new Promise(r => setTimeout(r, 100)); }
@@ -80,8 +81,7 @@ test('Such-Kopf', { concurrency: 4 }, async t => {
       assert.equal(await page.locator('.filter-pill-clear-all').count(), 0, 'ein Filter (Land): sein × genügt');
       const all = await count(page);
       assert.deepEqual(await page.locator('.active-filters-section [data-category]').evaluateAll(l => l.map(e => e.dataset.category)),
-        ['radius', 'country', 'doorState', 'style', 'weekly', 'workshops', 'bookmarks']);   // alle Knöpfe
-      assert.equal(await page.locator('.region-crumb-current[data-category="country"]').count(), 1, 'dahinter das gewählte Land als Brotkrume');
+        ['radius', 'country', 'doorState', 'style', 'weekly', 'workshops', 'bookmarks', 'country']);   // alle Knöpfe, dahinter das gewählte Land (Brotkrume)
 
       await page.click(knob('workshops'));
       await option(page, 0).click();
@@ -178,7 +178,7 @@ test('Such-Kopf', { concurrency: 4 }, async t => {
       await until(async () => assert.ok(await page.evaluate(() => document.querySelector('#suggestions-dropdown').scrollTop) > 1000));
       await page.locator(`.country-filter-button[data-country="${second}"]`).click();
       await until(async () => assert.equal(await count(page), sizes[1]));
-      assert.equal(await page.locator(chip('country')).count(), 1);
+      assert.equal(await page.locator(COUNTRY_CRUMB).count(), 1);
     }),
 
     flow('Trefferliste: die Länder-Zeile bleibt oben, bis die nächste sie ablöst; Pfeile führen hin und zurück', DESKTOP, async page => {

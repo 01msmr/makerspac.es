@@ -278,7 +278,7 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
       assert.equal(await page.locator('.nearby-mobile-panel').count(), 0);
     }),
 
-    flow('Tablet: einmal tippen öffnet „In der Nähe“; Doppeltippen (auch mit Ziehen) zoomt nur', TABLET, async page => {
+    flow('Tablet: Tippen, Doppeltippen (auch mit Ziehen) öffnet nichts; „In der Nähe“ nur noch durch langes Tippen', TABLET, async page => {
       const [x, y] = [300, 400];
       // Wie online: Über der Karte liegt die Zeichenfläche (hier ohne Kacheln nicht vorhanden)
       await page.evaluate(([x, y]) => document.elementFromPoint(x, y).classList.add('maplibregl-canvas'), [x, y]);
@@ -300,7 +300,8 @@ test('Spaces in der Nähe', { concurrency: 4 }, async t => {
 
       await page.evaluate(([x, y]) => document.elementFromPoint(x, y).classList.add('maplibregl-canvas'), [x, y]);
       await tapOnce();
-      await page.locator('path.nearby-circle-draggable').waitFor();
+      await page.waitForTimeout(800);
+      assert.equal((await state())[1], 0, 'ein einfacher Tipp setzt keinen Umkreis');
     }),
 
       ...[['Phone', PHONE], ['Tablet', TABLET]].map(([name, device]) => flow(`${name}: Kategorie-Filter wie „Laser“ bleiben beim Öffnen von „In der Nähe“ und gelten im Umkreis`, /** @type {any} */ (device), async page => {

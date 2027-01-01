@@ -56,6 +56,7 @@
    Neue Farbe: Variable in beide Dateien, im Bauteil nur var(--…). Kein @media (prefers-color-scheme) in CSS anlegen.
    Statusfarben (--space-…): js/shared/colours.js STATUS_COLOURS. Wächter: tests/color-scheme.test.js */
 :root {
+  --region-dim: rgb(0 0 0 / .25);   /* Umgebung des gewählten Landes bzw. der Region */
   --region-line: var(--grey-33);   /* Grenzen von Ländern und Regionen auf der Karte */
   --font-family: 'Roboto', sans-serif;
 

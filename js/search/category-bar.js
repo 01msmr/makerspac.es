@@ -64,8 +64,8 @@ export function valueHtml(key, value, categoryIcon, flagClass = 'flag-in-pill') 
 }
 
 /** Das Auswahlfenster an einer Pille; zweiter Klick auf dieselbe schließt
- *  @param {HTMLElement} anchor @param {string} key @param {{ html: string, active: boolean, pick: () => void }[]} entries */
-function openPopover(anchor, key, entries) {
+ *  @param {HTMLElement} anchor @param {string} key @param {{ html: string, active: boolean, pick: () => void }[]} entries @param {() => void} [dismissed] */
+function openPopover(anchor, key, entries, dismissed = () => {}) {
   const wasOpen = document.querySelector(`.filter-popover[data-pill-category="${key}"]`);
   document.querySelectorAll('.filter-popover').forEach(p => p.remove());
   if (wasOpen) return;
@@ -79,7 +79,7 @@ function openPopover(anchor, key, entries) {
   }
   document.body.appendChild(popover);
   placeAt(popover, anchor);
-  closeOnOutsideClick(popover, anchor);
+  closeOnOutsideClick(popover, anchor, dismissed);
   arrowKeys(popover, () => { popover.remove(); anchor.focus(); });
   if (anchor.matches(':focus-visible')) /** @type {HTMLElement} */ (popover.querySelector('.active') ?? popover.firstElementChild).focus();   // mit der Tastatur geöffnet
 }
@@ -96,8 +96,8 @@ function placeAt(popover, pill) {
   popover.style.setProperty('--list-h', `${pos.maxHeight}px`);
 }
 
-/** @param {HTMLElement} popover @param {HTMLElement} pill */
-function closeOnOutsideClick(popover, pill) {
+/** @param {HTMLElement} popover @param {HTMLElement} pill @param {() => void} dismissed nach einem Klick ins Freie */
+function closeOnOutsideClick(popover, pill, dismissed) {
   // In der Erfassungsphase: greift auch, wo ein Knopf den Klick für sich behält (andere Pille, ×, Überschriften); auch Blättern in der Liste schließt
   const events = ['click', 'wheel'];
   const onAct = (/** @type {Event} */ e) => {
@@ -106,7 +106,7 @@ function closeOnOutsideClick(popover, pill) {
     events.forEach(type => document.removeEventListener(type, onAct, true));
     if (!popover.isConnected) return;   // schon geschlossen (Pille oder Auswahl)
     popover.remove();
-    if (e.type === 'click' && !target.closest('.active-filters-section, input')) this.o.focusSearch();
+    if (e.type === 'click' && !target.closest('.active-filters-section, input')) dismissed();
   };
   events.forEach(type => document.addEventListener(type, onAct, { capture: true, passive: true }));
 }
@@ -233,7 +233,7 @@ export class CategoryBar {
   togglePopover(pill, key) {
     const { filters, focusSearch } = this.o;
     const active = filters.active(key);
-    openPopover(pill, key, filters.options(key).map(option => ({ html: this.optionHtml(key, option), active: active.includes(option), pick: () => { filters.toggle(key, option); focusSearch(); } })));
+    openPopover(pill, key, filters.options(key).map(option => ({ html: this.optionHtml(key, option), active: active.includes(option), pick: () => { filters.toggle(key, option); focusSearch(); } })), focusSearch);
   }
 
   /** @param {string} key @param {string} option */

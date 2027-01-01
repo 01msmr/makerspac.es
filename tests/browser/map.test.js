@@ -1116,6 +1116,7 @@ test('Karte', { concurrency: 4 }, async t => {
     }),
 
     flow('Phone: Auch knapp neben einem kleinen Kreis zählt das Tippen (halbe Fingerbreite); weiter weg nicht', PHONE, async page => {
+      await page.evaluate(() => { localStorage.setItem('regions', 'off'); document.dispatchEvent(new Event('regionsToggled')); });   // sonst wählt der Tipp daneben die Region
       await settledZoom(page);
       // kleiner Kreis mit Platz: je ein Punkt 19 px (noch getroffen) und 30 px (nicht mehr) neben der Mitte, der keinem anderen Kreis oder Pin gehört
       const spot = await page.evaluate(() => {

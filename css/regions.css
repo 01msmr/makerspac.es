@@ -3,6 +3,7 @@
 /* Länder und Regionen (js/map/region-layer.js): Marken und Grenzen auf der Karte, Brotkrumen in der Filterzeile; Flaggen aus libs/flag-icons */
 .regio-edge { stroke: var(--region-line); stroke-width: var(--regio-line); stroke-linejoin: round; fill: none; }
 .regio-edge-country { stroke-width: calc(var(--regio-line) * 2); }
+.regio-dim { stroke: none; fill: var(--region-dim); fill-opacity: 1; }
 .regio-lead { stroke: var(--text-color); stroke-width: 1.5; stroke-linecap: round; fill: none; }
 /* Langer Name: direkt links an Marke bzw. Flagge, gleich hoch, über allem */
 .regio-name { position: absolute; top: 0; bottom: 0; right: 100%; display: none; align-items: center; white-space: nowrap; padding: 0 var(--sp-6); font: 600 var(--fs-s) var(--font-family); background: var(--text-color); color: var(--dropdown-bg); border-radius: var(--radius-pill) 0 0 var(--radius-pill); pointer-events: none; }
