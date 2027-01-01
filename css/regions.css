@@ -27,6 +27,7 @@
 .regio-on .marker-cluster { filter: opacity(var(--op-muted)); }   /* Kreise treten hinter die Marken zurück */
 .regio-on .marker-cluster:hover { filter: none; }
 .regio-area { cursor: pointer; }
+.regio-on .marker-cluster > div { scale: var(--regio-cluster); }
 /* Brotkrumen: eckig und hell, damit sie sich von den runden, dunklen Filter-Chips klar unterscheiden */
 .region-crumbs { display: flex; align-items: center; gap: var(--sp-4); }
 .region-crumb { display: flex; align-items: center; height: 28px; padding: 0 var(--sp-6); font: 600 var(--fs-s) var(--font-family); color: var(--text-color); background: var(--dropdown-bg); border: 1px solid var(--text-color); border-radius: var(--radius-mini); cursor: pointer; }

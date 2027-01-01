@@ -58,6 +58,17 @@ export class NearbyHint {
     });
   }
 
+  /** Nur ein kurzer Text, ohne Zahl und Vorschaukreis @param {string} text */
+  point(text) {
+    [this.restTimer, this.fadeTimer, this.shrinkTimer].forEach(clearTimeout);
+    this.el.classList.add('is-up');
+    this.el.classList.remove('icon-only');
+    const span = this.el.querySelector('span');
+    if (span) span.textContent = text;
+    this.el.dataset.show = 'move';
+    this.ring.classList.remove('is-on', 'is-pulsing');
+  }
+
   /** @param {MouseEvent | undefined} [pointer] Stelle, für die die Zahl gilt */
   updateText(pointer = this.pointer) {
     this.pointer = pointer;
@@ -100,6 +111,11 @@ export class NearbyHint {
     const isOverMap = document.getElementById('map')?.contains(target) && !target.closest('.leaflet-control-container, .leaflet-popup, .leaflet-marker-icon, .cluster-names');
     const settingsOpen = document.querySelector('.settings-switcher .settings-popover:not(.is-hidden, .is-closing)');
     if (!isOverMap || settingsOpen || this.isSuppressed()) { this.hide(); return; }
+
+    // Gewählte Region, Maus im Dunkeln: der Hinweis sagt, wohin der Klick führt (region-layer.js), statt „Rechtsklick“
+    const up = appContext.regions?.upHint(e);
+    if (up) { this.point(up); return; }
+    if (this.el.classList.contains('is-up')) { this.el.classList.remove('is-up'); this.updateText(e); }
 
     this.show('move');
     clearTimeout(this.fadeTimer);

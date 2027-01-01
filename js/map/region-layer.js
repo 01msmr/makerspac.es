@@ -6,7 +6,7 @@
 export const CLUSTERS_FROM = 8;   // ab dieser Zoomstufe keine Marken mehr, nur Kreise und Pins
 /** Länder, deren Regionen Buchstaben-Kürzel haben (Österreichs AT-1 … AT-9 sagen nichts: dort bleibt die Flagge) */
 const WITH_STATES = new Set(['DE', 'CH']);
-const HEIGHT = 22, BADGE = 32, DIGIT = 8, PILL = 10, MAX_OVERLAPS = 1, GAP = 2, RINGS = 4, CLOSEST = 11, LINE_ZOOM = 7, FLASH_MS = 1200;
+const HEIGHT = 22, BADGE = 32, DIGIT = 8, PILL = 10, MAX_OVERLAPS = 1, GAP = 2, RINGS = 4, CLOSEST = 11, LINE_ZOOM = 7, FLASH_MS = 1200, CLUSTER_SCALE = .67, SHARED_BORDER = .7;
 
 /** Spaces → je Land und je Region ein Eintrag (Mitte = Mittel der Orte) @param {any[]} spaces @param {Record<string, { code: string }>} countryCodes */
 export function groupsOf(spaces, countryCodes) {
@@ -147,9 +147,15 @@ export async function initRegions(app, deps) {
   const boxOf = code => boxes.get(code) ?? boxes.set(code, L.latLngBounds(borderPoints([shapes[code]]))).get(code);
   /** Ausschnitt, der die Grenzen dieser Länder oder Regionen ganz zeigt @param {string[]} codes */
   function borders(codes) {
-    const bounds = codes.filter(code => shapes[code]).reduce((all, code) => all.extend(boxOf(code)), L.latLngBounds([]));
-    return { bounds, ...app.searchHeader.zoomManager.fitView(bounds, null, CLOSEST) };
+    const key = `${codes.join()} ${map.getSize()} ${document.querySelector('.search-container')?.getBoundingClientRect().height}`;
+    let view = views.get(key);
+    if (!view) {
+      const bounds = codes.filter(code => shapes[code]).reduce((all, code) => all.extend(boxOf(code)), L.latLngBounds([]));
+      views.set(key, view = { bounds, ...app.searchHeader.zoomManager.fitView(bounds, null, CLOSEST) });
+    }
+    return view;
   }
+  const views = new Map();
   /** @param {string[]} codes */
   function flyInto(codes) {
     const { bounds, center, zoom } = borders(codes);
@@ -166,7 +172,7 @@ export async function initRegions(app, deps) {
   }
 
   // Eine Ebene hinauf, wenn der Chip weggenommen wird (CategoryFilters bzw. leaveCircle rufen das)
-  app.regions = { up: () => { if (ready()) flyInto(allCodes()); }, crumbs, toggle: deps.toggle };
+  app.regions = { up: () => { if (ready()) flyInto(allCodes()); }, crumbs, upHint, toggle: deps.toggle };
   let items = [];
 
   function open(group) {
@@ -312,6 +318,34 @@ export async function initRegions(app, deps) {
   /** Gewähltes Land bzw. Region: außerhalb davon ist es dunkel */
   const selected = () => searchFilter.circle?.mark?.code ?? (searchFilter.circle ? undefined : codeOfCountry(app.searchHeader.filters.active('country')[0]));
 
+  const polygons = geometry => (geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates);
+  /** Umschließt die gewählte Fläche den Teil von `inner`, in dem der Ort liegt? Ja, wenn die beiden fast die ganze Grenze teilen
+   *  (Bremen, Bremerhaven, Berlin; Hamburg mit zwei Nachbarn nicht) @param {any} outer @param {any} inner @param {any} latlng */
+  function enclosed(outer, inner, latlng) {
+    const part = polygons(inner).find(polygon => contains({ type: 'Polygon', coordinates: polygon }, latlng));
+    if (!part) return false;
+    const own = new Set(polygons(outer).flat(2).map(String));
+    return part[0].filter(point => own.has(String(point))).length >= SHARED_BORDER * part[0].length;
+  }
+
+  /** Was ein Tipp hier bewirkt: eine Fläche wählen (`group`), eine Ebene hinauf (`up`) oder nichts. Enklaven (Bremen in Niedersachsen) sind direkt wählbar
+   *  @param {any} latlng @returns {{ group?: any, up?: string }} */
+  function targetAt(latlng) {
+    const code = selected(), geometry = code && shapes[code];
+    if (!geometry || contains(geometry, latlng)) { const group = areaAt(latlng); return group && group.code !== code ? { group } : {}; }
+    const all = groupsOf(app.locations, deps.countries).flatMap(country => [...country.states, country]);
+    const group = all.find(g => g.code !== code && shapes[g.code] && enclosed(geometry, shapes[g.code], latlng));
+    return group ? { group } : { up: code };
+  }
+  /** „‹ Deutschland“, wenn ein Klick hier eine Ebene hinauf führt @param {MouseEvent} event */
+  function upHint(event) {
+    if (!ready() || !selected() || /** @type {Element} */ (event.target).closest?.('.leaflet-marker-icon, .leaflet-popup')) return '';
+    const { up } = targetAt(map.mouseEventToLatLng(event));
+    if (!up) return '';
+    const parent = up.includes('-') ? countryOf(up.split('-')[0]) : '';
+    return `‹ ${parent ? app.i18n.get(`countries.${parent}`) || parent : europeName()}`;
+  }
+
   /** Eine Ebene hinauf als „‹“-Schritt: von der Region ins Land, vom Land nach Europa @param {string} code */
   function stepUp(code) {
     const search = app.searchHeader, { filters } = search;
@@ -328,25 +362,34 @@ export async function initRegions(app, deps) {
   }
 
   // Tipp in eine Fläche = Tipp auf ihre Marke, ins Dunkle = eine Ebene hinauf. Pins, Kreise, Marken, Popups und der Umkreis haben Vorrang; Doppelklick und -tipp zoomen nur
-  let waiting;
+  let waiting, acted = 0;
   map.on('dblclick zoomstart movestart', () => clearTimeout(waiting));
+  /** Tipp auf freie Karte, nicht auf Pin, Marke, Popup oder in den Umkreis @param {any} e */
+  const free = e => ready() && !e.originalEvent.target.closest('.leaflet-marker-icon, .search-container') && !app.mapUtils?.groupJustOpened() && !app.nearbyHeader?.circle?.contains(e.latlng);
   map.on('singletap', (/** @type {any} */ e) => {
-    clearTimeout(waiting);
-    if (!ready() || e.closedPopup || e.originalEvent.target.closest('.leaflet-marker-icon, .search-container')) return;
-    if (app.mapUtils?.groupJustOpened() || app.nearbyHeader?.circle?.contains(e.latlng)) return;
-    const code = selected(), outside = !!code && !!shapes[code] && !contains(shapes[code], e.latlng);
-    const group = outside ? null : areaAt(e.latlng);
-    const act = outside ? () => stepUp(code) : group && group.code !== code ? () => open(group) : null;
-    if (act) waiting = setTimeout(act, deps.touch ? 0 : deps.delay);   // mit Maus: erst wenn kein Doppelklick folgt
+    if (e.closedPopup || !free(e) || Date.now() - acted < deps.delay) return;
+    const { group, up } = targetAt(e.latlng);
+    if (!group && !up) return;
+    acted = Date.now();
+    // Sofort wirken; ein Doppelklick darf die Fahrt nicht mit seinem Zoom durchkreuzen
+    if (!deps.touch && map.doubleClickZoom.enabled()) { map.doubleClickZoom.disable(); setTimeout(() => map.doubleClickZoom.enable(), 2 * deps.delay); }
+    if (up) stepUp(up); else open(group);
   });
+  // Am Finger muss auf einen zweiten Tipp gewartet werden (Doppeltippen zoomt): die Fläche antwortet trotzdem sofort
+  if (deps.touch) map.on('click', (/** @type {any} */ e) => {
+    if (!free(e)) return;
+    const { group } = targetAt(e.latlng);
+    if (group) { highlight(codesOf(group)); announce(group.code, nameOf(group), group.latlng); }
+  });
+  map.on('zoomstart', () => { highlight([]); announce(); });
   if (!deps.touch) {
     let flying = false;   // während der Kartenfahrt bleibt alles ruhig
-    map.on('zoomstart', () => { flying = true; highlight([]); announce(); });
+    map.on('zoomstart', () => { flying = true; });
     map.on('zoomend', () => { flying = false; });
     map.on('mousemove', (/** @type {any} */ e) => {
       const icon = e.originalEvent.target.closest('.leaflet-marker-icon');
       if (!ready() || flying || icon?.classList.contains('regio-marker')) return;
-      const group = icon ? undefined : areaAt(e.latlng);   // über Pin oder Kreis gehört die Maus ihm
+      const group = icon ? undefined : targetAt(e.latlng).group;   // über Pin oder Kreis gehört die Maus ihm
       highlight(group ? codesOf(group) : []);
       announce(group?.code, group && nameOf(group), group?.latlng);
     });
@@ -366,7 +409,8 @@ export async function initRegions(app, deps) {
   /** Was die Cluster-Gruppe gerade zeichnet (Kreise und Pins) als belegte Rechtecke */
   const drawn = () => app.clusterGroup._featureGroup.getLayers().map(l => {
     const { iconSize: [w, h], iconAnchor: [ax, ay] = [w / 2, h / 2] } = (l._iconObj ?? l.options.icon).options, p = map.latLngToContainerPoint(l.getLatLng());   // Kreise: _iconObj
-    return { x: p.x - ax + w / 2, y: p.y - ay + h / 2, w, h };
+    const scale = l.getAllChildMarkers ? CLUSTER_SCALE : 1;   // Kreise sind hier kleiner gezeichnet
+    return { x: p.x - ax + w / 2, y: p.y - ay + h / 2, w: w * scale, h: h * scale };
   });
 
   /** Der Kartenrand zählt auch als belegt, sonst wichen Marken aus dem Bild hinaus */
@@ -403,9 +447,10 @@ export async function initRegions(app, deps) {
   }
   let shaded;
 
+  let last = '';
   function render() {
     if (!ready()) {
-      items = [];
+      items = []; last = '';
       layer.clearLayers(); leads.clearLayers(); outline([]); shade(undefined); highlight([]);
       map.getContainer().classList.remove('regio-on');
       return;
@@ -413,11 +458,17 @@ export async function initRegions(app, deps) {
     const level = entered();
     const on = map.getZoom() < CLUSTERS_FROM || (!!level && level !== 'EU' && map.getZoom() <= borders([level]).zoom + 0.5);   // kleine Länder passen erst nah ganz hinein
     map.getContainer().classList.toggle('regio-on', on);
+    map.getContainer().style.setProperty('--regio-cluster', String(CLUSTER_SCALE));
+    // Mehrere Anlässe je Fahrt: gleiche Ansicht, gleiche Pins und Treffer = nichts neu zu rechnen
+    const occupied = on ? [...drawn(), ...walls()] : [], spaces = on ? shown() : [];
+    const now = JSON.stringify([map.getZoom(), map.getCenter(), level, app.i18n.currentLang, selected(), spaces.map(s => s.ID), occupied.map(o => [Math.round(o.x), Math.round(o.y), o.w])]);
+    if (now === last) return;
+    last = now;
     layer.clearLayers();
     markers.clear();
     announce();
     highlight([]);
-    const within = (code, x, y) => contains(shapes[code], map.containerPointToLatLng([x, y]));
+    const within = (code, x, y) => { const at = map.containerPointToLatLng([x, y]); return boxOf(code).contains(at) && contains(shapes[code], at); };
     const shape = {
       area: group => {
         if (group.europe || !shapes[group.code]) return null;
@@ -429,10 +480,11 @@ export async function initRegions(app, deps) {
       outside: (group, { x, y, w, h }) => !group.europe && !!shapes[group.code]
         && [[0, 0], [-w / 2, -h / 2], [w / 2, -h / 2], [-w / 2, h / 2], [w / 2, h / 2], [0, -h / 2], [0, h / 2]].every(([dx, dy]) => !within(group.code, x + dx, y + dy)),
     };
-    items = on ? layoutOf(groupsOf(shown(), deps.countries), latlng => map.latLngToContainerPoint(latlng), [...drawn(), ...walls()], level, shape) : [];
+    items = on ? layoutOf(groupsOf(spaces, deps.countries), latlng => map.latLngToContainerPoint(latlng), occupied, level, shape) : [];
     leads.clearLayers();
-    for (const item of items) if (item.anchor) leads.addLayer(arrow(item.anchor, item));
-    for (const item of items) { const pin = marker(item); markers.set(item.group.code, pin); layer.addLayer(pin); }
+    const own = selected(), marked = items.filter(item => item.group.code !== own);   // die gewählte Fläche braucht keine Marke mehr
+    for (const item of marked) if (item.anchor) leads.addLayer(arrow(item.anchor, item));
+    for (const item of marked) { const pin = marker(item); markers.set(item.group.code, pin); layer.addLayer(pin); }
     const chosen = searchFilter.circle?.mark?.code;
     shade(selected());
     outline([...items.flatMap(({ group }) => group.codes ?? [group.code.split('-')[0], group.code]), ...(chosen ? [chosen] : [])]);
@@ -444,6 +496,7 @@ export async function initRegions(app, deps) {
   app.clusterGroup.on('animationend', redraw);   // erst dann stehen die neuen Kreise allein
   document.addEventListener('filterResultsChanged', redraw);
   document.addEventListener('languageChanged', redraw);
+  window.addEventListener('resize', redraw);
   /** An oder aus: Daten holen, dann Karte und Filterzeile neu */
   async function toggle() {
     if (deps.enabled()) await load();
