@@ -1,18 +1,18 @@
 // @ts-check
 // smooth-zoom.js — Mausrad und Trackpad zoomen stufenlos (Bild für Bild) statt in Stufen (lazy aus map.js; bis dahin zoomt Leaflet in Stufen).
-// Die Kreise gruppieren schon während der Bewegung neu, je erreichter Stufe. Nutzt interne Funktionen (Leaflet 1.9.4: _stop, _moveStart, _move, _moveEnd; markercluster: _zoomEnd): bei einem Update prüfen.
+// Die Kreise gruppieren dabei unterwegs neu (map-clusters.js). Nutzt interne Funktionen (Leaflet 1.9.4: _stop, _moveStart, _move, _moveEnd): bei einem Update prüfen.
 
 const PX_PER_LEVEL = 120;        // eine Mausrad-Raste (≈ 100 px) ≈ 0,8 Stufen
 const PINCH_PX_PER_LEVEL = 60;   // Spreizen auf dem Trackpad: kommt als Rad mit ctrlKey und kleinen Werten
 const MAX_STEP_PX = 240;         // ein einzelnes Ereignis springt nie weiter als zwei Stufen
 const EASE_MS = 60;              // so weich läuft die Karte dem Ziel nach
 
-/** Steht die Karte fest (eingebetteter Hintergrund), bleibt sie es. @param {{ map: any, zoomManager: any, clusterGroup: any }} app */
-export function initSmoothZoom({ map, zoomManager, clusterGroup }) {
+/** Steht die Karte fest (eingebetteter Hintergrund), bleibt sie es. @param {{ map: any, zoomManager: any }} app */
+export function initSmoothZoom({ map, zoomManager }) {
   if (!map.scrollWheelZoom.enabled()) return;
   map.scrollWheelZoom.disable();
   zoomManager.setZoomSnap(0);   // sonst rundet der nächste setView die Zwischenstufe weg
-  let target = 0, frame = 0, last = 0, level = 0;
+  let target = 0, frame = 0, last = 0;
   let anchor = /** @type {any} */ (null), latlng = /** @type {any} */ (null), own = /** @type {any} */ (null);
 
   const container = map.getContainer();
@@ -32,7 +32,6 @@ export function initSmoothZoom({ map, zoomManager, clusterGroup }) {
     const offset = anchor.subtract(map.getSize().divideBy(2));   // der Punkt unter der Maus bleibt stehen
     map._move(map.unproject(map.project(latlng, zoom).subtract(offset), zoom), zoom);
     own = { zoom: map.getZoom(), center: map.getCenter() };
-    if (Math.round(zoom) !== level) { level = Math.round(zoom); clusterGroup?._zoomEnd(); }   // Kreise teilen/verschmelzen unterwegs
     frame = requestAnimationFrame(step);
     if (done) finish();
   };
@@ -46,7 +45,7 @@ export function initSmoothZoom({ map, zoomManager, clusterGroup }) {
     const begin = !frame;
     if (begin) {
       map._stop();
-      target = map.getZoom(); level = Math.round(target); own = null; last = 0;
+      target = map.getZoom(); own = null; last = 0;
       container.classList.add('smooth-zooming');
       map._moveStart(true, false);
     }

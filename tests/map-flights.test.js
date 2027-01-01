@@ -24,3 +24,11 @@ test('die Fahrten des ZoomManagers warten auf das Zeichnen', () => {
   assert.match(source, /flyToArea\([^)]*\) \{[\s\S]{0,200}?this\.fly\(/s);
   assert.match(source, /this\._whenPainted\([\s\S]*?executeThreeFrameZoom\(markersToZoom\)/);
 });
+
+// Neugruppieren unterwegs: EINE Stelle für jede Bewegung, sonst springen die Kreise auf einem Weg erst am Ende um
+test('Kreise gruppieren nur an einer Stelle neu: map-clusters.js am „zoom“ der Karte', () => {
+  const dir = new URL('../js/map/', import.meta.url);
+  const calls = readdirSync(dir).filter(f => f.endsWith('.js') && readFileSync(new URL(f, dir), 'utf8').includes('_zoomEnd()'));
+  assert.deepEqual(calls, ['map-clusters.js']);
+  assert.match(readFileSync(new URL('map-clusters.js', dir), 'utf8'), /map\.on\('zoom', [^\n]*_zoomEnd\(\)/);
+});

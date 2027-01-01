@@ -125,7 +125,7 @@ const init = async () => {
 
     initApp({ map, json: appContext.locations, allMarkers: getAllMarkers(), zfill });
     new RoutingManager(appContext.searchFilter, appContext.searchHeader, appContext.locations);
-    initGestures(map, appContext.clusterGroup);
+    initGestures(map);
     initMapButtons(map);
     loadExtrasWhenIdle();
   } catch (error) {
