@@ -45,18 +45,20 @@ test('jeden Wert, den das Formular zur Auswahl stellt, nimmt das Admin-Feld an',
   }
 });
 
-test('ein Häkchen je Zeile: Paare gemeinsam, abgewählt gesperrt, rot nur wenn Eingesendetes wegfiele, leeres Pflichtfeld fest', async () => {
+test('ein Häkchen je Zeile: Paare gemeinsam, abgewählt gesperrt, rot nur wenn Eingesendetes wegfiele, leeres Pflichtfeld ohne Häkchen', async () => {
   const got = await page.evaluate(async base => {
     const rows = await import(`${base}/admin/rows.js`);
     const make = (key, today, value, sent = false) => rows.editRow({ key, title: key, today, value, sent });
     const list = [make('street', 'Am Kai', 'Am Kai'), make('number', '12', '14'), make('lat', '53', '54', true), make('long', '10', '10'), make('plz', '', '20457')];
     const trs = rows.withPairs(list.map(r => r.tr));
     document.body.appendChild(document.createElement("table")).append(...trs);   // nur eingehängt löst ein Klick `change` aus
-    const state = () => Object.fromEntries(list.map(r => [r.key, { checked: r.include.checked, inert: r.tr.querySelector('.inp').inert, red: r.tr.classList.contains('dropped'), locked: r.include.disabled }]));
+    const state = () => Object.fromEntries(list.map(r => [r.key, { checked: r.include.checked, inert: r.tr.querySelector('.inp').inert, red: r.tr.classList.contains('dropped'), box: !r.include.closest('label').hidden }]));
     for (const i of [0, 2, 4]) trs[i].querySelector('.inc input').click();
     return state();
   }, site.url);
-  for (const key of ['street', 'number']) assert.deepEqual(got[key], { checked: false, inert: true, red: false, locked: false }, key);
-  for (const key of ['lat', 'long']) assert.deepEqual(got[key], { checked: false, inert: true, red: true, locked: false }, key);
-  assert.deepEqual(got.plz, { checked: true, inert: false, red: false, locked: true });
+  for (const key of ['street', 'number']) assert.deepEqual(got[key], { checked: false, inert: true, red: false, box: true }, key);
+  for (const key of ['lat', 'long']) assert.deepEqual(got[key], { checked: false, inert: true, red: true, box: true }, key);
+  assert.deepEqual(got.plz, { checked: true, inert: false, red: false, box: false });
+  // neuer Space (`check: false`, wie Einsendungen und Kandidaten): gar keine Häkchen
+  assert.equal(await page.evaluate(async base => (await import(`${base}/admin/rows.js`)).editRow({ key: 'name', title: 'Name', today: '', value: 'x', space: false, check: false }).tr.querySelector('.inc input'), site.url), null);
 });
