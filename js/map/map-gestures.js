@@ -8,8 +8,8 @@ const ZOOM_STEP = 2 / 3;
 const DRAG_PX_PER_LEVEL = 128;   // wie MapLibre
 const DRAG_START_PX = 8;         // darunter ist es noch ein Doppeltippen
 
-/** @param {any} map */
-export function initGestures(map) {
+/** @param {any} map @param {any} [clusterGroup] */
+export function initGestures(map, clusterGroup) {
   const onSingleTap = singleTap(map.getContainer());
   map.on('click', (/** @type {any} */ e) => {
     // Touch: Leaflets Tap-Helper meldet den Klick am Karten-Container, nicht am Pin → prüfen, ob gerade ein Pin getippt wurde (dessen Klick kommt immer zuerst)
@@ -28,7 +28,7 @@ export function initGestures(map) {
   map.on('contextmenu', (/** @type {any} */ e) => { if (isEmptyMap(e, '.leaflet-marker-icon')) clearStickyPopup(); });
   if (isTouch()) {
     zoomOnDoubleTap(map);
-    zoomOnTapDrag(map);
+    zoomOnTapDrag(map, clusterGroup);
   }
 }
 
@@ -97,10 +97,10 @@ function zoomOnDoubleTap(map) {
   }, { passive: true });
 }
 
-/** Zweiter Tipp bleibt liegen und zieht: Der Punkt darunter bleibt stehen, die Karte verschiebt sich nicht @param {any} map */
-function zoomOnTapDrag(map) {
+/** Zweiter Tipp bleibt liegen und zieht: Der Punkt darunter bleibt stehen, die Karte verschiebt sich nicht @param {any} map @param {any} [clusterGroup] */
+function zoomOnTapDrag(map, clusterGroup) {
   const container = map.getContainer();
-  let tapStart = 0, tapEnd = 0, frame = 0, next = 0;
+  let tapStart = 0, tapEnd = 0, frame = 0, level = 0, next = 0;
   /** @type {{ y: number, point: any, zoom: number, offset: any, latlng: any, dragging: boolean, moving: boolean } | null} */
   let gesture = null;
 
@@ -108,6 +108,7 @@ function zoomOnTapDrag(map) {
     frame = 0;
     if (!gesture) return;
     map._move(map.unproject(map.project(gesture.latlng, next).subtract(gesture.offset), next), next);
+    if (Math.round(next) !== level) { level = Math.round(next); clusterGroup?._zoomEnd(); }   // Kreise teilen/verschmelzen unterwegs
   };
   const finish = () => {
     if (!gesture) return;
@@ -141,6 +142,7 @@ function zoomOnTapDrag(map) {
       gesture.zoom = map.getZoom();
       gesture.offset = gesture.point.subtract(map.getSize().divideBy(2));
       gesture.latlng = map.containerPointToLatLng(gesture.point);
+      level = Math.round(gesture.zoom);
       container.classList.add('smooth-zooming');
       map._moveStart(true, false);
     }

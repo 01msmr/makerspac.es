@@ -149,9 +149,6 @@ export function initClusters(leafletMap) {
   map.addLayer(clusterGroup);
   appContext.clusterGroup = clusterGroup;
   clusterGroup._featureGroup.on('layeradd', (/** @type {any} */ e) => { shrink(e.layer); shrinkSoon(); if (faded) requestAnimationFrame(paintFocus); });   // sofort: ein neuer Pin erscheint gleich in seiner Größe
-  // Kreise teilen/verschmelzen schon unterwegs, je erreichter Stufe — für JEDE Bewegung (Fahrt, Mausrad, Spreizen): sonst schoben sich beim
-  // Herauszoomen alle alten Kreise zusammen und sprangen erst am Ende in einem Bild um. Interna von markercluster (_zoom, _zoomEnd): bei einem Update prüfen.
-  map.on('zoom', () => { if (Math.round(map.getZoom()) !== clusterGroup._zoom) clusterGroup._zoomEnd(); });
   map.on('zoomend moveend', shrinkCrowded);
   map.on('moveend', () => { leaveFocusOnMove(); healSoon(); });
   map.on('popupclose', () => { if (faded) requestAnimationFrame(paintFocus); });   // das Symbol wird dabei neu gesetzt
