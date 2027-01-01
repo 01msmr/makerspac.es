@@ -5,7 +5,7 @@
 export const CLUSTERS_FROM = 8;   // ab dieser Zoomstufe keine Marken mehr, nur Kreise und Pins
 /** Länder, deren Regionen Buchstaben-Kürzel haben (Österreichs AT-1 … AT-9 sagen nichts: dort bleibt die Flagge) */
 const WITH_STATES = new Set(['DE', 'CH']);
-const HEIGHT = 22, BADGE = 32, DIGIT = 8, PILL = 14, MAX_OVERLAPS = 1, CLOSEST = 11;
+const HEIGHT = 22, BADGE = 32, DIGIT = 8, PILL = 14, MAX_OVERLAPS = 1, GAP = 2, RINGS = 4, CLOSEST = 11;
 
 /** Spaces → je Land und je Region ein Eintrag (Mitte = Mittel der Orte) @param {any[]} spaces @param {Record<string, { code: string }>} countryCodes */
 export function groupsOf(spaces, countryCodes) {
@@ -23,27 +23,44 @@ export function groupsOf(spaces, countryCodes) {
 }
 
 const width = group => BADGE + PILL + String(group.spaces.length).length * DIGIT;
-const overlap = (a, b) => Math.abs(a.x - b.x) < (width(a.group) + width(b.group)) / 2 && Math.abs(a.y - b.y) < HEIGHT;
+
+/** Freier Abstand zweier Rechtecke (Mitte, Breite, Höhe); negativ = sie überdecken sich */
+const gap = (a, b) => Math.max(Math.abs(a.x - b.x) - (a.w + b.w) / 2, Math.abs(a.y - b.y) - (a.h + b.h) / 2);
+const DIRECTIONS = [[0, -1], [-1, 0], [0, 1], [1, 0], [-1, -1], [-1, 1], [1, -1], [1, 1]];
+
+/** Nächste freie Stelle um den eigenen Ort; gibt es in einem Ring mehrere, die mit dem meisten Platz @param {any} box @param {any[]} taken */
+function freeSpot(box, taken) {
+  const clearance = at => taken.reduce((least, other) => Math.min(least, gap(at, other)), Infinity);
+  let best = { ...box, room: clearance(box) };
+  for (let ring = 1; ring <= RINGS && best.room < GAP; ring++) {
+    for (const [dx, dy] of DIRECTIONS) {
+      const at = { ...box, x: box.x + dx * ring * (box.w / 2), y: box.y + dy * ring * (box.h / 2 + 4) };
+      const room = clearance(at);
+      if (room > best.room) best = { ...at, room };
+    }
+  }
+  return best;
+}
 
 /**
- * Was bei diesem Maßstab steht: je Land seine Regionen, wenn sie Platz haben, sonst die höhere Ebene (das Land); einzelne Überschneidungen werden auseinandergeschoben.
+ * Was bei diesem Maßstab steht: je Land seine Regionen, wenn sie Platz haben, sonst die höhere Ebene (das Land). Keine Marke verdeckt einen Kreis,
+ * einen Pin oder eine andere Marke, solange in der Nähe Platz ist.
  * @param {ReturnType<typeof groupsOf>} countries @param {(latlng: number[]) => { x: number, y: number }} project
+ * @param {{ x: number, y: number, w: number, h: number }[]} [obstacles] Kreise und Pins (Mitte, Breite, Höhe)
  */
-export function layoutOf(countries, project) {
-  const at = group => { const { x, y } = project(group.latlng); return { group, x, y }; };
+export function layoutOf(countries, project, obstacles = []) {
+  const at = group => { const { x, y } = project(group.latlng); return { group, x, y, w: width(group), h: HEIGHT }; };
   const items = countries.flatMap(country => {
     const states = country.states.map(at);
-    const crowded = states.reduce((n, a, i) => n + states.slice(i + 1).filter(b => overlap(a, b)).length, 0) > MAX_OVERLAPS;
+    const crowded = states.reduce((n, a, i) => n + states.slice(i + 1).filter(b => gap(a, b) < 0).length, 0) > MAX_OVERLAPS;
     return states.length && !crowded ? states : [at(country)];
   });
-  for (let round = 0; round < 4; round++) {
-    items.forEach((a, i) => items.slice(i + 1).forEach(b => {
-      if (!overlap(a, b)) return;
-      const push = (HEIGHT - Math.abs(a.y - b.y)) / 2 + 1, [top, bottom] = a.y <= b.y ? [a, b] : [b, a];
-      top.y -= push; bottom.y += push;
-    }));
-  }
-  return items;
+  const taken = [...obstacles];
+  return items.sort((a, b) => b.group.spaces.length - a.group.spaces.length).map(item => {
+    const spot = freeSpot(item, taken);
+    taken.push(spot);
+    return spot;
+  });
 }
 
 /**
@@ -114,15 +131,22 @@ export async function initRegions(app, deps) {
     return m;
   }
 
+  /** Was die Cluster-Gruppe gerade zeichnet (Kreise und Pins) als belegte Rechtecke */
+  const drawn = () => app.clusterGroup._featureGroup.getLayers().map(l => {
+    const { iconSize: [w, h], iconAnchor: [ax, ay] = [w / 2, h / 2] } = (l._iconObj ?? l.options.icon).options, p = map.latLngToContainerPoint(l.getLatLng());   // Kreise: _iconObj
+    return { x: p.x - ax + w / 2, y: p.y - ay + h / 2, w, h };
+  });
+
   function render() {
     const on = map.getZoom() < CLUSTERS_FROM && !searchFilter.circle;   // in einem Kreis bzw. einer Region: die gewohnten Pins
     map.getContainer().classList.toggle('regio-on', on);
     layer.clearLayers();
     highlight(null);
-    if (on) for (const item of layoutOf(groupsOf(shown(), deps.countries), latlng => map.latLngToContainerPoint(latlng))) layer.addLayer(marker(item));
+    if (on) for (const item of layoutOf(groupsOf(shown(), deps.countries), latlng => map.latLngToContainerPoint(latlng), drawn())) layer.addLayer(marker(item));
   }
 
   map.on('zoomend', render);
+  app.clusterGroup.on('animationend', render);   // erst dann stehen die neuen Kreise allein
   document.addEventListener('filterResultsChanged', () => requestAnimationFrame(render));
   document.addEventListener('languageChanged', () => requestAnimationFrame(render));
   render();

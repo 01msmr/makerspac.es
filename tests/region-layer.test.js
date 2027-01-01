@@ -15,9 +15,12 @@ test('Regionen nur, wenn sie Platz haben, sonst das Land; Österreich bleibt bei
   assert.deepEqual(codes(1), ['AT', 'DE']);
 });
 
-test('was sich dann noch überschneidet, wird auseinandergeschoben', () => {
-  const [a, b] = layoutOf(groupsOf(spaces, COUNTRY), () => ({ x: 0, y: 0 }));
-  assert.ok(Math.abs(a.y - b.y) >= 22);
+test('Marken weichen einander, Kreisen und Pins aus, zur Seite mit dem meisten Platz', () => {
+  const free = (a, b) => Math.abs(a.x - b.x) >= (a.w + b.w) / 2 || Math.abs(a.y - b.y) >= (a.h + b.h) / 2;
+  const circle = { x: 0, y: 0, w: 52, h: 52 }, above = { x: 0, y: -40, w: 60, h: 30 };
+  const placed = layoutOf(groupsOf(spaces, COUNTRY), () => ({ x: 0, y: 0 }), [circle, above]);
+  for (const mark of placed) for (const other of [circle, above, ...placed.filter(p => p !== mark)]) assert.ok(free(mark, other), `${mark.group.code} verdeckt`);
+  assert.ok(placed[0].y >= 0 || placed[0].x !== 0, 'nicht dorthin, wo schon etwas liegt');
 });
 
 test('Flaggen kommen aus libs/flag-icons, nie selbst gemalt', () => {
