@@ -10,6 +10,9 @@ const TILES_VERSION = 'v1'; // Kartenkacheln unabhängig von VERSION: ein Deploy
 const CACHE_STATIC = `ms-static-${VERSION}`;
 const CACHE_DATA = `ms-data-${VERSION}`;
 const CACHE_TILES = `ms-tiles-${TILES_VERSION}`;
+const TILES_MAX = 300;   // grob 40–100 MB (eine Kachel hat 130–800 KB); ohne Grenze wuchs der Cache mit jedem Ausschnitt, und bei vollem Speicher verwirft der Browser alles der Seite
+const TILE_PATH = /\/\d+\/\d+\/\d+\.(pbf|png)$/;   // …/z/x/y — nicht die Schriften (…/0-255.pbf)
+let newTiles = 0;
 
 const STATIC_ASSETS = [
   // HTML
@@ -212,20 +215,10 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
   const path = url.pathname;
 
-  // 1a. MapLibre Style-JSON → SWR (bleibt aktuell, Karte startet offline sofort)
-  //     MapLibre Vector Tiles → Cache-First (ändert sich selten, Bandbreite schonen)
-  if (url.hostname.includes('tiles.openfreemap.org')) {
-    if (url.pathname.startsWith('/styles/')) {
-      event.respondWith(staleWhileRevalidate(request, CACHE_TILES));
-    } else {
-      event.respondWith(cacheFirst(request, CACHE_TILES));
-    }
-    return;
-  }
-
-  // 1b. OSM Raster Tiles (Fallback für Low-Memory / kein WebGL) → Cache-First
-  if (url.hostname === 'tile.openstreetmap.org') {
-    event.respondWith(cacheFirst(request, CACHE_TILES));
+  // 1. Kartenserver (Vektor: openfreemap, Raster-Rückfall: OSM): Kacheln → Cache-First mit Obergrenze (ihre Adresse nennt den Stand, sie ändern
+  //    sich nie). Alles andere (Stil, Kachelverzeichnis /planet, Schriften) → SWR: /planet nennt den neuen Kartenstand, Cache-First fror ihn ein.
+  if (url.hostname.includes('tiles.openfreemap.org') || url.hostname === 'tile.openstreetmap.org') {
+    event.respondWith(TILE_PATH.test(path) ? tileFirst(request) : staleWhileRevalidate(request, CACHE_TILES));
     return;
   }
 
@@ -280,6 +273,21 @@ async function cacheFirst(request, cacheName) {
     return response;
   }
   return await caches.match(request) ?? response ?? Response.error();
+}
+
+async function tileFirst(request) {
+  const cache = await caches.open(CACHE_TILES);
+  const cached = await cache.match(request);
+  if (cached) return cached;
+  const response = await cacheFirst(request, CACHE_TILES);
+  if (newTiles++ % 50 === 0) trimTiles(cache).catch(() => {});   // nicht je Kachel: keys() liest alle Einträge
+  return response;
+}
+
+/** Die ältesten Kacheln über der Grenze löschen (keys() liefert in Ablage-Reihenfolge) */
+async function trimTiles(cache) {
+  const tiles = (await cache.keys()).filter(r => TILE_PATH.test(new URL(r.url).pathname));
+  await Promise.all(tiles.slice(0, Math.max(0, tiles.length - TILES_MAX)).map(r => cache.delete(r)));
 }
 
 async function networkFirst(request, cacheName) {
