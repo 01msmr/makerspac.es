@@ -1,7 +1,7 @@
 // tests/browser/admin-rows.test.js — der Durchlauf durch die ECHTEN Eingabefelder des Admin (ohne Anmeldung und GitHub: nur die Module der Seite)
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { launch, openPage, serve, DESKTOP } from './_site.js';
+import { launch, openPage, serve, DESKTOP, REPO } from './_site.js';
 import { planAdd, planUpdate } from '../../tools/lib/submission.js';
 import { COUNTRIES, WEEKDAYS, TIMES } from '../../js/shared/space-fields.js';
 import { SPACE_STYLES } from '../../js/search/filter-config.js';
@@ -9,7 +9,7 @@ import { TODAY, SENT, OLD, ENTRY, body, assertArrived } from '../_submission.js'
 
 let browser, site, page;
 before(async () => {
-  [browser, site] = await Promise.all([launch(), serve()]);
+  [browser, site] = await Promise.all([launch(), serve(REPO)]);   // immer die Quellen: die gebaute Fassung hat diese Module nur gebündelt
   page = await openPage(browser, site.url, DESKTOP, { hash: 'admin/' });
 });
 after(async () => { await browser?.close(); site?.close(); });
