@@ -27,6 +27,20 @@ export function initMeasure({ map }, without = '') {
   watch(document.getElementById('suggestions-dropdown'), 'Liste', true);
   if (off.includes('pins')) map.getPane('markerPane').style.opacity = '0';   // durchsichtig, aber antippbar: Kreise zoomen weiter
 
+  // Finger und Rollen: sonst sieht man nicht, ob nebenbei bedient wurde
+  for (const [type, name] of [['touchmove', 'Finger'], ['scroll', 'Rollen']]) document.addEventListener(type, () => note(name), { capture: true, passive: true });
+
+  /** Was der Browser gerade selbst bewegt (CSS-Animationen und -Übergänge), je Name und Ziel */
+  const moving = () => {
+    /** @type {Record<string, number>} */ const names = {};
+    for (const a of /** @type {any[]} */ (document.getAnimations())) {
+      if (a.playState !== 'running') continue;
+      const el = a.effect?.target, name = `${a.animationName || a.transitionProperty || 'Animation'} @ ${el?.id || el?.classList?.[0] || el?.nodeName}`;
+      names[name] = (names[name] || 0) + 1;
+    }
+    return Object.entries(names).slice(0, 6).map(([k, n]) => `${k}×${n}`).join(', ');
+  };
+
   // MapLibre kommt nach den Pins: bis dahin bei jeder Fahrt erneut versuchen
   /** @type {any} */ let gl = null;
   const hook = () => {
@@ -66,7 +80,7 @@ export function initMeasure({ map }, without = '') {
     run.longest = Math.max(run.longest, dt);
     if (dt > SLOW_MS) {
       const what = Object.entries(events).map(([k, v]) => `${k} ${Math.round(v)}`).join(', ');
-      run.slow.push(`  ${Math.round(now - run.t0)} ms: ${Math.round(dt)} ms, Zoom ${map.getZoom().toFixed(2)} | ${what || '–'}`);
+      run.slow.push(`  ${Math.round(now - run.t0)} ms: ${Math.round(dt)} ms, Zoom ${map.getZoom().toFixed(2)} | ${what || '–'} | läuft: ${moving() || '–'}`);
     }
     events = {};
     if (now < run.ends) frame = requestAnimationFrame(tick);
