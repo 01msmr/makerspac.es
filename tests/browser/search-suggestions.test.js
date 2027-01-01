@@ -33,3 +33,17 @@ test('Handy und Tablet: Orte und Space-Namen ab Wortanfang; Desktop: keine Liste
   }
   assert.deepEqual(await suggestions(DESKTOP, word), []);
 });
+
+test('Gewählter Vorschlag schließt die Tastatur, Tippen nicht', async () => {
+  const name = spaces().find(s => s.name.length > 5).name;
+  const page = await openPage(browser, site.url, PHONE, { hash: '#/' });
+  await ready(page);
+  const bar = page.locator('#search-bar'), focused = () => bar.evaluate(el => document.activeElement === el);
+  await bar.tap();
+  await bar.pressSequentially(name);
+  assert.equal(await focused(), true, 'getippt: Tastatur bleibt');
+  await bar.evaluate(el => el.dispatchEvent(new Event('input', { bubbles: true })));   // so meldet Chrome die Wahl aus der <datalist>
+  assert.equal(await focused(), false);
+  assert.equal(await bar.inputValue(), name);
+  await page.context().close();
+});
