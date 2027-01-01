@@ -1,8 +1,8 @@
 // region-layer.js — Probe hinter ?regio=1 bzw. /regio: weit draußen zeigen Länder (Flagge) und Regionen (Kürzel, ISO 3166-2) ihre Anzahl
-// statt der Kreise; ab CLUSTERS_FROM gelten die gewohnten Kreise und Pins. Ein Tipp ist ein Filter wie Kreis oder Land.
+// über den gewohnten Kreisen und Pins; ab CLUSTERS_FROM stehen nur noch diese. Ein Tipp ist ein Filter wie Kreis oder Land.
 // Ohne den Schalter wird die Datei nie geladen. Keine Importe: alles kommt als `deps`, sonst zerschnitte der Bau das Startpaket.
 
-export const CLUSTERS_FROM = 8;   // ab dieser Zoomstufe wieder Kreise und Pins
+export const CLUSTERS_FROM = 8;   // ab dieser Zoomstufe keine Marken mehr, nur Kreise und Pins
 /** Länder, deren Regionen Buchstaben-Kürzel haben (Österreichs AT-1 … AT-9 sagen nichts: dort bleibt die Flagge) */
 const WITH_STATES = new Set(['DE', 'CH']);
 const HEIGHT = 22, BADGE = 32, DIGIT = 8, PILL = 14, MAX_OVERLAPS = 1, CLOSEST = 11;
@@ -49,14 +49,13 @@ export function layoutOf(countries, project) {
 /**
  * @param {any} app appContext, Phase „app“
  * @param {{ countries: Record<string, { code: string }>, css: Promise<unknown>, touch: boolean, recordStep: (map: any, enter: () => void, undo?: () => void) => void,
- *   pinsOnlyBelow: (zoom: number) => void, openGroup: (group: { latlngs: any[], ids: number[], mark: { html: string, name: string, code: string } }) => void }} deps
+ *   openGroup: (group: { latlngs: any[], ids: number[], mark: { html: string, name: string, code: string } }) => void }} deps
  */
 export async function initRegions(app, deps) {
   const map = app.map, searchFilter = app.searchHeader.searchFilter;
   const [names] = await Promise.all([fetch('data/region-names.json').then(r => r.json()), deps.css]);
   map.createPane('regions').style.zIndex = '650';   // über den Pins (600)
   map.createPane('regionShape').style.zIndex = '450';   // Grenze: über der Karte, unter Schein und Pins
-  deps.pinsOnlyBelow(CLUSTERS_FROM);
   const layer = L.layerGroup().addTo(map);
 
   const nameOf = group => (group.country ? app.i18n.get(`countries.${group.country}`) || group.country

@@ -1,6 +1,6 @@
 /* layer:app */
 @layer app {
-/* Probe ?regio=1 (js/map/region-layer.js): Länder- und Regionenmarken statt der Kreise; Flaggen aus libs/flag-icons */
+/* Probe ?regio=1 (js/map/region-layer.js): Länder- und Regionenmarken über Kreisen und Pins; Flaggen aus libs/flag-icons */
 .regio-shape { stroke: none; fill: var(--space-hover-fill); fill-opacity: var(--op-faint); }
 .regio-pin { position: absolute; display: flex; width: max-content; transform: translate(-50%, -50%); filter: drop-shadow(var(--shadow-s)); cursor: pointer; }
 .regio-pin .regio-badge { box-sizing: border-box; width: 32px; height: 22px; background-size: cover; border: 1px solid var(--text-color); }
