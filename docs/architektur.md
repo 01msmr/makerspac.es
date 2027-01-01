@@ -231,6 +231,8 @@ PLZ und Hausnummer sind Text; zulässige Formate je Land in `shared/place.js` (`
 
 Suche nach Orten: `build-spaces.js` hängt jedem Space `cityAlt` an (`tools/lib/city-alt.js`: andere Schreibweisen aus der Ortstabelle `data/plz.json`: „Danzig“, „Munich“); `foldText` (`shared/place.js`) lässt beim Vergleich Akzente weg.
 
+Regionen: `build-spaces.js` hängt Spaces in DE, AT und CH `region` an (ISO 3166-2, z. B. `DE-BE`) aus der PLZ. Tabelle und Namen (Unicode CLDR, Release in `CLDR_RELEASE`, Lizenz Unicode-3.0) stehen eingecheckt in `data/regions.json`, erzeugt von Hand mit `node tools/build-regions.js`; GeoNames-Zugriff für beide Werkzeuge: `tools/lib/geonames.js`. Die Karte nutzt `region` noch nicht.
+
 ### Erzeugte Seiten (ADR-017)
 
 `tools/publish-live.sh` ruft `tools/build-pages.js` auf: aus `data/spaces-all.json` entstehen `/de/…` (deutsch) und `/en/…` (englisch), je Land, Stadt, Werkstatt und Space,

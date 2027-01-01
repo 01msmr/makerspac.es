@@ -33,10 +33,13 @@ if (enrichedCount > 0) {
 
 // Andere Schreibweisen des Orts für die Suche (GeoNames, aus der eingecheckten Ortstabelle): „PL Gdańsk“ → Danzig, Danzica …
 const { alias } = JSON.parse(readFileSync(path.join(ROOT, 'data', 'plz.json'), 'utf8'));
+// Region nach ISO 3166-2 aus der PLZ (eingecheckte Tabelle, tools/build-regions.js)
+const { plz: regionOf } = JSON.parse(readFileSync(path.join(ROOT, 'data', 'regions.json'), 'utf8'));
 const locations = merged.map(loc => {
   const code = COUNTRY_CODES[loc.loc?.country]?.toUpperCase();
   const cityAlt = code && loc.loc.city ? cityAltOf(alias, code, loc.loc.city) : [];
-  return cityAlt.length ? { ...loc, cityAlt } : loc;
+  const region = regionOf[code]?.[loc.loc?.plz];
+  return { ...loc, ...(cityAlt.length && { cityAlt }), ...(region && { region: `${code}-${region}` }) };
 });
 
 // Output-Verzeichnis anlegen

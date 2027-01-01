@@ -1,12 +1,10 @@
 // tools/build-plz.js — data/plz.json aus den GeoNames-PLZ-Dateien (CC BY 4.0, https://download.geonames.org/export/zip/) für das Feld „PLZ oder Ort“.
 // Von Hand bei Bedarf (selten): node tools/build-plz.js   — braucht `unzip`. Die Datei ist eingecheckt, damit das Veröffentlichen nicht an GeoNames hängt.
-import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import path from 'node:path';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { fold } from '../js/nearby/place-table.js';
 import { SUPPORTED_LANGS } from '../js/shared/i18n.js';
 import { COUNTRY } from '../js/shared/place.js';
+import { readGeonames } from './lib/geonames.js';
 import { isMain } from './lib/run.js';
 
 /** jedes Land mit einem Space (Kürzel wie bei GeoNames) */
@@ -60,24 +58,14 @@ export function aliasesOf(code, rows, cities, names) {
 }
 
 async function main() {
-  const dir = mkdtempSync(path.join(tmpdir(), 'plz-')), table = { alias: {} };
-  /** Datei aus einem GeoNames-Archiv */
-  const read = async (url, file) => {
-    const res = await fetch(`https://download.geonames.org/export/${url}`);
-    if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
-    const zip = path.join(dir, 'part.zip');
-    writeFileSync(zip, Buffer.from(await res.arrayBuffer()));
-    return execFileSync('unzip', ['-p', zip, file], { encoding: 'utf8', maxBuffer: 256 << 20 });
-  };
-  try {
-    const cities = await read('dump/cities15000.zip', 'cities15000.txt');
-    for (const code of countriesOf(JSON.parse(readFileSync(new URL('../locations.json', import.meta.url), 'utf8')))) {
-      table[code] = rowsOf(await read(`zip/${code}.zip`, `${code}.txt`));
-      const aliases = aliasesOf(code, table[code], cities, await read(`dump/alternatenames/${code}.zip`, `${code}.txt`));
-      Object.assign(table.alias, aliases);
-      console.log(code, table[code].length, 'Zeilen,', Object.keys(aliases).length, 'Orte mit anderen Schreibweisen');
-    }
-  } finally { rmSync(dir, { recursive: true, force: true }); }
+  const table = { alias: {} };
+  const cities = await readGeonames('dump/cities15000.zip', 'cities15000.txt');
+  for (const code of countriesOf(JSON.parse(readFileSync(new URL('../locations.json', import.meta.url), 'utf8')))) {
+    table[code] = rowsOf(await readGeonames(`zip/${code}.zip`, `${code}.txt`));
+    const aliases = aliasesOf(code, table[code], cities, await readGeonames(`dump/alternatenames/${code}.zip`, `${code}.txt`));
+    Object.assign(table.alias, aliases);
+    console.log(code, table[code].length, 'Zeilen,', Object.keys(aliases).length, 'Orte mit anderen Schreibweisen');
+  }
   writeFileSync(new URL('../data/plz.json', import.meta.url), JSON.stringify(table));
 }
 
