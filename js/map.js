@@ -115,8 +115,6 @@ async function createMarkers(spaces) {
 
 // ── Start ─────────────────────────────────────────────────────────────────
 
-const query = new URLSearchParams(location.search);   // sofort lesen: das Routing schreibt die Adresse später um
-
 const init = async () => {
   try {
     const i18nLoaded = i18n.load();   // nur die gewählte Sprache; die Karte wartet nicht darauf
@@ -130,7 +128,6 @@ const init = async () => {
     initGestures(map, appContext.clusterGroup);
     initMapButtons(map);
     loadExtrasWhenIdle();
-    if (query.has('messen')) (await import('./extras/measure.js')).initMeasure(appContext, query.get('ohne') ?? '');
   } catch (error) {
     console.error('⛔ A critical error occurred during app initialization:', error);
     loadMaplibreIfNeeded().catch(() => {}); // ohne Pins kommt das Gate nie → Kacheln trotzdem laden
