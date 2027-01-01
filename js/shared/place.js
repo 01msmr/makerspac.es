@@ -130,6 +130,19 @@ export function escapeHtml(text) {
 }
 
 /**
+ * Kopie eines Space für HTML-Vorlagen: alle eingesendeten Texte escaped (Popup, Liste, Embed bauen ihr HTML aus ihr — dort nie noch einmal
+ * escapen). Rechnen, Suchen und `textContent` nehmen den Space selbst.
+ * @template {Record<string, any>} T @param {T} space @returns {T}
+ */
+export function forHtml(space) {
+  const esc = value => (typeof value === 'string' ? escapeHtml(value) : value);
+  const all = object => object && Object.fromEntries(Object.entries(object).map(([key, value]) => [key, esc(value)]));
+  const loc = all(space.loc);
+  if (loc?.street) loc.street = all(space.loc.street);
+  return /** @type {T} */ ({ ...space, name: esc(space.name), style: esc(space.style), events: esc(space.events), link: all(space.link), loc });
+}
+
+/**
  * Größere Städte, etwa nach Einwohnern (ab rund 50.000): bekannt genug, um eine Gegend zu benennen. Neue Stadt mit einem Space → hier einreihen;
  * fehlt sie, heißt die Gruppe nur seltener nach ihr. Brandenburg fehlt mit Absicht (klingt nach dem Land). Kurzform wie `shortCity`.
  */

@@ -7,7 +7,7 @@ import { appContext } from '../shared/app-context.js';
 import { isWeeklyToday } from '../data/date-utils.js';
 import { isPhone, isTouch, reducedMotion } from '../shared/layout-mode.js';
 import { announce } from '../shared/keyboard.js';
-import { houseNumber } from '../shared/place.js';
+import { forHtml, houseNumber } from '../shared/place.js';
 import { connect, disconnect, glideRest } from '../map/connection-line.js';
 
 // listing-core.js - Gemeinsame Item-Darstellung, Navigation und Hover-Effekte
@@ -104,11 +104,12 @@ class ListingCore {
 
   /**
    * Erstellt ein einheitliches Listing-Item
-   * @param {MakerSpace} location
+   * @param {MakerSpace} space
    * @param {CreateItemOptions} [options]
    * @returns {HTMLElement} Das erstellte Item-Element
    */
-  createItem(location, options = {}) {
+  createItem(space, options = {}) {
+    const location = forHtml(space);   // alles Folgende geht ins HTML
     const {
       distance = null,
       distanceLine = false,
@@ -154,7 +155,7 @@ class ListingCore {
     // Zeile immer rendern (auch ohne Straße): Die Stadt steht in jedem Eintrag gleich, und das Phone-CSS blendet die erste Adresszeile aus —
     // ohne Straßenzeile wäre das die Stadt
     const street = /** @type {{ name?: string, number?: string, ext?: string }} */ (location.loc.street || {});
-    const streetText = AppConfig.escapeHtml(`${street.name || ''} ${houseNumber(street.number, street.ext)}`.trim());
+    const streetText = `${street.name || ''} ${houseNumber(street.number, street.ext)}`.trim();
     const streetHtml = showStreet ? `<div class="listing-item-details">${streetText || '&nbsp;'}</div>` : '';
 
     // Status icon placeholder (always rendered for consistent indentation)
@@ -174,7 +175,7 @@ class ListingCore {
     const html = `
       <div class="listing-item-content">
         <div class="listing-item-name">
-          <span class="${nameClass}">${styleIconHtml}${AppConfig.escapeHtml(location.name)}</span>
+          <span class="${nameClass}">${styleIconHtml}${location.name}</span>
           ${bookmarkIcon} <!-- Bookmark ist hier oben rechts -->
         </div>
         <div class="listing-item-address">
@@ -182,7 +183,7 @@ class ListingCore {
           <div class="listing-item-address-lines">
             ${streetHtml}
             <div class="listing-city-row">
-              <div class="listing-item-details listing-city-line"><span class="loc-plz">${flagHtml}${distanceLine && isPhone() ? '' : formattedPlz || ''}</span> <b class="loc-city">${AppConfig.escapeHtml(location.loc.city)}</b>${distanceLineHtml}</div>
+              <div class="listing-item-details listing-city-line"><span class="loc-plz">${flagHtml}${distanceLine && isPhone() ? '' : formattedPlz || ''}</span> <b class="loc-city">${location.loc.city}</b>${distanceLineHtml}</div>
               <span class="listing-id">#${location.ID}</span>
             </div>
           </div>

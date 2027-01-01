@@ -1,6 +1,7 @@
 import AppConfig, { popupPinMargin, popupAnchorY } from '../shared/config.js';
 import { appContext } from '../shared/app-context.js';
 import { isMobileUI, safeTop, isPhone, afterPaint } from '../shared/layout-mode.js';
+import { START } from './map-view.js';
 
 /** „/zoom“ im Suchfeld schaltet die Zoom-Anzeige (pure) */
 export const isZoomCommand = value => /^\/zoom$/i.test(String(value ?? '').trim());
@@ -773,7 +774,7 @@ class ZoomManager {
   handleEmptySearch() {
     if (this.previousZoomBounds) {
       this.previousZoomBounds = null;
-      this.fly(() => ({ center: new L.LatLng(51.0122995, 10.3995537), zoom: 7 }), 1.5);
+      this.fly(() => ({ center: new L.LatLng(START.lat, START.lng), zoom: START.zoom }), 1.5);
     }
   }
 

@@ -8,7 +8,7 @@ import AppConfig from '../shared/config.js';
 import { getWorkshopNames, workshopColumns } from '../data/workshop-types.js';
 import { isWeeklyToday } from '../data/date-utils.js';
 import { spaceAndMates, sharesRooms } from '../data/same-spot.js';
-import { houseNumber } from '../shared/place.js';
+import { forHtml, houseNumber } from '../shared/place.js';
 import { spaceState, statusColorVar, STATUS_ICONS } from '../shared/colours.js';
 import { SPACE_STYLES, STUDENTS_YOUTH, styleTextKey } from '../search/filter-config.js';
 
@@ -29,12 +29,13 @@ export function buildPopupHTML(location, opts = {}) {
 /**
  * Build the Leaflet popup HTML for a makerspace marker.
  * Aufbau: Was? = Name, darunter die Werkstätten · Wann/Wo? = weißes Feld mit zwei getrennten Links (Termin → Kalender, Adresse → Route) · Website.
- * @param {MakerSpace} location
+ * @param {MakerSpace} space
  * @param {{ bookmarkManager?: { createBookmarkIcon: (id: number, cls: string) => string } | null, editable?: boolean }} [opts]
  *   editable: Stift „Eintrag bearbeiten“ in der Titelzeile, hinter dem Namen (nur Hauptkarte; der Embed hat kein Overlay)
  * @returns {string}
  */
-function spaceBlock(location, opts = {}) {
+function spaceBlock(space, opts = {}) {
+  const location = forHtml(space);
   const { bookmarkManager = null, editable = false } = opts;
   const t = (key) => appContext.i18n ? appContext.i18n.t(key) : '';
 
@@ -99,7 +100,7 @@ function spaceBlock(location, opts = {}) {
       <div class="popup-body-grid">
         <div class="popup-style-cell">${styleIconHtml}</div>
         <div class="popup-title-row">
-          <a id="titleurl" href="${linkUrl}" target="_blank" title="${AppConfig.escapeHtml(location.name || '')}">
+          <a id="titleurl" href="${linkUrl}" target="_blank" title="${location.name || ''}">
             <h3 class="${nameClass}">
               ${statusIconHtml}${location.name || 'Unnamed Space'}
             </h3>

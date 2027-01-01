@@ -2,7 +2,7 @@
 
 import { isTouch } from '../shared/layout-mode.js';
 
-const START = { lat: 51.0122995, lng: 10.3995537, zoom: 7 };   // Deutschland; der Auto-Zoom übernimmt nach den Daten
+export const START = { lat: 51.0122995, lng: 10.3995537, zoom: 7 };   // Deutschland; der Auto-Zoom übernimmt nach den Daten
 
 /** @returns {any} die Leaflet-Karte auf #map */
 export function createMap() {

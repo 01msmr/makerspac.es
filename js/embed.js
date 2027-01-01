@@ -6,7 +6,7 @@ import AppConfig, { PIN_PATH, createLeafletIcon, POPUP_OFFSET, useEvenPopupWidth
 import { buildPopupHTML } from './map/popup-builder.js';
 import { getTileMode, loadMaplibreIfNeeded, loadTrimmedStyle, MAPLIBRE_STYLE_URL } from './map/tile-loader.js';
 import { isWeeklyToday } from './data/date-utils.js';
-import { COUNTRY, houseNumber } from './shared/place.js';
+import { COUNTRY, forHtml, houseNumber } from './shared/place.js';
 import { spaceState, statusColorVar, STATUS_ICONS } from './shared/colours.js';
 
 /** Text aus lang.json → embedMap.<key> */
@@ -248,7 +248,8 @@ class EmbedMapExtended {
     });
   }
 
-  createDropdownItem(space, isTarget) {
+  createDropdownItem(raw, isTarget) {
+    const space = forHtml(raw);   // alles Folgende geht ins HTML
     const state = spaceState(space);
     const statusIconHtml = state === 'none' ? `<i class="${STATUS_ICONS.unknown} door-icon-unknown" style="opacity:0"></i>` : `<i class="${STATUS_ICONS[state]} door-icon-${state}"></i>`;
     const statusClass = `space-${state.replace('none', 'default')}`;

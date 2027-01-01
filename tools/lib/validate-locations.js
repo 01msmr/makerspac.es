@@ -105,6 +105,8 @@ export function validateEntry(entry, index) {
       errors.push(`${loc}: "link" muss ein Objekt sein`);
     } else if (entry.link.url && typeof entry.link.url !== 'string') {
       errors.push(`${loc}: "link.url" muss ein String sein`);
+    } else if (entry.link.url && !/^https?:\/\//i.test(entry.link.url)) {
+      errors.push(`${loc}: "link.url" muss mit http:// oder https:// beginnen`);
     }
   }
 

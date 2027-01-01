@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { planAdd, planUpdate, submittedValues } from '../tools/lib/submission.js';
-import { applySubmission } from '../tools/apply-submission.js';
+import { applySubmission, planSubmission, submissionKind } from '../tools/apply-submission.js';
 import { buildIssueBody } from '../js/overlay/space-submit.js';
 import { ISSUE_FIELDS } from '../js/shared/space-fields.js';
 import { validateEntry } from '../tools/lib/validate-locations.js';
@@ -82,4 +82,17 @@ test('Ablauf: schreibt beide Dateien, bei Ablehnung keine', () => {
 
 test('Änderung: geleerter Anzeigetext wird gemeldet, nicht still ignoriert', () => {
   assert.throws(() => planUpdate(editBody({ url_text: '' }), OLD, MORE, { today: TODAY }), /Anzeigetext/);
+});
+
+test('Issue-Prüfung = Übernahme ohne Schreiben: Art aus dem Text, Fehler mit Grund, Dateien unverändert', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'check-'));
+  const files = { 'locations.json': JSON.stringify(OLD), 'loc-enrichment.json': JSON.stringify(MORE) };
+  for (const [name, text] of Object.entries(files)) fs.writeFileSync(path.join(root, name), text);
+  assert.deepEqual([submissionKind(newBody()), submissionKind(editBody({ name: 'Neu' })), submissionKind('freier Text')], ['add', 'update', '']);
+  assert.equal(planSubmission('add', newBody(), root, TODAY).id, 11);
+  assert.throws(() => planSubmission('update', editBody({ url: 'kaputt' }), root, TODAY), /Website|Adresse|URL/i);
+  for (const [name, text] of Object.entries(files)) assert.equal(fs.readFileSync(path.join(root, name), 'utf8'), text);
+  fs.rmSync(root, { recursive: true });
+  const workflow = fs.readFileSync(new URL('../.github/workflows/validate-makerspace-issue.yml', import.meta.url), 'utf8');
+  assert.match(workflow, /node tools\/apply-submission\.js check/, 'keine zweite Regel-Sammlung im Workflow');
 });
