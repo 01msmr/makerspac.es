@@ -340,9 +340,13 @@ export async function initRegions(app, deps) {
     if (act) waiting = setTimeout(act, deps.touch ? 0 : deps.delay);   // mit Maus: erst wenn kein Doppelklick folgt
   });
   if (!deps.touch) {
+    let flying = false;   // während der Kartenfahrt bleibt alles ruhig
+    map.on('zoomstart', () => { flying = true; highlight([]); announce(); });
+    map.on('zoomend', () => { flying = false; });
     map.on('mousemove', (/** @type {any} */ e) => {
-      if (!ready() || e.originalEvent.target.closest('.leaflet-marker-icon')) return;
-      const group = areaAt(e.latlng);
+      const icon = e.originalEvent.target.closest('.leaflet-marker-icon');
+      if (!ready() || flying || icon?.classList.contains('regio-marker')) return;
+      const group = icon ? undefined : areaAt(e.latlng);   // über Pin oder Kreis gehört die Maus ihm
       highlight(group ? codesOf(group) : []);
       announce(group?.code, group && nameOf(group), group?.latlng);
     });

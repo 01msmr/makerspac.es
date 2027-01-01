@@ -6,7 +6,7 @@
 .regio-dim { stroke: none; fill: var(--region-dim); fill-opacity: 1; }
 .regio-flash { stroke: none; fill: var(--space-hover-fill); fill-opacity: 0; }
 @media (prefers-reduced-motion: no-preference) {
-  .regio-dim { animation: regio-dim var(--dur-base) ease-out; }
+  .regio-dim { animation: regio-dim var(--dur-base) ease-out var(--dur-base) backwards; }   /* kommt, wenn die Kartenfahrt fast da ist */
   .regio-flash { animation: regio-flash var(--dur-slow) ease-out; }
 }
 @keyframes regio-dim { from { fill-opacity: 0; } }
