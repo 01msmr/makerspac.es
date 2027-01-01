@@ -80,7 +80,7 @@
   --grey-47: #777;
   --grey-60: #999;
   --flag-border: 1px solid var(--grey-60);   /* jede Flagge: Karte, Liste, Filter, Popup, Einstellungen, Einbettung */
-  --flag-edge: 1px solid white;   /* Flagge in den Brotkrumen: auf der dunklen Filterleiste */
+  --crumb-edge: 1px solid white;   /* jeder Chip der Brotkrumen, auch die Flaggen: auf der dunklen Filterleiste */
   --grey-67: #aaa;
   --grey-80: #ccc;
   --grey-87: #ddd;
