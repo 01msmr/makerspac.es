@@ -5,8 +5,8 @@
 
 /** @typedef {import('../shared/types.js').MakerSpace} MakerSpace */
 
-import { appContext } from '../shared/app-context.js';
-import { isAdminCommand, openAdminTab, isRegionCommand, toggleRegions } from './admin-shortcut.js';
+import { appContext, tr } from '../shared/app-context.js';
+import { isAdminCommand, openAdminTab, isRegionCommand, toggleRegions, matchCommands } from './commands.js';
 import { CategoryBar } from './category-bar.js';
 import { CategoryFilters } from './category-filters.js';
 import { isMobileUI, isPhone, isTouch, DOUBLE_TAP_MS } from '../shared/layout-mode.js';
@@ -18,7 +18,7 @@ import { offerSuggestions } from './search-suggestions.js';
 import { SearchPillsManager } from './search-pills.js';
 import { ensureCss } from '../overlay/overlay-loader.js';
 import { markerStateManager } from '../map/marker-state.js';
-import { isZoomCommand, isZoomCommandPrefix } from '../map/zoom-manager.js';
+import { isZoomCommand } from '../map/zoom-manager.js';
 
 /** Wächst die sichtbare Höhe um mehr, ist die Tastatur zugegangen (Browser-Leisten sind kleiner) */
 const KEYBOARD_MIN_PX = 150;
@@ -137,7 +137,7 @@ export class SearchHeader {
       if (isPhone()) appContext.mobileFilterUI?.close?.();
       return;
     }
-    if (isZoomCommandPrefix(value)) return;
+    if (matchCommands(value).length) { this.offerPlaces(); return; }   // angefangener Befehl: Auswahl am Feld, keine Suche, die Karte bleibt
     this._valueBeforeCommand = value;
     this.handleSearchInput();
     this.offerPlaces();
@@ -183,7 +183,11 @@ export class SearchHeader {
 
   /** Ortspfeil zum Text im Feld, getippt oder von einem Stadt-Link */
   offerPlaces() {
-    if (this.searchBar.value.trim().length >= 2) this._placePicker ??= import('./place-picker.js').then(m => m.attach(this.searchBar, ensureCss));
+    const value = this.searchBar.value.trim();
+    if (value.length < 2 && !matchCommands(value).length) return;
+    this._placePicker ??= import('./place-picker.js').then(m => m.attach(this.searchBar, ensureCss, {
+      title: () => tr('commands.title'), describe: name => tr(`commands.${name.slice(1)}`), match: matchCommands, run: name => this._enterCommand(name),
+    }));
   }
 
   /** Pille mit dem Suchbegriff (Handy, mobile-filter.js): Ortspfeil wie im Feld @param {HTMLElement} chip @param {string} term */
@@ -224,6 +228,7 @@ export class SearchHeader {
       e.preventDefault();
       // Rückfall, falls der Pop-up-Schutz den Tab beim Tippen geblockt hat: Enter (Tastendruck) öffnet ihn
       if (isAdminCommand(this.searchBar.value)) { openAdminTab(); this.clearSearch(); return; }
+      if (matchCommands(this.searchBar.value).length) return;   // Befehle wählt die Auswahl am Feld (place-picker.js)
       this.handleEnterKey();
       if (isMobileUI()) this.searchBar.blur();   // Handy/Tablet: Enter schließt die Tastatur, die Suche steht
     }
@@ -351,7 +356,7 @@ export class SearchHeader {
   // ── Filter → Anzeige ────────────────────────────────────────────────────
 
   triggerFilterUpdate() {
-    const query = this.searchBar.value.trim();
+    const query = matchCommands(this.searchBar.value).length ? '' : this.searchBar.value.trim();
     // Orts-Link offen und nichts eingegeben: Vorfilter des Links behalten (sonst überschreiben ihn Status-Updates).
     // Mit Länderfilter immer über filterByText, damit die Vorauswahl das Land enthält.
     const routing = appContext.routingManager;
@@ -402,6 +407,13 @@ export class SearchHeader {
     if (hadItems && isPhone()) this.suggestionsDropdown.scrollTop = 0;   // erzwingt ein Layout → beim ersten Aufbau unnötig
     this._showList(locations.length > 0 || this.searchTerms().length > 0
       || !!appContext.routingManager?._activeCountryFilter || !!this.searchFilter?.hasActiveFilters());
+  }
+
+  /** Befehl aus der Auswahl: wie getippt, damit jeder Auslöser (auch demo-mode.js) ihn sieht @param {string} name */
+  _enterCommand(name) {
+    this.searchBar.value = name;
+    this.searchBar.focus();
+    this.searchBar.dispatchEvent(new Event('input', { bubbles: true }));
   }
 
   /** @param {boolean} visible */

@@ -1,7 +1,18 @@
 // @ts-check
-// admin-shortcut.js — „/admin“ im Suchfeld öffnet das Admin-Review in einem neuen Tab (Leaf, von search-header.js genutzt).
-// Wie „/demo“ (demo-mode.js): sofort beim Tippen, ohne Enter. Wird der neue Tab vom Browser geblockt (Pop-up-Schutz,
-// z. B. Safari bei Eingaben ohne Tastendruck), bleibt der Text im Feld stehen — ein Enter öffnet ihn dann (Tastendruck = Nutzeraktion).
+// commands.js — die Befehle im Suchfeld (Leaf, von search-header.js genutzt). „/“ zeigt die Liste; ein Befehl wirkt sofort beim Tippen.
+// „/zoom“ führt search-header.js aus (zoom-manager.js), die Demo-Befehle demo-mode.js; „/admin“ und „/regio“ stehen hier.
+
+/** Alle Befehle in der Reihenfolge der Liste. Beschreibung: lang.json `commands.<Name ohne „/“>` */
+export const COMMANDS = Object.freeze(['/admin', '/regio', '/zoom', '/demo', '/opendemo', '/todaydemo']);
+
+/** Befehle, die zur Eingabe passen („/“ = alle); leer, wenn es keine Befehlseingabe ist @param {unknown} value */
+export function matchCommands(value) {
+  const typed = String(value ?? '').trim().toLowerCase();
+  return typed.startsWith('/') ? COMMANDS.filter(name => name.startsWith(typed)) : [];
+}
+
+// „/admin“: Admin-Review in neuem Tab. Wird er vom Browser geblockt (Pop-up-Schutz, z. B. Safari bei Eingaben ohne Tastendruck),
+// bleibt der Text im Feld stehen — ein Enter öffnet ihn dann (Tastendruck = Nutzeraktion).
 
 export const ADMIN_URL = '/admin/';
 

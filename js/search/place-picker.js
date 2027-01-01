@@ -1,12 +1,14 @@
 // @ts-check
 // place-picker.js — Ortsknopf an der Suche: passt die Eingabe zu PLZ oder Ort, steht er direkt dahinter (ein Treffer: Fadenkreuz, startet sofort; mehrere: ▾ öffnet „Umkreis um …“).
 // Die Suche selbst filtert unverändert. Lazy aus search-header.js (ab dem 2. Zeichen).
+// Beginnt die Eingabe mit „/“, steht an derselben Stelle die Auswahl der Befehle (commands.js), gleich offen.
 
 import AppConfig from '../shared/config.js';
 import { appContext, tr } from '../shared/app-context.js';
 import { load, parseQuery, plain, suggest } from '../nearby/place-table.js';
 
 /** @typedef {import('../nearby/place-table.js').Hit} Hit */
+/** Befehle im Suchfeld @typedef {{ title: () => string, match: (value: string) => readonly string[], describe: (name: string) => string, run: (name: string) => void }} Commands */
 
 const PAGE = 10;   // so viele Orte sind zu sehen; Rollen springt um so viele
 const MIN_PAGE = 3;
@@ -44,26 +46,33 @@ function mark(arrow, hits, above) {
   if (one) arrow.removeAttribute('aria-haspopup'); else arrow.setAttribute('aria-haspopup', 'listbox');
 }
 
+/** Eine Zeile der Auswahl @param {(string | Node)[]} content @param {() => void} onClick */
+function menuRow(content, onClick) {
+  const row = Object.assign(document.createElement('button'), { type: 'button', className: 'place-picker-row' });
+  row.setAttribute('role', 'option');
+  row.append(...content);
+  row.addEventListener('click', onClick);
+  return row;
+}
+
+/** @param {string} asked Eingabe @param {Hit[]} hits @param {(hit: Hit) => void} onPick */
+const placeRows = (asked, hits, onPick) => hits.map(hit => {
+  const flag = Object.assign(document.createElement('span'), { className: `fi fi-${hit.country.toLowerCase()}` });
+  const alias = hit.alias ? ` (${hit.alias})` : '';
+  // Ortsname mit mehreren PLZ: nur der Name (eine PLZ plus „+13“ versteht niemand). Bei Ziffern heißt „+N“: weitere Orte dieser PLZ
+  return menuRow([flag, !parseQuery(asked).digits && hit.more ? ` ${hit.place}${alias}` : ` ${hit.plz} ${hit.place}${alias}${hit.more ? ` +${hit.more}` : ''}`], () => onPick(hit));
+});
+
 /**
- * Die Auswahl „Umkreis um …“, am <body> fest über bzw. unter `box`: so liegt sie auch über dem Filterbereich am Handy.
- * @param {ReturnType<typeof placeAt>} at @param {string} asked Eingabe @param {Hit[]} hits
- * @param {{ onPick: (hit: Hit) => void, onEscape: () => void }} on @returns {HTMLElement}
+ * Die Auswahl („Umkreis um …“ bzw. Befehle), am <body> fest über bzw. unter `box`: so liegt sie auch über dem Filterbereich am Handy.
+ * @param {ReturnType<typeof placeAt>} at @param {string} title @param {HTMLButtonElement[]} rows
+ * @param {() => void} onEscape @returns {HTMLElement}
  */
-function showMenu({ box, screen, above }, asked, hits, { onPick, onEscape }) {
+function showMenu({ box, screen, above }, title, rows, onEscape) {
   const menu = Object.assign(document.createElement('div'), { className: 'place-picker' });
-  const head = Object.assign(document.createElement('div'), { className: 'place-picker-head', textContent: t('lcPick') });
+  const head = Object.assign(document.createElement('div'), { className: 'place-picker-head', textContent: title });
   const list = Object.assign(document.createElement('div'), { className: 'place-picker-list' });
   list.setAttribute('role', 'listbox');
-  const rows = hits.map(hit => {
-    const row = Object.assign(document.createElement('button'), { type: 'button', className: 'place-picker-row' });
-    row.setAttribute('role', 'option');
-    const flag = Object.assign(document.createElement('span'), { className: `fi fi-${hit.country.toLowerCase()}` });
-    const alias = hit.alias ? ` (${hit.alias})` : '';
-    // Ortsname mit mehreren PLZ: nur der Name (eine PLZ plus „+13“ versteht niemand). Bei Ziffern heißt „+N“: weitere Orte dieser PLZ
-    row.append(flag, !parseQuery(asked).digits && hit.more ? ` ${hit.place}${alias}` : ` ${hit.plz} ${hit.place}${alias}${hit.more ? ` +${hit.more}` : ''}`);
-    row.addEventListener('click', () => onPick(hit));
-    return row;
-  });
   list.append(...rows);
   menu.append(head, list);
   menu.addEventListener('mousedown', e => e.preventDefault());   // das Suchfeld behält den Fokus (am Handy bliebe es sonst nicht offen)
@@ -113,10 +122,7 @@ export async function pillArrow(chip, term, ensureCss, clear) {
     e.stopPropagation();
     if (hits.length === 1) return start(hits[0]);
     if (document.querySelector('.place-picker')) return;   // der Tipp daneben (unten) hat sie gerade geschlossen oder sie ist offen
-    const menu = showMenu(placeAt(chip), term, hits, {
-      onPick: hit => { done(); start(hit); },
-      onEscape: () => done(),
-    });
+    const menu = showMenu(placeAt(chip), t('lcPick'), placeRows(term, hits, hit => { done(); start(hit); }), () => done());
     menu.style.removeProperty('--at-w');
     const outside = (/** @type {Event} */ ev) => { if (!menu.contains(/** @type {Node} */ (ev.target))) done(); };
     const done = () => { menu.remove(); document.removeEventListener('pointerdown', outside); };
@@ -125,8 +131,9 @@ export async function pillArrow(chip, term, ensureCss, clear) {
 }
 
 /** @param {HTMLInputElement} input das Suchfeld; der Aufruf kommt beim Tippen, die erste Prüfung folgt sofort
-    @param {(href: string) => Promise<unknown>} ensureCss vom Such-Kopf: eigene Importe zerlegten das Startpaket */
-export async function attach(input, ensureCss) {
+    @param {(href: string) => Promise<unknown>} ensureCss vom Such-Kopf: eigene Importe zerlegten das Startpaket
+    @param {Commands} commands */
+export async function attach(input, ensureCss, commands) {
   await ensureCss('css/place-picker.css');
   const mirror = Object.assign(document.createElement('div'), { className: 'place-mirror' });
   const ghost = Object.assign(document.createElement('span'), { className: 'place-ghost' });
@@ -137,6 +144,8 @@ export async function attach(input, ensureCss) {
 
   /** @type {Hit[]} */
   let hits = [];
+  /** @type {readonly string[]} */
+  let names = [];
   let asked = '';
   /** @type {HTMLElement | null} */
   let menu = null;
@@ -155,12 +164,19 @@ export async function attach(input, ensureCss) {
 
   const open = () => {
     close();
-    menu = showMenu(place(), asked, hits, { onPick: pick, onEscape: () => { close(); input.focus(); } });
+    const rows = names.length
+      ? names.map(name => menuRow([Object.assign(document.createElement('strong'), { textContent: name }), ` ${commands.describe(name)}`], () => { close(); commands.run(name); }))
+      : placeRows(asked, hits, pick);
+    menu = showMenu(place(), names.length ? commands.title() : t('lcPick'), rows, () => { close(); input.focus(); });
     arrow.setAttribute('aria-expanded', 'true');
   };
 
   const place = () => placeAt(input);
-  const point = () => mark(arrow, hits, place().above);
+  const point = () => {
+    if (!names.length) return mark(arrow, hits, place().above);
+    arrow.textContent = place().above ? '▴' : '▾';
+    arrow.setAttribute('aria-haspopup', 'listbox');
+  };
   // Eingeklappt (Handy, Stadt-Link) hat die Leiste noch keinen Platz: nachstellen, sobald sie sichtbar wird
   new ResizeObserver(point).observe(input);
   input.addEventListener('focus', () => requestAnimationFrame(point));
@@ -170,22 +186,24 @@ export async function attach(input, ensureCss) {
     ghost.textContent = input.value;
     const style = getComputedStyle(input);   // die Kopie steht genau über dem Text (Schrift und Innenabstand des Felds, auch neben Pillen)
     Object.assign(mirror.style, { font: style.font, paddingLeft: style.paddingLeft, paddingRight: style.paddingRight });
-    const table = await load(query);
+    names = commands.match(query);
+    const table = names.length ? null : await load(query);
     if (asked !== query) return;
-    hits = suggest(table, query, preferred());
-    arrow.hidden = !hits.length;
+    hits = table ? suggest(table, query, preferred()) : [];
+    arrow.hidden = !hits.length && !names.length;
     point();
-    arrow.setAttribute('aria-label', t('lcAround').replace('{plz}', query));
-    if (menu) { if (hits.length) open(); else close(); }
+    arrow.setAttribute('aria-label', names.length ? commands.title() : t('lcAround').replace('{plz}', query));
+    if (names.length) open(); else if (menu) { if (hits.length) open(); else close(); }
   };
 
   arrow.addEventListener('mousedown', e => e.preventDefault());
-  arrow.addEventListener('click', () => { if (hits.length === 1) pick(hits[0]); else if (menu) close(); else open(); });
+  arrow.addEventListener('click', () => { if (!names.length && hits.length === 1) pick(hits[0]); else if (menu) close(); else open(); });
   arrow.addEventListener('keydown', (e) => { if (e.key === 'ArrowDown') { e.preventDefault(); e.stopPropagation(); if (!menu) open(); /** @type {HTMLElement | null} */ (menu?.querySelector('.place-picker-row'))?.focus(); } });
   input.addEventListener('input', update);
   input.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && menu) { e.preventDefault(); close(); }
     if (e.key !== 'Enter' || asked !== input.value.trim()) return;
+    if (names.length === 1) { e.preventDefault(); close(); return void commands.run(names[0]); }
     if (isComplete(asked, hits)) { e.preventDefault(); return void pick(hits[0]); }
     // dieselbe PLZ in mehreren Ländern (oder mehrere Orte): Enter öffnet die Auswahl, das nächste Enter nimmt die erste Zeile
     const { digits } = parseQuery(asked);

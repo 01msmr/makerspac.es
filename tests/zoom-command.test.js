@@ -22,18 +22,13 @@ global.document = {
   body: { appendChild: noop, classList: { contains: () => false } },
 };
 
-let isZoomCommand, isZoomCommandPrefix, formatZoom;
-before(async () => { ({ isZoomCommand, isZoomCommandPrefix, formatZoom } = await import('../js/map/zoom-manager.js')); });
+let isZoomCommand, formatZoom;
+before(async () => { ({ isZoomCommand, formatZoom } = await import('../js/map/zoom-manager.js')); });
 const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 
 test('1: isZoomCommand — nur „/zoom“ (Groß-/Kleinschreibung und Leerzeichen egal)', () => {
   for (const v of ['/zoom', '/ZOOM', '  /zoom  ']) assert.equal(isZoomCommand(v), true, v);
   for (const v of ['zoom', '/zoomen', '/zoom 5', 'Berlin', '', null, undefined]) assert.equal(isZoomCommand(v), false, String(v));
-});
-
-test('1b: isZoomCommandPrefix — „/“ bis „/zoom“ (beim Tippen darf die Suche nicht anspringen)', () => {
-  for (const v of ['/', '/z', '/zo', '/zoo', '/zoom', '/ZOO']) assert.equal(isZoomCommandPrefix(v), true, v);
-  for (const v of ['', 'z', '/zx', '/zoomm', '/a', 'Berlin', null]) assert.equal(isZoomCommandPrefix(v), false, String(v));
 });
 
 test('2: formatZoom — ganze Stufen ohne, stufenloser Touch-Zoom mit einer Nachkommastelle', () => {
@@ -50,7 +45,7 @@ test('3: Suchfeld: /zoom schaltet die Anzeige um; Tippen und Absenden lassen Suc
   const from = sh.indexOf('const value = this.searchBar.value;');
   const block = sh.slice(from, sh.indexOf('this.handleSearchInput();', from));
   assert.ok(!block.includes('clearSearch'), 'darf Pills/Filter nicht löschen (kein clearSearch)');
-  assert.match(block, /if \(isZoomCommandPrefix\(value\)\) return;/);   // beim Tippen: keine Suche → kein Auto-Zoom
+  assert.match(block, /if \(matchCommands\(value\)\.length\) \{ this\.refresh\(\); return; \}/);   // beim Tippen: keine Suche → kein Auto-Zoom
   assert.ok(!/isZoomCommand\(value\)\) \{[^}]*handleSearchInput/.test(block), 'nach dem Befehl keine neue Suche (sonst springt die Karte auf die Gesamtansicht)');
   assert.match(block, /isPhone\(\)\) appContext\.mobileFilterUI\?\.close\?\.\(\)/);   // Phone: Pane zu, damit die Karte sichtbar ist
 });
