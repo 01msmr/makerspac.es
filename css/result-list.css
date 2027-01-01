@@ -170,13 +170,15 @@
   padding-left: 0;
 }
 
-.country-group-header.country-header { justify-content: center; padding-block: var(--sp-1); font-size: var(--fs-m); font-weight: 400; line-height: 1.5; }
+.country-group-header.country-header { justify-content: center; min-height: 2em; padding-block: 0; border-bottom: 0; font-size: var(--fs-m); font-weight: 400; line-height: 1.5; }
+/* Versalien und Zahl nach ihrer sichtbaren Höhe mittig, nicht nach der Zeilenbox (wo der Browser `text-box` kennt) */
+.country-header :is(.country-filter-name, .country-count) { text-box: trim-both cap alphabetic; }
 /* Länderfilter an: die ganze Zeile schwarz (dunkel: grau), wie eine gewählte Überschrift im Filterfenster */
-.country-group-header.is-filtered { background-color: var(--filter-head-bg-set); border-bottom-color: var(--filter-head-bg-set); color: white; cursor: pointer; }
+.country-group-header.is-filtered { background-color: var(--filter-head-bg-set); color: white; cursor: pointer; }
 .country-header .country-title-content { justify-content: center; gap: var(--sp-4); }
 .country-header .country-filter-button { padding: 1px var(--sp-4); margin: 0; }
 .country-header .country-filter-name { text-decoration: underline; text-underline-offset: 4px; }
-.country-header.is-filtered .country-filter-name { text-decoration: none; padding-block: 1px; }
+.country-header.is-filtered .country-filter-name { text-decoration: none; }
 .country-header .country-title-content .country-count { flex-grow: 0; padding: 0; letter-spacing: 0; }
 
 /* Country Navigation Carets */
