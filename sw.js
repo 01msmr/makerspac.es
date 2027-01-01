@@ -5,7 +5,7 @@
 //   Network-First → HTML (immer aktuelle Version)
 
 // Strategie-Update: status.json → Network-First (immer aktuell); Rest s.o.
-const VERSION = 'v415'; // Deploy-Bot erhöht sie bei JEDEM Deploy mit geänderten App-Dateien → neues sw.js → Geräte installieren neu + „Veraltet“-Hinweis
+const VERSION = 'v416'; // Deploy-Bot erhöht sie bei JEDEM Deploy mit geänderten App-Dateien → neues sw.js → Geräte installieren neu + „Veraltet“-Hinweis
 const TILES_VERSION = 'v1'; // Kartenkacheln unabhängig von VERSION: ein Deploy löscht sie NICHT (nur bei geänderter Kachel-Strategie von Hand erhöhen)
 const CACHE_STATIC = `ms-static-${VERSION}`;
 const CACHE_DATA = `ms-data-${VERSION}`;
@@ -53,32 +53,32 @@ const STATIC_ASSETS = [
   // → not precached here; SW caches them on first fetch via cacheFirst fallback
   '/libs/qrcode.min.js',
   // App JS
-  '/js/popup-scale-E52SLSU2.js',
-  '/js/favorite-greeting-57XKXD6R.js',
-  '/js/pill-motion-V73ZW24N.js',
-  '/js/place-picker-NFIGXAUS.js',
-  '/js/nearest-mode-A37LVKT2.js',
-  '/js/nearby-header-HJNOOCXG.js',
-  '/js/chunk-MRJAJQMK.js',
-  '/js/offer-chip-A3MTG2XI.js',
-  '/js/popup-morph-DACKQ5UH.js',
+  '/js/popup-scale-GCHUDPWY.js',
+  '/js/favorite-greeting-LO2LMG3N.js',
+  '/js/pill-motion-KLJUNTDW.js',
+  '/js/place-picker-UNCDOZGG.js',
+  '/js/nearest-mode-GUNUPS3A.js',
+  '/js/nearby-header-RDCTLGDY.js',
+  '/js/chunk-AQF75GOQ.js',
+  '/js/offer-chip-EQVFJ56L.js',
+  '/js/popup-morph-M5SGHA4S.js',
   '/js/demo-mode-4LVHMRHS.js',
   '/js/smooth-zoom-D7GJLNYL.js',
-  '/js/map-SIJZWAU4.js',
+  '/js/map-U6UWOES6.js',
   '/js/map/tile-loader-S5UPQJFU.js',
   '/js/chunk-YRL2P3AG.js',
   '/js/extras/update-notice-5DVJHYS5.js',
-  '/js/embed-overlay-LULC5TIS.js',
+  '/js/embed-overlay-YRP2542N.js',
   '/js/chunk-S5NBMGUI.js',
   '/js/push-notify-KWXFOWOZ.js',
-  '/js/settings-menu-KXFPJNIN.js',
-  '/js/chunk-GHILNTY4.js',
+  '/js/settings-menu-ZT5RD5KY.js',
+  '/js/chunk-6I2K3XNQ.js',
   '/js/chunk-YBX7HN32.js',
   '/js/chunk-LGYCSCDF.js',
   '/js/error-overlay-FWAWSBYG.js',
-  '/js/list-rewind-OKVFMZAH.js',
-  '/js/chunk-3TUN2AVU.js',
-  '/js/chunk-RLCBGD7K.js',
+  '/js/list-rewind-YPPUCHZI.js',
+  '/js/chunk-P5QJMHUL.js',
+  '/js/chunk-YH2ALMYA.js',
   '/js/chunk-CN47TJKD.js',
   '/css/error-overlay-HRRM74EN.css',
   '/js/embed-loader.js',
