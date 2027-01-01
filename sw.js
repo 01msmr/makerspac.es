@@ -1,7 +1,7 @@
 // Service Worker – makerspac.es
 // Strategie:
 //   Cache-First  → Libs, Fonts, Icons, CSS (statische Assets)
-//   Netz zuerst  → Daten-JSON (spaces-all/locations/changes): nach einem Deploy sofort frisch, Cache nur offline / bei Netz > 2 s
+//   Daten-JSON   → sofort aus dem Cache, im Hintergrund nachladen; haben sie sich geändert, zeigt die Seite „Veraltet“ (ADR-020)
 //   Network-First → HTML (immer aktuelle Version)
 
 // Strategie-Update: status.json → Network-First (immer aktuell); Rest s.o.
@@ -242,10 +242,10 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // JSON-Daten → Netz zuerst (Stale-While-Revalidate zeigte nach einem Deploy erst beim 2. Laden die neuen Daten);
-  // Cache nur als Rückfall (offline / Netz zu langsam). DATA_URLS: exakte Pfad-Matches; zusätzlich die Sprachdateien /data/lang.<L>[.<bundle>].json per Regex
+  // JSON-Daten → Cache zuerst, dahinter erneuern und bei Änderung melden (cacheThenReport, ADR-020).
+  // DATA_URLS: exakte Pfad-Matches; zusätzlich die Sprachdateien /data/lang.<L>[.<bundle>].json per Regex
   if (DATA_URLS.some(u => path.endsWith(u)) || /^\/data\/lang(?:\.[a-z]+){1,2}\.json$/.test(path)) {
-    event.respondWith(networkFirstFresh(request, CACHE_DATA));
+    event.respondWith(cacheThenReport(event, CACHE_DATA));
     return;
   }
 
@@ -303,27 +303,41 @@ async function networkFirst(request, cacheName) {
   }
 }
 
+/** Fenster, die aus dem Cache Daten bekamen, die inzwischen überholt sind */
+const outdated = new Set();
+const DATA_CHANGED = { type: 'data-changed' };
+
 /**
- * Daten: immer beim Server nachfragen (cache: 'no-cache' umgeht auch den HTTP-Cache, ETag/304 hält es billig).
- * Gibt es schon eine Kopie, gilt das Netz höchstens `timeoutMs`; danach (oder offline/Fehler) kommt die Kopie, und die
- * frische Antwort aktualisiert den Cache trotzdem noch.
+ * Daten: die Kopie sofort, dahinter beim Server nachfragen (cache: 'no-cache' umgeht auch den HTTP-Cache, ETag/304 hält es billig).
+ * Weicht die Antwort ab, erfährt es das Fenster (update-notice.js). Ohne Kopie wartet es aufs Netz.
  */
-async function networkFirstFresh(request, cacheName, timeoutMs = 2000) {
+async function cacheThenReport(event, cacheName) {
+  const { request } = event;
   const cache = await caches.open(cacheName);
-  const fresh = fetch(request, { cache: 'no-cache' }).then(response => {
-    if (response.ok) cache.put(request, response.clone());
+  const cached = await cache.match(request);
+  const before = cached?.clone();   // jetzt: die Seite liest `cached` selbst leer
+  const fresh = fetch(request, { cache: 'no-cache' }).then(async response => {
+    if (!response.ok) return response;
+    const copy = response.clone();
+    const changed = before && await before.text() !== await response.clone().text();
+    await cache.put(request, copy);
+    if (changed) {
+      outdated.add(event.clientId);
+      (await self.clients.get(event.clientId))?.postMessage(DATA_CHANGED);
+    }
     return response;
   });
-  fresh.catch(() => {}); // Fehler nach einem Timeout nicht als unbehandelt melden
-  const cached = await cache.match(request);
   // Noch keine Kopie genau dieser Adresse: aufs Netz warten; offline hilft bei Sprachdateien notfalls die vorige Fassung (?v=…, data-preload.js withTexts)
   if (!cached) return fresh.catch(async () => await cache.match(request, { ignoreSearch: true }) ?? Response.error());
-  try {
-    return await Promise.race([fresh, new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), timeoutMs))]);
-  } catch {
-    return cached;
-  }
+  event.waitUntil(fresh.catch(() => {}));
+  return cached;
 }
+
+// Die Seite lädt update-notice.js erst nach den Daten und fragt deshalb nach, ob ihr etwas entgangen ist
+self.addEventListener('message', event => {
+  const source = /** @type {any} */ (event.source);   // hier immer ein Fenster (mit id)
+  if (event.data?.type === 'data-changed?' && source && outdated.has(source.id)) source.postMessage(DATA_CHANGED);
+});
 
 async function staleWhileRevalidate(request, cacheName) {
   const cache = await caches.open(cacheName);

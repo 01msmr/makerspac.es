@@ -3,72 +3,74 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
-// Daten-JSON: Netz zuerst (frisch nach Deploy), Cache nur als Rückfall — sw.js ist kein Modul → vm-Kontext mit Stubs
-function load({ fetchImpl, cached }) {
-  const put = [], calls = [];
+// Daten-JSON: Cache sofort, dahinter erneuern und Änderungen melden (ADR-020) — sw.js ist kein Modul → vm-Kontext mit Stubs
+const res = body => ({ ok: true, body, clone() { return res(body); }, text: async () => body });
+
+function load({ fetchImpl, cached, otherQuery }) {
+  const put = [], calls = [], sent = [], listeners = {}, waits = [];
+  const client = { id: 'fenster', postMessage: m => sent.push(m.type) };
   const ctx = {
-    self: { addEventListener() {}, location: { origin: 'https://x' } },
-    caches: { open: async () => ({ match: async () => cached, put: (...a) => put.push(a) }) },
-    fetch: (...a) => { calls.push(a); return fetchImpl(...a); }, URL, Promise, setTimeout,
+    self: { addEventListener: (type, fn) => { listeners[type] = fn; }, location: { origin: 'https://x' }, clients: { get: async () => client } },
+    caches: { open: async () => ({ match: async (_, o) => (o?.ignoreSearch ? otherQuery : cached), put: async (_, r) => put.push(r.body) }) },
+    fetch: (...a) => { calls.push(a); return fetchImpl(...a); }, URL, Promise, Response: { error: () => 'Netzfehler' },
   };
   vm.createContext(ctx);
-  vm.runInContext(readFileSync(new URL('../sw.js', import.meta.url), 'utf8') + '\nthis.nf = networkFirstFresh;', ctx);
-  return { nf: ctx.nf, put, calls };
+  vm.runInContext(readFileSync(new URL('../sw.js', import.meta.url), 'utf8') + '\nthis.get = cacheThenReport;', ctx);
+  const get = () => ctx.get({ request: 'r', clientId: client.id, waitUntil: p => waits.push(p) }, 'c');
+  const ask = source => listeners.message({ data: { type: 'data-changed?' }, source });
+  return { get, put, calls, sent, ask, client, settled: () => Promise.all(waits) };
 }
-const ok = body => ({ ok: true, body, clone() { return this; } });
-const later = (ms, v) => () => new Promise(r => setTimeout(() => r(v), ms));
+const net = body => async () => res(body);
+const offline = async () => { throw new Error('offline'); };
 
-test('Cache vorhanden + Netz schnell → FRISCHE Antwort (nicht die Kopie), Cache wird aktualisiert, HTTP-Cache umgangen', async () => {
-  const { nf, put, calls } = load({ fetchImpl: later(10, ok('neu')), cached: 'alt' });
-  assert.equal((await nf('r', 'c')).body, 'neu');
-  assert.equal(put.length, 1);
-  assert.equal(calls[0][1].cache, 'no-cache');
+test('Kopie vorhanden → sofort die Kopie, dahinter erneuert (am HTTP-Cache vorbei) und die Änderung gemeldet', async () => {
+  const sw = load({ fetchImpl: net('neu'), cached: res('alt') });
+  assert.equal((await sw.get()).body, 'alt');
+  await sw.settled();
+  assert.deepEqual(sw.put, ['neu']);
+  assert.equal(sw.calls[0][1].cache, 'no-cache');
+  assert.deepEqual(sw.sent, ['data-changed']);
 });
 
-test('Netz fehlt (offline) → Kopie aus dem Cache', async () => {
-  const { nf } = load({ fetchImpl: () => Promise.reject(new Error('offline')), cached: 'alt' });
-  assert.equal(await nf('r', 'c'), 'alt');
+test('Unveränderte Daten und offline → keine Meldung', async () => {
+  for (const fetchImpl of [net('alt'), offline]) {
+    const sw = load({ fetchImpl, cached: res('alt') });
+    assert.equal((await sw.get()).body, 'alt');
+    await sw.settled();
+    assert.deepEqual(sw.sent, []);
+  }
 });
 
-test('Netz zu langsam → Kopie nach Timeout, frische Antwort aktualisiert den Cache trotzdem', async () => {
-  const { nf, put } = load({ fetchImpl: later(120, ok('neu')), cached: 'alt' });
-  assert.equal(await nf('r', 'c', 30), 'alt');
-  await new Promise(r => setTimeout(r, 160));
-  assert.equal(put.length, 1);
+test('Nachfrage der Seite: nur das Fenster mit den überholten Daten bekommt die Meldung (nach dem Neuladen also nicht mehr)', async () => {
+  const sw = load({ fetchImpl: net('neu'), cached: res('alt') });
+  await sw.get(); await sw.settled();
+  sw.sent.length = 0;
+  sw.ask({ id: 'neu geladen', postMessage: () => assert.fail('falsches Fenster') });
+  sw.ask(sw.client);
+  assert.deepEqual(sw.sent, ['data-changed']);
 });
 
-test('Erster Besuch (kein Cache) → wartet auf das Netz', async () => {
-  const { nf } = load({ fetchImpl: later(20, ok('neu')), cached: undefined });
-  assert.equal((await nf('r', 'c')).body, 'neu');
+test('Ohne Kopie (erster Besuch, neue Texte ?v=…): aufs Netz warten; offline hilft die vorige Fassung', async () => {
+  assert.equal((await load({ fetchImpl: net('neu'), otherQuery: 'alt' }).get()).body, 'neu');
+  assert.equal(await load({ fetchImpl: offline, otherQuery: 'alt' }).get(), 'alt');
+  assert.equal(await load({ fetchImpl: offline }).get(), 'Netzfehler');
 });
 
-test('Neue Texte (?v=…) noch nicht gespeichert: aufs Netz warten statt die alte Kopie zu zeigen; offline hilft die alte', async () => {
-  const run = fetchImpl => {
-    const ctx = { self: { addEventListener() {}, location: { origin: 'https://x' } }, fetch: fetchImpl, URL, Promise, setTimeout,
-      caches: { open: async () => ({ match: async (_, o) => (o?.ignoreSearch ? 'alt' : undefined), put() {} }) } };
-    vm.createContext(ctx);
-    vm.runInContext(readFileSync(new URL('../sw.js', import.meta.url), 'utf8') + '\nthis.nf = networkFirstFresh;', ctx);
-    return ctx.nf('r', 'c', 10);
-  };
-  assert.equal((await run(later(60, ok('neu')))).body, 'neu');
-  assert.equal(await run(() => Promise.reject(new Error('offline'))), 'alt');
-});
-
-test('sw.js: Daten-URLs laufen über networkFirstFresh; .htaccess: Daten-Splits no-cache + X-Accel-Expires (nginx-Stale-Eintrag ersetzen)', () => {
+test('sw.js: Daten-URLs laufen über cacheThenReport; .htaccess: Daten-Splits no-cache + X-Accel-Expires (nginx-Stale-Eintrag ersetzen)', () => {
   const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
-  assert.match(sw, /DATA_URLS\.some[\s\S]{0,200}networkFirstFresh\(request, CACHE_DATA\)/);
+  assert.match(sw, /DATA_URLS\.some[\s\S]{0,200}cacheThenReport\(event, CACHE_DATA\)/);
   const ht = readFileSync(new URL('../.htaccess', import.meta.url), 'utf8');
   assert.match(ht, /spaces-all\|lang\(\\.\[a-z\]\+\)\+\|changes\)\\\.json\$"\>\s*\n\s*Header set Cache-Control "no-cache, must-revalidate"/);
   assert.match(ht, /Header set X-Accel-Expires "1"/);
 });
 
-// Navigation (Accept: text/html) auf eine Daten-URL = Aufruf im Browser-Tab → muss frisch kommen, nicht als „HTML“ per SWR
-test('Fetch-Handler: Daten-URL als Navigation (Accept text/html) → networkFirstFresh, nicht HTML-SWR', async () => {
+// Navigation (Accept: text/html) auf eine Daten-URL = Aufruf im Browser-Tab → Daten-Weg (mit Meldung), nicht der HTML-Weg
+test('Fetch-Handler: Daten-URL als Navigation (Accept text/html) → Daten-Weg, nicht HTML-SWR', async () => {
   let handler;
-  const cacheStore = { match: async () => 'ALT', put() {} };
+  const cacheStore = { match: async () => undefined, put() {} };
   const ctx = {
     self: { addEventListener: (type, fn) => { if (type === 'fetch') handler = fn; }, location: { origin: 'https://x' } },
-    caches: { open: async () => cacheStore, match: async () => 'ALT' },
+    caches: { open: async name => (name.startsWith('ms-data') ? cacheStore : { match: async () => 'ALT', put() {} }), match: async () => 'ALT' },
     fetch: async () => ({ ok: true, body: 'NEU', clone() { return this; } }), URL, Promise, setTimeout,
   };
   vm.createContext(ctx);

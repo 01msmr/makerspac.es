@@ -149,7 +149,7 @@ function initCopyButtons(overlay) {
 
 // ─── Reiter „news“ ────────────────────────────────────────────────────────────
 
-/** Daten erst beim ersten Anzeigen (data/changes.json, über den Service Worker Netz zuerst) */
+/** Daten erst beim ersten Anzeigen (data/changes.json, über den Service Worker aus dem Cache, ADR-020) */
 async function loadNews(list) {
   const data = await fetch('./data/changes.json').then(async res => (res.ok ? await res.json() : null)).catch(() => null);   // offline → leere Liste
   renderChanges(list, data?.entries ?? [], { features: data?.features, lang: appContext.i18n?.currentLang || 'en', locationById: appContext.locationById, onOpen: openSpaceOnMap });

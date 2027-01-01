@@ -113,7 +113,7 @@ flowchart LR
     REQ["GET"] --> A{"was?"}
     A -->|"Kartenkacheln, Schriften, JS, CSS, Bilder"| CF["Cache zuerst"]
     A -->|"HTML, Kartenstil"| SWR["Cache sofort, im Hintergrund erneuern"]
-    A -->|"spaces-all, locations, changes, lang"| NFF["Netz zuerst, nach 2 s Cache"]
+    A -->|"spaces-all, locations, changes, lang"| NFF["Cache sofort, erneuern, Änderung melden"]
     A -->|"status.json"| NF["Netz, Cache nur offline"]
     A -->|"/admin/, fremde Adressen"| NO["nicht angefasst"]
 ```

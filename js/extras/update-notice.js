@@ -1,5 +1,5 @@
 // @ts-check
-// update-notice.js — „Veraltet“-Hinweis, wenn im Hintergrund eine neue Version (Service Worker) bereitsteht.
+// update-notice.js — „Veraltet“-Hinweis, wenn im Hintergrund eine neue Version (Service Worker) oder neue Daten (sw.js cacheThenReport) bereitstehen.
 // Nutzt den vorhandenen Toast (toast.js, Optik wie die anderen Toasts): mittig, bleibt stehen, zeigt wie lange der Tab offen ist, Knopf „Neu laden“.
 // Wird aus index.html nach der SW-Registrierung per import() geladen (nicht im Ladepfad der Karte).
 
@@ -60,6 +60,10 @@ export function initUpdateNotice(reg) {
   if (reg.waiting && navigator.serviceWorker.controller) show();
   watch(reg.installing);
   reg.addEventListener('updatefound', () => watch(reg.installing));
+  // Die Daten kamen aus dem Cache und haben sich seither geändert: Meldung des Service Workers (auch nachträglich erfragt)
+  navigator.serviceWorker.addEventListener('message', e => { if (e.data?.type === 'data-changed') show(); });
+  navigator.serviceWorker.startMessages();
+  navigator.serviceWorker.controller?.postMessage({ type: 'data-changed?' });
   // Lange offener Tab: beim Zurückkehren einmal nach einer neuen Version fragen
   document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
 }
