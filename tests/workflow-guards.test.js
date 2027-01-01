@@ -117,9 +117,27 @@ test('Von außen bestimmte Werte (Issue, PR, Kommentar) stehen nie in einer Befe
 test('Formular-Einsendungen gehen nur nach Freigabe durch Schreibrechte nach main', () => {
   const read = f => readFileSync(new URL(`../.github/${f}`, import.meta.url), 'utf8');
   assert.doesNotMatch(read('ISSUE_TEMPLATE/add-makerspace.yml'), /(add|update)-space/, 'die Vorlage darf die Freigabe nicht selbst setzen');
-  for (const f of ['workflows/add-makerspace-pr.yml', 'workflows/update-makerspace-pr.yml']) {
+  for (const f of ['workflows/submission-apply.yml']) {
     const text = read(f);
     assert.match(text, /collaborators\/\$SENDER\/permission/, f);
     assert.match(text, /needs: gate\n {4}if: needs\.gate\.outputs\.ok == 'true'/, f);
+  }
+});
+
+test('Logik steht in Skripten unter tools/, nicht im YAML (nur dort erreichen sie die Tests)', () => {
+  // erlaubt: Rechte-Prüfung vor dem Checkout, Upload mit Wiederholung, Ergebnis der Daten-Prüfung
+  const ALLOWED = { 'submission-apply.yml': ['case'], 'update-status.yml': ['for', '||'], 'validate-data': ['if'] };
+  const files = [...workflows.map(w => [w.name, w.text]), ...['validate-data', 'reject-submission'].map(a => [a, read(`.github/actions/${a}/action.yml`)])];
+  for (const [name, text] of files) {
+    let indent = null;
+    for (const line of text.split('\n')) {
+      const at = line.search(/\S/), run = line.match(/^(\s*)(- )?run:\s*(.*)$/);
+      if (indent !== null && at >= 0 && at <= indent) indent = null;
+      if (run) indent = run[1].length + (run[2]?.length || 0);
+      if (indent === null || line.trim().startsWith('#')) continue;
+      for (const [word, pattern] of [['if', /(^|[;|]\s*|run:\s*)if\s/], ['case', /\bcase\s/], ['for', /\bfor\s+\w+\s+in\b/], ['grep', /\b(grep|sed|awk)\b/]]) {
+        if (pattern.test(line)) assert.ok(ALLOWED[name]?.includes(word), `${name}: „${word}“ gehört in ein Skript: ${line.trim()}`);
+      }
+    }
   }
 });

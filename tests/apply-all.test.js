@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { closeOrDefer, parseDeferred } from '../tools/lib/issue-close.js';
 import { decideAll, APPLY_WORKFLOW } from '../tools/auto-apply-check.js';
+import { publish, runKinds } from '../tools/apply-all.js';
 
 const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const NOW = Date.parse('2026-11-24T12:00:00Z');
@@ -42,17 +43,26 @@ test('3: decideAll zählt alle Arten zusammen (10 verteilt → sofort), fremde T
   assert.equal(APPLY_WORKFLOW, 'apply-all-issues.yml');
 });
 
-test('4: Workflow: Arten mit continue-on-error, dann Validate → Commit → Deploy → Schließen → Fehlermeldung', () => {
+test('4: Workflow: Arten → Validate → Veröffentlichen → Fehlermeldung; jede Art darf einzeln scheitern', () => {
   const t = read('.github/workflows/apply-all-issues.yml');
-  const pos = s => { const i = t.indexOf(s); assert.ok(i >= 0, `fehlt: ${s}`); return i; };
-  const order = ['name: SpaceAPI', 'name: Workshops', 'name: Kalender', 'name: Treffen', 'name: Deaktiviert', 'name: Neue Spaces', 'name: Validate', 'name: Commit data', 'name: Trigger Deploy', 'name: Issues schließen', 'name: Fehler einzelner Arten melden'];
-  order.reduce((prev, s) => { const i = pos(s); assert.ok(i > prev, `Reihenfolge: ${s}`); return i; }, -1);
-  assert.equal((t.match(/continue-on-error: true/g) || []).length, 6);
+  const order = ['tools/apply-all.js run', 'name: Validate', 'tools/apply-all.js publish', 'name: Fehler einzelner Arten melden'];
+  order.reduce((prev, s) => { const i = t.indexOf(s); assert.ok(i > prev, `Reihenfolge: ${s}`); return i; }, -1);
   assert.match(t, /group:\s*data-apply/);
   assert.match(t, /ref:\s*main/);
   assert.match(t, /DEFERRED_CLOSE_FILE=\$RUNNER_TEMP/);
-  assert.match(t, /name: Issues schließen\s+if: \$\{\{ inputs\.mode == 'apply' && steps\.commit\.outcome == 'success' \}\}/);
-  assert.match(t, /name: Fehler einzelner Arten melden\s+if: \$\{\{ always\(\)/);
+
+  const calls = [], exec = (script, args) => { calls.push([script, ...args].join(' ')); if (script.includes('calendar')) throw new Error('kaputt'); };
+  assert.deepEqual(runKinds(true, exec), ['Kalender'], 'die übrigen Arten laufen weiter');
+  assert.equal(calls.length, 6);
+  assert.equal(calls[0], 'apply-spaceapi-issues.js --apply --only-ok');
+  calls.length = 0;
+  runKinds(false, (script, args) => calls.push(args.length));
+  assert.deepEqual(calls, [0, 0, 0, 0, 0, 0], 'Vorschau übernimmt nichts');
+
+  const done = [];
+  publish({ commit: () => 'abc', cli: (...a) => done.push(a.join(' ')), exec, deferred: '/tmp/x' });
+  assert.deepEqual(done, ['workflow run deploy.yml']);
+  assert.throws(() => publish({ commit: () => { throw new Error('push abgelehnt'); }, exec: () => assert.fail('Issues bleiben offen'), deferred: '/tmp/x' }), /push/);
 });
 
 test('5: Apply-Skripte schließen nie direkt, sondern über closeOrDefer', () => {

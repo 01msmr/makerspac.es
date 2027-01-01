@@ -107,6 +107,6 @@ test('fehlende erzeugte Dateien brechen ab', () => {
 test('deploy.yml: live nach Generatoren und SW-Bump; nie Force-Push auf live', () => {
   const y = readFileSync(path.join(ROOT, '.github/workflows/deploy.yml'), 'utf8');
   const at = s => { const i = y.indexOf(s); assert.ok(i > 0, s); return i; };
-  assert.ok(at('build-changelog.js') < at('name: SW-Version erhöhen') && at('name: SW-Version erhöhen') < at('run: tools/publish-live.sh'));
+  assert.ok(at('build-changelog.js') < at('deploy-steps.js bump-sw') && at('deploy-steps.js bump-sw') < at('run: tools/publish-live.sh'));
   assert.doesNotMatch(readFileSync(path.join(ROOT, 'tools/publish-live.sh'), 'utf8'), /git push[^\n]*(--force|-f\b|\+)/);
 });

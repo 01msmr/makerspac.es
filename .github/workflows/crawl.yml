@@ -1,0 +1,60 @@
+# Gemeinsamer Ablauf aller Crawler (nur von den *-crawler/-sync/enrich-Workflows aufgerufen).
+# Dort stehen Zeitplan und Eingaben; Aufrufparameter, Label und Skript je Crawler stehen in tools/run-crawler.js (getestet).
+
+name: "Crawl (gemeinsamer Ablauf)"
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+on:
+  workflow_call:
+    inputs:
+      crawler: { required: true, type: string }
+      mode: { required: false, type: string, default: "" }
+      limit: { required: false, type: string, default: "" }
+      id: { required: false, type: string, default: "" }
+      missing: { required: false, type: boolean, default: false }
+      force: { required: false, type: boolean, default: false }
+    secrets:
+      ANTHROPIC_API_KEY: { required: false }
+
+jobs:
+  crawl:
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ inputs.crawler == 'dead-site' && 30 || 360 }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      # Nur „Tote Websites“ hat ein Gedächtnis (Actions-Cache, nie in git); Vorschau speichert nicht
+      - name: Gezählte Tage laden
+        if: inputs.crawler == 'dead-site'
+        uses: actions/cache/restore@v4
+        with:
+          path: dead-sites-memory.json
+          key: dead-sites-memory-
+          restore-keys: dead-sites-memory-
+
+      - name: Crawler ausführen
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          EVENT: ${{ github.event_name }}
+          MODE: ${{ inputs.mode }}
+          LIMIT: ${{ inputs.limit }}
+          SPACE_ID: ${{ inputs.id }}
+          MISSING: ${{ inputs.missing }}
+          FORCE: ${{ inputs.force }}
+          CRAWLER: ${{ inputs.crawler }}
+        run: node tools/run-crawler.js "$CRAWLER"
+
+      - name: Gezählte Tage speichern
+        if: inputs.crawler == 'dead-site' && inputs.mode != 'dry-run'
+        uses: actions/cache/save@v4
+        with:
+          path: dead-sites-memory.json
+          key: dead-sites-memory-${{ github.run_id }}

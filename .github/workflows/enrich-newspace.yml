@@ -24,21 +24,13 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  enrich:
-    runs-on: ubuntu-latest
-    timeout-minutes: 180
+  crawl:
     permissions:
-      issues: write
       contents: read
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - name: Anreichern
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          MODE: ${{ inputs.mode }}
-          LIMIT: ${{ inputs.limit }}
-          FORCE: ${{ inputs.force }}
-        run: node tools/run-crawler.js enrich-newspace
+      issues: write    # gh issue create / close / edit
+    uses: ./.github/workflows/crawl.yml
+    with:
+      crawler: enrich-newspace
+      mode: ${{ inputs.mode }}
+      limit: ${{ inputs.limit }}
+      force: ${{ inputs.force }}

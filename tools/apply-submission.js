@@ -1,5 +1,5 @@
 // tools/apply-submission.js — eine freigegebene Formular-Einsendung in locations.json und loc-enrichment.json eintragen
-// (aufgerufen von add-/update-makerspace-pr.yml). Der Issue-Text kommt aus der Umgebung, nie über die Befehlszeile.
+// (aufgerufen von submission-apply.yml). Der Issue-Text kommt aus der Umgebung, nie über die Befehlszeile.
 //
 //
 // Usage: ISSUE_BODY="…" node tools/apply-submission.js add|update   (eintragen)

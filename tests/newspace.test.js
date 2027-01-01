@@ -7,6 +7,7 @@ import { planNewSpaces, reservedIds } from '../tools/apply-newspace-issues.js';
 import { validateEntry } from '../tools/lib/validate-locations.js';
 import { validateEnrichment } from '../tools/lib/validate-enrichment.js';
 import { matchDirectory, findLinks, mergeFound } from '../tools/enrich-newspace-issues.js';
+import { APPLY_KINDS } from '../tools/lib/apply-kinds.js';
 
 const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const DATA = { name: 'Testwerk', style: 'for all', website: 'https://www.test.example/x', country: 'Austria', city: 'Graz', plz: '8010', street: 'Hauptplatz', number: '1', ext: 'a', lat: 47.07, long: 15.43, osm: 'https://www.openstreetmap.org/node/1' };
@@ -52,7 +53,7 @@ test('Admin: nur mit Label im Reiter „Kandidaten“; freigegebene verschwinden
 });
 
 test('Workflows: Übernahme läuft mit, die Formular-Prüfung nicht', () => {
-  assert.match(read('.github/workflows/apply-all-issues.yml'), /node tools\/apply-newspace-issues\.js \$ARGS/);
+  assert.ok(APPLY_KINDS.some(k => k.script === 'apply-newspace-issues.js'));
   assert.match(read('.github/workflows/validate-makerspace-issue.yml'), /!startsWith\(github\.event\.issue\.title, 'Neuer Space:'\)/);
 });
 

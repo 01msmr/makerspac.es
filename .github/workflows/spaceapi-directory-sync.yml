@@ -4,9 +4,6 @@
 
 name: "🔌 SpaceAPI Directory Sync"
 
-env:
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-
 on:
   schedule:
     - cron: "0 6 * * 1"   # Montags 06:00 UTC → erstellt Issues
@@ -23,33 +20,16 @@ on:
       id:
         description: "Einzelne Space-ID (0 = alle)"
         required: false
-        type: number
-        default: 0
+        type: string
+        default: ""
 
 jobs:
-  sync:
-    runs-on: ubuntu-latest
+  crawl:
     permissions:
-      issues: write
-
-    steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-
-      - name: Ensure label exists
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh label create "data-update" --color "0075ca" --description "Automatisch generierter Datenvorschlag" || true
-
-      - name: Run Directory Sync
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          MODE: ${{ inputs.mode }}
-          SPACE_ID: ${{ inputs.id }}
-          EVENT: ${{ github.event_name }}
-        run: node tools/run-crawler.js spaceapi-directory
+      contents: read
+      issues: write    # gh issue create / close / edit
+    uses: ./.github/workflows/crawl.yml
+    with:
+      crawler: spaceapi-directory
+      mode: ${{ inputs.mode }}
+      id: ${{ inputs.id }}

@@ -61,7 +61,8 @@ test('Vorschlag: im Admin mit Grund sichtbar, ohne ok nie übernommen, verworfen
 });
 
 test('Workflow: gezählte Tage laden und speichern (nur Actions-Cache, nie in git); Vorschau speichert nicht', () => {
-  const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'), wf = read('.github/workflows/dead-site-crawler.yml');
-  assert.match(wf, /cache\/restore@v4[\s\S]*dead-sites-memory\.json[\s\S]*dead-site-crawler\.js[\s\S]*if: inputs\.mode != 'dry-run'\s+uses: actions\/cache\/save@v4[\s\S]*dead-sites-memory\.json/);
+  const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'), wf = read('.github/workflows/crawl.yml');
+  assert.match(wf, /cache\/restore@v4[\s\S]*dead-sites-memory\.json[\s\S]*run-crawler\.js[\s\S]*inputs\.mode != 'dry-run'\s+uses: actions\/cache\/save@v4[\s\S]*dead-sites-memory\.json/);
+  assert.match(read('.github/workflows/dead-site-crawler.yml'), /crawler: dead-site/);
   assert.match(read('.gitignore'), /^dead-sites-memory\.json$/m);
 });

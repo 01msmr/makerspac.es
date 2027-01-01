@@ -5,9 +5,6 @@
 
 name: "🔍 Dead Site Crawler"
 
-env:
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-
 on:
   schedule:
     - cron: "43 4 */2 * *"   # 31. → 1. folgen direkt aufeinander: der zweite Tag zählt dann nicht (countDay)
@@ -26,37 +23,13 @@ on:
         required: false
         default: ""
 
-permissions:
-  contents: read
-  issues: write    # gh issue create / close
-
 jobs:
   crawl:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      # Gedächtnis (gezählte Tage je Space): nur im Actions-Cache, nie in git
-      - name: Gezählte Tage laden
-        uses: actions/cache/restore@v4
-        with:
-          path: dead-sites-memory.json
-          key: dead-sites-memory-${{ github.run_id }}
-          restore-keys: dead-sites-memory-
-      - name: Websites prüfen
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          MODE: ${{ inputs.mode }}
-          SPACE_ID: ${{ inputs.id }}
-          EVENT: ${{ github.event_name }}
-        run: node tools/run-crawler.js dead-site
-
-      - name: Gezählte Tage speichern
-        if: inputs.mode != 'dry-run'
-        uses: actions/cache/save@v4
-        with:
-          path: dead-sites-memory.json
-          key: dead-sites-memory-${{ github.run_id }}
+    permissions:
+      contents: read
+      issues: write    # gh issue create / close / edit
+    uses: ./.github/workflows/crawl.yml
+    with:
+      crawler: dead-site
+      mode: ${{ inputs.mode }}
+      id: ${{ inputs.id }}

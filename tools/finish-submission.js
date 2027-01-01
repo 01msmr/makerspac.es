@@ -1,4 +1,4 @@
-// tools/finish-submission.js — Abschluss von add-/update-makerspace-pr.yml, nachdem die Einsendung eingetragen und geprüft ist:
+// tools/finish-submission.js — Abschluss von submission-apply.yml, nachdem die Einsendung eingetragen und geprüft ist:
 // direkt auf main committen (ein Bot-PR hätte nur einen zweiten, leeren Check ausgelöst, ADR-007), Deploy starten, am Issue berichten und schließen.
 //   node tools/finish-submission.js add|update     Umgebung: ISSUE, SPACE_ID, SPACE_NAME (aus dem Issue!), GITHUB_REPOSITORY
 import { DATA_FILES, DEPLOY, commitAndPush } from './lib/actions.js';

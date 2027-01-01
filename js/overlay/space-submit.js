@@ -187,7 +187,7 @@ export async function submitSpace(form, edit, openedAt) {
   const done = isUpdate ? t('statusCorrectionSuccess') : t('statusSuccess');
 
   // Mit Admin-Token (FGT/PAT aus /admin/, gleicher Browser): Issue direkt anlegen — kein GitHub-Login/-Tab nötig.
-  // Die Workflows (validate-makerspace-issue → update-makerspace-pr / add-makerspace-pr) laufen wie bei jedem Issue.
+  // Die Workflows (validate-makerspace-issue → submission-apply) laufen wie bei jedem Issue.
   const token = adminToken();
   if (token) {
     button.disabled = true;

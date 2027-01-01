@@ -1,21 +1,19 @@
-name: "✏️ Makerspace Update PR Generator"
+# Freigegebene Formular-Einsendung (Label add-space = neu, update-space = Änderung) prüfen, auf main übernehmen, Deploy starten, Issue schließen.
+
+name: "➕ Einsendung übernehmen"
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  KIND: ${{ github.event.label.name == 'add-space' && 'add' || 'update' }}
 
 on:
   issues:
     types: [labeled]
 
-# Gleiche Datei-Schreiber nie parallel (Apply-Workflows, Update-/Add-PRs)
-concurrency:
-  group: data-apply
-  cancel-in-progress: false
-
 jobs:
   # Freigabe nur durch Schreibrechte: diese Abläufe committen nach main. Ein Label aus Vorlage oder Link zählt nicht.
   gate:
-    if: github.event.label.name == 'update-space'
+    if: github.event.label.name == 'add-space' || github.event.label.name == 'update-space'
     runs-on: ubuntu-latest
     outputs:
       ok: ${{ steps.perm.outputs.ok }}
@@ -28,9 +26,13 @@ jobs:
           role=$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$SENDER/permission" --jq .permission || echo none)
           case "$role" in admin|write) echo "ok=true" ;; *) echo "ok=false" ;; esac >> "$GITHUB_OUTPUT"
 
-  update-pr:
+  apply:
     needs: gate
     if: needs.gate.outputs.ok == 'true'
+    # am Auftrag, nicht am Ablauf: sonst verdrängt ein Lauf zu irgendeinem anderen Label die wartende Übernahme
+    concurrency:
+      group: data-apply
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -52,9 +54,9 @@ jobs:
         id: update_script
         env:
           ISSUE_BODY: ${{ github.event.issue.body }}
-        run: node tools/apply-submission.js update
+        run: node tools/apply-submission.js "$KIND"
 
-      - name: Daten validieren (vor PR und Merge)
+      - name: Daten validieren (vor dem Commit)
         id: validate
         uses: ./.github/actions/validate-data
         with:
@@ -68,7 +70,7 @@ jobs:
           ISSUE: ${{ github.event.issue.number }}
           SPACE_NAME: ${{ steps.update_script.outputs.space_name }}
           SPACE_ID: ${{ steps.update_script.outputs.space_id }}
-        run: node tools/finish-submission.js update
+        run: node tools/finish-submission.js "$KIND"
 
       - name: Ungültige Daten = Fehlschlag
         if: steps.validate.outputs.ok != 'true'
@@ -78,6 +80,6 @@ jobs:
         if: failure()
         uses: ./.github/actions/reject-submission
         with:
-          label: update-space
+          label: ${{ github.event.label.name }}
           reason: ${{ steps.update_script.outputs.error }}
           log: ${{ steps.validate.outputs.log }}

@@ -24,7 +24,7 @@ jobs:
         with:
           node-version: '22'
 
-      # dieselbe Prüfung wie bei der Übernahme (add-/update-makerspace-pr.yml), nur ohne zu schreiben
+      # dieselbe Prüfung wie bei der Übernahme (submission-apply.yml), nur ohne zu schreiben
       - name: Validate Issue Fields
         id: check
         continue-on-error: true
