@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { REGION_COUNTRIES, regionNames, regionsByPlz } from '../tools/build-regions.js';
+import { PLZ_COUNTRIES, regionNames, regionsByPlz } from '../tools/build-regions.js';
 import { SUPPORTED_LANGS } from '../js/shared/i18n.js';
 
 test('PLZ → Region: führende Null weg (Österreich), bei zwei Regionen die häufigere', () => {
@@ -17,7 +17,7 @@ test('Namen aus dem CLDR-XML: Varianten (alt=) zählen nicht', () => {
 
 test('data/regions.json: jede Region der PLZ-Tabelle hat in jeder Sprache einen Namen', () => {
   const { plz, names } = JSON.parse(fs.readFileSync(new URL('../data/regions.json', import.meta.url), 'utf8'));
-  const codes = REGION_COUNTRIES.flatMap(c => [...new Set(Object.values(plz[c]))].map(r => `${c}-${r}`));
+  const codes = PLZ_COUNTRIES.flatMap(c => [...new Set(Object.values(plz[c]))].map(r => `${c}-${r}`));
   assert.equal(codes.length, 16 + 9 + 26);
   for (const lang of SUPPORTED_LANGS) assert.deepEqual(codes.filter(code => !names[lang]?.[code]), [], lang);
   assert.equal(names.de['DE-BE'], 'Berlin');

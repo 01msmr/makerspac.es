@@ -10,7 +10,6 @@
    ================================================================= */
 
 .nearby-cursor-hint[hidden], .nearby-cursor-circle[hidden] { display: none !important; }
-.nearby-cursor-hint.is-up > :not(span) { display: none; }
 .nearby-cursor-hint {
   position: fixed;
   left: 0;
@@ -81,9 +80,14 @@
 
 .hint-mouse { vertical-align: middle; margin-left: var(--sp-1); position: relative; top: -1.5px; }   /* die Linien oben zählen mit: so steht die Maus auf Textmitte */
 
+/* Zurück-Pfeil als Mauszeiger (gewählte Region, Maus außerhalb): nur das Zeichen */
+.nearby-cursor-hint:not(.is-up) .hint-back, .nearby-cursor-hint.is-up > :not(.hint-back) { display: none; }
+.nearby-cursor-hint.is-up { background: none; box-shadow: none; border: 0; padding: 0; margin: 0; transform: translate(-50%, -50%); color: var(--region-line); font-size: var(--fs-xl); }
+.leaflet-container.is-back, .leaflet-container.is-back .leaflet-interactive { cursor: none; }
 .nearby-cursor-hint[data-show="off"] { opacity: 0; }
 .nearby-cursor-hint[data-show="rest"] { opacity: calc(var(--op-hint) / 2); }
 .nearby-cursor-hint[data-show="move"] { opacity: var(--op-hint); }
+.nearby-cursor-hint.is-up[data-show="move"] { opacity: 1; }
 .nearby-cursor-hint.icon-only {
   max-width: 22px;
   padding-right: 0;

@@ -84,7 +84,7 @@ export class NearbyHeader {
     const showAt = (/** @type {any} */ e) => this.showAtCursor(e.latlng.lat, e.latlng.lng);
 
     // Zeitfenster statt „nicht auf Touch“: Der Rechtsklick mit der Maus am Touch-Laptop funktioniert so weiter
-    map.on('contextmenu', (/** @type {any} */ e) => { if (!afterLongPress() && !appContext.regions?.upHint(e.originalEvent)) showAt(e); });
+    map.on('contextmenu', (/** @type {any} */ e) => { if (!afterLongPress() && !appContext.regions?.leadsUp(e.originalEvent)) showAt(e); });
 
     map.on('singletap', (/** @type {any} */ e) => {   // Klick bzw. einzelner Tipp: Doppeltippen zoomt nur (map-gestures.js)
       if (afterLongPress() || appContext.mapUtils?.groupJustOpened()) return;

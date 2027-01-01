@@ -1,14 +1,16 @@
 // tools/build-regions.js — data/regions.json: zu welcher Region gehört eine PLZ, und wie heißt sie.
 // Genormte Quellen: Kürzel nach ISO 3166-2 („DE-BE“ = Berlin, eindeutig neben „BE“ = Belgien), Namen aus Unicode CLDR (feste Ausgabe), PLZ → Region aus GeoNames.
 // Von Hand bei Bedarf (selten): node tools/build-regions.js. Die Datei ist eingecheckt (Cache), damit das Veröffentlichen nicht an fremden Servern hängt.
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { SUPPORTED_LANGS } from '../js/shared/i18n.js';
 import { readGeonames } from './lib/geonames.js';
+import { CLDR_RELEASE, cldr } from './lib/iso-regions.js';
 import { isMain } from './lib/run.js';
 
-export const CLDR_RELEASE = '48';
-/** Länder mit Regionen-Ebene; GeoNames nennt die Region schon mit dem ISO-Kürzel, Österreich zählt „01“–„09“ in ISO-Reihenfolge */
-export const REGION_COUNTRIES = ['DE', 'AT', 'CH'];
+export { CLDR_RELEASE };
+/** Länder, deren Region aus der PLZ kommt (genauer als die vereinfachten Grenzen); GeoNames nennt sie mit dem ISO-Kürzel, Österreich „01“–„09“ in ISO-Reihenfolge.
+ *  Alle übrigen Länder ordnet build-spaces.js nach der Lage in den Grenzen zu */
+export const PLZ_COUNTRIES = ['DE', 'AT', 'CH'];
 
 /** GeoNames-PLZ-Text → { PLZ: Regionskürzel }; liegt eine PLZ in zweien, gilt die mit den meisten Orten */
 export function regionsByPlz(text) {
@@ -30,12 +32,12 @@ export function regionNames(xml, codes) {
 
 async function main() {
   const plz = {};
-  for (const country of REGION_COUNTRIES) plz[country] = regionsByPlz(await readGeonames(`zip/${country}.zip`, `${country}.txt`));
-  const codes = REGION_COUNTRIES.flatMap(c => [...new Set(Object.values(plz[c]))].sort().map(region => `${c}-${region}`)), names = {};
+  for (const country of PLZ_COUNTRIES) plz[country] = regionsByPlz(await readGeonames(`zip/${country}.zip`, `${country}.txt`));
+  // Namen für alles, was eine Grenze hat (vorher: node tools/build-region-shapes.js) oder aus der PLZ kommt
+  const shapes = Object.keys(JSON.parse(readFileSync(new URL('../data/region-shapes.json', import.meta.url), 'utf8'))).filter(code => code.includes('-'));
+  const codes = [...new Set([...shapes, ...PLZ_COUNTRIES.flatMap(c => Object.values(plz[c]).map(region => `${c}-${region}`))])].sort(), names = {};
   for (const lang of SUPPORTED_LANGS) {
-    const res = await fetch(`https://raw.githubusercontent.com/unicode-org/cldr/release-${CLDR_RELEASE}/common/subdivisions/${lang}.xml`);
-    if (!res.ok) throw new Error(`CLDR ${lang}: HTTP ${res.status}`);
-    names[lang] = regionNames(await res.text(), codes);
+    names[lang] = regionNames(await cldr(`subdivisions/${lang}.xml`), codes);
     console.log(lang, Object.keys(names[lang]).length, 'von', codes.length, 'Namen');
   }
   writeFileSync(new URL('../data/regions.json', import.meta.url), JSON.stringify({ cldr: CLDR_RELEASE, names, plz }));

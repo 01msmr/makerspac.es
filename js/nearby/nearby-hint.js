@@ -41,6 +41,7 @@ export class NearbyHint {
         <i class="${AppConfig.icons.ui.locationArrow}"></i>
       </div>
       <b></b>
+      <i class="hint-back fas fa-angle-up back-chevron" aria-hidden="true"></i>
       <span>${hintText()}</span>
     `;
     // Vorschaukreis: zeigt, was der Rechtsklick tut. Jedes Mal, wenn der Text in voller Länge beginnt, blendet er leicht danach ein und wieder aus
@@ -58,15 +59,18 @@ export class NearbyHint {
     });
   }
 
-  /** Nur ein kurzer Text, ohne Zahl und Vorschaukreis @param {string} text */
-  point(text) {
+  /** Nur der Zurück-Pfeil, an der Stelle des Mauszeigers @param {HTMLElement} target */
+  point(target) {
     [this.restTimer, this.fadeTimer, this.shrinkTimer].forEach(clearTimeout);
     this.el.classList.add('is-up');
-    this.el.classList.remove('icon-only');
-    const span = this.el.querySelector('span');
-    if (span) span.textContent = text;
+    target.closest('.leaflet-container')?.classList.add('is-back');
     this.el.dataset.show = 'move';
     this.ring.classList.remove('is-on', 'is-pulsing');
+  }
+
+  unpoint() {
+    this.el.classList.remove('is-up');
+    document.querySelector('.leaflet-container.is-back')?.classList.remove('is-back');
   }
 
   /** @param {MouseEvent | undefined} [pointer] Stelle, für die die Zahl gilt */
@@ -79,6 +83,7 @@ export class NearbyHint {
   }
 
   hide() {
+    this.unpoint();
     clearTimeout(this.fadeTimer);   // sonst holte ihn das Verblassen zurück
     this.show('off');
   }
@@ -112,10 +117,9 @@ export class NearbyHint {
     const settingsOpen = document.querySelector('.settings-switcher .settings-popover:not(.is-hidden, .is-closing)');
     if (!isOverMap || settingsOpen || this.isSuppressed()) { this.hide(); return; }
 
-    // Gewählte Region, Maus im Dunkeln: der Hinweis sagt, wohin der Klick führt (region-layer.js), statt „Rechtsklick“
-    const up = appContext.regions?.upHint(e);
-    if (up) { this.point(up); return; }
-    if (this.el.classList.contains('is-up')) { this.el.classList.remove('is-up'); this.updateText(e); }
+    // Gewählte Region, Maus im Dunkeln: der Mauszeiger ist der Zurück-Pfeil (region-layer.js), statt „Rechtsklick“
+    if (appContext.regions?.leadsUp(e)) { this.el.style.translate = `${e.clientX}px ${e.clientY}px`; this.point(target); return; }
+    this.unpoint();
 
     this.show('move');
     clearTimeout(this.fadeTimer);

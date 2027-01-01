@@ -3,6 +3,7 @@
 // Läuft in CI (deploy.yml) und lokal via: npm run generate — die Datei ist nicht eingecheckt.
 // Karte, Embed und Push-Plan lesen nur diese eine Datei (früher zusätzlich markers.json und Länder-Splits, ADR-005 Nachtrag 2026-12).
 
+import { contains } from '../js/map/region-layer.js';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'fs';
 import path from 'path';
 import { applyEnrichment, isActive } from '../js/data/enrichment-merge.js';
@@ -33,13 +34,17 @@ if (enrichedCount > 0) {
 
 // Andere Schreibweisen des Orts für die Suche (GeoNames, aus der eingecheckten Ortstabelle): „PL Gdańsk“ → Danzig, Danzica …
 const { alias } = JSON.parse(readFileSync(path.join(ROOT, 'data', 'plz.json'), 'utf8'));
-// Region nach ISO 3166-2 aus der PLZ (eingecheckte Tabelle, tools/build-regions.js)
+// Region nach ISO 3166-2: aus der PLZ (eingecheckte Tabelle, tools/build-regions.js), sonst nach der Lage in den Grenzen (tools/build-region-shapes.js)
 const { plz: regionOf, names: regionNames } = JSON.parse(readFileSync(path.join(ROOT, 'data', 'regions.json'), 'utf8'));
+const shapes = Object.entries(JSON.parse(readFileSync(path.join(ROOT, 'data', 'region-shapes.json'), 'utf8'))).filter(([code]) => code.includes('-'));
+/** @param {string} country @param {{ lat?: number, long?: number }} at */
+const regionAt = (country, { lat, long }) => shapes.find(([code, shape]) => code.startsWith(`${country}-`) && contains(shape, { lat, lng: long }))?.[0];
 const locations = merged.map(loc => {
   const code = COUNTRY_CODES[loc.loc?.country]?.toUpperCase();
   const cityAlt = code && loc.loc.city ? cityAltOf(alias, code, loc.loc.city) : [];
-  const region = regionOf[code]?.[loc.loc?.plz];
-  return { ...loc, ...(cityAlt.length && { cityAlt }), ...(region && { region: `${code}-${region}` }) };
+  const byPlz = regionOf[code]?.[loc.loc?.plz];
+  const region = byPlz ? `${code}-${byPlz}` : code && regionAt(code, loc.loc);
+  return { ...loc, ...(cityAlt.length && { cityAlt }), ...(region && { region }) };
 });
 
 // Output-Verzeichnis anlegen

@@ -4,9 +4,9 @@
 // Keine Importe: alles kommt als `deps`, sonst zerschnitte der Bau das Startpaket.
 
 export const CLUSTERS_FROM = 8;   // ab dieser Zoomstufe keine Marken mehr, nur Kreise und Pins
-/** Länder, deren Regionen Buchstaben-Kürzel haben (Österreichs AT-1 … AT-9 sagen nichts: dort bleibt die Flagge) */
-const WITH_STATES = new Set(['DE', 'CH']);
-const HEIGHT = 22, BADGE = 32, DIGIT = 8, PILL = 10, MAX_OVERLAPS = 1, GAP = 2, RINGS = 4, CLOSEST = 11, LINE_ZOOM = 7, FLASH_MS = 1200, CLUSTER_SCALE = .67, SHARED_BORDER = .7;
+/** Kürzel auf Marke und Chip: der Teil nach dem Land („BY“); besteht er aus Ziffern, der ganze ISO-Code („AT-9“), damit er nicht wie eine Anzahl aussieht @param {string} code */
+export const shortCode = code => { const part = code.split('-')[1]; return /^\d+$/.test(part) ? code : part; };
+const HEIGHT = 22, BADGE = 32, DIGIT = 8, PILL = 10, MAX_OVERLAPS = 1, GAP = 2, RINGS = 4, CLOSEST = 11, LINE_ZOOM = 7, FLASH_MS = 1200, CLUSTER_SCALE = .67, CLUSTER_ROOM = .75, SHARED_BORDER = .7;
 
 /** Spaces → je Land und je Region ein Eintrag (Mitte = Mittel der Orte) @param {any[]} spaces @param {Record<string, { code: string }>} countryCodes */
 export function groupsOf(spaces, countryCodes) {
@@ -16,7 +16,7 @@ export function groupsOf(spaces, countryCodes) {
     const code = countryCodes[space.loc?.country]?.code.toUpperCase();
     if (!code || typeof space.loc.lat !== 'number' || typeof space.loc.long !== 'number') continue;
     add(countries, code, { country: space.loc.country, states: new Map() }, space);
-    if (WITH_STATES.has(code) && space.region) add(countries.get(code).states, space.region, {}, space);
+    if (space.region) add(countries.get(code).states, space.region, {}, space);
   }
   const mean = (list, key) => list.reduce((sum, s) => sum + s.loc[key], 0) / list.length;
   const placed = g => ({ ...g, latlng: [mean(g.spaces, 'lat'), mean(g.spaces, 'long')] });
@@ -29,7 +29,7 @@ function europeOf(countries) {
   return { code: 'EU', europe: true, codes: countries.map(c => c.code), spaces, latlng: [mean(0), mean(1)], states: [] };
 }
 
-const width = group => BADGE + PILL + String(group.spaces.length).length * DIGIT;
+const width = group => BADGE + (group.code.includes('-') ? Math.max(0, shortCode(group.code).length - 3) * DIGIT : 0) + PILL + String(group.spaces.length).length * DIGIT;
 
 /** Freier Abstand zweier Rechtecke (Mitte, Breite, Höhe); negativ = sie überdecken sich */
 const gap = (a, b) => Math.max(Math.abs(a.x - b.x) - (a.w + b.w) / 2, Math.abs(a.y - b.y) - (a.h + b.h) / 2);
@@ -90,7 +90,7 @@ export function layoutOf(countries, project, obstacles = [], open = null, { area
   const entered = open === 'EU' || countries.some(c => c.code === open);
   const items = !entered && crowded(countries.map(at)) ? [at(europeOf(countries))] : countries.flatMap(country => {
     const states = country.states.map(at);
-    const split = states.length && open !== 'EU' && (open === country.code || !crowded(states));
+    const split = states.length && open !== 'EU' && (open === country.code || (states.length > 1 && !crowded(states)));   // eine einzige Region sagt nicht mehr als die Flagge
     return split ? states : [at(country)];
   });
   const small = new Map(items.flatMap(item => {
@@ -128,6 +128,11 @@ export async function initRegions(app, deps) {
   map.createPane('regionDim').style.zIndex = '420';   // Umgebung der Auswahl abgedunkelt: über der Karte, unter Grenzen und Pins
   map.createPane('regionShape').style.zIndex = '450';   // Grenze: über der Karte, unter Schein und Pins
   const layer = L.layerGroup().addTo(map);
+  // Während die Karte sich bewegt, wird keine Fläche neu eingezeichnet: Leaflet führte sie mit dem Stand von vor der Fahrt mit, sie flöge daneben mit.
+  // Auch `move`/`zoom` zählen: die Fahrt beim Start kann schon laufen, wenn dieses Modul lädt
+  let moving = false;
+  map.on('movestart zoomstart move zoom', () => { moving = true; });
+  map.on('moveend', () => { moving = false; });
 
   const europeName = () => app.i18n.get('countries.Europe');
   const nameOf = group => (group.europe ? europeName() : group.country ? app.i18n.get(`countries.${group.country}`) || group.country
@@ -135,7 +140,7 @@ export async function initRegions(app, deps) {
   /** Langer Name, beim Überfahren direkt links an Marke bzw. Flagge (CSS) */
   const nameTag = group => `<span class="regio-name" aria-hidden="true">${nameOf(group)}</span>`;
   /** Das Zeichen einer Gruppe, auf der Karte und im Filter-Chip dasselbe: Flagge (libs/flag-icons) oder Kürzel */
-  const badge = group => (group.country || group.europe ? `<span class="fi fi-${group.code.toLowerCase()} regio-badge"></span>` : `<b class="regio-badge regio-code">${group.code.split('-')[1]}</b>`);
+  const badge = group => (group.country || group.europe ? `<span class="fi fi-${group.code.toLowerCase()} regio-badge"></span>` : `<b class="regio-badge regio-code">${shortCode(group.code)}</b>`);
   /** Was die Liste zeigt; in einem Kreis bzw. einer Region nur deren Spaces */
   const shown = () => { const ids = searchFilter.lastFilteredIds, circle = searchFilter.circle; return app.locations.filter(s => (!ids || ids.has(s.ID)) && (!circle || circle.has(s.ID))); };
 
@@ -172,7 +177,7 @@ export async function initRegions(app, deps) {
   }
 
   // Eine Ebene hinauf, wenn der Chip weggenommen wird (CategoryFilters bzw. leaveCircle rufen das)
-  app.regions = { up: () => { if (ready()) flyInto(allCodes()); }, crumbs, upHint, toggle: deps.toggle };
+  app.regions = { up: () => { if (ready()) flyInto(allCodes()); }, crumbs, leadsUp, toggle: deps.toggle };
   let items = [];
 
   function open(group) {
@@ -219,6 +224,7 @@ export async function initRegions(app, deps) {
   let lit = '';
   /** @param {string[]} codes Flächen unter der Maus */
   function highlight(codes) {
+    if (moving) codes = [];
     if (codes.join() === lit) return;
     lit = codes.join();
     hover.clearLayers();
@@ -237,6 +243,7 @@ export async function initRegions(app, deps) {
   let named = '';
   /** @param {string} [code] ohne: Name weg @param {string} [name] @param {number[]} [fallback] */
   function announce(code = '', name = '', fallback) {
+    if (moving) code = '';
     if (code === named) return;
     markers.get(named)?.getElement()?.classList.remove('is-named');
     named = code;
@@ -337,13 +344,10 @@ export async function initRegions(app, deps) {
     const group = all.find(g => g.code !== code && shapes[g.code] && enclosed(geometry, shapes[g.code], latlng));
     return group ? { group } : { up: code };
   }
-  /** „‹ Deutschland“, wenn ein Klick hier eine Ebene hinauf führt @param {MouseEvent} event */
-  function upHint(event) {
-    if (!ready() || !selected() || /** @type {Element} */ (event.target).closest?.('.leaflet-marker-icon, .leaflet-popup')) return '';
-    const { up } = targetAt(map.mouseEventToLatLng(event));
-    if (!up) return '';
-    const parent = up.includes('-') ? countryOf(up.split('-')[0]) : '';
-    return `‹ ${parent ? app.i18n.get(`countries.${parent}`) || parent : europeName()}`;
+  /** Führt ein Klick an dieser Mausstelle eine Ebene hinauf? @param {MouseEvent} event */
+  function leadsUp(event) {
+    if (!ready() || !selected() || /** @type {Element} */ (event.target).closest?.('.leaflet-marker-icon, .leaflet-popup')) return false;
+    return !!targetAt(map.mouseEventToLatLng(event)).up;
   }
 
   /** Eine Ebene hinauf als „‹“-Schritt: von der Region ins Land, vom Land nach Europa @param {string} code */
@@ -383,12 +387,9 @@ export async function initRegions(app, deps) {
   });
   map.on('zoomstart', () => { highlight([]); announce(); });
   if (!deps.touch) {
-    let flying = false;   // während der Kartenfahrt bleibt alles ruhig
-    map.on('zoomstart', () => { flying = true; });
-    map.on('zoomend', () => { flying = false; });
     map.on('mousemove', (/** @type {any} */ e) => {
       const icon = e.originalEvent.target.closest('.leaflet-marker-icon');
-      if (!ready() || flying || icon?.classList.contains('regio-marker')) return;
+      if (!ready() || moving || icon?.classList.contains('regio-marker')) return;
       const group = icon ? undefined : targetAt(e.latlng).group;   // über Pin oder Kreis gehört die Maus ihm
       highlight(group ? codesOf(group) : []);
       announce(group?.code, group && nameOf(group), group?.latlng);
@@ -409,7 +410,7 @@ export async function initRegions(app, deps) {
   /** Was die Cluster-Gruppe gerade zeichnet (Kreise und Pins) als belegte Rechtecke */
   const drawn = () => app.clusterGroup._featureGroup.getLayers().map(l => {
     const { iconSize: [w, h], iconAnchor: [ax, ay] = [w / 2, h / 2] } = (l._iconObj ?? l.options.icon).options, p = map.latLngToContainerPoint(l.getLatLng());   // Kreise: _iconObj
-    const scale = l.getAllChildMarkers ? CLUSTER_SCALE : 1;   // Kreise sind hier kleiner gezeichnet
+    const scale = l.getAllChildMarkers ? CLUSTER_SCALE * CLUSTER_ROOM : 1;   // Kreise sind kleiner gezeichnet, und eine Marke darf ihren Rand etwas überlappen
     return { x: p.x - ax + w / 2, y: p.y - ay + h / 2, w: w * scale, h: h * scale };
   });
 
@@ -449,6 +450,7 @@ export async function initRegions(app, deps) {
 
   let last = '';
   function render() {
+    if (moving) return;   // `moveend` zeichnet nach
     if (!ready()) {
       items = []; last = '';
       layer.clearLayers(); leads.clearLayers(); outline([]); shade(undefined); highlight([]);
@@ -492,7 +494,7 @@ export async function initRegions(app, deps) {
 
   let queued = 0;
   const redraw = () => { queued ||= requestAnimationFrame(() => { queued = 0; render(); }); };   // mehrere Anlässe je Bild: einmal zeichnen
-  map.on('zoomend', redraw);
+  map.on('moveend', redraw);
   app.clusterGroup.on('animationend', redraw);   // erst dann stehen die neuen Kreise allein
   document.addEventListener('filterResultsChanged', redraw);
   document.addEventListener('languageChanged', redraw);
@@ -500,7 +502,7 @@ export async function initRegions(app, deps) {
   /** An oder aus: Daten holen, dann Karte und Filterzeile neu */
   async function toggle() {
     if (deps.enabled()) await load();
-    render();
+    redraw();
     if (!data) return;   // nie angeschaltet (etwa die eingefrorene Hintergrund-Karte): an den Filterzeilen gibt es nichts zu ändern
     app.searchHeader.categoryBar?.render();
     app.mobileFilterUI?.updateChipBar?.();

@@ -1,8 +1,9 @@
 // Länder und Regionen: Gruppen und Platzregel der Länder-/Regionenmarken (ohne Karte)
 import { test } from 'node:test';
+import { topLevel } from '../tools/lib/iso-regions.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { borderPoints, contains, groupsOf, layoutOf } from '../js/map/region-layer.js';
+import { borderPoints, contains, shortCode, groupsOf, layoutOf } from '../js/map/region-layer.js';
 import { COUNTRY } from '../js/shared/place.js';
 import { isRegionCommand } from '../js/search/commands.js';
 
@@ -70,4 +71,17 @@ test('Gebiet kleiner als die Marke: sie steht außen, mit Pfeilziel; die kleine 
   const [mark] = layoutOf(groupsOf([spaces[0]], COUNTRY), () => ({ x: 0, y: 0 }), [], null, { area: () => area, outside });
   assert.deepEqual(mark.anchor, { x: 0, y: 0 });
   assert.ok(outside(null, mark));
+});
+
+test('Kürzel nur aus der Norm: Buchstaben allein, Ziffern mit Land', () => {
+  assert.deepEqual(['DE-BY', 'AT-9', 'PL-14', 'NL-NH', 'FR-ARA'].map(shortCode), ['BY', 'AT-9', 'PL-14', 'NH', 'ARA']);
+});
+
+test('ISO 3166-2: Tieferes und Abgelöstes führt zur gültigen ersten Ebene, Unklares zu nichts', () => {
+  const top = topLevel({
+    validity: "<id type='subdivision' idStatus='regular'>itvao it23 pl02 at9 lud~d</id>",
+    containment: '<subgroup type="IT" contains="it23"/><subgroup type="it23" contains="itao"/><subgroup type="PL" contains="pl02"/><subgroup type="AT" contains="at9"/>',
+    metadata: '<subdivisionAlias type="plds" replacement="pl02"/><subdivisionAlias type="lud" replacement="lucl ludi"/>',
+  });
+  assert.deepEqual(['IT-AO', 'PL-DS', 'AT-9', 'LU-D'].map(top), ['IT-23', 'PL-02', 'AT-9', null]);
 });
