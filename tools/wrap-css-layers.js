@@ -32,7 +32,6 @@ export const LAYER_OF = {
   'css/place-picker.css': 'app',
   'css/close-button.css': 'app',
   'css/regions.css': 'app',
-  'css/search-pills.css': 'app',
   'css/embed.css': 'app',
   'admin/admin.css': 'app',
   'admin/spaces.css': 'app',

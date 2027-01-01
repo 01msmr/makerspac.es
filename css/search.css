@@ -181,11 +181,6 @@
   display: none;
 }
 
-/* Treffer-Zähler in der Karte: nur Phone (siehe @media (max-width: 767px)) */
-.map-status {
-  display: none;
-}
-
 /* ── Handy, Tablet und schmales Fenster (Mobile-UI) ── */
 @media (max-width: 1024px), (min-width: 600px) and (pointer: coarse) {
   /* Search Container: unten fixiert, wächst nach oben */
@@ -346,42 +341,7 @@
 
 /* ── Nur Handy ── */
 @media (max-width: 599px), (max-width: 767px) and (pointer: fine) {
-  /* Zoom-Anzeige unten rechts in der Karte (über der Attribution); die Trefferzahl steht wie überall im Suchfeld */
+  /* Die Trefferzahl steht wie überall im Suchfeld */
   .search-input-wrapper .search-counter { right: 3px; }   /* wie oben und unten: konzentrisch in der Rundung */
-  .map-status {
-    display: flex;
-    position: fixed;
-    right: 8px;
-    /* so tief wie möglich über der Leaflet-Attribution (~17px hoch, direkt über der Bottom-UI) */
-    bottom: calc(var(--mobile-ui-height, 0px) + 20px);
-    z-index: var(--z-notice);
-    align-items: center;
-    gap: var(--sp-3);
-    max-width: calc(100vw - 16px);
-    pointer-events: none;
-  }
-
-  .map-terms { display: flex; gap: var(--sp-2); min-width: 0; }
-
-  .map-term {
-    max-width: 45vw;
-    padding: 0 var(--sp-5);
-    height: 28px;
-    line-height: 28px;
-    box-sizing: border-box;
-    border-radius: var(--radius-pill);
-    background: black;
-    color: white;
-    font-family: var(--font-family);
-    font-size: var(--fs-s);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  /* Zoom-Chip „/zoom N“ (Werkzeug, kein Suchbegriff): antippbar, auch wenn .map-status sonst keine Klicks annimmt */
-  .map-term-tool { background: var(--tool-chip); font-family: monospace; pointer-events: auto; cursor: pointer; }
-  .map-term-tool::after { content: ' ×'; opacity: var(--op-secondary); }
-
 }
 }

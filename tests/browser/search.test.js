@@ -270,17 +270,6 @@ test('Such-Kopf', { concurrency: 4 }, async t => {
       }),
     ]),
 
-    flow('/zoom: Chip in der Suchleiste, Suche bleibt unberührt, Chip-× schaltet aus', DESKTOP, async page => {
-      const all = await count(page);
-      await page.click('#search-bar');
-      await page.keyboard.type('/zoom');
-      await until(async () => assert.ok(await page.evaluate(() => window.app.zoomManager.zoomIndicatorActive)));
-      assert.equal(await page.locator('#search-bar').inputValue(), '');
-      assert.equal(await count(page), all);
-      await page.evaluate(() => window.app.zoomManager.deactivateZoomIndicator());
-      await until(async () => assert.equal(await page.locator('.search-pill, .tool-pill').filter({ hasText: 'zoom' }).count(), 0));
-    }),
-
     flow('Mausrad zoomt stufenlos um den Punkt unter der Maus; die Kreise gruppieren schon unterwegs neu', DESKTOP, async page => {
       const state = () => page.evaluate(() => ({ zoom: window.app.map.getZoom(), wheel: window.app.map.scrollWheelZoom.enabled(), at: window.app.map.containerPointToLatLng([300, 500]) }));
       await page.waitForTimeout(1500);   // Start-Zoom abwarten

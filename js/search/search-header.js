@@ -1,7 +1,7 @@
 // @ts-check
 // search-header.js - Such-Kopf: Eingabe, Tastatur und Ablauf „Eingabe → Filter → Liste/Zähler/Zoom“, Klick auf einen Eintrag.
 // Die Teile: category-filters.js (Filter-Logik), category-bar.js (Filter-Leiste), result-list.js (Trefferliste),
-// search-counter.js (Trefferzahl, Chips in der Karte), search-pills.js (Werkzeug-Pillen), place-picker.js (Orte zur Eingabe)
+// search-counter.js (Trefferzahl, Chips in der Karte), place-picker.js (Orte zur Eingabe)
 
 /** @typedef {import('../shared/types.js').MakerSpace} MakerSpace */
 
@@ -15,10 +15,8 @@ import { ResultList } from './result-list.js';
 import { SearchCounter } from './search-counter.js';
 import { keepCursorInSearch } from './search-cursor.js';
 import { offerSuggestions } from './search-suggestions.js';
-import { SearchPillsManager } from './search-pills.js';
 import { ensureCss } from '../overlay/overlay-loader.js';
 import { markerStateManager } from '../map/marker-state.js';
-import { isZoomCommand } from '../map/zoom-manager.js';
 
 /** Wächst die sichtbare Höhe um mehr, ist die Tastatur zugegangen (Browser-Leisten sind kleiner) */
 const KEYBOARD_MIN_PX = 150;
@@ -40,7 +38,6 @@ export class SearchHeader {
     /** @type {any} */ this.listingCore = null;
     /** @type {any} */ this.searchFilter = null;
     /** @type {any} */ this.zoomManager = null;
-    /** @type {SearchPillsManager | null} */ this.pillsManager = null;
     /** Ortspfeil, geladen, sobald 2 Zeichen im Feld stehen @type {Promise<void> | null} */ this._placePicker = null;
     this.filters = new CategoryFilters(() => this.searchFilter, () => this.afterFilterChange());
 
@@ -83,16 +80,12 @@ export class SearchHeader {
       getTerms: () => this.searchTerms(),
       isClearable: () => this.searchTerms().length > 0 || !!appContext.routingManager?.isListLink,
       onClear: () => this.clearSearchTerms(),
-      isZoomShown: () => this.zoomManager.zoomIndicatorActive,
-      hideZoom: () => this.zoomManager.deactivateZoomIndicator(),
     });
 
     this.focusSearchBarIfDesktop();
     keepCursorInSearch(focusSearch);
     this._bindSearchBar();
     this._bindDropdown();
-    this.pillsManager = new SearchPillsManager(this.searchBar);
-    this._bindZoomChip();
     searchFilter.onResultsChange((filtered, forZoom, idMatch) => this.handleFilterResults(filtered, forZoom, idMatch));
     this._bindGlobalEvents();
     this.counter.update(this.json.length);
@@ -114,7 +107,7 @@ export class SearchHeader {
   _bindSearchBar() {
     document.addEventListener('keydown', (e) => this.handleGlobalKeydown(e));
     this.searchBar.addEventListener('input', () => this._onInput());
-    this.searchBar.addEventListener('focus', () => { this._valueBeforeCommand = this.searchBar.value; this.handleSearchFocus(); });
+    this.searchBar.addEventListener('focus', () => this.handleSearchFocus());
     this.searchBar.addEventListener('blur', () => this.handleSearchBlur());
     this._watchKeyboard();
     offerSuggestions(this.searchBar, () => this.json);
@@ -122,23 +115,13 @@ export class SearchHeader {
     document.getElementById('filter-toggle-btn')?.addEventListener('pointerdown', () => { this._filterBtnDown = true; });
   }
 
-  /** Eingabe im Suchfeld: erst Befehle (/admin, /regio, /zoom), sonst suchen */
+  /** Eingabe im Suchfeld: erst Befehle (/admin, /regio), sonst suchen */
   _onInput() {
     // „/admin“: Admin-Review sofort in neuem Tab (wie „/demo“, ohne Enter). Geblockt → Text bleibt, Enter öffnet (handleGlobalKeydown)
     if (isAdminCommand(this.searchBar.value) && openAdminTab()) { this.clearSearch(); return; }
     if (isRegionCommand(this.searchBar.value)) { this.clearSearch(); toggleRegions(); return; }
-    // „/zoom“: Zoom-Anzeige ein/aus (Zahl am Mauszeiger/Berührpunkt, Chip „zoom“ in Suchleiste bzw. Karte, bis er entfernt wird).
-    // Beim Tippen („/“, „/z“, …) und beim Absenden bleibt die Suche unberührt: kein Filter, kein Auto-Zoom (die Karte bleibt, wo sie ist).
     const value = this.searchBar.value;
-    if (isZoomCommand(value)) {
-      this.searchBar.value = this._valueBeforeCommand ?? '';
-      this.zoomManager.toggleZoomIndicator();
-      // Phone: das Filter-Pane deckt sonst die ganze Karte ab (Pins und Anzeige lägen dahinter)
-      if (isPhone()) appContext.mobileFilterUI?.close?.();
-      return;
-    }
     if (matchCommands(value).length) { this.offerPlaces(); return; }   // angefangener Befehl: Auswahl am Feld, keine Suche, die Karte bleibt
-    this._valueBeforeCommand = value;
     this.handleSearchInput();
     this.offerPlaces();
   }
@@ -150,18 +133,6 @@ export class SearchHeader {
     dropdown.addEventListener('scroll', () => this.listingCore.updateConnection());
     dropdown.addEventListener('wheel', (e) => { e.stopPropagation(); rollInStep(dropdown, e); }, { passive: false });   // Schweif bleibt am Eintrag
     dropdown.addEventListener('mousedown', (e) => e.preventDefault());   // Suchfeld behält den Fokus
-  }
-
-  /** Chip „zoom“: Pseudo-Suchbegriff, solange die Zoom-Anzeige an ist (Suchleiste: Pill; Phone zusätzlich in der Karte).
-   *  Die Zahl selbst steht am Mauszeiger bzw. am letzten Berührpunkt (ZoomManager), nicht im Chip: die Suchzeile ist nicht immer sichtbar. */
-  _bindZoomChip() {
-    const sync = () => {
-      if (this.zoomManager.zoomIndicatorActive) this.pillsManager?.setToolPill('tool-zoom', 'zoom', () => this.zoomManager.deactivateZoomIndicator());
-      else this.pillsManager?.removeToolPill('tool-zoom');
-      this.counter?.renderTerms();
-    };
-    document.addEventListener('zoomIndicatorChange', sync);
-    sync();
   }
 
   _bindGlobalEvents() {

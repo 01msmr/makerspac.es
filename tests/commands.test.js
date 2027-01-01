@@ -22,7 +22,7 @@ test('openAdminTab: vom Browser geblockt (open liefert null) → false', () => {
 test('Befehlsliste: „/“ zeigt alle, ein Anfang filtert, Text ohne „/“ ist keine Befehlseingabe', async () => {
   const { COMMANDS, matchCommands } = await import('../js/search/commands.js');
   assert.deepEqual(matchCommands('/'), COMMANDS);
-  assert.deepEqual(matchCommands(' /Z'), ['/zoom']);
+  assert.deepEqual(matchCommands(' /R'), ['/regio']);
   assert.deepEqual(matchCommands('/x'), []);
   assert.deepEqual(matchCommands('berlin'), []);
   const lang = JSON.parse((await import('node:fs')).readFileSync('lang.json', 'utf8'));

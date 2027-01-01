@@ -3,14 +3,6 @@ import { appContext } from '../shared/app-context.js';
 import { isMobileUI, safeTop, isPhone, afterPaint } from '../shared/layout-mode.js';
 import { START } from './map-view.js';
 
-/** „/zoom“ im Suchfeld schaltet die Zoom-Anzeige (pure) */
-export const isZoomCommand = value => /^\/zoom$/i.test(String(value ?? '').trim());
-
-
-
-/** Zoomstufe als Text: ganze Stufen ohne Nachkommastelle (Desktop), sonst eine Stelle (stufenloser Touch-Zoom) */
-export const formatZoom = z => (Number.isInteger(z) ? String(z) : (Math.round(z * 10) / 10).toString());
-
 // zoom-manager.js - Zentrale Zoom-Logik für die Karte
 // Enthält: Auto-Zoom, Three-Frame-Zoom, Zoom-Preview-Frames
 
@@ -202,11 +194,6 @@ class ZoomManager {
     /** Sichtbare Rahmen (createZoomPreviewFrame) @type {Set<{ remove: () => void }>} */
     this._frames = new Set();
 
-    // Zoom Indicator
-    this.zoomIndicator = null;
-    this.zoomIndicatorActive = false;
-    this._moveZoomIndicator = null;
-    this._updateZoomIndicator = null;
   }
 
   /**
@@ -672,97 +659,6 @@ class ZoomManager {
 
   removeAllZoomFrames() {
     for (const frame of [...this._frames]) frame.remove();
-  }
-
-  // ═══════════════════════════════════════════════════════════════════════════
-  // ZOOM INDICATOR (Rechtsklick auf Settings-Icon)
-  // ═══════════════════════════════════════════════════════════════════════════
-
-  toggleZoomIndicator() {
-    if (this.zoomIndicatorActive) {
-      this.deactivateZoomIndicator();
-    } else {
-      this.activateZoomIndicator();
-    }
-  }
-
-  activateZoomIndicator() {
-    if (this.zoomIndicatorActive) return;
-    this.zoomIndicatorActive = true;
-    this._createZoomIndicator();
-    // Start in der Kartenmitte, bis die Maus bewegt bzw. die Karte berührt wird
-    const r = this.map.getContainer().getBoundingClientRect();
-    this._placeZoomIndicator(r.left + r.width / 2, r.top + r.height / 2, 'mouse');
-    this._updateZoomIndicator();
-    this.zoomIndicator.classList.add('is-on');
-    this.map.on('zoom zoomend', this._updateZoomIndicator, this);
-    document.addEventListener('mousemove', this._moveZoomIndicator);
-    const container = this.map.getContainer();
-    container.addEventListener('touchstart', this._touchZoomIndicator, { passive: true, capture: true });
-    container.addEventListener('touchmove', this._touchZoomIndicator, { passive: true, capture: true });
-    appContext.nearbyHeader?.hint?.suspend(true);
-    this._announceZoomIndicator();
-  }
-
-  deactivateZoomIndicator() {
-    if (!this.zoomIndicatorActive) return;
-    this.zoomIndicatorActive = false;
-    if (this.zoomIndicator) {
-      this.zoomIndicator.classList.remove('is-on');
-    }
-    if (this._updateZoomIndicator) this.map.off('zoom zoomend', this._updateZoomIndicator, this);   // ohne Handler würde Leaflet ALLE Listener dieser Events entfernen
-    if (this._moveZoomIndicator) document.removeEventListener('mousemove', this._moveZoomIndicator);
-    if (this._touchZoomIndicator) {
-      const container = this.map.getContainer();
-      container.removeEventListener('touchstart', this._touchZoomIndicator, { capture: true });
-      container.removeEventListener('touchmove', this._touchZoomIndicator, { capture: true });
-    }
-    appContext.nearbyHeader?.hint?.suspend(false);
-    this._announceZoomIndicator();
-  }
-
-  /** Meldet den Zustand (Chip „/zoom“ in der Suchleiste / Phone-Karte). Bewusst nicht gespeichert: gilt nur für die aktuelle Sitzung. */
-  _announceZoomIndicator() {
-    document.dispatchEvent(new CustomEvent('zoomIndicatorChange', { detail: { active: this.zoomIndicatorActive } }));
-  }
-
-  /**
-   * Setzt die Anzeige an einen Punkt (Viewport-Koordinaten). Maus: rechts unten vom Zeiger; Touch: über dem Berührpunkt,
-   * damit der Finger sie nicht verdeckt.
-   * @param {number} x @param {number} y @param {'mouse'|'touch'} pointer
-   */
-  _placeZoomIndicator(x, y, pointer) {
-    this.zoomIndicator.dataset.pointer = pointer;
-    this.zoomIndicator.style.translate = `${x}px ${y}px`;   // nur verschieben: kein neues Layout je Bewegung
-  }
-
-  _createZoomIndicator() {
-    if (this.zoomIndicator) return;
-    this.zoomIndicator = document.createElement('div');
-    this.zoomIndicator.id = 'zoom-indicator';
-    document.body.appendChild(this.zoomIndicator);
-
-    // Desktop: dem Mauszeiger folgen. Nach einer Berührung feuern Browser Kompatibilitäts-Mausereignisse — kurz ignorieren
-    this._lastTouchTime = 0;
-    this._moveZoomIndicator = (e) => {
-      if (Date.now() - this._lastTouchTime < 800) return;
-      this._placeZoomIndicator(e.clientX - 3, e.clientY - 3, 'mouse');
-    };
-
-    // Touch: letzter Berührpunkt auf der Karte (bei zwei Fingern, z. B. Pinch-Zoom: deren Mitte)
-    this._touchZoomIndicator = (e) => {
-      const ts = e.touches;
-      if (!ts || ts.length === 0) return;
-      let x = 0, y = 0;
-      for (const t of ts) { x += t.clientX; y += t.clientY; }
-      this._lastTouchTime = Date.now();
-      this._placeZoomIndicator(x / ts.length, y / ts.length, 'touch');
-    };
-
-    // Desktop: ganze Stufen; stufenloser Touch-Zoom: eine Nachkommastelle
-    this._updateZoomIndicator = () => {
-      this.zoomIndicator.textContent = formatZoom(this.map.getZoom());
-    };
   }
 
   // ═══════════════════════════════════════════════════════════════════════════

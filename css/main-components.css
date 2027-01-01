@@ -466,38 +466,6 @@
   color: var(--microtip-background-color);
 }
 
-/* ═══ Zoom-Anzeige ═══ */
-#zoom-indicator {
-  position: fixed;
-  left: 0;
-  top: 0;
-  display: none;
-  min-width: 26px;
-  height: 26px;
-  padding: 0 var(--sp-3);
-  box-sizing: border-box;
-  background: var(--backdrop);
-  color: white;
-  border-radius: var(--radius-pill);                 /* Kreis bei ganzen Stufen, Pille bei „14.6“ */
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  font-size: var(--fs-s);
-  font-weight: 700;
-  pointer-events: none;
-  z-index: var(--z-hint);
-  transform: translate(50%, 50%);      /* Maus: rechts unten vom Zeiger */
-  box-shadow: var(--shadow-m);
-  font-family: monospace;
-  user-select: none;
-}
-
-/* Touch: über dem letzten Berührpunkt, damit der Finger die Zahl nicht verdeckt */
-#zoom-indicator.is-on { display: flex; }
-#zoom-indicator[data-pointer="touch"] {
-  transform: translate(-50%, calc(-100% - 36px));
-}
-
 /* ═══ Animationen ═══ */
 @keyframes demo-play-pulse {
   0%, 100% { opacity: 1; }

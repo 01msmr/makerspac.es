@@ -1,9 +1,9 @@
 // @ts-check
 // commands.js — die Befehle im Suchfeld (Leaf, von search-header.js genutzt). „/“ zeigt die Liste; ein Befehl wirkt sofort beim Tippen.
-// „/zoom“ führt search-header.js aus (zoom-manager.js), die Demo-Befehle demo-mode.js; „/admin“ und „/regio“ stehen hier.
+// Die Demo-Befehle führt demo-mode.js aus; „/admin“ und „/regio“ stehen hier.
 
 /** Alle Befehle in der Reihenfolge der Liste. Beschreibung: lang.json `commands.<Name ohne „/“>` */
-export const COMMANDS = Object.freeze(['/admin', '/regio', '/zoom', '/demo', '/opendemo', '/todaydemo']);
+export const COMMANDS = Object.freeze(['/admin', '/regio', '/demo', '/opendemo', '/todaydemo']);
 
 /** Befehle, die zur Eingabe passen („/“ = alle); leer, wenn es keine Befehlseingabe ist @param {unknown} value */
 export function matchCommands(value) {

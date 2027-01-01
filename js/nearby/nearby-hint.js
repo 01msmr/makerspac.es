@@ -78,11 +78,6 @@ export class NearbyHint {
     this.ring.classList.toggle('is-on', state !== 'off');
   }
 
-  /** Solange die Zoom-Anzeige an der Maus hängt (zoom-manager.js) @param {boolean} isSuspended */
-  suspend(isSuspended) {
-    this.el.hidden = this.ring.hidden = isSuspended;
-  }
-
   /** Nach dem Schließen von „In der Nähe“: wieder in voller Länge */
   reset() {
     this.el.classList.remove('icon-only');

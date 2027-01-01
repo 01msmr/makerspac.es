@@ -28,7 +28,6 @@ const BASELINE = {
   'css/result-list.css': { important: 0, hex: 0 },
   'css/search.css': { important: 0, hex: 0 },
   'css/settings.css': { important: 0, hex: 3 },
-  'css/search-pills.css': { important: 0, hex: 0 },
 };
 // Variablen-Definitionen (`--x: #hex`) sind die Single Source und zählen nicht als Schuld
 const strip = s => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/--[\w-]+\s*:[^;{}]*;?/g, '');

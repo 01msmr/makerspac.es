@@ -153,7 +153,7 @@ body {
 .embed-tab-intro, .embed-tab-lead, .addspace-note, .listing-item-address-lines, .popup-address-lines, .popup-workshops { font-weight: 400; }
 
 /* Schreibmaschinenschrift bleibt in Regular */
-code, kbd, pre, #zoom-indicator, .search-pill[data-type="tool"], .map-term-tool { font-weight: 400; }
+code, kbd, pre { font-weight: 400; }
 
 /* Eine Schrift für alles: auch Karte und Formularfelder, die sonst ihre eigene mitbringen */
 .leaflet-container, button, input, select, textarea { font-family: var(--font-family); }

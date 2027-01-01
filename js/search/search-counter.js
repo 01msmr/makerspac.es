@@ -1,18 +1,17 @@
 // @ts-check
-// search-counter.js - Trefferzahl (Pille im Suchfeld) und in der Karte (Handy) der Chip „zoom“
+// search-counter.js - Trefferzahl (Pille im Suchfeld) (Suchbegriffe stehen am Handy in der Filterzeile, mobile-filter.js)
 
 import { appContext, tr } from '../shared/app-context.js';
 import { asButton } from '../shared/keyboard.js';
 
 export class SearchCounter {
   /**
-   * @param {{ getTerms: () => string[], isClearable: () => boolean, onClear: () => void, isZoomShown: () => boolean, hideZoom: () => void }} o
+   * @param {{ getTerms: () => string[], isClearable: () => boolean, onClear: () => void }} o
    *   getTerms = aktive Suchbegriffe (Pillen + Text); Tippen auf Zahl oder Chips löscht sie (oder die Auswahl eines Listen-Links), die Filter bleiben
    */
   constructor(o) {
     this.o = o;
     this.bar = document.getElementById('search-counter');
-    this.mapTerms = document.getElementById('map-terms');
     this.bar?.addEventListener('click', (e) => { e.stopPropagation(); if (o.isClearable()) o.onClear(); });
   }
 
@@ -33,18 +32,5 @@ export class SearchCounter {
       if (isClearable) asButton(this.bar); else this.bar.removeAttribute('tabindex');
       this.bar.setAttribute('data-microtip-position', 'bottom-left');
     }
-    this.renderTerms();
-  }
-
-  /** Handy, Zoom-Anzeige an: Chip „zoom“ in der Karte, Tippen schaltet sie aus (Suchbegriffe stehen in der Filterzeile, mobile-filter.js) */
-  renderTerms() {
-    if (!this.mapTerms) return;
-    const chip = (/** @type {string} */ text, className = 'map-term') => Object.assign(document.createElement('span'), { className, textContent: text });
-    this.mapTerms.replaceChildren();
-    if (!this.o.isZoomShown()) return;
-    const zoom = chip('zoom', 'map-term map-term-tool');
-    asButton(zoom);
-    zoom.addEventListener('click', (e) => { e.stopPropagation(); this.o.hideZoom(); });
-    this.mapTerms.appendChild(zoom);
   }
 }

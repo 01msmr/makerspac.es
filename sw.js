@@ -39,7 +39,6 @@ const STATIC_ASSETS = [
   '/css/nearest-mode.css',
   '/css/place-picker.css',
   '/css/close-button.css',
-  '/css/search-pills.css',
   // Libs CSS
   '/libs/leaflet/leaflet.css',
   '/libs/leaflet-markercluster/MarkerCluster.css',
@@ -86,7 +85,6 @@ const STATIC_ASSETS = [
   '/js/search/search-filter.js',
   '/js/search/search-cursor.js',
   '/js/search/search-suggestions.js',
-  '/js/search/search-pills.js',
   '/js/search/search-header.js',
   '/js/search/category-bar.js',
   '/js/nearby/offer-chip.js',

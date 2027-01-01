@@ -47,11 +47,6 @@ class DataStore {
       e.stopPropagation();
       this.toggleSettingsPopover();
     });
-    settingsButton.addEventListener('contextmenu', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      appContext.zoomManager?.toggleZoomIndicator();
-    });
 
     // Rezoom button — links vom Gear, nur Desktop, Sichtbarkeit via map.js
     if (!(isTouch())) {

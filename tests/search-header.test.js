@@ -47,7 +47,6 @@ function createHeader() {
   const filterCalls = [];
   const header = new SearchHeader({ json: [] });
   header.searchBar = { value: '', focus: noop };
-  header.pillsManager = { getPillsArray: () => [], count: () => 0, clear: noop };
   header.searchFilter = {
     filterByText: (query) => { filterCalls.push(`filterByText:${query}`); return []; },
     applyPreFilters: () => { filterCalls.push('applyPreFilters'); },
