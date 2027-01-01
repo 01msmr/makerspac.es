@@ -5,7 +5,7 @@
 //   Network-First → HTML (immer aktuelle Version)
 
 // Strategie-Update: status.json → Network-First (immer aktuell); Rest s.o.
-const VERSION = 'v429'; // Deploy-Bot erhöht sie bei JEDEM Deploy mit geänderten App-Dateien → neues sw.js → Geräte installieren neu + „Veraltet“-Hinweis
+const VERSION = 'v430'; // Deploy-Bot erhöht sie bei JEDEM Deploy mit geänderten App-Dateien → neues sw.js → Geräte installieren neu + „Veraltet“-Hinweis
 const TILES_VERSION = 'v1'; // Kartenkacheln unabhängig von VERSION: ein Deploy löscht sie NICHT (nur bei geänderter Kachel-Strategie von Hand erhöhen)
 const CACHE_STATIC = `ms-static-${VERSION}`;
 const CACHE_DATA = `ms-data-${VERSION}`;
@@ -56,34 +56,34 @@ const STATIC_ASSETS = [
   '/libs/qrcode.min.js',
   // App JS
   '/js/smooth-zoom-D7GJLNYL.js',
-  '/js/popup-scale-DQF23BXW.js',
-  '/js/favorite-greeting-K4KTK4CW.js',
+  '/js/popup-scale-XUDYQFNS.js',
+  '/js/favorite-greeting-6HDCBY7D.js',
   '/js/pill-motion-KLJUNTDW.js',
-  '/js/place-picker-YEWGQNXJ.js',
-  '/js/nearest-mode-FVE2DAC5.js',
-  '/js/nearby-header-26SKGFJC.js',
-  '/js/chunk-D4ANNCO3.js',
-  '/js/offer-chip-PQYFQQ2S.js',
-  '/js/popup-morph-2ERKZ4Y5.js',
-  '/js/region-layer-L2JVFONB.js',
-  '/js/demo-mode-SZUS4XP5.js',
-  '/js/map-PHY5ZANP.js',
+  '/js/place-picker-N7A3TVKS.js',
+  '/js/nearest-mode-5BDRJBTC.js',
+  '/js/nearby-header-3ZAT24PQ.js',
+  '/js/chunk-5JBTAOWX.js',
+  '/js/offer-chip-DCRD5VKV.js',
+  '/js/popup-morph-R6G7MXBK.js',
+  '/js/region-layer-6RVQJJDC.js',
+  '/js/demo-mode-6GC5A5P4.js',
+  '/js/map-BCXCJBR5.js',
   '/js/map/tile-loader-S5UPQJFU.js',
   '/js/chunk-YRL2P3AG.js',
-  '/js/extras/update-notice-JX3T76IG.js',
-  '/js/embed-overlay-WAX4PV3H.js',
+  '/js/extras/update-notice-WI477VDW.js',
+  '/js/embed-overlay-XRTR62FM.js',
   '/js/chunk-S5NBMGUI.js',
   '/js/push-notify-KWXFOWOZ.js',
-  '/js/settings-menu-CHFSB6H5.js',
-  '/js/chunk-2RMT7WRL.js',
+  '/js/settings-menu-LPGQFEYQ.js',
+  '/js/chunk-ZBGQFR2G.js',
   '/js/chunk-YBX7HN32.js',
   '/js/chunk-LGYCSCDF.js',
   '/js/error-overlay-FWAWSBYG.js',
-  '/js/list-rewind-Q4MTO5U6.js',
-  '/js/chunk-7MJTZUCC.js',
+  '/js/list-rewind-QALAULS4.js',
+  '/js/chunk-RXBZJR5H.js',
   '/js/chunk-YH2ALMYA.js',
-  '/js/chunk-2J2OB4GX.js',
-  '/css/regions-MK7QI24W.css',
+  '/js/chunk-O2ORYY7E.js',
+  '/css/regions-DD3QQFFM.css',
   '/css/error-overlay-HRRM74EN.css',
   '/js/embed-loader.js',
   // Fonts
