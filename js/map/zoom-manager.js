@@ -1,6 +1,6 @@
 import AppConfig, { popupPinMargin, popupAnchorY } from '../shared/config.js';
 import { appContext } from '../shared/app-context.js';
-import { isMobileUI, safeTop, isPhone } from '../shared/layout-mode.js';
+import { isMobileUI, safeTop, isPhone, afterPaint } from '../shared/layout-mode.js';
 
 /** „/zoom“ im Suchfeld schaltet die Zoom-Anzeige (pure) */
 export const isZoomCommand = value => /^\/zoom$/i.test(String(value ?? '').trim());
@@ -198,6 +198,8 @@ class ZoomManager {
     this._isAutoZooming = false;
     /** Laufende Nummer des Auto-Zooms: Ein neuer löst den alten ab, dessen Rest (zweite Flughälfte, Aufräumen) dann nicht mehr zählt */
     this._run = 0;
+    /** Fahrt, die auf das Zeichnen wartet (_whenPainted) @type {(() => void) | null} */
+    this._waiting = null;
     /** Sichtbare Rahmen (createZoomPreviewFrame) @type {Set<{ remove: () => void }>} */
     this._frames = new Set();
 
@@ -297,19 +299,21 @@ class ZoomManager {
 
       // Mobile/Tablet: schneller, direkter Zoom ohne Frame-Effekte
       if (isMobile) { this.showArea(newBounds, latlngs); return; }
-      this.suggestionsDropdown?.classList.add('is-zooming');
+      this._whenPainted(() => {
+        this.suggestionsDropdown?.classList.add('is-zooming');
 
-      if (!this.previousZoomBounds) {
-        this.previousZoomBounds = this.map.getBounds();
-      }
+        if (!this.previousZoomBounds) {
+          this.previousZoomBounds = this.map.getBounds();
+        }
 
-      // Nur wenn das Ziel gerade gar nicht zu sehen ist, erst hinaus (Orientierung); sonst führt der Weg direkt hinein
-      const view = this.map.getBounds();
-      if (view.contains(newBounds.getCenter())) this.executeNormalZoom(markersToZoom);
-      else this.executeThreeFrameZoom(markersToZoom);
+        // Nur wenn das Ziel gerade gar nicht zu sehen ist, erst hinaus (Orientierung); sonst führt der Weg direkt hinein
+        const view = this.map.getBounds();
+        if (view.contains(newBounds.getCenter())) this.executeNormalZoom(markersToZoom);
+        else this.executeThreeFrameZoom(markersToZoom);
 
-      this.previousZoomBounds = newBounds;
-      this._area = { bounds: newBounds, latlngs };   // Ziel von „‹“
+        this.previousZoomBounds = newBounds;
+        this._area = { bounds: newBounds, latlngs };   // Ziel von „‹“
+      });
     }
   }
 
@@ -343,10 +347,22 @@ class ZoomManager {
     this._area = { bounds, latlngs };
     this._userMoved = false;
     this._run++;
-    this._isAutoZooming = true;
-    this.map.flyTo(center, zoom, { duration: 0.6 });
-    // erst danach horchen: flyTo beendet ein laufendes Ausrollen, dessen „moveend“ sonst als Ende DIESES Flugs zählte
-    this.map.once('moveend', () => { this._isAutoZooming = false; });
+    this.fly(() => ({ center, zoom }), 0.6);
+  }
+
+  /**
+   * Ein Flug nach der Zeitregel (_whenPainted). Das Ziel wird erst nach dem Zeichnen erfragt, dann stimmen auch die Maße.
+   * @param {() => ({ center: any, zoom: number } | null)} target @param {number} duration
+   */
+  fly(target, duration) {
+    this._userMoved = false;
+    this._whenPainted(() => {
+      const view = target();
+      if (!view) { this._isAutoZooming = false; return; }
+      this.map.flyTo(view.center, view.zoom, { duration });
+      // erst danach horchen: flyTo beendet ein laufendes Ausrollen, dessen „moveend“ sonst als Ende DIESES Flugs zählte
+      this.map.once('moveend', () => { this._isAutoZooming = false; });
+    });
   }
 
   /**
@@ -383,6 +399,18 @@ class ZoomManager {
   cancelAutoZoom() {
     clearTimeout(this.zoomDebounceTimeout);
     this.zoomDebounceTimeout = null;
+    if (this._waiting) { this._waiting = null; this._isAutoZooming = false; }
+  }
+
+  /**
+   * Die EINE Zeitregel für Kartenfahrten (CLAUDE.md): erst die neue Liste und Pins zeichnen, dann fahren. Fahrten laufen nach der Uhr;
+   * mitten in den Aufbau gestartet, fehlt ihnen der Anfang. Eine neue Fahrt oder cancelAutoZoom() verwirft die wartende.
+   * @param {() => void} move
+   */
+  _whenPainted(move) {
+    this._waiting = move;
+    this._isAutoZooming = true;
+    afterPaint(() => { if (this._waiting !== move) return; this._waiting = null; move(); });
   }
 
   /** Ein Auto-Zoom läuft oder steht unmittelbar bevor */
@@ -745,7 +773,7 @@ class ZoomManager {
   handleEmptySearch() {
     if (this.previousZoomBounds) {
       this.previousZoomBounds = null;
-      this.map?.flyTo(new L.LatLng(51.0122995, 10.3995537), 7, { duration: 1.5 });
+      this.fly(() => ({ center: new L.LatLng(51.0122995, 10.3995537), zoom: 7 }), 1.5);
     }
   }
 

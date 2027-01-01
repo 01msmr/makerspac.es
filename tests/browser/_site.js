@@ -81,8 +81,12 @@ export async function openPage(browser, base, device = DESKTOP, { hash = '', sto
 /** Wartet, bis die Karte bedienbar ist: Liste da, Status verarbeitet, nachgeladene Module fertig */
 export async function ready(page) {
   await page.waitForFunction(() => window.app?.nearbyHeader && window.app.locations?.some(l => l.isOpen === true) && document.querySelector('#suggestions-dropdown .listing-item, #search-counter.visible'), null, { timeout: 20000 });
+  await wholeList(page);
   return page;
 }
+
+/** Lange Listen entstehen in Portionen: wer zählt oder liest, lässt sie vorher fertig bauen */
+export const wholeList = page => page.evaluate(() => { document.getElementById('suggestions-dropdown')?.dispatchEvent(new Event('completelist')); });
 
 /** Zoomstufe, sobald der Start-Zoom fertig ist (dreimal gleich) */
 export async function settledZoom(page) {

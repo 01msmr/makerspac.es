@@ -5,7 +5,7 @@ import { COMPLETE_LIST } from './listing-core.js';
 import { asButton } from '../shared/keyboard.js';
 import { appContext } from '../shared/app-context.js';
 import AppConfig from '../shared/config.js';
-import { isMobileUI, isPhone } from '../shared/layout-mode.js';
+import { isMobileUI, isPhone, afterPaint } from '../shared/layout-mode.js';
 import { openOverlayTab } from '../overlay/overlay-loader.js';
 
 /** @typedef {import('../shared/types.js').MakerSpace} MakerSpace */
@@ -41,7 +41,8 @@ export class ResultList {
   constructor(el, o) {
     this.el = el;
     /** Noch nicht gebaute Einträge und Überschriften @type {(() => HTMLElement)[]} */ this._rest = [];
-    el.addEventListener(COMPLETE_LIST, () => this.complete());
+    // Wer die Liste anfasst, bekommt sie ganz
+    for (const type of [COMPLETE_LIST, 'pointerdown', 'wheel']) el.addEventListener(type, () => this.complete(), { passive: true });
     this.o = o;
   }
 
@@ -91,7 +92,9 @@ export class ResultList {
     this._bind?.(nodes.filter(node => node.classList.contains('listing-item')));
     // Popup noch offen: Linie und Tastaturplatz am neuen Eintrag
     if (listingCore.stickyId != null && nodes.some(n => n.dataset.locationId === String(listingCore.stickyId))) listingCore.setSticky(listingCore.stickyId);
-    if (rest.length) requestAnimationFrame(() => { if (rest === this._rest) this._append(CHUNK); });
+    // Während einer Kartenfahrt ruht der Aufbau, sonst ruckelt sie
+    const next = () => { if (rest !== this._rest) return; if (appContext.zoomManager?._isAutoZooming) afterPaint(next); else this._append(CHUNK); };
+    if (rest.length) afterPaint(next);
   }
 
   /** Alle noch fehlenden Einträge sofort */

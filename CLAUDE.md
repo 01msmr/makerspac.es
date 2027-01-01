@@ -61,6 +61,19 @@ Zeigt oder tut eine neue Anforderung etwas, das es ähnlich schon gibt (Ansicht,
 festlegen und nur die Unterschiede als Parameter ergänzen; die abgelöste Technik im selben Schritt entfernen. Nicht eine Ansicht nach der anderen nachbessern.
 Mit Maß: gilt für wirklich Gleiches, nicht für zufällig Ähnliches; eine kleine Korrektur an einer Stelle braucht keinen Umbau. Wäre der Umbau deutlich größer als der Wunsch, vorher in einem Satz sagen.
 
+### Jede Optimierung gilt allen Wegen — nie einzeln nachbessern (immer)
+Für **jede** Art von Optimierung (Tempo, Ruckeln, Laden, Speicher, Größe, Layout, Bedienung):
+1. **Vor** der ersten Änderung alle Wege und Stellen auflisten, die dasselbe tun (Tabelle an den Nutzer), und die eine gemeinsame Stelle festlegen.
+2. Frühere Optimierungen desselben Zwecks mit einbeziehen und dorthin zusammenziehen; die abgelöste Einzellösung im selben Schritt entfernen.
+3. Vorher/nachher messen, alle Wege, nicht nur den gemeldeten. Ohne messbaren Gewinn nicht einbauen.
+4. Die Regel mit einem Wächter-Test festhalten und unten eintragen, damit ein neuer Weg sie nicht umgeht.
+
+### Beispiel: Liste und Karte ändern sich gemeinsam — eine Zeitregel
+Reihenfolge für **jeden** Auslöser (Tippen, Filter setzen/wegnehmen, Kreis, „‹“, neue Wege): 1. Liste und Pins neu, 2. zeichnen, 3. Karte fahren.
+- Fahrten nur über den `ZoomManager` (`_whenPainted`), nie eigenes `flyTo` (Wächter `tests/map-flights.test.js`). Die Eingabepause gilt nur beim Tippen.
+- Lange Listen entstehen in Portionen (`result-list.js`, `CHUNK`); wer Anfang bis Ende braucht, ruft `complete()` bzw. schickt `COMPLETE_LIST`.
+- Ruckelt etwas: erst **alle** Wege, die dasselbe tun, mit gedrosselter CPU messen (längstes Bild während der Fahrt), dann die gemeinsame Stelle ändern.
+
 ### Farben
 Nie Hex-Farben in JS (`AppConfig.colours.*`) und nicht in CSS, wenn eine Variable passt. **Hell und Dunkel immer gespiegelt ändern.** Alles Weitere: `.claude/rules/farben-css.md`.
 

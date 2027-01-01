@@ -1,7 +1,7 @@
 // tests/browser/search.test.js — Such-Kopf im echten Browser: Filter-Leiste, Trefferliste, Zähler, Tastatur, Klick auf einen Eintrag
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { launch, openPage, ready, serve, spaces, DESKTOP, PHONE } from './_site.js';
+import { launch, openPage, ready, serve, spaces, DESKTOP, PHONE, wholeList } from './_site.js';
 
 let browser, site;
 before(async () => { [browser, site] = await Promise.all([launch(), serve()]); });
@@ -10,7 +10,7 @@ after(async () => { await browser?.close(); site?.close(); });
 const ITEM = '#suggestions-dropdown .listing-item[data-location-id]';
 const knob = key => `.filter-knob[data-category="${key}"]`, chip = key => `.filter-pill[data-value][data-category="${key}"]`;   // oben der Knopf, unten die Wahl
 const option = (page, n) => page.locator('.filter-popover .filter-popover-item').nth(n);
-const count = page => page.locator(ITEM).count();
+const count = async page => { await wholeList(page); return page.locator(ITEM).count(); };
 /** Land abwählen: bei nur diesem einen Filter gibt es kein „alles löschen“, sein Kreis hebt es auf */
 const dropCountry = page => page.click(chip('country'));
 async function until(check, ms = 8000) {
@@ -168,6 +168,7 @@ test('Such-Kopf', { concurrency: 4 }, async t => {
       await dropCountry(page);
       const heads = page.locator('#suggestions-dropdown .country-group-header');
       await until(async () => assert.ok(await heads.count() > 3));
+      await wholeList(page);
       const totals = Object.values(Object.groupBy(spaces(), s => s.loc.country)).map(l => l.length).sort((a, b) => b - a);
       const sizes = await heads.evaluateAll(l => l.map(h => Number(h.querySelector('.country-count').textContent.match(/\d+/)[0])));
       assert.deepEqual(sizes, totals);

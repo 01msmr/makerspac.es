@@ -40,14 +40,8 @@ export function radiusView(ctx) {
     return box ? map.getContainer().getBoundingClientRect().right - box.left : 0;
   };
   const inset = () => ({ right: listWidth() });
-  /** @param {{ center: any, zoom: number } | null} view */
-  const fly = (view) => {
-    if (!view) return;
-    const zoom = appContext.zoomManager;
-    if (zoom) { zoom._isAutoZooming = true; zoom._userMoved = false; }
-    map.once('moveend', () => { if (zoom) zoom._isAutoZooming = false; });
-    map.flyTo(view.center, view.zoom, { duration: 0.8 });   // flyTo, nicht setView: nur so zeichnet der Kreis unterwegs mit (nearbyRenderer)
-  };
+  /** @param {{ center: any, zoom: number } | null} view flyTo, nicht setView: nur so zeichnet der Kreis unterwegs mit (nearbyRenderer) */
+  const fly = view => { if (view) appContext.zoomManager?.fly(() => view, 0.8); };
   /** Nach Setzen, Ändern und Loslassen des Kreises: nur zoomen, wenn seine Spaces nicht gut zu sehen sind */
   const reframe = () => { if (ctx.at) fly(framing(map, circleScope(ctx.at, ctx.at.km, ctx.candidates()), inset())); };
 

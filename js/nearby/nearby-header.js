@@ -7,7 +7,7 @@
 
 import AppConfig from '../shared/config.js';
 import { appContext } from '../shared/app-context.js';
-import { isPhone, isTouch, safeTop, afterPaint } from '../shared/layout-mode.js';
+import { isPhone, isTouch, safeTop } from '../shared/layout-mode.js';
 import { showToast } from '../shared/toast.js';
 import { onLongPress } from './long-press.js';
 import { SearchCircle } from './nearby-circle.js';
@@ -338,18 +338,13 @@ export class NearbyHeader {
   /** Karte auf den Suchkreis fahren; der Kreis ist auch das Ziel des Rezoom-Knopfs */
   fitCircle() {
     const { zoomManager } = appContext;
-    // Das Panel wurde gerade eingehängt → --mobile-ui-height stimmt erst nach dem ResizeObserver
-    afterPaint(() => {
-      if (!this.circle.layer || !zoomManager) return;
+    // Das Panel wurde gerade eingehängt → --mobile-ui-height stimmt erst nach dem ResizeObserver, also nach dem Zeichnen
+    zoomManager?.fly(() => {
+      if (!this.circle.layer) return null;
       const center = { lat: this.center?.lat ?? 0, lng: this.center?.lon ?? 0 };
       const scope = circleScope(center, this.radius, this.spacesWithin(this.radius));
       zoomManager.previousZoomBounds = L.latLngBounds(scope).pad(0.2);   // Ziel des Rezoom-Knopfs
-      const view = framing(this.map, scope, { top: safeTop() });   // #map endet bereits über der Bottom-UI
-      if (!view) return;
-      zoomManager._isAutoZooming = true;
-      zoomManager._userMoved = false;
-      this.map.once('moveend', () => { zoomManager._isAutoZooming = false; });
-      this.map.flyTo(view.center, view.zoom, { duration: 0.7 });   // flyTo: der Kreis zeichnet unterwegs mit
-    });
+      return framing(this.map, scope, { top: safeTop() });   // #map endet bereits über der Bottom-UI
+    }, 0.7);   // der Kreis zeichnet unterwegs mit (flyTo)
   }
 }

@@ -9,7 +9,7 @@ import { appContext } from '../shared/app-context.js';
 import { isAdminCommand, openAdminTab } from './admin-shortcut.js';
 import { CategoryBar } from './category-bar.js';
 import { CategoryFilters } from './category-filters.js';
-import { isMobileUI, isPhone, isTouch, DOUBLE_TAP_MS, afterPaint } from '../shared/layout-mode.js';
+import { isMobileUI, isPhone, isTouch, DOUBLE_TAP_MS } from '../shared/layout-mode.js';
 import { rollInStep } from '../map/connection-line.js';
 import { ResultList } from './result-list.js';
 import { SearchCounter } from './search-counter.js';
@@ -47,9 +47,9 @@ export class SearchHeader {
     /** true = Klick auf einen Eintrag/Pin läuft: kein Auto-Zoom (auch von routing.js, marker-manager.js, nearby-header.js gesetzt) */
     this._manualSpaceClick = false;
     this._skipAutoZoom = false;
-    /** Gewählte Filter des letzten Laufs @type {string[]} */
-    this._chosenFilters = [];
-    /** Ein Filter fiel weg: der nächste Zoom wartet nicht auf die Eingabepause */
+    /** Gewählte Filter des letzten Laufs; null vor dem ersten @type {string[] | null} */
+    this._chosenFilters = null;
+    /** Ein Filter wurde gesetzt oder weggenommen: der nächste Zoom wartet nicht auf die Eingabepause */
     this._zoomNow = false;
     /** true = die Liste gehört gerade „In der Nähe“ (Handy; nearby-header.js) */
     this._nearbyMode = false;
@@ -363,7 +363,7 @@ export class SearchHeader {
 
   /** @param {MakerSpace[]} locations @param {MakerSpace[]} locationsForZoom @param {MakerSpace | null} idMatch */
   handleFilterResults(locations, locationsForZoom, idMatch) {
-    if (this._isFilterRemoved()) this._zoomNow = true;   // vor dem Nearby-Ausstieg: der Stand muss stimmen
+    if (this._isFilterChanged()) this._zoomNow = true;   // vor dem Nearby-Ausstieg: der Stand muss stimmen
     if (this._nearbyMode) return;   // Handy: Liste zeigt „In der Nähe“ — nicht überschreiben, nicht zoomen (Status-Updates laufen dazwischen)
     this.counter?.update(locations.length);
     const shouldZoom = !this._manualSpaceClick && !this._skipAutoZoom;   // steht beim Aufruf fest, nicht erst beim Aufbau
@@ -372,13 +372,13 @@ export class SearchHeader {
       this._renderResults(locations, idMatch);
       // NACH der Liste: Der ZoomManager rechnet deren Fläche aus dem nutzbaren Kartenbereich heraus
       if (!shouldZoom) return;
-      // Filter weg: ohne Eingabepause, aber erst nach dem Zeichnen der neuen Liste — sonst verschluckt ihr Aufbau den Anfang der Fahrt
-      if (this._zoomNow) { this._zoomNow = false; afterPaint(() => this.reZoom()); } else this.triggerAutoZoom(locationsForZoom);
+      // Die Eingabepause gilt nur beim Tippen; ein Klick auf einen Filter fährt sofort (gezeichnet wird vorher, ZoomManager._whenPainted)
+      if (this._zoomNow) { this._zoomNow = false; this.reZoom(); } else this.triggerAutoZoom(locationsForZoom);
     });
   }
 
-  /** Ist seit dem letzten Lauf nur etwas weggefallen (Kategorie, Land, Kreis)? Ein Wechsel zählt nicht, der Suchtext auch nicht. */
-  _isFilterRemoved() {
+  /** Wurde seit dem letzten Lauf ein Filter gesetzt oder weggenommen (Kategorie, Land, Kreis)? Der Suchtext zählt nicht. */
+  _isFilterChanged() {
     const country = appContext.routingManager?._activeCountryFilter;
     const now = [
       ...this.searchFilter.selectedStyles,
@@ -387,7 +387,7 @@ export class SearchHeader {
     ];
     const before = this._chosenFilters;
     this._chosenFilters = now;
-    return now.length < before.length && now.every(key => before.includes(key));
+    return !!before && (now.length !== before.length || now.some(key => !before.includes(key)));   // der erste Aufbau ist kein Klick
   }
 
   /** @param {MakerSpace[]} locations @param {MakerSpace | null} idMatch */

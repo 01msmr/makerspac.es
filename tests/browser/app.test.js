@@ -2,7 +2,7 @@
 // Läuft vor jedem Deploy (deploy.yml). Bewusst nur sichtbares Verhalten prüfen, keine internen Funktionen: Umbauten dürfen diese Tests nicht berühren.
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { DESKTOP, PHONE, TABLET, launch, openPage, ready, serve, settledZoom, spaces } from './_site.js';
+import { DESKTOP, PHONE, TABLET, launch, openPage, ready, serve, settledZoom, spaces, wholeList } from './_site.js';
 
 // Beispiele aus den Daten: Spaces in Deutschland, die Städte mit den meisten Einträgen
 const german = spaces().filter(s => s.loc.country === 'Germany');
@@ -17,7 +17,7 @@ after(async () => { await browser?.close(); site?.close(); });
 
 const ITEMS = '#suggestions-dropdown .listing-item[data-location-id]';
 const gear = '.settings-gear-button-solo:has(.fa-gear)';
-const count = page => page.locator(ITEMS).count();
+const count = async page => { await wholeList(page); return page.locator(ITEMS).count(); };
 const hash = page => page.evaluate(() => location.hash);
 /** Wiederholt eine Prüfung, bis sie stimmt (Filter, Animationen und Nachladen brauchen unterschiedlich lange) */
 async function eventually(check, ms = 8000) {
