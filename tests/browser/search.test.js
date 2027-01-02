@@ -41,6 +41,17 @@ test('Such-Kopf', { concurrency: 4 }, async t => {
       assert.equal(await page.inputValue('#search-bar'), '');
     })),
 
+    flow('Ortsname + Enter: mehrere Orte öffnen die Auswahl, das zweite Enter startet den Umkreis um den genauen Namen', DESKTOP, async page => {
+      await page.click('#search-bar');
+      await page.keyboard.type('Berlin');
+      await page.locator('.place-mirror .place-arrow').waitFor();
+      await page.keyboard.press('Enter');
+      assert.match(await page.locator('.place-picker-row:focus').innerText(), /^\s*Berlin\s*$/);
+      await page.keyboard.press('Enter');
+      await until(async () => assert.equal(await page.locator('.filter-pill-radius.filter-pill-active').count(), 1));
+      assert.equal(await page.inputValue('#search-bar'), '');
+    }),
+
     flow('Stadt-Link: der Name steht im Suchfeld, mit Ortspfeil', DESKTOP, async page => {
       await page.evaluate(() => { location.hash = '#/germany/berlin'; });
       await page.locator('.place-mirror .place-arrow').waitFor();

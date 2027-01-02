@@ -5,7 +5,7 @@
 
 import AppConfig from '../shared/config.js';
 import { appContext, tr } from '../shared/app-context.js';
-import { load, parseQuery, plain, suggest } from '../nearby/place-table.js';
+import { load, parseQuery, suggest } from '../nearby/place-table.js';
 
 /** @typedef {import('../nearby/place-table.js').Hit} Hit */
 /** Befehle im Suchfeld @typedef {{ title: () => string, match: (value: string) => readonly string[], describe: (name: string) => string, run: (name: string) => void }} Commands */
@@ -21,12 +21,6 @@ function preferred() {
   const nearest = centre && (appContext.locations ?? []).reduce((/** @type {any} */ best, /** @type {any} */ s) => (!best || far(s) < far(best) ? s : best), null);
   return [appContext.routingManager?._activeCountryFilter, nearest?.loc.country].filter(Boolean)
     .map(name => String(AppConfig.getCountryCode(name)).toUpperCase());
-}
-
-/** Vollständige PLZ mit genau einem Ort: Enter genügt @param {string} query @param {Hit[]} hits */
-function isComplete(query, hits) {
-  const { digits } = parseQuery(query);
-  return hits.length === 1 && !!digits && plain(hits[0].plz) === digits;
 }
 
 /** Wohin die Auswahl aufgeht: am Handy und Tablet steht die Suche unten, also nach oben; der Pfeil zeigt dieselbe Richtung @param {Element} anchor */
@@ -204,12 +198,11 @@ export async function attach(input, ensureCss, commands) {
     if (e.key === 'Escape' && menu) { e.preventDefault(); close(); }
     if (e.key !== 'Enter' || asked !== input.value.trim()) return;
     if (names.length === 1) { e.preventDefault(); close(); return void commands.run(names[0]); }
-    if (isComplete(asked, hits)) { e.preventDefault(); return void pick(hits[0]); }
-    // dieselbe PLZ in mehreren Ländern (oder mehrere Orte): Enter öffnet die Auswahl, das nächste Enter nimmt die erste Zeile
-    const { digits } = parseQuery(asked);
-    if (!digits || !hits.some(hit => plain(hit.plz) === digits)) return;
+    // Eine Wahl: gleich nehmen; mehrere: Auswahl öffnen (↑/↓, Enter). Ein mit ↑/↓ markierter Listeneintrag hat Vorrang
+    if (names.length || !hits.length || document.querySelector('#suggestions-dropdown .listing-item.active')) return;
     e.preventDefault();
     e.stopImmediatePropagation();
+    if (hits.length === 1) return void pick(hits[0]);
     open();
     /** @type {HTMLElement | null} */ (menu?.querySelector('.place-picker-row'))?.focus();
   });
