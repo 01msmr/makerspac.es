@@ -16,7 +16,7 @@
 /* Vorschau einer Region (previewPins): Kreise und Pins nur zum Ansehen, die Maus gehört weiter der Fläche */
 .leaflet-regionPreview-pane .leaflet-marker-icon { pointer-events: none; }
 /* Die Marken zählen schon, Kreise und Pins darunter sagten dasselbe noch einmal */
-.regio-only :is(.leaflet-marker-pane, .leaflet-shadow-pane) { visibility: hidden; }
+.regio-only :is(.leaflet-marker-pane, .leaflet-shadow-pane) > :not(.pin-big) { visibility: hidden; }
 /* Brotkrumen: langer Name der höheren Ebene direkt links davor */
 .regio-name { position: absolute; top: 0; bottom: 0; right: 100%; display: none; align-items: center; white-space: nowrap; padding: 0 var(--sp-6); font: 600 var(--fs-s) var(--font-family); background: var(--text-color); color: var(--dropdown-bg); border-radius: var(--radius-pill) 0 0 var(--radius-pill); pointer-events: none; }
 @media (hover: hover) { .region-crumb:hover > .regio-name { display: flex; } }

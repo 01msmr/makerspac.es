@@ -217,7 +217,7 @@ test('Abläufe', { concurrency: 4 }, async t => {
 
     flow('Regionen: ein Kreis in der Region steht als Stufe darunter, × führt zur Region zurück', PHONE, {}, async page => {
       const row = () => page.locator('.region-crumbs:visible > *').evaluateAll(all => all.map(e => e.getAttribute('aria-label') ?? e.textContent.trim()));
-      await page.locator('.regio-pin', { hasText: /TH\d/ }).click();
+      await page.locator('.regio-pin', { has: page.locator('.regio-code', { hasText: /TH$/ }) }).click();
       await page.waitForFunction(() => window.app.searchHeader.searchFilter.circle?.mark?.code === 'DE-TH');
       await settledZoom(page);
       const at = await page.evaluate(() => {   // ein Kreis, dessen Spaces alle in der Region liegen, als Punkt auf der Seite
@@ -234,7 +234,7 @@ test('Abläufe', { concurrency: 4 }, async t => {
     }),
 
     flow('Rechtsklick auf die Karte: Umkreis sortiert die Liste, Radius ändern', DESKTOP, { hash: `#/germany/${BIG.toLowerCase()}` }, async page => {
-      await page.locator('.leaflet-popup, .leaflet-marker-icon').first().waitFor();
+      await page.locator('.leaflet-popup:visible, .leaflet-marker-icon:visible').first().waitFor();
       await settledZoom(page);   // während der Fahrt träfe der Klick jedes Mal einen anderen Ort
       await page.evaluate(() => window.app.map.setZoom(6, { animate: false }));   // Übersicht: dort stehen die Marken
       await page.waitForFunction(() => window.app.regions?.holds());

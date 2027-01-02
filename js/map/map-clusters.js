@@ -243,7 +243,7 @@ function clusterNear(point) {
   let nearest = null, reach = FINGER_PX / 2;
   clusterGroup._featureGroup.eachLayer((/** @type {any} */ layer) => {
     const distance = layer.getChildCount ? point.distanceTo(map.latLngToContainerPoint(layer.getLatLng())) : Infinity;
-    if (distance <= reach) [nearest, reach] = [layer, distance];
+    if (distance <= reach && getComputedStyle(layer._icon).visibility !== 'hidden') [nearest, reach] = [layer, distance];   // Verdecktes (Länder-Marken) trifft nie
   });
   return nearest;
 }
