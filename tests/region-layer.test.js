@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { topLevel } from '../tools/lib/iso-regions.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { borderPoints, clusterScale, contains, fitLabel, shortCode, groupsOf, layoutOf } from '../js/map/region-layer.js';
+import { borderPoints, contains, fitLabel, shortCode, groupsOf, layoutOf } from '../js/map/region-layer.js';
 import { COUNTRY } from '../js/shared/place.js';
 import { isRegionCommand } from '../js/search/commands.js';
 
@@ -58,11 +58,33 @@ test('Die betretene Ebene zeigt ihre Kinder auch eng; Übersee zählt nicht zu d
   assert.deepEqual(borderPoints([{ type: 'MultiPolygon', coordinates: [[ring(2, 46)], [ring(-61, 4)]] }]), [[46, 2], [47, 3]]);
 });
 
-test('Marken nur in ihrer Fläche: passt sie nirgends, bleibt sie weg; keine verdeckt eine andere', () => {
-  const heap = layoutOf(groupsOf(spaces, COUNTRY), () => ({ x: 0, y: 0 }), [], null, { inside: () => false });
-  assert.ok(heap.every(m => m.hidden));
-  const marks = layoutOf(groupsOf(spaces, COUNTRY), () => ({ x: 0, y: 0 }), [], null, { inside: (g, { x, y }) => x === 0 && y === 0 });
-  assert.equal(marks.filter(m => !m.hidden).length, 1);
+test('Platz ohne Flächenprüfung: in der Fläche, sonst knapp am Außenrand, sonst daneben mit Linie; keine verdeckt eine andere', () => {
+  const germany = groupsOf(spaces, COUNTRY).filter(c => c.code === 'DE');
+  const spots = { 'DE-BY': { x: 0, y: 200, room: 50 }, 'DE-HH': { x: 0, y: 0, room: 2 }, 'DE-BE': { x: 200, y: 0, room: 2, out: { x: 190, y: 10 } } };
+  const marks = Object.fromEntries(layoutOf(germany, () => ({ x: 0, y: 0 }), [], 'DE', g => spots[g.code]).map(m => [m.group.code, m]));
+  assert.deepEqual([marks['DE-BY'].x, marks['DE-BY'].y, marks['DE-BY'].anchor], [0, 200, undefined]);
+  assert.ok(marks['DE-BE'].x < 190 && marks['DE-BE'].y > 10 && !marks['DE-BE'].anchor, 'überlappt links unten');
+  assert.ok(marks['DE-HH'].anchor && marks['DE-HH'].x < 0 && marks['DE-HH'].y === 0, 'waagerecht von links');
+  const heap = layoutOf(germany, () => ({ x: 0, y: 0 }), [], 'DE', () => ({ x: 0, y: 0, room: 2 })).filter(m => !m.hidden);
+  for (const a of heap) for (const b of heap) if (a !== b) assert.ok(Math.abs(a.x - b.x) >= (a.w + b.w) / 2 || Math.abs(a.y - b.y) >= (a.h + b.h) / 2);
+  assert.equal(heap.length, 3);
+});
+
+test('Jede Fläche hat ihren vorab gerechneten Platz darin; Eingeschlossene keinen Außenrand', () => {
+  const shapes = JSON.parse(readFileSync('data/region-shapes.json', 'utf8'));
+  for (const [code, shape] of Object.entries(shapes)) {
+    const outer = (shape.type === 'Polygon' ? [shape.coordinates] : shape.coordinates).map(polygon => polygon[0]);
+    if (!borderPoints([shape]).length) continue;   // Übersee (Bonaire …) zählt nicht zu den Grenzen
+    assert.ok(shape.at && outer.length, `${code} ohne Platz`);
+    assert.ok(contains(shape, { lat: shape.at[1], lng: shape.at[0] }), `${code}: Platz außerhalb`);
+  }
+  for (const code of ['DE-BE', 'DE-HB', 'DE-HH', 'AT-9']) assert.equal(shapes[code].out, undefined, code);
+  assert.ok(!contains(shapes['DE-BE'], { lat: shapes['DE-BB'].at[1], lng: shapes['DE-BB'].at[0] }), 'Brandenburg nicht auf Berlin');
+});
+
+test('Krim und Sewastopol gehören zur Ukraine', () => {
+  const shapes = JSON.parse(readFileSync('data/region-shapes.json', 'utf8'));
+  for (const [code, lat, lng] of [['UA-43', 45.3, 34.4], ['UA-40', 44.55, 33.6]]) for (const area of [code, 'UA']) assert.ok(contains(shapes[area], { lat, lng }), area);
 });
 
 test('Kürzel nur aus der Norm: Buchstaben allein, Ziffern mit Land', () => {
@@ -78,9 +100,6 @@ test('ISO 3166-2: Tieferes und Abgelöstes führt zur gültigen ersten Ebene, Un
   assert.deepEqual(['IT-AO', 'PL-DS', 'AT-9', 'LU-D'].map(top), ['IT-23', 'PL-02', 'AT-9', null]);
 });
 
-test('Kreise neben den Marken: weit draußen kleiner, nie unter lesbar, nie größer als nah', () => {
-  assert.deepEqual([4, 5, 6.5, 8].map(z => +clusterScale(z).toFixed(2)), [.55, .55, .67, .67]);
-});
 
 test('Name in der Fläche: so groß wie möglich, ausweichend, nie kleiner als lesbar', () => {
   const box = { x: 100, y: 100, w: 200, h: 100 };
@@ -92,6 +111,6 @@ test('Name in der Fläche: so groß wie möglich, ausweichend, nie kleiner als l
 });
 
 test('Beim Verschieben: Marken nur für Flächen im Bild', () => {
-  const marks = layoutOf(groupsOf(spaces, COUNTRY), () => ({ x: 0, y: 0 }), [], null, { where: group => (group.code === 'AT' ? null : { x: 0, y: 0 }) });
+  const marks = layoutOf(groupsOf(spaces, COUNTRY), () => ({ x: 0, y: 0 }), [], null, group => (group.code === 'AT' ? null : { x: 0, y: 0 }));
   assert.deepEqual(marks.map(m => m.group.code), ['DE']);
 });

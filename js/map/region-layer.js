@@ -6,7 +6,7 @@
 export const CLUSTERS_FROM = 8;   // ab dieser Zoomstufe keine Marken mehr, nur Kreise und Pins
 /** Kürzel auf Marke und Chip: der Teil nach dem Land („BY“); besteht er aus Ziffern, der ganze ISO-Code („AT-9“), damit er nicht wie eine Anzahl aussieht @param {string} code */
 export const shortCode = code => { const part = code.split('-')[1]; return /^\d+$/.test(part) ? code : part; };
-const HEIGHT = 22, BADGE = 32, DIGIT = 8, PILL = 10, MAX_OVERLAPS = 1, GAP = 2, RINGS = 4, CLOSEST = 11, LINE_ZOOM = 7, FLASH_MS = 1200, LABEL_MIN = 16, LABEL_MAX = 72, CLUSTER_ROOM = .75, SHARED_BORDER = .7;
+const HEIGHT = 36, BADGE = 32, DIGIT = 8, MAX_OVERLAPS = 1, GAP = 2, SNUG = 11, CLOSEST = 11, FLASH_MS = 1200, LABEL_MIN = 16, LABEL_MAX = 72, SHARED_BORDER = .7;
 
 /** Spaces → je Land und je Region ein Eintrag (Mitte = Mittel der Orte) @param {any[]} spaces @param {Record<string, { code: string }>} countryCodes */
 export function groupsOf(spaces, countryCodes) {
@@ -29,11 +29,46 @@ function europeOf(countries) {
   return { code: 'EU', europe: true, codes: countries.map(c => c.code), spaces, latlng: [mean(0), mean(1)], states: [] };
 }
 
-const width = group => BADGE + (group.code.includes('-') ? Math.max(0, shortCode(group.code).length - 3) * DIGIT : 0) + PILL + String(group.spaces.length).length * DIGIT;
+const width = group => BADGE + (group.code.includes('-') ? Math.max(0, shortCode(group.code).length - 3) * DIGIT : 0);   // Kennung oben, Anzahl darunter
 
 /** Freier Abstand zweier Rechtecke (Mitte, Breite, Höhe); negativ = sie überdecken sich */
 const gap = (a, b) => Math.max(Math.abs(a.x - b.x) - (a.w + b.w) / 2, Math.abs(a.y - b.y) - (a.h + b.h) / 2);
-const DIRECTIONS = [[0, -1], [-1, 0], [0, 1], [1, 0], [-1, -1], [-1, 1], [1, -1], [1, 1]];
+/** Richtungen (Grad, 0 = rechts) für Marken an einer Linie, bevorzugte zuerst: waagerecht von links (Leserichtung), dann rechts, dann schräg */
+const LEADS = [180, 0, 150, 210, 30, 330, 120, 240, 60, 300, 90, 270].map(angle => [+Math.cos(angle * Math.PI / 180).toFixed(3), -Math.sin(angle * Math.PI / 180).toFixed(3)]);
+const STEPS = 31, ROOMY = 12;   // Linienlänge in 4er-Schritten; enger als ROOMY zur nächsten Marke: dann entscheidet der größte Abstand
+const NUDGES = [0, 8, 16, 24, 40, 56].flatMap(r => (r ? [[0, -1], [-1, 0], [0, 1], [1, 0], [-1, -1], [-1, 1], [1, -1], [1, 1]].map(([x, y]) => [x * r, y * r, r]) : [[0, 0, 0]]));
+const crosses = (a, b, c, d) => { const side = (p, q, r) => Math.sign((q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x)); return side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0; };
+
+/** Erster freier Platz, ohne eine Fläche zu prüfen: in der eigenen Fläche (`room` = Luft um den Ort), sonst knapp über dem Außenrand (`out`), sonst daneben mit Linie (`anchor`)
+ *  Wohin die Linie geht, entscheidet der größte Abstand zu den anderen (kürzer ist bei gleichem Abstand besser)
+ *  @param {any} box @param {(at: any) => boolean} free @param {any[]} lines gezogene Linien, keine zwei kreuzen sich @param {any[]} placed @param {any[]} taken */
+function settle(box, free, lines, placed, taken) {
+  const { x, y, room = Infinity, out } = box;
+  if (room >= SNUG) for (const [dx, dy, r] of NUDGES) {
+    if (r > room - SNUG) break;
+    const at = { ...box, x: x + dx, y: y + dy };
+    if (free(at)) return at;
+  }
+  if (out) {
+    const at = { ...box, x: out.x - box.w / 2 + 4, y: out.y + box.h / 2 - 4 };
+    if (free(at)) return at;
+  }
+  const anchor = { x, y }, start = Math.max(28, Math.min(room, 60) + 20);
+  const clear = at => Math.min(ROOMY, ...[...placed, ...taken].map(other => gap(at, other)));
+  const open = at => free(at) && !lines.some(([a, b]) => crosses(at, anchor, a, b))
+    && [.2, .4, .6, .8].every(t => placed.every(other => gap({ x: at.x + (x - at.x) * t, y: at.y + (y - at.y) * t, w: 2, h: 2 }, other) >= 0));
+  let best = null;
+  for (const [dx, dy] of LEADS) for (let i = 0; i < STEPS; i++) {   // je Richtung die kürzeste freie Stelle
+    const at = { ...box, x: x + dx * (start + i * 4), y: y + dy * (start + i * 4) };
+    if (!open(at)) continue;
+    const score = clear(at) - i * 2;
+    if (!best || score > best.score) best = { at, score };
+    break;
+  }
+  if (!best) return null;
+  lines.push([best.at, anchor]);
+  return { ...best.at, anchor };
+}
 
 /** Liegt der Ort in der Fläche? Gerade-ungerade über alle Ringe, Löcher (Berlin in Brandenburg) zählen damit nicht
  *  @param {{ type: string, coordinates: any[] }} geometry @param {{ lat: number, lng: number }} at */
@@ -48,25 +83,6 @@ export function contains(geometry, { lat, lng }) {
   }
   return inside;
 }
-
-/** Nächste freie erlaubte Stelle um den eigenen Ort; gibt es in einem Ring mehrere, die mit dem meisten Platz. null = nirgends erlaubt
- *  @param {any} box @param {any[]} taken @param {(at: any) => boolean} allowed @param {number} rings */
-function freeSpot(box, taken, allowed, rings) {
-  const clearance = at => taken.reduce((least, other) => Math.min(least, gap(at, other)), Infinity);
-  let best = allowed(box) ? { ...box, room: clearance(box) } : null;
-  for (let ring = 1; ring <= rings && !(best && best.room >= GAP); ring++) {
-    for (const [dx, dy] of DIRECTIONS) {
-      const at = { ...box, x: box.x + dx * ring * (box.w / 2), y: box.y + dy * ring * (box.h / 2 + 4) };
-      if (!allowed(at)) continue;
-      const room = clearance(at);
-      if (!best || room > best.room) best = { ...at, room };
-    }
-  }
-  return best;
-}
-
-/** Kreise neben den Marken: kleiner gezeichnet, weit draußen noch etwas mehr (darunter wären die Zahlen schlecht lesbar) @param {number} zoom */
-export const clusterScale = zoom => Math.min(.67, Math.max(.55, .67 + (zoom - 6.5) * .08));
 
 /** Größte Schrift, mit der ein Name ganz in eine Fläche passt, und seine Mitte (so nah an der Flächenmitte wie möglich). Passt nichts, die kleinste in der Mitte
  *  @param {{ x: number, y: number, w: number, h: number }} box Rechteck der Fläche auf dem Bild @param {number} ratio Breite des Namens je Punkt Schriftgröße
@@ -93,16 +109,15 @@ export function borderPoints(geometries) {
 
 /**
  * Was bei diesem Maßstab steht: das gewählte Land mit seinen Regionen, sonst die Länder; haben auch die Länder keinen Platz, Europa.
- * Eine Marke steht nur in ihrer Fläche, ohne Schweif und Linie; passt sie dort nicht, ohne eine andere Marke zu verdecken, bleibt sie weg
- * (die Fläche ist weiter antippbar). Kreisen und Pins weicht sie aus, solange in der Nähe Platz ist, notfalls überdeckt sie sie.
+ * Jede Marke bekommt den ersten freien Platz (`settle`): wer in seine Fläche passt zuerst, die mit dem wenigsten Spielraum voran; Wer nicht hineinpasst, weicht
+ * den anderen aus.
  * @param {ReturnType<typeof groupsOf>} countries @param {(latlng: number[]) => { x: number, y: number }} project
- * @param {{ x: number, y: number, w: number, h: number }[]} [obstacles] Kreise und Pins (Mitte, Breite, Höhe)
+ * @param {{ x: number, y: number, w: number, h: number }[]} [obstacles] Kreise, Pins und Bedienfelder (Mitte, Breite, Höhe)
  * @param {string | null} [open] gerade betretene Ebene: 'EU' zeigt die Länder, ein Länderkürzel seine Regionen, auch wenn es eng ist
- * @param {{ inside?: (group: any, box: any) => boolean, where?: (group: any) => ({ x: number, y: number } | null) }} [shape]
- *   `inside`: passt die Marke an dieser Stelle in ihre Fläche? `where`: Ort der Marke, null = Fläche nicht im Bild
+ * @param {(group: any) => ({ x: number, y: number, room?: number, out?: { x: number, y: number } } | null)} [spot] Ort der Marke, null = Fläche nicht im Bild
  */
-export function layoutOf(countries, project, obstacles = [], open = null, { inside = () => true, where = group => project(group.latlng) } = {}) {
-  const at = group => { const { x, y } = where(group) ?? project(group.latlng); return { group, x, y, w: width(group), h: HEIGHT }; };
+export function layoutOf(countries, project, obstacles = [], open = null, spot = group => project(group.latlng)) {
+  const at = group => ({ group, ...(spot(group) ?? { ...project(group.latlng), off: true }), w: width(group), h: HEIGHT });
   const crowded = marks => marks.reduce((n, a, i) => n + marks.slice(i + 1).filter(b => gap(a, b) < 0).length, 0) > MAX_OVERLAPS;
   const entered = open === 'EU' || countries.some(c => c.code === open);
   const items = !entered && crowded(countries.map(at)) ? [at(europeOf(countries))] : countries.flatMap(country => {
@@ -111,21 +126,25 @@ export function layoutOf(countries, project, obstacles = [], open = null, { insi
     const split = states.length && open !== 'EU' && (open === country.code || (countries.length === 1 && states.length > 1 && !crowded(states)));
     return split ? states : [at(country)];
   });
-  const seen = items.filter(item => where(item.group));   // nur was im Bild ist, bekommt eine Marke und belegt Platz
-  const taken = [...obstacles], placed = [];
-  return seen.sort((a, b) => b.group.spaces.length - a.group.spaces.length).map(item => {
-    const spot = freeSpot(item, taken, box => inside(item.group, box) && placed.every(other => gap(box, other) >= 0), RINGS);
-    if (!spot) return { ...item, hidden: true };
-    taken.push(spot);
-    placed.push(spot);
-    return spot;
+  const seen = items.filter(item => !item.off);   // nur was im Bild ist, bekommt eine Marke und belegt Platz
+  const fits = item => (item.room ?? Infinity) >= SNUG;
+  const order = [...seen].sort((a, b) => Number(fits(b)) - Number(fits(a)) || (a.room ?? 0) - (b.room ?? 0) || b.group.spaces.length - a.group.spaces.length);
+  const placed = [], lines = [];
+  /** Die Zielpunkte der Kleinen bleiben frei */
+  const targets = order.filter(item => !fits(item)).map(item => ({ x: item.x, y: item.y, w: 10, h: 10, item }));
+  return order.map(item => {
+    const free = box => placed.every(other => gap(box, other) >= GAP) && obstacles.every(other => gap(box, other) >= 0) && targets.every(t => t.item === item || gap(box, t) >= 0);
+    const found = settle(item, free, lines, placed, obstacles);
+    if (!found) return { ...item, hidden: true };
+    placed.push(found);
+    return found;
   });
 }
 
 /**
  * @param {any} app appContext, Phase „app“
  * @param {{ countries: Record<string, { code: string }>, css: Promise<unknown>, touch: boolean, delay: number, enabled: () => boolean, toggle: () => void, recordStep: (map: any, enter: () => void, undo?: () => void) => void,
- *   openGroup: (group: { latlngs: any[], ids: number[], mark: { html: string, name: string, code: string, up: () => void }, leave: () => void, undo?: () => void, bounds: any }) => void }} deps
+ *   preview: (ids: Set<number> | null) => void, openGroup: (group: { latlngs: any[], ids: number[], mark: { html: string, name: string, code: string, up: () => void }, leave: () => void, undo?: () => void, bounds: any }) => void }} deps
  */
 export async function initRegions(app, deps) {
   const map = app.map, searchFilter = app.searchHeader.searchFilter;
@@ -148,8 +167,6 @@ export async function initRegions(app, deps) {
   const europeName = () => app.i18n.get('countries.Europe');
   const nameOf = group => (group.europe ? europeName() : group.country ? app.i18n.get(`countries.${group.country}`) || group.country
     : names[app.i18n.currentLang]?.[group.code] ?? names.en[group.code] ?? group.code);
-  /** Langer Name, beim Überfahren direkt links an Marke bzw. Flagge (CSS) */
-  const nameTag = group => `<span class="regio-name" aria-hidden="true">${nameOf(group)}</span>`;
   /** Das Zeichen einer Gruppe, auf der Karte und im Filter-Chip dasselbe: Flagge (libs/flag-icons) oder Kürzel */
   const badge = group => (group.country || group.europe ? `<span class="fi fi-${group.code.toLowerCase()} regio-badge"></span>` : `<b class="regio-badge regio-code">${shortCode(group.code)}</b>`);
   /** Was die Liste zeigt; in einem Kreis bzw. einer Region nur deren Spaces */
@@ -245,6 +262,9 @@ export async function initRegions(app, deps) {
     hover.clearLayers();
     for (const code of codes) draw(hover, code, 'regio-shape');
     map.getContainer().classList.toggle('regio-area', !!codes.length);
+    // Mit der Maus über einer Fläche, während nur Marken stehen: ihre Kreise und Pins (nicht für Europa als Ganzes, am Finger nie)
+    const code = !deps.touch && codes.length === 1 && map.getContainer().classList.contains('regio-only') ? codes[0] : '';
+    deps.preview(code ? new Set(shown().filter(s => (code.includes('-') ? s.region === code : codeOfCountry(s.loc?.country) === code)).map(s => s.ID)) : null);
   }
   const codesOf = group => group.codes ?? [group.code];
   const within = (code, x, y) => { const at = map.containerPointToLatLng([x, y]); return boxOf(code).contains(at) && contains(shapes[code], at); };
@@ -296,7 +316,6 @@ export async function initRegions(app, deps) {
   /** Alle Grenzen, solange Marken stehen (die gewählte Region auch danach): Länder dick, Regionen darin dünner. Was schon steht, bleibt
    *  (Leaflet rechnet es beim Zoomen selbst um) @param {string[]} codes */
   function outline(codes) {
-    map.getContainer().style.setProperty('--regio-line', `${2 ** (map.getZoom() - LINE_ZOOM)}px`);   // wächst genau wie der Maßstab
     const wanted = new Set(codes.filter(code => shapes[code]));
     for (const [code, line] of drawnEdges) if (!wanted.has(code)) { edges.removeLayer(line); drawnEdges.delete(code); }
     for (const code of wanted) if (!drawnEdges.has(code)) drawnEdges.set(code, draw(edges, code, code.includes('-') ? 'regio-edge' : 'regio-edge regio-edge-country'));
@@ -446,11 +465,13 @@ export async function initRegions(app, deps) {
     map.on('mouseout', () => { highlight([]); announce(); });
   }
 
-  function marker({ group, x, y }) {
+  function marker({ group, x, y, anchor }) {
     const n = group.spaces.length;
-    const html = `<span class="regio-pin">${nameTag(group)}${badge(group)}<span class="regio-count">${n}</span><span class="visually-hidden"> ${app.i18n.spacesWord(n)}, ${nameOf(group)}</span></span>`;
+    // Linie vom Trennpunkt zwischen Kennung und Anzahl zum Ort in der Fläche
+    const lead = anchor ? `<svg class="regio-lead" aria-hidden="true"><line x2="${anchor.x - x}" y2="${anchor.y - y - 2}"/><circle cx="${anchor.x - x}" cy="${anchor.y - y - 2}" r="4.5"/></svg>` : '';
+    const html = `<span class="regio-pin">${lead}<span class="regio-label">${badge(group)}<span class="regio-full" aria-hidden="true">${nameOf(group)}</span></span><span class="regio-count">${n}</span><span class="visually-hidden"> ${app.i18n.spacesWord(n)}, ${nameOf(group)}</span></span>`;
     const m = L.marker(map.containerPointToLatLng([x, y]), { pane: 'regions', riseOnHover: true, icon: L.divIcon({ className: 'regio-marker', html, iconSize: [0, 0] }) });
-    m.on('mouseover', () => { announce(); highlight(codesOf(group)); });   // an der Marke steht ihr Name links daneben
+    m.on('mouseover', () => { announce(); highlight(codesOf(group)); });   // an der Marke wird aus der Kennung der Name (CSS)
     m.on('mouseout', () => highlight([]));
     m.on('click', () => open(group));
     return m;
@@ -459,8 +480,7 @@ export async function initRegions(app, deps) {
   /** Was die Cluster-Gruppe gerade zeichnet (Kreise und Pins) als belegte Rechtecke */
   const drawn = () => app.clusterGroup._featureGroup.getLayers().map(l => {
     const { iconSize: [w, h], iconAnchor: [ax, ay] = [w / 2, h / 2] } = (l._iconObj ?? l.options.icon).options, p = map.latLngToContainerPoint(l.getLatLng());   // Kreise: _iconObj
-    const scale = l.getAllChildMarkers ? clusterScale(map.getZoom()) * CLUSTER_ROOM : 1;   // Kreise sind kleiner gezeichnet, und eine Marke darf ihren Rand etwas überlappen
-    return { x: p.x - ax + w / 2, y: p.y - ay + h / 2, w: w * scale, h: h * scale };
+    return { x: p.x - ax + w / 2, y: p.y - ay + h / 2, w, h };
   });
 
   /** Der Kartenrand zählt auch als belegt, sonst wichen Marken aus dem Bild hinaus */
@@ -489,23 +509,35 @@ export async function initRegions(app, deps) {
   }
   let shaded;
 
+  /** Ort der Marke: der beim Bauen gerechnete Platz in der Fläche (tools/lib/region-places.js); liegt er außerhalb des Bildes, die Mitte des sichtbaren Teils
+   *  @param {any} group */
+  function spotOf(group) {
+    const shape = shapes[group.code];
+    if (group.europe || !shape?.at) return map.latLngToContainerPoint(group.latlng);
+    const box = screenBox(group.code, true);
+    if (box.w <= 0 || box.h <= 0) return null;
+    const [long, lat, room] = shape.at, p = map.latLngToContainerPoint([lat, long]), size = map.getSize();
+    if (p.x < 0 || p.y < 0 || p.x > size.x || p.y > size.y) return { x: box.x, y: box.y, room: Math.min(box.w, box.h) / 4 };
+    // Länder-Flaggen dürfen über ihre Grenzen ragen; Regionen brauchen die Luft
+    return { x: p.x, y: p.y, room: group.code.includes('-') ? room * 2 ** map.getZoom() : Infinity, out: shape.out && map.latLngToContainerPoint([shape.out[1], shape.out[0]]) };
+  }
+
   let last = '';
   function render() {
     if (moving) return;   // `moveend` zeichnet nach
     if (!ready()) {
       items = []; last = '';
       layer.clearLayers(); outline([]); shade(undefined); highlight([]);
-      map.getContainer().classList.remove('regio-on', 'regio-overview');
+      map.getContainer().classList.remove('regio-on', 'regio-only');
       return;
     }
     const level = entered();
     const on = map.getZoom() < CLUSTERS_FROM || (!!level && level !== 'EU' && map.getZoom() <= borders([level]).zoom + 0.5);   // kleine Länder passen erst nah ganz hinein
     map.getContainer().classList.toggle('regio-on', on);
-    map.getContainer().style.setProperty('--regio-cluster', String(clusterScale(map.getZoom())));
+    // Ohne gewählten Kreis bzw. Region zählen die Marken schon alles: dann stehen nur sie, Kreise und Pins weg
+    const alone = on && !searchFilter.circle;
+    const occupied = on ? [...(alone ? [] : drawn()), ...walls()] : [], spaces = on ? shown() : [];
     // Mehrere Anlässe je Fahrt: gleiche Ansicht, gleiche Pins und Treffer = nichts neu zu rechnen
-    const overview = on && !searchFilter.circle && !app.searchHeader.filters.active('country')[0] && map.getZoom() <= borders(allCodes()).zoom + 0.5;   // oberste Ebene: nur Marken, Kreise und Pins weg (CSS)
-    map.getContainer().classList.toggle('regio-overview', overview);
-    const occupied = on ? [...(overview ? [] : drawn()), ...walls()] : [], spaces = on ? shown() : [];
     const now = JSON.stringify([map.getZoom(), map.getCenter(), level, app.i18n.currentLang, selected(), spaces.map(s => s.ID), occupied.map(o => [Math.round(o.x), Math.round(o.y), o.w])]);
     if (now === last) return;
     last = now;
@@ -513,22 +545,9 @@ export async function initRegions(app, deps) {
     markers.clear();
     announce();
     highlight([]);
-    // Oberste Ebene: die Flagge nennt das Land schon, auch wenn die Marke über seine Grenze ragt. Sie steht an ihrem Ort und weicht nur anderen Marken aus
-    const near = { inside: () => true };
-    const shape = {
-      // Ort der Marke: der Schwerpunkt ihrer Spaces; liegt er außerhalb des Bildes, die Mitte des sichtbaren Teils
-      where: group => {
-        const p = map.latLngToContainerPoint(group.latlng), size = map.getSize();
-        if (group.europe || !shapes[group.code]) return p;
-        const box = screenBox(group.code, true);
-        if (box.w <= 0 || box.h <= 0) return null;
-        return p.x >= 0 && p.y >= 0 && p.x <= size.x && p.y <= size.y ? p : L.point(box.x, box.y);
-      },
-      // In der Fläche: Mitte und die Mitten der vier Seiten (alle Ecken wäre bei zackigen Grenzen zu streng)
-      inside: (group, { x, y, w, h }) => group.europe || !shapes[group.code]
-        || [[0, 0], [-w / 2, 0], [w / 2, 0], [0, -h / 2], [0, h / 2]].every(([dx, dy]) => within(group.code, x + dx, y + dy)),
-    };
-    items = on ? layoutOf(groupsOf(spaces, deps.countries), latlng => map.latLngToContainerPoint(latlng), occupied, level, overview ? { ...shape, ...near } : shape) : [];
+    items = on ? layoutOf(groupsOf(spaces, deps.countries), latlng => map.latLngToContainerPoint(latlng), occupied, level, spotOf) : [];
+    // Kreise und Pins nur weg, wenn wirklich jede Fläche ihre Marke hat und keine die gewählte ist (deren Spaces sähe man sonst nirgends)
+    map.getContainer().classList.toggle('regio-only', alone && !!items.length && items.every(item => !item.hidden && item.group.code !== selected()));
     const own = selected(), marked = items.filter(item => !item.hidden && item.group.code !== own);   // die gewählte Fläche braucht keine Marke mehr
     for (const item of marked) { const pin = marker(item); markers.set(item.group.code, pin); layer.addLayer(pin); }
     const chosen = region();

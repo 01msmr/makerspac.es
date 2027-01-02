@@ -58,6 +58,8 @@
 :root {
   --region-dim: rgb(0 0 0 / .25);   /* Umgebung des gewählten Landes bzw. der Region */
   --region-line: var(--grey-33);   /* Grenzen von Ländern und Regionen auf der Karte */
+  --regio-line: 1px;   /* ihre Strichstärke (Länder doppelt) */
+  --flag-eu-lift: 1.35;   /* EU-Flagge heller */
   --font-family: 'Roboto', sans-serif;
 
   --title-background: rgba(111, 233, 166, 1);
@@ -447,6 +449,10 @@ path.nearby-circle-draggable { fill-opacity: var(--op-faint); }
 .settings-gear-button-solo.regio-button:hover i {
   transform: none;
 }
+
+/* Zeichen für Länder und Regionen: ein Grenzzug (Vieleck ohne rechte Winkel), innen 20 % gefüllt; nimmt die Schriftfarbe an */
+.region-icon { display: inline-block; width: 1.15em; height: 1.15em; vertical-align: -.2em; background: currentColor; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 5L10 3L13 6L20 4L19 11L22 15L15 17L14 21L7 18L3 19L5 12L2 9Z' fill-opacity='.2' stroke='black' stroke-width='2.6' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; }
+.settings-gear-button-solo i.region-icon { background: var(--text-color); }
 
 /* Regionen-Knopf: an = kräftig, aus = blasses Symbol */
 .regio-button[hidden] { display: none; }

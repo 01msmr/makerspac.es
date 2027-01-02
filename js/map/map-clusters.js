@@ -80,10 +80,26 @@ export function revealPin(marker) {
   marker._isTemporarilyUnclustered = true;
 }
 
+/** Vorschau beim Überfahren einer Region: Kreise und Pins genau ihrer Spaces, als eigenes Bündel (unsere Kreise bündeln sonst über Grenzen) */
+let preview = null;
+/** @param {Set<number> | null} ids null: Vorschau weg */
+export function previewPins(ids) {
+  preview?.remove();
+  preview = null;
+  if (!ids?.size) return;
+  const pane = 'regionPreview';   // nur zum Ansehen: ohne Maus (CSS), unter den Marken
+  if (!map.getPane(pane)) map.createPane(pane).style.zIndex = '610';
+  preview = isEnabled ? L.markerClusterGroup({ maxClusterRadius: clusterRadius, showCoverageOnHover: false, animate: false, clusterPane: pane, iconCreateFunction: clusterIcon }) : L.layerGroup();
+  for (const marker of getAllMarkers()) {
+    if (idsOf(marker).some((/** @type {number} */ id) => ids.has(id))) preview.addLayer(L.marker(marker.getLatLng(), { icon: marker.options.icon, pane, shadowPane: pane, interactive: false, keyboard: false }));
+  }
+  preview.addTo(map);
+}
+
 /** Größe = Verhalten: Nur die kleinen nennen unter der Maus ihre Namen, die größeren fahren nur hinein (Mauszeiger: Lupe) @param {any} cluster */
 function clusterIcon(cluster) {
   const count = cluster.getChildCount();
-  const [name, size] = count > 19 ? ['large', 52] : count > MAX_NAMES ? ['medium', 36] : ['small', 28];
+  const [name, size] = count > 19 ? ['large', 40] : count > MAX_NAMES ? ['medium', 30] : ['small', 24];
   return new L.DivIcon({ html: `<div>${count}<span class="visually-hidden"> ${appContext.i18n?.spacesWord(count) || 'makerspaces'}</span></div>`, className: `marker-cluster marker-cluster-${name}`, iconSize: [size, size] });
 }
 

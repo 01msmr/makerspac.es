@@ -1,7 +1,7 @@
 /* layer:app */
 @layer app {
 /* Länder und Regionen (js/map/region-layer.js): Marken und Grenzen auf der Karte, Brotkrumen in der Filterzeile; Flaggen aus libs/flag-icons */
-.regio-edge { stroke: var(--region-line); stroke-width: var(--regio-line); stroke-linejoin: round; fill: none; }
+.regio-edge { stroke: var(--region-line); stroke-width: var(--regio-line); stroke-linejoin: round; fill: none; }   /* in jeder Zoomstufe gleich dick */
 .regio-edge-country { stroke-width: calc(var(--regio-line) * 2); }
 .regio-dim { stroke: none; fill: var(--region-dim); fill-opacity: 1; }
 .regio-flash { stroke: none; fill: var(--space-hover-fill); fill-opacity: 0; }
@@ -13,22 +13,37 @@
 @keyframes regio-flash { from { fill-opacity: var(--op-muted); } }
 .regio-title { position: absolute; transform: translate(-50%, -50%); width: max-content; font-size: var(--regio-title-size, var(--fs-xl)); line-height: 1.1; font-weight: 600; color: var(--text-color); text-shadow: 0 0 var(--sp-4) var(--dropdown-bg), 0 0 var(--sp-2) var(--dropdown-bg); pointer-events: none; }   /* Ausnahme: Größe nach der Fläche (fitLabel) */
 .regio-title.is-leaving { opacity: 0; transition: opacity var(--dur-fast) ease-in var(--dur-base); }   /* Fahrt 0,6 s: ab der Hälfte */
-/* Oberste Ebene: die Marken zählen schon, Kreise und Pins darunter sagten dasselbe noch einmal */
-.regio-overview :is(.leaflet-marker-pane, .leaflet-shadow-pane) { visibility: hidden; }
-/* Langer Name: direkt links an Marke bzw. Flagge, gleich hoch, über allem */
+/* Vorschau einer Region (previewPins): Kreise und Pins nur zum Ansehen, die Maus gehört weiter der Fläche */
+.leaflet-regionPreview-pane .leaflet-marker-icon { pointer-events: none; }
+/* Die Marken zählen schon, Kreise und Pins darunter sagten dasselbe noch einmal */
+.regio-only :is(.leaflet-marker-pane, .leaflet-shadow-pane) { visibility: hidden; }
+/* Brotkrumen: langer Name der höheren Ebene direkt links davor */
 .regio-name { position: absolute; top: 0; bottom: 0; right: 100%; display: none; align-items: center; white-space: nowrap; padding: 0 var(--sp-6); font: 600 var(--fs-s) var(--font-family); background: var(--text-color); color: var(--dropdown-bg); border-radius: var(--radius-pill) 0 0 var(--radius-pill); pointer-events: none; }
-@media (hover: hover) { .regio-pin:hover .regio-name, .region-crumb:hover > .regio-name { display: flex; } }
+@media (hover: hover) { .region-crumb:hover > .regio-name { display: flex; } }
 .region-crumb { position: relative; }
 .regio-shape { stroke: none; fill: var(--space-hover-fill); fill-opacity: var(--op-faint); }
-.regio-pin { position: absolute; display: flex; width: max-content; transform: translate(-50%, -50%); filter: drop-shadow(var(--shadow-s)); cursor: pointer; }
-.regio-pin .regio-badge { box-sizing: border-box; width: 32px; height: 22px; background-size: cover; border: 1px solid var(--text-color); }
+.regio-pin { position: absolute; display: flex; flex-direction: column; width: max-content; transform: translate(-50%, -50%); filter: drop-shadow(var(--shadow-s)); cursor: pointer; }
+/* Marke: oben die Kennung (hell), darunter die Anzahl (dunkel), ohne Trennstrich */
+.regio-label { display: flex; justify-content: center; height: 20px; background: var(--dropdown-bg); color: var(--text-color); }
+.regio-pin .regio-badge { box-sizing: border-box; min-width: 32px; max-width: 32px; height: 20px; overflow: hidden; background-size: cover; }
 .regio-code { display: block; font-size: var(--fs-s); font-style: normal; line-height: 20px; text-align: center; background: var(--dropdown-bg); color: var(--text-color); }
-.regio-pin .regio-code { width: auto; min-width: 32px; padding-inline: var(--sp-2); background: var(--dropdown-bg); font-size: var(--fs-m); }
-.regio-count { box-sizing: border-box; height: 22px; line-height: 22px; min-width: 1.35rem; padding: 0 var(--sp-4) 0 var(--sp-2); border-radius: 0 var(--radius-pill) var(--radius-pill) 0; font-size: var(--fs-s); text-align: center; background: var(--text-color); color: var(--dropdown-bg); }
+.regio-pin .regio-code { max-width: 5em; padding-inline: var(--sp-2); font-size: var(--fs-m); }
+.regio-full { max-width: 0; overflow: hidden; white-space: nowrap; font: 600 var(--fs-m) / 20px var(--font-family); }
+.regio-count { box-sizing: border-box; height: 16px; line-height: 16px; font-size: var(--fs-s); text-align: center; background: var(--text-color); color: var(--dropdown-bg); }
+/* Unter der Maus wird aus der Kennung der Name; die Marke bleibt ein Element und wird nur breiter */
+@media (hover: hover) {
+  .regio-pin:hover .regio-badge { min-width: 0; max-width: 0; padding-inline: 0; }
+  .regio-pin:hover .regio-full { max-width: 16em; padding-inline: var(--sp-3); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .regio-pin .regio-badge, .regio-full { transition: min-width var(--dur-fast), max-width var(--dur-fast), padding var(--dur-fast); }
+}
+.regio-lead { position: absolute; left: 50%; top: 20px; width: 1px; height: 1px; overflow: visible; z-index: -1; pointer-events: none; stroke: var(--text-color); stroke-width: 2px; fill: var(--text-color); }
+/* EU-Blau ist auf der dunklen Leiste kaum zu erkennen: etwas heller */
+.fi-eu:is(.regio-badge, .region-crumb-flag .fi) { filter: brightness(var(--flag-eu-lift)); }
 .regio-on .marker-cluster { filter: opacity(var(--op-hint)); }   /* Kreise treten leicht hinter die Marken zurück */
-.regio-on .marker-cluster:is(:hover, .regio-inside) { filter: none; }   /* in der gewählten Fläche ungedimmt */
+.regio-on .marker-cluster:is(:hover, .regio-inside), .regio-on .leaflet-regionPreview-pane .marker-cluster { filter: none; }   /* in der gewählten Fläche und in der Vorschau ungedimmt */
 .regio-area { cursor: pointer; }
-.regio-on .marker-cluster > div { scale: var(--regio-cluster); }
 /* Brotkrumen: eckig und hell, damit sie sich von den runden, dunklen Filter-Chips klar unterscheiden */
 .region-crumbs { display: flex; align-items: center; gap: var(--sp-2); }
 .region-crumb { box-sizing: border-box; display: flex; align-items: center; height: var(--control-height); padding: 0 var(--sp-3); font: 600 var(--fs-m) var(--font-family); color: var(--text-color); background: var(--dropdown-bg); border: var(--crumb-edge); border-radius: 0; cursor: pointer; }

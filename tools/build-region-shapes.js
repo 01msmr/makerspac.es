@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { COUNTRY } from '../js/shared/place.js';
 import { loadTopLevel } from './lib/iso-regions.js';
+import { placesOf } from './lib/region-places.js';
 import { ROOT } from './lib/run.js';
 
 const SOURCE = 'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson';
@@ -31,10 +32,23 @@ async function shapes(name, percent, codeOf) {
   return Object.fromEntries(JSON.parse(readFileSync(thin, 'utf8')).features.map(f => [f.properties.code, f.geometry]));
 }
 
+/** Länder aus ihren Regionen zusammensetzen: Landes- und Regionsgrenzen liegen dann genau aufeinander (keine doppelten Linien) @param {Record<string, any>} regions */
+function merged(regions) {
+  const input = path.join(dir, 'merge.json'), output = path.join(dir, 'merge.out.json');
+  writeFileSync(input, JSON.stringify({ type: 'FeatureCollection', features: Object.entries(regions).map(([code, geometry]) => ({ type: 'Feature', properties: { code: code.split('-')[0] }, geometry })) }));
+  execFileSync('npx', ['-y', MAPSHAPER, input, '-dissolve', 'code', '-o', 'precision=0.001', 'format=geojson', output], { stdio: 'inherit' });
+  return Object.fromEntries(JSON.parse(readFileSync(output, 'utf8')).features.map(f => [f.properties.code, f.geometry]));
+}
+
 const topCode = await loadTopLevel();
+// Krim und Sewastopol führt Natural Earth unter Russland; nach ISO 3166-2 und UN gehören sie zur Ukraine
+const regionCode = p => (/^UA-(40|43)$/.test(p.iso_3166_2) || countries.has(p.iso_a2) ? topCode(p.iso_3166_2) : null);
+const regions = await shapes('ne_10m_admin_1_states_provinces', '12%', regionCode);   // erste Ebene, Tieferes zusammengefasst
 const result = {
-  ...await shapes('ne_50m_admin_0_countries', '60%', p => (countries.has(p.ISO_A2_EH) ? p.ISO_A2_EH : null)),
-  ...await shapes('ne_10m_admin_1_states_provinces', '12%', p => (countries.has(p.iso_a2) ? topCode(p.iso_3166_2) : null)),   // erste Ebene, Tieferes zusammengefasst
+  ...await shapes('ne_50m_admin_0_countries', '60%', p => (countries.has(p.ISO_A2_EH) ? p.ISO_A2_EH : null)),   // bleibt für Länder ohne Regionen
+  ...merged(regions),
+  ...regions,
 };
+for (const [code, place] of Object.entries(placesOf(result))) Object.assign(result[code], place);
 writeFileSync(path.join(ROOT, 'data', 'region-shapes.json'), JSON.stringify(result));
 console.log(`✅ data/region-shapes.json (${Object.keys(result).length} Grenzen)`);

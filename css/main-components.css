@@ -302,15 +302,15 @@
 }
 
 .marker-cluster-small div {
-  font-size: 1.4em;   /* Ausnahme: Zahl im Kreis, an die Kreisgröße gebunden */
+  font-size: 14px;   /* Ausnahme: Zahl im Kreis, an die Kreisgröße gebunden */
 }
 
 .marker-cluster-medium div {
-  font-size: 1.7em;   /* Ausnahme: Zahl im Kreis, an die Kreisgröße gebunden */
+  font-size: 16px;   /* Ausnahme: Zahl im Kreis, an die Kreisgröße gebunden */
 }
 
 .marker-cluster-large div {
-  font-size: 2.3em;   /* Ausnahme: Zahl im Kreis, an die Kreisgröße gebunden */
+  font-size: 21px;   /* Ausnahme: Zahl im Kreis, an die Kreisgröße gebunden */
 }
 
 /* Jedes Element, dem JavaScript eine Statusfarbe gibt (--status-color: Schrift, Symbole), bekommt dazu die passende Fläche für weiße Schrift */

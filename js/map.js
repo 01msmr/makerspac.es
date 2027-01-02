@@ -18,7 +18,7 @@ import { errorMonitor } from './shared/error-monitor.js';
 import { I18n } from './shared/i18n.js';
 import { initApp, initializeLeafletIcons } from './main.js';
 import { initMapButtons, stepBack, recordStep } from './map/map-buttons.js';
-import { initClusters, openGroup, isClusteringEnabled, rebuildClusters, revealPin, setClusterHits, toggleClustering, groupJustOpened } from './map/map-clusters.js';
+import { initClusters, openGroup, isClusteringEnabled, rebuildClusters, revealPin, setClusterHits, toggleClustering, groupJustOpened, previewPins } from './map/map-clusters.js';
 import { initGestures } from './map/map-gestures.js';
 import { initTiles } from './map/map-tiles.js';
 import { createMap } from './map/map-view.js';
@@ -131,7 +131,7 @@ const init = async () => {
     initMapButtons(map);
     loadExtrasWhenIdle();
     appContext.waitFor('app').then(() => import('./map/region-layer.js')).then(({ initRegions }) => initRegions(appContext, {
-      countries: COUNTRY, openGroup, recordStep, touch: isTouch(), delay: DOUBLE_TAP_MS, enabled: () => window === window.top && regions.on(),   // nicht auf der eingefrorenen Hintergrund-Karte (iFrame)
+      countries: COUNTRY, openGroup, preview: previewPins, recordStep, touch: isTouch(), delay: DOUBLE_TAP_MS, enabled: () => window === window.top && regions.on(),   // nicht auf der eingefrorenen Hintergrund-Karte (iFrame)
       toggle: () => regions.set(!regions.on()), css: ensureCss('css/regions.css'),
     })).catch(error => console.warn('Regionen:', error));
   } catch (error) {

@@ -97,7 +97,7 @@ export const menuHtml = t => [
     { data: 'data-cluster="off"', icon: 'fas fa-location-dot', key: 'clusteringOff' },
   ]),
   row(t, 'fa-map', 'regions', [
-    { data: 'data-regions="on"', icon: 'fas fa-map', key: 'regionsOn', pos: 'bottom' },
+    { data: 'data-regions="on"', icon: 'region-icon', key: 'regionsOn', pos: 'bottom' },
     { data: 'data-regions="off"', icon: 'fas fa-xmark', key: 'regionsOff' },
   ]),
   row(t, 'fa-route', 'mapService', [

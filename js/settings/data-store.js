@@ -67,7 +67,7 @@ class DataStore {
 
   /** Länder und Regionen an/aus, direkt auf der Karte: immer dasselbe Symbol, kräftig = an, blass = aus (nicht im iFrame: dort gibt es keine) */
   createRegionButton() {
-    const button = Object.assign(document.createElement('button'), { className: 'settings-gear-button-solo regio-button', innerHTML: '<i class="fas fa-map"></i>', hidden: window !== window.top });
+    const button = Object.assign(document.createElement('button'), { className: 'settings-gear-button-solo regio-button', innerHTML: '<i class="region-icon"></i>', hidden: window !== window.top });
     button.setAttribute('role', 'tooltip');
     button.setAttribute('data-microtip-position', 'left');
     const show = () => {
@@ -77,6 +77,8 @@ class DataStore {
     this.showRegionButton = show;
     button.addEventListener('click', (e) => { e.stopPropagation(); regions.set(!regions.on()); });
     document.addEventListener('regionsToggled', show);
+    // Kurzer Hinweis, was jetzt auf der Karte steht: wie bei den Filtern unter dem Logo
+    document.addEventListener('regionsToggled', () => showToast(regions.on() ? `<i class="region-icon"></i> ${this.t('regions')}` : `<i class="fas fa-circle-nodes"></i> ${this.t('circles')}`));
     show();
     return button;
   }
