@@ -55,6 +55,7 @@
 .region-crumb-current { padding: 0; cursor: default; }
 .region-crumb-label { padding: 0 var(--sp-3); white-space: nowrap; }
 .region-crumb-current button { height: 100%; padding: 0 var(--sp-3); font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+.region-crumb-current :is(.region-crumb-name, .region-crumb-label):not(:last-child) { padding-right: 0; }   /* das quadratische × bringt seinen Abstand mit */
 .region-crumb-current .region-crumb-x { position: relative; width: var(--control-height); padding: 0; }   /* quadratisch, so breit wie die Zeile hoch */
 .region-crumb-more { opacity: var(--op-secondary); }
 @media (hover: hover) { .region-crumb-x:hover > .chip-tip, .region-crumb-x:focus-visible > .chip-tip { opacity: 1; visibility: visible; } }

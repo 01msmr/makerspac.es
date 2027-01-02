@@ -55,6 +55,7 @@ const lineGap = page => page.evaluate(gapInPage);
 
 const SAFE_TOP = 59;   // Dynamic Island
 
+const NO_MARKS = { storage: { regions: 'off' } };   // Abläufe mit Kreisen und Pins in der Übersicht: dort stünden sonst nur die Länder-Marken
 const innerWidthOf = page => page.viewportSize().width;
 
 test('Karte', { concurrency: 4 }, async t => {
@@ -558,7 +559,7 @@ test('Karte', { concurrency: 4 }, async t => {
       assert.equal(await zoom(), before);
       await page.mouse.move(1, 300);
       await until(async () => assert.deepEqual(await popups(), [0, 0], 'Maus weg: flaches Popup weg'));
-    }),
+    }, NO_MARKS),
 
     flow('Desktop: Von Pin zu Pin verschwindet das alte Namensschild, das nächste kommt nach einer kurzen Lücke', DESKTOP, async page => {
       await settledZoom(page);
@@ -633,7 +634,7 @@ test('Karte', { concurrency: 4 }, async t => {
       await popupStill(page);
       isSmooth(await record(2), 'Doppelklick');
       assert.equal(await page.locator('.leaflet-popup:not(.popup-peek)').count(), 1);
-    }),
+    }, NO_MARKS),
 
     flow('Werkstatt-Hinweis in der Liste: Pfeil mittig auf dem Werkzeug-Symbol, Kasten bleibt in der Liste', DESKTOP, async page => {
       await settledZoom(page);
@@ -880,7 +881,7 @@ test('Karte', { concurrency: 4 }, async t => {
         document.dispatchEvent(new Event('visibilitychange'));
       });
       await until(async () => assert.equal(await page.locator('#demo-indicator').isVisible(), false));
-    }),
+    }, NO_MARKS),
 
     flow('Hängende Kreise (Pin doppelt gezeichnet) werden beim Zurückkehren neu aufgebaut', PHONE, async page => {
       await settledZoom(page);
@@ -916,7 +917,7 @@ test('Karte', { concurrency: 4 }, async t => {
         await until(async () => assert.ok(Math.abs(await zoom(page) - start) < 0.05, 'alter Ausschnitt'));
         await settledZoom(page);
       }
-    }),
+    }, NO_MARKS),
 
     flow('Handy: Dicht stehende Pins springen beim Zoomen nicht (neue gleich in ihrer Größe, alte wechseln höchstens einmal)', PHONE, async page => {
       await settledZoom(page);
@@ -1072,7 +1073,7 @@ test('Karte', { concurrency: 4 }, async t => {
       await until(async () => assert.equal((await page.locator('.leaflet-popup h3').innerText()).trim(), name));
       assert.equal(await names.count(), 0);
       assert.equal(await page.locator('.marker-cluster.is-hovered').count(), 0);
-    }),
+    }, NO_MARKS),
 
     flow('Desktop: Rutscht ein Kreis unter den ruhenden Zeiger, öffnet erst die eigene Mausbewegung seine Namen', DESKTOP, async page => {
       await settledZoom(page);
@@ -1085,7 +1086,7 @@ test('Karte', { concurrency: 4 }, async t => {
       assert.equal(await page.locator('.cluster-names').count(), 0, 'keine Liste ohne Mausbewegung');
       await page.mouse.move(at.x + 152, at.y);
       await until(async () => assert.equal(await page.locator('.cluster-names').count(), 1));
-    }),
+    }, NO_MARKS),
 
     flow('Desktop: Von einem Kreis schnell zum nächsten: auch der zweite zeigt seine Namen', DESKTOP, async page => {
       await settledZoom(page);
@@ -1104,7 +1105,7 @@ test('Karte', { concurrency: 4 }, async t => {
         await page.mouse.move(5, 795);
         await until(async () => assert.equal(await names.count(), 0));
       }
-    }),
+    }, NO_MARKS),
 
     flow('Desktop: Verlässt die Maus Kreis und Liste, verschwinden die Namen', DESKTOP, async page => {
       await settledZoom(page);
@@ -1113,7 +1114,7 @@ test('Karte', { concurrency: 4 }, async t => {
       await until(async () => assert.equal(await page.locator('.cluster-name').count(), 7));
       await page.mouse.move(5, 795);
       await until(async () => assert.equal(await page.locator('.cluster-name, .marker-cluster.is-hovered').count(), 0));
-    }),
+    }, NO_MARKS),
 
     flow('Phone: Auch knapp neben einem kleinen Kreis zählt das Tippen (halbe Fingerbreite); weiter weg nicht', PHONE, async page => {
       await page.evaluate(() => { localStorage.setItem('regions', 'off'); document.dispatchEvent(new Event('regionsToggled')); });   // sonst wählt der Tipp daneben die Region

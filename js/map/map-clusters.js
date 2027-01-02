@@ -227,7 +227,7 @@ function nameOnHover() {
 }
 
 /**
- * Touch: Die Kreise sind 28–52 px groß, ein Finger braucht 44: knapp daneben zählt auch. Hier statt über größere (unsichtbare) Ränder am Kreis —
+ * Touch: Die Kreise sind 24–40 px groß, ein Finger braucht 44: knapp daneben zählt auch. Hier statt über größere (unsichtbare) Ränder am Kreis —
  * die lägen in dichten Gegenden über dem Nachbarn und fingen dessen Tippen ab; so gewinnt immer der nächste.
  */
 function openOnNearTap() {
@@ -238,14 +238,22 @@ function openOnNearTap() {
   });
 }
 
-/** Nächste Gruppe, deren Mitte höchstens eine halbe Fingerbreite entfernt ist @param {any} point */
+/**
+ * Gruppe, neben die getippt wurde: höchstens eine halbe Fingerbreite von ihrer Mitte, und kein anderer Kreis oder Pin liegt (vom Rand aus) näher.
+ * So grenzen die Trefferflächen höchstens aneinander und überlagern nie den Nachbarn @param {any} point
+ */
 function clusterNear(point) {
-  let nearest = null, reach = FINGER_PX / 2;
+  let nearest = null, least = Infinity;
   clusterGroup._featureGroup.eachLayer((/** @type {any} */ layer) => {
-    const distance = layer.getChildCount ? point.distanceTo(map.latLngToContainerPoint(layer.getLatLng())) : Infinity;
-    if (distance <= reach && getComputedStyle(layer._icon).visibility !== 'hidden') [nearest, reach] = [layer, distance];   // Verdecktes (Länder-Marken) trifft nie
+    const icon = layer._icon;
+    if (!icon) return;
+    const at = map.latLngToContainerPoint(layer.getLatLng());
+    const center = layer.getChildCount ? at : L.point(at.x, at.y - icon.offsetHeight / 2);   // ein Pin steht über seinem Ort
+    const edge = point.distanceTo(center) - icon.offsetWidth / 2;
+    if (edge < least) [nearest, least] = [layer, edge];
   });
-  return nearest;
+  if (!nearest?.getChildCount || getComputedStyle(nearest._icon).visibility === 'hidden') return null;   // Verdecktes (Länder-Marken) trifft nie
+  return point.distanceTo(map.latLngToContainerPoint(nearest.getLatLng())) <= FINGER_PX / 2 ? nearest : null;
 }
 
 /** @param {boolean} enable */
