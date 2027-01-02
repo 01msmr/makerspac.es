@@ -225,6 +225,7 @@
 
   .mf-chip .place-arrow { position: relative; z-index: 1; color: inherit; }   /* über der Tippfläche der Pille */
   .mf-chip-label:empty { display: none; }
+  .mf-chip-name { display: none; white-space: nowrap; }
   /* nur Symbol, Flagge oder Wochentag (Umkreis-Pfeil, gewählte Werte): ein Kreis, wie am Desktop */
   .mf-chip-round { justify-content: center; min-width: calc(var(--control-height) + 2 * var(--control-border)); padding: 0; }
   /* Umkreis: Pfeil (an), Regler und weitere Filter sind eine Leiste; der Regler füllt die erste Zeile, Filter folgen darunter */
@@ -269,6 +270,9 @@
   .mf-chip { font-size: var(--fs-l); gap: var(--sp-3); --chip-pad: 10px; }
   .mf-chip-locate { padding: 0; font-size: var(--icon-l); }
   .mf-chip .pill-day { font-size: var(--fs-m); }
+  /* die Chips der Regionen-Stufen sind flach: ihre Tippfläche reicht darüber hinaus wie die der Pillen */
+  .mobile-active-filters :is(button.region-crumb, .region-crumb-current button) { position: relative; }
+  .mobile-active-filters :is(button.region-crumb, .region-crumb-current button)::after { content: ''; position: absolute; inset: -7px 0; }
   .mobile-active-filters .filter-pill-clear-all { width: var(--control-height); height: var(--control-height); }
 
   /* Filter-Pane: 6-column grid (applied by JS), limit height, allow scroll */
@@ -306,4 +310,10 @@
   .mobile-active-filters .nearby-mobile-panel .nearby-radius-pill { width: 44px; min-width: 44px; }
   .mobile-active-filters .nearby-mobile-panel .nearby-radius-label { padding: 0 var(--sp-1); }
   .mobile-active-filters .nearby-mobile-panel .nearby-radius-clickarea { width: 34px; }
+}
+
+/* Tablet quer: Platz genug, jeder aktive Filter mit Symbol und Namen (hochkant nur das Symbol) */
+@media (min-width: 600px) and (pointer: coarse) and (orientation: landscape) {
+  .mf-chip-name { display: inline; }
+  .mf-chip-round:has(> .mf-chip-name) { padding: 0 var(--sp-5) 0 var(--chip-pad); }
 }

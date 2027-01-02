@@ -582,9 +582,11 @@ class MobileFilterUI {
         const chip = document.createElement('span');
         chip.className = `mf-chip mf-chip-round${statusClass}`;   // jeder gewählte Wert ist ein Kreis, wie am Desktop; der Name steht in aria-label
         chip.dataset.key = key;
+        const name = appContext.searchHeader?.filters.spoken(key, val) ?? val;
         chip.innerHTML = valueHtml(key, val, cfg.icon, 'mf-country-flag');
+        chip.append(Object.assign(document.createElement('span'), { className: 'mf-chip-name', textContent: name }));   // sichtbar nur am Tablet quer (CSS)
 
-        asButton(chip, { name: clearName(appContext.searchHeader?.filters.spoken(key, val) ?? val) });
+        asButton(chip, { name: clearName(name) });
         chip.addEventListener('click', e => {
           e.stopPropagation();
           if (appContext.searchHeader?.filters.isMulti(key)) appContext.searchHeader.filters.deselect(key, val);

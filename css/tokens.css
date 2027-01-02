@@ -124,5 +124,5 @@
 
 /* Tablet: etwas mehr Luft, größere Bedienelemente */
 @media (min-width: 600px) and (pointer: coarse) {
-  :root { --bar-gap: 6px; --control-height: 40px; --control-border: 2px; --nav-col: calc(var(--control-height) + 2 * var(--control-border) + 2 * var(--sp-1)); }   /* etwa 1,5 × Handy (samt Rand: 44 zu 28) */
+  :root { --bar-gap: 4px; --control-height: 32px; --control-border: 1px; --nav-col: 48px; }   /* flach (hochkant wie quer): die Tippfläche reicht über den Rand hinaus (mobile-filter.css) */
 }

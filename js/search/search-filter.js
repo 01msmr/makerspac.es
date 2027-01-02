@@ -63,6 +63,8 @@ class SearchFilter {
     this.lastOnMap = [];
     /** @type {MakerSpace[]} */
     this.lastLocationsForZoom = [];
+    /** @type {Set<number>} Treffer der Textsuche am Ort (Ort, PLZ): gibt es welche, fährt die Karte nur dorthin */
+    this._atPlace = new Set();
     /** @type {Set<number>|null} Set der IDs aus lastFilteredLocations — O(1)-Lookup für Marker-Icon-Updates */
     this.lastFilteredIds = null;
 
@@ -297,7 +299,9 @@ class SearchFilter {
 
     let locationsForZoom;
     if (listed.length > 0) {
-      locationsForZoom = listed;
+      // „Berlin“: ein Treffer über Name oder Straße anderswo zieht den Ausschnitt nicht auseinander
+      const there = listed.filter(location => this._atPlace.has(location.ID));
+      locationsForZoom = there.length ? there : listed;
     } else if (this._currentIdMatch) {
       locationsForZoom = [this._currentIdMatch];
     } else {
@@ -353,6 +357,7 @@ class SearchFilter {
     const router = appContext.routingManager;
 
     let filtered = this.json;
+    this._atPlace.clear();
 
     // Country-Filter anwenden
     if (router?._activeCountryFilter) {
@@ -378,7 +383,12 @@ class SearchFilter {
 
         // PLZ-Match
         const plz = location.loc.plz && zfill(location.loc.plz, location.loc.country);
-        if (plz && plz.startsWith(normalizedQuery)) return true;
+        const separators = /[\s,-]/;
+        const starts = (/** @type {string} */ field) => field.startsWith(normalizedQuery) || field.split(separators).some(word => word.startsWith(normalizedQuery));
+        const inPlz = !!plz && plz.startsWith(normalizedQuery);
+        // Ab 3 Zeichen: kürzer wäre der Ort geraten
+        if (normalizedQuery.length >= 3 && (inPlz || [location.loc.city, ...location.cityAlt ?? []].filter(Boolean).map(foldText).some(starts))) this._atPlace.add(location.ID);
+        if (inPlz) return true;
 
         // Name: ab 3 Zeichen auch mitten im Wort („box“ findet „Toolbox“); kürzer wäre fast alles ein Treffer
         if (normalizedQuery.length >= 3 && foldText(location.name ?? '').includes(normalizedQuery)) return true;
@@ -392,11 +402,7 @@ class SearchFilter {
           ...location.cityAlt ?? []   // andere Schreibweisen des Orts („Danzig“, „Munich“), tools/build-spaces.js
         ].filter(Boolean).map(foldText);
 
-        const separators = /[\s,-]/;
-        return fieldsToSearch.some(field =>
-          field.startsWith(normalizedQuery) ||
-          field.split(separators).some(word => word.startsWith(normalizedQuery))
-        );
+        return fieldsToSearch.some(starts);
       });
     } else {
       this._currentIdMatch = null;

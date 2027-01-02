@@ -487,17 +487,17 @@
   .dropdown-nav .dropdown-nav-btn { flex: 0 0 60px; }
 }
 
-/* Tablet Landscape: 4 Spalten × 3 Zeilen (dieselben 12 Einträge wie hochkant) */
+/* Tablet Landscape: 4 Spalten × 2 Zeilen — die Höhe ist knapp, die Karte braucht sie */
 @media (min-width: 600px) and (pointer: coarse) and (orientation: landscape) {
   #suggestions-dropdown.is-active {
     grid-template-columns: repeat(4, 1fr);
-    min-height: 132px;
-    /* 3 × 44px */
-    max-height: 132px;
+    min-height: 88px;
+    /* 2 × 44px */
+    max-height: 88px;
   }
 
-  /* 3 Zeilen: Hoch 2, Runter 1 (44 px) — der Trenner liegt auf einem Zeilentrenner der Liste */
-  .dropdown-nav #dropdown-nav-up { flex: 0 0 88px; }
+  /* 2 Zeilen: Hoch 1, Runter 1 (44 px) — der Trenner liegt auf dem Zeilentrenner der Liste */
+  .dropdown-nav #dropdown-nav-up { flex: 0 0 44px; }
   .dropdown-nav #dropdown-nav-down { flex: 0 0 44px; }
 }
 
@@ -519,9 +519,9 @@
   #suggestions-dropdown :nth-last-child(3 of .listing-item, .mf-ghost-item) { border-bottom-left-radius: var(--radius-card); }
 }
 
-/* Raster 4 × 3 (Tablet quer) */
+/* Raster 4 × 2 (Tablet quer) */
 @media (min-width: 600px) and (pointer: coarse) and (orientation: landscape) {
-  #suggestions-dropdown :nth-child(12n+1 of .listing-item) { scroll-snap-align: start; }
+  #suggestions-dropdown :nth-child(8n+1 of .listing-item) { scroll-snap-align: start; }
   #suggestions-dropdown :nth-child(4n of .listing-item, .mf-ghost-item) { border-right: none; }
   #suggestions-dropdown :nth-last-child(-n+4 of .listing-item, .mf-ghost-item) { border-bottom: none; }
   #suggestions-dropdown :nth-child(4 of .listing-item, .mf-ghost-item) { border-top-right-radius: var(--radius-card); }
