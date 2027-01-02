@@ -220,13 +220,10 @@ test('matchesAllWorkshops: eine einzelne Auswahl verhält sich wie bisher', asyn
   assert.equal(matchesAllWorkshops({ workshops: ['wood'] }, new Set(['metal'])), false);
 });
 
-test('Zoom-Ziel: trifft der Text einen Ort, bleiben Treffer anderswo in der Liste, aber nicht im Ausschnitt', () => {
+test('Zoom-Ziel: die Karte folgt der Liste — auch Treffer außerhalb des gesuchten Orts liegen im Ausschnitt', () => {
   const away = { ID: 9, name: 'Berliner Werkbank', loc: { city: 'Stuttgart', country: 'Germany', plz: '70173' } };
   const sf = new SearchFilter([...MOCK_LOCATIONS, away], MOCK_ICONS);
   sf.updateMarkers = () => {};
   sf.applyPreFilters(sf.filterByText('berlin'));
-  assert.deepEqual(sf.lastFilteredLocations.map(l => l.ID), [1, 9]);
-  assert.deepEqual(sf.lastLocationsForZoom.map(l => l.ID), [1]);
-  sf.applyPreFilters(sf.filterByText('werkbank'));
-  assert.deepEqual(sf.lastLocationsForZoom.map(l => l.ID), [9], 'kein Ort getroffen: alle Treffer');
+  assert.deepEqual(sf.lastLocationsForZoom.map(l => l.ID), [1, 9]);
 });

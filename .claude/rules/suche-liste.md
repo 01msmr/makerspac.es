@@ -9,7 +9,7 @@ paths:
 
 ### Search-Filter — State & Events
 - `searchFilter.lastFilteredLocations` — letztes Filter-Ergebnis (alle gefilterten Locations)
-- `searchFilter.lastLocationsForZoom` — letztes Zoom-Ziel (kann Subset sein: einzelner ID-Match; trifft der Suchtext einen Ort / eine PLZ, nur die Spaces dort)
+- `searchFilter.lastLocationsForZoom` — letztes Zoom-Ziel (kann Subset sein, z.B. einzelner ID-Match)
 - `searchFilter.lastFilteredIds` — Set der IDs aus lastFilteredLocations (O(1)-Lookup für Marker-Icon-Updates)
 - `searchFilter.circle` — angeklickter Kreis (IDs): schränkt nur Liste und Zoom ein, die übrigen Pins bleiben (`lastFilteredIds` = Pins, nicht Liste); Chip „9 in Hamburg ×“ (`groupPlace`), auf mit `leaveCircle()`
 - `document.dispatchEvent(new Event('filterResultsChanged'))` — feuert nach jedem `_notifyResultsChange()`
