@@ -56,6 +56,8 @@ const lineGap = page => page.evaluate(gapInPage);
 const SAFE_TOP = 59;   // Dynamic Island
 
 const NO_MARKS = { storage: { regions: 'off' } };   // Abläufe mit Kreisen und Pins in der Übersicht: dort stünden sonst nur die Länder-Marken
+/** Kreise auch in der Übersicht: Abläufe, die Filter-Chips (nur mit Länder-Marken) UND Kreise brauchen; erreichbar sind beide sonst erst nach dem Hineinzoomen */
+const showCircles = page => page.addStyleTag({ content: '.regio-only :is(.leaflet-marker-pane, .leaflet-shadow-pane) > * { visibility: visible } .regio-marker { pointer-events: none }' });
 const innerWidthOf = page => page.viewportSize().width;
 
 test('Karte', { concurrency: 4 }, async t => {
@@ -832,6 +834,7 @@ test('Karte', { concurrency: 4 }, async t => {
     }),
 
     flow('Handy: nach dem Tippen auf einen Kreis verblassen die übrigen Spaces, bis man die Karte verschiebt', PHONE, async page => {
+      await showCircles(page);
       await settledZoom(page);
       const faded = () => page.locator('.leaflet-marker-icon.is-faded').count();
       await page.locator('.marker-cluster', { hasText: /^9 / }).first().click();
@@ -899,6 +902,7 @@ test('Karte', { concurrency: 4 }, async t => {
     }, { hash: '#/germany' }),
 
     flow('Klick auf einen Kreis: Liste zeigt nur seine Spaces (Chip mit Ort), die übrigen Pins bleiben; Chip und Escape stellen Liste und Ausschnitt wieder her', DESKTOP, async page => {
+      await showCircles(page);
       const start = await settledZoom(page);
       const listed = () => page.locator('#suggestions-dropdown .listing-item').count();
       const all = await listed();
@@ -917,7 +921,7 @@ test('Karte', { concurrency: 4 }, async t => {
         await until(async () => assert.ok(Math.abs(await zoom(page) - start) < 0.05, 'alter Ausschnitt'));
         await settledZoom(page);
       }
-    }, NO_MARKS),
+    }),
 
     flow('Handy: Dicht stehende Pins springen beim Zoomen nicht (neue gleich in ihrer Größe, alte wechseln höchstens einmal)', PHONE, async page => {
       await settledZoom(page);

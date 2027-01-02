@@ -234,7 +234,7 @@ test('Abläufe', { concurrency: 4 }, async t => {
     }),
 
     flow('Rechtsklick auf die Karte: Umkreis sortiert die Liste, Radius ändern', DESKTOP, { hash: `#/germany/${BIG.toLowerCase()}` }, async page => {
-      await page.locator('.leaflet-popup:visible, .leaflet-marker-icon:visible').first().waitFor();
+      await page.locator('.leaflet-popup:visible, .regio-pin:visible, .leaflet-marker-icon:visible').first().waitFor();
       await settledZoom(page);   // während der Fahrt träfe der Klick jedes Mal einen anderen Ort
       await page.evaluate(() => window.app.map.setZoom(6, { animate: false }));   // Übersicht: dort stehen die Marken
       await page.waitForFunction(() => window.app.regions?.holds());

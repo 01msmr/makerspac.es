@@ -243,7 +243,8 @@ function openOnNearTap() {
  * So grenzen die Trefferflächen höchstens aneinander und überlagern nie den Nachbarn @param {any} point
  */
 function clusterNear(point) {
-  let nearest = null, least = Infinity;
+  /** @type {any} */ let nearest = null;
+  let least = Infinity;
   clusterGroup._featureGroup.eachLayer((/** @type {any} */ layer) => {
     const icon = layer._icon;
     if (!icon) return;
